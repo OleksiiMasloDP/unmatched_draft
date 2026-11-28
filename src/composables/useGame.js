@@ -1644,6 +1644,10 @@ const api = {
       pl(player).fallen?.some(isTokenKid) ||
       pl(player).sidekicks.some((kid) => kid.down && isTokenKid(kid)),
     ),
+  tokenKids: (player) =>
+    pl(player)
+      .sidekicks.filter((kid) => !kid.down && kid.hp > 0 && isTokenKid(kid))
+      .map((kid) => ({ fighter: kid.id, space: kid.space })),
   reviveKid: (player, spaceId) => {
     const target = pl(player);
     let kid = target.sidekicks.find((item) => item.down && isTokenKid(item));

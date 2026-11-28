@@ -156,8 +156,8 @@ export const gameLogText = {
     promptDeductionTop: "Choose the next card to put on top",
     promptHelpfulAssistant:
       "Choose up to 3 Jill Trent cards to shuffle into your deck",
-    promptReviveKid:
-      "Return the defeated Outlaw to a space in Robin Hood's zone",
+    promptReviveKid: "Choose a space to place the sidekick",
+    promptRelocateKid: "Choose a sidekick to move",
     promptStealDiscard:
       "Discard 1 card? If you do not, the opponent draws 1 more card",
     promptChooseRaptor: "Choose a Raptor",
@@ -349,8 +349,8 @@ export const gameLogText = {
     promptDeductionTop: "Оберіть наступну карту, яку покласти зверху",
     promptHelpfulAssistant:
       "Оберіть до 3 карт Jill Trent, щоб перетасувати в колоду",
-    promptReviveKid:
-      "Поверніть переможеного Outlaw на клітинку в зоні Robin Hood",
+    promptReviveKid: "Оберіть клітинку для помічника",
+    promptRelocateKid: "Оберіть помічника для переміщення",
     promptStealDiscard: "Скинути 1 карту? Якщо ні, супротивник бере ще 1 карту",
     promptChooseRaptor: "Оберіть Raptor",
     promptPlaceRaptor: "Поставте Raptor (або залиште на місці)",

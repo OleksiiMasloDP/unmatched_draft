@@ -70,11 +70,27 @@ function* summonOrRevive(c, zoneOnly) {
     if (space) c.g.summon(c.me, space);
     return;
   }
-  if (!c.g.hasDefeatedKid(c.me)) return;
-  const spaces = zoneOnly ? c.g.reviveSpaces(c.me) : c.g.freeSpaces();
-  if (!spaces.length) return;
-  const space = yield c.g.askSpace(c.me, "promptReviveKid", spaces);
-  c.g.reviveKid(c.me, space || spaces[0]);
+  if (c.g.hasDefeatedKid(c.me)) {
+    const spaces = zoneOnly ? c.g.reviveSpaces(c.me) : c.g.freeSpaces();
+    if (!spaces.length) return;
+    const space = yield c.g.askSpace(c.me, "promptReviveKid", spaces);
+    c.g.reviveKid(c.me, space || spaces[0]);
+    return;
+  }
+  const kids = c.g.tokenKids(c.me);
+  const targets = c.g.reviveSpaces(c.me);
+  if (!kids.length || !targets.length) return;
+  const from =
+    kids.length === 1
+      ? kids[0].space
+      : yield c.g.askSpace(
+          c.me,
+          "promptRelocateKid",
+          kids.map((kid) => kid.space),
+        );
+  const kid = kids.find((item) => item.space === from) || kids[0];
+  const to = yield c.g.askSpace(c.me, "promptReviveKid", targets);
+  c.g.placeFighter(c.me, kid.fighter, to || targets[0]);
 }
 
 export const cardEffects = {
