@@ -1525,12 +1525,14 @@
         </div>
       </div>
     </template>
+    <GameChat v-if="online && netState.foe" />
   </div>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import GameHistory from "../GameHistory.vue";
+import GameChat from "../GameChat.vue";
 
 const props = defineProps({
   resultLabel: { type: String, default: "" },
