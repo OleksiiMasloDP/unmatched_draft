@@ -14,13 +14,15 @@ import {
   MIN_DECK,
   PACK_COUNT,
   PACK_SIZE,
+  REROLL_PRICE,
+  BATTLE_GOLD,
+  bonusGold,
   REWARD_CHOICES,
   START_GOLD,
   cardPrice,
   events,
   heroEvents,
   levels,
-  removePrice,
   themes,
 } from "../rogueData.js";
 import { useGame } from "./useGame.js";
@@ -269,8 +271,6 @@ function makeShop() {
       price: cardPrice(card),
       sold: false,
     })),
-    removed: 0,
-    picking: false,
   };
 }
 
@@ -456,7 +456,7 @@ export function useRogue() {
         );
         const kind = run.enemy?.kind || "fight";
         run.wins += 1;
-        run.gold += kind === "boss" ? 80 : kind === "elite" ? 50 : 10;
+        run.gold += BATTLE_GOLD[kind] ?? BATTLE_GOLD.fight;
         if (kind === "boss") {
           endRun(true);
         } else if (kind === "fight") {
@@ -504,19 +504,23 @@ export function useRogue() {
     return run.phase === "rest" && run.hp < run.maxHp;
   }
 
-  function canRestRemove() {
-    return run.phase === "rest" && run.deck.length > MIN_DECK;
-  }
-
   function restHeal() {
     if (!canRestHeal()) return;
     run.hp = Math.min(run.maxHp, run.hp + healAmount());
     finishNode();
   }
 
-  function restRemove() {
-    if (!canRestRemove()) return;
-    run.rest = { mode: "remove" };
+  function restForage() {
+    if (run.phase !== "rest") return;
+    const options = pickMany(eventPool(), 3).map((card) => card.id);
+    if (!options.length) return;
+    run.rest = { mode: "forage", options };
+    save();
+  }
+
+  function restSwap() {
+    if (run.phase !== "rest") return;
+    run.rest = { mode: "swapPick" };
     save();
   }
 
@@ -527,8 +531,26 @@ export function useRogue() {
   }
 
   function restPick(cardId) {
-    if (run.phase !== "rest" || run.rest?.mode !== "remove") return;
-    removeCard(cardId);
+    if (run.phase !== "rest" || run.rest?.mode !== "swapPick") return;
+    if (!run.deck.includes(cardId)) return;
+    const options = pickMany(eventPool(), 3).map((card) => card.id);
+    if (!options.length) return;
+    run.rest = { mode: "swapNew", out: cardId, options };
+    save();
+  }
+
+  function restTake(cardId) {
+    if (run.phase !== "rest") return;
+    const rest = run.rest;
+    if (!rest?.options?.includes(cardId)) return;
+    if (rest.mode === "swapNew") {
+      const index = run.deck.indexOf(rest.out);
+      if (index < 0) return;
+      run.deck.splice(index, 1);
+    } else if (rest.mode !== "forage") {
+      return;
+    }
+    run.deck.push(cardId);
     finishNode();
   }
 
@@ -547,27 +569,12 @@ export function useRogue() {
     save();
   }
 
-  function startShopRemove() {
+  function rerollShop() {
     if (run.phase !== "shop") return;
-    if (run.gold < removePrice(run.shop.removed)) return;
-    if (run.deck.length <= MIN_DECK) return;
-    run.shop.picking = true;
+    if (run.gold < REROLL_PRICE) return;
+    run.gold -= REROLL_PRICE;
+    makeShop();
     save();
-  }
-
-  function shopRemove(cardId) {
-    if (run.phase !== "shop" || !run.shop.picking) return;
-    const price = removePrice(run.shop.removed);
-    if (run.gold < price) return;
-    run.gold -= price;
-    removeCard(cardId);
-    run.shop.removed += 1;
-    run.shop.picking = false;
-    save();
-  }
-
-  function cancelShopRemove() {
-    if (run.shop) run.shop.picking = false;
   }
 
   const eventData = () => {
@@ -617,7 +624,7 @@ export function useRogue() {
 
   function applyOutcome(outcome) {
     const before = run.gold;
-    run.gold = Math.max(0, run.gold + (outcome.gold || 0));
+    run.gold = Math.max(0, run.gold + bonusGold(outcome.gold || 0));
     run.event.gold += run.gold - before;
     if (outcome.health) {
       const hpBefore = run.hp;
@@ -687,7 +694,7 @@ export function useRogue() {
       removeCard(cardId);
       run.event.removed = cardId;
       const before = run.gold;
-      run.gold += choice?.gold || 0;
+      run.gold += bonusGold(choice?.gold || 0);
       run.event.gold += run.gold - before;
       run.event.result = choice?.text || { en: "Done.", ua: "Готово." };
     } else {
@@ -731,8 +738,7 @@ export function useRogue() {
     hpScale,
     foeScale,
     botLevelFor,
-    constants: { BASE_DECK, MIN_DECK },
-    removePrice,
+    constants: { BASE_DECK, MIN_DECK, REROLL_PRICE },
     startRun,
     pickHero,
     confirmDeck,
@@ -747,15 +753,14 @@ export function useRogue() {
     leavePacks,
     restPick,
     restHeal,
-    restRemove,
+    restForage,
+    restSwap,
+    restTake,
     restBack,
     canRestHeal,
-    canRestRemove,
     healAmount,
     buy,
-    startShopRemove,
-    shopRemove,
-    cancelShopRemove,
+    rerollShop,
     chooseEvent,
     eventPick,
     skipEventPick,

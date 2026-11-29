@@ -233,7 +233,7 @@
           <RogueIcon name="campfire" metal="bronze" size="100%" />
         </div>
         <h2 class="rogue-subtitle">{{ t("rogueRestTitle") }}</h2>
-        <template v-if="run.rest?.mode !== 'remove'">
+        <template v-if="!run.rest || run.rest.mode === 'choose'">
           <p class="rogue-hint">{{ t("rogueRestText") }}</p>
           <div class="rogue-restchoices">
             <button
@@ -255,47 +255,52 @@
                 }}
               </span>
             </button>
-            <button
-              type="button"
-              class="rogue-restchoice"
-              :disabled="!canRestRemove()"
-              @click="restRemove"
-            >
-              <RogueIcon name="ghost" metal="silver" size="48px" />
-              <b>{{ t("rogueRestRemove") }}</b>
-              <span>
-                {{
-                  canRestRemove()
-                    ? t("rogueRestRemoveText")
-                    : t("rogueDeckTooSmall")
-                }}
-              </span>
+            <button type="button" class="rogue-restchoice" @click="restForage">
+              <RogueIcon name="cardDraw" metal="gold" size="48px" />
+              <b>{{ t("rogueRestForage") }}</b>
+              <span>{{ t("rogueRestForageText") }}</span>
             </button>
-          </div>
-          <div
-            v-if="!canRestHeal() && !canRestRemove()"
-            class="rogue-toolbar rogue-center"
-          >
-            <button class="btn btn-success" @click="leave">
-              {{ t("rogueLeave") }}
+            <button type="button" class="rogue-restchoice" @click="restSwap">
+              <RogueIcon name="swapBag" metal="silver" size="48px" />
+              <b>{{ t("rogueRestSwap") }}</b>
+              <span>{{ t("rogueRestSwapText") }}</span>
             </button>
           </div>
         </template>
         <template v-else>
-          <p class="rogue-hint">{{ t("rogueRestPickRemove") }}</p>
+          <p class="rogue-hint">
+            {{
+              run.rest.mode === "forage"
+                ? t("rogueRestPickForage")
+                : run.rest.mode === "swapPick"
+                  ? t("rogueRestPickSwap")
+                  : t("rogueRestPickSwapNew")
+            }}
+          </p>
           <div class="rogue-toolbar rogue-center">
             <button class="rogue-restback" @click="restBack">
               {{ t("rogueRestBack") }}
             </button>
           </div>
           <div class="rogue-cards">
-            <div
-              v-for="(card, i) in myDeck"
-              :key="card.id + i"
-              class="rogue-card rogue-anim"
-            >
-              <PackCard :card="card" clickable @select="restPick" />
-            </div>
+            <template v-if="run.rest.mode === 'swapPick'">
+              <div
+                v-for="(card, i) in myDeck"
+                :key="card.id + i"
+                class="rogue-card rogue-anim"
+              >
+                <PackCard :card="card" clickable @select="restPick" />
+              </div>
+            </template>
+            <template v-else>
+              <div
+                v-for="id in run.rest.options"
+                :key="id"
+                class="rogue-card rogue-anim"
+              >
+                <PackCard :card="getCard(id)" clickable @select="restTake" />
+              </div>
+            </template>
           </div>
         </template>
       </section>
@@ -310,77 +315,52 @@
             <span>{{ t("rogueShopKeeper") }}</span>
           </div>
         </div>
-        <template v-if="!run.shop.picking">
-          <div class="rogue-shelf">
-            <div
-              v-for="(item, i) in run.shop.cards"
-              :key="item.id"
-              class="rogue-ware rogue-anim"
-              :class="{
-                'is-sold': item.sold,
-                'is-poor': run.gold < item.price,
-              }"
-            >
-              <div class="rogue-ware-card">
-                <PackCard :card="getCard(item.id)" />
-                <span v-if="item.sold" class="rogue-sold">
-                  {{ t("rogueShopSold") }}
-                </span>
-              </div>
-              <button
-                class="rogue-price"
-                :disabled="item.sold || run.gold < item.price"
-                @click="buy(i)"
-              >
-                <RogueIcon name="coins" metal="gold" size="1.3em" />
-                <b>{{ item.price }}</b>
-                <small>{{ t("rogueShopBuy") }}</small>
-              </button>
-            </div>
-          </div>
-          <div class="rogue-services">
-            <button
-              class="rogue-service"
-              :disabled="
-                run.gold < removePrice(run.shop.removed) ||
-                run.deck.length <= constants.MIN_DECK
-              "
-              @click="startShopRemove"
-            >
-              <span class="rogue-service-icon">
-                <RogueIcon name="ghost" metal="silver" size="100%" />
+        <div class="rogue-shelf">
+          <div
+            v-for="(item, i) in run.shop.cards"
+            :key="item.id"
+            class="rogue-ware rogue-anim"
+            :class="{
+              'is-sold': item.sold,
+              'is-poor': run.gold < item.price,
+            }"
+          >
+            <div class="rogue-ware-card">
+              <PackCard :card="getCard(item.id)" />
+              <span v-if="item.sold" class="rogue-sold">
+                {{ t("rogueShopSold") }}
               </span>
-              <span>{{ t("rogueShopRemoveSign") }}</span>
-              <b>
-                <RogueIcon name="coins" metal="gold" size="1.1em" />
-                {{ removePrice(run.shop.removed) }}
-              </b>
-            </button>
-            <button class="btn btn-success" @click="leave">
-              {{ t("rogueShopLeave") }}
-            </button>
-          </div>
-        </template>
-        <template v-else>
-          <p class="rogue-hint">{{ t("rogueShopPickRemove") }}</p>
-          <div class="rogue-toolbar">
-            <button
-              class="btn btn-sm btn-outline-secondary"
-              @click="cancelShopRemove"
-            >
-              {{ t("rogueCancel") }}
-            </button>
-          </div>
-          <div class="rogue-cards">
-            <div
-              v-for="(card, i) in myDeck"
-              :key="card.id + i"
-              class="rogue-card"
-            >
-              <PackCard :card="card" clickable @select="shopRemove" />
             </div>
+            <button
+              class="rogue-price"
+              :disabled="item.sold || run.gold < item.price"
+              @click="buy(i)"
+            >
+              <RogueIcon name="coins" metal="gold" size="1.3em" />
+              <b>{{ item.price }}</b>
+              <small>{{ t("rogueShopBuy") }}</small>
+            </button>
           </div>
-        </template>
+        </div>
+        <div class="rogue-services">
+          <button
+            class="rogue-service"
+            :disabled="run.gold < constants.REROLL_PRICE"
+            @click="rerollShop"
+          >
+            <span class="rogue-service-icon">
+              <RogueIcon name="rollingDices" metal="silver" size="100%" />
+            </span>
+            <span>{{ t("rogueShopRerollSign") }}</span>
+            <b>
+              <RogueIcon name="coins" metal="gold" size="1.1em" />
+              {{ constants.REROLL_PRICE }}
+            </b>
+          </button>
+          <button class="btn btn-success" @click="leave">
+            {{ t("rogueShopLeave") }}
+          </button>
+        </div>
       </section>
 
       <section v-else-if="run.phase === 'event' && eventData">
@@ -549,7 +529,6 @@ const {
   foeScale,
   botLevelFor,
   constants,
-  removePrice,
   startRun,
   pickHero,
   confirmDeck,
@@ -564,15 +543,14 @@ const {
   leavePacks,
   restPick,
   restHeal,
-  restRemove,
+  restForage,
+  restSwap,
+  restTake,
   restBack,
   canRestHeal,
-  canRestRemove,
   healAmount,
   buy,
-  startShopRemove,
-  shopRemove,
-  cancelShopRemove,
+  rerollShop,
   chooseEvent,
   eventPick,
   leave,
