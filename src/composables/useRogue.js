@@ -15,6 +15,8 @@ import {
   PACK_COUNT,
   PACK_SIZE,
   REROLL_PRICE,
+  SUPPLIES_GOLD,
+  DICE_PRICE,
   BATTLE_GOLD,
   bonusGold,
   REWARD_CHOICES,
@@ -510,6 +512,54 @@ export function useRogue() {
     finishNode();
   }
 
+  function restSupplies() {
+    if (run.phase !== "rest" || run.rest?.mode !== "choose") return;
+    run.gold += SUPPLIES_GOLD;
+    finishNode();
+  }
+
+  const canRestDice = () =>
+    run.phase === "rest" &&
+    run.rest?.mode === "choose" &&
+    run.gold >= DICE_PRICE;
+
+  function restDice() {
+    if (!canRestDice()) return;
+    run.gold -= DICE_PRICE;
+    const roll = () => 1 + Math.floor(Math.random() * 6);
+    let mine = roll();
+    let theirs = roll();
+    while (mine === theirs) {
+      mine = roll();
+      theirs = roll();
+    }
+    const win = mine > theirs;
+    const keys = ownedKeys();
+    const pool = uniqueByKey(freshPool()).filter((card) => !keys.has(card.key));
+    const options = pickMany(pool, win ? REWARD_CHOICES : 1).map(
+      (card) => card.id,
+    );
+    if (!win && options.length) run.deck.push(options[0]);
+    run.rest = {
+      mode: "dice",
+      mine,
+      theirs,
+      win,
+      options: win ? options : [],
+      got: win ? null : options[0] || null,
+    };
+    save();
+  }
+
+  function restDicePick(cardId) {
+    if (run.phase !== "rest" || run.rest?.mode !== "dice") return;
+    if (!run.rest.win || run.rest.got) return;
+    if (!run.rest.options.includes(cardId)) return;
+    run.deck.push(cardId);
+    run.rest.got = cardId;
+    save();
+  }
+
   function removeCard(cardId) {
     const index = run.deck.indexOf(cardId);
     if (index >= 0 && run.deck.length > MIN_DECK) run.deck.splice(index, 1);
@@ -694,7 +744,7 @@ export function useRogue() {
     hpScale,
     foeScale,
     botLevelFor,
-    constants: { BASE_DECK, MIN_DECK, REROLL_PRICE },
+    constants: { BASE_DECK, MIN_DECK, REROLL_PRICE, SUPPLIES_GOLD, DICE_PRICE },
     startRun,
     pickHero,
     confirmDeck,
@@ -708,6 +758,10 @@ export function useRogue() {
     pickPack,
     leavePacks,
     restHeal,
+    restSupplies,
+    restDice,
+    restDicePick,
+    canRestDice,
     canRestHeal,
     healAmount,
     buy,

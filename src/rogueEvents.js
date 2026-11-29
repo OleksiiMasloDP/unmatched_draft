@@ -5632,6 +5632,702 @@ export const heroEvents = [
       ),
     ],
   },
+  {
+    id: "alice_tea_party",
+    hero: "alice",
+    icon: "bread",
+    tint: "#e07bb5",
+    weight: 1,
+    title: both("The never-ending tea party", "Нескінченне чаювання"),
+    text: both(
+      "A long table in the middle of the road, laid for forty guests and attended by three. A man in a crooked top hat pours tea into a cup that is already full and informs you that it is always six o'clock. A blonde girl in a blue dress stirs her cup with the calm of someone who stopped arguing hours ago.",
+      "Посеред дороги стоїть довгий стіл, накритий на сорок гостей, а сидять за ним троє. Чоловік у кривому циліндрі наливає чай у вже повну чашку й повідомляє, що зараз завжди шоста година. Дівчина в блакитній сукні помішує чай із спокоєм людини, яка давно перестала сперечатися.",
+    ),
+    choices: [
+      {
+        icon: "shakingHands",
+        label: both("Take a seat and play along", "Сісти й підіграти"),
+        outcomes: [
+          out(
+            3,
+            "You answer a riddle that has no answer, and everyone agrees you were right. The girl slides a card across the cloth like a tip.",
+            "Ти відповідаєш на загадку, в якої немає відповіді, і всі погоджуються, що ти мав рацію. Дівчина підсуває по скатертині карту, наче чайові.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "The tea is warm and the hours pass wrongly. You leave rested, and a little confused about your purse.",
+            "Чай теплий, а години минають неправильно. Ти йдеш відпочилим і трохи спантеличеним щодо свого гаманця.",
+            { health: 3, gold: -10 },
+          ),
+        ],
+      },
+      {
+        icon: "twoCoins",
+        label: both("Pay for a cup of tea", "Заплатити за чашку чаю"),
+        cost: 15,
+        outcomes: [
+          out(
+            3,
+            "It is the best tea you have ever tasted. Your wounds feel like someone else's problem.",
+            "Це найсмачніший чай у твоєму житті. Рани тепер здаються чужою проблемою.",
+            { health: 5 },
+          ),
+          out(
+            2,
+            "The man in the hat refunds you twice, for reasons of his own.",
+            "Чоловік у циліндрі повертає тобі гроші двічі, з власних міркувань.",
+            { gold: 40 },
+          ),
+        ],
+      },
+      {
+        icon: "robberHand",
+        label: both(
+          "Pocket a spoon while they argue",
+          "Поцупити ложку, поки вони сперечаються",
+        ),
+        outcomes: [
+          out(
+            3,
+            "The spoon is solid silver. Nobody notices, because nobody ever notices anything here.",
+            "Ложка виявляється зі щирого срібла. Ніхто не помічає, бо тут ніхто нічого не помічає.",
+            { gold: 50 },
+          ),
+          out(
+            2,
+            "The whole table turns to look at you at the same moment. You are asked to leave, loudly, in verse.",
+            "Увесь стіл одночасно обертається до тебе. Тебе просять піти, голосно й віршами.",
+            { gold: -15, health: -2 },
+          ),
+        ],
+      },
+      leave(
+        "You back away. The man in the hat waves goodbye with the teapot, still pouring.",
+        "Ти задкуєш. Чоловік у циліндрі махає на прощання чайником, не переставши наливати.",
+      ),
+    ],
+  },
+  {
+    id: "alice_looking_glass",
+    hero: "alice",
+    icon: "magnifyingGlass",
+    tint: "#6aa7d8",
+    weight: 1,
+    title: both("The mirror that answers back", "Дзеркало, що відповідає"),
+    text: both(
+      "A tall mirror leans against a ruined wall, and your reflection is already walking away from you. In the glass, a girl in a blue dress holds out her hand as if the surface were only water.",
+      "Високе дзеркало стоїть біля зруйнованої стіни, а твоє відображення вже йде геть від тебе. У склі дівчина в блакитній сукні простягає руку, ніби поверхня лише вода.",
+    ),
+    choices: [
+      {
+        icon: "ghost",
+        label: both("Step through the glass", "Ступити в дзеркало"),
+        outcomes: [
+          out(
+            3,
+            "Everything is the wrong way round, including the rules, and that turns out to favor you. You return with a trick that works in reverse.",
+            "Усе навпаки, навіть правила, і це грає тобі на руку. Ти повертаєшся з прийомом, що працює навиворіт.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "You come back out left-handed and missing a few coins from a pocket that was on the right.",
+            "Ти виходиш назад лівшею й без кількох монет із кишені, що була праворуч.",
+            { gold: -20 },
+          ),
+          out(
+            2,
+            "The other side is quiet and cool. You rest there for what feels like a minute and was a whole night.",
+            "По той бік тихо й прохолодно. Ти відпочиваєш там, як тобі здається, хвилину, а минула ціла ніч.",
+            { health: 4 },
+          ),
+        ],
+      },
+      {
+        icon: "crystalBall",
+        label: both(
+          "Ask your reflection for advice",
+          "Попросити поради в відображення",
+        ),
+        outcomes: [
+          out(
+            3,
+            "It tells you exactly what you were about to do, which is oddly reassuring. A card falls out of the frame.",
+            "Воно каже тобі саме те, що ти збирався зробити, і це дивно заспокоює. З рами випадає карта.",
+            { card: "own" },
+          ),
+          out(
+            2,
+            "It tells you that you are the reflection. You decide to think about this later.",
+            "Воно каже, що це ти відображення. Ти вирішуєш подумати над цим пізніше.",
+          ),
+        ],
+      },
+      {
+        icon: "rock",
+        label: both("Smash it", "Розбити його"),
+        outcomes: [
+          out(
+            2,
+            "Seven years of bad luck turn out to be in coins. Mostly.",
+            "Сім років нещастя виявляються в монетах. Здебільшого.",
+            { gold: 55 },
+          ),
+          out(
+            3,
+            "A thousand shards all look at you at once. You decide never to do that again.",
+            "Тисяча уламків одночасно дивиться на тебе. Ти вирішуєш більше так не робити.",
+            { health: -3 },
+          ),
+        ],
+      },
+      leave(
+        "You turn your back on the glass. Behind you, the reflection waves politely.",
+        "Ти повертаєшся до дзеркала спиною. Позаду відображення ввічливо махає рукою.",
+      ),
+    ],
+  },
+  {
+    id: "alice_jabberwock",
+    hero: "alice",
+    icon: "skullCrossedBones",
+    tint: "#8a3fb0",
+    weight: 1,
+    title: both("The Jabberwock's lair", "Лігво Джабервока"),
+    text: both(
+      "Claws as long as scythes are scraped into the bark of every tree. A great jawed shadow dozes inside a cave, and next to it, a small girl in armor too big for her sharpens a vorpal blade and hums a tune that does not rhyme.",
+      "На корі кожного дерева видно подряпини від кігтів завдовжки з коси. У печері дрімає велика щелепата тінь, а поруч мала дівчинка в завеликих латах гострить воргальний меч і наспівує мелодію, що не римується.",
+    ),
+    choices: [
+      {
+        icon: "swordman",
+        label: both("Fight beside her", "Битися поруч із нею"),
+        outcomes: [
+          out(
+            3,
+            "The beast falls with a single clean stroke. She gives you the blade's twin as a trophy: a card to remember it by.",
+            "Звір падає від єдиного чистого удару. Вона дарує тобі двійника меча на згадку: карту, щоб пам'ятати цю битву.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "The Jabberwock wakes early. You win, but only just, and the cave has opinions about your ribs.",
+            "Джабервок прокидається завчасно. Ти перемагаєш, але ледь-ледь, а печера має свою думку щодо твоїх ребер.",
+            { health: -4, gold: 45 },
+          ),
+        ],
+      },
+      {
+        icon: "footsteps",
+        label: both(
+          "Sneak past while it sleeps",
+          "Прокрастися, поки він спить",
+        ),
+        outcomes: [
+          out(
+            3,
+            "You pass a hoard of bones, coins and one very old teacup. The coins are real.",
+            "Ти проходиш повз купу кісток, монет і одну дуже стару чашку. Монети справжні.",
+            { gold: 50 },
+          ),
+          out(
+            2,
+            "A twig snaps. The beast opens one eye, sighs, and goes back to sleep. You are not worth the effort.",
+            "Ламається гілочка. Звір розплющує одне око, зітхає й знову засинає. Ти не вартий зусиль.",
+          ),
+        ],
+      },
+      {
+        icon: "bread",
+        label: both(
+          "Offer the creature a snack",
+          "Запропонувати створінню перекусити",
+        ),
+        cost: 10,
+        outcomes: [
+          out(
+            2,
+            "It purrs, if that is the word. The girl is furious, but a card slips from its mane anyway.",
+            "Воно муркоче, якщо це слово тут доречне. Дівчинка розлючена, але з гриви все одно сповзає карта.",
+            { card: "any" },
+          ),
+          out(
+            3,
+            "It eats the snack and your hand briefly. You keep the hand, but not all of the peace of mind.",
+            "Воно з'їдає перекус і ненадовго твою руку. Руку ти зберігаєш, а от спокій не весь.",
+            { health: -2 },
+          ),
+        ],
+      },
+      leave(
+        "'Another time,' says the girl, without looking up from her blade.",
+        "«Іншим разом», — каже дівчинка, не відриваючись від меча.",
+      ),
+    ],
+  },
+  {
+    id: "moon_three_faces",
+    hero: "moon-knight",
+    icon: "ghost",
+    tint: "#b9c7d4",
+    weight: 1,
+    title: both("Three men in one room", "Троє в одній кімнаті"),
+    text: both(
+      "A cramped flat above a shuttered museum, three chairs around a table and three different coats on three different hooks. A man in a pale suit stares at you, a man in a white hood stares at you, and a bird-skulled figure stares at you, and you realize they all share the same coffee.",
+      "Тісна квартира над зачиненим музеєм, три стільці навколо столу й три різні плащі на трьох різних гачках. Чоловік у блідому костюмі дивиться на тебе, чоловік у білому каптурі дивиться на тебе, і постать із пташиним черепом дивиться на тебе, а ти розумієш, що кава в них одна на всіх.",
+    ),
+    choices: [
+      {
+        icon: "shakingHands",
+        label: both(
+          "Ask the one in the suit for help",
+          "Попросити допомоги в того, що в костюмі",
+        ),
+        outcomes: [
+          out(
+            3,
+            "He is polite and very tired. He opens a drawer and hands you a card, and a few coins that rattle in the same drawer as a pair of spare masks.",
+            "Він ввічливий і дуже втомлений. Відкриває шухляду й подає тобі карту та кілька монет, що брязкають поряд із парою запасних масок.",
+            { card: "ally", gold: 20 },
+          ),
+          out(
+            2,
+            "He makes you a sandwich and stares for a while. It is the strangest kindness of your journey.",
+            "Він робить тобі бутерброд і довго мовчки дивиться. Це найдивніша доброта у твоїй подорожі.",
+            { health: 3 },
+          ),
+        ],
+      },
+      {
+        icon: "muscleUp",
+        label: both(
+          "Challenge the hooded one to a sparring match",
+          "Викликати того, що в каптурі, на спарринг",
+        ),
+        outcomes: [
+          out(
+            3,
+            "He moves like a thought you were about to have. You lose, and learn more than you would have winning.",
+            "Він рухається, як думка, яку ти ще не встиг подумати. Ти програєш і дізнаєшся більше, ніж за перемоги.",
+            { card: "own", health: -3 },
+          ),
+          out(
+            2,
+            "You land one blow. He laughs, the cheerful laugh of someone who has been told he does not exist.",
+            "Ти влучаєш одним ударом. Він сміється веселим сміхом людини, якій сказали, що її не існує.",
+            { gold: 35 },
+          ),
+        ],
+      },
+      {
+        icon: "skullStaff",
+        label: both(
+          "Bow to the bird-skulled one",
+          "Вклонитися тому, що з пташиним черепом",
+        ),
+        cost: 15,
+        outcomes: [
+          out(
+            2,
+            "A voice older than the city says your name as if it were a debt that has just been settled. You feel lighter and a little watched.",
+            "Голос, старший за місто, вимовляє твоє ім'я, ніби борг, який щойно сплатили. Ти почуваєшся легшим і трохи під наглядом.",
+            { health: 5 },
+          ),
+          out(
+            2,
+            "The figure presses a card into your palm without a word. It is warm, as if it had been held a long time.",
+            "Постать мовчки вкладає тобі в долоню карту. Вона тепла, ніби її довго тримали.",
+            { card: "ally" },
+          ),
+        ],
+      },
+      leave(
+        "You back out of the room. Three voices say 'goodnight' at the same time, one of them a little late.",
+        "Ти задкуєш із кімнати. Три голоси одночасно кажуть «на добраніч», один із них трохи запізнюється.",
+      ),
+    ],
+  },
+  {
+    id: "moon_rooftops",
+    hero: "moon-knight",
+    icon: "sun",
+    tint: "#8fb4d9",
+    weight: 1,
+    title: both("Rooftops under the moon", "Дахи під місяцем"),
+    text: both(
+      "The city is a staircase of chimneys. A white cape snaps in the wind on the far edge of a roof, and a voice you can hear but cannot place says that tonight is a good night for a long jump.",
+      "Місто схоже на сходи з димарів. На дальньому краю даху на вітрі тріпоче білий плащ, а голос, який ти чуєш, але не можеш визначити, каже, що сьогодні гарна ніч для довгого стрибка.",
+    ),
+    choices: [
+      {
+        icon: "footsteps",
+        label: both("Follow him across the rooftops", "Піти за ним дахами"),
+        outcomes: [
+          out(
+            3,
+            "You learn a way of moving that feels like falling in a chosen direction. It translates well into a card.",
+            "Ти вчишся рухатися так, ніби падаєш у вибраному напрямку. Це чудово переноситься на карту.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "You misjudge the third jump. The awning on the street below is soft, mostly.",
+            "Ти помиляєшся з третім стрибком. Тент на вулиці внизу м'який, переважно.",
+            { health: -4 },
+          ),
+        ],
+      },
+      {
+        icon: "crystalBall",
+        label: both(
+          "Ask him who he really is",
+          "Спитати його, ким він насправді є",
+        ),
+        outcomes: [
+          out(
+            3,
+            "'Depends on the hour,' he says, and gives you a coin for asking an honest question.",
+            "«Залежить від години», — каже він і дає тобі монету за чесне запитання.",
+            { gold: 45 },
+          ),
+          out(
+            2,
+            "He says three answers in three different voices and then falls silent, embarrassed.",
+            "Він вимовляє три відповіді трьома різними голосами й замовкає, зніяковівши.",
+          ),
+        ],
+      },
+      {
+        icon: "robberMask",
+        label: both(
+          "Lift a purse from a passing thief",
+          "Поцупити гаманець у злодія, що проходить повз",
+        ),
+        outcomes: [
+          out(
+            3,
+            "The thief was carrying a haul stolen from other thieves. You return it to no one.",
+            "Злодій ніс здобич, украдену в інших злодіїв. Ти не повертаєш її нікому.",
+            { gold: 60 },
+          ),
+          out(
+            2,
+            "A white shape drops from the dark and takes the purse back. 'Not tonight,' it says. It is polite about it.",
+            "Біла постать падає з темряви й забирає гаманець. «Не сьогодні», — каже вона. Ввічливо.",
+            { gold: -10 },
+          ),
+        ],
+      },
+      leave(
+        "You stay on the street. The cape passes overhead and for a moment the moon looks a little less lonely.",
+        "Ти лишаєшся на вулиці. Плащ пролітає над головою, і на мить місяць виглядає менш самотнім.",
+      ),
+    ],
+  },
+  {
+    id: "moon_therapy",
+    hero: "moon-knight",
+    icon: "bookPile",
+    tint: "#9aa9b5",
+    weight: 1,
+    title: both("The sandstone confessional", "Піщаник сповіді"),
+    text: both(
+      "A hall of pale stone, hieroglyphs crawling up the walls like ivy. A figure sits with its back to you on a low bench and says, without turning, that the first rule of this place is that you are not supposed to be here.",
+      "Зала з блідого каменю, ієрогліфи повзуть стінами, мов плющ. Постать сидить до тебе спиною на низькій лаві й каже, не обертаючись, що перше правило цього місця: тобі тут бути не слід.",
+    ),
+    choices: [
+      {
+        icon: "openBook",
+        label: both("Read the hieroglyphs", "Прочитати ієрогліфи"),
+        outcomes: [
+          out(
+            3,
+            "The wall tells an old story about a man who stood up after dying. It is quite short and very helpful.",
+            "Стіна розповідає стару історію про чоловіка, який підвівся після смерті. Вона досить коротка й дуже корисна.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "The symbols rearrange themselves while you look. You leave with a headache and a coin you did not have before.",
+            "Символи перебудовуються, поки ти дивишся. Ти йдеш із головним болем і монетою, якої раніше не мав.",
+            { health: -2, gold: 25 },
+          ),
+        ],
+      },
+      {
+        icon: "monkFace",
+        label: both("Sit beside the figure", "Сісти поруч із постаттю"),
+        outcomes: [
+          out(
+            3,
+            "You sit together for a long time and say nothing. When you stand, something in your chest is quieter.",
+            "Ви довго сидите разом і мовчите. Коли ти підводишся, щось у грудях стає тихішим.",
+            { health: 5 },
+          ),
+          out(
+            2,
+            "It tells you the strangest story you have ever heard, and then asks if you believe it. You say yes. It seems relieved.",
+            "Воно розповідає найдивнішу історію, яку ти чув, а потім питає, чи віриш ти. Ти кажеш «так». Воно, здається, відчуває полегшення.",
+            { card: "any" },
+          ),
+        ],
+      },
+      {
+        icon: "twoCoins",
+        label: both(
+          "Leave an offering on the altar",
+          "Залишити підношення на вівтарі",
+        ),
+        cost: 20,
+        outcomes: [
+          out(
+            2,
+            "The stone accepts it with a low hum. A cold light settles on your shoulders like a cloak.",
+            "Камінь приймає його тихим гулом. Холодне світло лягає тобі на плечі, мов плащ.",
+            { health: 4, card: "ally" },
+          ),
+          out(
+            2,
+            "The offering vanishes. Moments later it comes back, doubled, as if from a very distant account.",
+            "Підношення зникає. Через мить воно повертається вдвічі більшим, ніби з дуже далекого рахунку.",
+            { gold: 50 },
+          ),
+        ],
+      },
+      leave(
+        "You back toward the door. 'Come back when you remember,' says the figure.",
+        "Ти задкуєш до дверей. «Повертайся, коли згадаєш», — каже постать.",
+      ),
+    ],
+  },
+  {
+    id: "mikey_pizza",
+    hero: "michelangelo",
+    icon: "bread",
+    tint: "#f08a24",
+    weight: 1,
+    title: both("Midnight delivery", "Опівнічна доставка"),
+    text: both(
+      "A manhole cover lifts and four green hands pass a very large, very warm box up into the street. A cheerful voice from below says that it is for you, and that you should hurry, because a pizza has a very limited window of greatness.",
+      "Каналізаційний люк піднімається, і чотири зелені руки передають на вулицю дуже велику й дуже теплу коробку. Веселий голос знизу каже, що це для тебе, і що слід поспішити, бо піца має дуже обмежене вікно величі.",
+    ),
+    choices: [
+      {
+        icon: "bread",
+        label: both("Dig in right now", "Одразу взятися за піцу"),
+        outcomes: [
+          out(
+            3,
+            "It is the best slice of your life. You feel ready for anything, and the voice below throws up a card as a bonus.",
+            "Це найкращий шматок у твоєму житті. Ти почуваєшся готовим до всього, а голос знизу кидає тобі ще й карту.",
+            { health: 4, card: "ally" },
+          ),
+          out(
+            2,
+            "You are far too enthusiastic. There is cheese on your armor for the rest of the journey.",
+            "Ти надто завзятий. Решту подорожі на твоїх латах лишається сир.",
+            { health: 2 },
+          ),
+        ],
+      },
+      {
+        icon: "twoCoins",
+        label: both("Tip the delivery crew", "Дати чайові доставці"),
+        cost: 15,
+        outcomes: [
+          out(
+            3,
+            "The crew whoops. A card fires up out of the manhole, followed by a small shower of confetti.",
+            "Команда кричить від захвату. З люка вистрибує карта, а слідом легка злива конфетті.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "They give you the secret sauce recipe, and also some gold, which is the real treasure.",
+            "Вони віддають тобі рецепт секретного соусу, а ще трохи золота, яке і є справжнім скарбом.",
+            { gold: 45 },
+          ),
+        ],
+      },
+      {
+        icon: "shakingHands",
+        label: both("Ask about the pizza box", "Спитати про коробку"),
+        outcomes: [
+          out(
+            3,
+            "A voice says there is a lot more where that came from, then falls silent, mouth full.",
+            "Голос каже, що там набагато більше, ніж здається, і замовкає з повним ротом.",
+            { gold: 35 },
+          ),
+          out(
+            2,
+            "The box turns out to hold only the box. It is delicious cardboard, apparently.",
+            "У коробці виявляється лише коробка. Це смачний картон, схоже.",
+          ),
+        ],
+      },
+      leave(
+        "You close the box carefully and put it back. The manhole cover drops with a soft, disappointed thunk.",
+        "Ти обережно закриваєш коробку й повертаєш її. Люк із тихим розчарованим стуком опускається.",
+      ),
+    ],
+  },
+  {
+    id: "mikey_sewer",
+    hero: "michelangelo",
+    icon: "torch",
+    tint: "#4a9d4f",
+    weight: 1,
+    title: both("The sewer dojo", "Канальне додзьо"),
+    text: both(
+      "Down a ladder, past a drip that has been dripping since before your grandparents, a wide stone room shines with candlelight. Four shapes in orange, purple, blue and red practice in the dark, and one of them, the orange one, waves at you with a nunchaku that does not stop spinning.",
+      "Униз по драбині, повз краплю, що капає ще з часів, коли твої бабусі й дідусі були молодими, світиться свічками широка кам'яна кімната. Четверо постатей в оранжевому, фіолетовому, синьому й червоному тренуються в темряві, а одна, оранжева, махає тобі нунчаками, що не припиняють крутитися.",
+    ),
+    choices: [
+      {
+        icon: "punch",
+        label: both("Join the training", "Приєднатися до тренування"),
+        outcomes: [
+          out(
+            3,
+            "You learn a move named after a sound effect. It works great, which is the most important thing about it.",
+            "Ти вчиш прийом, названий на честь звукового ефекту. Він працює чудово, і це найважливіше.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "You spend two hours getting thrown over a shoulder. You are sore, and a little smarter.",
+            "Ти дві години літаєш через плече. Тобі болить, але ти трохи розумніший.",
+            { health: -3, card: "own" },
+          ),
+        ],
+      },
+      {
+        icon: "robberHand",
+        label: both(
+          "Borrow a pizza slice from the table",
+          "Позичити шматок піци зі столу",
+        ),
+        outcomes: [
+          out(
+            3,
+            "Nobody saw you. The slice was still warm. Nobody saw you.",
+            "Ніхто тебе не бачив. Шматок був ще теплий. Ніхто тебе не бачив.",
+            { health: 3, gold: 20 },
+          ),
+          out(
+            2,
+            "A very serious turtle looks at you for a very long time. You pay a small tax in pride.",
+            "Дуже серйозна черепаха довго на тебе дивиться. Ти сплачуєш невеликий податок гордістю.",
+            { gold: -15 },
+          ),
+        ],
+      },
+      {
+        icon: "shakingHands",
+        label: both(
+          "Trade stories over a snack",
+          "Обмінятися історіями за перекусом",
+        ),
+        cost: 10,
+        outcomes: [
+          out(
+            3,
+            "They tell you everything about the best fights of their lives. In return, you get a card and a high five.",
+            "Вони розповідають усе про найкращі бої свого життя. У відповідь ти отримуєш карту й «дай п'ять».",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "The orange one slips you a coin 'for the road' and winks, though it is hard to tell with a mask.",
+            "Оранжевий потай дає тобі монету «на дорогу» й підморгує, хоча крізь маску важко зрозуміти.",
+            { gold: 40 },
+          ),
+        ],
+      },
+      leave(
+        "'Cowabunga, dude!' calls the orange one from the dark as you climb back up.",
+        "«Кавабанґа, друже!» гукає оранжевий із темряви, поки ти видираєшся вгору.",
+      ),
+    ],
+  },
+  {
+    id: "mikey_party",
+    hero: "michelangelo",
+    icon: "laurels",
+    tint: "#f5b22e",
+    weight: 1,
+    title: both("The rooftop party", "Вечірка на даху"),
+    text: both(
+      "Music thumps from a flat rooftop strung with lights. A reporter in a yellow jacket is trying to interview a very tall green party-goer who is balancing a pizza on each hand and has apparently decided to be everyone's best friend.",
+      "З плаского даху, обвішаного ліхтариками, лунає музика. Репортерка в жовтій куртці намагається взяти інтерв'ю в дуже високого зеленого гостя, що балансує по піці на кожній руці й, схоже, вирішив стати найкращим другом для всіх.",
+    ),
+    choices: [
+      {
+        icon: "cardPlay",
+        label: both("Join the dance floor", "Піти танцювати"),
+        outcomes: [
+          out(
+            3,
+            "Three songs later you have new friends and a card someone left in your pocket as a thank-you.",
+            "Через три пісні в тебе нові друзі й карта, яку хтось підсунув тобі в кишеню на подяку.",
+            { card: "ally", health: 2 },
+          ),
+          out(
+            2,
+            "You dance extremely well for a stranger. The crowd tips you generously.",
+            "Ти танцюєш неймовірно добре для незнайомця. Натовп щедро кидає тобі чайові.",
+            { gold: 45 },
+          ),
+        ],
+      },
+      {
+        icon: "crystalBall",
+        label: both(
+          "Help the reporter with her interview",
+          "Допомогти репортерці з інтерв'ю",
+        ),
+        outcomes: [
+          out(
+            3,
+            "She leans in and slips you a card with a wink. 'You never know when you might need a story,' she says.",
+            "Вона нахиляється й підморгуючи підсуває тобі карту. «Ніколи не знаєш, коли знадобиться історія», — каже вона.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "The tall green guest hijacks the camera and tells everyone about his favorite toppings. It goes viral. You are paid in coins, not fame.",
+            "Високий зелений гість перехоплює камеру й розповідає всім про свої улюблені начинки. Це набирає популярності. Тобі платять монетами, а не славою.",
+            { gold: 35 },
+          ),
+        ],
+      },
+      {
+        icon: "twoCoins",
+        label: both("Buy a round for everyone", "Купити всім по колу"),
+        cost: 25,
+        outcomes: [
+          out(
+            3,
+            "The rooftop erupts. A tall green hand gives you a bear hug and a card, and you walk away feeling excellent.",
+            "Дах вибухає. Висока зелена рука обіймає тебе й вручає карту, а ти йдеш, почуваючись чудово.",
+            { card: "ally", health: 3 },
+          ),
+          out(
+            2,
+            "Someone buys the next round with a huge tip. Net result: you are ahead, by a lot.",
+            "Хтось ставить наступне коло й залишає гору чайових. Підсумок: ти в плюсі, і то вельми.",
+            { gold: 60 },
+          ),
+        ],
+      },
+      leave(
+        "You slip away before the confetti cannon goes off. You still get covered, but you are far away.",
+        "Ти тихо йдеш, поки не вистрілила конфетті-гармата. Конфетті все одно тебе накриває, але ти вже далеко.",
+      ),
+    ],
+  },
 ];
 
 export const eventArts = {
@@ -5701,4 +6397,13 @@ export const eventArts = {
   medusa_statues: "Medusa/gaze_of_stone",
   medusa_harpies: "Medusa/the_hounds_of_mighty_zeus",
   medusa_mirror: "Medusa/a_momentary_glance",
+  alice_tea_party: "Alice/mad_as_a_hatter",
+  alice_looking_glass: "Alice/looking_glass",
+  alice_jabberwock: "Alice/jaws_that_bite",
+  moon_three_faces: "Moon Knight/im_not_real",
+  moon_rooftops: "Moon Knight/travelers_of_the_night",
+  moon_therapy: "Moon Knight/madness_will_keep_you_alive",
+  mikey_pizza: "Michelangelo/guaranteed_delivery",
+  mikey_sewer: "Michelangelo/heroes_in_a_half_shell",
+  mikey_party: "Michelangelo/michelangelo_is_a_party_dude",
 };

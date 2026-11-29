@@ -234,32 +234,103 @@
         </div>
         <h2 class="rogue-subtitle">{{ t("rogueRestTitle") }}</h2>
         <p class="rogue-hint">{{ t("rogueRestText") }}</p>
-        <div class="rogue-restchoices">
-          <button
-            type="button"
-            class="rogue-restchoice"
-            :disabled="!canRestHeal()"
-            @click="restHeal"
+        <div v-if="run.rest?.mode === 'dice'" class="rogue-restdice">
+          <div class="rogue-dice-row">
+            <div class="rogue-dice">
+              <RogueIcon name="rollingDices" metal="gold" size="56px" />
+              <b>{{ t("rogueDiceYou") }}: {{ run.rest.mine }}</b>
+            </div>
+            <div class="rogue-dice">
+              <RogueIcon name="rollingDices" metal="bronze" size="56px" />
+              <b>{{ t("rogueDiceStranger") }}: {{ run.rest.theirs }}</b>
+            </div>
+          </div>
+          <p class="rogue-hint">
+            {{
+              run.rest.win
+                ? run.rest.got
+                  ? t("rogueDiceWonTaken")
+                  : t("rogueDiceWon")
+                : t("rogueDiceLost")
+            }}
+          </p>
+          <div v-if="run.rest.win && !run.rest.got" class="rogue-rewards">
+            <div
+              v-for="card in cardsOf(run.rest.options)"
+              :key="card.id"
+              class="rogue-card rogue-reward rogue-anim"
+            >
+              <PackCard :card="card" clickable @select="restDicePick" />
+            </div>
+          </div>
+          <div v-else-if="run.rest.got" class="rogue-rewards">
+            <div class="rogue-card rogue-reward rogue-anim">
+              <PackCard :card="cardsOf([run.rest.got])[0]" />
+            </div>
+          </div>
+          <div
+            v-if="run.rest.got || !run.rest.options.length"
+            class="rogue-toolbar rogue-center"
           >
-            <RogueIcon name="heartPlus" metal="ruby" size="48px" />
-            <b>{{ t("rogueRestHeal") }}</b>
-            <span>
-              {{
-                canRestHeal()
-                  ? t("rogueRestHealText")
-                      .replace("{n}", healAmount())
-                      .replace("{hp}", run.hp)
-                      .replace("{max}", run.maxHp)
-                  : t("rogueRestHealFull")
-              }}
-            </span>
-          </button>
+            <button class="btn btn-success" @click="leave">
+              {{ t("rogueLeave") }}
+            </button>
+          </div>
         </div>
-        <div v-if="!canRestHeal()" class="rogue-toolbar rogue-center">
-          <button class="btn btn-success" @click="leave">
-            {{ t("rogueLeave") }}
-          </button>
-        </div>
+        <template v-else>
+          <div class="rogue-restchoices">
+            <button
+              type="button"
+              class="rogue-restchoice"
+              :disabled="!canRestHeal()"
+              @click="restHeal"
+            >
+              <RogueIcon name="heartPlus" metal="ruby" size="48px" />
+              <b>{{ t("rogueRestHeal") }}</b>
+              <span>
+                {{
+                  canRestHeal()
+                    ? t("rogueRestHealText")
+                        .replace("{n}", healAmount())
+                        .replace("{hp}", run.hp)
+                        .replace("{max}", run.maxHp)
+                    : t("rogueRestHealFull")
+                }}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="rogue-restchoice"
+              @click="restSupplies"
+            >
+              <RogueIcon name="twoCoins" metal="gold" size="48px" />
+              <b>{{ t("rogueRestSupplies") }}</b>
+              <span>{{
+                t("rogueRestSuppliesText").replace(
+                  "{n}",
+                  constants.SUPPLIES_GOLD,
+                )
+              }}</span>
+            </button>
+            <button
+              type="button"
+              class="rogue-restchoice"
+              :disabled="!canRestDice()"
+              @click="restDice"
+            >
+              <RogueIcon name="rollingDices" metal="bronze" size="48px" />
+              <b>{{ t("rogueRestDice") }}</b>
+              <span>{{
+                t("rogueRestDiceText").replace("{n}", constants.DICE_PRICE)
+              }}</span>
+            </button>
+          </div>
+          <div v-if="!canRestHeal()" class="rogue-toolbar rogue-center">
+            <button class="btn btn-success" @click="leave">
+              {{ t("rogueLeave") }}
+            </button>
+          </div>
+        </template>
       </section>
 
       <section v-else-if="run.phase === 'shop'" class="rogue-shop">
@@ -499,9 +570,10 @@ const {
   pickPack,
   leavePacks,
   restHeal,
-  restForage,
-  restSwap,
-  restTake,
+  restSupplies,
+  restDice,
+  restDicePick,
+  canRestDice,
   canRestHeal,
   healAmount,
   buy,
@@ -1324,6 +1396,20 @@ onBeforeUnmount(() => {
 .rogue-restchoice span {
   font-size: 0.85rem;
   color: var(--text-dim);
+}
+
+.rogue-dice-row {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 12px 0;
+}
+
+.rogue-dice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .rogue-restscene .rogue-cards {

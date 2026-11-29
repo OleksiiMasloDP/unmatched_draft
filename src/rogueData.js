@@ -233,5 +233,7 @@ export const cardPrice = (card) =>
   20 + (card.value ?? 3) * 5 + (card.boost ?? 0) * 3;
 
 export const REROLL_PRICE = 15;
+export const SUPPLIES_GOLD = 45;
+export const DICE_PRICE = 25;
 
 export { events, heroEvents } from "./rogueEvents.js";
