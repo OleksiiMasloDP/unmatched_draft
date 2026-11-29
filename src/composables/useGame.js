@@ -410,6 +410,19 @@ function buryKids(player) {
 }
 
 let combatHit = false;
+
+const IDENTITIES = ["moon", "khonshu", "mr"];
+
+function changeIdentity(player) {
+  const state = pl(player);
+  if (hero(player).id !== "moon-knight") return;
+  const next = IDENTITIES[(IDENTITIES.indexOf(state.identity) + 1) % 3];
+  state.identity = next;
+  log("logIdentity", { player });
+}
+
+const isKhonshu = (player) =>
+  hero(player).id === "moon-knight" && pl(player).identity === "khonshu";
 function noteReveal(player, id, kind = "reveal") {
   if (game.combat?.reveals)
     game.combat.reveals.push({ player, cardId: id, kind });
@@ -424,6 +437,7 @@ function damage(player, amount, fighter = cur[player]) {
   ) {
     return;
   }
+  if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
   if (fighter !== "hero") {
     const kid = kidOf(player, fighter);
     if (!kid || kid.down) return;
@@ -1650,6 +1664,15 @@ const api = {
     state.size = state.size === "big" ? "small" : "big";
     log(state.size === "big" ? "logSizeBig" : "logSizeSmall", { player });
   },
+  changeIdentity: (player) => changeIdentity(player),
+  discardDeckCard: (player, id) => {
+    const target = pl(player);
+    const index = target.deck.indexOf(id);
+    if (index === -1) return;
+    target.deck.splice(index, 1);
+    target.discard.push(id);
+    log("logDiscard", { player, card: getCard(id).name, cardId: id });
+  },
   tokenKids: (player) =>
     pl(player)
       .sidekicks.filter((kid) => !kid.down && kid.hp > 0 && isTokenKid(kid))
@@ -1928,6 +1951,9 @@ function* startTurn() {
   if (hero(me).id === "ms-marvel") {
     yield* walk(me, me, 1, "promptStretchy");
   }
+  if (hero(me).id === "moon-knight" && pl(me).identity === "moon") {
+    yield* walk(me, me, 2, "promptMoonMove", { fighter: "hero" });
+  }
   if (hero(me).id === "dr-jill-trent") {
     const pick = yield askChoice(me, "promptGadget", [
       { value: "hypnoray", label: "gadgetHypnoray" },
@@ -2085,6 +2111,7 @@ function* conveyor() {
 
 function* endTurn() {
   const me = game.turn;
+  changeIdentity(me);
   if (hero(me).id === "deadman-danny" && pl(me).heat >= 3) {
     activeCard = hero(me).passive.name;
     log("logOverheatBurn", { player: me });
@@ -2868,6 +2895,24 @@ function* attack(me) {
         extras[player].push({ name: heroPassiveName(player), n });
       }
     }
+    if (
+      !locked[player] &&
+      !ignored[player] &&
+      hero(player).id === "moon-knight" &&
+      combat.fighters[player] === "hero"
+    ) {
+      const identity = pl(player).identity;
+      const n =
+        identity === "khonshu" && player === me
+          ? 2
+          : identity === "mr" && player !== me
+            ? 1
+            : 0;
+      if (n) {
+        total += n;
+        extras[player].push({ name: heroPassiveName(player), n });
+      }
+    }
     combat.values[player] = total;
   }
   const terrain = game.combat.terrain;
@@ -3273,6 +3318,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       hp: data.hp,
       maxHp: data.hp,
       size: null,
+      identity: data.id === "moon-knight" ? "moon" : null,
       space: active.map.starts[player],
       sidekicks: data.sidekick
         ? Array.from(

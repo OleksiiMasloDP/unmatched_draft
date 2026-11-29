@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "moon-knight": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["i-m-not-real", "fist-of-khonshu"],
+    boostHand: 3,
+  },
   "winter-soldier": { style: BOT_STYLES.PASS },
   "doctor-strange": { style: BOT_STYLES.PASS },
   "dr-jill-trent": { style: BOT_STYLES.PASS },

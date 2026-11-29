@@ -754,6 +754,96 @@ export const cardEffects = {
     },
   },
 
+  "let-your-insanity-guide-you": {
+    *after(c) {
+      const id = c.g.discardTopId(c.me);
+      if (id) c.g.draw(c.me, c.g.cardBoost(id));
+    },
+  },
+
+  "we-re-all-in-this-together": {
+    *after(c) {
+      if (c.combat.won[c.me]) c.g.draw(c.me, 1);
+    },
+  },
+
+  "travelers-of-the-night": {
+    *scheme(c) {
+      const who = yield* c.g.actor(c);
+      yield* c.g.walk(c.me, c.me, 4, "promptMoveSpace", {
+        through: true,
+        fighter: who,
+      });
+      c.g.gainAction(1);
+    },
+  },
+
+  "madness-will-keep-you-alive": {
+    *scheme(c) {
+      const who = yield* c.g.actor(c);
+      c.g.heal(c.me, 2, who);
+      if (c.g.movedThisTurn(c.me, who)) c.g.gainAction(1);
+    },
+  },
+
+  "fist-of-khonshu": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      yield* c.g.walk(c.me, c.foe, 4, "promptMoveFoe");
+    },
+  },
+
+  "past-and-present-intermingle": {
+    value: (c, value) => {
+      const pile = c.g.discardOf(c.me);
+      return pile.length ? value + c.g.cardBoost(pile[pile.length - 1]) : value;
+    },
+  },
+
+  "i-m-not-real": {
+    *after(c) {
+      const ok = yield c.g.askConfirm(c.me, "promptChangeIdentity");
+      if (ok) c.g.changeIdentity(c.me);
+    },
+  },
+
+  "that-s-why-i-always-win": {
+    canBoost: () => true,
+  },
+
+  "that-s-the-part-i-like": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const top = c.g.topCards(c.foe, 3);
+      if (!top.length) return;
+      const ok = yield c.g.askConfirm(c.me, "promptPartILike");
+      if (!ok) return;
+      for (const id of top) c.g.logRevealTop(c.me, id);
+      const [dropped] = yield c.g.askCards(
+        c.me,
+        "promptPartILikeDiscard",
+        top,
+        {
+          min: 1,
+          max: 1,
+        },
+      );
+      c.g.discardDeckCard(c.foe, dropped);
+      const rest = top.filter((id) => id !== dropped);
+      const order = [];
+      while (rest.length > 1) {
+        const [first] = yield c.g.askCards(c.me, "promptDeductionTop", rest, {
+          min: 1,
+          max: 1,
+        });
+        order.push(first);
+        rest.splice(rest.indexOf(first), 1);
+      }
+      order.push(...rest);
+      c.g.reorderTop(c.foe, order.length, null, order);
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

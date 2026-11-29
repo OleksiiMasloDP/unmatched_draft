@@ -23,6 +23,7 @@ import {
   medusaCards,
   sinbadCards,
   aliceCards,
+  moonKnightCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -528,6 +529,22 @@ export const packDraftHeroes = [
     cards: aliceCards,
   },
   {
+    id: "moon-knight",
+    name: "Moon Knight",
+    hp: 16,
+    move: 3,
+    attack: "melee",
+    image: "images/moon_knight.webp",
+    passive: {
+      name: "Three Identities",
+      text: {
+        en: "Moon Knight: at the start of your turn, move up to 2 spaces. Khonshu: adds +2 to the value of his attack cards; he does not take damage from effects other than combat damage. Mr. Knight: adds +1 to all his defense values. At the end of your turn, change to your next identity (Moon Knight, Khonshu, Mr. Knight, repeating).",
+        ua: "Moon Knight: на початку вашого ходу перемістіться на до 2 клітинок. Khonshu: додає +2 до значення його карт атаки; він не отримує шкоди від ефектів, окрім шкоди від бою. Mr. Knight: додає +1 до всіх його значень захисту. Наприкінці вашого ходу змініть особистість на наступну (Moon Knight, Khonshu, Mr. Knight по колу).",
+      },
+    },
+    cards: moonKnightCards,
+  },
+  {
     id: "harry-houdini",
     name: "Harry Houdini",
     hp: 14,
@@ -791,6 +808,23 @@ const CARD_IMAGES = {
       o_frabjous_day: "attack",
       the_other_side_of_the_mushroom: "attack",
       claws_that_catch: "attack",
+    },
+  },
+  "moon-knight": {
+    dir: "Moon Knight",
+    files: {
+      let_your_insanity_guide_you: "versatile",
+      were_all_in_this_together: "defense",
+      travelers_of_the_night: "scheme",
+      madness_will_keep_you_alive: "scheme",
+      fist_of_khonshu: "versatile",
+      a_totally_sane_thing_to_do: "versatile",
+      past_and_present_intermingle: "versatile",
+      feint: "versatile",
+      im_not_real: "attack",
+      thats_why_i_always_win: "attack",
+      good_enough_for_us: "versatile",
+      thats_the_part_i_like: "versatile",
     },
   },
   sinbad: {

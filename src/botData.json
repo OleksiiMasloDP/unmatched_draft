@@ -787,6 +787,13 @@
       "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
+    },
+    "moon-knight": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
     }
   }
 }

@@ -618,6 +618,57 @@
             </span>
           </div>
           <div
+            v-if="
+              heroOf(player).id === 'moon-knight' &&
+              game.players[player].identity
+            "
+            class="game-identity"
+          >
+            <div
+              class="game-identity-now"
+              role="button"
+              tabindex="0"
+              @click="gadgetView = game.players[player].identity"
+              @keydown.enter="gadgetView = game.players[player].identity"
+            >
+              <img
+                class="game-gadget-img"
+                :src="gadgetImage(game.players[player].identity)"
+                :alt="gadgetName(game.players[player].identity)"
+              />
+              <span class="game-gadget-name">
+                {{ t("identityNow") }}:
+                {{ gadgetName(game.players[player].identity) }}
+              </span>
+            </div>
+            <div class="game-identity-queue">
+              <div
+                v-for="(item, index) in identityQueue(
+                  game.players[player].identity,
+                )"
+                :key="item"
+                class="game-identity-next"
+                role="button"
+                tabindex="0"
+                @click="gadgetView = item"
+                @keydown.enter="gadgetView = item"
+              >
+                <span class="game-identity-label">
+                  {{ index ? t("identityThen") : t("identityNext") }}
+                </span>
+                <img
+                  class="game-gadget-img"
+                  :src="gadgetImage(item)"
+                  :alt="gadgetName(item)"
+                />
+                <span class="game-identity-name">{{ gadgetName(item) }}</span>
+              </div>
+            </div>
+            <span class="game-identity-bonus">
+              {{ identityBonus(game.players[player].identity) }}
+            </span>
+          </div>
+          <div
             v-if="heroOf(player).id === 'deadman-danny'"
             class="game-sidekick"
             role="button"
@@ -1108,6 +1159,21 @@
             :src="gadgetImage(gadgetView)"
             :alt="gadgetName(gadgetView)"
           />
+          <div
+            v-if="IDENTITY_NAMES[gadgetView]"
+            class="game-modal-actions is-center"
+          >
+            <button
+              v-for="id in IDENTITY_ORDER"
+              :key="id"
+              type="button"
+              class="action-btn"
+              :disabled="id === gadgetView"
+              @click="gadgetView = id"
+            >
+              {{ IDENTITY_NAMES[id] }}
+            </button>
+          </div>
           <div
             v-if="gadgetView === 'tonic' || gadgetView === 'hypnoray'"
             class="game-modal-actions is-center"
@@ -2398,20 +2464,47 @@ function formatLog(entry) {
 const findDeck = (id) => allDecks.value.find((deck) => deck.id === id);
 const gadgetView = ref(null);
 const abilityView = ref(null);
+const IDENTITY_ORDER = ["moon", "khonshu", "mr"];
+const IDENTITY_NAMES = {
+  moon: "Moon Knight",
+  khonshu: "Khonshu",
+  mr: "Mr. Knight",
+};
+const IDENTITY_IMAGES = {
+  moon: "images/identity/moon_knight.webp",
+  khonshu: "images/identity/khonshu.webp",
+  mr: "images/identity/mr_knight.webp",
+};
+const identityQueue = (current) => {
+  const index = IDENTITY_ORDER.indexOf(current);
+  return [1, 2].map((step) => IDENTITY_ORDER[(index + step) % 3]);
+};
+const identityBonus = (value) =>
+  t(
+    value === "moon"
+      ? "identityMoonBonus"
+      : value === "khonshu"
+        ? "identityKhonshuBonus"
+        : "identityMrBonus",
+  );
 const gadgetImage = (value) =>
-  value === "big"
-    ? "images/tokens/alice_big.webp"
-    : value === "small"
-      ? "images/tokens/alice_small.webp"
-      : value === "tonic"
-        ? "images/tokens/tonic.webp"
-        : "images/tokens/hypnoblaster.webp";
+  IDENTITY_IMAGES[value]
+    ? IDENTITY_IMAGES[value]
+    : value === "big"
+      ? "images/tokens/alice_big.webp"
+      : value === "small"
+        ? "images/tokens/alice_small.webp"
+        : value === "tonic"
+          ? "images/tokens/tonic.webp"
+          : "images/tokens/hypnoblaster.webp";
 const gadgetName = (value) =>
-  value === "big"
-    ? t("gameSizeBig")
-    : value === "small"
-      ? t("gameSizeSmall")
-      : t(value === "tonic" ? "gadgetTonic" : "gadgetHypnoray");
+  IDENTITY_NAMES[value]
+    ? IDENTITY_NAMES[value]
+    : value === "big"
+      ? t("gameSizeBig")
+      : value === "small"
+        ? t("gameSizeSmall")
+        : t(value === "tonic" ? "gadgetTonic" : "gadgetHypnoray");
 const opponentOf = (player) => (player === "p1" ? "p2" : "p1");
 
 const takenBy = (player, deck) =>
@@ -2931,6 +3024,72 @@ function onResultAction() {
   max-width: 150px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.game-identity {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.game-identity-now,
+.game-identity-next {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.game-identity-now {
+  border-color: var(--color-proceed, #d4a84b);
+  box-shadow: 0 0 10px rgba(var(--color-proceed-rgb), 0.45);
+}
+
+.game-identity-now .game-gadget-name {
+  font-size: 11px;
+  padding: 4px 6px;
+}
+
+.game-identity-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-identity-next {
+  opacity: 0.8;
+}
+
+.game-identity-label,
+.game-identity-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: 2px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.game-identity-label {
+  top: 0;
+}
+
+.game-identity-name {
+  bottom: 0;
+}
+
+.game-identity-bonus {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.85;
 }
 
 .game-gadget-full {
