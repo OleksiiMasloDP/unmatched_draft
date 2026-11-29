@@ -24,6 +24,7 @@ import {
   sinbadCards,
   aliceCards,
   moonKnightCards,
+  michelangeloCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -529,6 +530,29 @@ export const packDraftHeroes = [
     cards: aliceCards,
   },
   {
+    id: "michelangelo",
+    name: "Michelangelo",
+    hp: 14,
+    move: 3,
+    attack: "melee",
+    image: "images/michelangelo.webp",
+    passive: {
+      name: "Pizza Party",
+      text: {
+        en: "After you attack or scheme, draw 1 card. Your starting and maximum hand size is 3.",
+        ua: "Після вашої атаки або схеми візьміть 1 карту. Ваш початковий і максимальний розмір руки — 3.",
+      },
+    },
+    sidekick: {
+      name: "April O'Neil",
+      hp: 6,
+      attack: "range",
+      image: "images/april.webp",
+      count: 1,
+    },
+    cards: michelangeloCards,
+  },
+  {
     id: "moon-knight",
     name: "Moon Knight",
     hp: 16,
@@ -808,6 +832,23 @@ const CARD_IMAGES = {
       o_frabjous_day: "attack",
       the_other_side_of_the_mushroom: "attack",
       claws_that_catch: "attack",
+    },
+  },
+  michelangelo: {
+    dir: "Michelangelo",
+    files: {
+      hi_yaaaaah: "attack",
+      turtle_power: "attack",
+      boisterous_beatdown: "attack",
+      hard_hitting_investigation: "attack",
+      lets_go: "versatile",
+      cowabunga: "versatile",
+      guaranteed_delivery: "versatile",
+      heroes_in_a_half_shell: "defense",
+      back_for_seconds: "defense",
+      michelangelo_is_a_party_dude: "scheme",
+      nunchaku: "scheme",
+      shell_insertion: "scheme",
     },
   },
   "moon-knight": {

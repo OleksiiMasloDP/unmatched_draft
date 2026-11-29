@@ -98,6 +98,35 @@ function* summonOrRevive(c, zoneOnly) {
   c.g.placeFighter(c.me, kid.fighter, to || targets[0]);
 }
 
+function* pickFriendly(c, prompt) {
+  const fighters = c.g.fightersOf(c.me);
+  if (fighters.length < 2) return fighters[0] || "hero";
+  const spaces = fighters.map((f) => c.g.fighterSpace(c.me, f));
+  const space = yield c.g.askSpace(c.me, prompt, spaces);
+  return (
+    fighters.find((f) => c.g.fighterSpace(c.me, f) === space) || fighters[0]
+  );
+}
+
+function* bottomForAction(c) {
+  const hand = c.g.handOf(c.me);
+  if (!hand.length) return false;
+  const ids = yield c.g.askCards(c.me, "promptPizzaBottom", hand, {
+    min: 0,
+    max: 1,
+    skip: "gameSkip",
+  });
+  if (!ids.length) return false;
+  c.g.putOnDeckBottom(c.me, ids[0]);
+  return true;
+}
+
+function shuffleRandomDiscard(c, count) {
+  const pile = [...c.g.discardOf(c.me)].sort(() => Math.random() - 0.5);
+  const ids = pile.slice(0, count);
+  if (ids.length) c.g.shuffleIntoDeck(c.me, ids);
+}
+
 export const cardEffects = {
   "analyze-and-adjust": {
     *after(c) {
@@ -841,6 +870,129 @@ export const cardEffects = {
       }
       order.push(...rest);
       c.g.reorderTop(c.foe, order.length, null, order);
+    },
+  },
+
+  "hi-yaaaaah": {
+    *after(c) {
+      const targets = c.g
+        .adjacentFightersTo(c.me)
+        .filter(
+          (item) =>
+            item.owner === c.foe &&
+            !c.g.fighterDefeated(item.owner, item.fighter),
+        );
+      if (targets.length) {
+        let pick = targets[0];
+        if (targets.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptAttackTarget",
+            targets.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+          );
+          pick =
+            targets.find(
+              (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+            ) || pick;
+        }
+        c.g.damage(c.foe, 1, pick.fighter);
+      }
+      if (yield* bottomForAction(c)) c.g.gainAction(1);
+    },
+  },
+
+  "turtle-power": {
+    canBoost: () => true,
+  },
+
+  "boisterous-beatdown": {
+    *after(c) {
+      c.g.gainAction(c.combat.won[c.me] ? 2 : 1);
+    },
+  },
+
+  "hard-hitting-investigation": {
+    *after(c) {
+      c.g.damage(c.foe, 1, c.combat.fighters[c.foe]);
+      c.g.gainAction(1);
+    },
+  },
+
+  "let-s-go": {
+    *after(c) {
+      const who = yield* pickFriendly(c, "promptFriendlyFighter");
+      yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", { fighter: who });
+    },
+  },
+
+  cowabunga: {
+    value: (c, value) => value + Math.max(0, c.g.cardsPlayed(c.me) - 1),
+  },
+
+  "guaranteed-delivery": {
+    *immediate(c) {
+      if (yield* bottomForAction(c)) cancelOpponentCard(c);
+    },
+    *after(c) {
+      if (!c.g.handSize(c.me)) c.g.draw(c.me, 2);
+    },
+  },
+
+  "back-for-seconds": {
+    *after(c) {
+      shuffleRandomDiscard(c, 2);
+    },
+  },
+
+  "michelangelo-is-a-party-dude": {
+    *scheme(c) {
+      for (const fighter of [...c.g.fightersOf(c.me)]) {
+        c.g.heal(c.me, 1, fighter);
+      }
+    },
+  },
+
+  nunchaku: {
+    *scheme(c) {
+      c.g.addHeroAttackBonus(c.me, 1);
+      c.g.gainAction(1);
+    },
+  },
+
+  "shell-insertion": {
+    *scheme(c) {
+      const all = [
+        { value: "discard", label: "gamePizzaDiscard" },
+        { value: "move", label: "gamePizzaMove" },
+        { value: "bottom", label: "gamePizzaBottom" },
+        { value: "shuffle", label: "gamePizzaShuffle" },
+      ];
+      const first = yield c.g.askChoice(c.me, "promptPizzaChoice", all);
+      const second = yield c.g.askChoice(
+        c.me,
+        "promptPizzaChoice",
+        all.filter((item) => item.value !== first),
+      );
+      for (const pick of [first, second]) {
+        if (pick === "discard") {
+          if (c.g.handSize(c.foe)) {
+            const ids = yield c.g.askCards(
+              c.foe,
+              "promptDiscardOne",
+              c.g.handOf(c.foe),
+              { min: 1, max: 1 },
+            );
+            c.g.discardFromHand(c.foe, ids[0]);
+          }
+        } else if (pick === "move") {
+          const who = yield* pickFriendly(c, "promptFriendlyFighter");
+          yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", { fighter: who });
+        } else if (pick === "bottom") {
+          if (yield* bottomForAction(c)) c.g.gainAction(1);
+        } else {
+          shuffleRandomDiscard(c, 2);
+        }
+      }
     },
   },
 

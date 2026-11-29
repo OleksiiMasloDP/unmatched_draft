@@ -788,6 +788,13 @@
       "boostHand": 3,
       "refill": 4
     },
+    "michelangelo": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 2,
+      "refill": 3
+    },
     "moon-knight": {
       "heroFocus": 8,
       "aggro": 1,

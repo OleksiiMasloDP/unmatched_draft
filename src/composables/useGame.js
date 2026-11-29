@@ -7,6 +7,8 @@ import { useOnline } from "./useOnline.js";
 
 const HAND_LIMIT = 7;
 const START_HAND = 5;
+const startHandOf = (heroId) => (heroId === "michelangelo" ? 3 : START_HAND);
+const handLimitOf = (heroId) => (heroId === "michelangelo" ? 3 : HAND_LIMIT);
 const ACTIONS_PER_TURN = 2;
 const EXHAUSTION_DAMAGE = 2;
 
@@ -98,6 +100,8 @@ const turnFlags = {
   hurt: { p1: false, p2: false },
   wonCombat: { p1: false, p2: false },
   lastStand: { p1: false, p2: false },
+  played: { p1: 0, p2: 0 },
+  heroBonus: { p1: 0, p2: 0 },
 };
 
 function resetTurnFlags() {
@@ -109,6 +113,8 @@ function resetTurnFlags() {
   turnFlags.hurt = { p1: false, p2: false };
   turnFlags.wonCombat = { p1: false, p2: false };
   turnFlags.lastStand = { p1: false, p2: false };
+  turnFlags.played = { p1: 0, p2: 0 };
+  turnFlags.heroBonus = { p1: 0, p2: 0 };
 }
 
 let activeCard = null;
@@ -1493,6 +1499,10 @@ const api = {
   addAttackBonus: (player, n) => {
     turnFlags.attackBonus[player] += n;
   },
+  addHeroAttackBonus: (player, n) => {
+    turnFlags.heroBonus[player] += n;
+  },
+  cardsPlayed: (player) => turnFlags.played[player],
   pin: (player, fighter) => {
     turnFlags.pinned[player] = fighter || true;
   },
@@ -2120,7 +2130,7 @@ function* endTurn() {
     activeCard = null;
     if (game.phase !== "play") return;
   }
-  const excess = pl(me).hand.length - HAND_LIMIT;
+  const excess = pl(me).hand.length - handLimitOf(hero(me).id);
   if (excess > 0) {
     const ids = yield askCards(me, "promptDiscardDown", [...pl(me).hand], {
       min: excess,
@@ -2408,6 +2418,13 @@ function* useSchemeToken(me, fighter) {
   }
 }
 
+function pizzaParty(me) {
+  if (game.phase !== "play" || hero(me).id !== "michelangelo") return;
+  activeCard = hero(me).passive.name;
+  draw(me, 1);
+  activeCard = null;
+}
+
 function* scheme(me) {
   const alive = fightersOf(me);
   const options = pl(me).hand.filter((id) => {
@@ -2437,6 +2454,7 @@ function* scheme(me) {
     }
     spendAction();
     yield* useSchemeToken(me, fighter);
+    pizzaParty(me);
     return true;
   }
   const ids = yield askCards(me, "promptSchemeCard", options, {
@@ -2447,6 +2465,7 @@ function* scheme(me) {
   if (!ids.length) return false;
 
   spendAction();
+  turnFlags.played[me] += 1;
   const card = getCard(ids[0]);
   pl(me).hand.splice(pl(me).hand.indexOf(card.id), 1);
   log("logScheme", {
@@ -2457,6 +2476,7 @@ function* scheme(me) {
   });
   yield* runEffect(me, card, "scheme", null);
   pl(me).discard.push(card.id);
+  pizzaParty(me);
   return true;
 }
 
@@ -2573,6 +2593,7 @@ function* attack(me) {
     }
   }
 
+  turnFlags.played[me] += 1;
   const faceUp = Boolean(cardEffects[attackCard.key]?.faceUp);
   game.combat = {
     faceDown: { p1: null, p2: null, [me]: faceDownId },
@@ -2628,6 +2649,7 @@ function* attack(me) {
   if (defenseIds.length) {
     defenseCard = getCard(defenseIds[0]);
     pl(foe).hand.splice(pl(foe).hand.indexOf(defenseCard.id), 1);
+    turnFlags.played[foe] += 1;
   }
   const defenseToken = defenseCard ? yield* offerBoostToken(foe, theirs) : null;
   game.combat.token[foe] = defenseToken;
@@ -2939,11 +2961,22 @@ function* attack(me) {
   if (turnFlags.attackBonus[me]) {
     extras[me].push({ key: "gameBonusPlain", n: turnFlags.attackBonus[me] });
   }
+  const heroBonus =
+    combat.fighters[me] === "hero" ? turnFlags.heroBonus[me] : 0;
+  if (heroBonus) {
+    extras[me].push({ key: "gameBonusPlain", n: heroBonus });
+  }
   for (const n of [pack, question, pearls, heated]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
   combat.values[me] +=
-    turnFlags.attackBonus[me] + terrain + pack + question + pearls + heated;
+    turnFlags.attackBonus[me] +
+    heroBonus +
+    terrain +
+    pack +
+    question +
+    pearls +
+    heated;
   if (ignored[me]) combat.values[me] = 0;
 
   const raw = Math.max(0, combat.values[me] - combat.values[foe]);
@@ -3149,6 +3182,8 @@ function* attack(me) {
     activeCard = null;
   }
 
+  pizzaParty(me);
+
   if (game.phase === "play" && !turnEnded && hero(me).id === "robin-hood") {
     const fighter = cur[me];
     const alive = fighter === "hero" || !kidOf(me, fighter)?.down;
@@ -3344,8 +3379,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       heat: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
-      deck: shuffled.slice(START_HAND),
-      hand: shuffled.slice(0, START_HAND),
+      deck: shuffled.slice(startHandOf(deck.heroId)),
+      hand: shuffled.slice(0, startHandOf(deck.heroId)),
       discard: [],
       suit: [],
       hidden: false,
@@ -3491,8 +3526,9 @@ function revealMulligan() {
     if (mulliganChoices[player]) {
       const state = pl(player);
       const pile = shuffle([...state.hand, ...state.deck]);
-      state.hand = pile.slice(0, START_HAND);
-      state.deck = pile.slice(START_HAND);
+      const size = startHandOf(state.heroId);
+      state.hand = pile.slice(0, size);
+      state.deck = pile.slice(size);
       reveal[player] = "mulligan";
       log("logMulligan", { player });
     } else {
@@ -3780,6 +3816,8 @@ function restoreSnapshot(snap) {
   turnFlags.hurt = snap.flags.hurt;
   turnFlags.wonCombat = snap.flags.wonCombat;
   turnFlags.lastStand = snap.flags.lastStand;
+  turnFlags.played = snap.flags.played;
+  turnFlags.heroBonus = snap.flags.heroBonus;
   cur[game.turn] = "hero";
   game.prompt = null;
 }

@@ -388,7 +388,7 @@ const showBans = computed(
 let bsModalInstance = null;
 
 const FP_FONT_ID = "fp-font-link";
-const fragpunk = ref(true);
+const fragpunk = ref(false);
 
 function applyFragpunk() {
   document.body.classList.toggle("fp-on", fragpunk.value);
@@ -417,9 +417,9 @@ onBeforeUnmount(() => document.body.classList.remove("fp-on"));
 
 onMounted(async () => {
   try {
-    fragpunk.value = localStorage.getItem("draftFragpunk") !== "0";
+    fragpunk.value = localStorage.getItem("draftFragpunk") === "1";
   } catch (error) {
-    fragpunk.value = true;
+    fragpunk.value = false;
   }
   applyFragpunk();
   nextTick(() => {
