@@ -233,76 +233,33 @@
           <RogueIcon name="campfire" metal="bronze" size="100%" />
         </div>
         <h2 class="rogue-subtitle">{{ t("rogueRestTitle") }}</h2>
-        <template v-if="!run.rest || run.rest.mode === 'choose'">
-          <p class="rogue-hint">{{ t("rogueRestText") }}</p>
-          <div class="rogue-restchoices">
-            <button
-              type="button"
-              class="rogue-restchoice"
-              :disabled="!canRestHeal()"
-              @click="restHeal"
-            >
-              <RogueIcon name="heartPlus" metal="ruby" size="48px" />
-              <b>{{ t("rogueRestHeal") }}</b>
-              <span>
-                {{
-                  canRestHeal()
-                    ? t("rogueRestHealText")
-                        .replace("{n}", healAmount())
-                        .replace("{hp}", run.hp)
-                        .replace("{max}", run.maxHp)
-                    : t("rogueRestHealFull")
-                }}
-              </span>
-            </button>
-            <button type="button" class="rogue-restchoice" @click="restForage">
-              <RogueIcon name="cardDraw" metal="gold" size="48px" />
-              <b>{{ t("rogueRestForage") }}</b>
-              <span>{{ t("rogueRestForageText") }}</span>
-            </button>
-            <button type="button" class="rogue-restchoice" @click="restSwap">
-              <RogueIcon name="swapBag" metal="silver" size="48px" />
-              <b>{{ t("rogueRestSwap") }}</b>
-              <span>{{ t("rogueRestSwapText") }}</span>
-            </button>
-          </div>
-        </template>
-        <template v-else>
-          <p class="rogue-hint">
-            {{
-              run.rest.mode === "forage"
-                ? t("rogueRestPickForage")
-                : run.rest.mode === "swapPick"
-                  ? t("rogueRestPickSwap")
-                  : t("rogueRestPickSwapNew")
-            }}
-          </p>
-          <div class="rogue-toolbar rogue-center">
-            <button class="rogue-restback" @click="restBack">
-              {{ t("rogueRestBack") }}
-            </button>
-          </div>
-          <div class="rogue-cards">
-            <template v-if="run.rest.mode === 'swapPick'">
-              <div
-                v-for="(card, i) in myDeck"
-                :key="card.id + i"
-                class="rogue-card rogue-anim"
-              >
-                <PackCard :card="card" clickable @select="restPick" />
-              </div>
-            </template>
-            <template v-else>
-              <div
-                v-for="id in run.rest.options"
-                :key="id"
-                class="rogue-card rogue-anim"
-              >
-                <PackCard :card="getCard(id)" clickable @select="restTake" />
-              </div>
-            </template>
-          </div>
-        </template>
+        <p class="rogue-hint">{{ t("rogueRestText") }}</p>
+        <div class="rogue-restchoices">
+          <button
+            type="button"
+            class="rogue-restchoice"
+            :disabled="!canRestHeal()"
+            @click="restHeal"
+          >
+            <RogueIcon name="heartPlus" metal="ruby" size="48px" />
+            <b>{{ t("rogueRestHeal") }}</b>
+            <span>
+              {{
+                canRestHeal()
+                  ? t("rogueRestHealText")
+                      .replace("{n}", healAmount())
+                      .replace("{hp}", run.hp)
+                      .replace("{max}", run.maxHp)
+                  : t("rogueRestHealFull")
+              }}
+            </span>
+          </button>
+        </div>
+        <div v-if="!canRestHeal()" class="rogue-toolbar rogue-center">
+          <button class="btn btn-success" @click="leave">
+            {{ t("rogueLeave") }}
+          </button>
+        </div>
       </section>
 
       <section v-else-if="run.phase === 'shop'" class="rogue-shop">
@@ -541,12 +498,10 @@ const {
   pickReward,
   pickPack,
   leavePacks,
-  restPick,
   restHeal,
   restForage,
   restSwap,
   restTake,
-  restBack,
   canRestHeal,
   healAmount,
   buy,

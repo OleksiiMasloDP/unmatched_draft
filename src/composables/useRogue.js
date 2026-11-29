@@ -510,50 +510,6 @@ export function useRogue() {
     finishNode();
   }
 
-  function restForage() {
-    if (run.phase !== "rest") return;
-    const options = pickMany(eventPool(), 3).map((card) => card.id);
-    if (!options.length) return;
-    run.rest = { mode: "forage", options };
-    save();
-  }
-
-  function restSwap() {
-    if (run.phase !== "rest") return;
-    run.rest = { mode: "swapPick" };
-    save();
-  }
-
-  function restBack() {
-    if (run.phase !== "rest") return;
-    run.rest = { mode: "choose" };
-    save();
-  }
-
-  function restPick(cardId) {
-    if (run.phase !== "rest" || run.rest?.mode !== "swapPick") return;
-    if (!run.deck.includes(cardId)) return;
-    const options = pickMany(eventPool(), 3).map((card) => card.id);
-    if (!options.length) return;
-    run.rest = { mode: "swapNew", out: cardId, options };
-    save();
-  }
-
-  function restTake(cardId) {
-    if (run.phase !== "rest") return;
-    const rest = run.rest;
-    if (!rest?.options?.includes(cardId)) return;
-    if (rest.mode === "swapNew") {
-      const index = run.deck.indexOf(rest.out);
-      if (index < 0) return;
-      run.deck.splice(index, 1);
-    } else if (rest.mode !== "forage") {
-      return;
-    }
-    run.deck.push(cardId);
-    finishNode();
-  }
-
   function removeCard(cardId) {
     const index = run.deck.indexOf(cardId);
     if (index >= 0 && run.deck.length > MIN_DECK) run.deck.splice(index, 1);
@@ -751,12 +707,7 @@ export function useRogue() {
     pickReward,
     pickPack,
     leavePacks,
-    restPick,
     restHeal,
-    restForage,
-    restSwap,
-    restTake,
-    restBack,
     canRestHeal,
     healAmount,
     buy,

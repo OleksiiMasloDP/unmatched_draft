@@ -2989,7 +2989,7 @@ function* attack(me) {
   const toughened =
     hero(foe).id === "luke-cage" && combat.fighters[foe] === "hero";
   if (toughened) dealt = Math.max(0, dealt - 2);
-  const attackerWon = raw > 0;
+  const attackerWon = dealt > 0;
   combat.taken[foe] = dealt;
   combat.won[me] = attackerWon;
   combat.won[foe] = !attackerWon;
