@@ -590,10 +590,18 @@
           </div>
           <div
             v-if="heroOf(player).id === 'alice' && game.players[player].size"
-            class="game-sidekick"
+            class="game-gadget is-size"
+            role="button"
+            tabindex="0"
+            @click="gadgetView = game.players[player].size"
+            @keydown.enter="gadgetView = game.players[player].size"
           >
-            <span class="game-sidekick-name">
-              {{ game.players[player].size === "big" ? "⬆" : "⬇" }}
+            <img
+              class="game-gadget-img"
+              :src="gadgetImage(game.players[player].size)"
+              :alt="gadgetName(game.players[player].size)"
+            />
+            <span class="game-gadget-name">
               {{
                 t(
                   game.players[player].size === "big"
@@ -601,8 +609,6 @@
                     : "gameSizeSmallShort",
                 )
               }}
-            </span>
-            <span class="game-sidekick-hp">
               {{
                 t(
                   game.players[player].size === "big"
@@ -1103,7 +1109,10 @@
             :src="gadgetImage(gadgetView)"
             :alt="gadgetName(gadgetView)"
           />
-          <div class="game-modal-actions is-center">
+          <div
+            v-if="gadgetView === 'tonic' || gadgetView === 'hypnoray'"
+            class="game-modal-actions is-center"
+          >
             <button
               type="button"
               class="action-btn"
@@ -2391,11 +2400,19 @@ const findDeck = (id) => allDecks.value.find((deck) => deck.id === id);
 const gadgetView = ref(null);
 const abilityView = ref(null);
 const gadgetImage = (value) =>
-  value === "tonic"
-    ? "images/tokens/tonic.webp"
-    : "images/tokens/hypnoblaster.webp";
+  value === "big"
+    ? "images/tokens/alice_big.webp"
+    : value === "small"
+      ? "images/tokens/alice_small.webp"
+      : value === "tonic"
+        ? "images/tokens/tonic.webp"
+        : "images/tokens/hypnoblaster.webp";
 const gadgetName = (value) =>
-  t(value === "tonic" ? "gadgetTonic" : "gadgetHypnoray");
+  value === "big"
+    ? t("gameSizeBig")
+    : value === "small"
+      ? t("gameSizeSmall")
+      : t(value === "tonic" ? "gadgetTonic" : "gadgetHypnoray");
 const opponentOf = (player) => (player === "p1" ? "p2" : "p1");
 
 const takenBy = (player, deck) =>
@@ -2909,6 +2926,12 @@ function onResultAction() {
 
 .game-gadget {
   cursor: pointer;
+}
+
+.game-gadget.is-size {
+  max-width: 150px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .game-gadget-full {
