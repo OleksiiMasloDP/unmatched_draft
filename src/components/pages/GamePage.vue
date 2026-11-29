@@ -482,14 +482,13 @@
             {
               'is-active': game.phase !== 'over' && game.turn === player,
               'is-idle': game.phase !== 'over' && game.turn !== player,
-              'is-clickable': true,
             },
           ]"
-          @click="openSeat(player)"
         >
           <img
             v-if="heroOf(player).image"
-            class="game-player-avatar"
+            class="game-player-avatar is-clickable"
+            @click="openSeat(player)"
             :src="heroOf(player).image"
             :alt="heroOf(player).name"
           />
@@ -3028,7 +3027,7 @@ function onResultAction() {
   line-height: 1;
 }
 
-.game-player.is-clickable {
+.game-player-avatar.is-clickable {
   cursor: pointer;
 }
 
