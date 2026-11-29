@@ -1525,7 +1525,7 @@
         </div>
       </div>
     </template>
-    <GameChat v-if="online && netState.foe" />
+    <GameChat v-if="online" />
   </div>
 </template>
 
