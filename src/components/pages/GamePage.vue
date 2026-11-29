@@ -322,6 +322,7 @@
             <ActionIcon name="maneuver" />{{ t("gameManeuver") }}
           </button>
           <button
+            v-if="canBoost"
             class="btn btn-sm action-btn game-boost"
             :class="{ 'is-on': boostOpen }"
             :disabled="!canBoost"
@@ -589,32 +590,36 @@
           </div>
           <div
             v-if="heroOf(player).id === 'alice' && game.players[player].size"
-            class="game-gadget is-size"
+            class="game-size"
             role="button"
             tabindex="0"
             @click="gadgetView = game.players[player].size"
             @keydown.enter="gadgetView = game.players[player].size"
           >
             <img
-              class="game-gadget-img"
+              class="game-size-img"
               :src="gadgetImage(game.players[player].size)"
               :alt="gadgetName(game.players[player].size)"
             />
-            <span class="game-gadget-name">
-              {{
-                t(
-                  game.players[player].size === "big"
-                    ? "gameSizeBigShort"
-                    : "gameSizeSmallShort",
-                )
-              }}
-              {{
-                t(
-                  game.players[player].size === "big"
-                    ? "gameSizeBigBonus"
-                    : "gameSizeSmallBonus",
-                )
-              }}
+            <span class="game-size-text">
+              <b>
+                {{
+                  t(
+                    game.players[player].size === "big"
+                      ? "gameSizeBigShort"
+                      : "gameSizeSmallShort",
+                  )
+                }}
+              </b>
+              <span>
+                {{
+                  t(
+                    game.players[player].size === "big"
+                      ? "gameSizeBigBonus"
+                      : "gameSizeSmallBonus",
+                  )
+                }}
+              </span>
             </span>
           </div>
           <div
@@ -640,29 +645,6 @@
                 {{ t("identityNow") }}:
                 {{ gadgetName(game.players[player].identity) }}
               </span>
-            </div>
-            <div class="game-identity-queue">
-              <div
-                v-for="(item, index) in identityQueue(
-                  game.players[player].identity,
-                )"
-                :key="item"
-                class="game-identity-next"
-                role="button"
-                tabindex="0"
-                @click="gadgetView = item"
-                @keydown.enter="gadgetView = item"
-              >
-                <span class="game-identity-label">
-                  {{ index ? t("identityThen") : t("identityNext") }}
-                </span>
-                <img
-                  class="game-gadget-img"
-                  :src="gadgetImage(item)"
-                  :alt="gadgetName(item)"
-                />
-                <span class="game-identity-name">{{ gadgetName(item) }}</span>
-              </div>
             </div>
             <span class="game-identity-bonus">
               {{ identityBonus(game.players[player].identity) }}
@@ -2477,10 +2459,6 @@ const IDENTITY_IMAGES = {
   khonshu: "images/identity/khonshu.webp",
   mr: "images/identity/mr_knight.webp",
 };
-const identityQueue = (current) => {
-  const index = IDENTITY_ORDER.indexOf(current);
-  return [1, 2].map((step) => IDENTITY_ORDER[(index + step) % 3]);
-};
 const identityBonus = (value) =>
   t(
     value === "moon"
@@ -3022,74 +3000,62 @@ function onResultAction() {
   cursor: pointer;
 }
 
-.game-gadget.is-size {
-  max-width: 150px;
-  margin-left: auto;
-  margin-right: auto;
+.game-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+}
+
+.game-size-img {
+  height: 48px;
+  width: auto;
+  flex: none;
+}
+
+.game-size-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.game-size-text b {
+  font-size: 13px;
 }
 
 .game-identity {
   position: relative;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   margin-top: 10px;
 }
 
-.game-identity-now,
-.game-identity-next {
+.game-identity-now {
   position: relative;
+  width: 100%;
+  max-width: 110px;
   cursor: pointer;
-  border: 1px solid var(--border-medium);
+  border: 1px solid var(--color-proceed, #d4a84b);
   border-radius: 10px;
   overflow: hidden;
-}
-
-.game-identity-now {
-  border-color: var(--color-proceed, #d4a84b);
   box-shadow: 0 0 10px rgba(var(--color-proceed-rgb), 0.45);
 }
 
 .game-identity-now .game-gadget-name {
-  font-size: 11px;
-  padding: 4px 6px;
-}
-
-.game-identity-queue {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.game-identity-next {
-  opacity: 0.8;
-}
-
-.game-identity-label,
-.game-identity-name {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  padding: 2px 4px;
   font-size: 10px;
-  font-weight: 700;
-  text-align: center;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.65);
-}
-
-.game-identity-label {
-  top: 0;
-}
-
-.game-identity-name {
-  bottom: 0;
+  padding: 3px 4px;
 }
 
 .game-identity-bonus {
-  grid-column: 1 / -1;
-  font-size: 12px;
+  font-size: 11px;
   text-align: center;
   opacity: 0.85;
 }
