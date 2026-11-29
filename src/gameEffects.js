@@ -31,6 +31,11 @@ function* sinbadMove(c, steps) {
   yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: "hero" });
 }
 
+function* aliceMove(c, steps) {
+  const who = yield* c.g.actor(c);
+  yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: who });
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -627,6 +632,131 @@ export const cardEffects = {
         c.g.discardFromHand(c.foe, ids[0]);
       }
     },
+  },
+
+  "looking-glass": {
+    *after(c) {
+      const who = yield* c.g.actor(c);
+      const all = [
+        { value: "draw", label: "gameLookingDraw" },
+        { value: "heal", label: "gameLookingHeal" },
+        { value: "place", label: "gameLookingPlace" },
+      ];
+      const first =
+        (yield c.g.askChoice(c.me, "promptLookingGlass", all)) || "draw";
+      const rest = all.filter((item) => item.value !== first);
+      const second =
+        (yield c.g.askChoice(c.me, "promptLookingGlass", rest)) ||
+        rest[0].value;
+      for (const pick of [first, second]) {
+        if (pick === "draw") c.g.draw(c.me, 2);
+        else if (pick === "heal") c.g.heal(c.me, 3, who);
+        else {
+          const options = c.g.freeSpaces();
+          if (!options.length) continue;
+          const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+          if (space) c.g.placeFighter(c.me, who, space);
+        }
+      }
+    },
+  },
+
+  "drink-me": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      c.g.changeSize(c.me);
+    },
+  },
+
+  "eat-me": {
+    *scheme(c) {
+      yield* aliceMove(c, 3);
+      c.g.changeSize(c.me);
+    },
+  },
+
+  "manxome-foe": {
+    *immediate(c) {
+      const id = c.g.discardTopId(c.me);
+      c.combat.manxome ??= {};
+      c.combat.manxome[c.me] = id;
+    },
+    value: (c, value) => {
+      const id = c.combat.manxome?.[c.me];
+      return id ? value + c.g.cardBoost(id) : value;
+    },
+  },
+
+  "i-m-late-i-m-late": {
+    *after(c) {
+      yield* aliceMove(c, 5);
+      c.g.changeSize(c.me);
+    },
+  },
+
+  "snicker-snack": {
+    *after(c) {
+      if (
+        !c.combat.won[c.me] ||
+        !c.g.handSize(c.foe) ||
+        !(yield* lookAtFoeHand(c))
+      )
+        return;
+      const ids = yield c.g.askCards(
+        c.me,
+        "promptConfrontPick",
+        c.g.handOf(c.foe),
+        { min: 1, max: 1 },
+      );
+      c.g.discardFromHand(c.foe, ids[0]);
+    },
+  },
+
+  "mad-as-a-hatter": {
+    *after(c) {
+      yield* c.g.moveAll(c.me, 2, false);
+      c.g.changeSize(c.me);
+    },
+  },
+
+  "jaws-that-bite": {
+    *after(c) {
+      const targets = c.g
+        .adjacentFightersTo(c.me)
+        .filter((item) => !c.g.fighterDefeated(item.owner, item.fighter));
+      if (!targets.length) return;
+      let pick = targets[0];
+      if (targets.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptAttackTarget",
+          targets.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        pick =
+          targets.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || pick;
+      }
+      c.g.damage(pick.owner, 2, pick.fighter);
+    },
+  },
+
+  "o-frabjous-day": {
+    *after(c) {
+      c.g.changeSize(c.me);
+    },
+  },
+
+  "the-other-side-of-the-mushroom": {
+    *after(c) {
+      yield* aliceMove(c, 3);
+      c.g.changeSize(c.me);
+    },
+  },
+
+  "claws-that-catch": {
+    value: (c, value) =>
+      c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,
   },
 
   "a-worthy-opponent": {

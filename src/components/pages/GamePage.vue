@@ -589,6 +589,30 @@
             <span class="game-sidekick-hp">{{ t("gameOngoing") }}</span>
           </div>
           <div
+            v-if="heroOf(player).id === 'alice' && game.players[player].size"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name">
+              {{ game.players[player].size === "big" ? "⬆" : "⬇" }}
+              {{
+                t(
+                  game.players[player].size === "big"
+                    ? "gameSizeBigShort"
+                    : "gameSizeSmallShort",
+                )
+              }}
+            </span>
+            <span class="game-sidekick-hp">
+              {{
+                t(
+                  game.players[player].size === "big"
+                    ? "gameSizeBigBonus"
+                    : "gameSizeSmallBonus",
+                )
+              }}
+            </span>
+          </div>
+          <div
             v-if="heroOf(player).id === 'deadman-danny'"
             class="game-sidekick"
             role="button"

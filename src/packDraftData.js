@@ -22,6 +22,7 @@ import {
   kingArthurCards,
   medusaCards,
   sinbadCards,
+  aliceCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -504,6 +505,29 @@ export const packDraftHeroes = [
     cards: sinbadCards,
   },
   {
+    id: "alice",
+    name: "Alice",
+    hp: 13,
+    move: 2,
+    attack: "melee",
+    image: "images/alice.webp",
+    passive: {
+      name: "Curiouser and Curiouser",
+      text: {
+        en: "When you place Alice, choose whether she starts the game BIG or SMALL. When Alice is BIG, add 2 to the value of her attack cards. When Alice is SMALL, add 1 to the value of her defense cards.",
+        ua: "Коли ви розміщуєте Alice, оберіть, чи починає вона гру ВЕЛИКОЮ, чи МАЛЕНЬКОЮ. Коли Alice ВЕЛИКА, додайте 2 до значення її карт атаки. Коли Alice МАЛЕНЬКА, додайте 1 до значення її карт захисту.",
+      },
+    },
+    sidekick: {
+      name: "The Jabberwock",
+      hp: 8,
+      attack: "melee",
+      image: "images/jabberwock.webp",
+      count: 1,
+    },
+    cards: aliceCards,
+  },
+  {
     id: "harry-houdini",
     name: "Harry Houdini",
     hp: 14,
@@ -747,6 +771,26 @@ const CARD_IMAGES = {
       mississippi_queen: "defense",
       captains_orders: "scheme",
       a_few_more_pearls: "scheme",
+    },
+  },
+  alice: {
+    dir: "Alice",
+    files: {
+      looking_glass: "defense",
+      drink_me: "scheme",
+      eat_me: "scheme",
+      manxome_foe: "versatile",
+      feint: "versatile",
+      im_late_im_late: "versatile",
+      regroup: "versatile",
+      snicker_snack: "attack",
+      skirmish: "versatile",
+      mad_as_a_hatter: "versatile",
+      momentous_shift: "versatile",
+      jaws_that_bite: "attack",
+      o_frabjous_day: "attack",
+      the_other_side_of_the_mushroom: "attack",
+      claws_that_catch: "attack",
     },
   },
   sinbad: {

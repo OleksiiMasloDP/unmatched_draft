@@ -1205,6 +1205,10 @@ export function useBot(options = {}) {
       }
       case "promptSchemeSource":
         return has("card") ? "card" : values[0];
+      case "promptLookingGlass":
+        if (missing >= 3 && has("heal")) return "heal";
+        if (hand < 5 && has("draw")) return "draw";
+        return values[0];
       default:
         return values[0];
     }

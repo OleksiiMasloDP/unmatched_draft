@@ -17,6 +17,7 @@ import { annieChristmasText } from "./heroes/annieChristmas.js";
 import { kingArthurText } from "./heroes/kingArthur.js";
 import { medusaText } from "./heroes/medusa.js";
 import { sinbadText } from "./heroes/sinbad.js";
+import { aliceText } from "./heroes/alice.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -49,6 +50,7 @@ const parts = [
   kingArthurText,
   medusaText,
   sinbadText,
+  aliceText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

@@ -1644,6 +1644,12 @@ const api = {
       pl(player).fallen?.some(isTokenKid) ||
       pl(player).sidekicks.some((kid) => kid.down && isTokenKid(kid)),
     ),
+  changeSize: (player) => {
+    const state = pl(player);
+    if (hero(player).id !== "alice") return;
+    state.size = state.size === "big" ? "small" : "big";
+    log(state.size === "big" ? "logSizeBig" : "logSizeSmall", { player });
+  },
   tokenKids: (player) =>
     pl(player)
       .sidekicks.filter((kid) => !kid.down && kid.hp > 0 && isTokenKid(kid))
@@ -2844,6 +2850,24 @@ function* attack(me) {
       total += 1;
       extras[player].push({ name: heroPassiveName(player), n: 1 });
     }
+    if (
+      !locked[player] &&
+      !ignored[player] &&
+      hero(player).id === "alice" &&
+      combat.fighters[player] === "hero"
+    ) {
+      const size = pl(player).size;
+      const n =
+        size === "big" && player === me
+          ? 2
+          : size === "small" && player !== me
+            ? 1
+            : 0;
+      if (n) {
+        total += n;
+        extras[player].push({ name: heroPassiveName(player), n });
+      }
+    }
     combat.values[player] = total;
   }
   const terrain = game.combat.terrain;
@@ -3248,6 +3272,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       deckName: deck.name,
       hp: data.hp,
       maxHp: data.hp,
+      size: null,
       space: active.map.starts[player],
       sidekicks: data.sidekick
         ? Array.from(
@@ -3386,8 +3411,21 @@ function* placeKidsFlow() {
   }
 }
 
+function* sizeFlow() {
+  for (const player of [game.turn, other(game.turn)]) {
+    if (hero(player).id !== "alice") continue;
+    const pick = yield askChoice(player, "promptAliceSize", [
+      { value: "big", label: "gameSizeBig" },
+      { value: "small", label: "gameSizeSmall" },
+    ]);
+    pl(player).size = pick === "small" ? "small" : "big";
+    log(pl(player).size === "big" ? "logSizeBig" : "logSizeSmall", { player });
+  }
+}
+
 function* openingFlow() {
   yield* placeKidsFlow();
+  yield* sizeFlow();
   yield* placeFogFlow();
   yield* startTurn();
 }

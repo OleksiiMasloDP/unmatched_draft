@@ -780,6 +780,13 @@
       "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
+    },
+    "alice": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
     }
   }
 }

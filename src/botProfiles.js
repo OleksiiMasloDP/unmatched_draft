@@ -89,6 +89,11 @@ export const botProfiles = {
     keep: ["commanding-impact", "voyage-home"],
     boostHand: 3,
   },
+  alice: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["o-frabjous-day", "looking-glass"],
+    boostHand: 3,
+  },
   "winter-soldier": { style: BOT_STYLES.PASS },
   "doctor-strange": { style: BOT_STYLES.PASS },
   "dr-jill-trent": { style: BOT_STYLES.PASS },
