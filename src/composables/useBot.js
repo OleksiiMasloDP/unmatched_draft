@@ -1166,6 +1166,8 @@ export function useBot(options = {}) {
         const mine = myHp(bot);
         return (foeHp <= 2 && mine > 2) || (mine > 6 && mine > foeHp + 1);
       }
+      case "promptChangeIdentity":
+        return game.players[bot].identity === "mr";
       case "promptDrawUp":
         return hand < 5;
       case "promptFiveAgainst":
