@@ -1555,7 +1555,11 @@ const api = {
   heroSpaceOf: (player) => fighterSpace(player, "hero"),
   actor: function* (c) {
     if (c.who) return c.who;
-    const mine = fightersOf(c.me);
+    const all = fightersOf(c.me);
+    const eligible = c.card
+      ? all.filter((fighter) => allowedFor(c.card, fighter, c.me))
+      : all;
+    const mine = eligible.length ? eligible : all;
     const native = !c.card || c.card.heroId === hero(c.me).id;
     if (native || !mine.length || mine.includes("hero") === false) {
       c.who = native ? "hero" : mine[0] || "hero";
