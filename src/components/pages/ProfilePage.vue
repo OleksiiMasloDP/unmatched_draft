@@ -301,214 +301,237 @@
                   />
                 </div>
                 <div class="pf-cardopts">
-                  <label class="pf-label">{{ L.cardFrame }}</label>
-                  <div class="pf-filters">
+                  <div class="pf-subtabs">
                     <button
-                      v-for="item in cardFrames"
-                      :key="item.id"
-                      type="button"
-                      class="pf-chip"
-                      :class="{ on: profile.cardFrame === item.id }"
-                      @click="profile.cardFrame = item.id"
-                    >
-                      {{ L.cardFrames[item.id] }}
-                    </button>
-                  </div>
-                  <label class="pf-label">{{ L.cardEffect }}</label>
-                  <div class="pf-filters">
-                    <button
-                      v-for="item in cardEffects"
-                      :key="item.id"
-                      type="button"
-                      class="pf-chip"
-                      :class="{ on: profile.cardEffect === item.id }"
-                      @click="profile.cardEffect = item.id"
-                    >
-                      {{ L.cardEffects[item.id] }}
-                    </button>
-                  </div>
-                  <label class="pf-label">{{ L.cardArt }}</label>
-                  <div class="pf-filters">
-                    <button
-                      v-for="item in ['hero', 'avatar', 'banner']"
+                      v-for="item in styleTabs"
                       :key="item"
                       type="button"
                       class="pf-chip"
-                      :class="{ on: profile.cardArt === item }"
-                      @click="profile.cardArt = item"
+                      :class="{ on: styleTab === item }"
+                      @click="styleTab = item"
                     >
-                      {{ L.cardArts[item] }}
+                      {{ L.styleTabs[item] }}
                     </button>
                   </div>
+
+                  <template v-if="styleTab === 'card'">
+                    <label class="pf-label">{{ L.cardFrame }}</label>
+                    <div class="pf-filters">
+                      <button
+                        v-for="item in cardFrames"
+                        :key="item.id"
+                        type="button"
+                        class="pf-chip"
+                        :class="{ on: profile.cardFrame === item.id }"
+                        @click="profile.cardFrame = item.id"
+                      >
+                        {{ L.cardFrames[item.id] }}
+                      </button>
+                    </div>
+                    <label class="pf-label">{{ L.cardEffect }}</label>
+                    <div class="pf-filters">
+                      <button
+                        v-for="item in cardEffects"
+                        :key="item.id"
+                        type="button"
+                        class="pf-chip"
+                        :class="{ on: profile.cardEffect === item.id }"
+                        @click="profile.cardEffect = item.id"
+                      >
+                        {{ L.cardEffects[item.id] }}
+                      </button>
+                    </div>
+                    <label class="pf-label">{{ L.cardArt }}</label>
+                    <div class="pf-filters">
+                      <button
+                        v-for="item in ['hero', 'avatar', 'banner']"
+                        :key="item"
+                        type="button"
+                        class="pf-chip"
+                        :class="{ on: profile.cardArt === item }"
+                        @click="profile.cardArt = item"
+                      >
+                        {{ L.cardArts[item] }}
+                      </button>
+                    </div>
+                  </template>
+
+                  <template v-else-if="styleTab === 'avatar'">
+                    <label class="pf-label">{{ L.frame }}</label>
+                    <div class="pf-opts">
+                      <button
+                        v-for="item in frames"
+                        :key="item.id"
+                        type="button"
+                        class="pf-opt"
+                        :class="{
+                          on: profile.frame === item.id,
+                          lock: lvl.level < item.lvl,
+                        }"
+                        :disabled="lvl.level < item.lvl"
+                        @click="profile.frame = item.id"
+                      >
+                        <span
+                          class="pf-swatch pf-ava-mini"
+                          :class="'fr-' + item.id"
+                        ></span>
+                        <small>{{
+                          lvl.level < item.lvl
+                            ? L.lvl + " " + item.lvl
+                            : L.frames[item.id]
+                        }}</small>
+                      </button>
+                    </div>
+                    <label class="pf-label">{{ L.avatar }}</label>
+                    <div class="pf-picker">
+                      <button
+                        v-for="key in heroKeys"
+                        :key="key"
+                        type="button"
+                        class="pf-pick"
+                        :class="{ on: profile.avatar === key }"
+                        @click="profile.avatar = key"
+                      >
+                        <img :src="heroImage(key)" alt="" />
+                      </button>
+                    </div>
+                    <div class="pf-upl">
+                      <label class="pf-btn pf-file">
+                        {{ L.uploadAvatar }}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          @change="uploadAvatar"
+                        />
+                      </label>
+                      <button
+                        v-if="profile.avatarImg"
+                        type="button"
+                        class="pf-btn ghost"
+                        @click="profile.avatarImg = ''"
+                      >
+                        {{ L.resetImg }}
+                      </button>
+                    </div>
+                    <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
+                  </template>
+
+                  <template v-else-if="styleTab === 'banner'">
+                    <label class="pf-label">{{ L.banner }}</label>
+                    <div class="pf-opts">
+                      <button
+                        v-for="item in banners"
+                        :key="item.id"
+                        type="button"
+                        class="pf-opt"
+                        :class="{
+                          on: profile.banner === item.id,
+                          lock: lvl.level < item.lvl,
+                        }"
+                        :disabled="lvl.level < item.lvl"
+                        @click="profile.banner = item.id"
+                      >
+                        <span
+                          class="pf-swatch wide"
+                          :class="'bn-' + item.id"
+                        ></span>
+                        <small>{{
+                          lvl.level < item.lvl
+                            ? L.lvl + " " + item.lvl
+                            : L.banners[item.id]
+                        }}</small>
+                      </button>
+                    </div>
+                    <label class="pf-label">{{ L.favHero }}</label>
+                    <div class="pf-picker">
+                      <button
+                        v-for="key in heroKeys"
+                        :key="key"
+                        type="button"
+                        class="pf-pick"
+                        :class="{ on: profile.favHero === key }"
+                        @click="profile.favHero = key"
+                      >
+                        <img :src="heroImage(key)" alt="" />
+                      </button>
+                    </div>
+                    <div class="pf-upl">
+                      <label class="pf-btn pf-file">
+                        {{ L.uploadBanner }}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          @change="uploadBanner"
+                        />
+                      </label>
+                      <button
+                        v-if="profile.bannerImg"
+                        type="button"
+                        class="pf-btn ghost"
+                        @click="profile.bannerImg = ''"
+                      >
+                        {{ L.resetImg }}
+                      </button>
+                    </div>
+                  </template>
+
+                  <template v-else>
+                    <label class="pf-label">{{ L.nick }}</label>
+                    <input
+                      v-model="profile.nick"
+                      class="pf-input"
+                      maxlength="20"
+                    />
+                    <label class="pf-label">{{ L.bio }}</label>
+                    <textarea
+                      v-model="profile.bio"
+                      class="pf-input"
+                      rows="2"
+                      maxlength="120"
+                    ></textarea>
+                    <label class="pf-label">{{ L.titleLabel }}</label>
+                    <div class="pf-filters">
+                      <button
+                        v-for="item in titles"
+                        :key="item.id"
+                        type="button"
+                        class="pf-chip"
+                        :class="{ on: profile.title === item.id }"
+                        :disabled="lvl.level < item.lvl"
+                        @click="profile.title = item.id"
+                      >
+                        {{
+                          lvl.level < item.lvl
+                            ? L.lvl + " " + item.lvl
+                            : titleText(item.id)
+                        }}
+                      </button>
+                    </div>
+                    <label class="pf-label">{{ L.showcasePick }}</label>
+                    <div class="pf-filters">
+                      <button
+                        v-for="item in achievements"
+                        :key="item.id"
+                        type="button"
+                        class="pf-chip"
+                        :class="{ on: profile.showcase.includes(item.id) }"
+                        @click="toggleShowcase(item.id)"
+                      >
+                        {{ L.ach[item.id].name }}
+                      </button>
+                    </div>
+                    <label class="pf-check"
+                      ><input v-model="profile.showStats" type="checkbox" />
+                      {{ L.showStats }}</label
+                    >
+                    <label class="pf-check"
+                      ><input v-model="profile.showHistory" type="checkbox" />
+                      {{ L.showHistory }}</label
+                    >
+                  </template>
                   <p class="pf-note">{{ L.testNote }}</p>
                 </div>
               </div>
-            </div>
-            <div class="pf-card">
-              <h2 class="pf-h">{{ L.identity }}</h2>
-              <label class="pf-label">{{ L.nick }}</label>
-              <input v-model="profile.nick" class="pf-input" maxlength="20" />
-              <label class="pf-label">{{ L.bio }}</label>
-              <textarea
-                v-model="profile.bio"
-                class="pf-input"
-                rows="3"
-                maxlength="120"
-              ></textarea>
-              <div class="pf-uploads">
-                <label class="pf-label">{{ L.uploads }}</label>
-                <div class="pf-upl">
-                  <label class="pf-btn pf-file">
-                    {{ L.uploadAvatar }}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      @change="uploadAvatar"
-                    />
-                  </label>
-                  <button
-                    v-if="profile.avatarImg"
-                    type="button"
-                    class="pf-btn ghost"
-                    @click="profile.avatarImg = ''"
-                  >
-                    {{ L.resetImg }}
-                  </button>
-                  <label class="pf-btn pf-file">
-                    {{ L.uploadBanner }}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      @change="uploadBanner"
-                    />
-                  </label>
-                  <button
-                    v-if="profile.bannerImg"
-                    type="button"
-                    class="pf-btn ghost"
-                    @click="profile.bannerImg = ''"
-                  >
-                    {{ L.resetImg }}
-                  </button>
-                </div>
-                <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
-              </div>
-              <label class="pf-label">{{ L.avatar }}</label>
-              <div class="pf-picker">
-                <button
-                  v-for="key in heroKeys"
-                  :key="key"
-                  type="button"
-                  class="pf-pick"
-                  :class="{ on: profile.avatar === key }"
-                  @click="profile.avatar = key"
-                >
-                  <img :src="heroImage(key)" alt="" />
-                </button>
-              </div>
-              <label class="pf-label">{{ L.favHero }}</label>
-              <div class="pf-picker">
-                <button
-                  v-for="key in heroKeys"
-                  :key="key"
-                  type="button"
-                  class="pf-pick"
-                  :class="{ on: profile.favHero === key }"
-                  @click="profile.favHero = key"
-                >
-                  <img :src="heroImage(key)" alt="" />
-                </button>
-              </div>
-            </div>
-
-            <div class="pf-card">
-              <h2 class="pf-h">{{ L.style }}</h2>
-              <label class="pf-label">{{ L.frame }}</label>
-              <div class="pf-opts">
-                <button
-                  v-for="item in frames"
-                  :key="item.id"
-                  type="button"
-                  class="pf-opt"
-                  :class="{
-                    on: profile.frame === item.id,
-                    lock: lvl.level < item.lvl,
-                  }"
-                  :disabled="lvl.level < item.lvl"
-                  @click="profile.frame = item.id"
-                >
-                  <span
-                    class="pf-swatch pf-ava-mini"
-                    :class="'fr-' + item.id"
-                  ></span>
-                  <small>{{
-                    lvl.level < item.lvl
-                      ? L.lvl + " " + item.lvl
-                      : L.frames[item.id]
-                  }}</small>
-                </button>
-              </div>
-              <label class="pf-label">{{ L.banner }}</label>
-              <div class="pf-opts">
-                <button
-                  v-for="item in banners"
-                  :key="item.id"
-                  type="button"
-                  class="pf-opt"
-                  :class="{
-                    on: profile.banner === item.id,
-                    lock: lvl.level < item.lvl,
-                  }"
-                  :disabled="lvl.level < item.lvl"
-                  @click="profile.banner = item.id"
-                >
-                  <span class="pf-swatch wide" :class="'bn-' + item.id"></span>
-                  <small>{{
-                    lvl.level < item.lvl
-                      ? L.lvl + " " + item.lvl
-                      : L.banners[item.id]
-                  }}</small>
-                </button>
-              </div>
-              <label class="pf-label">{{ L.titleLabel }}</label>
-              <div class="pf-filters">
-                <button
-                  v-for="item in titles"
-                  :key="item.id"
-                  type="button"
-                  class="pf-chip"
-                  :class="{ on: profile.title === item.id }"
-                  :disabled="lvl.level < item.lvl"
-                  @click="profile.title = item.id"
-                >
-                  {{
-                    lvl.level < item.lvl
-                      ? L.lvl + " " + item.lvl
-                      : titleText(item.id)
-                  }}
-                </button>
-              </div>
-              <label class="pf-label">{{ L.showcasePick }}</label>
-              <div class="pf-filters">
-                <button
-                  v-for="item in achievements"
-                  :key="item.id"
-                  type="button"
-                  class="pf-chip"
-                  :class="{ on: profile.showcase.includes(item.id) }"
-                  @click="toggleShowcase(item.id)"
-                >
-                  {{ L.ach[item.id].name }}
-                </button>
-              </div>
-              <label class="pf-check"
-                ><input v-model="profile.showStats" type="checkbox" />
-                {{ L.showStats }}</label
-              >
-              <label class="pf-check"
-                ><input v-model="profile.showHistory" type="checkbox" />
-                {{ L.showHistory }}</label
-              >
             </div>
             <div class="pf-card pf-wide pf-account">
               <div>
@@ -592,6 +615,8 @@ const runImport = async () => {
     if (result.debug) tlDebug.value = JSON.stringify(result.debug, null, 1);
   } else tlInput.value = "";
 };
+const styleTabs = ["card", "avatar", "banner", "profile"];
+const styleTab = ref("card");
 const histFilter = ref("all");
 const historyFilters = ["all", "bot", "online", "packDraft"];
 
@@ -1480,8 +1505,27 @@ const HistoryRow = {
 }
 
 .pf-compact .pf-cardlab {
-  grid-template-columns: 240px 1fr;
-  gap: 16px;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.pf-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pf-subtabs .pf-chip {
+  padding: 5px 14px;
+  font-size: 12px;
+}
+
+.pf-compact .pf-ov-card {
+  display: flex;
+  justify-content: center;
+  padding: 6px;
 }
 
 .pf-cardlab {

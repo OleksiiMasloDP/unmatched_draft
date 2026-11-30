@@ -41,27 +41,15 @@
           alt=""
         />
         <span v-else class="sp-noimg"></span>
-        <div>
-          <small>{{ L.signature }}</small>
-          <b>{{ signature(view.heroes).name }}</b>
-          <span>
-            {{ signature(view.heroes).played }} {{ L.gamesWord }} ·
-            {{ signature(view.heroes).pct }}% {{ L.wonWord }}
-          </span>
-        </div>
+        <small>{{ L.signature }}</small>
+        <b>{{ signature(view.heroes).name }}</b>
+        <span>
+          {{ signature(view.heroes).played }} {{ L.gamesWord }} ·
+          {{ signature(view.heroes).pct }}% {{ L.wonWord }}
+        </span>
       </div>
-      <h3 class="sp-h">{{ L.byHero }}</h3>
       <p v-if="!view.heroes.length" class="sp-note">{{ L.noStats }}</p>
-      <HeroBars :rows="view.heroes.slice(0, limit)" :L="L" />
-      <button
-        v-if="view.heroes.length > 8"
-        type="button"
-        class="sp-more"
-        @click="showAll = !showAll"
-      >
-        {{ showAll ? L.tl.showLess : L.tl.showAll }}
-      </button>
-      <FighterStats :rows="view.heroes" :L="L" />
+      <FighterCard v-else :rows="view.heroes" :L="L" />
       <template v-if="tab === 'players' && view.foes && view.foes.length">
         <h3 class="sp-h">{{ L.frequentOpponents }}</h3>
         <div v-for="foe in foesShown" :key="foe.id" class="sp-foe">
@@ -86,6 +74,33 @@
 
     <template v-else>
       <template v-if="data.league">
+        <div class="sp-kpis">
+          <div class="sp-kpi">
+            <b>{{ leagueView.wins }}</b><span>{{ L.wins }}</span>
+          </div>
+          <div class="sp-kpi">
+            <b>{{ leagueView.losses }}</b><span>{{ L.losses }}</span>
+          </div>
+          <div class="sp-kpi">
+            <b>{{ rate(leagueView.wins, leagueView.games) }}%</b
+            ><span>{{ L.winrate }}</span>
+          </div>
+        </div>
+        <div v-if="signature(leagueView.heroes)" class="sp-sign">
+          <img
+            v-if="signature(leagueView.heroes).image"
+            :src="signature(leagueView.heroes).image"
+            alt=""
+          />
+          <span v-else class="sp-noimg"></span>
+          <small>{{ L.signature }}</small>
+          <b>{{ signature(leagueView.heroes).name }}</b>
+          <span>
+            {{ signature(leagueView.heroes).played }} {{ L.gamesWord }} ·
+            {{ signature(leagueView.heroes).pct }}% {{ L.wonWord }}
+          </span>
+        </div>
+        <FighterCard :rows="leagueView.heroes" :L="L" />
         <div class="sp-sum">
           <b>{{ data.league.username }}</b>
           <span v-if="data.league.rating"
@@ -118,45 +133,6 @@
             {{ L.leagueMerge }}</label
           >
         </div>
-        <div class="sp-kpis">
-          <div class="sp-kpi">
-            <b>{{ leagueView.wins }}</b><span>{{ L.wins }}</span>
-          </div>
-          <div class="sp-kpi">
-            <b>{{ leagueView.losses }}</b><span>{{ L.losses }}</span>
-          </div>
-          <div class="sp-kpi">
-            <b>{{ rate(leagueView.wins, leagueView.games) }}%</b
-            ><span>{{ L.winrate }}</span>
-          </div>
-        </div>
-        <div v-if="signature(leagueView.heroes)" class="sp-sign">
-          <img
-            v-if="signature(leagueView.heroes).image"
-            :src="signature(leagueView.heroes).image"
-            alt=""
-          />
-          <span v-else class="sp-noimg"></span>
-          <div>
-            <small>{{ L.signature }}</small>
-            <b>{{ signature(leagueView.heroes).name }}</b>
-            <span>
-              {{ signature(leagueView.heroes).played }} {{ L.gamesWord }} ·
-              {{ signature(leagueView.heroes).pct }}% {{ L.wonWord }}
-            </span>
-          </div>
-        </div>
-        <h3 class="sp-h">{{ L.byHero }}</h3>
-        <HeroBars :rows="leagueView.heroes.slice(0, limit)" :L="L" />
-        <button
-          v-if="leagueView.heroes.length > 8"
-          type="button"
-          class="sp-more"
-          @click="showAll = !showAll"
-        >
-          {{ showAll ? L.tl.showLess : L.tl.showAll }}
-        </button>
-        <FighterStats :rows="leagueView.heroes" :L="L" />
       </template>
       <p v-else-if="!own" class="sp-note">{{ L.noLeague }}</p>
       <slot name="league-form"></slot>
@@ -197,7 +173,7 @@ const streakOf = (v) =>
     ? { cur: v.curStreak || 0, best: v.bestStreak || 0 }
     : null;
 
-const heroRow = (row, L, extra) => {
+const heroRow = (row, extra) => {
   const hero = resolveHero(row);
   return h("div", { class: "sp-row", key: row.key || row.name }, [
     hero.image
@@ -215,48 +191,65 @@ const heroRow = (row, L, extra) => {
   ]);
 };
 
-const HeroBars = defineComponent({
-  props: { rows: Array, L: Object },
-  setup(p) {
-    return () =>
-      p.rows.map((row) =>
-        heroRow(row, p.L, (r) => [
-          h("b", `${pctOf(r)}%`),
-          ` · ${p.L.winsWord}: ${r.wins} ${p.L.of} ${r.played}`,
-        ]),
-      );
-  },
-});
+const byPlayed = (a, b) => b.played - a.played || b.wins - a.wins;
 
-const FighterStats = defineComponent({
+const FighterCard = defineComponent({
   props: { rows: Array, L: Object },
   setup(p) {
-    const line = (r) =>
-      `${r.played} ${p.L.gamesWord} · ${pctOf(r)}% ${p.L.wonWord}`;
+    const mode = ref("hero");
+    const more = ref(false);
     return () => {
       const rows = p.rows || [];
-      if (!rows.length) return null;
-      const most = [...rows]
-        .sort((a, b) => b.played - a.played || b.wins - a.wins)
-        .slice(0, 3);
+      const L = p.L;
       const pool = rows.filter((r) => r.played >= 3);
-      const best = [...(pool.length ? pool : rows)]
-        .sort(
-          (a, b) =>
-            pctOf(b) - pctOf(a) || b.played - a.played || b.wins - a.wins,
-        )
-        .slice(0, 3);
-      const column = (title, list) =>
-        h("div", { class: "sp-fcol" }, [
-          h("h4", title),
-          ...list.map((r) => heroRow(r, p.L, line)),
-        ]);
-      return h("div", [
-        h("h3", { class: "sp-h" }, p.L.fighterStats),
-        h("div", { class: "sp-fgrid" }, [
-          column(p.L.mostPlayed, most),
-          column(p.L.bestPerforming, best),
-        ]),
+      let list = rows;
+      if (mode.value === "most") list = [...rows].sort(byPlayed).slice(0, 8);
+      if (mode.value === "best")
+        list = [...(pool.length ? pool : rows)]
+          .sort((a, b) => pctOf(b) - pctOf(a) || byPlayed(a, b))
+          .slice(0, 8);
+      if (mode.value === "hero" && !more.value) list = rows.slice(0, 8);
+      const line = (r) => [
+        h("b", `${pctOf(r)}%`),
+        ` · ${r.played} ${L.gamesWord} · ${r.wins} ${L.wonWord}`,
+      ];
+      const heroLine = (r) => [
+        h("b", `${pctOf(r)}%`),
+        ` · ${L.winsWord}: ${r.wins} ${L.of} ${r.played}`,
+      ];
+      const tabs = [
+        ["hero", L.byHero],
+        ["most", L.mostPlayed],
+        ["best", L.bestPerforming],
+      ];
+      return h("div", { class: "sp-card" }, [
+        h(
+          "div",
+          { class: "sp-sub" },
+          tabs.map(([id, label]) =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: ["sp-chip", { on: mode.value === id }],
+                onClick: () => (mode.value = id),
+              },
+              label,
+            ),
+          ),
+        ),
+        ...list.map((r) => heroRow(r, mode.value === "hero" ? heroLine : line)),
+        mode.value === "hero" && rows.length > 8
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "sp-more",
+                onClick: () => (more.value = !more.value),
+              },
+              more.value ? L.tl.showLess : L.tl.showAll,
+            )
+          : null,
       ]);
     };
   },
@@ -275,9 +268,7 @@ watch(
     tab.value = tabs.value[0];
   },
 );
-const showAll = ref(false);
 const foesAll = ref(false);
-const limit = computed(() => (showAll.value ? 999 : 8));
 
 const foesShown = computed(() =>
   (view.value.foes || []).slice(0, foesAll.value ? 9999 : 6),
@@ -492,52 +483,49 @@ const view = computed(() => {
 }
 
 .sp-sign {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 999px;
   background: rgba(148, 163, 184, 0.1);
+  font-size: 13px;
 }
 
 .sp-sign img,
 .sp-sign .sp-noimg {
   flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
-.sp-sign div {
-  display: flex;
-  flex-direction: column;
-}
-
 .sp-sign small {
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #94a3b8;
 }
 
 .sp-sign span {
-  font-size: 13px;
   color: #94a3b8;
 }
 
-.sp-fgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+.sp-card {
   margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 14px;
+  background: rgba(148, 163, 184, 0.06);
 }
 
-.sp-fcol h4 {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: #94a3b8;
+.sp-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .sp-foe {
