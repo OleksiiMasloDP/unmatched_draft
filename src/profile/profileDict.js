@@ -28,7 +28,7 @@ export const profileDict = {
     statTabs: {
       players: "Vs players",
       bots: "Vs bots",
-      modes: "Modes",
+      modes: "Pack draft",
       league: "UM League",
     },
     xpRate: {
@@ -308,7 +308,7 @@ export const profileDict = {
     statTabs: {
       players: "Проти людей",
       bots: "Проти ботів",
-      modes: "Режими",
+      modes: "Пак-драфт",
       league: "UM League",
     },
     xpRate: {

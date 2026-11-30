@@ -33,6 +33,7 @@ export const empty = () => ({
   foes: {},
   kinds: {},
   modeHeroes: {},
+  rogueSplit: true,
   history: [],
 });
 
@@ -73,6 +74,31 @@ const fillKinds = (target) => {
     }
   }
   target.kinds = kinds;
+};
+
+const dropRogueFromStats = (target) => {
+  if (target.rogueSplit) return;
+  const rogue = (target.perMode || {}).roguelike;
+  const heroes = (target.modeHeroes || {}).roguelike || {};
+  const modes = target.kinds.modes;
+  if (rogue) {
+    modes.games = Math.max(0, modes.games - rogue.played);
+    modes.wins = Math.max(0, modes.wins - rogue.wins);
+    modes.losses = Math.max(0, modes.losses - (rogue.played - rogue.wins));
+  }
+  for (const [key, row] of Object.entries(heroes)) {
+    const have = modes.perHero[key];
+    if (!have) continue;
+    have.played -= row.played;
+    have.wins -= row.wins;
+    if (have.played <= 0) delete modes.perHero[key];
+  }
+  delete target.perMode.roguelike;
+  delete target.modeHeroes.roguelike;
+  target.history = (target.history || []).filter(
+    (row) => row.mode !== "roguelike",
+  );
+  target.rogueSplit = true;
 };
 
 const backfillFromHistory = (target) => {
@@ -154,8 +180,10 @@ const loadFor = (account) => {
   loadedFor = account ? account.id : null;
   const saved = account ? read(account.id) : null;
   Object.assign(matchStats, empty(), saved || {});
+  if (saved && !saved.rogueSplit) matchStats.rogueSplit = false;
   delete matchStats.owner;
   fillKinds(matchStats);
+  dropRogueFromStats(matchStats);
   backfillFromHistory(matchStats);
   if (account && saved && !localStorage.getItem(STORE_KEY)) save();
 };
@@ -259,33 +287,12 @@ export function recordMatch(info) {
   return true;
 }
 
-export function recordRun({ hero, wins, victory }) {
+export function recordRun({ victory, wins }) {
   if (!loadedFor) return false;
   const s = matchStats;
   s.runs += 1;
   if (victory) s.runsWon += 1;
   s.runWins += wins || 0;
-  bump(s.perMode, "roguelike", victory);
-  const kind = s.kinds.modes;
-  kind.games += 1;
-  if (victory) kind.wins += 1;
-  else kind.losses += 1;
-  trackStreak(kind, Boolean(victory));
-  bump(kind.perHero, heroKeyOf(hero), victory);
-  modeHeroes(s, "roguelike", hero, victory);
-  s.history.unshift({
-    id: Date.now(),
-    hero: heroKeyOf(hero),
-    enemy: "",
-    mode: "roguelike",
-    win: Boolean(victory),
-    turns: wins || 0,
-    hpLeft: 0,
-    dealt: 0,
-    healed: 0,
-    at: Date.now(),
-  });
-  s.history.splice(historyLimit);
   save();
   return true;
 }

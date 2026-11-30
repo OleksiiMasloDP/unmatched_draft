@@ -16,7 +16,7 @@
         <h1 class="page-main-title">{{ t("rogueTitle") }}</h1>
         <span class="rogue-beta">{{ t("rogueBeta") }}</span>
         <button
-          v-if="history.length"
+          v-if="history.length && run.phase !== 'idle'"
           class="rogue-bestbtn"
           @click="historyOpen = true"
         >
@@ -56,11 +56,46 @@
         </span>
       </div>
 
-      <section v-if="run.phase === 'idle'" class="rogue-intro rogue-anim">
-        <p>{{ t("rogueIntro").replace("{n}", base) }}</p>
-        <button class="btn btn-success" @click="startRun">
-          {{ t("rogueStart") }}
-        </button>
+      <section v-if="run.phase === 'idle'" class="rogue-home rogue-anim">
+        <div class="rogue-home-hero">
+          <div class="rogue-home-fire">
+            <RogueIcon name="campfire" metal="bronze" size="100%" />
+          </div>
+          <h2>{{ t("rogueHomeTitle") }}</h2>
+          <p>{{ t("rogueIntro").replace("{n}", base) }}</p>
+          <ul class="rogue-feats">
+            <li>
+              <RogueIcon name="footsteps" metal="gold" size="1.3em" />
+              {{ t("rogueFeatMap") }}
+            </li>
+            <li>
+              <RogueIcon name="swordman" metal="ruby" size="1.3em" />
+              {{ t("rogueFeatFights") }}
+            </li>
+            <li>
+              <RogueIcon name="pointyHat" metal="gold" size="1.3em" />
+              {{ t("rogueFeatShops") }}
+            </li>
+            <li>
+              <RogueIcon name="crystalBall" metal="silver" size="1.3em" />
+              {{ t("rogueFeatEvents") }}
+            </li>
+            <li>
+              <RogueIcon name="skullStaff" metal="ruby" size="1.3em" />
+              {{ t("rogueFeatBoss") }}
+            </li>
+          </ul>
+          <button class="btn btn-success rogue-home-start" @click="startRun">
+            {{ t("rogueStart") }}
+          </button>
+        </div>
+        <div class="rogue-home-runs">
+          <h3>
+            <RogueIcon name="trophy" metal="gold" size="1.2em" />
+            {{ t("rogueHomeRuns") }}
+          </h3>
+          <RogueRuns :history="history" />
+        </div>
       </section>
 
       <section v-else-if="run.phase === 'hero'">
@@ -535,6 +570,7 @@ import { everyHero, packDraftHeroes } from "../../packDraftData";
 import GamePage from "./GamePage.vue";
 import PackCard from "../PackCard.vue";
 import RogueHistoryModal from "../RogueHistoryModal.vue";
+import RogueRuns from "../RogueRuns.vue";
 import RogueDeckModal from "../RogueDeckModal.vue";
 import RogueHeroTile from "../RogueHeroTile.vue";
 import RogueHeroPick from "../RogueHeroPick.vue";
@@ -961,6 +997,105 @@ onBeforeUnmount(() => {
 
 .rogue-step.done {
   opacity: 0.6;
+}
+
+.rogue-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin: 18px 0;
+  align-items: start;
+}
+
+.rogue-home-hero,
+.rogue-home-runs {
+  position: relative;
+  padding: 22px;
+  border: 1px solid #8a6c43;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 20% 0%,
+      rgba(246, 201, 69, 0.14),
+      transparent 55%
+    ),
+    #151a22;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.rogue-home-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.rogue-home-hero h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  color: #ffecc8;
+}
+
+.rogue-home-hero p {
+  margin: 0;
+  padding-right: 70px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.rogue-home-fire {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 96px;
+  height: 96px;
+  opacity: 0.55;
+  filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.7));
+}
+
+.rogue-feats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rogue-feats li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgba(138, 108, 67, 0.6);
+  border-radius: 999px;
+  background: rgba(138, 108, 67, 0.12);
+  color: #ffecc8;
+  font-size: 0.82rem;
+}
+
+.rogue-home-start {
+  margin-top: 6px;
+  padding: 10px 34px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 0 22px rgba(25, 135, 84, 0.5);
+}
+
+.rogue-home-runs h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  color: #ffecc8;
+}
+
+@media (max-width: 860px) {
+  .rogue-home {
+    grid-template-columns: 1fr;
+  }
 }
 
 .rogue-intro {

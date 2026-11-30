@@ -299,7 +299,7 @@ export function useRogue() {
     run.best = Math.max(run.best, run.wins);
     run.phase = "over";
     if (run.heroId) {
-      recordRun({ hero: run.heroId, wins: run.wins, victory });
+      recordRun({ wins: run.wins, victory });
       history.unshift({
         hero: run.heroId,
         wins: run.wins,
@@ -307,7 +307,7 @@ export function useRogue() {
         deck: run.deck.length,
         date: Date.now(),
       });
-      history.splice(30);
+      history.splice(100);
       try {
         localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
         notifyChanged("rogueHistory");

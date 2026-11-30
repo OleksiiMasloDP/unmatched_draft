@@ -593,7 +593,7 @@ const runImport = async () => {
   } else tlInput.value = "";
 };
 const histFilter = ref("all");
-const historyFilters = ["all", "bot", "roguelike", "online", "packDraft"];
+const historyFilters = ["all", "bot", "online", "packDraft"];
 
 const history = computed(() => matchStats.history);
 const statsData = computed(() => buildStatsData(matchStats, tabletop.current));
@@ -680,9 +680,7 @@ const HistoryRow = {
     const details = () => {
       const row = props.row;
       const parts = [
-        row.mode === "roguelike"
-          ? `${props.L.modes[row.mode]} · ${row.turns} ${props.L.runWinsWord}`
-          : `${props.L.modes[row.mode]} · ${row.turns} ${props.L.turns}`,
+        `${props.L.modes[row.mode]} · ${row.turns} ${props.L.turns}`,
       ];
       if (row.map) parts.push(getMap(row.map).name);
       if (row.first !== null && row.first !== undefined)

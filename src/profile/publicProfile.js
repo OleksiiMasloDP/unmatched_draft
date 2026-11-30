@@ -13,15 +13,6 @@ const kindData = (kind) => ({
   heroes: heroRows(kind.perHero),
 });
 
-const modeData = (stats, mode) => {
-  const row = (stats.perMode || {})[mode] || { played: 0, wins: 0 };
-  return {
-    played: row.played,
-    wins: row.wins,
-    heroes: heroRows((stats.modeHeroes || {})[mode]),
-  };
-};
-
 const foeRows = (map) =>
   Object.values(map || {})
     .filter((row) => row.id)
@@ -36,15 +27,7 @@ const foeRows = (map) =>
 export const buildStatsData = (stats, league) => ({
   players: { ...kindData(stats.kinds.players), foes: foeRows(stats.foes) },
   bots: kindData(stats.kinds.bots),
-  modes: {
-    ...kindData(stats.kinds.modes),
-    runs: stats.runs,
-    runsWon: stats.runsWon,
-    sub: {
-      packDraft: modeData(stats, "packDraft"),
-      roguelike: modeData(stats, "roguelike"),
-    },
-  },
+  modes: kindData(stats.kinds.modes),
   league: league
     ? {
         username: league.username,

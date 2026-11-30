@@ -14,18 +14,6 @@
     </div>
 
     <template v-if="tab !== 'league'">
-      <div v-if="tab === 'modes'" class="sp-chips">
-        <button
-          v-for="item in modeChips"
-          :key="item"
-          type="button"
-          class="sp-chip"
-          :class="{ on: modeSel === item }"
-          @click="modeSel = item"
-        >
-          {{ item === "all" ? L.all : L.modes[item] }}
-        </button>
-      </div>
       <p class="sp-note">{{ L.xpRate[tab] }}</p>
       <div class="sp-kpis">
         <div class="sp-kpi">
@@ -38,11 +26,7 @@
           <b>{{ rate(view.wins, view.wins + view.losses) }}%</b
           ><span>{{ L.winrate }}</span>
         </div>
-        <div v-if="tab === 'modes' && modeSel !== 'packDraft'" class="sp-kpi">
-          <b>{{ data.modes.runsWon }}/{{ data.modes.runs }}</b
-          ><span>{{ L.runs }}</span>
-        </div>
-        <div v-else-if="tab !== 'modes'" class="sp-kpi">
+        <div v-if="tab !== 'modes'" class="sp-kpi">
           <b>{{ view.dealt }}</b><span>{{ L.damage }}</span>
         </div>
       </div>
@@ -291,8 +275,6 @@ watch(
     tab.value = tabs.value[0];
   },
 );
-const modeChips = ["all", "packDraft", "roguelike"];
-const modeSel = ref("all");
 const showAll = ref(false);
 const foesAll = ref(false);
 const limit = computed(() => (showAll.value ? 999 : 8));
@@ -331,16 +313,6 @@ const mergeRows = (base, extra) => {
 
 const view = computed(() => {
   const d = props.data;
-  if (tab.value === "modes") {
-    if (modeSel.value === "all") return d.modes;
-    const sub = d.modes.sub[modeSel.value];
-    return {
-      wins: sub.wins,
-      losses: sub.played - sub.wins,
-      dealt: 0,
-      heroes: sub.heroes,
-    };
-  }
   const base = d[tab.value];
   if (tab.value === "players" && props.prefs.leagueMerge && d.league) {
     const league = leagueView.value;
