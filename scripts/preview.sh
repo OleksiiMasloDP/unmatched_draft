@@ -21,6 +21,8 @@ git push -q origin claude/all-changes
 npx vite build --base=/unmatched_draft/preview/ --outDir /tmp/pv --emptyOutDir
 
 cd "$ghp"
+git fetch -q origin gh-pages
+git reset -q --hard origin/gh-pages
 rm -rf preview/*
 cp -r /tmp/pv/* preview/
 for route in rate leaderboard profile; do
@@ -33,6 +35,6 @@ if ! git diff --cached --quiet; then
 
 ${trailers}"
 fi
-git push -q origin HEAD
+git push -q origin HEAD:gh-pages
 
 echo "https://oleksiimaslodp.github.io/unmatched_draft/preview/"
