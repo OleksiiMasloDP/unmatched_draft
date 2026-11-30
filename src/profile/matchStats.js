@@ -80,8 +80,8 @@ const backfillFromHistory = (target) => {
   if (!target.foes || !Object.keys(target.foes).length) {
     const foes = {};
     history.forEach((row) => {
-      if (row.mode !== "online" || !(row.foeId || row.foeNick)) return;
-      const key = row.foeId || "n:" + row.foeNick;
+      if (row.mode !== "online" || !row.foeId) return;
+      const key = row.foeId;
       const have = foes[key] || {
         id: row.foeId || "",
         nick: row.foeNick || "",
@@ -110,8 +110,8 @@ const backfillFromHistory = (target) => {
 };
 
 const trackFoe = (s, info, win) => {
-  if (info.mode !== "online" || !(info.foeId || info.foeNick)) return;
-  const key = info.foeId || "n:" + info.foeNick;
+  if (info.mode !== "online" || !info.foeId) return;
+  const key = info.foeId;
   const have = s.foes[key] || {
     id: info.foeId || "",
     nick: info.foeNick || "",
@@ -122,13 +122,6 @@ const trackFoe = (s, info, win) => {
   if (win) have.wins += 1;
   if (info.foeNick) have.nick = info.foeNick;
   s.foes[key] = have;
-  const keys = Object.keys(s.foes);
-  if (keys.length > 80) {
-    keys
-      .sort((a, b) => s.foes[b].played - s.foes[a].played)
-      .slice(60)
-      .forEach((drop) => delete s.foes[drop]);
-  }
 };
 
 const trackStreak = (kind, win) => {

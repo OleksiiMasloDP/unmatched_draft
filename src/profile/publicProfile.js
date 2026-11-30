@@ -24,14 +24,14 @@ const modeData = (stats, mode) => {
 
 const foeRows = (map) =>
   Object.values(map || {})
+    .filter((row) => row.id)
     .map((row) => ({
       id: row.id,
       nick: row.nick,
       played: row.played,
       wins: row.wins,
     }))
-    .sort((a, b) => b.played - a.played || b.wins - a.wins)
-    .slice(0, 6);
+    .sort((a, b) => b.played - a.played || b.wins - a.wins);
 
 export const buildStatsData = (stats, league) => ({
   players: { ...kindData(stats.kinds.players), foes: foeRows(stats.foes) },

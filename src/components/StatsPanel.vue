@@ -80,19 +80,23 @@
       <FighterStats :rows="view.heroes" :L="L" />
       <template v-if="tab === 'players' && view.foes && view.foes.length">
         <h3 class="sp-h">{{ L.frequentOpponents }}</h3>
-        <div v-for="foe in view.foes" :key="foe.id || foe.nick" class="sp-foe">
-          <router-link
-            v-if="foe.id"
-            :to="{ name: 'player', params: { id: foe.id } }"
-          >
+        <div v-for="foe in foesShown" :key="foe.id" class="sp-foe">
+          <router-link :to="{ name: 'player', params: { id: foe.id } }">
             {{ foe.nick || L.anonymous }}
           </router-link>
-          <span v-else>{{ foe.nick || L.anonymous }}</span>
           <span class="sp-val">
             {{ foe.wins }}-{{ foe.played - foe.wins }} · {{ foe.played }}
-            {{ L.gamesWord }}
+            {{ L.gamesWord }} · {{ rate(foe.wins, foe.played) }}%
           </span>
         </div>
+        <button
+          v-if="view.foes.length > 6"
+          type="button"
+          class="sp-more"
+          @click="foesAll = !foesAll"
+        >
+          {{ foesAll ? L.tl.showLess : L.tl.showAll }}
+        </button>
       </template>
     </template>
 
@@ -290,7 +294,12 @@ watch(
 const modeChips = ["all", "packDraft", "roguelike"];
 const modeSel = ref("all");
 const showAll = ref(false);
+const foesAll = ref(false);
 const limit = computed(() => (showAll.value ? 999 : 8));
+
+const foesShown = computed(() =>
+  (view.value.foes || []).slice(0, foesAll.value ? 9999 : 6),
+);
 
 const leagueRows = computed(() =>
   (props.data.league ? props.data.league.fighters : []).map((row) => ({
