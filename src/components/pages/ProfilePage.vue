@@ -306,7 +306,7 @@
                       v-for="item in styleTabs"
                       :key="item"
                       type="button"
-                      class="pf-chip"
+                      class="pf-subtab"
                       :class="{ on: styleTab === item }"
                       @click="styleTab = item"
                     >
@@ -1511,15 +1511,44 @@ const HistoryRow = {
 
 .pf-subtabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.55);
 }
 
-.pf-subtabs .pf-chip {
-  padding: 5px 14px;
+.pf-subtab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--mut);
   font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.pf-subtab:hover {
+  color: var(--strong);
+}
+
+.pf-subtab.on {
+  color: var(--strong);
+  background: rgba(148, 163, 184, 0.22);
+  box-shadow:
+    inset 0 -2px 0 var(--acc),
+    0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .pf-compact .pf-ov-card {
