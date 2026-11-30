@@ -51,7 +51,6 @@ export const buildStatsData = (stats, league) => ({
         rating: league.rating,
         deviation: league.deviation,
         ratedMatches: league.ratedMatches,
-        streak: league.streak || 0,
         importedAt: league.importedAt,
         fighters: league.fighters,
       }

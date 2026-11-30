@@ -125,7 +125,6 @@ export const importTabletop = async (input) => {
     rating: payload.rating,
     deviation: payload.deviation,
     ratedMatches: payload.ratedMatches,
-    streak: payload.streak || 0,
     importedAt: Date.now(),
     fighters: payload.fighters.map((row) => ({
       name: row.name,

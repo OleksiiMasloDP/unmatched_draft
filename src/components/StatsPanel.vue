@@ -158,9 +158,6 @@
             </span>
           </div>
         </div>
-        <div v-if="data.league.streak" class="sp-streak">
-          {{ L.winStreak }}: <b>{{ data.league.streak }}</b>
-        </div>
         <h3 class="sp-h">{{ L.byHero }}</h3>
         <HeroBars :rows="leagueView.heroes.slice(0, limit)" :L="L" />
         <button
