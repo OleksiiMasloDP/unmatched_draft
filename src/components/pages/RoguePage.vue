@@ -413,6 +413,9 @@
             <small>{{ t("rogueEventRemoved") }}</small>
             <div class="rogue-card"><PackCard :card="removedCard" /></div>
           </div>
+          <small v-if="eventCards.length" class="rogue-learned">
+            {{ t("rogueEventLearned") }}
+          </small>
           <div v-if="eventCards.length" class="rogue-rewards">
             <div
               v-for="card in eventCards"
@@ -1343,6 +1346,13 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 0.85rem;
   color: var(--text-dim);
+}
+
+.rogue-learned {
+  display: block;
+  margin: 8px 0 2px;
+  font-weight: 700;
+  color: var(--text-light);
 }
 
 .rogue-restscene {

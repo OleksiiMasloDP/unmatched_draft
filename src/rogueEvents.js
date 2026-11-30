@@ -34,8 +34,8 @@ export const events = [
           ),
           out(
             3,
-            "Beneath the dust lies a forgotten card.",
-            "Під пилом лежить забута карта.",
+            "Beneath the dust you find an old manual of forgotten techniques. You learn a move from it.",
+            "Під пилом ти знаходиш старий посібник із забутими техніками. Ти вчиш із нього новий прийом.",
             { card: "any" },
           ),
           out(
@@ -59,8 +59,8 @@ export const events = [
           ),
           out(
             3,
-            "Between the coins, a card wrapped in oilcloth.",
-            "Поміж монет лежить карта, загорнута в промаслену тканину.",
+            "Between the coins lies a note wrapped in oilcloth, with a fighting tip in careful handwriting.",
+            "Поміж монет лежить записка в промаслену тканину, а в ній охайним почерком розписаний бойовий прийом.",
             { card: "any" },
           ),
           out(
@@ -111,8 +111,8 @@ export const events = [
         outcomes: [
           out(
             3,
-            "The well answers with a forgotten card.",
-            "Криниця відповідає забутою картою.",
+            "The well answers with a long-forgotten lesson. You feel it settle into your memory.",
+            "Криниця відповідає давно забутим уроком. Ти відчуваєш, як він лягає в пам'ять.",
             { card: "any" },
           ),
           out(
@@ -166,8 +166,8 @@ export const events = [
           ),
           out(
             1,
-            "Something shiny turns out to be a card.",
-            "Те, що блищало, виявляється картою.",
+            "What glittered was a polished plate engraved with a technique. You study it until you know it by heart.",
+            "Те, що блищало, виявляється полірованою пластиною з вигравіруваним прийомом. Ти вивчаєш його напам'ять.",
             { card: "any" },
           ),
         ],
@@ -220,8 +220,8 @@ export const events = [
           ),
           out(
             1,
-            "In the margin, a card has been sketched. You copy it.",
-            "На полях намальована карта. Ти змальовуєш її.",
+            "In the margin, a stance has been sketched. You copy it and practice until it works.",
+            "На полях намальована стійка. Ти змальовуєш її й тренуєшся, доки не вийде.",
             { card: "any" },
           ),
         ],
@@ -306,8 +306,8 @@ export const events = [
           ),
           out(
             1,
-            "He loses on purpose and slips you a card.",
-            "Він програє навмисно й підсовує тобі карту.",
+            "He loses on purpose, and for the price of a drink shows you how the trick is really done.",
+            "Він програє навмисно, а за ціну напою показує, як насправді робиться цей фокус.",
             { card: "any" },
           ),
           out(
@@ -380,8 +380,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "The rumor points you to a forgotten card.",
-            "Чутка вказує на забуту карту.",
+            "The rumor leads you to a retired fighter, who teaches you a forgotten move for free.",
+            "Чутка виводить тебе на відставного бійця, який безкоштовно навчає тебе забутого прийому.",
             { card: "any" },
           ),
           out(
@@ -440,8 +440,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "Behind a false shelf, a single pristine volume.",
-            "За фальшивою полицею лежить єдиний бездоганний том.",
+            "Behind a false shelf waits a pristine volume. By morning you have learned its technique.",
+            "За фальшивою полицею лежить бездоганний том. До ранку ти опановуєш його техніку.",
             { card: "any" },
           ),
           out(
@@ -505,8 +505,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "The flames flare in thanks and reveal a card.",
-            "Полум'я спалахує на знак подяки й відкриває карту.",
+            "The flames flare in thanks, and in them you see a move you can now repeat.",
+            "Полум'я спалахує на знак подяки, і в ньому ти бачиш прийом, який тепер можеш повторити.",
             { card: "any" },
           ),
           out(
@@ -550,8 +550,8 @@ export const events = [
         outcomes: [
           out(
             3,
-            "He rewards you with a card from his satchel.",
-            "Він віддячує картою зі своєї сумки.",
+            "He thanks you by showing a trick he has carried across many roads.",
+            "Він дякує тобі, показавши прийом, який носив із собою багатьма дорогами.",
             { card: "any" },
           ),
           out(
@@ -580,8 +580,8 @@ export const events = [
           ),
           out(
             1,
-            "In town he introduces you to a card dealer.",
-            "У місті він знайомить тебе з торговцем картами.",
+            "In town he introduces you to an old trainer, who gives you a lesson on the house.",
+            "У місті він знайомить тебе зі старим тренером, який дає тобі урок за рахунок закладу.",
             { card: "any" },
           ),
         ],
@@ -637,8 +637,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "The flame burns bright and shows you a card.",
-            "Полум'я горить яскраво й показує тобі карту.",
+            "The flame burns bright and shows you a move, step by step.",
+            "Полум'я горить яскраво й показує тобі прийом крок за кроком.",
             { card: "own" },
           ),
           out(1, "The candle is kind to you.", "Свічка прихильна до тебе.", {
@@ -729,8 +729,8 @@ export const events = [
           ),
           out(
             2,
-            "Under the false X lies a booby-trapped chest. You defuse it and find a card.",
-            "Під фальшивим хрестиком схована скриня з пасткою. Ти знешкоджуєш її й знаходиш карту.",
+            "Under the false X lies a booby-trapped chest. You defuse it and find a diary of dirty tricks. You learn one.",
+            "Під фальшивим хрестиком схована скриня з пасткою. Ти знешкоджуєш її й знаходиш щоденник брудних прийомів. Один із них ти вчиш.",
             { card: "any" },
           ),
         ],
@@ -750,8 +750,8 @@ export const events = [
           ),
           out(
             2,
-            "He sketches a shortcut and a forgotten treasure.",
-            "Він малює короткий шлях і забутий скарб.",
+            "He sketches a shortcut and a forgotten fencing trick, and makes you repeat it twice.",
+            "Він малює короткий шлях і забутий фехтувальний прийом, а тоді змушує тебе двічі його повторити.",
             { card: "any" },
           ),
           out(
@@ -821,8 +821,8 @@ export const events = [
         outcomes: [
           out(
             3,
-            "The stone hums. A lost card appears at your feet.",
-            "Камінь гуде. До твоїх ніг падає загублена карта.",
+            "The stone hums. A lost technique stirs in your memory, as if it had always been there.",
+            "Камінь гуде. У пам'яті ворушиться загублений прийом, ніби він був там завжди.",
             { card: "any" },
           ),
           out(
@@ -852,8 +852,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "Troubles swarm out and chew your purse, but Hope stays: a card.",
-            "Лиха виривається назовні й гризе гаманець, та Надія залишається: це карта.",
+            "Troubles swarm out and chew your purse, but Hope stays, and she teaches you to keep going.",
+            "Лиха виривається назовні й гризе гаманець, та Надія залишається, і вона вчить тебе не здаватися.",
             { gold: -20, card: "any" },
           ),
           out(
@@ -895,8 +895,8 @@ export const events = [
           out(2, "The jar bites back.", "Глек огризається.", { health: -2 }),
           out(
             1,
-            "A card slides out of the neck.",
-            "З горла глека виїжджає карта.",
+            "A faint voice from the neck of the jar teaches you a move, and then falls silent.",
+            "Слабкий голос із горла глека навчає тебе прийому й затихає.",
             { card: "any" },
           ),
         ],
@@ -962,8 +962,8 @@ export const events = [
           ),
           out(
             2,
-            "One guard slips you a peach pit with an old technique.",
-            "Один зі сторожів тихо передає тобі кісточку зі старою технікою.",
+            "One guard quietly shows you an old technique over the fruit.",
+            "Один зі сторожів тихо показує тобі стару техніку, поки ви ділите плоди.",
             { card: "own" },
           ),
           out(
@@ -1198,8 +1198,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "He is a gracious host. A gift from his ancient collection follows.",
-            "Він люб'язний господар. Слідує подарунок із його давньої колекції.",
+            "He is a gracious host. After dinner he teaches you a move from his ancient repertoire.",
+            "Він люб'язний господар. Після вечері він навчає тебе прийому зі свого давнього репертуару.",
             { card: "any" },
           ),
           out(
@@ -1240,8 +1240,8 @@ export const events = [
           ),
           out(
             2,
-            "He lets you pick a card from his collection.",
-            "Він дозволяє тобі вибрати карту зі своєї колекції.",
+            "He lets you choose which of his old lessons to learn.",
+            "Він дозволяє тобі вибрати, якого зі своїх старих уроків навчитися.",
             { card: "any" },
           ),
           out(
@@ -1271,8 +1271,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "Correct, or so he claims. A card appears in your pocket.",
-            "Правильно, принаймні так він каже. У кишені з'являється карта.",
+            "Correct, or so he claims. As a reward he teaches you a trick that works only on Tuesdays.",
+            "Правильно, принаймні так він каже. У нагороду він навчає тебе прийому, який працює лише по вівторках.",
             { card: "any" },
           ),
           out(
@@ -1301,8 +1301,8 @@ export const events = [
           ),
           out(
             1,
-            "He points up. A card is stuck in the branch.",
-            "Він показує вгору. У гілці застрягла карта.",
+            "He points up, and you spend the afternoon climbing and learning how to move among branches.",
+            "Він показує вгору, і ти проводиш день, лазячи й навчаючись рухатися поміж гілок.",
             { card: "any" },
           ),
         ],
@@ -1319,8 +1319,8 @@ export const events = [
           ),
           out(
             1,
-            "He vanishes and leaves a card in the branches.",
-            "Він зникає, залишивши карту на гілках.",
+            "He vanishes, and his voice from the branches explains a trick as the grin fades.",
+            "Він зникає, а його голос із гілок пояснює прийом, поки зникає усмішка.",
             { card: "any" },
           ),
           out(
@@ -1386,8 +1386,8 @@ export const events = [
         outcomes: [
           out(
             1,
-            "The spirit sighs and throws you a card to shut you up.",
-            "Дух зітхає й кидає тобі карту, щоб ти замовк.",
+            "The spirit sighs and teaches you a trick just to get you to stop talking.",
+            "Дух зітхає й навчає тебе прийому, аби ти нарешті замовк.",
             { card: "any" },
           ),
           out(
@@ -1429,8 +1429,8 @@ export const events = [
           ),
           out(
             1,
-            "He wins, but pays out in a stolen card.",
-            "Він виграє, але платить краденою картою.",
+            "He wins, but pays the stake in a trick he borrowed from someone else.",
+            "Він виграє, але платить ставку прийомом, позиченим у когось іншого.",
             { card: "any" },
           ),
         ],
@@ -1441,8 +1441,8 @@ export const events = [
         outcomes: [
           out(
             1,
-            "You spot the trick first. He applauds and hands over a card.",
-            "Ти помічаєш фокус першим. Він аплодує й віддає карту.",
+            "You spot the trick first. He applauds and shows you how he would have done it better.",
+            "Ти помічаєш фокус першим. Він аплодує й показує, як би зробив це краще.",
             { card: "own" },
           ),
           out(
@@ -1459,8 +1459,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "He owes you one and pays it in a card.",
-            "Він винен тобі й розраховується картою.",
+            "He owes you one and pays the debt with a lesson.",
+            "Він винен тобі й розраховується уроком.",
             { card: "any" },
           ),
           out(
@@ -1496,8 +1496,8 @@ export const events = [
           ),
           out(
             1,
-            "One of them drops a shiny card they were guarding.",
-            "Один із них упускає блискучу карту, яку охороняв.",
+            "You watch them work as a pack for a long time. One of their tactics is worth copying.",
+            "Ти довго спостерігаєш, як вони діють зграєю. Одну з їхніх тактик варто перейняти.",
             { card: "any" },
           ),
         ],
@@ -1535,8 +1535,8 @@ export const events = [
           }),
           out(
             1,
-            "You spot a card tucked into the leaves.",
-            "Ти помічаєш карту, застряглу в листі.",
+            "You study the tracks in the leaves and learn how the pack ambushes its prey.",
+            "Ти вивчаєш сліди в листі й дізнаєшся, як зграя влаштовує засідку.",
             { card: "any" },
           ),
         ],
@@ -1600,8 +1600,8 @@ export const events = [
         outcomes: [
           out(
             3,
-            "She accepts and returns a card.",
-            "Вона приймає й віддячує картою.",
+            "She accepts and returns the favor with a lesson in avoiding her gaze.",
+            "Вона приймає й віддячує уроком, як уникати її погляду.",
             { card: "any" },
           ),
           out(
@@ -1671,8 +1671,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "A smaller piece, but still hums: a card for you.",
-            "Менший шматок, але теж гуде: тобі карта.",
+            "A smaller piece, but it still hums. A smith shows you how to work with it.",
+            "Менший шматок, але теж гуде. Коваль показує, як із ним працювати.",
             { card: "any" },
           ),
           out(
@@ -1708,8 +1708,8 @@ export const events = [
           ),
           out(
             2,
-            "You step out with a card that was not yours yesterday.",
-            "Ти виходиш із картою, якої вчора в тебе не було.",
+            "You step out knowing a move you could not have learned yesterday.",
+            "Ти виходиш, знаючи прийом, якого вчора ще не міг опанувати.",
             { card: "any" },
           ),
           out(
@@ -1747,8 +1747,8 @@ export const events = [
           ),
           out(
             2,
-            "A path reveals a forgotten card.",
-            "Шлях відкриває забуту карту.",
+            "The path leads you to a forgotten teacher, who passes on what little he remembers.",
+            "Шлях виводить тебе до забутого вчителя, який передає тобі те небагато, що пам'ятає.",
             { card: "any" },
           ),
           out(
@@ -1820,8 +1820,8 @@ export const events = [
           ),
           out(
             1,
-            "A warrior gifts you a favorite card.",
-            "Воїн дарує тобі улюблену карту.",
+            "A warrior shares his favorite move and makes you swear to use it well.",
+            "Воїн ділиться улюбленим прийомом і змушує тебе присягнути, що ти використаєш його з розумом.",
             { card: "any" },
           ),
         ],
@@ -2184,8 +2184,8 @@ export const events = [
           ),
           out(
             2,
-            "He hands you a card for a good chat.",
-            "Він дає тобі карту за гарну розмову.",
+            "For a good chat he shows you a move he has been practicing all week.",
+            "За гарну розмову він показує тобі прийом, який відточував увесь тиждень.",
             { card: "any" },
           ),
           out(1, "The joke is on you.", "Жарт виявляється про тебе.", {
@@ -2212,8 +2212,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "You hold your own. She bows and gives you a card.",
-            "Ти тримаєшся гідно. Вона вклоняється й віддає карту.",
+            "You hold your own. She bows and teaches you the move that almost beat you.",
+            "Ти тримаєшся гідно. Вона вклоняється й навчає тебе прийому, що ледь не переміг тебе.",
             { card: "any" },
           ),
           out(
@@ -2384,8 +2384,8 @@ export const events = [
           ),
           out(
             1,
-            "Shots ring out and you duck behind a barrel. A card lands at your feet.",
-            "Лунають постріли, і ти ховаєшся за бочку. Біля ніг падає карта.",
+            "Shots ring out and you duck behind a barrel. Watching the gunmen, you pick up how to use cover.",
+            "Лунають постріли, і ти ховаєшся за бочку. Спостерігаючи за стрільцями, ти вчишся використовувати укриття.",
             { card: "any" },
           ),
         ],
@@ -2448,8 +2448,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "A hungry power fills you, and a card appears in your hand.",
-            "Голодна сила наповнює тебе, і в руці з'являється карта.",
+            "A hungry power fills you and, for a moment, shows you how to use it.",
+            "Голодна сила наповнює тебе й на мить показує, як нею скористатися.",
             { card: "any" },
           ),
           out(
@@ -2719,8 +2719,8 @@ export const events = [
         outcomes: [
           out(
             1,
-            "He laughs, tosses the cups aside, and casually throws a tactical scroll your way.",
-            "Він сміється, відкидає кубки вбік і недбало кидає тобі тактичний сувій.",
+            "He laughs, tosses the cups aside, and casually walks you through a tactical lesson.",
+            "Він сміється, відкидає кубки вбік і недбало розбирає з тобою тактичний урок.",
             { card: "any" },
           ),
         ],
@@ -2747,8 +2747,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "The youth blinks in surprise, then smiles bitterly. He respects your fierce independence and tosses you a rare card from his sleeve.",
-            "Блідий юнак здивовано кліпає, а потім гірко посміхається. Він поважає твою зухвалість і кидає рідкісну карту зі свого рукава.",
+            "The youth blinks in surprise, then smiles bitterly. He respects your fierce independence and teaches you a rare move he kept for himself.",
+            "Блідий юнак здивовано кліпає, а потім гірко посміхається. Він поважає твою зухвалість і навчає тебе рідкісного прийому, який беріг для себе.",
             { card: "any" },
           ),
           out(
@@ -2804,8 +2804,8 @@ export const events = [
         outcomes: [
           out(
             1,
-            "He mutters a short incantation and shatters the nearest fragment, handing you a card forged in the reflection.",
-            "Він бурмоче коротке заклинання й розбиває найближчий осколок, віддаючи тобі карту, загартовану у віддзеркаленні.",
+            "He mutters a short incantation and shatters the nearest fragment. In the reflection you watch a move and learn it.",
+            "Він бурмоче коротке заклинання й розбиває найближчий осколок. У відображенні ти бачиш прийом і вчиш його.",
             { card: "any" },
           ),
         ],
@@ -2819,8 +2819,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "Glass shatters everywhere. Amidst the falling dust, a forgotten artifact drops into your palm.",
-            "Скло розлітається скрізь. Серед пилу, що падає, у твою долоню падає забутий артефакт.",
+            "Glass shatters everywhere. Amid the falling dust, a forgotten technique flashes before your eyes and stays with you.",
+            "Скло розлітається скрізь. Серед пилу, що падає, перед очима спалахує забута техніка й лишається з тобою.",
             { card: "any" },
           ),
           out(
@@ -2867,8 +2867,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "Your preemptive strike catches the beast off guard! It screeches and leaps back, dropping a sharp tooth that you quickly pocket as a tactical trophy.",
-            "Твій випереджувальний удар застає хижака зненацька! Він верещить і відстрибує назад, залишаючи гострий кіготь, який ти швидко ховаєш як тактичний трофей.",
+            "Your preemptive strike catches the beast off guard! It screeches and leaps back, and in that moment you learn how to turn its tactics against it.",
+            "Твій випереджувальний удар застає хижака зненацька! Він верещить і відстрибує назад, і за цю мить ти розумієш, як обернути його тактику проти нього самого.",
             { card: "any" },
           ),
           out(
@@ -2974,8 +2974,8 @@ export const events = [
           ),
           out(
             2,
-            "The map is a drawing of a fish. A card falls out of the fold.",
-            "Мапа виявляється малюнком риби. З-під згину випадає карта.",
+            "The map is a drawing of a fish. In the fold, a sailor has scribbled a knot-and-blade trick.",
+            "Мапа виявляється малюнком риби. У згині якийсь моряк надряпав прийом із вузлом і ножем.",
             { card: "any" },
           ),
           out(
@@ -2998,8 +2998,8 @@ export const events = [
           ),
           out(
             3,
-            "The net is full of something that bites. You come out sore but with a trophy.",
-            "Сітка повна чогось, що кусається. Ти виходиш побитий, але з трофеєм.",
+            "The net is full of something that bites. You come out sore, but you learn how to fight in a tangle.",
+            "Сітка повна чогось, що кусається. Ти виходиш побитий, але тепер умієш битися в заплутаній ситуації.",
             { card: "own", health: -2 },
           ),
         ],
@@ -3046,8 +3046,8 @@ export const events = [
           ),
           out(
             2,
-            "The ride is a ride. You land hard and keep a good card.",
-            "Політ є польотом. Ти жорстко приземляєшся і залишаєш собі гарну карту.",
+            "The ride is a ride. You land hard, but you pick up a lesson on falling well.",
+            "Політ є польотом. Ти жорстко приземляєшся, зате отримуєш урок, як правильно падати.",
             { card: "own", health: -4 },
           ),
         ],
@@ -3058,8 +3058,8 @@ export const events = [
         outcomes: [
           out(
             2,
-            "A tail feather, heavy as a sword, and a card with it.",
-            "Хвостове перо, важке як меч, а з ним і карта.",
+            "A tail feather, heavy as a sword. Learning to wield it teaches you a new technique.",
+            "Хвостове перо, важке як меч. Освоюючи його, ти вчиш новий прийом.",
             { card: "any" },
           ),
           out(
@@ -3221,8 +3221,8 @@ export const events = [
           ),
           out(
             2,
-            "One statue has a card in its fist. You pry it loose.",
-            "В одній зі статуй у кулаку затиснута карта. Ти випрошуєш її.",
+            "One statue is frozen mid-lunge. Studying it, you learn exactly how that blow was meant to land.",
+            "Одна зі статуй застигла посеред випаду. Вивчаючи її, ти розумієш, як саме мав лягти той удар.",
             { card: "any" },
           ),
           out(
@@ -3336,8 +3336,8 @@ export const events = [
           ),
           out(
             2,
-            "They take more than they leave. You keep a card for spite.",
-            "Вони забирають більше, ніж лишають. З прикрості ти залишаєш карту.",
+            "They take more than they leave, but you notice how they dive, and you keep that.",
+            "Вони забирають більше, ніж лишають, але ти помічаєш, як вони пікірують, і це залишається з тобою.",
             { card: "any", health: -5 },
           ),
         ],
@@ -3435,8 +3435,8 @@ export const events = [
         outcomes: [
           out(
             3,
-            "She turns, eyes closed, and thanks you. She leaves you a gift as old as the temple.",
-            "Вона обертається із заплющеними очима й дякує. Залишає тобі дар, давній як сам храм.",
+            "She turns, eyes closed, and thanks you. She passes on a lesson as old as the temple.",
+            "Вона обертається із заплющеними очима й дякує. Передає тобі урок, давній як сам храм.",
             { card: "ally" },
           ),
           out(
@@ -3463,8 +3463,8 @@ export const events = [
           ),
           out(
             2,
-            "The compartment holds a card and a note: 'Sorry.'",
-            "У відсіку карта й записка: «Вибач».",
+            "The compartment holds a note of instructions and one word: 'Sorry.' You learn the technique anyway.",
+            "У відсіку записка з настановами й одне слово: «Вибач». Прийом ти все одно опановуєш.",
             { card: "own" },
           ),
         ],
@@ -3662,8 +3662,8 @@ export const events = [
           ),
           out(
             1,
-            "A card, still sharp, in a dead hand.",
-            "У мертвій руці лежить карта, досі гостра.",
+            "In the dust you read how a dead fighter died, and learn from his last mistake.",
+            "У пилюці ти читаєш, як загинув мертвий боєць, і вчишся на його останній помилці.",
             { card: "any" },
           ),
           out(1, "A rusted blade bites back.", "Іржавий клинок огризається.", {
@@ -3730,8 +3730,8 @@ export const events = [
           ),
           out(
             1,
-            "The remedy works a little too well. You also find a card in the bottle.",
-            "Ліки діють трохи надто добре. Ти ще й знаходиш карту у пляшці.",
+            "The remedy works a little too well. She also gives you a hurried lesson on keeping your balance.",
+            "Ліки діють трохи надто добре. Вона ще й поспіхом навчає тебе тримати рівновагу.",
             { card: "any" },
           ),
         ],
@@ -3776,51 +3776,51 @@ export const events = [
     icon: "padlock",
     tint: "#a46fd1",
     weight: 1,
-    title: both("The door in the tree", "Двері в дереві"),
+    title: both("The oak school", "Школа в дубі"),
     text: both(
-      "A small door is set into the trunk of an old oak. Faint light leaks through the keyhole.",
-      "У стовбур старого дуба вмонтовано маленькі двері. Через замкову шпарину пробивається слабке світло.",
+      "A small door is set into the trunk of an old oak. Behind it you can hear someone counting out a steady rhythm, over and over, as if drilling a stance.",
+      "У стовбур старого дуба вмонтовано маленькі двері. Із-за них чутно, як хтось рахує рівний ритм знову й знову, ніби відпрацьовує стійку.",
     ),
     choices: [
       {
         icon: "key",
-        label: both("Open it", "Відчинити"),
+        label: both("Open the door", "Відчинити двері"),
         outcomes: [
           out(
             2,
-            "A card sits on a velvet pillow inside.",
-            "Усередині на оксамитовій подушці лежить карта.",
+            "An old instructor in a hollow gym looks you over and, without a word, corrects your stance. You learn a new move.",
+            "Старий інструктор у дуплі-залі оглядає тебе й мовчки виправляє твою стійку. Ти вчиш новий прийом.",
             { card: "any" },
           ),
           out(
             2,
-            "A pile of coins spills out.",
-            "Звідти висипається купа монет.",
+            "The instructor is away, but the students share their pay for a day of chores.",
+            "Інструктора немає, та учні діляться платнею за день господарських справ.",
             { gold: 30 },
           ),
           out(
             1,
-            "A hidden spring snaps at your fingers.",
-            "Прихована пружина клацає по пальцях.",
+            "You stumble into a practice dummy on a spring. It hits back.",
+            "Ти спотикаєшся об тренувальну ляльку на пружині. Вона б'є у відповідь.",
             { health: -2 },
           ),
         ],
       },
       {
-        icon: "lockpicks",
-        label: both("Pick the lock carefully", "Обережно відімкнути замок"),
+        icon: "twoCoins",
+        label: both("Pay for a lesson", "Заплатити за урок"),
         cost: 10,
         outcomes: [
           out(
             3,
-            "The door opens without a sound. A card inside.",
-            "Двері відчиняються без звуку. Усередині карта.",
+            "For a few coins the instructor drills you until dusk. You walk out knowing a technique you did not have before.",
+            "За кілька монет інструктор гоняє тебе до смеркання. Ти виходиш, знаючи прийом, якого раніше не мав.",
             { card: "any" },
           ),
           out(
             1,
-            "Only coins, but a good handful.",
-            "Лише монети, зате добра жменя.",
+            "He teaches nothing new, but pays you back for being a patient student.",
+            "Нового він не показує, зате винагороджує тебе за терплячість.",
             { gold: 25 },
           ),
         ],
@@ -3831,14 +3831,14 @@ export const events = [
         outcomes: [
           out(
             3,
-            "A tiny hand pushes a few coins through the gap.",
-            "Крихітна рука просуває крізь щілину кілька монет.",
+            "A small hand pushes a few coins through the gap and the door shuts again.",
+            "Крихітна рука просуває крізь щілину кілька монет, і двері знову зачиняються.",
             { gold: 15 },
           ),
           out(
             1,
-            "The door opens a crack and a card slides out.",
-            "Двері прочиняються, і з них виїжджає карта.",
+            "The door opens a crack. A voice from inside shows you a move through the gap, then falls silent.",
+            "Двері прочиняються. Голос зсередини крізь щілину показує прийом і замовкає.",
             { card: "any" },
           ),
         ],
@@ -3868,8 +3868,8 @@ export const events = [
           ),
           out(
             1,
-            "Something shiny on the hook: a card.",
-            "На гачку блищить карта.",
+            "The old man shows you how to read the current, and you pick up a trick for the fight ahead.",
+            "Старий показує, як читати течію, і ти перейнюєш прийом для майбутнього бою.",
             { card: "any" },
           ),
           out(1, "You tumble into the pond.", "Ти падаєш у став.", {
@@ -3955,8 +3955,8 @@ export const events = [
           ),
           out(
             1,
-            "He gives you a card from his own deck.",
-            "Він віддає тобі карту зі своєї колоди.",
+            "He walks you through a move from his own repertoire.",
+            "Він розбирає з тобою прийом зі свого репертуару.",
             { card: "any" },
           ),
         ],
@@ -3999,8 +3999,8 @@ export const events = [
         outcomes: [
           out(
             3,
-            "A card wrapped in cloth: just what you needed.",
-            "Карта, загорнута в тканину: саме те, що було потрібно.",
+            "A vendor passes on a lesson, wrapped in an old story: just what you needed.",
+            "Торговець передає урок, загорнутий у стару історію: саме те, що було потрібно.",
             { card: "any" },
           ),
           out(
@@ -4085,8 +4085,8 @@ export const heroEvents = [
         outcomes: [
           out(
             2,
-            "Your speech is so clumsy that she takes pity on you, dismisses the case and slides a card across the bench.",
-            "Твоя промова така незграбна, що вона жаліє тебе, закриває справу й підсуває через стіл карту.",
+            "Your speech is so clumsy that she takes pity on you, dismisses the case and gives you a lesson in argument.",
+            "Твоя промова така незграбна, що вона жаліє тебе, закриває справу й дає тобі урок красномовства.",
             { card: "ally" },
           ),
           out(
@@ -4419,8 +4419,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "A red-eyed shape takes the goat and, a few moments later, leaves something shiny in return.",
-            "Червоноока тінь забирає козу й за кілька митей лишає на її місці щось блискуче.",
+            "A red-eyed shape takes the goat and watches you for a while. You learn something from the way it hunts.",
+            "Червоноока тінь забирає козу й деякий час дивиться на тебе. Ти вчишся дечому з того, як вона полює.",
             { card: "ally" },
           ),
           out(
@@ -4485,8 +4485,8 @@ export const heroEvents = [
         outcomes: [
           out(
             2,
-            "It starts on the third try and leaves a trail of fire. In the glovebox you find a manual with a very useful page.",
-            "Він заводиться з третього разу й залишає вогняний слід. У бардачку лежить інструкція з дуже корисною сторінкою.",
+            "It starts on the third try and leaves a trail of fire. In the glovebox is a manual with a very useful page, and you study it.",
+            "Він заводиться з третього разу й залишає вогняний слід. У бардачку лежить інструкція з дуже корисною сторінкою, і ти її вивчаєш.",
             { card: "ally" },
           ),
           out(
@@ -4503,8 +4503,8 @@ export const heroEvents = [
         outcomes: [
           out(
             2,
-            "He sighs, throws in a fire extinguisher and a card from his coat pocket to be rid of you.",
-            "Він зітхає, докладає вогнегасник і карту з кишені пальта, аби позбутися тебе.",
+            "He sighs, throws in a fire extinguisher and a quick lesson to be rid of you.",
+            "Він зітхає, докладає вогнегасник і швидкий урок, аби позбутися тебе.",
             { card: "any" },
           ),
           out(
@@ -5387,8 +5387,8 @@ export const heroEvents = [
         outcomes: [
           out(
             2,
-            "The blade slides out as if it had been waiting. A heavy, true card is yours.",
-            "Клинок виходить так, ніби чекав саме тебе. Важка, чесна карта тепер твоя.",
+            "The blade slides out as if it had been waiting. Holding it, you learn a heavy, honest technique.",
+            "Клинок виходить так, ніби чекав саме тебе. Тримаючи його, ти вчиш важкий, чесний прийом.",
             { card: "own" },
           ),
           out(
@@ -5429,8 +5429,8 @@ export const heroEvents = [
           ),
           out(
             2,
-            "A card slips out from under the stone, as though the offering had been noticed.",
-            "З-під каменя висковзує карта, ніби подарунок помітили.",
+            "A forgotten lesson stirs beneath the stone, as though the offering had been noticed.",
+            "Під каменем ворушиться забутий урок, ніби подарунок помітили.",
             { card: "any" },
           ),
         ],
@@ -5575,8 +5575,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "A page falls open exactly where you need it.",
-            "Сторінка розкривається саме там, де потрібно.",
+            "A page falls open exactly where you need it, and you learn the technique on it.",
+            "Сторінка розкривається саме там, де потрібно, і ти вчиш прийом, що на ній.",
             { card: "any" },
           ),
           out(
@@ -5620,8 +5620,8 @@ export const heroEvents = [
           ),
           out(
             2,
-            "The owl leads you in circles. At dawn a card is lying where you started.",
-            "Сова водить тебе колами. На світанку на місці, звідки ти починав, лежить карта.",
+            "The owl leads you in circles. At dawn you realize the walk itself was the lesson.",
+            "Сова водить тебе колами. На світанку ти розумієш, що сама прогулянка й була уроком.",
             { card: "ally" },
           ),
         ],
@@ -5650,8 +5650,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "You answer a riddle that has no answer, and everyone agrees you were right. The girl slides a card across the cloth like a tip.",
-            "Ти відповідаєш на загадку, в якої немає відповіді, і всі погоджуються, що ти мав рацію. Дівчина підсуває по скатертині карту, наче чайові.",
+            "You answer a riddle that has no answer, and everyone agrees you were right. The girl shows you a trick over the teacups as a reward.",
+            "Ти відповідаєш на загадку, в якої немає відповіді, і всі погоджуються, що ти мав рацію. Дівчина в нагороду показує тобі прийом над чашками чаю.",
             { card: "ally" },
           ),
           out(
@@ -5753,8 +5753,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "It tells you exactly what you were about to do, which is oddly reassuring. A card falls out of the frame.",
-            "Воно каже тобі саме те, що ти збирався зробити, і це дивно заспокоює. З рами випадає карта.",
+            "It tells you exactly what you were about to do, which is oddly reassuring. Then it shows you how to do it better.",
+            "Воно каже тобі саме те, що ти збирався зробити, і це дивно заспокоює. А тоді показує, як зробити це краще.",
             { card: "own" },
           ),
           out(
@@ -5806,8 +5806,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "The beast falls with a single clean stroke. She gives you the blade's twin as a trophy: a card to remember it by.",
-            "Звір падає від єдиного чистого удару. Вона дарує тобі двійника меча на згадку: карту, щоб пам'ятати цю битву.",
+            "The beast falls with a single clean stroke. She teaches you that stroke so you will remember this fight.",
+            "Звір падає від єдиного чистого удару. Вона вчить тебе цього удару, щоб ти пам'ятав цю битву.",
             { card: "ally" },
           ),
           out(
@@ -5848,8 +5848,8 @@ export const heroEvents = [
         outcomes: [
           out(
             2,
-            "It purrs, if that is the word. The girl is furious, but a card slips from its mane anyway.",
-            "Воно муркоче, якщо це слово тут доречне. Дівчинка розлючена, але з гриви все одно сповзає карта.",
+            "It purrs, if that is the word. The girl is furious, but you still learn something about how it moves.",
+            "Воно муркоче, якщо це слово тут доречне. Дівчинка розлючена, але ти все одно дізнаєшся дещо про те, як воно рухається.",
             { card: "any" },
           ),
           out(
@@ -5887,8 +5887,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "He is polite and very tired. He opens a drawer and hands you a card, and a few coins that rattle in the same drawer as a pair of spare masks.",
-            "Він ввічливий і дуже втомлений. Відкриває шухляду й подає тобі карту та кілька монет, що брязкають поряд із парою запасних масок.",
+            "He is polite and very tired. He shows you a technique he practices at night and gives you a few coins from a drawer full of spare masks.",
+            "Він ввічливий і дуже втомлений. Показує тобі прийом, який відточує вночі, й дає кілька монет із шухляди, повної запасних масок.",
             { card: "ally", gold: 20 },
           ),
           out(
@@ -5936,8 +5936,8 @@ export const heroEvents = [
           ),
           out(
             2,
-            "The figure presses a card into your palm without a word. It is warm, as if it had been held a long time.",
-            "Постать мовчки вкладає тобі в долоню карту. Вона тепла, ніби її довго тримали.",
+            "Without a word the figure guides your hands through a technique, patiently, as if it had done this many times.",
+            "Постать мовчки веде твої руки крізь прийом, терпляче, ніби робила це багато разів.",
             { card: "ally" },
           ),
         ],
@@ -5966,8 +5966,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "You learn a way of moving that feels like falling in a chosen direction. It translates well into a card.",
-            "Ти вчишся рухатися так, ніби падаєш у вибраному напрямку. Це чудово переноситься на карту.",
+            "You learn a way of moving that feels like falling in a chosen direction. It turns into a technique of your own.",
+            "Ти вчишся рухатися так, ніби падаєш у вибраному напрямку. Це перетворюється на твій власний прийом.",
             { card: "ally" },
           ),
           out(
@@ -6119,8 +6119,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "It is the best slice of your life. You feel ready for anything, and the voice below throws up a card as a bonus.",
-            "Це найкращий шматок у твоєму житті. Ти почуваєшся готовим до всього, а голос знизу кидає тобі ще й карту.",
+            "It is the best slice of your life. You feel ready for anything, and the voice below tosses up a quick tip as a bonus.",
+            "Це найкращий шматок у твоєму житті. Ти почуваєшся готовим до всього, а голос знизу гукає ще й швидку пораду на додачу.",
             { health: 4, card: "ally" },
           ),
           out(
@@ -6138,8 +6138,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "The crew whoops. A card fires up out of the manhole, followed by a small shower of confetti.",
-            "Команда кричить від захвату. З люка вистрибує карта, а слідом легка злива конфетті.",
+            "The crew whoops. Someone leans out of the manhole to show you a flashy move, followed by a small shower of confetti.",
+            "Команда кричить від захвату. Хтось висувається з люка, щоб показати ефектний прийом, а слідом летить легка злива конфетті.",
             { card: "ally" },
           ),
           out(
@@ -6234,8 +6234,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "They tell you everything about the best fights of their lives. In return, you get a card and a high five.",
-            "Вони розповідають усе про найкращі бої свого життя. У відповідь ти отримуєш карту й «дай п'ять».",
+            "They tell you everything about the best fights of their lives and show you a few moves. You get a high five too.",
+            "Вони розповідають усе про найкращі бої свого життя й показують кілька прийомів. Ще й «дай п'ять» перепадає.",
             { card: "ally" },
           ),
           out(
@@ -6270,8 +6270,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "Three songs later you have new friends and a card someone left in your pocket as a thank-you.",
-            "Через три пісні в тебе нові друзі й карта, яку хтось підсунув тобі в кишеню на подяку.",
+            "Three songs later you have new friends, and one of them shows you a dance step that turns out to be a fighting move.",
+            "Через три пісні в тебе нові друзі, і один із них показує танцювальний рух, що виявляється бойовим прийомом.",
             { card: "ally", health: 2 },
           ),
           out(
@@ -6291,8 +6291,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "She leans in and slips you a card with a wink. 'You never know when you might need a story,' she says.",
-            "Вона нахиляється й підморгуючи підсуває тобі карту. «Ніколи не знаєш, коли знадобиться історія», — каже вона.",
+            "She leans in and shares a tip with a wink. 'You never know when you might need a story,' she says.",
+            "Вона нахиляється й підморгуючи ділиться порадою. «Ніколи не знаєш, коли знадобиться історія», — каже вона.",
             { card: "ally" },
           ),
           out(
@@ -6310,8 +6310,8 @@ export const heroEvents = [
         outcomes: [
           out(
             3,
-            "The rooftop erupts. A tall green hand gives you a bear hug and a card, and you walk away feeling excellent.",
-            "Дах вибухає. Висока зелена рука обіймає тебе й вручає карту, а ти йдеш, почуваючись чудово.",
+            "The rooftop erupts. A tall green guest gives you a bear hug and a quick lesson, and you walk away feeling excellent.",
+            "Дах вибухає. Високий зелений гість обіймає тебе й дає швидкий урок, а ти йдеш, почуваючись чудово.",
             { card: "ally", health: 3 },
           ),
           out(
