@@ -106,6 +106,11 @@ const particleKinds = [
   "coins",
   "runes",
   "flames",
+  "feathers",
+  "lanterns",
+  "diamonds",
+  "pixels",
+  "sparklers",
 ];
 const hasParticles = computed(() => particleKinds.includes(props.effect));
 

@@ -90,6 +90,14 @@ export const cardEffects = [
   { id: "vignette", lvl: 1 },
   { id: "prism", lvl: 1 },
   { id: "static", lvl: 1 },
+  { id: "feathers", lvl: 1 },
+  { id: "lanterns", lvl: 1 },
+  { id: "diamonds", lvl: 1 },
+  { id: "pixels", lvl: 1 },
+  { id: "orbit", lvl: 1 },
+  { id: "neonpulse", lvl: 1 },
+  { id: "waves", lvl: 1 },
+  { id: "sparklers", lvl: 1 },
 ];
 
 export const readImage = (file, { width, height }) =>

@@ -649,6 +649,168 @@
   }
 }
 
+.pc.pc.ce-feathers .pc-fx i {
+  top: -20px !important;
+  width: calc(var(--z) * 0.7);
+  height: calc(var(--z) * 2.4);
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: linear-gradient(180deg, #fff, #e0e7ff);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  animation: fx-fall calc(var(--t) * 1.6) ease-in-out var(--d) infinite;
+}
+
+.pc.pc.ce-lanterns .pc-fx i {
+  top: auto !important;
+  bottom: -30px !important;
+  width: calc(var(--z) * 1.4);
+  height: calc(var(--z) * 1.9);
+  border-radius: 40% 40% 30% 30%;
+  background: radial-gradient(circle at 50% 60%, #fff3b0, #f97316 70%);
+  box-shadow: 0 0 14px 3px rgba(249, 115, 22, 0.75);
+  animation: fx-rise calc(var(--t) * 2) ease-in var(--d) infinite;
+}
+
+.pc.pc.ce-diamonds .pc-fx i {
+  width: calc(var(--z) * 1.5);
+  height: calc(var(--z) * 1.5);
+  background: linear-gradient(135deg, #fff, #67e8f9 55%, #0ea5e9);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  filter: drop-shadow(0 0 5px #67e8f9);
+  animation: pcx-twinkle var(--t) ease-in-out var(--d) infinite;
+}
+
+.pc.pc.ce-pixels .pc-fx i {
+  width: calc(var(--z) * 0.9);
+  height: calc(var(--z) * 0.9);
+  background: #4ade80;
+  animation: pcx-twinkle calc(var(--t) / 2) steps(2, jump-none) var(--d)
+    infinite;
+}
+
+.pc.pc.ce-pixels .pc-fx i:nth-child(3n + 1) {
+  background: #f472b6;
+}
+
+.pc.pc.ce-pixels .pc-fx i:nth-child(3n + 2) {
+  background: #38bdf8;
+}
+
+.pc.pc.ce-sparklers .pc-fx i {
+  width: calc(var(--z) / 3 + 1px);
+  height: calc(var(--z) * 2.2);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fff, #fbbf24 60%, transparent);
+  box-shadow: 0 0 8px #fbbf24;
+  transform-origin: 50% 100%;
+  animation: fx-burst calc(var(--t) / 2) ease-out var(--d) infinite;
+}
+
+.pc.pc.ce-sparklers .pc-fx i:nth-child(3n) {
+  rotate: 35deg;
+}
+
+.pc.pc.ce-sparklers .pc-fx i:nth-child(3n + 1) {
+  rotate: -40deg;
+}
+
+@property --fx-ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.pc.pc.ce-orbit .pc-fx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--fx-ang),
+    transparent 0 70%,
+    rgba(125, 211, 252, 0.15) 78%,
+    #7dd3fc 96%,
+    #fff 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 6px #38bdf8);
+  animation: fx-orbit 3.2s linear infinite;
+}
+
+.pc.pc.ce-neonpulse .pc-fx {
+  animation: fx-neon 4s ease-in-out infinite;
+}
+
+.pc.pc.ce-waves .pc-fx::before,
+.pc.pc.ce-waves .pc-fx::after {
+  content: "";
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 34%;
+  background: repeating-radial-gradient(
+    ellipse at 50% 140%,
+    rgba(56, 189, 248, 0.45) 0 10px,
+    rgba(14, 165, 233, 0.12) 10px 22px
+  );
+  background-size: 120px 100%;
+  animation: fx-wave 5s linear infinite;
+}
+
+.pc.pc.ce-waves .pc-fx::after {
+  height: 26%;
+  opacity: 0.7;
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+
+@keyframes fx-burst {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleY(0.2);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-12px) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-70px) scaleY(0.4);
+  }
+}
+
+@keyframes fx-orbit {
+  to {
+    --fx-ang: 360deg;
+  }
+}
+
+@keyframes fx-neon {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 26px 4px rgba(244, 114, 182, 0.65),
+      inset 0 0 60px rgba(236, 72, 153, 0.25);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 26px 4px rgba(34, 211, 238, 0.7),
+      inset 0 0 60px rgba(6, 182, 212, 0.28);
+  }
+}
+
+@keyframes fx-wave {
+  to {
+    transform: translateX(120px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pc.pc .pc-fx,
   .pc.pc .pc-fx i,

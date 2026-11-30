@@ -281,7 +281,7 @@
             </div>
           </section>
 
-          <section v-else class="pf-grid">
+          <section v-else class="pf-grid pf-compact">
             <div class="pf-card pf-wide">
               <h2 class="pf-h">{{ L.mini }}</h2>
               <div class="pf-cardlab">
@@ -1405,6 +1405,85 @@ const HistoryRow = {
 
 .pf-ov .pf-grid {
   grid-template-columns: 1fr;
+}
+
+.pf-compact {
+  gap: 10px;
+}
+
+.pf-compact .pf-card {
+  padding: 12px 14px;
+}
+
+.pf-compact .pf-h {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+
+.pf-compact .pf-label {
+  margin: 8px 0 4px;
+  font-size: 10px;
+}
+
+.pf-compact .pf-filters {
+  gap: 4px;
+  margin-bottom: 6px;
+  max-height: 92px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.pf-compact .pf-chip {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.pf-compact .pf-picker {
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  max-height: 84px;
+  overflow-y: auto;
+}
+
+.pf-compact .pf-pick {
+  border-width: 1.5px;
+  border-radius: 8px;
+}
+
+.pf-compact .pf-opts {
+  gap: 6px;
+}
+
+.pf-compact .pf-opt {
+  padding: 4px;
+  gap: 2px;
+}
+
+.pf-compact .pf-swatch {
+  width: 30px;
+  height: 30px;
+}
+
+.pf-compact .pf-swatch.wide {
+  width: 52px;
+}
+
+.pf-compact .pf-opt small {
+  font-size: 10px;
+}
+
+.pf-compact .pf-check {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.pf-compact .pf-input {
+  padding: 6px 10px;
+}
+
+.pf-compact .pf-cardlab {
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
 }
 
 .pf-cardlab {

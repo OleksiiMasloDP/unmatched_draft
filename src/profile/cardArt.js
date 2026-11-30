@@ -533,6 +533,118 @@ const neonSign = () =>
     <circle cx="24" cy="24" r="4" fill="#fff"/><circle cx="256" cy="24" r="4" fill="#fff"/><circle cx="24" cy="376" r="4" fill="#fff"/><circle cx="256" cy="376" r="4" fill="#fff"/>
   </g>`;
 
+const deco = () => {
+  const fan = `<path d="M6 6H70L52 24H24V52L6 70Z" fill="url(#dg)" stroke="#3a2a08" stroke-width="1"/><path d="M14 14H58L46 26H26V46L14 58Z" fill="none" stroke="#3a2a08" stroke-width="1.4"/><path d="M30 30L56 6M30 30L6 56M30 30L40 14M30 30L14 40" stroke="#fff3b0" stroke-width="1" opacity=".7"/>`;
+  return `<defs>
+    <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#d4a017"/><stop offset="1" stop-color="#6b4a06"/></linearGradient>
+    ${sweep("dsw", "#fff7cc", 4)}
+  </defs>
+  <rect x="3" y="3" width="274" height="394" rx="4" fill="none" stroke="url(#dg)" stroke-width="4"/>
+  <rect x="12" y="12" width="256" height="376" rx="2" fill="none" stroke="url(#dg)" stroke-width="1.5"/>
+  <rect x="3" y="3" width="274" height="394" rx="4" fill="none" stroke="url(#dsw)" stroke-width="5"/>
+  ${quad(fan)}
+  <g class="pcx-pulse"><path d="M110 3H170L158 16H122Z" fill="url(#dg)" stroke="#3a2a08"/><path d="M110 397H170L158 384H122Z" fill="url(#dg)" stroke="#3a2a08"/></g>`;
+};
+
+const marquee = () => {
+  const bulbs = [];
+  let n = 0;
+  const put = (x, y) => {
+    bulbs.push(
+      `<circle class="pcx-blink" style="animation-delay:${(n % 2) * 0.7}s" cx="${x}" cy="${y}" r="4" fill="#fde047"/>`,
+    );
+    n += 1;
+  };
+  for (let x = 14; x <= 266; x += 21) {
+    put(x, 8);
+    put(x, 392);
+  }
+  for (let y = 29; y <= 371; y += 21) {
+    put(8, y);
+    put(272, y);
+  }
+  return `<defs>${glow("mqg", 3)}</defs>
+  <rect x="3" y="3" width="274" height="394" rx="10" fill="none" stroke="#7f1d1d" stroke-width="10"/>
+  <rect x="3" y="3" width="274" height="394" rx="10" fill="none" stroke="#dc2626" stroke-width="6"/>
+  <g filter="url(#mqg)">${bulbs.join("")}</g>`;
+};
+
+const rainbow = () =>
+  `<defs>
+    <linearGradient id="rbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f43f5e"/><stop offset=".2" stop-color="#f59e0b"/><stop offset=".4" stop-color="#84cc16"/><stop offset=".6" stop-color="#22d3ee"/><stop offset=".8" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f43f5e"/>
+      <animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="5s" repeatCount="indefinite"/>
+    </linearGradient>
+    ${glow("rbl", 3)}
+  </defs>
+  <g filter="url(#rbl)">
+    <rect x="5" y="5" width="270" height="390" rx="18" fill="none" stroke="url(#rbg)" stroke-width="7"/>
+  </g>
+  <rect x="14" y="14" width="252" height="372" rx="10" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/>`;
+
+const comic = () => {
+  const dots = [];
+  for (let i = 0; i < 12; i++) {
+    const r = (4 - (i % 4)).toFixed(1);
+    dots.push(
+      `<circle cx="${14 + i * 5}" cy="${14 + (i % 4) * 5}" r="${r}" fill="#facc15"/>`,
+    );
+  }
+  return `<rect x="3" y="3" width="274" height="394" fill="none" stroke="#0f172a" stroke-width="8"/>
+  <rect x="9" y="9" width="262" height="382" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="14 8"/>
+  ${quad(`<path d="M3 3H64L3 64Z" fill="#ef4444" stroke="#0f172a" stroke-width="3"/><g opacity=".9">${dots.join("")}</g>`)}
+  <g class="pcx-sway"><path d="M100 2L112 14L128 6L140 16L152 6L168 14L180 2" fill="none" stroke="#facc15" stroke-width="3" stroke-linejoin="round"/></g>`;
+};
+
+const cyber = () =>
+  `<defs>${glow("cbg", 3)}</defs>
+  <g filter="url(#cbg)">
+    <path d="M3 40V3H40M240 3H277V40M277 360V397H240M40 397H3V360" fill="none" stroke="#f0abfc" stroke-width="4"/>
+    <path d="M12 60V12H60M220 12H268V60M268 340V388H220M60 388H12V340" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+    <path class="pcx-blink" d="M90 6H190" stroke="#fde047" stroke-width="3"/>
+    <path class="pcx-blink" style="animation-delay:.6s" d="M90 394H190" stroke="#fde047" stroke-width="3"/>
+  </g>
+  <rect class="pcx-scan" x="14" y="14" width="252" height="3" fill="#22d3ee" opacity=".5"/>
+  <g fill="#f0abfc" opacity=".8"><rect x="6" y="100" width="4" height="26"/><rect x="270" y="274" width="4" height="26"/><rect x="6" y="150" width="4" height="8"/><rect x="270" y="224" width="4" height="8"/></g>`;
+
+const blood = () => {
+  const drip = (x, len, delay) =>
+    `<g class="pcx-pulse" style="animation-delay:${delay}s"><path d="M${x - 5} 4V${len}Q${x - 5} ${len + 12} ${x} ${len + 12}Q${x + 5} ${len + 12} ${x + 5} ${len}V4Z" fill="#b91c1c" stroke="#450a0a" stroke-width="1.2"/><circle cx="${x - 1.5}" cy="${len - 2}" r="1.6" fill="#fecaca" opacity=".7"/></g>`;
+  return `<rect x="3" y="3" width="274" height="394" rx="6" fill="none" stroke="#450a0a" stroke-width="8"/>
+  <rect x="3" y="3" width="274" height="394" rx="6" fill="none" stroke="#b91c1c" stroke-width="3"/>
+  ${drip(40, 34, 0)}${drip(78, 54, 0.4)}${drip(120, 26, 0.9)}${drip(168, 44, 0.2)}${drip(208, 62, 0.7)}${drip(244, 30, 1.1)}
+  <path d="M6 380Q30 366 52 378T100 380T150 376T200 380T250 374T274 380V394H6Z" fill="#7f1d1d" opacity=".85"/>`;
+};
+
+const jade = () => {
+  const leaf = `<path d="M10 10C40 8 60 24 62 50C36 52 14 38 10 10Z" fill="url(#jg)" stroke="#064e3b" stroke-width="1.2"/><path d="M12 12C30 24 46 36 58 48" stroke="#d1fae5" stroke-width="1" fill="none" opacity=".7"/>`;
+  return `<defs>
+    <linearGradient id="jg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7f3d0"/><stop offset=".5" stop-color="#10b981"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
+    ${sweep("jsw", "#ecfdf5", 4.4)}
+  </defs>
+  <rect x="3" y="3" width="274" height="394" rx="14" fill="none" stroke="url(#jg)" stroke-width="6"/>
+  <rect x="14" y="14" width="252" height="372" rx="8" fill="none" stroke="#6ee7b7" stroke-width="1.2" opacity=".7"/>
+  <rect x="3" y="3" width="274" height="394" rx="14" fill="none" stroke="url(#jsw)" stroke-width="5"/>
+  ${quad(`<g class="pcx-sway" transform="scale(.72)">${leaf}</g>`)}
+  <g class="pcx-pulse"><circle cx="140" cy="6" r="6" fill="url(#jg)" stroke="#064e3b"/><circle cx="140" cy="394" r="6" fill="url(#jg)" stroke="#064e3b"/></g>`;
+};
+
+const regal = () => {
+  const crown = (y, flip) =>
+    `<g transform="translate(140 ${y}) scale(1 ${flip})"><path d="M-36 0L-30 -22L-16 -8L0 -26L16 -8L30 -22L36 0Z" fill="url(#rg)" stroke="#2e1065" stroke-width="1.4"/><circle cx="0" cy="-18" r="3.5" fill="#f43f5e"/><circle cx="-26" cy="-17" r="2.5" fill="#38bdf8"/><circle cx="26" cy="-17" r="2.5" fill="#38bdf8"/></g>`;
+  return `<defs>
+    <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#d97706"/><stop offset="1" stop-color="#78350f"/></linearGradient>
+    <linearGradient id="rp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2e1065"/></linearGradient>
+    ${sweep("rsw", "#fef3c7", 3.8)}
+  </defs>
+  <rect x="3" y="3" width="274" height="394" rx="12" fill="none" stroke="url(#rp)" stroke-width="9"/>
+  <rect x="3" y="3" width="274" height="394" rx="12" fill="none" stroke="url(#rg)" stroke-width="2.5"/>
+  <rect x="14" y="14" width="252" height="372" rx="6" fill="none" stroke="url(#rg)" stroke-width="1.5"/>
+  <rect x="3" y="3" width="274" height="394" rx="12" fill="none" stroke="url(#rsw)" stroke-width="4"/>
+  <g class="pcx-pulse">${crown(30, 1)}${crown(370, -1)}</g>
+  ${quad(`<circle cx="20" cy="20" r="7" fill="url(#rg)" stroke="#2e1065"/><circle cx="20" cy="20" r="2.5" fill="#f43f5e"/>`)}`;
+};
+
 export const cardArt = {
   filigree: { svg: filigree(), pad: 16, glow: "rgba(250,204,21,.6)" },
   arcane: { svg: arcane(), pad: 18, glow: "rgba(168,85,247,.7)" },
@@ -556,6 +668,14 @@ export const cardArt = {
   holy: { svg: holy(), pad: 16, glow: "rgba(253,224,71,.7)" },
   lava: { svg: lava(), pad: 16, glow: "rgba(249,115,22,.7)" },
   neonsign: { svg: neonSign(), pad: 16, glow: "rgba(244,114,182,.7)" },
+  deco: { svg: deco(), pad: 16, glow: "rgba(212,160,23,.65)" },
+  marquee: { svg: marquee(), pad: 14, glow: "rgba(253,224,71,.65)" },
+  rainbow: { svg: rainbow(), pad: 14, glow: "rgba(168,85,247,.6)" },
+  comic: { svg: comic(), pad: 14, glow: "rgba(250,204,21,.55)" },
+  cyber: { svg: cyber(), pad: 16, glow: "rgba(240,171,252,.65)" },
+  blood: { svg: blood(), pad: 14, glow: "rgba(185,28,28,.65)" },
+  jade: { svg: jade(), pad: 16, glow: "rgba(16,185,129,.6)" },
+  regal: { svg: regal(), pad: 18, glow: "rgba(124,58,237,.65)" },
 };
 
 export const artFrames = Object.keys(cardArt).map((id) => ({
