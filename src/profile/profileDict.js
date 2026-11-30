@@ -1,6 +1,7 @@
 export const profileDict = {
   en: {
     changeCover: "Change background",
+    changeAvatar: "Change",
     tl: {
       title: "Tabletop League",
       hint: "Paste a link to your Tabletop League profile (or just your username) to pull in your per-character stats. This is shown only on your profile and does not affect the leaderboard.",
@@ -52,11 +53,13 @@ export const profileDict = {
     account: "Account",
     signout: "Sign out",
     uploads: "Your images",
+    uploadAvatar: "Upload avatar",
     uploadBanner: "Upload background",
     resetImg: "Reset",
     uploadFail: "Could not read this image.",
     styleTabs: {
       card: "Card",
+      avatar: "Avatar",
       banner: "Banner",
       profile: "Profile",
     },
@@ -284,6 +287,7 @@ export const profileDict = {
   },
   ua: {
     changeCover: "Змінити фон",
+    changeAvatar: "Змінити",
     tl: {
       title: "Tabletop League",
       hint: "Встав посилання на свій профіль у Tabletop League (або лише нікнейм), щоб підтягнути статистику по персонажах. Вона видима лише в твоєму профілі й не впливає на таблицю лідерів.",
@@ -335,11 +339,13 @@ export const profileDict = {
     account: "Акаунт",
     signout: "Вийти",
     uploads: "Ваші зображення",
+    uploadAvatar: "Завантажити аватар",
     uploadBanner: "Завантажити фон",
     resetImg: "Скинути",
     uploadFail: "Не вдалося прочитати це зображення.",
     styleTabs: {
       card: "Картка",
+      avatar: "Аватар",
       banner: "Банер",
       profile: "Профіль",
     },

@@ -37,6 +37,23 @@
             <img class="pf-head-art" :src="heroImage(profile.favHero)" alt="" />
             <div class="pf-ava" :class="'fr-' + profile.frame">
               <img :src="avatarSrc" alt="" />
+              <button
+                v-if="profile.avatarImg"
+                type="button"
+                class="pf-ava-reset"
+                @click="profile.avatarImg = ''"
+              >
+                ×
+              </button>
+              <label class="pf-ava-edit">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+                  />
+                </svg>
+                <span>{{ L.changeAvatar }}</span>
+                <input type="file" accept="image/*" @change="uploadAvatar" />
+              </label>
               <span class="pf-lvl">{{ lvl.level }}</span>
             </div>
             <div class="pf-id">
@@ -335,6 +352,66 @@
                     </div>
                   </template>
 
+                  <template v-else-if="styleTab === 'avatar'">
+                    <label class="pf-label">{{ L.frame }}</label>
+                    <div class="pf-opts">
+                      <button
+                        v-for="item in frames"
+                        :key="item.id"
+                        type="button"
+                        class="pf-opt"
+                        :class="{
+                          on: profile.frame === item.id,
+                          lock: lvl.level < item.lvl,
+                        }"
+                        :disabled="lvl.level < item.lvl"
+                        @click="profile.frame = item.id"
+                      >
+                        <span
+                          class="pf-swatch pf-ava-mini"
+                          :class="'fr-' + item.id"
+                        ></span>
+                        <small>{{
+                          lvl.level < item.lvl
+                            ? L.lvl + " " + item.lvl
+                            : L.frames[item.id]
+                        }}</small>
+                      </button>
+                    </div>
+                    <label class="pf-label">{{ L.avatar }}</label>
+                    <div class="pf-picker">
+                      <button
+                        v-for="key in heroKeys"
+                        :key="key"
+                        type="button"
+                        class="pf-pick"
+                        :class="{ on: profile.avatar === key }"
+                        @click="profile.avatar = key"
+                      >
+                        <img :src="heroImage(key)" alt="" />
+                      </button>
+                    </div>
+                    <div class="pf-upl">
+                      <label class="pf-btn pf-file">
+                        {{ L.uploadAvatar }}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          @change="uploadAvatar"
+                        />
+                      </label>
+                      <button
+                        v-if="profile.avatarImg"
+                        type="button"
+                        class="pf-btn ghost"
+                        @click="profile.avatarImg = ''"
+                      >
+                        {{ L.resetImg }}
+                      </button>
+                    </div>
+                    <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
+                  </template>
+
                   <template v-else-if="styleTab === 'banner'">
                     <label class="pf-label">{{ L.banner }}</label>
                     <div class="pf-opts">
@@ -392,7 +469,6 @@
                         {{ L.resetImg }}
                       </button>
                     </div>
-                    <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
                   </template>
 
                   <template v-else>
@@ -482,6 +558,7 @@ import {
   cardEffects,
   cardFrames,
   readImage,
+  frames,
   heroImage,
   heroKeys,
   heroName,
@@ -534,7 +611,7 @@ const runImport = async () => {
     if (result.debug) tlDebug.value = JSON.stringify(result.debug, null, 1);
   } else tlInput.value = "";
 };
-const styleTabs = ["card", "banner", "profile"];
+const styleTabs = ["card", "avatar", "banner", "profile"];
 const styleTab = ref("card");
 const histFilter = ref("all");
 const historyFilters = ["all", "bot", "online", "packDraft"];
@@ -597,6 +674,8 @@ const upload = async (event, size, key) => {
     uploadError.value = L.value.uploadFail;
   }
 };
+const uploadAvatar = (event) =>
+  upload(event, { width: 256, height: 256 }, "avatarImg");
 const uploadBanner = (event) =>
   upload(event, { width: 1280, height: 512 }, "bannerImg");
 
@@ -1581,7 +1660,8 @@ const HistoryRow = {
   color: #0b0f19;
 }
 
-.pf-edit-btn svg {
+.pf-edit-btn svg,
+.pf-ava-edit svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -1590,16 +1670,64 @@ const HistoryRow = {
   stroke-linejoin: round;
 }
 
-.pf-edit-btn input {
+.pf-edit-btn input,
+.pf-ava-edit input {
   display: none;
+}
+
+.pf-ava-edit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.2s;
+  cursor: pointer;
+}
+
+.pf-ava:hover .pf-ava-edit,
+.pf-ava-edit:focus-within {
+  opacity: 1;
 }
 
 .pf-uploads {
   display: none;
 }
 
+.pf-ava-reset {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: #0b0f19;
+  color: #fff;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.pf-ava:hover .pf-ava-reset {
+  opacity: 1;
+}
+
 @media (hover: none), (max-width: 720px) {
-  .pf-edit {
+  .pf-edit,
+  .pf-ava-edit,
+  .pf-ava-reset {
     display: none;
   }
   .pf-uploads {
