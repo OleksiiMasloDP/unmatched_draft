@@ -635,7 +635,13 @@ export function useRogue() {
     if (outcome.health) {
       const hpBefore = run.hp;
       run.hp = Math.max(1, Math.min(run.maxHp, run.hp + outcome.health));
-      run.event.hp = (run.event.hp || 0) + run.hp - hpBefore;
+      const healed = run.hp - hpBefore;
+      run.event.hp = (run.event.hp || 0) + healed;
+      if (outcome.health > healed && outcome.health > 0) {
+        const bonus = (outcome.health - healed) * 8;
+        run.gold += bonus;
+        run.event.gold += bonus;
+      }
     }
     if (outcome.card) {
       const card = eventCardFor(outcome.card);
