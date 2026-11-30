@@ -18,3 +18,8 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 ## Preview-only features (not on prod)
 
 Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page.
+
+## Tools
+
+- `scripts/preview.sh "message"`: commit, push work branch, build preview, push gh-pages.
+- `npx vite --port 5199`, then open `/unmatched_draft/playground.html?view=cards|stats&lang=en|ua` to check profile cards and StatsPanel with fake data.

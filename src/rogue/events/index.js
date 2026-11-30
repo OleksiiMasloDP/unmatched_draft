@@ -1,0 +1,27 @@
+import { she_hulkEvents } from "./heroes/she-hulk.js";
+import { luke_cageEvents } from "./heroes/luke-cage.js";
+import { annie_christmasEvents } from "./heroes/annie-christmas.js";
+import { oda_nobunagaEvents } from "./heroes/oda-nobunaga.js";
+import { chupacabraEvents } from "./heroes/chupacabra.js";
+import { deadman_dannyEvents } from "./heroes/deadman-danny.js";
+import { draculaEvents } from "./heroes/dracula.js";
+import { king_arthurEvents } from "./heroes/king-arthur.js";
+import { aliceEvents } from "./heroes/alice.js";
+import { moon_knightEvents } from "./heroes/moon-knight.js";
+import { michelangeloEvents } from "./heroes/michelangelo.js";
+export { events } from "./common.js";
+export { eventArts } from "./arts.js";
+
+export const heroEvents = [
+  ...she_hulkEvents,
+  ...luke_cageEvents,
+  ...annie_christmasEvents,
+  ...oda_nobunagaEvents,
+  ...chupacabraEvents,
+  ...deadman_dannyEvents,
+  ...draculaEvents,
+  ...king_arthurEvents,
+  ...aliceEvents,
+  ...moon_knightEvents,
+  ...michelangeloEvents,
+];

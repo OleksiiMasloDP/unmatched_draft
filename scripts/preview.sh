@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+message="${1:?usage: scripts/preview.sh "commit message"}"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+ghp="${GHP_DIR:-/home/claude/ghp}"
+session="${CLAUDE_SESSION_URL:-https://claude.ai/code/session_012s39hv5bvUZnFVyNGhuz3E}"
+trailers="Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: ${session}"
+
+cd "$repo"
+git checkout -- src/seoRoutes.js 2>/dev/null || true
+git add -A
+if ! git diff --cached --quiet; then
+  git commit -q -m "${message}
+
+${trailers}"
+fi
+git push -q origin claude/all-changes
+
+npx vite build --base=/unmatched_draft/preview/ --outDir /tmp/pv --emptyOutDir
+
+cd "$ghp"
+rm -rf preview/*
+cp -r /tmp/pv/* preview/
+for route in rate leaderboard profile; do
+  mkdir -p "preview/${route}"
+  cp preview/index.html "preview/${route}/index.html"
+done
+git add -A
+if ! git diff --cached --quiet; then
+  git commit -q -m "Preview: ${message}
+
+${trailers}"
+fi
+git push -q origin HEAD
+
+echo "https://oleksiimaslodp.github.io/unmatched_draft/preview/"
