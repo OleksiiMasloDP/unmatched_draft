@@ -5,10 +5,10 @@ export const HERO_CHOICES = 3;
 export const REWARD_CHOICES = 3;
 export const PACK_COUNT = 3;
 export const PACK_SIZE = 3;
-export const START_GOLD = 60;
-export const GOLD_BONUS = 1.5;
+export const START_GOLD = 50;
+export const GOLD_BONUS = 1.25;
 export const bonusGold = (n) => (n > 0 ? Math.round(n * GOLD_BONUS) : n);
-export const BATTLE_GOLD = { fight: 18, elite: 75, boss: 120 };
+export const BATTLE_GOLD = { fight: 14, elite: 62, boss: 100 };
 
 export const levels = [
   {
@@ -233,7 +233,7 @@ export const cardPrice = (card) =>
   20 + (card.value ?? 3) * 5 + (card.boost ?? 0) * 3;
 
 export const REROLL_PRICE = 15;
-export const SUPPLIES_GOLD = 45;
+export const SUPPLIES_GOLD = 35;
 export const DICE_PRICE = 25;
 
 export { events, heroEvents } from "./rogueEvents.js";

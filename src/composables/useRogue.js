@@ -526,7 +526,7 @@ export function useRogue() {
   function restDice() {
     if (!canRestDice()) return;
     run.gold -= DICE_PRICE;
-    const roll = () => 1 + Math.floor(Math.random() * 6);
+    const roll = () => 1 + Math.floor(Math.random() * 20);
     let mine = roll();
     let theirs = roll();
     while (mine === theirs) {

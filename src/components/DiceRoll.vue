@@ -15,6 +15,7 @@ const props = defineProps({
   rolls: { type: Object, required: true },
   rollKey: { type: Number, default: 0 },
   winner: { type: String, default: null },
+  theme: { type: String, default: "duel" },
 });
 const emit = defineEmits(["done"]);
 
@@ -23,7 +24,25 @@ const canvas = ref(null);
 const failed = ref(false);
 
 const DURATION = 2600;
-const COLORS = { p1: "#2f6fed", p2: "#d9483b" };
+const THEMES = {
+  duel: {
+    p1: "#2f6fed",
+    p2: "#d9483b",
+    edge: 0x0a0e18,
+    rim: 0x88aaff,
+    text: "#ffffff",
+    stroke: "rgba(0,0,0,0.35)",
+  },
+  rogue: {
+    p1: "#d9a520",
+    p2: "#9a5f2c",
+    edge: 0x2a1a05,
+    rim: 0xffb36b,
+    text: "#fff3d6",
+    stroke: "rgba(40,22,4,0.7)",
+  },
+};
+const palette = () => THEMES[props.theme] || THEMES.duel;
 const SPACING = 1.35;
 
 let THREE = null;
@@ -36,7 +55,7 @@ let started = 0;
 let observer = null;
 let finished = false;
 
-function buildTexture(faceNumbers, color) {
+function buildTexture(faceNumbers, color, theme) {
   const size = 1024;
   const cols = 5;
   const rows = 4;
@@ -63,9 +82,9 @@ function buildTexture(faceNumbers, color) {
     const value = faceNumbers[face];
     const label = value === 6 || value === 9 ? `${value}.` : String(value);
     ctx.lineWidth = cellW * 0.05;
-    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.strokeStyle = theme.stroke;
     ctx.strokeText(label, x0 + cellW / 2, cy);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = theme.text;
     ctx.fillText(label, x0 + cellW / 2, cy);
   }
   const texture = new THREE.CanvasTexture(el);
@@ -124,10 +143,11 @@ function buildDie(seat) {
   }
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 
-  const tone = new THREE.Color(COLORS[seat]);
+  const theme = palette();
+  const tone = new THREE.Color(theme[seat]);
   const light = `#${tone.clone().offsetHSL(0, 0, 0.1).getHexString()}`;
   const dark = `#${tone.clone().offsetHSL(0, 0, -0.14).getHexString()}`;
-  const texture = buildTexture(numbers, { light, dark });
+  const texture = buildTexture(numbers, { light, dark }, theme);
   const material = new THREE.MeshStandardMaterial({
     map: texture,
     roughness: 0.38,
@@ -137,7 +157,7 @@ function buildDie(seat) {
   const mesh = new THREE.Mesh(geometry, material);
   const edges = new THREE.LineSegments(
     new THREE.EdgesGeometry(geometry),
-    new THREE.LineBasicMaterial({ color: 0x0a0e18 }),
+    new THREE.LineBasicMaterial({ color: theme.edge }),
   );
   edges.scale.setScalar(1.002);
   const group = new THREE.Group();
@@ -180,7 +200,7 @@ function setup() {
   const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(2.5, 3.5, 5);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x88aaff, 0.9);
+  const rim = new THREE.DirectionalLight(palette().rim, 0.9);
   rim.position.set(-3, -2, 2);
   scene.add(rim);
   dice = ["p1", "p2"].map((seat, index) => {

@@ -270,47 +270,64 @@
         <h2 class="rogue-subtitle">{{ t("rogueRestTitle") }}</h2>
         <p class="rogue-hint">{{ t("rogueRestText") }}</p>
         <div v-if="run.rest?.mode === 'dice'" class="rogue-restdice">
-          <div class="rogue-dice-row">
-            <div class="rogue-dice">
-              <RogueIcon name="rollingDices" metal="gold" size="56px" />
-              <b>{{ t("rogueDiceYou") }}: {{ run.rest.mine }}</b>
-            </div>
-            <div class="rogue-dice">
-              <RogueIcon name="rollingDices" metal="bronze" size="56px" />
-              <b>{{ t("rogueDiceStranger") }}: {{ run.rest.theirs }}</b>
+          <div class="rogue-dice-stage">
+            <DiceRoll
+              theme="rogue"
+              :rolls="{ p1: run.rest.mine, p2: run.rest.theirs }"
+              :roll-key="diceKey"
+              :winner="run.rest.win ? 'p1' : 'p2'"
+              @done="diceDone = true"
+            />
+            <div class="rogue-dice-row">
+              <div
+                class="rogue-dice"
+                :class="{ 'is-winner': diceDone && run.rest.win }"
+              >
+                <span>{{ t("rogueDiceYou") }}</span>
+                <b>{{ diceDone ? run.rest.mine : "?" }}</b>
+              </div>
+              <div
+                class="rogue-dice"
+                :class="{ 'is-winner': diceDone && !run.rest.win }"
+              >
+                <span>{{ t("rogueDiceStranger") }}</span>
+                <b>{{ diceDone ? run.rest.theirs : "?" }}</b>
+              </div>
             </div>
           </div>
-          <p class="rogue-hint">
-            {{
-              run.rest.win
-                ? run.rest.got
-                  ? t("rogueDiceWonTaken")
-                  : t("rogueDiceWon")
-                : t("rogueDiceLost")
-            }}
-          </p>
-          <div v-if="run.rest.win && !run.rest.got" class="rogue-rewards">
+          <template v-if="diceDone">
+            <p class="rogue-hint">
+              {{
+                run.rest.win
+                  ? run.rest.got
+                    ? t("rogueDiceWonTaken")
+                    : t("rogueDiceWon")
+                  : t("rogueDiceLost")
+              }}
+            </p>
+            <div v-if="run.rest.win && !run.rest.got" class="rogue-rewards">
+              <div
+                v-for="card in cardsOf(run.rest.options)"
+                :key="card.id"
+                class="rogue-card rogue-reward rogue-anim"
+              >
+                <PackCard :card="card" clickable @select="restDicePick" />
+              </div>
+            </div>
+            <div v-else-if="run.rest.got" class="rogue-rewards">
+              <div class="rogue-card rogue-reward rogue-anim">
+                <PackCard :card="cardsOf([run.rest.got])[0]" />
+              </div>
+            </div>
             <div
-              v-for="card in cardsOf(run.rest.options)"
-              :key="card.id"
-              class="rogue-card rogue-reward rogue-anim"
+              v-if="run.rest.got || !run.rest.options.length"
+              class="rogue-toolbar rogue-center"
             >
-              <PackCard :card="card" clickable @select="restDicePick" />
+              <button class="btn btn-success" @click="leave">
+                {{ t("rogueLeave") }}
+              </button>
             </div>
-          </div>
-          <div v-else-if="run.rest.got" class="rogue-rewards">
-            <div class="rogue-card rogue-reward rogue-anim">
-              <PackCard :card="cardsOf([run.rest.got])[0]" />
-            </div>
-          </div>
-          <div
-            v-if="run.rest.got || !run.rest.options.length"
-            class="rogue-toolbar rogue-center"
-          >
-            <button class="btn btn-success" @click="leave">
-              {{ t("rogueLeave") }}
-            </button>
-          </div>
+          </template>
         </div>
         <template v-else>
           <div class="rogue-restchoices">
@@ -351,7 +368,7 @@
               type="button"
               class="rogue-restchoice"
               :disabled="!canRestDice()"
-              @click="restDice"
+              @click="rollRestDice"
             >
               <RogueIcon name="rollingDices" metal="bronze" size="48px" />
               <b>{{ t("rogueRestDice") }}</b>
@@ -575,6 +592,7 @@ import RogueDeckModal from "../RogueDeckModal.vue";
 import RogueHeroTile from "../RogueHeroTile.vue";
 import RogueHeroPick from "../RogueHeroPick.vue";
 import RogueEventScene from "../RogueEventScene.vue";
+import DiceRoll from "../DiceRoll.vue";
 import RogueIcon from "../RogueIcon.vue";
 import RogueMap from "../RogueMap.vue";
 import RoguePack from "../RoguePack.vue";
@@ -584,6 +602,13 @@ import { levels } from "../../rogueData.js";
 const { t, lang } = useDraftState();
 const engine = useGame();
 const { game } = engine;
+const diceKey = ref(0);
+const diceDone = ref(false);
+function rollRestDice() {
+  diceDone.value = false;
+  diceKey.value += 1;
+  restDice();
+}
 const {
   run,
   history,
@@ -1543,18 +1568,58 @@ onBeforeUnmount(() => {
   color: var(--text-dim);
 }
 
+.rogue-dice-stage {
+  max-width: 560px;
+  margin: 8px auto 4px;
+  padding: 6px 10px 12px;
+  border: 1px solid rgba(255, 236, 200, 0.18);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      rgba(217, 165, 32, 0.22),
+      transparent 70%
+    ),
+    linear-gradient(160deg, #1a130a, #07080d 80%);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.rogue-dice-stage :deep(.dice-stage) {
+  height: 240px;
+}
+
 .rogue-dice-row {
   display: flex;
-  justify-content: center;
-  gap: 32px;
-  margin: 12px 0;
+  justify-content: space-around;
+  gap: 16px;
 }
 
 .rogue-dice {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: #e9e0cc;
+  font-family: Georgia, "Times New Roman", serif;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.rogue-dice b {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.rogue-dice.is-winner {
+  background: rgba(217, 165, 32, 0.2);
+  color: #ffd772;
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 114, 0.6);
 }
 
 .rogue-restscene .rogue-cards {
