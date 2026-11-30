@@ -8,6 +8,8 @@ const kindData = (kind) => ({
   wins: kind.wins,
   losses: kind.losses,
   dealt: kind.dealt,
+  curStreak: kind.curStreak || 0,
+  bestStreak: kind.bestStreak || 0,
   heroes: heroRows(kind.perHero),
 });
 
@@ -20,8 +22,19 @@ const modeData = (stats, mode) => {
   };
 };
 
+const foeRows = (map) =>
+  Object.values(map || {})
+    .map((row) => ({
+      id: row.id,
+      nick: row.nick,
+      played: row.played,
+      wins: row.wins,
+    }))
+    .sort((a, b) => b.played - a.played || b.wins - a.wins)
+    .slice(0, 6);
+
 export const buildStatsData = (stats, league) => ({
-  players: kindData(stats.kinds.players),
+  players: { ...kindData(stats.kinds.players), foes: foeRows(stats.foes) },
   bots: kindData(stats.kinds.bots),
   modes: {
     ...kindData(stats.kinds.modes),
@@ -38,6 +51,7 @@ export const buildStatsData = (stats, league) => ({
         rating: league.rating,
         deviation: league.deviation,
         ratedMatches: league.ratedMatches,
+        streak: league.streak || 0,
         importedAt: league.importedAt,
         fighters: league.fighters,
       }

@@ -64,7 +64,11 @@ const parseProfile = (html: string) => {
     }
     match = rowPattern.exec(body);
   }
+  const streakMatch = text.match(
+    /(?:current\s+)?win(?:ning)?\s+streak\s*:?\s*(\d+)/i,
+  );
   return {
+    streak: streakMatch ? Number(streakMatch[1]) : 0,
     rating: ratingMatch ? Number(ratingMatch[1]) : null,
     deviation: ratingMatch && ratingMatch[2] ? Number(ratingMatch[2]) : null,
     ratedMatches: ratingMatch ? Number(ratingMatch[3]) : 0,

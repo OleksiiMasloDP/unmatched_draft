@@ -46,6 +46,26 @@
           <b>{{ view.dealt }}</b><span>{{ L.damage }}</span>
         </div>
       </div>
+      <div v-if="streakOf(view)" class="sp-streak">
+        {{ L.winStreak }}: <b>{{ streakOf(view).cur }}</b>
+        <span>· {{ L.bestStreak }}: {{ streakOf(view).best }}</span>
+      </div>
+      <div v-if="signature(view.heroes)" class="sp-sign">
+        <img
+          v-if="signature(view.heroes).image"
+          :src="signature(view.heroes).image"
+          alt=""
+        />
+        <span v-else class="sp-noimg"></span>
+        <div>
+          <small>{{ L.signature }}</small>
+          <b>{{ signature(view.heroes).name }}</b>
+          <span>
+            {{ signature(view.heroes).played }} {{ L.gamesWord }} ·
+            {{ signature(view.heroes).pct }}% {{ L.wonWord }}
+          </span>
+        </div>
+      </div>
       <h3 class="sp-h">{{ L.byHero }}</h3>
       <p v-if="!view.heroes.length" class="sp-note">{{ L.noStats }}</p>
       <HeroBars :rows="view.heroes.slice(0, limit)" :L="L" />
@@ -57,10 +77,26 @@
       >
         {{ showAll ? L.tl.showLess : L.tl.showAll }}
       </button>
+      <FighterStats :rows="view.heroes" :L="L" />
+      <template v-if="tab === 'players' && view.foes && view.foes.length">
+        <h3 class="sp-h">{{ L.frequentOpponents }}</h3>
+        <div v-for="foe in view.foes" :key="foe.id || foe.nick" class="sp-foe">
+          <router-link
+            v-if="foe.id"
+            :to="{ name: 'player', params: { id: foe.id } }"
+          >
+            {{ foe.nick || L.anonymous }}
+          </router-link>
+          <span v-else>{{ foe.nick || L.anonymous }}</span>
+          <span class="sp-val">
+            {{ foe.wins }}-{{ foe.played - foe.wins }} · {{ foe.played }}
+            {{ L.gamesWord }}
+          </span>
+        </div>
+      </template>
     </template>
 
     <template v-else>
-      <slot name="league-form"></slot>
       <template v-if="data.league">
         <div class="sp-sum">
           <b>{{ data.league.username }}</b>
@@ -106,6 +142,25 @@
             ><span>{{ L.winrate }}</span>
           </div>
         </div>
+        <div v-if="signature(leagueView.heroes)" class="sp-sign">
+          <img
+            v-if="signature(leagueView.heroes).image"
+            :src="signature(leagueView.heroes).image"
+            alt=""
+          />
+          <span v-else class="sp-noimg"></span>
+          <div>
+            <small>{{ L.signature }}</small>
+            <b>{{ signature(leagueView.heroes).name }}</b>
+            <span>
+              {{ signature(leagueView.heroes).played }} {{ L.gamesWord }} ·
+              {{ signature(leagueView.heroes).pct }}% {{ L.wonWord }}
+            </span>
+          </div>
+        </div>
+        <div v-if="data.league.streak" class="sp-streak">
+          {{ L.winStreak }}: <b>{{ data.league.streak }}</b>
+        </div>
         <h3 class="sp-h">{{ L.byHero }}</h3>
         <HeroBars :rows="leagueView.heroes.slice(0, limit)" :L="L" />
         <button
@@ -116,15 +171,17 @@
         >
           {{ showAll ? L.tl.showLess : L.tl.showAll }}
         </button>
+        <FighterStats :rows="leagueView.heroes" :L="L" />
       </template>
       <p v-else-if="!own" class="sp-note">{{ L.noLeague }}</p>
+      <slot name="league-form"></slot>
     </template>
   </div>
 </template>
 
 <script setup>
 import { computed, defineComponent, h, ref, watch } from "vue";
-import { heroImage, heroName } from "../profile/profileStore";
+import { resolveHero } from "../profile/heroLookup";
 
 const props = defineProps({
   data: { type: Object, required: true },
@@ -138,29 +195,85 @@ const setPref = (key, value) => emit("pref", key, value);
 
 const rate = (wins, games) => (games ? Math.round((wins / games) * 100) : 0);
 
+const pctOf = (row) => rate(row.wins, row.played);
+
+const signature = (rows) => {
+  if (!rows || !rows.length) return null;
+  const top = [...rows].sort(
+    (a, b) => b.played - a.played || b.wins - a.wins,
+  )[0];
+  if (!top.played) return null;
+  const hero = resolveHero(top);
+  return { ...hero, played: top.played, pct: pctOf(top) };
+};
+
+const streakOf = (v) =>
+  v && (v.curStreak || v.bestStreak)
+    ? { cur: v.curStreak || 0, best: v.bestStreak || 0 }
+    : null;
+
+const heroRow = (row, L, extra) => {
+  const hero = resolveHero(row);
+  return h("div", { class: "sp-row", key: row.key || row.name }, [
+    hero.image
+      ? h("img", { src: hero.image, alt: "" })
+      : h("span", { class: "sp-noimg" }),
+    h("div", { class: "sp-main" }, [
+      h("div", { class: "sp-top" }, [
+        h("span", hero.name),
+        h("span", { class: "sp-val" }, extra(row)),
+      ]),
+      h("div", { class: "sp-bar" }, [
+        h("i", { style: { width: pctOf(row) + "%" } }),
+      ]),
+    ]),
+  ]);
+};
+
 const HeroBars = defineComponent({
   props: { rows: Array, L: Object },
   setup(p) {
     return () =>
       p.rows.map((row) =>
-        h("div", { class: "sp-row", key: row.key || row.name }, [
-          row.key
-            ? h("img", { src: heroImage(row.key), alt: "" })
-            : h("span", { class: "sp-noimg" }),
-          h("div", { class: "sp-main" }, [
-            h("div", { class: "sp-top" }, [
-              h("span", row.key ? heroName(row.key) : row.name),
-              h("span", { class: "sp-val" }, [
-                h("b", `${rate(row.wins, row.played)}%`),
-                ` · ${p.L.winsWord}: ${row.wins} ${p.L.of} ${row.played}`,
-              ]),
-            ]),
-            h("div", { class: "sp-bar" }, [
-              h("i", { style: { width: rate(row.wins, row.played) + "%" } }),
-            ]),
-          ]),
+        heroRow(row, p.L, (r) => [
+          h("b", `${pctOf(r)}%`),
+          ` · ${p.L.winsWord}: ${r.wins} ${p.L.of} ${r.played}`,
         ]),
       );
+  },
+});
+
+const FighterStats = defineComponent({
+  props: { rows: Array, L: Object },
+  setup(p) {
+    const line = (r) =>
+      `${r.played} ${p.L.gamesWord} · ${pctOf(r)}% ${p.L.wonWord}`;
+    return () => {
+      const rows = p.rows || [];
+      if (!rows.length) return null;
+      const most = [...rows]
+        .sort((a, b) => b.played - a.played || b.wins - a.wins)
+        .slice(0, 3);
+      const pool = rows.filter((r) => r.played >= 3);
+      const best = [...(pool.length ? pool : rows)]
+        .sort(
+          (a, b) =>
+            pctOf(b) - pctOf(a) || b.played - a.played || b.wins - a.wins,
+        )
+        .slice(0, 3);
+      const column = (title, list) =>
+        h("div", { class: "sp-fcol" }, [
+          h("h4", title),
+          ...list.map((r) => heroRow(r, p.L, line)),
+        ]);
+      return h("div", [
+        h("h3", { class: "sp-h" }, p.L.fighterStats),
+        h("div", { class: "sp-fgrid" }, [
+          column(p.L.mostPlayed, most),
+          column(p.L.bestPerforming, best),
+        ]),
+      ]);
+    };
   },
 });
 
@@ -385,6 +498,77 @@ const view = computed(() => {
   flex-wrap: wrap;
   gap: 4px 14px;
   margin: 8px 0 12px;
+}
+
+.sp-streak {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.sp-streak b {
+  font-size: 18px;
+}
+
+.sp-streak span {
+  color: #94a3b8;
+}
+
+.sp-sign {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.sp-sign img,
+.sp-sign .sp-noimg {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.sp-sign div {
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-sign small {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.sp-sign span {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.sp-fgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.sp-fcol h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.sp-foe {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  font-size: 14px;
 }
 
 .sp-toggles {
