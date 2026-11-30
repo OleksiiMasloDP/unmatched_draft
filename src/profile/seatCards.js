@@ -23,9 +23,7 @@ const fromRow = (row, titles, own) => {
   const heroArt = heroImage(card ? card.favHero : row.avatar);
   let art = heroArt;
   if (own && card) {
-    if (card.cardArt === "avatar") art = ava;
-    else if (card.cardArt === "banner" && profile.bannerImg)
-      art = profile.bannerImg;
+    if (card.cardArt === "banner" && profile.bannerImg) art = profile.bannerImg;
   }
   return {
     nick: row.nick,
@@ -34,7 +32,6 @@ const fromRow = (row, titles, own) => {
     avatar: ava,
     frame: card ? card.cardFrame : "art-filigree",
     effect: card ? card.cardEffect : "shine",
-    avatarFrame: card ? card.frame : "gold",
     level: card ? card.level : { level: row.level, xp: 0, need: 100 },
     games: totals.games,
     winrate: Math.round((totals.wins / Math.max(1, totals.games)) * 100),
@@ -63,7 +60,6 @@ export const plainSeatCard = (nick, title, image) => ({
   avatar: image,
   frame: "art-filigree",
   effect: "shine",
-  avatarFrame: "iron",
   level: { level: 1, xp: 0, need: 100 },
   games: 0,
   winrate: 0,

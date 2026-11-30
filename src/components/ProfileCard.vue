@@ -25,12 +25,11 @@
             ></i>
           </template>
         </span>
-        <div class="pc-ava" :class="'af-' + avatarFrame">
-          <img :src="avatar" alt="" />
-          <span class="pc-lvl">{{ level.level }}</span>
-        </div>
         <div class="pc-info">
-          <b class="pc-nick">{{ nick }}</b>
+          <div class="pc-head">
+            <span class="pc-lvl">{{ level.level }}</span>
+            <b class="pc-nick">{{ nick }}</b>
+          </div>
           <span class="pc-title">{{ title }}</span>
           <div class="pc-xp">
             <i :style="{ width: xpPct + '%' }"></i>
@@ -70,10 +69,8 @@ const props = defineProps({
   nick: { type: String, default: "" },
   title: { type: String, default: "" },
   art: { type: String, default: "" },
-  avatar: { type: String, default: "" },
   frame: { type: String, default: "art-filigree" },
   effect: { type: String, default: "shine" },
-  avatarFrame: { type: String, default: "gold" },
   level: { type: Object, required: true },
   games: { type: Number, default: 0 },
   winrate: { type: Number, default: 0 },
@@ -189,29 +186,8 @@ const onLeave = () => {
   height: var(--z);
 }
 
-.pc-ava {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 58px;
-  height: 58px;
-  padding: 3px;
-  box-sizing: border-box;
-  border-radius: 15px;
-}
-
-.pc-ava img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-  display: block;
-}
-
 .pc-lvl {
-  position: absolute;
-  right: -7px;
-  bottom: -7px;
+  flex: none;
   min-width: 24px;
   padding: 1px 5px;
   box-sizing: border-box;
@@ -236,7 +212,20 @@ const onLeave = () => {
   gap: 4px;
 }
 
+.pc-info > * {
+  position: relative;
+  z-index: 7;
+}
+
+.pc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .pc-nick {
+  min-width: 0;
   font-size: 1.5rem;
   line-height: 1.1;
   overflow: hidden;
@@ -316,25 +305,6 @@ const onLeave = () => {
   transform: translate(30%, 30%);
 }
 
-.af-iron {
-  background: linear-gradient(135deg, #94a3b8, #475569);
-}
-.af-gold {
-  background: linear-gradient(135deg, #fde68a, #b45309);
-}
-.af-flame {
-  background: linear-gradient(135deg, #fb923c, #dc2626);
-}
-.af-frost {
-  background: linear-gradient(135deg, #bae6fd, #3b82f6);
-}
-.af-emerald {
-  background: linear-gradient(135deg, #6ee7b7, #047857);
-}
-.af-royal {
-  background: linear-gradient(135deg, #f0abfc, #6366f1, #22d3ee);
-}
-
 .pc {
   --fa: #f0abfc;
   --fb: #6366f1;
@@ -344,7 +314,6 @@ const onLeave = () => {
   --ri: 17px;
   --clip: none;
   --pad: 6px;
-  --ao: 12px;
   --ib: 16px;
   --back: transparent;
   --bo: 0;
@@ -397,11 +366,6 @@ const onLeave = () => {
   border-radius: var(--ro);
   clip-path: var(--clip);
   background: var(--fbg);
-}
-
-.pc-ava {
-  top: var(--ao);
-  left: var(--ao);
 }
 
 .pc-info {
