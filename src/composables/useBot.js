@@ -1331,6 +1331,10 @@ export function useBot(options = {}) {
       if (!options.length) return [];
       const fire = riderScheme(options, bot);
       if (fire) return [fire.id];
+      if (isGenie(bot)) {
+        const wish = options.find(isWish);
+        if (wish) return [wish.id];
+      }
       return [
         options.reduce((a, b) =>
           schemeValue(b, bot) > schemeValue(a, bot) ? b : a,
@@ -1361,10 +1365,17 @@ export function useBot(options = {}) {
         .slice(0, count)
         .map((card) => card.id);
     if (title === "promptInfinitePower") {
-      return handOf(bot).length >= 5 ? worst(1) : [];
+      const spares = options.filter((card) => !isWish(card));
+      if (!spares.length) return [];
+      return [spares.reduce((a, b) => (spare(b) < spare(a) ? b : a)).id];
     }
     if (title === "promptWishAction" || title === "promptWrathDiscard") {
-      return handOf(bot).length >= 4 ? worst(2) : [];
+      const spares = [...options]
+        .filter((card) => !isWish(card))
+        .sort((a, b) => spare(a) - spare(b));
+      return handOf(bot).length >= 4 && spares.length >= 2
+        ? spares.slice(0, 2).map((card) => card.id)
+        : [];
     }
     if (title === "promptSultansPick") {
       return [
@@ -1452,9 +1463,7 @@ export function useBot(options = {}) {
     switch (prompt.title) {
       case "promptThreeWishes": {
         const foeHand = (game.players[other(bot)]?.hand || []).length;
-        if (hand <= 2) return "draw";
-        if (foeHand >= 3) return "discard";
-        return hand >= 5 ? "four" : "draw";
+        return foeHand > 0 ? "discard" : "draw";
       }
       case "promptTransform": {
         const hand = handOf(bot);
@@ -1653,6 +1662,45 @@ export function useBot(options = {}) {
     return null;
   };
 
+  const isGenie = (bot) => game.players[bot]?.heroId === "the-genie";
+  const isWish = (card) => card?.key === "three-wishes";
+  const wishedThisTurn = (bot) => {
+    const log = game.log || [];
+    for (let i = log.length - 1; i >= 0; i--) {
+      const entry = log[i];
+      if (entry.key === "logTurn") return false;
+      if (
+        entry.key === "logScheme" &&
+        entry.params?.player === bot &&
+        /^three-wishes/.test(
+          String(entry.params?.cardId || "").replace(/^the-genie-/, ""),
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const geniePlan = (bot, available, hand) => {
+    const state = game.players[bot];
+    const inHand = hand.filter(isWish).length;
+    const inDeck = (state.deck || []).map(getCard).filter(isWish).length;
+    const foeHand = (game.players[other(bot)]?.hand || []).length;
+    const chain = wishedThisTurn(bot);
+    const deckLeft = (state.deck || []).length;
+    const unleash =
+      inHand > 0 &&
+      foeHand > 0 &&
+      (chain ||
+        inHand >= 3 ||
+        inDeck === 0 ||
+        (inHand >= 2 && (deckLeft <= 10 || foeHand >= 5)) ||
+        state.hp <= 6);
+    if (unleash && available.scheme) return "scheme";
+    available.scheme = false;
+    if (chain && available.attack) return "attack";
+    return null;
+  };
   const isRider = (bot) => game.players[bot]?.heroId === "ghost-rider";
   const riderMoved = (bot) => {
     const start = game.turnStarts?.[bot]?.hero;
@@ -1739,6 +1787,10 @@ export function useBot(options = {}) {
     const kill = lethalMove(bot, available);
     if (kill === "scheme") return go("scheme");
     if (kill === "attack") return go("attack");
+    if (isGenie(bot)) {
+      const pick = geniePlan(bot, available, hand);
+      if (pick) return go(pick);
+    }
     if (isRider(bot)) {
       const pick = riderPlan(bot, available, hand);
       if (pick) {
