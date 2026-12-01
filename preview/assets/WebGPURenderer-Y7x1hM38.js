@@ -1,0 +1,1 @@
+import{t as e}from"./pixiFrame-DwVUxGgJ.js";export{e as WebGPURenderer};
