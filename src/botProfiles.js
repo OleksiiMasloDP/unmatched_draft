@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "nikola-tesla": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["death-ray", "polyphase-coils"],
+    boostHand: 3,
+  },
   "ghost-rider": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["spirit-of-vengeance", "chains-of-hellfire"],

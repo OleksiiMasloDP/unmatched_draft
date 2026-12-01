@@ -62,6 +62,20 @@ function* spendAny(c, title, have) {
   return n;
 }
 
+function* discharge(c) {
+  const have = c.g.coilsOf(c.me);
+  const labels = ["gameCoilNone", "gameCoilOne", "gameCoilTwo"];
+  const choices = labels
+    .slice(0, have + 1)
+    .map((label, n) => ({ value: String(n), label }));
+  if (choices.length === 1) return 0;
+  const prompt = c.g.askChoice(c.me, "promptDischarge", choices);
+  prompt.cardKey = c.card?.key || null;
+  const n = Math.min(have, Number((yield prompt) || 0));
+  if (n && !c.g.dischargeCoils(c.me, n)) return 0;
+  return n;
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -1363,6 +1377,143 @@ export const cardEffects = {
       if (c.g.hellfireOf(c.me) < 1) return;
       if (!(yield c.g.askConfirm(c.me, "promptVengeanceDraw"))) return;
       if (c.g.spendHellfire(c.me, 1)) c.g.draw(c.me, 2);
+    },
+  },
+
+  "the-alternating-current": {
+    *after(c) {
+      const pick = yield c.g.askChoice(c.me, "promptAlternating", [
+        { value: "charge", label: "gameCoilChargeBoth" },
+        { value: "heal", label: "gameCoilHeal" },
+      ]);
+      if (pick === "heal") {
+        if (c.g.dischargeCoils(c.me, 2)) c.g.heal(c.me, 2, "hero");
+      } else {
+        c.g.chargeCoils(c.me, 2);
+      }
+    },
+  },
+
+  "7-hertz": {
+    *after(c) {
+      const n = yield* discharge(c);
+      if (n >= 1) c.g.gainAction(1);
+      if (n >= 2) c.g.draw(c.me, 1);
+    },
+  },
+
+  "death-ray": {
+    *during(c) {
+      const n = yield* discharge(c);
+      c.combat.ray = { ...(c.combat.ray || {}), [c.me]: n };
+    },
+    value: (c, value) => {
+      const n = c.combat.ray?.[c.me] || 0;
+      return n >= 2 ? 7 : n === 1 ? 5 : value;
+    },
+  },
+
+  "x-ray-radiation": {
+    *during(c) {
+      const top = c.g.peekTop(c.foe);
+      if (!top) return;
+      c.g.logRevealTop(c.foe, top);
+      const n = yield* discharge(c);
+      if (n >= 1) c.g.burnTopCard(c.foe);
+      if (n >= 2) {
+        c.combat.xray = {
+          ...(c.combat.xray || {}),
+          [c.me]: c.g.cardBoost(top),
+        };
+      }
+    },
+    value: (c, value) => value + (c.combat.xray?.[c.me] || 0),
+  },
+
+  "lightning-storm": {
+    *after(c) {
+      const n = yield* discharge(c);
+      if (!n) return;
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const targets = c.g
+        .fightersInHeroZone(c.me, mine)
+        .filter(
+          (item) =>
+            item.owner === c.foe &&
+            !c.g.fighterDefeated(item.owner, item.fighter),
+        );
+      for (const item of targets) c.g.damage(c.foe, n, item.fighter);
+    },
+  },
+
+  "polyphase-coils": {
+    *immediate(c) {
+      const n = yield* discharge(c);
+      if (n >= 1) cancelOpponentCard(c);
+      if (n >= 2) c.combat.poly = { ...(c.combat.poly || {}), [c.me]: true };
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.poly?.[c.me]),
+  },
+
+  "repulsion-blast": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!c.g.fighterDefeated(c.foe, theirs)) {
+        const previous = c.g.fighterNow(c.foe);
+        c.g.setFighter(c.foe, theirs);
+        yield* c.g.walk(c.me, c.foe, 2, "promptMoveFoe", { fighter: theirs });
+        c.g.setFighter(c.foe, previous);
+      }
+      const n = yield* discharge(c);
+      if (n >= 1) {
+        const mine = c.combat.fighters[c.me];
+        if (!c.g.fighterDefeated(c.me, mine)) {
+          const previous = c.g.fighterNow(c.me);
+          c.g.setFighter(c.me, mine);
+          yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", { fighter: mine });
+          c.g.setFighter(c.me, previous);
+        }
+      }
+      if (n >= 2 && c.g.handSize(c.foe)) c.g.discardRandom(c.foe, 1);
+    },
+  },
+
+  "kinetic-induction": {
+    *after(c) {
+      c.g.chargeCoils(c.me, c.combat.won[c.me] ? 2 : 1);
+    },
+  },
+
+  "intense-experimentation": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+      const n = yield* discharge(c);
+      if (n === 1) c.g.draw(c.me, 1);
+      if (n >= 2) {
+        c.g.draw(c.me, 2);
+        c.g.heal(c.me, 1, "hero");
+      }
+    },
+  },
+
+  "fully-charged": {
+    *scheme(c) {
+      c.g.chargeCoils(c.me, 2);
+      c.g.gainAction(1);
+    },
+  },
+
+  "remote-control": {
+    *scheme(c) {
+      for (const fighter of c.g.foeFighterIds(c.me)) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        const previous = c.g.fighterNow(c.foe);
+        c.g.setFighter(c.foe, fighter);
+        yield* c.g.walk(c.me, c.foe, 2, "promptMoveFoe", { fighter });
+        c.g.setFighter(c.foe, previous);
+      }
+      c.g.gainAction(1);
     },
   },
 

@@ -12,6 +12,7 @@ import { michelangeloEvents } from "./heroes/michelangelo.js";
 import { golden_batEvents } from "./heroes/golden-bat.js";
 import { leonardoEvents } from "./heroes/leonardo.js";
 import { ghost_riderEvents } from "./heroes/ghost-rider.js";
+import { nikola_teslaEvents } from "./heroes/nikola-tesla.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -30,4 +31,5 @@ export const heroEvents = [
   ...golden_batEvents,
   ...leonardoEvents,
   ...ghost_riderEvents,
+  ...nikola_teslaEvents,
 ];

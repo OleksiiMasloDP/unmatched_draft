@@ -1411,6 +1411,23 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptDischarge": {
+        const most = values[values.length - 1];
+        if (prompt.cardKey === "lightning-storm") {
+          const me = fightersOf(bot).find((item) => item.isHero);
+          const near = me
+            ? fightersOf(other(bot)).some((foe) =>
+                sharesZone(foe.space, me.space),
+              )
+            : false;
+          return near ? most : "0";
+        }
+        return most;
+      }
+      case "promptAlternating":
+        return (game.players[bot].coils || 0) >= 2 && missing >= 2
+          ? "heal"
+          : "charge";
       case "promptDevilSpend":
         return values[values.length - 1];
       case "promptBlazeSpend": {

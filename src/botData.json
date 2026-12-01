@@ -904,6 +904,72 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "nikola-tesla:the-alternating-current": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "nikola-tesla:7-hertz": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "nikola-tesla:death-ray": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "nikola-tesla:x-ray-radiation": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "nikola-tesla:lightning-storm": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "nikola-tesla:polyphase-coils": {
+      "importance": 7,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "nikola-tesla:repulsion-blast": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "nikola-tesla:kinetic-induction": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "nikola-tesla:intense-experimentation": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "nikola-tesla:fully-charged": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "nikola-tesla:remote-control": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -1033,6 +1099,13 @@
       "refill": 4
     },
     "ghost-rider": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "nikola-tesla": {
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.2,

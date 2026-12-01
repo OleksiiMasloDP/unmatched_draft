@@ -22,6 +22,7 @@ import { michelangeloText } from "./heroes/michelangelo.js";
 import { goldenBatText } from "./heroes/goldenBat.js";
 import { leonardoText } from "./heroes/leonardo.js";
 import { ghostRiderText } from "./heroes/ghostRider.js";
+import { teslaText } from "./heroes/tesla.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -58,6 +59,7 @@ const parts = [
   goldenBatText,
   leonardoText,
   ghostRiderText,
+  teslaText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

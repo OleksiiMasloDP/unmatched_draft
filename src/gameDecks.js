@@ -271,6 +271,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-30",
+      name: "Nikola Tesla Deck",
+      heroId: "nikola-tesla",
+      cardIds: allCards
+        .filter((card) => card.heroId === "nikola-tesla")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

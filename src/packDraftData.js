@@ -28,6 +28,7 @@ import {
   goldenBatCards,
   leonardoCards,
   ghostRiderCards,
+  teslaCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -650,9 +651,42 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: ghostRiderCards,
   },
+  {
+    id: "nikola-tesla",
+    name: "Nikola Tesla",
+    hp: 14,
+    move: 2,
+    attack: "range",
+    image: "images/nikola_tesla.webp",
+    passive: {
+      name: "Electrical Overflow",
+      text: {
+        en: "Start the game with 1 coil charged. At the end of your turn, charge 1 coil. At the start of your turn, if both coils are charged, deal 1 damage to each opposing fighter adjacent to Tesla and move them up to 1 space.",
+        ua: "Почніть гру з 1 зарядженою котушкою. Наприкінці вашого ходу зарядіть 1 котушку. На початку вашого ходу, якщо обидві котушки заряджені, завдайте 1 шкоди кожному ворожому бійцю поруч із Tesla та перемістіть їх на до 1 клітинки.",
+      },
+    },
+    sidekick: null,
+    cards: teslaCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "nikola-tesla": {
+    dir: "Nikola Tesla",
+    files: {
+      the_alternating_current: "attack",
+      "7_hertz": "attack",
+      death_ray: "attack",
+      x_ray_radiation: "versatile",
+      lightning_storm: "versatile",
+      polyphase_coils: "versatile",
+      repulsion_blast: "versatile",
+      kinetic_induction: "versatile",
+      intense_experimentation: "defense",
+      fully_charged: "scheme",
+      remote_control: "scheme",
+    },
+  },
   "ghost-rider": {
     dir: "Ghost Rider",
     files: {

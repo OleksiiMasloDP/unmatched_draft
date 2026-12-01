@@ -1,0 +1,26 @@
+export const teslaText = {
+  en: {
+    gameCoils: "Coils",
+    logCoilCharge: "{player} now has {n} charged coils",
+    logCoilSpend: "{player} discharges {n} coils",
+    promptDischarge: "Discharge coils?",
+    promptAlternating: "Choose one",
+    gameCoilNone: "Don't discharge",
+    gameCoilOne: "Discharge 1 coil",
+    gameCoilTwo: "Discharge 2 coils",
+    gameCoilChargeBoth: "Charge both coils",
+    gameCoilHeal: "Discharge both coils: recover 2 health",
+  },
+  ua: {
+    gameCoils: "Котушки",
+    logCoilCharge: "{player} має {n} заряджених котушок",
+    logCoilSpend: "{player} розряджає котушки: {n}",
+    promptDischarge: "Розрядити котушки?",
+    promptAlternating: "Оберіть одне",
+    gameCoilNone: "Не розряджати",
+    gameCoilOne: "Розрядити 1 котушку",
+    gameCoilTwo: "Розрядити 2 котушки",
+    gameCoilChargeBoth: "Зарядити обидві котушки",
+    gameCoilHeal: "Розрядити обидві: відновити 2 здоров'я",
+  },
+};

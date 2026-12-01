@@ -83,4 +83,7 @@ export const eventArts = {
   rider_highway: "Ghost Rider/hell_rides_with_me",
   rider_skeletons: "Ghost Rider/the_wicked_will_burn",
   rider_penance: "Ghost Rider/penance_stare",
+  tesla_lab: "Nikola Tesla/intense_experimentation",
+  tesla_storm: "Nikola Tesla/lightning_storm",
+  tesla_ray: "Nikola Tesla/death_ray",
 };

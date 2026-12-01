@@ -935,6 +935,47 @@ function discardOngoing(player) {
   log("logOngoingEnd", { player, card: getCard(id).name, cardId: id });
 }
 
+function chargeCoils(player, amount) {
+  const target = pl(player);
+  const before = target.coils || 0;
+  target.coils = Math.max(0, Math.min(2, before + amount));
+  if (target.coils !== before)
+    log("logCoilCharge", { player, n: target.coils });
+}
+
+function dischargeCoils(player, amount) {
+  const target = pl(player);
+  if (amount <= 0 || (target.coils || 0) < amount) return false;
+  target.coils -= amount;
+  log("logCoilSpend", { player, n: amount });
+  return true;
+}
+
+function* electricalOverflow(me) {
+  if ((pl(me).coils || 0) < 2 || pl(me).hp <= 0) return;
+  const foe = other(me);
+  const links = active.spaceById.get(fighterSpace(me, "hero")).links;
+  const targets = fightersOf(foe).filter((fighter) =>
+    links.includes(fighterSpace(foe, fighter)),
+  );
+  if (!targets.length) return;
+  activeCard = hero(me).passive.name;
+  for (const fighter of targets) {
+    if (game.phase !== "play") break;
+    if (!fightersOf(foe).includes(fighter)) continue;
+    damage(foe, 1, fighter);
+  }
+  activeCard = null;
+  for (const fighter of targets) {
+    if (game.phase !== "play") break;
+    if (!fightersOf(foe).includes(fighter)) continue;
+    const saved = cur[foe];
+    cur[foe] = fighter;
+    yield* walk(me, foe, 1, "promptMoveFoe", { fighter });
+    cur[foe] = fightersOf(foe).includes(saved) ? saved : "hero";
+  }
+}
+
 function gainHellfire(player, amount) {
   const target = pl(player);
   const before = target.hellfire || 0;
@@ -1800,6 +1841,16 @@ const api = {
   heatOf: (player) => pl(player).heat,
   gainHellfire,
   spendHellfire,
+  chargeCoils,
+  dischargeCoils,
+  coilsOf: (player) => pl(player).coils || 0,
+  burnTopCard: (player) => {
+    const target = pl(player);
+    const id = target.deck.shift();
+    if (!id) return;
+    target.discard.push(id);
+    log("logDiscard", { player, card: getCard(id).name, cardId: id });
+  },
   hellfireOf: (player) => pl(player).hellfire || 0,
   setHellfire: (player, n) =>
     gainHellfire(player, n - (pl(player).hellfire || 0)),
@@ -2103,6 +2154,7 @@ function* startTurn() {
     yield* walk(me, me, 1, "promptStretchy");
   }
   if (hero(me).id === "leonardo") yield* teamTactics(me);
+  if (hero(me).id === "nikola-tesla") yield* electricalOverflow(me);
   if (hero(me).id === "moon-knight" && pl(me).identity === "moon") {
     yield* walk(me, me, 2, "promptMoonMove", { fighter: "hero" });
   }
@@ -2264,6 +2316,7 @@ function* conveyor() {
 function* endTurn() {
   const me = game.turn;
   changeIdentity(me);
+  if (hero(me).id === "nikola-tesla" && pl(me).hp > 0) chargeCoils(me, 1);
   if (hero(me).id === "deadman-danny" && pl(me).heat >= 3) {
     activeCard = hero(me).passive.name;
     log("logOverheatBurn", { player: me });
@@ -3600,6 +3653,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       coins: data.id === "blackbeard" ? 2 : 0,
       heat: 0,
       hellfire: deck.heroId === "ghost-rider" ? HELLFIRE_MAX : 0,
+      coils: deck.heroId === "nikola-tesla" ? 1 : 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
       deck: shuffled.slice(startHandOf(deck.heroId)),

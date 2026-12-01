@@ -662,6 +662,23 @@
             <span class="game-sidekick-hp">{{ t("gameHeat") }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'nikola-tesla'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                v-for="n in 2"
+                :key="n"
+                class="game-coil-token"
+                :class="{ 'is-spent': n > (game.players[player].coils || 0) }"
+                src="images/tokens/tesla_coil.webp"
+                alt=""
+              />
+              {{ game.players[player].coils || 0 }} / 2
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameCoils") }}</span>
+          </div>
+          <div
             v-else-if="
               heroOf(player).id === 'ghost-rider' ||
               game.players[player].hellfire > 0
@@ -3321,6 +3338,13 @@ function onResultAction() {
   object-fit: contain;
 }
 
+.game-coil-token {
+  width: 12px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.game-coil-token.is-spent,
 .game-hellfire-token.is-spent {
   opacity: 0.2;
   filter: grayscale(1);
