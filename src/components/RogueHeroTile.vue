@@ -21,7 +21,7 @@
         {{ hpValue ?? hero.hp }}</span
       >
       <span class="rhero-chip"
-        ><RogueIcon name="footsteps" metal="bronze" size="1.1em" />
+        ><RogueIcon name="foot" metal="bronze" size="1.1em" />
         {{ hero.move }}</span
       >
       <span class="rhero-chip">

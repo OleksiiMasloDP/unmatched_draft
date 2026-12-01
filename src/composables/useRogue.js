@@ -101,6 +101,7 @@ function load() {
         loaded.level = 1;
       }
       if (loaded.phase === "level") loaded.phase = "map";
+      if (loaded.phase === "over") return { ...emptyRun(), best: loaded.best };
       if (loaded.heroId && loaded.deck.length && loaded.hp == null) {
         loaded.maxHp = maxHpOf(loaded.heroId);
         loaded.hp = loaded.maxHp;
@@ -299,10 +300,9 @@ export function useRogue() {
   };
 
   function endRun(victory) {
-    run.victory = victory;
     run.best = Math.max(run.best, run.wins);
-    run.phase = "over";
-    if (run.heroId) {
+    const finished = run.heroId;
+    if (finished) {
       recordRun({ wins: run.wins, victory });
       history.unshift({
         hero: run.heroId,
@@ -312,13 +312,15 @@ export function useRogue() {
         date: Date.now(),
       });
       history.splice(100);
-      if (fakeData) return;
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-        notifyChanged("rogueHistory");
-      } catch {
-        return;
-      }
+    }
+    Object.assign(run, emptyRun(), { best: run.best });
+    save();
+    if (!finished || fakeData) return;
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+      notifyChanged("rogueHistory");
+    } catch {
+      return;
     }
   }
 

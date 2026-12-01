@@ -25,8 +25,7 @@
         </button>
         <button
           v-if="
-            inRun &&
-            !['battle', 'hero', 'deck', 'idle', 'over'].includes(run.phase)
+            inRun && !['battle', 'hero', 'deck', 'idle'].includes(run.phase)
           "
           class="btn btn-sm btn-outline-danger rogue-abandon"
           @click="abandon"
@@ -504,21 +503,6 @@
         </template>
       </section>
 
-      <section v-else-if="run.phase === 'over'" class="rogue-intro rogue-anim">
-        <h2 class="rogue-subtitle">
-          {{ run.victory ? t("rogueOverVictory") : t("rogueOverTitle") }}
-        </h2>
-        <p>
-          {{
-            (run.victory ? t("rogueOverVictoryText") : t("rogueOverText"))
-              .replace("{n}", run.wins)
-              .replace("{hero}", heroName(run.heroId))
-          }}
-        </p>
-        <button class="btn btn-success" @click="startRun">
-          {{ t("rogueNewRun") }}
-        </button>
-      </section>
       <p v-if="run.phase !== 'battle'" class="rogue-credit">
         {{ t("rogueIconsCredit") }}
       </p>

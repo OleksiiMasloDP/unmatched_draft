@@ -309,7 +309,15 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
+import { boardCount } from "../composables/useBoardActive";
 import { getHero } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
 import { TOKENS } from "../gameTokens";
@@ -488,7 +496,11 @@ watch(
   },
 );
 
-onBeforeUnmount(() => timers.forEach(clearTimeout));
+onMounted(() => boardCount.value++);
+onBeforeUnmount(() => {
+  boardCount.value--;
+  timers.forEach(clearTimeout);
+});
 
 const failedImages = reactive({});
 

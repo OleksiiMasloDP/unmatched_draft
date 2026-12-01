@@ -27,7 +27,10 @@
         <div class="rpick-body">
           <div class="rpick-stats">
             <span class="rpick-chip is-hp">❤ {{ hero.hp }}</span>
-            <span class="rpick-chip">👣 {{ hero.move }}</span>
+            <span class="rpick-chip"
+              ><RogueIcon name="foot" metal="bronze" size="1.1em" />
+              {{ hero.move }}</span
+            >
             <span class="rpick-chip">
               {{ hero.attack === "melee" ? "⚔️" : "🏹" }}
               {{ t("packAttack" + capitalized(hero.attack)) }}
@@ -52,6 +55,7 @@
 <script setup>
 import { reactive } from "vue";
 import { useDraftState } from "../composables/useDraftState";
+import RogueIcon from "./RogueIcon.vue";
 
 defineProps({
   heroes: { type: Array, required: true },
@@ -192,6 +196,9 @@ const capitalized = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 .rpick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);

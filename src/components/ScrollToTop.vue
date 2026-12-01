@@ -1,7 +1,7 @@
 <template>
   <Transition name="fade">
     <button
-      v-if="isVisible"
+      v-if="isVisible && !boardCount"
       @click="scrollToTop"
       class="scroll-top-btn"
       aria-label="Вгору"
@@ -21,6 +21,7 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
+import { boardCount } from "../composables/useBoardActive";
 
 const isVisible = ref(false);
 

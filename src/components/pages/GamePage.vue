@@ -512,7 +512,7 @@
           </div>
           <div class="game-hero-chips">
             <span class="game-hero-chip">
-              <RogueIcon name="footsteps" metal="bronze" size="1.1em" />
+              <RogueIcon name="foot" metal="bronze" size="1.1em" />
               {{ heroOf(player).move
               }}<template v-if="moveBonus(player)"
                 >+{{ moveBonus(player) }}</template

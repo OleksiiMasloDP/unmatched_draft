@@ -326,6 +326,11 @@ const nav = computed(() => {
           label: props.t("guideTitle"),
         },
         {
+          name: "maps",
+          icon: "maps",
+          label: props.t("heroMapGuide"),
+        },
+        {
           name: "matchups",
           icon: "matchups",
           label: props.t("matchupsTitle"),
@@ -334,11 +339,6 @@ const nav = computed(() => {
           name: "rate",
           icon: "matchups",
           label: ua ? "Оцінка матчапів" : "Rate matchups",
-        },
-        {
-          name: "maps",
-          icon: "maps",
-          label: props.t("heroMapGuide"),
         },
       ],
     },
