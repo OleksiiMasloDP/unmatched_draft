@@ -41,6 +41,16 @@ function* goldenBatMove(c, steps) {
   yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: who });
 }
 
+function* zoneStrike(c, amount, drawCard) {
+  const who = c.combat.fighters[c.me];
+  const target = c.combat.fighters[c.foe];
+  if (c.g.fighterDefeated(c.foe, target)) return;
+  if (c.g.fighterDefeated(c.me, who)) return;
+  if (c.g.zonesOf(c.foe, target) >= c.g.zonesOf(c.me, who)) return;
+  c.g.damage(c.foe, amount, target);
+  if (drawCard) c.g.draw(c.me, 1);
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -1097,6 +1107,123 @@ export const cardEffects = {
   "vaporizing-eyebeams": {
     *after(c) {
       if (c.g.handSize(c.foe)) c.g.discardRandom(c.foe, 1);
+    },
+  },
+
+  "leonardo-leads": {
+    *scheme(c) {
+      yield* c.g.moveAll(c.me, 3);
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "protective-father": {
+    *scheme(c) {
+      const who = c.g.sidekicksOf(c.me)[0];
+      const friends = who ? c.g.fightersOf(c.me).filter((f) => f !== who) : [];
+      if (friends.length && (yield c.g.askConfirm(c.me, "promptFatherSwap"))) {
+        let friend = friends[0];
+        if (friends.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptFatherPick",
+            friends.map((f) => c.g.fighterSpace(c.me, f)),
+          );
+          friend =
+            friends.find((f) => c.g.fighterSpace(c.me, f) === space) || friend;
+        }
+        c.g.swapFighters(c.me, who, friend);
+        c.g.heal(c.me, 2, who);
+        c.g.heal(c.me, 2, friend);
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "i-have-a-plan": {
+    *immediate(c) {
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const ids = yield c.g.askCards(c.me, "promptPlanDiscard", hand, {
+        min: 0,
+        max: 1,
+        skip: "gameSkip",
+      });
+      if (!ids.length) return;
+      c.g.discardFromHand(c.me, ids[0]);
+      c.combat.plan = { ...(c.combat.plan || {}), [c.me]: true };
+      cancelOpponentCard(c);
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.plan?.[c.me]),
+  },
+
+  "wise-beyond-his-years": {
+    *after(c) {
+      yield* zoneStrike(c, 2, false);
+    },
+  },
+
+  "spatial-awareness": {
+    *after(c) {
+      yield* zoneStrike(c, 1, true);
+    },
+  },
+
+  "eat-sleep-and-breathe-ninjutsu": {
+    *after(c) {
+      const near = c.g.adjacentFightersTo(c.me);
+      for (const item of near) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        const options = c.g.zoneSpacesFor(item.owner, item.fighter);
+        if (!options.length) continue;
+        const prompt = c.g.askSpace(c.me, "promptNinjutsuPlace", options);
+        prompt.fighter = item.fighter;
+        const space = (yield prompt) || options[0];
+        c.g.placeFighter(item.owner, item.fighter, space);
+      }
+    },
+  },
+
+  "quick-strike": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "fearless-leader": {
+    value: (c, value) => {
+      const mine = c.combat.fighters[c.me];
+      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
+      const links = c.g.spaceLinks(target);
+      const near = c.g
+        .fightersOf(c.me)
+        .filter(
+          (f) => f !== mine && links.includes(c.g.fighterSpace(c.me, f)),
+        ).length;
+      return value + near * 2;
+    },
+  },
+
+  "for-sensei": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!c.g.fighterDefeated(c.me, mine)) {
+        yield* c.g.walk(c.me, c.me, 1, "promptMoveSpace", { fighter: mine });
+      }
+      const theirs = c.combat.fighters[c.foe];
+      if (!c.g.fighterDefeated(c.foe, theirs)) {
+        yield* c.g.walk(c.me, c.foe, 1, "promptMoveFoe", { fighter: theirs });
+      }
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const ids = yield c.g.askCards(c.me, "promptSenseiDiscard", hand, {
+        min: 0,
+        max: 1,
+        skip: "gameSkip",
+      });
+      if (!ids.length) return;
+      c.g.discardFromHand(c.me, ids[0]);
+      c.g.gainAction(1);
     },
   },
 

@@ -26,6 +26,7 @@ import {
   moonKnightCards,
   michelangeloCards,
   goldenBatCards,
+  leonardoCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -608,9 +609,49 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: goldenBatCards,
   },
+  {
+    id: "leonardo",
+    name: "Leonardo",
+    hp: 16,
+    move: 2,
+    attack: "melee",
+    image: "images/leonardo.webp",
+    passive: {
+      name: "Team Tactics",
+      text: {
+        en: "At the start of your turn, move any fighter up to 1 space.",
+        ua: "На початку вашого ходу перемістіть будь-якого бійця на до 1 клітинки.",
+      },
+    },
+    sidekick: {
+      name: "Splinter",
+      hp: 9,
+      attack: "melee",
+      image: "images/splinter.webp",
+      count: 1,
+    },
+    cards: leonardoCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  leonardo: {
+    dir: "Leonardo",
+    files: {
+      leonardo_leads: "scheme",
+      protective_father: "scheme",
+      heroes_in_a_half_shell: "defense",
+      i_have_a_plan: "versatile",
+      wise_beyond_his_years: "versatile",
+      eat_sleep_and_breathe_ninjutsu: "versatile",
+      spatial_awareness: "versatile",
+      quick_strike: "versatile",
+      fearless_leader: "attack",
+      turtle_power: "attack",
+      for_sensei: "attack",
+      katana: "attack",
+    },
+  },
   "golden-bat": {
     dir: "Golden Bat",
     files: {

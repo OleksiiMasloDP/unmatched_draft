@@ -1797,6 +1797,14 @@ const api = {
     }
   },
   actionsLeft: regularActions,
+  zonesOf: (player, fighter) =>
+    active.spaceById.get(fighterSpace(player, fighter)).zones.length,
+  swapFighters: (player, a, b) => {
+    const spaceA = fighterSpace(player, a);
+    setSpace(player, a, fighterSpace(player, b));
+    setSpace(player, b, spaceA);
+    log("logSpringSwap", { player });
+  },
   sharesStartZone: (player, fighter = "hero") => {
     const start = game.turnStarts?.[player]?.[fighter];
     if (start === undefined || start === null) return true;
@@ -1944,6 +1952,39 @@ function* mistsReplace(me, combat) {
   }
 }
 
+function* teamTactics(me) {
+  const movers = [];
+  for (const owner of ["p1", "p2"]) {
+    for (const fighter of fightersOf(owner)) {
+      const saved = cur[owner];
+      cur[owner] = fighter;
+      if (stepOptions(owner, false, 1).size > 0)
+        movers.push({ owner, fighter });
+      cur[owner] = saved;
+    }
+  }
+  if (!movers.length || game.phase !== "play") return;
+  const space = yield askSpace(
+    me,
+    "promptTeamTactics",
+    movers.map((item) => fighterSpace(item.owner, item.fighter)),
+  );
+  const pick = movers.find(
+    (item) => fighterSpace(item.owner, item.fighter) === space,
+  );
+  if (!pick) return;
+  const saved = cur[pick.owner];
+  cur[pick.owner] = pick.fighter;
+  yield* walk(
+    me,
+    pick.owner,
+    1,
+    pick.owner === me ? "promptMoveSpace" : "promptMoveFoe",
+    { fighter: pick.fighter },
+  );
+  cur[pick.owner] = pick.owner === me ? "hero" : saved;
+}
+
 function* startTurn() {
   const me = game.turn;
   resetTurnFlags();
@@ -1975,6 +2016,7 @@ function* startTurn() {
   if (hero(me).id === "ms-marvel") {
     yield* walk(me, me, 1, "promptStretchy");
   }
+  if (hero(me).id === "leonardo") yield* teamTactics(me);
   if (hero(me).id === "moon-knight" && pl(me).identity === "moon") {
     yield* walk(me, me, 2, "promptMoonMove", { fighter: "hero" });
   }

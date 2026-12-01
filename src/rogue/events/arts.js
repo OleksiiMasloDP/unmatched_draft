@@ -77,4 +77,7 @@ export const eventArts = {
   goldenbat_fortress: "Golden Bat/alpine_fortress",
   goldenbat_rescue: "Golden Bat/arrive_just_in_time",
   goldenbat_ancients: "Golden Bat/insight_of_the_ancients",
+  leo_rooftop: "Leonardo/fearless_leader",
+  leo_sensei: "Leonardo/spatial_awareness",
+  leo_plan: "Leonardo/i_have_a_plan",
 };

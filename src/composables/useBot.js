@@ -860,6 +860,12 @@ export function useBot(options = {}) {
     if (!options.length) return null;
     const title = prompt.title;
     const state = plan(bot);
+    if (title === "promptTeamTactics") {
+      const own = fightersOf(bot).map((item) => item.space);
+      const hero = fightersOf(bot).find((item) => item.isHero);
+      if (hero && options.includes(hero.space)) return hero.space;
+      return options.find((id) => own.includes(id)) || null;
+    }
     if (title === "promptAttackWith") {
       return bestBy(options, (id) => {
         const me = fighterAt(id, bot);

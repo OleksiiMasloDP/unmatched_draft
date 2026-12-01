@@ -760,6 +760,78 @@
       "lean": 8,
       "boostWill": 1,
       "uses": ["attack"]
+    },
+    "leonardo:leonardo-leads": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "leonardo:protective-father": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "leonardo:heroes-in-a-half-shell": {
+      "importance": 7,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "leonardo:i-have-a-plan": {
+      "importance": 7,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "leonardo:wise-beyond-his-years": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "leonardo:eat-sleep-and-breathe-ninjutsu": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "leonardo:spatial-awareness": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "leonardo:quick-strike": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "leonardo:fearless-leader": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "leonardo:turtle-power": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "leonardo:for-sensei": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "leonardo:katana": {
+      "importance": 8,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -880,6 +952,13 @@
       "kidFear": 0.2,
       "boostHand": 2,
       "refill": 3
+    },
+    "leonardo": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
     }
   }
 }
