@@ -2111,5 +2111,7 @@ export function useBot(options = {}) {
 
   onBeforeUnmount(() => clearInterval(timer));
 
-  return { step, propose, choose, preview, forget, unstick };
+  const features = (seat) => withSeat(seat, () => search.features(seat));
+
+  return { step, propose, choose, preview, forget, unstick, features };
 }

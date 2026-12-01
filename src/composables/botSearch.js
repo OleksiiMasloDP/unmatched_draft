@@ -88,9 +88,7 @@ export function createSearch(api) {
   const worstCase = (list) =>
     [...list].sort((a, b) => guardValue(b) - guardValue(a));
 
-  const evaluate = (bot) => {
-    const w = api.weightsOf(bot);
-    if (game.phase === "over") return game.winner === bot ? 1000 : -1000;
+  const features = (bot) => {
     const foe = other(bot);
     const me = game.players[bot];
     const them = game.players[foe];
@@ -106,32 +104,30 @@ export function createSearch(api) {
     const dmgWeight =
       (style === BOT_STYLES.PRESSURE ? 1.25 : 1) * Math.pow(aggro, 0.6);
     const cardWeight = style === BOT_STYLES.PASS ? 1.3 : 1;
-    let score = 0;
-    score += (me.hp - them.hp * dmgWeight) * w.hp;
-    score += (kidHp(me) - kidHp(them) * dmgWeight) * w.kidHp;
-    score +=
-      (kidCount(me) - kidCount(them)) *
-      w.kidCount *
-      (1 + 0.25 * (profile.kidFear ?? 0));
     const hand = api.handOf(bot);
     const foeHand = api.handOf(foe);
-    const defenders = hand.filter(api.isDefenseCard).length;
-    const attackers = hand.filter(api.isAttackCard).length;
     const worth = (cards) =>
       cards
         .slice(0, 7)
         .reduce((sum, card) => sum + 0.6 + 0.08 * api.importanceOf(card), 0);
-    score += worth(hand) * w.card * cardWeight;
     const floor = Math.min(5, Math.max(3, profile.boostHand ?? 4));
-    if (hand.length < floor) score -= (floor - hand.length) * w.lowHand;
-    if (!defenders) score -= w.noDefense;
-    if (!attackers) score -= w.noAttack;
-    score -= worth(foeHand) * w.card * cardWeight;
-    score += (me.deck.length - them.deck.length) * w.deck;
-    score +=
-      api.fatigueEdge(bot) *
-      (style === BOT_STYLES.PASS ? w.fatiguePass : w.fatigue) *
-      (profile.fatigue ?? 1);
+    const edge = api.fatigueEdge(bot) * (profile.fatigue ?? 1);
+    const out = {
+      hp: me.hp - them.hp * dmgWeight,
+      kidHp: kidHp(me) - kidHp(them) * dmgWeight,
+      kidCount:
+        (kidCount(me) - kidCount(them)) * (1 + 0.25 * (profile.kidFear ?? 0)),
+      card: (worth(hand) - worth(foeHand)) * cardWeight,
+      lowHand: -Math.max(0, floor - hand.length),
+      noDefense: hand.some(api.isDefenseCard) ? 0 : -1,
+      noAttack: hand.some(api.isAttackCard) ? 0 : -1,
+      deck: me.deck.length - them.deck.length,
+      fatigue: style === BOT_STYLES.PASS ? 0 : edge,
+      fatiguePass: style === BOT_STYLES.PASS ? edge : 0,
+      reach: 0,
+      beatGuard: 0,
+      position: 0,
+    };
     const hero = api.fightersOf(bot).find((item) => item.isHero);
     const foeHero = api.fightersOf(foe).find((item) => item.isHero);
     if (hero && foeHero) {
@@ -141,13 +137,22 @@ export function createSearch(api) {
       const reach = api
         .fightersOf(bot)
         .some((fighter) => api.canHit(fighter, fighter.space, foeHero.space));
-      if (reach && best) score += best * w.reach;
+      if (reach && best) out.reach = best;
       const guard = foeHand
         .filter(api.isDefenseCard)
         .reduce((top, card) => Math.max(top, card.value ?? 0), 0);
-      if (reach && best > guard) score += (best - guard) * w.beatGuard;
-      score += api.positionScore(hero, hero.space, bot) * w.position;
+      if (reach && best > guard) out.beatGuard = best - guard;
+      out.position = api.positionScore(hero, hero.space, bot);
     }
+    return out;
+  };
+
+  const evaluate = (bot) => {
+    if (game.phase === "over") return game.winner === bot ? 1000 : -1000;
+    const w = api.weightsOf(bot);
+    const f = features(bot);
+    let score = 0;
+    for (const name of Object.keys(f)) score += f[name] * (w[name] ?? 0);
     return score;
   };
 
@@ -538,5 +543,5 @@ export function createSearch(api) {
     return result;
   };
 
-  return { choose, evaluate, lethal };
+  return { choose, evaluate, features, lethal };
 }

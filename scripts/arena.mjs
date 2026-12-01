@@ -24,8 +24,8 @@ const args = Object.fromEntries(
     .map(([key, ...rest]) => [key, rest.join("=")]),
 );
 const games = Number(args.games || 20);
-const configA = JSON.parse(args.a || "{}");
-const configB = JSON.parse(args.b || "{}");
+let configA = JSON.parse(args.a || "{}");
+let configB = JSON.parse(args.b || "{}");
 const shared = JSON.parse(args.shared || '{"budget":250,"lethalBudget":150}');
 const maxTurns = Number(args.turns || 60);
 const heroPool = (
@@ -117,6 +117,7 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   let perTurn = 0;
   let lastTurn = "";
   const seen = [];
+  const samples = [];
   let same = 0;
   let sig = "";
   let level = 0;
@@ -171,6 +172,11 @@ const play = (heroA, heroB, mapId, seatOfA) => {
       bots[seat].unstick(seat, Math.max(2, level));
       continue;
     }
+    if (args.features && !game.prompt && game.turn === seat) {
+      for (const side of ["p1", "p2"]) {
+        samples.push({ side, turn: game.turnNo, f: bots[side].features(side) });
+      }
+    }
     if (args.positions && !game.prompt && game.turn === seat) {
       const before = engine.snapshot();
       const found = before ? bots[seat].propose(seat) : null;
@@ -214,6 +220,19 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   }
   if (game.phase !== "over") return { draw: true, turns: game.turnNo };
   if (args.positions) keepPositions(seen, heroA, heroB);
+  if (args.features) {
+    for (const item of samples) {
+      appendFileSync(
+        args.features,
+        JSON.stringify({
+          f: item.f,
+          win: game.winner === item.side ? 1 : 0,
+          turn: item.turn,
+          end: game.turnNo,
+        }) + "\n",
+      );
+    }
+  }
   return { winner: game.winner === seatOfA ? "a" : "b", turns: game.turnNo };
 };
 
@@ -231,33 +250,48 @@ const seeded = (seed) => {
 const points = (result) =>
   result.error || result.draw ? 0.5 : result.winner === "a" ? 1 : 0;
 
+const duel = (seed) => {
+  const choose = seeded(Math.imul(seed ^ 0x5bd1e995, 2654435761));
+  choose();
+  const pickWith = (list) => list[Math.floor(choose() * list.length)];
+  const first = pickWith(heroPool);
+  let second = pickWith(heroPool);
+  while (second === first) second = pickWith(heroPool);
+  const mapId = pickWith(mapPool);
+  Math.random = seeded(seed);
+  const one = play(first, second, mapId, "p1");
+  Math.random = seeded(seed);
+  const two = play(second, first, mapId, "p2");
+  return {
+    seed,
+    first,
+    second,
+    mapId,
+    a: points(one) + points(two),
+    one: one.error ? "error" : one.draw ? "draw" : one.winner,
+    two: two.error ? "error" : two.draw ? "draw" : two.winner,
+  };
+};
+
+if (args.serve) {
+  const { createInterface } = await import("node:readline");
+  const lines = createInterface({ input: process.stdin });
+  for await (const line of lines) {
+    if (!line.trim()) continue;
+    const job = JSON.parse(line);
+    configA = job.a || {};
+    configB = job.b || {};
+    let total = 0;
+    for (let k = 0; k < job.pairs; k++) total += duel(job.seed + k).a;
+    quiet(JSON.stringify({ job: job.id, total, pairs: job.pairs }));
+  }
+  process.exit(0);
+}
+
 if (args.duplicate) {
   const base = Number(args.seed || 1) * 1000003;
   for (let k = 0; k < games; k++) {
-    const seed = base + k;
-    const choose = seeded(Math.imul(seed ^ 0x5bd1e995, 2654435761));
-    choose();
-    const pickWith = (list) => list[Math.floor(choose() * list.length)];
-    const first = pickWith(heroPool);
-    let second = pickWith(heroPool);
-    while (second === first) second = pickWith(heroPool);
-    const mapId = pickWith(mapPool);
-    Math.random = seeded(seed);
-    const one = play(first, second, mapId, "p1");
-    Math.random = seeded(seed);
-    const two = play(second, first, mapId, "p2");
-    quiet(
-      JSON.stringify({
-        pair: k,
-        seed,
-        first,
-        second,
-        mapId,
-        a: points(one) + points(two),
-        one: one.error ? "error" : one.draw ? "draw" : one.winner,
-        two: two.error ? "error" : two.draw ? "draw" : two.winner,
-      }),
-    );
+    quiet(JSON.stringify({ pair: k, ...duel(base + k) }));
   }
   process.exit(0);
 }
