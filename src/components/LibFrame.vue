@@ -7,7 +7,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { libFrameDefs } from "../profile/libFrames/index.js";
 
 const loaders = {
-  canvas: () => import("../profile/libFrames/canvasFrame.js"),
+  poly: () => import("../profile/libFrames/polyFrame.js"),
   rough: () => import("../profile/libFrames/roughFrame.js"),
 };
 

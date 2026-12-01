@@ -325,19 +325,6 @@
                       :frame="profile.cardFrame"
                       :art="artSrc"
                     />
-                    <label class="pf-label">{{ L.cardArt }}</label>
-                    <div class="pf-filters">
-                      <button
-                        v-for="item in ['hero', 'banner']"
-                        :key="item"
-                        type="button"
-                        class="pf-chip"
-                        :class="{ on: profile.cardArt === item }"
-                        @click="profile.cardArt = item"
-                      >
-                        {{ L.cardArts[item] }}
-                      </button>
-                    </div>
                   </template>
 
                   <template v-else-if="styleTab === 'avatar'">
@@ -633,10 +620,7 @@ const avatarSrc = computed(
 const bannerSrc = computed(
   () => profile.bannerImg || heroImage(profile.favHero),
 );
-const artSrc = computed(() => {
-  if (profile.cardArt === "banner") return bannerSrc.value;
-  return heroImage(profile.favHero);
-});
+const artSrc = computed(() => heroImage(profile.favHero));
 const cardBadges = computed(() =>
   showcaseItems.value.map((item) => ({
     id: item.id,

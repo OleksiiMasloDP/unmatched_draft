@@ -20,11 +20,7 @@ const fromRow = (row, titles, own) => {
     : { games: row.stats.games, wins: row.stats.wins };
   const ava =
     own && profile.avatarImg ? profile.avatarImg : heroImage(row.avatar);
-  const heroArt = heroImage(card ? card.favHero : row.avatar);
-  let art = heroArt;
-  if (own && card) {
-    if (card.cardArt === "banner" && profile.bannerImg) art = profile.bannerImg;
-  }
+  const art = heroImage(card ? card.favHero : row.avatar);
   return {
     nick: row.nick,
     title: titles[row.title] || "",

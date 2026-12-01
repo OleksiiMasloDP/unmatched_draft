@@ -125,7 +125,6 @@ const demoCard = (index, stats, heroes, level) => ({
   favHero: heroKeys[index % heroKeys.length],
   cardFrame: "art-filigree",
   cardEffect: "shine",
-  cardArt: "hero",
   showcase: [],
   leaguePrimary: false,
   leagueMerge: false,

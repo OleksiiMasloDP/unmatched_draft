@@ -1,7 +1,6 @@
-const live = (style, glow, opts, extra = {}) => ({
-  kind: "canvas",
+const poly = (glow, opts, extra = {}) => ({
+  kind: "poly",
   pad: 16,
-  style,
   glow,
   opts,
   ...extra,
@@ -9,126 +8,160 @@ const live = (style, glow, opts, extra = {}) => ({
 const sketch = (glow, def) => ({ kind: "rough", pad: 16, glow, ...def });
 
 export const libFrameDefs = {
-  "c-fire": live("fire", "rgba(249,115,22,.75)", {
-    bg: "#120402",
-    hot: [255, 230, 40],
+  "g-amethyst": poly("rgba(168,85,247,.65)", {
+    colors: ["#2e1065", "#7c3aed", "#c4b5fd", "#6d28d9"],
+    seed: 3,
+    sweep: 0.35,
+    rim: "#e9d5ff",
   }),
-  "c-frostfire": live("fire", "rgba(56,189,248,.7)", {
-    bg: "#020a18",
-    hot: [120, 220, 255],
+  "g-sapphire": poly("rgba(59,130,246,.65)", {
+    colors: ["#0b1d51", "#1d4ed8", "#93c5fd", "#1e3a8a"],
+    seed: 5,
+    sweep: 0.3,
+    rim: "#dbeafe",
+    gem: "#60a5fa",
   }),
-  "c-marble": live(
-    "marble",
-    "rgba(226,232,240,.4)",
+  "g-ruby": poly("rgba(225,29,72,.65)", {
+    colors: ["#4c0519", "#be123c", "#fda4af", "#881337"],
+    seed: 7,
+    twinkle: 1.6,
+    rim: "#ffe4e6",
+  }),
+  "g-emerald": poly(
+    "rgba(16,185,129,.6)",
     {
-      bg: "#e7e2d6",
-      veins: [
-        [90, 80, 70],
-        [160, 130, 80],
-        [60, 60, 70],
-      ],
+      colors: ["#022c22", "#047857", "#6ee7b7", "#065f46"],
+      seed: 9,
+      rim: "#d1fae5",
+      gem: "#10b981",
+    },
+    { still: true },
+  ),
+  "g-topaz": poly(
+    "rgba(245,158,11,.6)",
+    {
+      colors: ["#451a03", "#d97706", "#fde68a", "#b45309"],
       seed: 11,
+      rim: "#fef3c7",
     },
     { still: true },
   ),
-  "c-ribbons": live("ribbons", "rgba(52,211,153,.6)", {
-    bg: "#04121a",
-    colors: [
-      [52, 211, 153],
-      [167, 139, 250],
-      [244, 114, 182],
-    ],
-  }),
-  "c-mosaic": live(
-    "mosaic",
-    "rgba(59,130,246,.5)",
+  "g-obsidian": poly(
+    "rgba(148,163,184,.35)",
     {
-      grout: "#1c1917",
-      colors: [
-        [37, 99, 235],
-        [14, 165, 233],
-        [234, 179, 8],
-        [220, 38, 38],
-        [22, 163, 74],
-      ],
-      seed: 5,
+      colors: ["#020617", "#1e293b", "#475569", "#0f172a"],
+      seed: 13,
+      variance: 0.5,
+      lines: "rgba(148,163,184,.25)",
     },
     { still: true },
   ),
-  "c-liquid": live("liquid", "rgba(45,212,191,.65)", {
-    bg: "#03141a",
-    colors: ["#2dd4bf", "#c084fc", "#ffffff"],
-    drop: "#a5f3fc",
-  }),
-  "c-vines": live("vines", "rgba(244,114,182,.5)", {
-    bg: "#0c1a10",
-    stem: "#65a30d",
-    leaves: ["#4ade80", "#22c55e", "#86efac"],
-    petal: "#f9a8d4",
-    heart: "#facc15",
-  }),
-  "c-ribbon": live("ribbon", "rgba(250,204,21,.6)", {
-    bg: "#140c02",
-    front: [250, 204, 21],
-    back: [180, 83, 9],
-  }),
-  "c-lace": live(
-    "lace",
-    "rgba(255,255,255,.35)",
-    { bg: "#1e1b2e", lace: "#f5f0e6", gem: "#e11d48" },
+  "g-rosequartz": poly(
+    "rgba(244,114,182,.5)",
+    {
+      colors: ["#831843", "#f472b6", "#fce7f3", "#db2777"],
+      seed: 15,
+      variance: 0.25,
+    },
     { still: true },
   ),
-  "c-waves": live("waves", "rgba(14,165,233,.6)", {
-    colors: ["#0c4a6e", "#0369a1", "#38bdf8"],
-    foam: "#e0f2fe",
+  "g-opal": poly("rgba(167,139,250,.6)", {
+    colors: ["#f472b6", "#a78bfa", "#38bdf8", "#34d399", "#facc15", "#f472b6"],
+    mode: "ring",
+    seed: 17,
+    variance: 0.2,
+    twinkle: 1.2,
   }),
-  "c-stars": live("stars", "rgba(129,140,248,.6)", {
-    bg: ["#0b1030", "#1e1b4b"],
-    comet: [253, 224, 71],
-  }),
-  "c-pearls": live(
-    "pearls",
-    "rgba(226,232,240,.45)",
-    { bg: "#111827", metal: "#d4a537", pearl: "#f1f5f9", shade: "#64748b" },
+  "g-sunset": poly(
+    "rgba(249,115,22,.6)",
+    {
+      colors: ["#7c2d12", "#ea580c", "#f472b6", "#7e22ce"],
+      mode: "vertical",
+      seed: 19,
+    },
     { still: true },
   ),
-  "c-aurora": live("aurora", "rgba(52,211,153,.6)", {
-    bg: "#020617",
-    colors: [
-      [16, 185, 129],
-      [56, 189, 248],
-      [168, 85, 247],
-    ],
+  "g-ocean": poly("rgba(14,165,233,.6)", {
+    colors: ["#082f49", "#0369a1", "#22d3ee", "#164e63"],
+    mode: "vertical",
+    seed: 21,
+    sweep: 0.22,
   }),
-  "c-circuit": live("circuit", "rgba(52,211,153,.55)", {
-    bg: "#03140c",
-    trace: "#15803d",
-    pulse: "#86efac",
-  }),
-  "c-matrix": live("matrix", "rgba(34,197,94,.55)", {
-    bg: "#010a04",
-    color: [34, 197, 94],
-  }),
-  "c-snow": live("snow", "rgba(186,230,253,.55)", {
-    bg: ["#0c2340", "#1e3a5f"],
-  }),
-  "c-prism": live("prism", "rgba(168,85,247,.6)", {}),
-  "c-honeycomb": live(
-    "honeycomb",
-    "rgba(245,158,11,.55)",
-    { bg: "#2a1703", honey: [245, 158, 11], wax: "#78350f" },
+  "g-forest": poly(
+    "rgba(34,197,94,.5)",
+    {
+      colors: ["#052e16", "#166534", "#84cc16", "#14532d"],
+      seed: 23,
+      variance: 0.45,
+    },
     { still: true },
   ),
-  "c-scales": live(
-    "scales",
-    "rgba(16,185,129,.55)",
-    { bg: "#022c22", light: "#6ee7b7", dark: "#065f46", edge: "#facc15" },
+  "g-volcano": poly("rgba(239,68,68,.7)", {
+    colors: ["#0c0a09", "#450a0a", "#dc2626", "#f97316", "#1c1917"],
+    mode: "radial",
+    seed: 25,
+    twinkle: 2.2,
+    lines: "rgba(0,0,0,.35)",
+  }),
+  "g-glacier": poly("rgba(125,211,252,.6)", {
+    colors: ["#e0f2fe", "#7dd3fc", "#0284c7", "#bae6fd"],
+    seed: 27,
+    sweep: 0.28,
+    rim: "#ffffff",
+  }),
+  "g-gold": poly("rgba(234,179,8,.65)", {
+    colors: ["#713f12", "#ca8a04", "#fef08a", "#a16207", "#facc15"],
+    seed: 29,
+    variance: 0.25,
+    sweep: 0.4,
+    gem: "#dc2626",
+  }),
+  "g-silver": poly("rgba(226,232,240,.45)", {
+    colors: ["#334155", "#94a3b8", "#f8fafc", "#64748b"],
+    seed: 31,
+    variance: 0.25,
+    sweep: 0.35,
+    gem: "#3b82f6",
+  }),
+  "g-bronze": poly(
+    "rgba(180,83,9,.55)",
+    { colors: ["#431407", "#9a3412", "#fdba74", "#7c2d12"], seed: 33 },
     { still: true },
   ),
-  "c-lightning": live("lightning", "rgba(125,211,252,.65)", {
-    bg: "#050b1f",
-    color: [125, 211, 252],
+  "g-nebula": poly("rgba(192,132,252,.65)", {
+    colors: ["#0f0524", "#581c87", "#db2777", "#1e1b4b", "#0e7490"],
+    mode: "radial",
+    seed: 35,
+    twinkle: 0.9,
   }),
+  "g-candy": poly(
+    "rgba(244,114,182,.5)",
+    {
+      colors: ["#fbcfe8", "#a5f3fc", "#ddd6fe", "#fde68a", "#fbcfe8"],
+      mode: "ring",
+      seed: 37,
+      variance: 0.15,
+      lines: "rgba(255,255,255,.6)",
+    },
+    { still: true },
+  ),
+  "g-aurora": poly("rgba(52,211,153,.6)", {
+    colors: ["#022c22", "#10b981", "#22d3ee", "#a78bfa", "#022c22"],
+    mode: "ring",
+    seed: 39,
+    sweep: 0.2,
+  }),
+  "g-midnight": poly(
+    "rgba(99,102,241,.55)",
+    {
+      colors: ["#020617", "#1e1b4b", "#312e81", "#0f172a"],
+      seed: 41,
+      variance: 0.5,
+      lines: "rgba(165,180,252,.35)",
+      rim: "#a5b4fc",
+    },
+    { still: true },
+  ),
 
   "r-chalk": sketch("rgba(255,255,255,.35)", {
     band: "#1f2937",
@@ -673,6 +706,6 @@ export const libFrameDefs = {
 export const libFrames = Object.keys(libFrameDefs).map((id) => ({
   id: "lib-" + id,
   lib: id,
-  group: libFrameDefs[id].kind === "rough" ? "sketch" : "live",
+  group: libFrameDefs[id].kind === "rough" ? "sketch" : "poly",
   lvl: 1,
 }));

@@ -139,7 +139,6 @@ const defaults = (account) => ({
   cardFrame: "art-filigree",
   cardEffect: "shine",
   cardMotion: true,
-  cardArt: "hero",
   showStats: true,
   showHistory: true,
   leaguePrimary: false,
@@ -189,6 +188,7 @@ const load = (account) => {
     delete saved.owner;
   }
   Object.assign(profile, base, saved || {});
+  delete profile.cardArt;
   if (!cardFrames.some((item) => item.id === profile.cardFrame))
     profile.cardFrame = base.cardFrame;
   loadedStr = JSON.stringify(profile);

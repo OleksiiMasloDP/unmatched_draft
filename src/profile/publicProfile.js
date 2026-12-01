@@ -47,7 +47,6 @@ export const buildCard = (profile, level, done, data) => ({
   cardFrame: profile.cardFrame,
   cardEffect: profile.cardEffect,
   cardMotion: profile.cardMotion,
-  cardArt: profile.cardArt,
   showcase: profile.showcase,
   leaguePrimary: profile.leaguePrimary,
   leagueMerge: profile.leagueMerge,
