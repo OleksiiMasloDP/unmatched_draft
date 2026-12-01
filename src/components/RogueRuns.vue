@@ -270,5 +270,29 @@ const rows = computed(() => {
   .rr-tiles {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .rr-table {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+
+  .rr-table th,
+  .rr-table td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .rr-hero {
+    gap: 6px;
+  }
+
+  .rr-hero span {
+    white-space: normal;
+  }
+
+  .rr-hero img {
+    width: 24px;
+    height: 24px;
+  }
 }
 </style>

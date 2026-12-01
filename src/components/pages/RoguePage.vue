@@ -1031,7 +1031,24 @@ onBeforeUnmount(() => {
 
 @media (max-width: 860px) {
   .rogue-home {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .rogue-home-hero,
+  .rogue-home-runs {
+    padding: 16px;
+  }
+
+  .rogue-home-hero p {
+    padding-right: 0;
+  }
+
+  .rogue-home-fire {
+    width: 64px;
+    height: 64px;
+    opacity: 0.35;
   }
 }
 
