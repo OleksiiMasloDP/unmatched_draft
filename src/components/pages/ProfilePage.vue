@@ -188,14 +188,7 @@
             </ul>
           </section>
 
-          <section v-else-if="tab === 'rogue'" class="pf-card">
-            <h2 class="pf-h">{{ L.tabs.rogue }}</h2>
-            <p class="pf-note">{{ L.rogueNote }}</p>
-            <RogueRuns :history="rogueHistory" />
-          </section>
-
           <section v-else-if="tab === 'stats'" class="pf-card">
-            <p class="pf-note">{{ L.botsNote }}</p>
             <StatsPanel
               :data="statsData"
               :L="L"
@@ -203,6 +196,9 @@
               own
               @pref="setPref"
             >
+              <template #rogue>
+                <RogueRuns :history="rogueHistory" />
+              </template>
               <template #league-form>
                 <div class="pf-tl">
                   <p class="pf-note">{{ L.tl.hint }}</p>
@@ -532,20 +528,19 @@
                       {{ L.showHistory }}</label
                     >
                   </template>
-                  <p class="pf-note">{{ L.testNote }}</p>
                 </div>
               </div>
             </div>
-            <div class="pf-card pf-wide pf-account">
-              <div>
-                <h2 class="pf-h">{{ L.account }}</h2>
-                <p class="pf-note">{{ user.email }}</p>
-              </div>
-              <button type="button" class="pf-btn danger" @click="doSignOut">
-                {{ L.signout }}
-              </button>
-            </div>
           </section>
+          <div class="pf-card pf-wide pf-account">
+            <div>
+              <h2 class="pf-h">{{ L.account }}</h2>
+              <p class="pf-note">{{ user.email }}</p>
+            </div>
+            <button type="button" class="pf-btn danger" @click="doSignOut">
+              {{ L.signout }}
+            </button>
+          </div>
         </div>
       </div>
     </template>
@@ -594,18 +589,10 @@ const doSignOut = async () => {
   router.push({ name: "home" });
 };
 
-const tabs = [
-  "overview",
-  "history",
-  "rogue",
-  "stats",
-  "achievements",
-  "customize",
-];
+const tabs = ["overview", "history", "stats", "achievements", "customize"];
 const tabIcons = {
   overview: "castle",
   history: "scrollUnfurled",
-  rogue: "campfire",
   stats: "scales",
   achievements: "trophy",
   customize: "pentacle",
@@ -1757,6 +1744,13 @@ const HistoryRow = {
   .pf-uploads {
     display: block;
   }
+}
+
+.pf-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 .pf-account {

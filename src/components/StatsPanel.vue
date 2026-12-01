@@ -13,8 +13,13 @@
       </button>
     </div>
 
-    <template v-if="tab !== 'league'">
-      <p class="sp-note">{{ L.xpRate[tab] }}</p>
+    <template v-if="tab === 'rogue'">
+      <p class="sp-note">{{ L.rogueNote }}</p>
+      <slot name="rogue"></slot>
+    </template>
+
+    <template v-else-if="tab !== 'league'">
+      <p v-if="L.xpRate[tab]" class="sp-note">{{ L.xpRate[tab] }}</p>
       <div class="sp-kpis">
         <div class="sp-kpi">
           <b>{{ view.wins }}</b><span>{{ L.wins }}</span>
@@ -141,7 +146,7 @@
 </template>
 
 <script setup>
-import { computed, defineComponent, h, ref, watch } from "vue";
+import { computed, defineComponent, h, ref, useSlots, watch } from "vue";
 import { resolveHero } from "../profile/heroLookup";
 
 const props = defineProps({
@@ -256,11 +261,15 @@ const FighterCard = defineComponent({
 });
 
 const leagueOn = computed(() => Boolean(props.data.league));
-const tabs = computed(() =>
-  props.prefs.leaguePrimary && leagueOn.value
-    ? ["league", "players", "modes"]
-    : ["players", "modes", "league"],
-);
+const slots = useSlots();
+const tabs = computed(() => {
+  const own = slots.rogue
+    ? ["players", "modes", "rogue"]
+    : ["players", "modes"];
+  return props.prefs.leaguePrimary && leagueOn.value
+    ? ["league", ...own]
+    : [...own, "league"];
+});
 const tab = ref(tabs.value[0]);
 watch(
   () => props.prefs.leaguePrimary,
@@ -319,7 +328,6 @@ const view = computed(() => {
 </script>
 
 <style>
-.sp-tabs,
 .sp-chips {
   display: flex;
   flex-wrap: wrap;
@@ -327,20 +335,46 @@ const view = computed(() => {
   margin-bottom: 12px;
 }
 
-.sp-tab {
-  padding: 8px 16px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+.sp-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
   border-radius: 10px;
+  background: rgba(2, 6, 23, 0.55);
+}
+
+.sp-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
   background: transparent;
-  color: inherit;
+  color: var(--mut, #94a3b8);
+  font-size: 12px;
   font-weight: 800;
-  font-size: 14px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.sp-tab:hover {
+  color: var(--strong, #fff);
 }
 
 .sp-tab.on {
-  background: #3b6bff;
-  border-color: #3b6bff;
-  color: #fff;
+  color: var(--strong, #fff);
+  background: rgba(148, 163, 184, 0.22);
+  box-shadow:
+    inset 0 -2px 0 var(--acc, #facc15),
+    0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .sp-chip {

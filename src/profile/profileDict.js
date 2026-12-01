@@ -28,14 +28,13 @@ export const profileDict = {
     statTabs: {
       players: "Vs players",
       modes: "Pack draft",
+      rogue: "Roguelike",
       league: "UM League",
     },
     xpRate: {
-      players: "Full XP for wins and losses",
       modes: "XP is 1/25 of a game with a player",
       league: "",
     },
-    botsNote: "Games vs bots are not counted in stats and give 5 XP each.",
     rogueNote: "Roguelike runs are not counted in stats and give 10 XP each.",
     leaguePrimary: "Make this my main stats",
     leagueMerge: "Merge with my player stats",
@@ -200,11 +199,9 @@ export const profileDict = {
     showStats: "Show my stats to others",
     showHistory: "Show my battles to others",
     mini: "Mini profile",
-    testNote: "Test data: real stats will appear once accounts go live.",
     tabs: {
       overview: "Profile",
       history: "Battles",
-      rogue: "Roguelike",
       stats: "Statistics",
       achievements: "Achievements",
       customize: "Style",
@@ -314,14 +311,13 @@ export const profileDict = {
     statTabs: {
       players: "Проти людей",
       modes: "Пак-драфт",
+      rogue: "Роуглайк",
       league: "UM League",
     },
     xpRate: {
-      players: "Повний досвід за перемоги й поразки",
       modes: "Досвід у 25 разів менший, ніж за гру з людиною",
       league: "",
     },
-    botsNote: "Ігри проти ботів не входять у статистику й дають по 5 досвіду.",
     rogueNote:
       "Забіги роуглайку не входять у статистику й дають по 10 досвіду.",
     leaguePrimary: "Зробити основною статистикою",
@@ -487,12 +483,9 @@ export const profileDict = {
     showStats: "Показувати мою статистику іншим",
     showHistory: "Показувати мої бої іншим",
     mini: "Міні-профіль",
-    testNote:
-      "Тестові дані: справжня статистика з'явиться, коли акаунти запрацюють.",
     tabs: {
       overview: "Профіль",
       history: "Бої",
-      rogue: "Роуглайк",
       stats: "Статистика",
       achievements: "Досягнення",
       customize: "Стиль",
