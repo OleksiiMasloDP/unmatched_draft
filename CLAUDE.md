@@ -22,4 +22,5 @@ Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public playe
 ## Tools
 
 - `scripts/preview.sh "message"`: commit, push work branch, build preview, push gh-pages.
+- `npm run sprt -- --a='{...}' --b='{...}'`: bot A vs bot B on identical deals (duplicate pairs) with SPRT; weights override DEFAULT_WEIGHTS in botSearch.js. `npm run arena` is the raw runner.
 - `npx vite --port 5199`, then open `/unmatched_draft/playground.html?view=cards|stats&lang=en|ua` to check profile cards and StatsPanel with fake data.

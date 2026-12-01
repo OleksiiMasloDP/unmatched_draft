@@ -7,7 +7,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist",
-    "arena": "npx -y vite-node scripts/arena.mjs --"
+    "arena": "npx -y vite-node scripts/arena.mjs --",
+    "sprt": "node scripts/sprt.mjs"
   },
   "repository": {
     "type": "git",

@@ -217,6 +217,51 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   return { winner: game.winner === seatOfA ? "a" : "b", turns: game.turnNo };
 };
 
+const seeded = (seed) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+const points = (result) =>
+  result.error || result.draw ? 0.5 : result.winner === "a" ? 1 : 0;
+
+if (args.duplicate) {
+  const base = Number(args.seed || 1) * 1000003;
+  for (let k = 0; k < games; k++) {
+    const seed = base + k;
+    const choose = seeded(Math.imul(seed ^ 0x5bd1e995, 2654435761));
+    choose();
+    const pickWith = (list) => list[Math.floor(choose() * list.length)];
+    const first = pickWith(heroPool);
+    let second = pickWith(heroPool);
+    while (second === first) second = pickWith(heroPool);
+    const mapId = pickWith(mapPool);
+    Math.random = seeded(seed);
+    const one = play(first, second, mapId, "p1");
+    Math.random = seeded(seed);
+    const two = play(second, first, mapId, "p2");
+    quiet(
+      JSON.stringify({
+        pair: k,
+        seed,
+        first,
+        second,
+        mapId,
+        a: points(one) + points(two),
+        one: one.error ? "error" : one.draw ? "draw" : one.winner,
+        two: two.error ? "error" : two.draw ? "draw" : two.winner,
+      }),
+    );
+  }
+  process.exit(0);
+}
+
 const score = { a: 0, b: 0, draw: 0, error: 0 };
 const started = Date.now();
 for (let i = 0; i < games; i++) {
