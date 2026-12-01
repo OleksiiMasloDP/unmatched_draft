@@ -12,6 +12,7 @@ const root = new URL("..", import.meta.url).pathname;
 const { readFileSync } = await import("node:fs");
 const { useGame } = await import(`${root}src/composables/useGame.js`);
 const { useBot } = await import(`${root}src/composables/useBot.js`);
+const { getCard } = await import(`${root}src/gameDecks.js`);
 const trained = JSON.parse(readFileSync(`${root}src/botTrained.json`, "utf8"));
 
 const args = Object.fromEntries(
@@ -59,6 +60,43 @@ for (const pos of positions) {
 console.log(
   JSON.stringify({ total, same, rate: Number((same / total).toFixed(3)) }),
 );
+let cardTotal = 0;
+let cardSame = 0;
+const cardMisses = [];
+for (const pos of positions) {
+  const human = trained.answers[`poscard:${pos.id}`];
+  if (!human || human === "skip") continue;
+  engine.importBattle(pos.snapshot);
+  engine.restore(pos.snapshot);
+  game.botLevel = "normal";
+  game.weights = { all: { budget: 150, lethalBudget: 100, ...weights } };
+  game.bot = pos.seat;
+  engine.doAttack();
+  let pick = null;
+  let guard = 0;
+  while (game.prompt && guard++ < 30) {
+    const prompt = game.prompt;
+    if (prompt.player !== pos.seat) break;
+    const reply = bots[pos.seat].preview(pos.seat)?.reply;
+    if (prompt.title === "promptAttackCard") {
+      const id = Array.isArray(reply) ? reply[0] : null;
+      pick = id ? getCard(id)?.key : null;
+      break;
+    }
+    engine.answerPrompt(reply);
+  }
+  cardTotal += 1;
+  if (pick === human) cardSame += 1;
+  else cardMisses.push(`${pos.id} human=${human} bot=${pick}`);
+}
+console.log(
+  JSON.stringify({
+    cards: cardTotal,
+    same: cardSame,
+    rate: Number((cardSame / Math.max(cardTotal, 1)).toFixed(3)),
+  }),
+);
+if (args.verbose) console.log(cardMisses.join("\n"));
 console.log(JSON.stringify(table));
 if (args.verbose) console.log(misses.join("\n"));
 process.exit(0);

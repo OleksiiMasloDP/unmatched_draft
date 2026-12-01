@@ -24,7 +24,7 @@ const expected = (elo) => 1 / (1 + Math.pow(10, -elo / 400));
 const scores = [];
 const llr = () => {
   const n = scores.length;
-  if (n < 20) return 0;
+  if (n < Number(args.min || 100)) return 0;
   const mean = scores.reduce((sum, x) => sum + x, 0) / n;
   const variance =
     scores.reduce((sum, x) => sum + (x - mean) ** 2, 0) / n || 1e-6;

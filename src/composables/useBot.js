@@ -1193,15 +1193,21 @@ export function useBot(options = {}) {
           return value === (card.value ?? 0) ? card : { ...card, value };
         });
       }
+      const spareVersatile = weightsOf(bot).keepVersatile ?? 0;
+      const keepWeight = weightsOf(bot).keepImportant ?? 0.2;
+      const versatileCost = (card) =>
+        card.type === "versatile" ? spareVersatile : 0;
       const sorted = [...options].sort(
         (a, b) =>
+          versatileCost(a) -
+          versatileCost(b) +
           attackPower(b) +
           effectBonus(b, bot) * 0.5 -
-          (rate(b).importance - 5) * 0.2 +
+          (rate(b).importance - 5) * keepWeight +
           playBias(b, bot) -
           (attackPower(a) +
             effectBonus(a, bot) * 0.5 -
-            (rate(a).importance - 5) * 0.2 +
+            (rate(a).importance - 5) * keepWeight +
             playBias(a, bot)),
       );
       const hp = lastTarget?.hp;
@@ -1212,7 +1218,15 @@ export function useBot(options = {}) {
         sorted[sorted.length - 1] &&
         (sorted[0].value ?? 0) <= guard
       ) {
-        return [sorted[sorted.length - 1].id];
+        if (weightsOf(bot).throwCheap !== true) {
+          return [sorted[sorted.length - 1].id];
+        }
+        const loss = (card) =>
+          cardPower(card) +
+          Math.max(0, rate(card).importance - 5) * 0.5 +
+          (card.type === "versatile" ? 1 : 0) +
+          (profile.keep?.includes(card.key) ? 5 : 0);
+        return [options.reduce((a, b) => (loss(b) < loss(a) ? b : a)).id];
       }
       const killers = hp
         ? sorted.filter((card) => (card.value ?? 0) - guard >= hp)
