@@ -25,8 +25,14 @@ let observer = null;
 
 const unmount = () => {
   token++;
-  if (inst) inst.destroy();
+  const old = inst;
   inst = null;
+  if (!old) return;
+  try {
+    old.destroy();
+  } catch {
+    if (host.value) host.value.replaceChildren();
+  }
 };
 
 const mount = async () => {
@@ -36,6 +42,7 @@ const mount = async () => {
   if (!def || !host.value) return;
   const mod = await loaders[def.kind]();
   if (current !== token || !host.value) return;
+  host.value.replaceChildren();
   const made = await mod.default(host.value, def);
   if (current !== token) {
     made.destroy();

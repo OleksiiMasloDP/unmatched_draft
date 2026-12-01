@@ -301,6 +301,8 @@ export default (host, def) => {
   host.appendChild(canvas);
   const S = new paper.PaperScope();
   S.setup(canvas);
+  const view = S.view;
+  const project = S.project;
 
   const ring = new S.CompoundPath({
     children: [
@@ -324,11 +326,11 @@ export default (host, def) => {
   let motion = false;
   const apply = () => {
     if (update && shown && motion && !def.still)
-      S.view.onFrame = (e) => update(e.time);
+      view.onFrame = (e) => update(e.time);
     else {
-      S.view.onFrame = null;
+      view.onFrame = null;
       if (update) update(1.3);
-      S.view.update();
+      view.update();
     }
   };
 
@@ -339,9 +341,9 @@ export default (host, def) => {
       apply();
     },
     destroy: () => {
-      S.view.onFrame = null;
-      S.project.remove();
-      S.view.remove();
+      view.onFrame = null;
+      view.remove();
+      project.remove();
       canvas.remove();
     },
   };

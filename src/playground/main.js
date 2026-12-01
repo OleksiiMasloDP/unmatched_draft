@@ -1,4 +1,4 @@
-import { createApp, h } from "vue";
+import { createApp, h, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import "../profile/cardArt.css";
 import ProfileCard from "../components/ProfileCard.vue";
@@ -78,6 +78,39 @@ const stats = () =>
     ),
   );
 
+const picked = ref(cardFrames[0].id);
+
+const switcher = () =>
+  h("div", { style: "display:flex;gap:16px" }, [
+    h(
+      "div",
+      { style: "width:290px;height:410px;flex:none" },
+      h(ProfileCard, {
+        nick: "Test",
+        title: "Duelist",
+        art: "images/alice.webp",
+        frame: picked.value,
+        effect: "none",
+        level,
+        games: 10,
+        winrate: 50,
+      }),
+    ),
+    h(
+      "div",
+      { style: "display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start" },
+      cardFrames.map((frame) =>
+        h(
+          "button",
+          { "data-frame": frame.id, onClick: () => (picked.value = frame.id) },
+          L.cardFrames[frame.id],
+        ),
+      ),
+    ),
+  ]);
+
+const views = { stats, switch: switcher };
+
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
@@ -86,6 +119,6 @@ const router = createRouter({
   ],
 });
 
-createApp({ render: () => (view === "stats" ? stats() : cards()) })
+createApp({ render: () => (views[view] || cards)() })
   .use(router)
   .mount("#app");
