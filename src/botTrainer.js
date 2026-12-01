@@ -1,5 +1,6 @@
 import { reactive } from "vue";
 import base from "./botData.json";
+import trained from "./botTrained.json";
 import { buildAllCards, buildCustomCards, everyHero } from "./packDraftData.js";
 
 const KEY = "botTrainer_v1";
@@ -465,6 +466,9 @@ export function questionBank() {
       }
     }
   }
+  for (const item of list) {
+    if (item.id in (trained.answers || {})) item.known = true;
+  }
   bankCache = list;
   return list;
 }
@@ -532,3 +536,39 @@ export const exportTrainer = () => ({
   notes: trainer.notes,
   data: trainerData(),
 });
+
+const ACTION_TONE = { attack: "hot", scheme: "mid", maneuver: "cold" };
+const ACTION_TEXT = {
+  attack: ["Attack", "Атака"],
+  scheme: ["Scheme", "Схема"],
+  maneuver: ["Maneuver", "Маневр"],
+};
+
+export function positionQuestions(positions = []) {
+  return positions
+    .filter((pos) => !(`pos:${pos.id}` in (trained.answers || {})))
+    .map((pos) => {
+      const hero = heroById.get(pos.players[pos.seat].heroId);
+      const actions = ["attack", "scheme", "maneuver"].filter((name) =>
+        pos.scores.some(([action]) => action === name),
+      );
+      return {
+        id: `pos:${pos.id}`,
+        kind: "position",
+        heroes: pos.heroes,
+        hero,
+        pos,
+        en: `${hero?.name}'s turn, ${pos.actions} action(s) left. Best action?`,
+        ua: `Хід ${hero?.name}, лишилось дій: ${pos.actions}. Найкраща дія?`,
+        options: actions.map((name) =>
+          opt(
+            name,
+            ACTION_TEXT[name][0],
+            ACTION_TEXT[name][1],
+            ACTION_TONE[name],
+          ),
+        ),
+        weight: 5,
+      };
+    });
+}

@@ -8,8 +8,9 @@ globalThis.window = globalThis;
 globalThis.location = { search: "", hostname: "localhost", href: "" };
 
 const root = new URL("..", import.meta.url).pathname;
+const { writeFileSync, appendFileSync } = await import("node:fs");
 const { useGame } = await import(`${root}src/composables/useGame.js`);
-const { useBot } = await import(`${root}src/composables/useBot.js`);
+const { useBot, botDiag } = await import(`${root}src/composables/useBot.js`);
 const { gameMaps } = await import(`${root}src/gameMaps.js`);
 const { botProfiles } = await import(`${root}src/botProfiles.js`);
 const { buildAllCards, buildCustomCards, everyHero } = await import(
@@ -46,10 +47,57 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const quiet = console.log;
 console.warn = () => {};
 
+const compact = (seat) => {
+  const out = {};
+  for (const side of ["p1", "p2"]) {
+    const state = game.players[side];
+    if (!state) continue;
+    out[side] = {
+      heroId: state.heroId,
+      hp: state.hp,
+      maxHp: state.maxHp,
+      space: state.space,
+      hidden: state.hidden,
+      identity: state.identity,
+      sidekicks: (state.sidekicks || [])
+        .filter((kid) => kid.space && !kid.down)
+        .map((kid) => ({
+          id: kid.id,
+          name: kid.name,
+          hp: kid.hp,
+          maxHp: kid.maxHp,
+          space: kid.space,
+          down: kid.down,
+          image: kid.image,
+          unplaced: kid.unplaced,
+        })),
+      hand: side === seat ? [...state.hand] : null,
+      handCount: state.hand.length,
+      deckCount: state.deck.length,
+    };
+  }
+  return out;
+};
+
+const keepPositions = (seen, heroA, heroB) => {
+  const loser = game.winner === "p1" ? "p2" : "p1";
+  const late = seen
+    .filter((item) => item.seat === loser)
+    .filter((item) => item.turn >= game.turnNo - 6)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 2);
+  for (const item of late) {
+    appendFileSync(
+      args.positions,
+      JSON.stringify({ ...item, heroes: [heroA, heroB] }) + "\n",
+    );
+  }
+};
+
 const play = (heroA, heroB, mapId, seatOfA) => {
   const seatOfB = seatOfA === "p1" ? "p2" : "p1";
   engine.resetGame();
-  engine.setMap(mapId);
+  game.mapId = mapId;
   const decks = {
     [seatOfA]: deckOf(heroA, "a"),
     [seatOfB]: deckOf(heroB, "b"),
@@ -66,6 +114,9 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   }
   engine.continueMulligan();
   let steps = 0;
+  let perTurn = 0;
+  let lastTurn = "";
+  const seen = [];
   let same = 0;
   let sig = "";
   let level = 0;
@@ -79,6 +130,10 @@ const play = (heroA, heroB, mapId, seatOfA) => {
       continue;
     }
     if (game.phase === "mulligan") {
+      for (const seat of ["p1", "p2"]) {
+        game.bot = seat;
+        bots[seat].step();
+      }
       engine.continueMulligan();
       continue;
     }
@@ -89,6 +144,54 @@ const play = (heroA, heroB, mapId, seatOfA) => {
     }
     const seat = game.prompt?.player || game.turn;
     game.bot = seat;
+    if (args.watch) {
+      writeFileSync(
+        args.watch,
+        JSON.stringify({
+          heroA,
+          heroB,
+          mapId,
+          seat,
+          turn: game.turnNo,
+          actions: game.actions,
+          prompt: game.prompt
+            ? { title: game.prompt.title, kind: game.prompt.kind }
+            : null,
+          hands: { p1: game.players.p1?.hand, p2: game.players.p2?.hand },
+          trace: botDiag.trace.slice(-15),
+        }),
+      );
+    }
+    const turnKey = `${game.turnNo}`;
+    perTurn = turnKey === lastTurn ? perTurn + 1 : 0;
+    lastTurn = turnKey;
+    if (perTurn > 300) {
+      perTurn = 0;
+      level += 1;
+      bots[seat].unstick(seat, Math.max(2, level));
+      continue;
+    }
+    if (args.positions && !game.prompt && game.turn === seat) {
+      const before = engine.snapshot();
+      const found = before ? bots[seat].propose(seat) : null;
+      if (engine.snapshot() !== before) continue;
+      const scores = found?.found?.scores;
+      if (scores && scores.length >= 2) {
+        seen.push({
+          seat,
+          turn: game.turnNo,
+          actions: game.actions,
+          mapId: game.mapId,
+          players: compact(seat),
+          bot: found.found.action,
+          scores: scores.map(([action, value]) => [
+            action,
+            Number(value.toFixed(2)),
+          ]),
+          snapshot: before,
+        });
+      }
+    }
     try {
       bots[seat].step();
     } catch (error) {
@@ -110,6 +213,7 @@ const play = (heroA, heroB, mapId, seatOfA) => {
     } else if (!same) level = 0;
   }
   if (game.phase !== "over") return { draw: true, turns: game.turnNo };
+  if (args.positions) keepPositions(seen, heroA, heroB);
   return { winner: game.winner === seatOfA ? "a" : "b", turns: game.turnNo };
 };
 

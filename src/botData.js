@@ -1,4 +1,5 @@
 import base from "./botData.json";
+import trained from "./botTrained.json";
 import { trainerData } from "./botTrainer.js";
 
 export const BOT_DATA_KEY = "unmatched-bot-data";
@@ -100,11 +101,12 @@ export function readStored() {
   }
 }
 
-export function loadBotData() {
-  return merge(
-    merge(merge(empty(), base), readStored() || empty()),
-    trainerData(),
-  );
+export function loadBotData({ taught = true } = {}) {
+  const start = merge(empty(), base);
+  const learned = taught
+    ? merge(start, trainerData(trained.answers || {}))
+    : start;
+  return merge(merge(learned, readStored() || empty()), trainerData());
 }
 
 export function matchupInfo(heroId, foeId, data = loadBotData()) {

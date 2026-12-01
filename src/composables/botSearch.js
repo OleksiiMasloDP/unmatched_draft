@@ -41,9 +41,16 @@ export const DEFAULT_WEIGHTS = {
   beatGuard: 0.4,
   position: 0.3,
   prior: 3,
-  honest: true,
+  honest: false,
+  taught: true,
   rounds: 1,
 };
+
+const ACTION_PICKS = [
+  "promptSchemeCard",
+  "promptAttackCard",
+  "promptAttackTarget",
+];
 
 const shuffled = (list) => {
   const out = [...list];
@@ -169,9 +176,9 @@ export function createSearch(api) {
         .filter((id) => api.cardAllowed(prompt, id, bot))
         .sort((a, b) => (getCard(b)?.value ?? 0) - (getCard(a)?.value ?? 0));
       if ((prompt.max ?? 0) === 1) for (const id of ids.slice(0, 5)) add([id]);
-      if (!prompt.min) add([]);
+      if (!prompt.min && !ACTION_PICKS.includes(prompt.title)) add([]);
     } else if (prompt.kind === "space") {
-      add(null);
+      if (!ACTION_PICKS.includes(prompt.title)) add(null);
       const ordered = [...prompt.options].sort(
         (a, b) => api.nearestFoe(a, bot) - api.nearestFoe(b, bot),
       );

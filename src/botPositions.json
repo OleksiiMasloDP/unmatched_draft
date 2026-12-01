@@ -1,0 +1,8120 @@
+[
+  {
+    "id": "p1",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 1,
+    "mapId": "venice",
+    "players": {
+      "p1": {
+        "heroId": "medusa",
+        "hp": 15,
+        "maxHp": 16,
+        "space": "V18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V31",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V27",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V13",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "V22",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-a-worthy-opponent-3",
+          "tomoe-gozen-witness-my-last-battle-1",
+          "tomoe-gozen-lord-kiso-s-final-stand-3"
+        ],
+        "handCount": 3,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -19.4],
+      ["maneuver", -35.29]
+    ],
+    "heroes": ["medusa", "tomoe-gozen"]
+  },
+  {
+    "id": "p2",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "venice",
+    "players": {
+      "p1": {
+        "heroId": "medusa",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "V18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V31",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V27",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V13",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "V22",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-lord-kiso-s-final-stand-1",
+          "tomoe-gozen-a-worthy-opponent-3",
+          "tomoe-gozen-a-worthy-opponent-1",
+          "tomoe-gozen-witness-my-last-battle-1",
+          "tomoe-gozen-lord-kiso-s-final-stand-3"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -22.4],
+      ["maneuver", -39.44]
+    ],
+    "heroes": ["medusa", "tomoe-gozen"]
+  },
+  {
+    "id": "p3",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 2,
+    "mapId": "venice",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "V11",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "medusa",
+        "hp": 3,
+        "maxHp": 16,
+        "space": "V1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V18",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V7",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["medusa-winged-frenzy-2", "medusa-clutching-claws-1"],
+        "handCount": 2,
+        "deckCount": 23
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -345.36],
+      ["maneuver", -986.8]
+    ],
+    "heroes": ["tomoe-gozen", "medusa"]
+  },
+  {
+    "id": "p4",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 1,
+    "mapId": "venice",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 13,
+        "maxHp": 14,
+        "space": "V4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "medusa",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "V11",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V18",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V7",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "medusa-second-shot-3",
+          "medusa-winged-frenzy-1",
+          "medusa-winged-frenzy-2",
+          "medusa-clutching-claws-1"
+        ],
+        "handCount": 4,
+        "deckCount": 23
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 9.34],
+      ["maneuver", 6.57]
+    ],
+    "heroes": ["tomoe-gozen", "medusa"]
+  },
+  {
+    "id": "p5",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "naglfar",
+    "players": {
+      "p1": {
+        "heroId": "blackbeard",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "V20",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Sea Dog",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V16",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Sea Dog",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V19",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "chupacabra",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "V18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "chupacabra-wounded-beast-3",
+          "chupacabra-feint-3",
+          "chupacabra-tooth-and-tail-3",
+          "chupacabra-wounded-beast-2",
+          "chupacabra-feeding-3"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -20.36],
+      ["maneuver", -21.42]
+    ],
+    "heroes": ["chupacabra", "blackbeard"]
+  },
+  {
+    "id": "p6",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 1,
+    "mapId": "naglfar",
+    "players": {
+      "p1": {
+        "heroId": "blackbeard",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "V20",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Sea Dog",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "V19",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "chupacabra",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "V18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "chupacabra-wounded-beast-3",
+          "chupacabra-tooth-and-tail-3",
+          "chupacabra-wounded-beast-2",
+          "chupacabra-feeding-3",
+          "chupacabra-the-more-they-struggle-2"
+        ],
+        "handCount": 5,
+        "deckCount": 24
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -17.75],
+      ["attack", -22.63]
+    ],
+    "heroes": ["chupacabra", "blackbeard"]
+  },
+  {
+    "id": "p7",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 9,
+        "maxHp": 15,
+        "space": "A8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-rolling-fog-2",
+          "invisible-man-emerge-from-mist-1",
+          "invisible-man-slip-away-2"
+        ],
+        "handCount": 3,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 6,
+        "maxHp": 16,
+        "space": "A1",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 18
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -6.58],
+      ["scheme", -17.73]
+    ],
+    "heroes": ["moon-knight", "invisible-man"]
+  },
+  {
+    "id": "p8",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 2,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 9,
+        "maxHp": 15,
+        "space": "A9",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-rolling-fog-2",
+          "invisible-man-emerge-from-mist-1"
+        ],
+        "handCount": 2,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 6,
+        "maxHp": 16,
+        "space": "A1",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 18
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 10.07],
+      ["scheme", -0.16]
+    ],
+    "heroes": ["moon-knight", "invisible-man"]
+  },
+  {
+    "id": "p9",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 1,
+    "mapId": "sarpedon",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 12,
+        "maxHp": 15,
+        "space": "SP18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Porter",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "SP12",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "sinbad-riches-beyond-compare-2",
+          "sinbad-by-fortune-and-fate-2",
+          "sinbad-voyage-to-the-city-of-the-king-of-serendib-1",
+          "sinbad-riches-beyond-compare-1",
+          "sinbad-voyage-to-the-city-of-the-man-eating-apes-1"
+        ],
+        "handCount": 5,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "SP19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 3,
+            "maxHp": 6,
+            "space": "SP24",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -4.16],
+      ["scheme", -6.77]
+    ],
+    "heroes": ["dr-jill-trent", "sinbad"]
+  },
+  {
+    "id": "p10",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "sarpedon",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 12,
+        "maxHp": 15,
+        "space": "SP18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Porter",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "SP12",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "sinbad-riches-beyond-compare-2",
+          "sinbad-by-fortune-and-fate-2",
+          "sinbad-regroup-1",
+          "sinbad-voyage-to-the-city-of-the-king-of-serendib-1",
+          "sinbad-riches-beyond-compare-1"
+        ],
+        "handCount": 5,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "SP19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 3,
+            "maxHp": 6,
+            "space": "SP24",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 24
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -3.39],
+      ["maneuver", -4.2]
+    ],
+    "heroes": ["dr-jill-trent", "sinbad"]
+  },
+  {
+    "id": "p11",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 2,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 15,
+        "maxHp": 16,
+        "space": "A11",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 8,
+        "maxHp": 15,
+        "space": "A25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["invisible-man-step-lightly-1"],
+        "handCount": 1,
+        "deckCount": 22
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -23.57],
+      ["scheme", -29.98]
+    ],
+    "heroes": ["invisible-man", "moon-knight"]
+  },
+  {
+    "id": "p12",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 15,
+        "maxHp": 16,
+        "space": "A16",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 3,
+        "maxHp": 15,
+        "space": "A7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-step-lightly-2",
+          "invisible-man-surprise-attack-2"
+        ],
+        "handCount": 2,
+        "deckCount": 19
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -672],
+      ["scheme", -1000]
+    ],
+    "heroes": ["invisible-man", "moon-knight"]
+  },
+  {
+    "id": "p13",
+    "seat": "p2",
+    "turn": 20,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "O8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 11
+      },
+      "p2": {
+        "heroId": "wyatt-earp",
+        "hp": 6,
+        "maxHp": 15,
+        "space": "O7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-1",
+          "wyatt-earp-you-re-a-daisy-if-you-do-2",
+          "wyatt-earp-you-re-a-daisy-if-you-do-1",
+          "wyatt-earp-better-swear-me-in-2",
+          "wyatt-earp-bring-em-to-justice-2"
+        ],
+        "handCount": 5,
+        "deckCount": 11
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -7],
+      ["attack", -7.54]
+    ],
+    "heroes": ["dr-jill-trent", "wyatt-earp"]
+  },
+  {
+    "id": "p14",
+    "seat": "p2",
+    "turn": 22,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "O8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 10
+      },
+      "p2": {
+        "heroId": "wyatt-earp",
+        "hp": 5,
+        "maxHp": 15,
+        "space": "O7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-1",
+          "wyatt-earp-you-re-a-daisy-if-you-do-2",
+          "wyatt-earp-you-re-a-daisy-if-you-do-1",
+          "wyatt-earp-fan-the-hammer-2"
+        ],
+        "handCount": 4,
+        "deckCount": 10
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -6.23],
+      ["attack", -7.1]
+    ],
+    "heroes": ["dr-jill-trent", "wyatt-earp"]
+  },
+  {
+    "id": "p15",
+    "seat": "p1",
+    "turn": 11,
+    "actions": 1,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "I7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "R2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-cowabunga-1",
+          "michelangelo-heroes-in-a-half-shell-1",
+          "michelangelo-boisterous-beatdown-3",
+          "michelangelo-cowabunga-2"
+        ],
+        "handCount": 4,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "I5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 16
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 17.35],
+      ["maneuver", -6.96]
+    ],
+    "heroes": ["michelangelo", "harry-houdini"]
+  },
+  {
+    "id": "p16",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "R1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "T5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-cowabunga-1",
+          "michelangelo-heroes-in-a-half-shell-1",
+          "michelangelo-let-s-go-2"
+        ],
+        "handCount": 3,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "I2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 18
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -0.91],
+      ["maneuver", -5.45]
+    ],
+    "heroes": ["michelangelo", "harry-houdini"]
+  },
+  {
+    "id": "p17",
+    "seat": "p1",
+    "turn": 17,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 6,
+        "maxHp": 15,
+        "space": "P4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "wyatt-earp-bring-em-to-justice-3",
+          "wyatt-earp-you-die-first-2",
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-2",
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-3",
+          "wyatt-earp-you-re-a-daisy-if-you-do-1"
+        ],
+        "handCount": 5,
+        "deckCount": 11
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "P2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 15
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -10.18],
+      ["scheme", -17.38]
+    ],
+    "heroes": ["wyatt-earp", "dr-jill-trent"]
+  },
+  {
+    "id": "p18",
+    "seat": "p1",
+    "turn": 19,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 6,
+        "maxHp": 15,
+        "space": "P4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "wyatt-earp-bring-em-to-justice-3",
+          "wyatt-earp-you-die-first-2",
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-2",
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-3",
+          "wyatt-earp-you-re-a-daisy-if-you-do-1"
+        ],
+        "handCount": 5,
+        "deckCount": 10
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "P2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 13
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -14.57],
+      ["scheme", -22.13]
+    ],
+    "heroes": ["wyatt-earp", "dr-jill-trent"]
+  },
+  {
+    "id": "p19",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "I5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "I1",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-the-big-reveal-2",
+          "harry-houdini-set-the-stage-1"
+        ],
+        "handCount": 2,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "I2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "I3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 17
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -331.37],
+      ["maneuver", -333.09]
+    ],
+    "heroes": ["harry-houdini", "michelangelo"]
+  },
+  {
+    "id": "p20",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "L4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "R2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-the-big-reveal-2",
+          "harry-houdini-set-the-stage-1",
+          "harry-houdini-grand-escape-3"
+        ],
+        "handCount": 3,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "I2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "I3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -3.26],
+      ["scheme", -8.48]
+    ],
+    "heroes": ["harry-houdini", "michelangelo"]
+  },
+  {
+    "id": "p21",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "white-house",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "H24",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "H3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 25
+      },
+      "p2": {
+        "heroId": "deadman-danny",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "H4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "deadman-danny-the-most-painful-death-yet-1",
+          "deadman-danny-fairfax-guarantee-3",
+          "deadman-danny-hard-sell-1",
+          "deadman-danny-hard-sell-2",
+          "deadman-danny-hard-sell-3"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 15.66],
+      ["maneuver", 5.5]
+    ],
+    "heroes": ["deadman-danny", "michelangelo"]
+  },
+  {
+    "id": "p22",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 1,
+    "mapId": "white-house",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "H24",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "H3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "deadman-danny",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "H4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "deadman-danny-the-most-painful-death-yet-1",
+          "deadman-danny-hard-sell-2",
+          "deadman-danny-walking-hazard-2",
+          "deadman-danny-close-the-deal-2"
+        ],
+        "handCount": 4,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 9.44],
+      ["maneuver", -0.07]
+    ],
+    "heroes": ["deadman-danny", "michelangelo"]
+  },
+  {
+    "id": "p23",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 2,
+    "mapId": "baskerville-manor",
+    "players": {
+      "p1": {
+        "heroId": "blackbeard",
+        "hp": 7,
+        "maxHp": 13,
+        "space": "K5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "blackbeard-intimidating-visage-2",
+          "blackbeard-light-the-fuse-1",
+          "blackbeard-light-the-fuse-3",
+          "blackbeard-scourge-of-the-seven-seas-1"
+        ],
+        "handCount": 4,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 6,
+        "maxHp": 20,
+        "space": "K2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", 5.63],
+      ["maneuver", 1.43]
+    ],
+    "heroes": ["blackbeard", "she-hulk"]
+  },
+  {
+    "id": "p24",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 1,
+    "mapId": "baskerville-manor",
+    "players": {
+      "p1": {
+        "heroId": "blackbeard",
+        "hp": 7,
+        "maxHp": 13,
+        "space": "K5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Sea Dog",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "K3",
+            "down": false
+          }
+        ],
+        "hand": [
+          "blackbeard-intimidating-visage-2",
+          "blackbeard-light-the-fuse-1",
+          "blackbeard-light-the-fuse-3",
+          "blackbeard-avast-ye-1"
+        ],
+        "handCount": 4,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 6,
+        "maxHp": 20,
+        "space": "K2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 26.02],
+      ["maneuver", 4.66]
+    ],
+    "heroes": ["blackbeard", "she-hulk"]
+  },
+  {
+    "id": "p25",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 3,
+    "mapId": "baskerville-manor",
+    "players": {
+      "p1": {
+        "heroId": "she-hulk",
+        "hp": 7,
+        "maxHp": 20,
+        "space": "K26",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 14
+      },
+      "p2": {
+        "heroId": "blackbeard",
+        "hp": 4,
+        "maxHp": 13,
+        "space": "K3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "blackbeard-give-no-quarter-2",
+          "blackbeard-light-the-fuse-2",
+          "blackbeard-plunder-2",
+          "blackbeard-parley-2"
+        ],
+        "handCount": 4,
+        "deckCount": 15
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", 1.93],
+      ["maneuver", -328.06]
+    ],
+    "heroes": ["she-hulk", "blackbeard"]
+  },
+  {
+    "id": "p26",
+    "seat": "p2",
+    "turn": 16,
+    "actions": 1,
+    "mapId": "baskerville-manor",
+    "players": {
+      "p1": {
+        "heroId": "she-hulk",
+        "hp": 4,
+        "maxHp": 20,
+        "space": "K11",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 9
+      },
+      "p2": {
+        "heroId": "blackbeard",
+        "hp": 2,
+        "maxHp": 13,
+        "space": "K10",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Sea Dog",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "K18",
+            "down": false
+          }
+        ],
+        "hand": [
+          "blackbeard-give-no-quarter-2",
+          "blackbeard-show-a-leg-1",
+          "blackbeard-parley-3",
+          "blackbeard-parley-1",
+          "blackbeard-give-no-quarter-1"
+        ],
+        "handCount": 5,
+        "deckCount": 9
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -985.6],
+      ["maneuver", -994]
+    ],
+    "heroes": ["she-hulk", "blackbeard"]
+  },
+  {
+    "id": "p27",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "annie-christmas",
+        "hp": 13,
+        "maxHp": 14,
+        "space": "S17",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 7,
+            "maxHp": 8,
+            "space": "S8",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "annie-christmas-mississippi-queen-3",
+          "annie-christmas-the-turn-and-the-river-1",
+          "annie-christmas-a-few-more-pearls-3",
+          "annie-christmas-captain-s-orders-1"
+        ],
+        "handCount": 4,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 13,
+        "maxHp": 14,
+        "space": "S25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 5,
+            "maxHp": 6,
+            "space": "S19",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 2.94],
+      ["scheme", -2.67]
+    ],
+    "heroes": ["annie-christmas", "doctor-strange"]
+  },
+  {
+    "id": "p28",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 1,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "annie-christmas",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "S10",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 6,
+            "maxHp": 8,
+            "space": "S17",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["annie-christmas-captain-s-orders-1"],
+        "handCount": 1,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "S12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 2,
+            "maxHp": 6,
+            "space": "S19",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -655.55],
+      ["scheme", -1000]
+    ],
+    "heroes": ["annie-christmas", "doctor-strange"]
+  },
+  {
+    "id": "p29",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 1,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "S6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "annie-christmas",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "S16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "annie-christmas-captain-s-orders-2",
+          "annie-christmas-captain-s-orders-1",
+          "annie-christmas-keep-your-hands-to-yourself-3"
+        ],
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -4.48],
+      ["maneuver", -16.29]
+    ],
+    "heroes": ["doctor-strange", "annie-christmas"]
+  },
+  {
+    "id": "p30",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "S6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "annie-christmas",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "S16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "annie-christmas-captain-s-orders-2",
+          "annie-christmas-captain-s-orders-1"
+        ],
+        "handCount": 2,
+        "deckCount": 22
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 1.02],
+      ["scheme", -17.94]
+    ],
+    "heroes": ["doctor-strange", "annie-christmas"]
+  },
+  {
+    "id": "p31",
+    "seat": "p2",
+    "turn": 24,
+    "actions": 2,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "T17",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 3
+      },
+      "p2": {
+        "heroId": "black-panther",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "T15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-wakanda-forever-3",
+          "black-panther-tactical-remote-scanning-1",
+          "black-panther-stalking-panther-3"
+        ],
+        "handCount": 3,
+        "deckCount": 3
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -13.09],
+      ["scheme", -660.34],
+      ["attack", -987.4]
+    ],
+    "heroes": ["black-panther", "tomoe-gozen"]
+  },
+  {
+    "id": "p32",
+    "seat": "p2",
+    "turn": 24,
+    "actions": 1,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "T17",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 3
+      },
+      "p2": {
+        "heroId": "black-panther",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "T15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-wakanda-forever-3",
+          "black-panther-tactical-remote-scanning-1",
+          "black-panther-stalking-panther-3",
+          "black-panther-analyze-and-adjust-1"
+        ],
+        "handCount": 4,
+        "deckCount": 2
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -6.49],
+      ["maneuver", -27.46],
+      ["scheme", -990.7]
+    ],
+    "heroes": ["black-panther", "tomoe-gozen"]
+  },
+  {
+    "id": "p33",
+    "seat": "p1",
+    "turn": 19,
+    "actions": 2,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "black-panther",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "T16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-wakanda-forever-2",
+          "black-panther-regroup-1",
+          "black-panther-stalking-panther-1"
+        ],
+        "handCount": 3,
+        "deckCount": 9
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "T19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 6
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -17.63],
+      ["attack", -660.17],
+      ["maneuver", -664.49]
+    ],
+    "heroes": ["tomoe-gozen", "black-panther"]
+  },
+  {
+    "id": "p34",
+    "seat": "p1",
+    "turn": 19,
+    "actions": 1,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "black-panther",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "T21",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-wakanda-forever-2",
+          "black-panther-regroup-1",
+          "black-panther-wakanda-forever-1"
+        ],
+        "handCount": 3,
+        "deckCount": 8
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "T19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 6
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -660.89],
+      ["maneuver", -670.69]
+    ],
+    "heroes": ["tomoe-gozen", "black-panther"]
+  },
+  {
+    "id": "p35",
+    "seat": "p2",
+    "turn": 16,
+    "actions": 1,
+    "mapId": "naglfar",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 3,
+        "maxHp": 16,
+        "space": "V19",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 3,
+        "maxHp": 7,
+        "space": "V18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "V9",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": ["raptors-decoy-3", "raptors-pack-hunters-1"],
+        "handCount": 2,
+        "deckCount": 15
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 13.8],
+      ["maneuver", 5.86]
+    ],
+    "heroes": ["raptors", "moon-knight"]
+  },
+  {
+    "id": "p36",
+    "seat": "p2",
+    "turn": 14,
+    "actions": 2,
+    "mapId": "naglfar",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 9,
+        "maxHp": 16,
+        "space": "V19",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 3,
+        "maxHp": 7,
+        "space": "V18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "V7",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": ["raptors-they-remember-3", "raptors-decoy-3"],
+        "handCount": 2,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 5.5],
+      ["maneuver", -9.47]
+    ],
+    "heroes": ["raptors", "moon-knight"]
+  },
+  {
+    "id": "p37",
+    "seat": "p2",
+    "turn": 10,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 6,
+        "maxHp": 7,
+        "space": "A12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 4,
+            "maxHp": 7,
+            "space": "A9",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "A6",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "annie-christmas",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "A1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "annie-christmas-better-together-3",
+          "annie-christmas-quite-a-pair-1",
+          "annie-christmas-a-few-more-pearls-1"
+        ],
+        "handCount": 3,
+        "deckCount": 20
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -6.95],
+      ["maneuver", -8.97]
+    ],
+    "heroes": ["raptors", "annie-christmas"]
+  },
+  {
+    "id": "p38",
+    "seat": "p2",
+    "turn": 10,
+    "actions": 2,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 6,
+        "maxHp": 7,
+        "space": "A12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 4,
+            "maxHp": 7,
+            "space": "A9",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "A6",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "annie-christmas",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "A1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "annie-christmas-better-together-3",
+          "annie-christmas-quite-a-pair-1"
+        ],
+        "handCount": 2,
+        "deckCount": 21
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -7.98],
+      ["attack", -666.21]
+    ],
+    "heroes": ["raptors", "annie-christmas"]
+  },
+  {
+    "id": "p39",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 2,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 10,
+        "maxHp": 15,
+        "space": "A12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 7,
+            "maxHp": 8,
+            "space": "A6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 5,
+        "maxHp": 13,
+        "space": "A4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "dr-jill-trent-battle-of-wits-1",
+          "dr-jill-trent-battle-of-wits-3",
+          "dr-jill-trent-laser-pen-2"
+        ],
+        "handCount": 3,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 4.35],
+      ["maneuver", -9.53]
+    ],
+    "heroes": ["wyatt-earp", "dr-jill-trent"]
+  },
+  {
+    "id": "p40",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 10,
+        "maxHp": 15,
+        "space": "A12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 7,
+            "maxHp": 8,
+            "space": "A6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 1,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 4,
+        "maxHp": 13,
+        "space": "A4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["dr-jill-trent-battle-of-wits-1", "dr-jill-trent-laser-pen-2"],
+        "handCount": 2,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 6.32],
+      ["maneuver", -13.54]
+    ],
+    "heroes": ["wyatt-earp", "dr-jill-trent"]
+  },
+  {
+    "id": "p41",
+    "seat": "p1",
+    "turn": 11,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 5,
+        "maxHp": 13,
+        "space": "A16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "A11",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "dr-jill-trent-laser-pen-1",
+          "dr-jill-trent-sisters-in-arms-2",
+          "dr-jill-trent-stasis-diffuser-2"
+        ],
+        "handCount": 3,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "wyatt-earp",
+        "hp": 12,
+        "maxHp": 15,
+        "space": "A6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 6,
+            "maxHp": 8,
+            "space": "A12",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -4.56],
+      ["maneuver", -13.15]
+    ],
+    "heroes": ["dr-jill-trent", "wyatt-earp"]
+  },
+  {
+    "id": "p42",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 2,
+        "maxHp": 13,
+        "space": "A16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "A11",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "dr-jill-trent-sisters-in-arms-2",
+          "dr-jill-trent-caught-red-handed-2"
+        ],
+        "handCount": 2,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "wyatt-earp",
+        "hp": 11,
+        "maxHp": 15,
+        "space": "A6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 6,
+            "maxHp": 8,
+            "space": "A12",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 15
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -980.5],
+      ["maneuver", -996.7]
+    ],
+    "heroes": ["dr-jill-trent", "wyatt-earp"]
+  },
+  {
+    "id": "p43",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 2,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "annie-christmas",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "A21",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 7,
+            "maxHp": 8,
+            "space": "A22",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["annie-christmas-captain-s-orders-2"],
+        "handCount": 1,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 3,
+        "maxHp": 7,
+        "space": "A29",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -316.63],
+      ["scheme", -332.72]
+    ],
+    "heroes": ["annie-christmas", "raptors"]
+  },
+  {
+    "id": "p44",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "annie-christmas",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "A21",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 7,
+            "maxHp": 8,
+            "space": "A22",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["annie-christmas-quite-a-pair-2"],
+        "handCount": 1,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 3,
+        "maxHp": 7,
+        "space": "A29",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 0.8],
+      ["attack", -329.23]
+    ],
+    "heroes": ["annie-christmas", "raptors"]
+  },
+  {
+    "id": "p45",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 1,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "O7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "P8",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["michelangelo-cowabunga-1", "michelangelo-shell-insertion-1"],
+        "handCount": 2,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 7,
+        "maxHp": 16,
+        "space": "P7",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 19
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 4.8],
+      ["maneuver", -6.3]
+    ],
+    "heroes": ["moon-knight", "michelangelo"]
+  },
+  {
+    "id": "p46",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "O7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "P8",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-boisterous-beatdown-1",
+          "michelangelo-hi-yaaaaah-1",
+          "michelangelo-cowabunga-1"
+        ],
+        "handCount": 3,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "P7",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 23
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -11.01],
+      ["maneuver", -26.77]
+    ],
+    "heroes": ["moon-knight", "michelangelo"]
+  },
+  {
+    "id": "p47",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 1,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "S1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 2,
+            "maxHp": 6,
+            "space": "S6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["doctor-strange-cloak-of-levitation-1"],
+        "handCount": 1,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "S2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "S7",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 20
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -12.44],
+      ["attack", -14.68]
+    ],
+    "heroes": ["raptors", "doctor-strange"]
+  },
+  {
+    "id": "p48",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "S1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["doctor-strange-cloak-of-levitation-1"],
+        "handCount": 1,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "S2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "S7",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 19
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -6.69],
+      ["maneuver", -20.62]
+    ],
+    "heroes": ["raptors", "doctor-strange"]
+  },
+  {
+    "id": "p49",
+    "seat": "p2",
+    "turn": 18,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "L1",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 8
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 3,
+        "maxHp": 14,
+        "space": "L2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "michelangelo-let-s-go-3",
+          "michelangelo-turtle-power-2",
+          "michelangelo-turtle-power-1"
+        ],
+        "handCount": 3,
+        "deckCount": 8
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -991.6],
+      ["maneuver", -996.4]
+    ],
+    "heroes": ["michelangelo", "moon-knight"]
+  },
+  {
+    "id": "p50",
+    "seat": "p2",
+    "turn": 20,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 11,
+        "maxHp": 16,
+        "space": "L1",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 7
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 2,
+        "maxHp": 14,
+        "space": "L2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "michelangelo-let-s-go-3",
+          "michelangelo-hard-hitting-investigation-1"
+        ],
+        "handCount": 2,
+        "deckCount": 6
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -988.6],
+      ["maneuver", -994.6]
+    ],
+    "heroes": ["michelangelo", "moon-knight"]
+  },
+  {
+    "id": "p51",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "oda-nobunaga",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Honor Guard",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "B2",
+            "down": false,
+            "image": "images/honor_guard_red.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Honor Guard",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "B5",
+            "down": false,
+            "image": "images/honor_guard_blue.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 12,
+        "maxHp": 13,
+        "space": "B4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "dr-jill-trent-helpful-assistant-1",
+          "dr-jill-trent-insightful-deduction-2"
+        ],
+        "handCount": 2,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 0.91],
+      ["attack", -0.97]
+    ],
+    "heroes": ["oda-nobunaga", "dr-jill-trent"]
+  },
+  {
+    "id": "p52",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 1,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "oda-nobunaga",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Honor Guard",
+            "hp": 5,
+            "maxHp": 6,
+            "space": "B2",
+            "down": false,
+            "image": "images/honor_guard_red.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Honor Guard",
+            "hp": 5,
+            "maxHp": 6,
+            "space": "B6",
+            "down": false,
+            "image": "images/honor_guard_blue.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 12,
+        "maxHp": 13,
+        "space": "B4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "dr-jill-trent-helpful-assistant-1",
+          "dr-jill-trent-ace-fighter-1",
+          "dr-jill-trent-gyroscopic-jetpack-1"
+        ],
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 4.14],
+      ["maneuver", -2.92]
+    ],
+    "heroes": ["oda-nobunaga", "dr-jill-trent"]
+  },
+  {
+    "id": "p53",
+    "seat": "p2",
+    "turn": 10,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 4,
+        "maxHp": 7,
+        "space": "S26",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "S24",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "S25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "doctor-strange-steadfast-disciple-1",
+          "doctor-strange-no-really-i-m-a-doctor-2"
+        ],
+        "handCount": 2,
+        "deckCount": 25
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 7.26],
+      ["scheme", -26.87]
+    ],
+    "heroes": ["doctor-strange", "raptors"]
+  },
+  {
+    "id": "p54",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "S26",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 4,
+            "maxHp": 7,
+            "space": "S18",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "S24",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "S25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "doctor-strange-no-really-i-m-a-doctor-1",
+          "doctor-strange-the-rings-of-raggadorr-3",
+          "doctor-strange-master-of-kamar-taj-1"
+        ],
+        "handCount": 3,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 10.14],
+      ["maneuver", 5.57]
+    ],
+    "heroes": ["doctor-strange", "raptors"]
+  },
+  {
+    "id": "p55",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 7,
+        "maxHp": 13,
+        "space": "B2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "B6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "dr-jill-trent-hypnotist-1",
+          "dr-jill-trent-insightful-deduction-2",
+          "dr-jill-trent-battle-of-wits-2"
+        ],
+        "handCount": 3,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "oda-nobunaga",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "B4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Honor Guard",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "B1",
+            "down": false,
+            "image": "images/honor_guard_blue.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 20
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -12.52],
+      ["maneuver", -16.94]
+    ],
+    "heroes": ["dr-jill-trent", "oda-nobunaga"]
+  },
+  {
+    "id": "p56",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 1,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 7,
+        "maxHp": 13,
+        "space": "B2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 5,
+            "maxHp": 6,
+            "space": "B6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "dr-jill-trent-hypnotist-1",
+          "dr-jill-trent-insightful-deduction-2",
+          "dr-jill-trent-laser-pen-3",
+          "dr-jill-trent-battle-of-wits-2"
+        ],
+        "handCount": 4,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "oda-nobunaga",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "B4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Honor Guard",
+            "hp": 5,
+            "maxHp": 6,
+            "space": "B5",
+            "down": false,
+            "image": "images/honor_guard_blue.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 2.47],
+      ["maneuver", -11.4]
+    ],
+    "heroes": ["dr-jill-trent", "oda-nobunaga"]
+  },
+  {
+    "id": "p57",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 2,
+    "mapId": "technodrome",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "Q40",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "Q22",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 8,
+        "maxHp": 15,
+        "space": "Q23",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-reign-of-terror-2",
+          "invisible-man-surprise-attack-2"
+        ],
+        "handCount": 2,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 5.02],
+      ["scheme", -342.64]
+    ],
+    "heroes": ["raptors", "invisible-man"]
+  },
+  {
+    "id": "p58",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 1,
+    "mapId": "technodrome",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "Q40",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "Q22",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "Q23",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["invisible-man-reign-of-terror-2"],
+        "handCount": 1,
+        "deckCount": 24
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 10.17],
+      ["scheme", -7.3]
+    ],
+    "heroes": ["raptors", "invisible-man"]
+  },
+  {
+    "id": "p59",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "she-hulk",
+        "hp": 15,
+        "maxHp": 20,
+        "space": "L1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 14
+      },
+      "p2": {
+        "heroId": "black-panther",
+        "hp": 9,
+        "maxHp": 14,
+        "space": "A1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-microweave-mesh-1",
+          "black-panther-nanotriage-processor-2",
+          "black-panther-analyze-and-adjust-1"
+        ],
+        "handCount": 3,
+        "deckCount": 14
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 2.37],
+      ["maneuver", -12.8]
+    ],
+    "heroes": ["she-hulk", "black-panther"]
+  },
+  {
+    "id": "p60",
+    "seat": "p2",
+    "turn": 10,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "she-hulk",
+        "hp": 15,
+        "maxHp": 20,
+        "space": "L1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "black-panther",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "A1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-microweave-mesh-1",
+          "black-panther-stalking-panther-1"
+        ],
+        "handCount": 2,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -4.27],
+      ["scheme", -10.27]
+    ],
+    "heroes": ["she-hulk", "black-panther"]
+  },
+  {
+    "id": "p61",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "black-panther",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "A5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Shuri",
+            "hp": 1,
+            "maxHp": 6,
+            "space": "C8",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 10,
+        "maxHp": 20,
+        "space": "L2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "she-hulk-lady-justice-2",
+          "she-hulk-legalese-2",
+          "she-hulk-lady-justice-1",
+          "she-hulk-leap-toward-2"
+        ],
+        "handCount": 4,
+        "deckCount": 20
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", 2.14],
+      ["maneuver", -6.75]
+    ],
+    "heroes": ["black-panther", "she-hulk"]
+  },
+  {
+    "id": "p62",
+    "seat": "p2",
+    "turn": 10,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "black-panther",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "C3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 10,
+        "maxHp": 20,
+        "space": "L5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "she-hulk-lady-justice-2",
+          "she-hulk-lady-justice-1",
+          "she-hulk-leap-toward-1"
+        ],
+        "handCount": 3,
+        "deckCount": 18
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 1.53],
+      ["scheme", 0.99]
+    ],
+    "heroes": ["black-panther", "she-hulk"]
+  },
+  {
+    "id": "p63",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "B1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "B2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "doctor-strange-eye-of-agamotto-1",
+          "doctor-strange-master-of-kamar-taj-2",
+          "doctor-strange-bolts-of-balthakk-4",
+          "doctor-strange-master-of-kamar-taj-3",
+          "doctor-strange-the-mists-of-munnopor-2"
+        ],
+        "handCount": 5,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "alice",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 8,
+            "maxHp": 8,
+            "space": "A6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -9.46],
+      ["attack", -21.01]
+    ],
+    "heroes": ["alice", "doctor-strange"]
+  },
+  {
+    "id": "p64",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "B1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "B2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "doctor-strange-eye-of-agamotto-1",
+          "doctor-strange-master-of-kamar-taj-2",
+          "doctor-strange-bolts-of-balthakk-4",
+          "doctor-strange-master-of-kamar-taj-3",
+          "doctor-strange-the-mists-of-munnopor-1"
+        ],
+        "handCount": 5,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "alice",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 4,
+            "maxHp": 8,
+            "space": "A6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -2.96],
+      ["attack", -12.69]
+    ],
+    "heroes": ["alice", "doctor-strange"]
+  },
+  {
+    "id": "p65",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 2,
+        "maxHp": 7,
+        "space": "O7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "P9",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "P6",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 6,
+        "maxHp": 16,
+        "space": "P7",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": ["moon-knight-that-s-the-part-i-like-2"],
+        "handCount": 1,
+        "deckCount": 24
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -5.91],
+      ["attack", -334.82]
+    ],
+    "heroes": ["moon-knight", "raptors"]
+  },
+  {
+    "id": "p66",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 1,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 2,
+        "maxHp": 7,
+        "space": "O7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "P9",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "P6",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 6,
+        "maxHp": 16,
+        "space": "P7",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": [
+          "moon-knight-that-s-the-part-i-like-2",
+          "moon-knight-travelers-of-the-night-1"
+        ],
+        "handCount": 2,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -13.9],
+      ["attack", -663.18],
+      ["scheme", -997]
+    ],
+    "heroes": ["moon-knight", "raptors"]
+  },
+  {
+    "id": "p67",
+    "seat": "p2",
+    "turn": 18,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "alice",
+        "hp": 6,
+        "maxHp": 13,
+        "space": "A2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 9
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "doctor-strange-the-mists-of-munnopor-3",
+          "doctor-strange-eye-of-agamotto-2",
+          "doctor-strange-cloak-of-levitation-1",
+          "doctor-strange-seven-suns-of-cinnibus-2",
+          "doctor-strange-feint-2"
+        ],
+        "handCount": 5,
+        "deckCount": 13
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", 4.82],
+      ["maneuver", 3.12]
+    ],
+    "heroes": ["doctor-strange", "alice"]
+  },
+  {
+    "id": "p68",
+    "seat": "p2",
+    "turn": 16,
+    "actions": 1,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "alice",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "B1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "doctor-strange-the-mists-of-munnopor-3",
+          "doctor-strange-eye-of-agamotto-2",
+          "doctor-strange-the-winds-of-watoomb-2",
+          "doctor-strange-cloak-of-levitation-1",
+          "doctor-strange-seven-suns-of-cinnibus-2"
+        ],
+        "handCount": 5,
+        "deckCount": 13
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 29.3],
+      ["maneuver", 2.7]
+    ],
+    "heroes": ["doctor-strange", "alice"]
+  },
+  {
+    "id": "p69",
+    "seat": "p1",
+    "turn": 17,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 7,
+        "maxHp": 16,
+        "space": "P3",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": ["moon-knight-a-totally-sane-thing-to-do-2"],
+        "handCount": 1,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 4,
+        "maxHp": 7,
+        "space": "G4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 12
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -8.32],
+      ["maneuver", -12.08]
+    ],
+    "heroes": ["raptors", "moon-knight"]
+  },
+  {
+    "id": "p70",
+    "seat": "p1",
+    "turn": 15,
+    "actions": 2,
+    "mapId": "the-bronze",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 6,
+        "maxHp": 16,
+        "space": "P3",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": [
+          "moon-knight-madness-will-keep-you-alive-2",
+          "moon-knight-a-totally-sane-thing-to-do-2"
+        ],
+        "handCount": 2,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 4,
+        "maxHp": 7,
+        "space": "L1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 13
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", 333.32],
+      ["maneuver", -330.04]
+    ],
+    "heroes": ["raptors", "moon-knight"]
+  },
+  {
+    "id": "p71",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 2,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 7,
+        "maxHp": 15,
+        "space": "L1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-slip-away-3",
+          "invisible-man-dreaming-of-revenge-2"
+        ],
+        "handCount": 2,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "sinbad",
+        "hp": 13,
+        "maxHp": 15,
+        "space": "L2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 15
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -0.37],
+      ["maneuver", -5.53]
+    ],
+    "heroes": ["invisible-man", "sinbad"]
+  },
+  {
+    "id": "p72",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 13,
+        "maxHp": 14,
+        "space": "S17",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "S16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "S7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "doctor-strange-steadfast-disciple-1",
+          "doctor-strange-eye-of-agamotto-2",
+          "doctor-strange-the-winds-of-watoomb-3"
+        ],
+        "handCount": 3,
+        "deckCount": 24
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -2.97],
+      ["attack", -12.22],
+      ["maneuver", -13.07]
+    ],
+    "heroes": ["tomoe-gozen", "doctor-strange"]
+  },
+  {
+    "id": "p73",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "S5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "S25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "S16",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "doctor-strange-feint-1",
+          "doctor-strange-seven-suns-of-cinnibus-3",
+          "doctor-strange-eye-of-agamotto-1",
+          "doctor-strange-the-rings-of-raggadorr-3",
+          "doctor-strange-the-rings-of-raggadorr-1"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 20.34],
+      ["maneuver", 11.79]
+    ],
+    "heroes": ["tomoe-gozen", "doctor-strange"]
+  },
+  {
+    "id": "p74",
+    "seat": "p2",
+    "turn": 22,
+    "actions": 1,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 11,
+        "maxHp": 15,
+        "space": "A3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 12
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 4,
+        "maxHp": 15,
+        "space": "A4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-slip-away-1",
+          "invisible-man-vanish-1",
+          "invisible-man-step-lightly-2",
+          "invisible-man-slip-away-2"
+        ],
+        "handCount": 4,
+        "deckCount": 9
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -662.64],
+      ["scheme", -994]
+    ],
+    "heroes": ["sinbad", "invisible-man"]
+  },
+  {
+    "id": "p75",
+    "seat": "p2",
+    "turn": 24,
+    "actions": 1,
+    "mapId": "t-rex-paddock",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 10,
+        "maxHp": 15,
+        "space": "A3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 10
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 2,
+        "maxHp": 15,
+        "space": "A4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-vanish-1",
+          "invisible-man-step-lightly-2",
+          "invisible-man-slip-away-2",
+          "invisible-man-vanish-2"
+        ],
+        "handCount": 4,
+        "deckCount": 6
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -334.63],
+      ["scheme", -994]
+    ],
+    "heroes": ["sinbad", "invisible-man"]
+  },
+  {
+    "id": "p76",
+    "seat": "p2",
+    "turn": 16,
+    "actions": 2,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "S6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "S7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 14
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "S5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-lord-kiso-s-final-stand-1",
+          "tomoe-gozen-deeds-of-valor-2"
+        ],
+        "handCount": 2,
+        "deckCount": 12
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -38.28],
+      ["maneuver", -350.88]
+    ],
+    "heroes": ["doctor-strange", "tomoe-gozen"]
+  },
+  {
+    "id": "p77",
+    "seat": "p2",
+    "turn": 18,
+    "actions": 1,
+    "mapId": "sunnydale-high",
+    "players": {
+      "p1": {
+        "heroId": "doctor-strange",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "S6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "S7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "S2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["tomoe-gozen-deeds-of-valor-2", "tomoe-gozen-skirmish-1"],
+        "handCount": 2,
+        "deckCount": 10
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -42.08],
+      ["attack", -357.13]
+    ],
+    "heroes": ["doctor-strange", "tomoe-gozen"]
+  },
+  {
+    "id": "p78",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "king-arthur",
+        "hp": 18,
+        "maxHp": 18,
+        "space": "T9",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Merlin",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "T5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 24
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "T15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 2,
+            "maxHp": 6,
+            "space": "T14",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-hard-hitting-investigation-3",
+          "michelangelo-michelangelo-is-a-party-dude-2",
+          "michelangelo-turtle-power-1"
+        ],
+        "handCount": 3,
+        "deckCount": 27
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -45.68],
+      ["scheme", -49.25]
+    ],
+    "heroes": ["michelangelo", "king-arthur"]
+  },
+  {
+    "id": "p79",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 1,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "king-arthur",
+        "hp": 18,
+        "maxHp": 18,
+        "space": "T9",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Merlin",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "T5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 24
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "T10",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 2,
+            "maxHp": 6,
+            "space": "T14",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-hard-hitting-investigation-3",
+          "michelangelo-michelangelo-is-a-party-dude-2",
+          "michelangelo-turtle-power-1",
+          "michelangelo-hi-yaaaaah-1"
+        ],
+        "handCount": 4,
+        "deckCount": 26
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -69.01],
+      ["scheme", -77.06]
+    ],
+    "heroes": ["michelangelo", "king-arthur"]
+  },
+  {
+    "id": "p80",
+    "seat": "p1",
+    "turn": 23,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 1,
+        "maxHp": 14,
+        "space": "T3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-deeds-of-valor-3",
+          "tomoe-gozen-five-against-thousands-2"
+        ],
+        "handCount": 2,
+        "deckCount": 8
+      },
+      "p2": {
+        "heroId": "alice",
+        "hp": 4,
+        "maxHp": 13,
+        "space": "T4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 1,
+            "maxHp": 8,
+            "space": "T5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 4
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -656.56],
+      ["maneuver", -994.21]
+    ],
+    "heroes": ["alice", "tomoe-gozen"]
+  },
+  {
+    "id": "p81",
+    "seat": "p1",
+    "turn": 21,
+    "actions": 1,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 3,
+        "maxHp": 14,
+        "space": "T3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-deeds-of-valor-1",
+          "tomoe-gozen-deeds-of-valor-3",
+          "tomoe-gozen-lord-kiso-s-final-stand-1",
+          "tomoe-gozen-five-against-thousands-2"
+        ],
+        "handCount": 4,
+        "deckCount": 8
+      },
+      "p2": {
+        "heroId": "alice",
+        "hp": 8,
+        "maxHp": 13,
+        "space": "T4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 1,
+            "maxHp": 8,
+            "space": "T5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 6
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 0.24],
+      ["maneuver", -18.58],
+      ["scheme", -24.02]
+    ],
+    "heroes": ["alice", "tomoe-gozen"]
+  },
+  {
+    "id": "p82",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "alice",
+        "hp": 10,
+        "maxHp": 13,
+        "space": "L2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 7,
+            "maxHp": 8,
+            "space": "I4",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "alice-eat-me-1",
+          "alice-drink-me-2",
+          "alice-i-m-late-i-m-late-1",
+          "alice-snicker-snack-1"
+        ],
+        "handCount": 4,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 12,
+        "maxHp": 14,
+        "space": "L4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 1.14],
+      ["maneuver", -4.3]
+    ],
+    "heroes": ["tomoe-gozen", "alice"]
+  },
+  {
+    "id": "p83",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 1,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "alice",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "L2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 8,
+            "maxHp": 8,
+            "space": "I6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "alice-regroup-2",
+          "alice-claws-that-catch-1",
+          "alice-eat-me-1",
+          "alice-momentous-shift-1",
+          "alice-drink-me-2"
+        ],
+        "handCount": 5,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "L4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 24
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -11],
+      ["maneuver", -17.31]
+    ],
+    "heroes": ["tomoe-gozen", "alice"]
+  },
+  {
+    "id": "p84",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 1,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "alice",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "Y16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Jabberwock",
+            "hp": 4,
+            "maxHp": 8,
+            "space": "Y20",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 1,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 2,
+        "maxHp": 13,
+        "space": "Y11",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 2,
+            "maxHp": 6,
+            "space": "Y15",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": ["dr-jill-trent-gyroscopic-jetpack-2"],
+        "handCount": 1,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -12.45],
+      ["maneuver", -16.63]
+    ],
+    "heroes": ["alice", "dr-jill-trent"]
+  },
+  {
+    "id": "p85",
+    "seat": "p2",
+    "turn": 14,
+    "actions": 1,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "alice",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "Y11",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 1,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "dr-jill-trent",
+        "hp": 2,
+        "maxHp": 13,
+        "space": "Y8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["dr-jill-trent-insightful-deduction-2"],
+        "handCount": 1,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -16.95],
+      ["attack", -987.4]
+    ],
+    "heroes": ["alice", "dr-jill-trent"]
+  },
+  {
+    "id": "p86",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "N28",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "N19",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-the-big-reveal-1",
+          "harry-houdini-sleight-of-hand-1",
+          "harry-houdini-flourish-1",
+          "harry-houdini-set-the-stage-2",
+          "harry-houdini-the-big-reveal-2"
+        ],
+        "handCount": 5,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "dracula",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "N27",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Sisters",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "N31",
+            "down": false,
+            "image": "images/sister_1.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "The Sisters",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "N30",
+            "down": false,
+            "image": "images/sister_2.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 22
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -660.05],
+      ["scheme", -664.11]
+    ],
+    "heroes": ["harry-houdini", "dracula"]
+  },
+  {
+    "id": "p87",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 1,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 5,
+        "maxHp": 14,
+        "space": "N26",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "N19",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-the-big-reveal-1",
+          "harry-houdini-sleight-of-hand-1",
+          "harry-houdini-flourish-1",
+          "harry-houdini-set-the-stage-2",
+          "harry-houdini-the-big-reveal-2",
+          "harry-houdini-sleight-of-hand-2"
+        ],
+        "handCount": 6,
+        "deckCount": 20
+      },
+      "p2": {
+        "heroId": "dracula",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "N27",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Sisters",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "N31",
+            "down": false,
+            "image": "images/sister_1.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "The Sisters",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "N30",
+            "down": false,
+            "image": "images/sister_2.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 22
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -16.63],
+      ["attack", -988.9]
+    ],
+    "heroes": ["harry-houdini", "dracula"]
+  },
+  {
+    "id": "p88",
+    "seat": "p2",
+    "turn": 20,
+    "actions": 2,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "Y8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 3,
+            "maxHp": 6,
+            "space": "Y7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "alice",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "Y6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "alice-claws-that-catch-2",
+          "alice-drink-me-1",
+          "alice-regroup-2",
+          "alice-eat-me-1"
+        ],
+        "handCount": 4,
+        "deckCount": 11
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -15.42],
+      ["maneuver", -16.68]
+    ],
+    "heroes": ["dr-jill-trent", "alice"]
+  },
+  {
+    "id": "p89",
+    "seat": "p2",
+    "turn": 24,
+    "actions": 2,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "dr-jill-trent",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "Y8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Daisy",
+            "hp": 3,
+            "maxHp": 6,
+            "space": "Y7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 9
+      },
+      "p2": {
+        "heroId": "alice",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "Y6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "alice-claws-that-catch-2",
+          "alice-eat-me-1",
+          "alice-i-m-late-i-m-late-3",
+          "alice-jaws-that-bite-2"
+        ],
+        "handCount": 4,
+        "deckCount": 8
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -14.28],
+      ["maneuver", -23.27]
+    ],
+    "heroes": ["dr-jill-trent", "alice"]
+  },
+  {
+    "id": "p90",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 2,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "dracula",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "N29",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk3",
+            "name": "The Sisters",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "N25",
+            "down": false,
+            "image": "images/sister_3.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 1,
+        "maxHp": 14,
+        "space": "N27",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 4,
+            "maxHp": 5,
+            "space": "N33",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-flourish-1",
+          "harry-houdini-an-illusion-of-my-own-design-2",
+          "harry-houdini-misdirection-1",
+          "harry-houdini-grand-escape-3"
+        ],
+        "handCount": 4,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -988.6],
+      ["maneuver", -994.96]
+    ],
+    "heroes": ["dracula", "harry-houdini"]
+  },
+  {
+    "id": "p91",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 1,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "dracula",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "N29",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 1,
+        "maxHp": 14,
+        "space": "N27",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 4,
+            "maxHp": 5,
+            "space": "N33",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-an-illusion-of-my-own-design-2",
+          "harry-houdini-misdirection-1",
+          "harry-houdini-grand-escape-3"
+        ],
+        "handCount": 3,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -988.6],
+      ["maneuver", -999.88]
+    ],
+    "heroes": ["dracula", "harry-houdini"]
+  },
+  {
+    "id": "p92",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "winter-soldier",
+        "hp": 11,
+        "maxHp": 15,
+        "space": "R1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["winter-soldier-feint-2", "winter-soldier-wily-fighting-1"],
+        "handCount": 2,
+        "deckCount": 24
+      },
+      "p2": {
+        "heroId": "medusa",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "I3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I7",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 22
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -9.66],
+      ["attack", -22.07]
+    ],
+    "heroes": ["winter-soldier", "medusa"]
+  },
+  {
+    "id": "p93",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 1,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "winter-soldier",
+        "hp": 11,
+        "maxHp": 15,
+        "space": "R1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-feint-2",
+          "winter-soldier-wily-fighting-1",
+          "winter-soldier-reflex-memories-2"
+        ],
+        "handCount": 3,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "medusa",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "I3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I7",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I5",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 5.17],
+      ["maneuver", -12.41]
+    ],
+    "heroes": ["winter-soldier", "medusa"]
+  },
+  {
+    "id": "p94",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 2,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 12,
+        "maxHp": 16,
+        "space": "B2",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 19
+      },
+      "p2": {
+        "heroId": "wyatt-earp",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "wyatt-earp-gunfight-at-the-o-k-corral-2",
+          "wyatt-earp-bring-em-to-justice-2",
+          "wyatt-earp-i-have-two-guns-one-for-each-of-you-2",
+          "wyatt-earp-you-re-a-daisy-if-you-do-2",
+          "wyatt-earp-you-re-a-daisy-if-you-do-1"
+        ],
+        "handCount": 5,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -13.14],
+      ["maneuver", -17.85]
+    ],
+    "heroes": ["moon-knight", "wyatt-earp"]
+  },
+  {
+    "id": "p95",
+    "seat": "p2",
+    "turn": 10,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "medusa",
+        "hp": 10,
+        "maxHp": 16,
+        "space": "I2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I3",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I6",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "L4",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 11,
+        "maxHp": 15,
+        "space": "I4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-programmed-to-kill-1",
+          "winter-soldier-programmed-to-kill-2",
+          "winter-soldier-reprogram-2",
+          "winter-soldier-without-remorse-2"
+        ],
+        "handCount": 4,
+        "deckCount": 17
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 16.18],
+      ["maneuver", -0.07]
+    ],
+    "heroes": ["medusa", "winter-soldier"]
+  },
+  {
+    "id": "p96",
+    "seat": "p2",
+    "turn": 14,
+    "actions": 2,
+    "mapId": "azuchi-castle",
+    "players": {
+      "p1": {
+        "heroId": "medusa",
+        "hp": 10,
+        "maxHp": 16,
+        "space": "I5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I3",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I6",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "I2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 10,
+        "maxHp": 15,
+        "space": "I4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["winter-soldier-born-in-the-barracks-1"],
+        "handCount": 1,
+        "deckCount": 18
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 4.97],
+      ["maneuver", -20.78]
+    ],
+    "heroes": ["medusa", "winter-soldier"]
+  },
+  {
+    "id": "p97",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "C3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 3,
+            "maxHp": 8,
+            "space": "C6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 7,
+        "maxHp": 16,
+        "space": "C5",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": [
+          "moon-knight-that-s-why-i-always-win-3",
+          "moon-knight-fist-of-khonshu-2"
+        ],
+        "handCount": 2,
+        "deckCount": 20
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -29.55],
+      ["attack", -64.16]
+    ],
+    "heroes": ["wyatt-earp", "moon-knight"]
+  },
+  {
+    "id": "p98",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "R4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 8,
+            "maxHp": 8,
+            "space": "C2",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "C1",
+        "hidden": false,
+        "identity": "moon",
+        "sidekicks": [],
+        "hand": [
+          "moon-knight-that-s-the-part-i-like-1",
+          "moon-knight-travelers-of-the-night-2",
+          "moon-knight-fist-of-khonshu-1",
+          "moon-knight-let-your-insanity-guide-you-1"
+        ],
+        "handCount": 4,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -2.65],
+      ["maneuver", -2.78]
+    ],
+    "heroes": ["wyatt-earp", "moon-knight"]
+  },
+  {
+    "id": "p99",
+    "seat": "p2",
+    "turn": 8,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "winter-soldier",
+        "hp": 13,
+        "maxHp": 15,
+        "space": "A6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "annie-christmas",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "A16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 6,
+            "maxHp": 8,
+            "space": "A12",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "annie-christmas-lagniappe-2",
+          "annie-christmas-lagniappe-3",
+          "annie-christmas-striking-beauty-1",
+          "annie-christmas-the-turn-and-the-river-1"
+        ],
+        "handCount": 4,
+        "deckCount": 20
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 13.23],
+      ["maneuver", -7.52]
+    ],
+    "heroes": ["annie-christmas", "winter-soldier"]
+  },
+  {
+    "id": "p100",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "technodrome",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "Q38",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "chupacabra",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "Q41",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "chupacabra-blood-in-the-air-2",
+          "chupacabra-the-more-they-struggle-1",
+          "chupacabra-wounded-beast-1",
+          "chupacabra-ambush-1",
+          "chupacabra-feint-3"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -21],
+      ["attack", -24.91]
+    ],
+    "heroes": ["chupacabra", "tomoe-gozen"]
+  },
+  {
+    "id": "p101",
+    "seat": "p2",
+    "turn": 22,
+    "actions": 2,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "annie-christmas",
+        "hp": 1,
+        "maxHp": 14,
+        "space": "A7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 3,
+            "maxHp": 8,
+            "space": "A11",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 1,
+        "maxHp": 15,
+        "space": "A12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-reprogram-3",
+          "winter-soldier-marksman-1",
+          "winter-soldier-bionic-arm-1"
+        ],
+        "handCount": 3,
+        "deckCount": 14
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -327.33],
+      ["attack", -657.94]
+    ],
+    "heroes": ["winter-soldier", "annie-christmas"]
+  },
+  {
+    "id": "p102",
+    "seat": "p2",
+    "turn": 22,
+    "actions": 1,
+    "mapId": "alamo",
+    "players": {
+      "p1": {
+        "heroId": "annie-christmas",
+        "hp": 1,
+        "maxHp": 14,
+        "space": "A7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Charlie",
+            "hp": 3,
+            "maxHp": 8,
+            "space": "A11",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 1,
+        "maxHp": 15,
+        "space": "A6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-reprogram-3",
+          "winter-soldier-marksman-1",
+          "winter-soldier-bionic-arm-1",
+          "winter-soldier-marksman-2"
+        ],
+        "handCount": 4,
+        "deckCount": 13
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -668.09],
+      ["attack", -990.4]
+    ],
+    "heroes": ["winter-soldier", "annie-christmas"]
+  },
+  {
+    "id": "p103",
+    "seat": "p2",
+    "turn": 18,
+    "actions": 1,
+    "mapId": "thrilla-in-manilla",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 10,
+        "maxHp": 13,
+        "space": "R3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 3,
+        "maxHp": 15,
+        "space": "R4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-rolling-fog-2",
+          "invisible-man-emerge-from-mist-2"
+        ],
+        "handCount": 2,
+        "deckCount": 14
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -334.02],
+      ["scheme", -347.24]
+    ],
+    "heroes": ["luke-cage", "invisible-man"]
+  },
+  {
+    "id": "p104",
+    "seat": "p2",
+    "turn": 14,
+    "actions": 2,
+    "mapId": "thrilla-in-manilla",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 10,
+        "maxHp": 13,
+        "space": "R3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "invisible-man",
+        "hp": 10,
+        "maxHp": 15,
+        "space": "R1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": ["invisible-man-slip-away-1", "invisible-man-lurking-1"],
+        "handCount": 2,
+        "deckCount": 18
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -0.4],
+      ["maneuver", -11.94]
+    ],
+    "heroes": ["luke-cage", "invisible-man"]
+  },
+  {
+    "id": "p105",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 1,
+    "mapId": "thrilla-in-manilla",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 7,
+        "maxHp": 15,
+        "space": "R3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-vanish-2",
+          "invisible-man-rolling-fog-1",
+          "invisible-man-step-lightly-2",
+          "invisible-man-confound-2"
+        ],
+        "handCount": 4,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "R8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 1,
+            "maxHp": 6,
+            "space": "R1",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 24
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -24.55],
+      ["maneuver", -24.77]
+    ],
+    "heroes": ["invisible-man", "luke-cage"]
+  },
+  {
+    "id": "p106",
+    "seat": "p1",
+    "turn": 7,
+    "actions": 2,
+    "mapId": "thrilla-in-manilla",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 3,
+        "maxHp": 15,
+        "space": "R3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-vanish-2",
+          "invisible-man-rolling-fog-1",
+          "invisible-man-step-lightly-2"
+        ],
+        "handCount": 3,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "R5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 21
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -661.18],
+      ["scheme", -994]
+    ],
+    "heroes": ["invisible-man", "luke-cage"]
+  },
+  {
+    "id": "p107",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 2,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "chupacabra",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "N19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "chupacabra-blood-in-the-air-3",
+          "chupacabra-ravenous-lunge-1",
+          "chupacabra-traveler-of-the-night-2",
+          "chupacabra-wounded-beast-2",
+          "chupacabra-traveler-of-the-night-1"
+        ],
+        "handCount": 5,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "N21",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "N23",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 25
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -23.55],
+      ["attack", -33.25]
+    ],
+    "heroes": ["michelangelo", "chupacabra"]
+  },
+  {
+    "id": "p108",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 2,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "chupacabra",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "Y12",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "chupacabra-tooth-and-tail-3",
+          "chupacabra-wounded-beast-3",
+          "chupacabra-ravenous-lunge-2",
+          "chupacabra-blood-in-the-air-3",
+          "chupacabra-feint-3"
+        ],
+        "handCount": 5,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "doctor-strange",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "Y6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Wong",
+            "hp": 3,
+            "maxHp": 6,
+            "space": "Y9",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 24
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -11.79],
+      ["maneuver", -12.36]
+    ],
+    "heroes": ["doctor-strange", "chupacabra"]
+  },
+  {
+    "id": "p109",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "soho",
+    "players": {
+      "p1": {
+        "heroId": "medusa",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "H7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "H14",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "H8",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "H13",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "H15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-bionic-arm-2",
+          "winter-soldier-a-boy-named-bucky-1",
+          "winter-soldier-reflex-memories-1",
+          "winter-soldier-bionic-arm-3",
+          "winter-soldier-manipulation-2"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -6.35],
+      ["maneuver", -11.57]
+    ],
+    "heroes": ["medusa", "winter-soldier"]
+  },
+  {
+    "id": "p110",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 1,
+    "mapId": "soho",
+    "players": {
+      "p1": {
+        "heroId": "medusa",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "H6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "H7",
+            "down": false,
+            "unplaced": false
+          },
+          {
+            "id": "sk3",
+            "name": "Harpies",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "H14",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "H15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-a-boy-named-bucky-1",
+          "winter-soldier-reflex-memories-1",
+          "winter-soldier-bionic-arm-3",
+          "winter-soldier-manipulation-2"
+        ],
+        "handCount": 4,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -1.14],
+      ["maneuver", -7.25]
+    ],
+    "heroes": ["medusa", "winter-soldier"]
+  },
+  {
+    "id": "p111",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "C3",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "D1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "C1",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-nunchaku-1",
+          "michelangelo-turtle-power-1",
+          "michelangelo-guaranteed-delivery-3",
+          "michelangelo-let-s-go-1"
+        ],
+        "handCount": 4,
+        "deckCount": 26
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -10.02],
+      ["maneuver", -19.35]
+    ],
+    "heroes": ["moon-knight", "michelangelo"]
+  },
+  {
+    "id": "p112",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "moon-knight",
+        "hp": 16,
+        "maxHp": 16,
+        "space": "C4",
+        "hidden": false,
+        "identity": "mr",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 3,
+        "maxHp": 14,
+        "space": "B3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "C3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-turtle-power-1",
+          "michelangelo-hi-yaaaaah-2",
+          "michelangelo-cowabunga-1"
+        ],
+        "handCount": 3,
+        "deckCount": 24
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -27.03],
+      ["maneuver", -41.07]
+    ],
+    "heroes": ["moon-knight", "michelangelo"]
+  },
+  {
+    "id": "p113",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "R2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "T3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-shell-insertion-1",
+          "michelangelo-boisterous-beatdown-3",
+          "michelangelo-shell-insertion-2"
+        ],
+        "handCount": 3,
+        "deckCount": 24
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "R1",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -990.58],
+      ["scheme", -994.94]
+    ],
+    "heroes": ["michelangelo", "moon-knight"]
+  },
+  {
+    "id": "p114",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 2,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "R2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "T3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-hard-hitting-investigation-1",
+          "michelangelo-shell-insertion-1",
+          "michelangelo-boisterous-beatdown-3"
+        ],
+        "handCount": 3,
+        "deckCount": 25
+      },
+      "p2": {
+        "heroId": "moon-knight",
+        "hp": 14,
+        "maxHp": 16,
+        "space": "R1",
+        "hidden": false,
+        "identity": "khonshu",
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 23
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -989.08],
+      ["scheme", -994.94]
+    ],
+    "heroes": ["michelangelo", "moon-knight"]
+  },
+  {
+    "id": "p115",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 2,
+    "mapId": "bprd-hq",
+    "players": {
+      "p1": {
+        "heroId": "winter-soldier",
+        "hp": 1,
+        "maxHp": 15,
+        "space": "R15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-a-boy-named-bucky-2",
+          "winter-soldier-manipulation-1",
+          "winter-soldier-manipulation-2",
+          "winter-soldier-a-boy-named-bucky-1"
+        ],
+        "handCount": 4,
+        "deckCount": 14
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "R25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 12
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -656.08],
+      ["scheme", -1000]
+    ],
+    "heroes": ["winter-soldier", "michelangelo"]
+  },
+  {
+    "id": "p116",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 1,
+    "mapId": "bprd-hq",
+    "players": {
+      "p1": {
+        "heroId": "winter-soldier",
+        "hp": 1,
+        "maxHp": 15,
+        "space": "R15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "winter-soldier-a-boy-named-bucky-2",
+          "winter-soldier-manipulation-1",
+          "winter-soldier-manipulation-2",
+          "winter-soldier-a-boy-named-bucky-1",
+          "winter-soldier-born-in-the-barracks-2"
+        ],
+        "handCount": 5,
+        "deckCount": 13
+      },
+      "p2": {
+        "heroId": "michelangelo",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "R25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 12
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -355.28],
+      ["maneuver", -363.54],
+      ["attack", -989.35]
+    ],
+    "heroes": ["winter-soldier", "michelangelo"]
+  },
+  {
+    "id": "p117",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 2,
+    "mapId": "bprd-hq",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "R28",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "R27",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-cowabunga-3",
+          "michelangelo-cowabunga-2",
+          "michelangelo-let-s-go-3"
+        ],
+        "handCount": 3,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 14,
+        "maxHp": 15,
+        "space": "R31",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 2,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -6.44],
+      ["maneuver", -16.97]
+    ],
+    "heroes": ["michelangelo", "winter-soldier"]
+  },
+  {
+    "id": "p118",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 1,
+    "mapId": "bprd-hq",
+    "players": {
+      "p1": {
+        "heroId": "michelangelo",
+        "hp": 7,
+        "maxHp": 14,
+        "space": "R28",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "April O'Neil",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "R27",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "michelangelo-cowabunga-3",
+          "michelangelo-cowabunga-2",
+          "michelangelo-hi-yaaaaah-1"
+        ],
+        "handCount": 3,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "winter-soldier",
+        "hp": 13,
+        "maxHp": 15,
+        "space": "R31",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 1,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 3.62],
+      ["maneuver", -20.43]
+    ],
+    "heroes": ["michelangelo", "winter-soldier"]
+  },
+  {
+    "id": "p119",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 2,
+    "mapId": "hanging-gardens",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "A31",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "A22",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-the-big-reveal-1",
+          "harry-houdini-flourish-3",
+          "harry-houdini-for-my-next-trick-1",
+          "harry-houdini-grand-escape-3",
+          "harry-houdini-and-the-beautiful-bess-1"
+        ],
+        "handCount": 5,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "A32",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "A27",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 23
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 12.62],
+      ["maneuver", 3.04]
+    ],
+    "heroes": ["luke-cage", "harry-houdini"]
+  },
+  {
+    "id": "p120",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 1,
+    "mapId": "hanging-gardens",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 13,
+        "maxHp": 14,
+        "space": "A28",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "A22",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-for-my-next-trick-1",
+          "harry-houdini-grand-escape-3",
+          "harry-houdini-and-the-beautiful-bess-1",
+          "harry-houdini-misdirection-3",
+          "harry-houdini-flourish-3"
+        ],
+        "handCount": 5,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 8,
+        "maxHp": 13,
+        "space": "A32",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "A27",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 23
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 15.88],
+      ["maneuver", -15.65]
+    ],
+    "heroes": ["luke-cage", "harry-houdini"]
+  },
+  {
+    "id": "p121",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 1,
+    "mapId": "hanging-gardens",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "A22",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "A14",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "A27",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 4,
+            "maxHp": 5,
+            "space": "A13",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-sleight-of-hand-1",
+          "harry-houdini-and-the-beautiful-bess-2",
+          "harry-houdini-an-illusion-of-my-own-design-2",
+          "harry-houdini-grand-escape-2"
+        ],
+        "handCount": 4,
+        "deckCount": 20
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -34.22],
+      ["attack", -667.01]
+    ],
+    "heroes": ["harry-houdini", "luke-cage"]
+  },
+  {
+    "id": "p122",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 2,
+    "mapId": "hanging-gardens",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 11,
+        "maxHp": 13,
+        "space": "A22",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "A14",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "A27",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 4,
+            "maxHp": 5,
+            "space": "A13",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-sleight-of-hand-1",
+          "harry-houdini-and-the-beautiful-bess-2",
+          "harry-houdini-an-illusion-of-my-own-design-2",
+          "harry-houdini-the-big-reveal-2",
+          "harry-houdini-grand-escape-2"
+        ],
+        "handCount": 5,
+        "deckCount": 20
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -664.79],
+      ["maneuver", -673.89]
+    ],
+    "heroes": ["harry-houdini", "luke-cage"]
+  },
+  {
+    "id": "p123",
+    "seat": "p1",
+    "turn": 17,
+    "actions": 1,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "N9",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-witness-my-last-battle-1",
+          "tomoe-gozen-five-against-thousands-1",
+          "tomoe-gozen-flash-of-steel-3",
+          "tomoe-gozen-deeds-of-valor-2",
+          "tomoe-gozen-deeds-of-valor-3"
+        ],
+        "handCount": 5,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "dracula",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "N8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 10
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -323.73],
+      ["maneuver", -347.56]
+    ],
+    "heroes": ["dracula", "tomoe-gozen"]
+  },
+  {
+    "id": "p124",
+    "seat": "p1",
+    "turn": 15,
+    "actions": 1,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "tomoe-gozen",
+        "hp": 6,
+        "maxHp": 14,
+        "space": "N4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "tomoe-gozen-witness-my-last-battle-1",
+          "tomoe-gozen-five-against-thousands-1",
+          "tomoe-gozen-flash-of-steel-3",
+          "tomoe-gozen-a-worthy-opponent-1",
+          "tomoe-gozen-deeds-of-valor-2"
+        ],
+        "handCount": 5,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "dracula",
+        "hp": 9,
+        "maxHp": 13,
+        "space": "N8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk3",
+            "name": "The Sisters",
+            "hp": 1,
+            "maxHp": 1,
+            "space": "N5",
+            "down": false,
+            "image": "images/sister_3.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 12
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 8.71],
+      ["maneuver", -12.19]
+    ],
+    "heroes": ["dracula", "tomoe-gozen"]
+  },
+  {
+    "id": "p125",
+    "seat": "p1",
+    "turn": 19,
+    "actions": 1,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "dracula",
+        "hp": 6,
+        "maxHp": 13,
+        "space": "N21",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "dracula-thirst-for-sustenance-1",
+          "dracula-thirst-for-sustenance-2",
+          "dracula-prey-upon-1"
+        ],
+        "handCount": 3,
+        "deckCount": 8
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "N10",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 13
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -655.9],
+      ["scheme", -1000]
+    ],
+    "heroes": ["tomoe-gozen", "dracula"]
+  },
+  {
+    "id": "p126",
+    "seat": "p1",
+    "turn": 17,
+    "actions": 2,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "dracula",
+        "hp": 7,
+        "maxHp": 13,
+        "space": "N21",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "dracula-feeding-frenzy-1",
+          "dracula-ambush-2",
+          "dracula-thirst-for-sustenance-1",
+          "dracula-do-my-bidding-2"
+        ],
+        "handCount": 4,
+        "deckCount": 10
+      },
+      "p2": {
+        "heroId": "tomoe-gozen",
+        "hp": 4,
+        "maxHp": 14,
+        "space": "N20",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 14
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 2.37],
+      ["attack", -0.27]
+    ],
+    "heroes": ["tomoe-gozen", "dracula"]
+  },
+  {
+    "id": "p127",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 1,
+    "mapId": "yukon-1900",
+    "players": {
+      "p1": {
+        "heroId": "king-arthur",
+        "hp": 14,
+        "maxHp": 18,
+        "space": "Y25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Merlin",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "Y9",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "king-arthur-bewilderment-2",
+          "king-arthur-aid-the-chosen-one-1",
+          "king-arthur-restless-spirits-1",
+          "king-arthur-noble-sacrifice-1"
+        ],
+        "handCount": 4,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 10,
+        "maxHp": 14,
+        "space": "Y24",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 1,
+            "maxHp": 5,
+            "space": "Y17",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 18
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 16.43],
+      ["maneuver", 0.7]
+    ],
+    "heroes": ["king-arthur", "harry-houdini"]
+  },
+  {
+    "id": "p128",
+    "seat": "p1",
+    "turn": 13,
+    "actions": 2,
+    "mapId": "yukon-1900",
+    "players": {
+      "p1": {
+        "heroId": "king-arthur",
+        "hp": 4,
+        "maxHp": 18,
+        "space": "Y25",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Merlin",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "Y9",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "king-arthur-bewilderment-2",
+          "king-arthur-aid-the-chosen-one-1",
+          "king-arthur-command-the-storms-1",
+          "king-arthur-the-lady-of-the-lake-1"
+        ],
+        "handCount": 4,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 8,
+        "maxHp": 14,
+        "space": "Y23",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 1,
+            "maxHp": 5,
+            "space": "Y17",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 14
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 3.62],
+      ["maneuver", -2.23],
+      ["scheme", -330.09]
+    ],
+    "heroes": ["king-arthur", "harry-houdini"]
+  },
+  {
+    "id": "p129",
+    "seat": "p1",
+    "turn": 11,
+    "actions": 2,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 6,
+        "maxHp": 15,
+        "space": "N8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-reign-of-terror-2",
+          "invisible-man-into-thin-air-1"
+        ],
+        "handCount": 2,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 11,
+        "maxHp": 20,
+        "space": "N18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 15
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -10.64],
+      ["scheme", -15.43]
+    ],
+    "heroes": ["invisible-man", "she-hulk"]
+  },
+  {
+    "id": "p130",
+    "seat": "p1",
+    "turn": 11,
+    "actions": 1,
+    "mapId": "streets-of-novigrad",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 6,
+        "maxHp": 15,
+        "space": "N17",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-reign-of-terror-2",
+          "invisible-man-into-thin-air-1",
+          "invisible-man-confound-1"
+        ],
+        "handCount": 3,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 11,
+        "maxHp": 20,
+        "space": "N18",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 15
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 0.26],
+      ["scheme", -13.93],
+      ["maneuver", -15.67]
+    ],
+    "heroes": ["invisible-man", "she-hulk"]
+  },
+  {
+    "id": "p131",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 1,
+    "mapId": "yukon-1900",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 9,
+        "maxHp": 14,
+        "space": "Y6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "Y7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-vanishing-act-2",
+          "harry-houdini-vanishing-act-1",
+          "harry-houdini-the-big-reveal-1"
+        ],
+        "handCount": 3,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "king-arthur",
+        "hp": 10,
+        "maxHp": 18,
+        "space": "Y8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Merlin",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "Y15",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -16.4],
+      ["maneuver", -21.46]
+    ],
+    "heroes": ["harry-houdini", "king-arthur"]
+  },
+  {
+    "id": "p132",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "yukon-1900",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 9,
+        "maxHp": 14,
+        "space": "Y6",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "Y7",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-vanishing-act-2",
+          "harry-houdini-flourish-2",
+          "harry-houdini-vanishing-act-1",
+          "harry-houdini-the-big-reveal-1"
+        ],
+        "handCount": 4,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "king-arthur",
+        "hp": 13,
+        "maxHp": 18,
+        "space": "Y8",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Merlin",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "Y15",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 21
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -10.24],
+      ["maneuver", -21.9]
+    ],
+    "heroes": ["harry-houdini", "king-arthur"]
+  },
+  {
+    "id": "p133",
+    "seat": "p1",
+    "turn": 19,
+    "actions": 2,
+    "mapId": "white-house",
+    "players": {
+      "p1": {
+        "heroId": "harry-houdini",
+        "hp": 2,
+        "maxHp": 14,
+        "space": "H7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "harry-houdini-the-big-reveal-2",
+          "harry-houdini-misdirection-3",
+          "harry-houdini-set-the-stage-1",
+          "harry-houdini-sleight-of-hand-2",
+          "harry-houdini-and-the-beautiful-bess-2"
+        ],
+        "handCount": 5,
+        "deckCount": 4
+      },
+      "p2": {
+        "heroId": "she-hulk",
+        "hp": 4,
+        "maxHp": 20,
+        "space": "H5",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 9
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -655.53],
+      ["attack", -660.7]
+    ],
+    "heroes": ["she-hulk", "harry-houdini"]
+  },
+  {
+    "id": "p134",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "white-house",
+    "players": {
+      "p1": {
+        "heroId": "she-hulk",
+        "hp": 20,
+        "maxHp": 20,
+        "space": "H24",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 14,
+        "maxHp": 14,
+        "space": "H4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 5,
+            "maxHp": 5,
+            "space": "H1",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-flourish-2",
+          "harry-houdini-grand-escape-3",
+          "harry-houdini-vanishing-act-2",
+          "harry-houdini-for-my-next-trick-1",
+          "harry-houdini-and-the-beautiful-bess-2"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -37.33],
+      ["attack", -46.7]
+    ],
+    "heroes": ["harry-houdini", "she-hulk"]
+  },
+  {
+    "id": "p135",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 1,
+    "mapId": "white-house",
+    "players": {
+      "p1": {
+        "heroId": "she-hulk",
+        "hp": 20,
+        "maxHp": 20,
+        "space": "H24",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "harry-houdini",
+        "hp": 3,
+        "maxHp": 14,
+        "space": "H4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Bess",
+            "hp": 4,
+            "maxHp": 5,
+            "space": "H3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "harry-houdini-vanishing-act-2",
+          "harry-houdini-and-the-beautiful-bess-2",
+          "harry-houdini-sleight-of-hand-2",
+          "harry-houdini-flourish-4"
+        ],
+        "handCount": 4,
+        "deckCount": 18
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -48.77],
+      ["maneuver", -59.36]
+    ],
+    "heroes": ["harry-houdini", "she-hulk"]
+  },
+  {
+    "id": "p136",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 1,
+    "mapId": "yukon-1900",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "Y4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 5,
+            "maxHp": 8,
+            "space": "Y6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "black-panther",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "Y1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-stalking-panther-2",
+          "black-panther-microweave-mesh-1",
+          "black-panther-regroup-2"
+        ],
+        "handCount": 3,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -12.37],
+      ["maneuver", -14.9]
+    ],
+    "heroes": ["wyatt-earp", "black-panther"]
+  },
+  {
+    "id": "p137",
+    "seat": "p2",
+    "turn": 6,
+    "actions": 2,
+    "mapId": "yukon-1900",
+    "players": {
+      "p1": {
+        "heroId": "wyatt-earp",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "Y4",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Doc Holliday",
+            "hp": 8,
+            "maxHp": 8,
+            "space": "Y6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "black-panther",
+        "hp": 11,
+        "maxHp": 14,
+        "space": "Y1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "black-panther-wakanda-forever-1",
+          "black-panther-stalking-panther-2",
+          "black-panther-microweave-mesh-1",
+          "black-panther-regroup-2"
+        ],
+        "handCount": 4,
+        "deckCount": 22
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", -0.55],
+      ["maneuver", -16.1]
+    ],
+    "heroes": ["wyatt-earp", "black-panther"]
+  },
+  {
+    "id": "p138",
+    "seat": "p1",
+    "turn": 11,
+    "actions": 1,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 2,
+        "maxHp": 15,
+        "space": "Y16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "sinbad-by-fortune-and-fate-2",
+          "sinbad-by-fortune-and-fate-1",
+          "sinbad-voyage-to-the-valley-of-the-giant-snakes-1",
+          "sinbad-voyage-to-the-city-of-the-king-of-serendib-1",
+          "sinbad-exploit-2"
+        ],
+        "handCount": 5,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 6,
+        "maxHp": 13,
+        "space": "Y13",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "Y15",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -18.59],
+      ["attack", -333.56]
+    ],
+    "heroes": ["sinbad", "luke-cage"]
+  },
+  {
+    "id": "p139",
+    "seat": "p2",
+    "turn": 16,
+    "actions": 1,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 2,
+        "maxHp": 13,
+        "space": "Y2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "Y6",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 3,
+        "deckCount": 15
+      },
+      "p2": {
+        "heroId": "sinbad",
+        "hp": 9,
+        "maxHp": 15,
+        "space": "Y3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "sinbad-riches-beyond-compare-1",
+          "sinbad-riches-beyond-compare-2",
+          "sinbad-toil-and-danger-4"
+        ],
+        "handCount": 3,
+        "deckCount": 9
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 3.36],
+      ["maneuver", 2.23]
+    ],
+    "heroes": ["luke-cage", "sinbad"]
+  },
+  {
+    "id": "p140",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 1,
+    "mapId": "yukon",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 7,
+        "maxHp": 13,
+        "space": "Y16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "Y9",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "sinbad",
+        "hp": 9,
+        "maxHp": 15,
+        "space": "Y7",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "sinbad-voyage-to-the-valley-of-the-giant-snakes-1",
+          "sinbad-voyage-to-the-creature-with-eyes-like-coals-of-fire-1",
+          "sinbad-riches-beyond-compare-1",
+          "sinbad-regroup-2"
+        ],
+        "handCount": 4,
+        "deckCount": 13
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -9.98],
+      ["attack", -13.99]
+    ],
+    "heroes": ["luke-cage", "sinbad"]
+  },
+  {
+    "id": "p141",
+    "seat": "p2",
+    "turn": 12,
+    "actions": 1,
+    "mapId": "king-solomons-mine",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "M20",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "M14",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 3,
+            "maxHp": 7,
+            "space": "M23",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "raptors-they-remember-4",
+          "raptors-they-remember-2",
+          "raptors-coordinated-attack-pattern-1",
+          "raptors-clever-girl-1"
+        ],
+        "handCount": 4,
+        "deckCount": 17
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -32.29],
+      ["scheme", -42.95]
+    ],
+    "heroes": ["sinbad", "raptors"]
+  },
+  {
+    "id": "p142",
+    "seat": "p2",
+    "turn": 14,
+    "actions": 2,
+    "mapId": "king-solomons-mine",
+    "players": {
+      "p1": {
+        "heroId": "sinbad",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "M20",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 6,
+        "deckCount": 16
+      },
+      "p2": {
+        "heroId": "raptors",
+        "hp": 2,
+        "maxHp": 7,
+        "space": "M14",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 3,
+            "maxHp": 7,
+            "space": "M23",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "raptors-they-remember-4",
+          "raptors-they-remember-2",
+          "raptors-coordinated-attack-pattern-1",
+          "raptors-clever-girl-1"
+        ],
+        "handCount": 4,
+        "deckCount": 16
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -669.7],
+      ["scheme", -1000]
+    ],
+    "heroes": ["sinbad", "raptors"]
+  },
+  {
+    "id": "p143",
+    "seat": "p2",
+    "turn": 2,
+    "actions": 2,
+    "mapId": "king-solomons-mine",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 7,
+        "maxHp": 7,
+        "space": "M15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "M13",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "M12",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 7,
+        "deckCount": 23
+      },
+      "p2": {
+        "heroId": "sinbad",
+        "hp": 15,
+        "maxHp": 15,
+        "space": "M10",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Porter",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "M8",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "sinbad-exploit-2",
+          "sinbad-feint-2",
+          "sinbad-voyage-to-the-valley-of-the-giant-snakes-1",
+          "sinbad-feint-1",
+          "sinbad-voyage-to-the-cannibals-with-the-root-of-madness-1"
+        ],
+        "handCount": 5,
+        "deckCount": 25
+      }
+    },
+    "bot": "attack",
+    "scores": [
+      ["attack", 5.1],
+      ["maneuver", -0.31]
+    ],
+    "heroes": ["raptors", "sinbad"]
+  },
+  {
+    "id": "p144",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 1,
+    "mapId": "king-solomons-mine",
+    "players": {
+      "p1": {
+        "heroId": "raptors",
+        "hp": 5,
+        "maxHp": 7,
+        "space": "M9",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Raptor",
+            "hp": 3,
+            "maxHp": 7,
+            "space": "M13",
+            "down": false,
+            "image": "images/delta.webp",
+            "unplaced": false
+          },
+          {
+            "id": "sk2",
+            "name": "Raptor",
+            "hp": 7,
+            "maxHp": 7,
+            "space": "M11",
+            "down": false,
+            "image": "images/charlie.webp",
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "sinbad",
+        "hp": 12,
+        "maxHp": 15,
+        "space": "M10",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "The Porter",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "M8",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": [
+          "sinbad-voyage-to-the-cannibals-with-the-root-of-madness-1",
+          "sinbad-riches-beyond-compare-1"
+        ],
+        "handCount": 2,
+        "deckCount": 24
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", 5.98],
+      ["scheme", -0.9]
+    ],
+    "heroes": ["raptors", "sinbad"]
+  },
+  {
+    "id": "p145",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 2,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "R2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "B3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "deadman-danny",
+        "hp": 7,
+        "maxHp": 16,
+        "space": "C3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "deadman-danny-hard-sell-1",
+          "deadman-danny-strix-salvo-4",
+          "deadman-danny-hard-sell-3",
+          "deadman-danny-killer-deal-1"
+        ],
+        "handCount": 4,
+        "deckCount": 24
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -17.2],
+      ["scheme", -359.99]
+    ],
+    "heroes": ["deadman-danny", "luke-cage"]
+  },
+  {
+    "id": "p146",
+    "seat": "p2",
+    "turn": 4,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "luke-cage",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "R2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 4,
+            "maxHp": 6,
+            "space": "B3",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "deadman-danny",
+        "hp": 7,
+        "maxHp": 16,
+        "space": "C2",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "deadman-danny-hard-sell-1",
+          "deadman-danny-strix-salvo-4",
+          "deadman-danny-hard-sell-3",
+          "deadman-danny-killer-deal-1",
+          "deadman-danny-strix-salvo-1"
+        ],
+        "handCount": 5,
+        "deckCount": 23
+      }
+    },
+    "bot": "scheme",
+    "scores": [
+      ["scheme", -25.86],
+      ["maneuver", -32.64]
+    ],
+    "heroes": ["deadman-danny", "luke-cage"]
+  },
+  {
+    "id": "p147",
+    "seat": "p1",
+    "turn": 3,
+    "actions": 1,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "deadman-danny",
+        "hp": 10,
+        "maxHp": 16,
+        "space": "C3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "deadman-danny-crash-landing-2",
+          "deadman-danny-crash-landing-1",
+          "deadman-danny-walking-hazard-1",
+          "deadman-danny-strix-salvo-4",
+          "deadman-danny-hard-sell-2",
+          "deadman-danny-warranty-void-1"
+        ],
+        "handCount": 6,
+        "deckCount": 22
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "R1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "R4",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 25
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -7.65],
+      ["scheme", -35.72]
+    ],
+    "heroes": ["luke-cage", "deadman-danny"]
+  },
+  {
+    "id": "p148",
+    "seat": "p1",
+    "turn": 5,
+    "actions": 2,
+    "mapId": "santas-workshop",
+    "players": {
+      "p1": {
+        "heroId": "deadman-danny",
+        "hp": 4,
+        "maxHp": 16,
+        "space": "C3",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "deadman-danny-crash-landing-2",
+          "deadman-danny-crash-landing-1",
+          "deadman-danny-walking-hazard-1",
+          "deadman-danny-strix-salvo-4",
+          "deadman-danny-hard-sell-2",
+          "deadman-danny-warranty-void-1",
+          "deadman-danny-strix-salvo-2"
+        ],
+        "handCount": 7,
+        "deckCount": 21
+      },
+      "p2": {
+        "heroId": "luke-cage",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "R1",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [
+          {
+            "id": "sk1",
+            "name": "Misty Knight",
+            "hp": 6,
+            "maxHp": 6,
+            "space": "R4",
+            "down": false,
+            "unplaced": false
+          }
+        ],
+        "hand": null,
+        "handCount": 5,
+        "deckCount": 22
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -366.37],
+      ["scheme", -1000]
+    ],
+    "heroes": ["luke-cage", "deadman-danny"]
+  },
+  {
+    "id": "p149",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 2,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 12,
+        "maxHp": 15,
+        "space": "T16",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-emerge-from-mist-1",
+          "invisible-man-emerge-from-mist-2",
+          "invisible-man-reign-of-terror-2"
+        ],
+        "handCount": 3,
+        "deckCount": 18
+      },
+      "p2": {
+        "heroId": "blackbeard",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "T19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 18
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -1.44],
+      ["scheme", -25.15]
+    ],
+    "heroes": ["blackbeard", "invisible-man"]
+  },
+  {
+    "id": "p150",
+    "seat": "p1",
+    "turn": 9,
+    "actions": 1,
+    "mapId": "tsing-shan-monastery",
+    "players": {
+      "p1": {
+        "heroId": "invisible-man",
+        "hp": 12,
+        "maxHp": 15,
+        "space": "T15",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": [
+          "invisible-man-emerge-from-mist-1",
+          "invisible-man-emerge-from-mist-2",
+          "invisible-man-reign-of-terror-2",
+          "invisible-man-vanish-1"
+        ],
+        "handCount": 4,
+        "deckCount": 17
+      },
+      "p2": {
+        "heroId": "blackbeard",
+        "hp": 13,
+        "maxHp": 13,
+        "space": "T19",
+        "hidden": false,
+        "identity": null,
+        "sidekicks": [],
+        "hand": null,
+        "handCount": 4,
+        "deckCount": 18
+      }
+    },
+    "bot": "maneuver",
+    "scores": [
+      ["maneuver", -4.63],
+      ["scheme", -32.56]
+    ],
+    "heroes": ["blackbeard", "invisible-man"]
+  }
+]

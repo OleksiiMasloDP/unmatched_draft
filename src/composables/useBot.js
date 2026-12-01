@@ -168,6 +168,7 @@ export function useBot(options = {}) {
     }
   };
 
+  let tries = { key: "", count: {} };
   let inSim = false;
   let simTurn = -1;
   let saveSim = null;
@@ -191,7 +192,7 @@ export function useBot(options = {}) {
     ...(LEVEL_WEIGHTS[game.botLevel] || {}),
     ...(game.weights?.[seat] || game.weights?.all || {}),
   });
-  const honest = (bot) => weightsOf(bot).honest !== false;
+  const honest = (bot) => weightsOf(bot).honest === true;
 
   const peek = (bot) => {
     const hand = handOf(other(bot));
@@ -1447,9 +1448,23 @@ export function useBot(options = {}) {
     return null;
   };
 
+  const go = (name) => {
+    if (!inSim) tries.count[name] = (tries.count[name] || 0) + 1;
+    if (name === "attack") return engine.doAttack();
+    if (name === "scheme") return engine.doScheme();
+    return engine.doManeuver();
+  };
+
   const act = (bot) => {
     if (!inSim) planned = null;
     const available = { ...engine.availableActions(true) };
+    if (!inSim) {
+      const now = `${game.turnNo}:${game.actions}`;
+      if (tries.key !== now) tries = { key: now, count: {} };
+      for (const name of ["attack", "scheme", "maneuver"]) {
+        if ((tries.count[name] || 0) >= 2) available[name] = false;
+      }
+    }
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) available.attack = false;
     const state = plan(bot);
@@ -1473,15 +1488,13 @@ export function useBot(options = {}) {
         pending = null;
         planned = { index: 0, list: found.overrides, turn: game.turnNo };
         trace(`lethal ${found.action}`);
-        return found.action === "attack"
-          ? engine.doAttack()
-          : engine.doScheme();
+        return found.action === "attack" ? go("attack") : go("scheme");
       }
     }
-    if (state.finisher && available.scheme) return engine.doScheme();
+    if (state.finisher && available.scheme) return go("scheme");
     const kill = lethalMove(bot, available);
-    if (kill === "scheme") return engine.doScheme();
-    if (kill === "attack") return engine.doAttack();
+    if (kill === "scheme") return go("scheme");
+    if (kill === "attack") return go("attack");
     const desperate =
       fatigueEdge(bot) < 0 && (game.players[bot].deck || []).length <= 4;
     if (
@@ -1498,15 +1511,15 @@ export function useBot(options = {}) {
       knowledge(bot).noDefense >= 0.6 &&
       hand.some(fitDefense)
     ) {
-      return engine.doAttack();
+      return go("attack");
     }
     if (game.turnNo === 1 && available.maneuver && turnManeuvers < 2) {
       turnManeuvers += 1;
-      return engine.doManeuver();
+      return go("maneuver");
     }
     if (state.turtle && available.maneuver) {
       turnManeuvers += 1;
-      return engine.doManeuver();
+      return go("maneuver");
     }
     const me = fightersOf(bot).find((item) => item.isHero);
     const lowHp = !!me && me.hp <= Math.max(5, (me.max || 14) * 0.4);
@@ -1605,10 +1618,10 @@ export function useBot(options = {}) {
         }
         pending = null;
         planned = { index: 0, list: result.overrides, turn: game.turnNo };
-        if (result.action === "attack") return engine.doAttack();
-        if (result.action === "scheme") return engine.doScheme();
+        if (result.action === "attack") return go("attack");
+        if (result.action === "scheme") return go("scheme");
         turnManeuvers += 1;
-        return engine.doManeuver();
+        return go("maneuver");
       }
     }
     options.sort((a, b) => b[1] - a[1]);
@@ -1619,12 +1632,12 @@ export function useBot(options = {}) {
       available.attack &&
       hand.length < 6
     ) {
-      return engine.doAttack();
+      return go("attack");
     }
-    if (pick === "attack") return engine.doAttack();
-    if (pick === "scheme") return engine.doScheme();
+    if (pick === "attack") return go("attack");
+    if (pick === "scheme") return go("scheme");
     turnManeuvers += 1;
-    return engine.doManeuver();
+    return go("maneuver");
   };
 
   const search = createSearch({
@@ -1674,7 +1687,7 @@ export function useBot(options = {}) {
     graphNow = null;
     const bot = game.bot;
     if (!bot) return;
-    store = loadBotData();
+    store = loadBotData({ taught: weightsOf(bot).taught !== false });
     currentStore = store;
     profile = profileOf(bot);
     if (game.phase === "mulligan" && game.mulligan) {

@@ -56,6 +56,31 @@
             <PackCard :card="current.card" />
             <span class="bt-owner">{{ heroName(current.card.heroId) }}</span>
           </div>
+          <div v-else-if="current.kind === 'position'" class="bt-pos">
+            <GameBoard
+              :map="getMap(current.pos.mapId)"
+              :players="current.pos.players"
+            />
+            <div class="bt-sides">
+              <span
+                v-for="side in ['p1', 'p2']"
+                :key="side"
+                :class="{ me: side === current.pos.seat }"
+              >
+                <b>{{ heroName(current.pos.players[side].heroId) }}</b>
+                ❤ {{ current.pos.players[side].hp }} · 🂠
+                {{ current.pos.players[side].handCount }} · 📚
+                {{ current.pos.players[side].deckCount }}
+              </span>
+            </div>
+            <div class="bt-hand">
+              <PackCard
+                v-for="id in current.pos.players[current.pos.seat].hand"
+                :key="id"
+                :card="cardOf(id)"
+              />
+            </div>
+          </div>
           <div v-else class="bt-pair">
             <div>
               <img :src="current.pair[0].image" :alt="current.pair[0].name" />
@@ -130,6 +155,10 @@
         </button>
         <span v-if="flash" class="bt-flash">{{ flash }}</span>
       </div>
+      <div v-if="verdict" class="bt-verdict" :class="{ ok: verdict.same }">
+        {{ verdict.same ? L.botSame : L.botOther }}
+        <b>{{ verdict.label }}</b>
+      </div>
     </div>
   </div>
 </template>
@@ -139,9 +168,13 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { everyHero } from "../../packDraftData";
 import PackCard from "../PackCard.vue";
+import GameBoard from "../GameBoard.vue";
+import { getMap } from "../../gameMaps";
+import { getCard } from "../../gameDecks";
 import {
   answer,
   exportTrainer,
+  positionQuestions,
   questionBank,
   resetTrainer,
   setNote,
@@ -162,6 +195,9 @@ const dict = {
     kind_hero: "Heroes",
     kind_card: "Cards",
     kind_matchup: "Matchups",
+    kind_position: "Positions",
+    botSame: "The bot agrees:",
+    botOther: "The bot would pick:",
     anyHero: "Any hero",
     dunno: "Don't know",
     later: "Later",
@@ -184,6 +220,9 @@ const dict = {
     kind_hero: "Герої",
     kind_card: "Карти",
     kind_matchup: "Матчапи",
+    kind_position: "Позиції",
+    botSame: "Бот згоден:",
+    botOther: "Бот обрав би:",
     anyHero: "Будь-який герой",
     dunno: "Не знаю",
     later: "Пізніше",
@@ -200,8 +239,15 @@ const dict = {
 };
 const L = computed(() => dict[lang.value]);
 
-const kinds = ["all", "tactic", "hero", "card", "matchup"];
-const bank = questionBank();
+const kinds = ["all", "position", "tactic", "hero", "card", "matchup"];
+const positions = ref([]);
+const bank = computed(() => [
+  ...questionBank(),
+  ...positionQuestions(positions.value),
+]);
+const cardOf = (id) => getCard(id) || { id, name: id };
+const verdict = ref(null);
+let verdictTimer = null;
 const heroes = [...everyHero].sort((a, b) => a.name.localeCompare(b.name));
 const heroName = (id) => everyHero.find((hero) => hero.id === id)?.name ?? "";
 
@@ -222,7 +268,7 @@ const fits = (item, wanted) =>
   (!heroId.value || item.heroes.includes(heroId.value));
 
 const leftOf = (wanted) =>
-  bank.filter((item) => open(item) && fits(item, wanted)).length;
+  bank.value.filter((item) => open(item) && fits(item, wanted)).length;
 
 const answeredCount = computed(
   () =>
@@ -237,11 +283,13 @@ const hasNote = computed(
 
 const optLabel = (item) => item[lang.value];
 
-const SHARE = { tactic: 4, hero: 3, card: 2.5, matchup: 1 };
+const SHARE = { position: 4, tactic: 4, hero: 3, card: 2.5, matchup: 1 };
 
 const next = () => {
   noteOpen.value = false;
-  const pool = bank.filter((item) => open(item) && fits(item, kind.value));
+  const pool = bank.value.filter(
+    (item) => open(item) && fits(item, kind.value),
+  );
   const fresh = pool.filter((item) => !later_.value.has(item.id));
   const source = fresh.length ? fresh : pool;
   if (!fresh.length) later_.value = new Set();
@@ -296,6 +344,13 @@ const pick = (value) => {
   if (!current.value || fly.value) return;
   saveNote();
   answer(current.value.id, value);
+  if (current.value.kind === "position" && value !== "skip") {
+    const bot = current.value.pos.bot;
+    const item = current.value.options.find((entry) => entry.value === bot);
+    verdict.value = { same: bot === value, label: item ? optLabel(item) : bot };
+    clearTimeout(verdictTimer);
+    verdictTimer = setTimeout(() => (verdict.value = null), 2500);
+  }
   history.value.push(current.value);
   if (history.value.length > 30) history.value.shift();
   streak.value = value === "skip" ? streak.value : streak.value + 1;
@@ -408,8 +463,14 @@ const resetAll = () => {
   next();
 };
 
-onMounted(() => {
+onMounted(async () => {
   next();
+  try {
+    positions.value = (await import("../../botPositions.json")).default;
+  } catch {
+    positions.value = [];
+  }
+  if (!current.value || current.value.kind !== "position") next();
   window.addEventListener("keydown", onKey);
 });
 onUnmounted(() => window.removeEventListener("keydown", onKey));
@@ -595,6 +656,51 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   margin-top: 6px;
   color: #94a3b8;
   font-size: 13px;
+}
+.bt-pos {
+  margin-top: 16px;
+}
+.bt-pos :deep(.game-board) {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.bt-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+.bt-sides .me {
+  color: #fde68a;
+}
+.bt-hand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+  pointer-events: none;
+}
+.bt-verdict {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #451a03;
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+  font-size: 14px;
+  z-index: 20;
+}
+.bt-verdict.ok {
+  background: #052e16;
+  border-color: #22c55e;
+  color: #bbf7d0;
 }
 .bt-pair {
   display: flex;
