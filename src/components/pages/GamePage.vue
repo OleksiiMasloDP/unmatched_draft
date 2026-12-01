@@ -322,15 +322,6 @@
             <ActionIcon name="maneuver" />{{ t("gameManeuver") }}
           </button>
           <button
-            v-if="canBoost"
-            class="btn btn-sm action-btn game-boost"
-            :class="{ 'is-on': boostOpen }"
-            :disabled="!canBoost"
-            @click="boostOpen = !boostOpen"
-          >
-            <ActionIcon name="boost" />{{ t("gameBoost") }}
-          </button>
-          <button
             class="btn btn-warning btn-sm action-btn"
             :disabled="!available.scheme"
             @click="doScheme"
@@ -417,6 +408,13 @@
           @click="answerPrompt(null)"
         >
           {{ t(spacePrompt.left ? "gameStopMove" : "gameSkip") }}
+        </button>
+        <button
+          v-if="canBoost"
+          class="btn btn-sm action-btn game-boost"
+          @click="boostOpen = true"
+        >
+          <ActionIcon name="boost" />{{ t("gameBoost") }}
         </button>
         <button
           v-if="spacePrompt.undo"

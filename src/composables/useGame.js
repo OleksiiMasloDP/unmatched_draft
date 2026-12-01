@@ -2397,6 +2397,21 @@ function* maneuverMoves(me, resume = null) {
       prompt.fighter = fighter;
       prompt.left = left;
       prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
+      if (cycling(fighter)) {
+        const foe = other(me);
+        prompt.burn = Object.fromEntries(
+          [...hops.keys()].map((id) => [
+            id,
+            fightersOf(foe).filter(
+              (target) =>
+                !burned.has(target) &&
+                burnPath(me, spaceOf(me), id).includes(
+                  fighterSpace(foe, target),
+                ),
+            ).length,
+          ]),
+        );
+      }
       prompt.undo = true;
       const answer = yield prompt;
       if (answer && typeof answer === "object") {

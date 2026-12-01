@@ -868,6 +868,16 @@ export function useBot(options = {}) {
     if (!options.length) return null;
     const title = prompt.title;
     const state = plan(bot);
+    if (prompt.burn && game.players[bot].heroId === "ghost-rider") {
+      const hero = fightersOf(bot).find((item) => item.isHero);
+      const stand = hero || { attack: "melee", move: 4, hp: 1, max: 1 };
+      return bestBy(
+        options,
+        (id) =>
+          (prompt.burn[id] || 0) * 100 +
+          positionScore(stand, id, bot, state.turtle),
+      );
+    }
     if (title === "promptTeamTactics") {
       const own = fightersOf(bot).map((item) => item.space);
       const hero = fightersOf(bot).find((item) => item.isHero);
@@ -1153,6 +1163,8 @@ export function useBot(options = {}) {
     const state = plan(bot);
     if (title === "promptAttackCard") {
       if (!options.length) return [];
+      const burn = riderAttack(options, bot);
+      if (burn) return [burn.id];
       if (weightsOf(bot).live !== false) {
         options = options.map((card) => {
           const value = engine.previewValue(bot, card.id);
@@ -1298,6 +1310,8 @@ export function useBot(options = {}) {
     }
     if (title === "promptSchemeCard") {
       if (!options.length) return [];
+      const fire = riderScheme(options, bot);
+      if (fire) return [fire.id];
       return [
         options.reduce((a, b) =>
           schemeValue(b, bot) > schemeValue(a, bot) ? b : a,
@@ -1385,7 +1399,7 @@ export function useBot(options = {}) {
       case "promptStealDiscard":
         return hand >= 4;
       case "promptHellCycle":
-        return (game.players[bot].hellfire || 0) >= 2;
+        return (game.players[bot].hellfire || 0) >= 1;
       default:
         return true;
     }
@@ -1543,6 +1557,45 @@ export function useBot(options = {}) {
     return null;
   };
 
+  const isRider = (bot) => game.players[bot]?.heroId === "ghost-rider";
+  const riderMoved = (bot) => {
+    const start = game.turnStarts?.[bot]?.hero;
+    return start !== undefined && start !== game.players[bot].space;
+  };
+  const riderAttack = (options, bot) => {
+    if (!isRider(bot) || !riderMoved(bot)) return null;
+    return options.find((card) => card.key === "the-wicked-will-burn") || null;
+  };
+  const riderScheme = (options, bot) => {
+    if (!isRider(bot)) return null;
+    const fire = game.players[bot].hellfire || 0;
+    const chains = options.find((card) => card.key === "chains-of-hellfire");
+    if (chains && fire <= 2) return chains;
+    return options.find((card) => card.key === "hell-rides-with-me") || null;
+  };
+  const riderPlan = (bot, available, hand) => {
+    const fire = game.players[bot].hellfire || 0;
+    const schemes = hand.filter((card) => card.value === null);
+    if (
+      available.scheme &&
+      riderScheme(schemes, bot) &&
+      (fire <= 2 || !available.maneuver)
+    ) {
+      return "scheme";
+    }
+    const burnAttack =
+      available.attack &&
+      riderMoved(bot) &&
+      hand.some((card) => card.key === "the-wicked-will-burn");
+    if (burnAttack) return "attack";
+    if (available.maneuver && (fire > 0 || !available.scheme)) {
+      return "maneuver";
+    }
+    if (available.scheme && schemes.length) return "scheme";
+    if (available.maneuver) return "maneuver";
+    return available.attack ? "attack" : null;
+  };
+
   const go = (name) => {
     if (!inSim) tries.count[name] = (tries.count[name] || 0) + 1;
     if (name === "attack") return engine.doAttack();
@@ -1590,6 +1643,13 @@ export function useBot(options = {}) {
     const kill = lethalMove(bot, available);
     if (kill === "scheme") return go("scheme");
     if (kill === "attack") return go("attack");
+    if (isRider(bot)) {
+      const pick = riderPlan(bot, available, hand);
+      if (pick) {
+        if (pick === "maneuver") turnManeuvers += 1;
+        return go(pick);
+      }
+    }
     const desperate =
       fatigueEdge(bot) < 0 && (game.players[bot].deck || []).length <= 4;
     const firstHero =
