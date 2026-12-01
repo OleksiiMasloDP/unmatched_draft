@@ -11,6 +11,7 @@ const startHandOf = (heroId) => (heroId === "michelangelo" ? 3 : START_HAND);
 const handLimitOf = (heroId) => (heroId === "michelangelo" ? 3 : HAND_LIMIT);
 const ACTIONS_PER_TURN = 2;
 const HELLFIRE_MAX = 5;
+const TRAP_SUPPLY = 8;
 const EXHAUSTION_DAMAGE = 2;
 
 function computeDistances(map, spaceById) {
@@ -81,6 +82,7 @@ const game = reactive({
   mulligan: null,
   toss: null,
   tokens: [],
+  traps: [],
   fog: [],
   question: { p1: null, p2: null },
   startPick: null,
@@ -104,6 +106,7 @@ const turnFlags = {
   played: { p1: 0, p2: 0 },
   heroBonus: { p1: 0, p2: 0 },
   maneuvered: { p1: false, p2: false },
+  taken: { p1: 0, p2: 0 },
 };
 
 function resetTurnFlags() {
@@ -118,6 +121,7 @@ function resetTurnFlags() {
   turnFlags.played = { p1: 0, p2: 0 };
   turnFlags.heroBonus = { p1: 0, p2: 0 };
   turnFlags.maneuvered = { p1: false, p2: false };
+  turnFlags.taken = { p1: 0, p2: 0 };
 }
 
 let activeCard = null;
@@ -292,6 +296,7 @@ function isPinned(player) {
 
 function reach(player, steps, through = false) {
   if (isPinned(player)) return [];
+  const traps = enemyTraps(player);
   const start = spaceOf(player);
   const foes = through ? [] : occupiedBy(other(player));
   const busy = occupied();
@@ -300,6 +305,7 @@ function reach(player, steps, through = false) {
   while (queue.length) {
     const current = queue.shift();
     if (seen.get(current) >= steps) continue;
+    if (current !== start && traps.includes(current)) continue;
     for (const next of stepsFor(player, current)) {
       if (foes.includes(next) || seen.has(next)) continue;
       seen.set(next, seen.get(current) + 1);
@@ -906,6 +912,7 @@ function place(player, spaceId) {
     log("logMove", { player, who: pl(player).lead || hero(player).name });
   }
   if (from !== spaceId) attackOfOpportunity(player, from);
+  if (from !== spaceId && game.phase === "play") springTrap(player, spaceId);
 }
 
 function swapPlaces() {
@@ -926,6 +933,70 @@ function adjacentSpaces(player) {
 
 function spendAction() {
   game.actions = Math.max(0, game.actions - 1);
+  if (game.turn)
+    turnFlags.taken[game.turn] = (turnFlags.taken[game.turn] || 0) + 1;
+}
+
+let trapStopped = false;
+
+const trapAt = (spaceId) =>
+  (game.traps || []).find((trap) => trap.space === spaceId) || null;
+
+const enemyTraps = (player) =>
+  (game.traps || [])
+    .filter((trap) => trap.owner !== player)
+    .map((trap) => trap.space);
+
+function returnTrap(trap) {
+  game.traps = game.traps.filter((item) => item !== trap);
+  log("logTrapReturned", { player: trap.owner });
+  if (game.phase === "play" && pl(trap.owner)?.hp > 0) draw(trap.owner, 1);
+}
+
+function springTrap(player, spaceId) {
+  const trap = trapAt(spaceId);
+  if (!trap || trap.owner === player) return;
+  trapStopped = true;
+  log("logTrapSprung", { player });
+  const saved = activeCard;
+  activeCard = "Trap";
+  damage(player, 1, cur[player]);
+  activeCard = saved;
+  returnTrap(trap);
+}
+
+function trapSpaces(player) {
+  if (!fightersOf(player).includes("hero")) return [];
+  const blocked = new Set([
+    ...occupied(),
+    ...game.tokens.map((token) => token.space),
+    ...(game.traps || []).map((trap) => trap.space),
+  ]);
+  const zones = active.spaceById.get(fighterSpace(player, "hero")).zones;
+  return active.map.spaces
+    .filter(
+      (space) =>
+        !blocked.has(space.id) &&
+        space.zones.some((zone) => zones.includes(zone)),
+    )
+    .map((space) => space.id);
+}
+
+function placeTrap(player, spaceId) {
+  if ((pl(player).trapSupply || 0) <= 0) return false;
+  if (!trapSpaces(player).includes(spaceId)) return false;
+  pl(player).trapSupply -= 1;
+  game.traps = [...(game.traps || []), { owner: player, space: spaceId }];
+  log("logTrapPlaced", { player });
+  return true;
+}
+
+function* offerTrap(player, title = "promptPlaceTrap") {
+  const options = trapSpaces(player);
+  if (!options.length || (pl(player).trapSupply || 0) <= 0) return false;
+  const space = yield askSpace(player, title, options);
+  if (!space) return false;
+  return placeTrap(player, space);
 }
 
 function gainAction(count) {
@@ -1054,6 +1125,7 @@ function stepOptions(player, through = false, left = 1) {
   through = through || dannyThrough(player);
   const hops = new Map();
   if (isPinned(player)) return hops;
+  const traps = enemyTraps(player);
   const start = spaceOf(player);
   const foes = through ? [] : occupiedBy(other(player));
   const busy = occupied();
@@ -1066,6 +1138,10 @@ function stepOptions(player, through = false, left = 1) {
     for (const next of stepsFor(player, current)) {
       if (foes.includes(next) || seen.has(next)) continue;
       seen.set(next, depth + 1);
+      if (traps.includes(next)) {
+        if (!busy.includes(next)) hops.set(next, depth + 1);
+        continue;
+      }
       if (busy.includes(next)) queue.push(next);
       else hops.set(next, depth + 1);
     }
@@ -1138,6 +1214,7 @@ function* walk(
 ) {
   let left = steps;
   if (actorGone(player) && (!fighter || fighter === cur[player])) return;
+  trapStopped = false;
   while (left > 0 && game.phase === "play") {
     const hops = stepOptions(player, through, left);
     if (!hops.size) break;
@@ -1150,6 +1227,10 @@ function* walk(
       trail.push(...pathBetween(player, spaceOf(player), space, through));
     place(player, space);
     left -= hops.get(space);
+    if (trapStopped) {
+      trapStopped = false;
+      break;
+    }
   }
 }
 
@@ -1852,6 +1933,17 @@ const api = {
   spendHellfire,
   chargeCoils,
   dischargeCoils,
+  offerTrap,
+  trapSupplyOf: (player) => pl(player).trapSupply || 0,
+  trapsOf: (player) =>
+    (game.traps || [])
+      .filter((trap) => trap.owner === player)
+      .map((trap) => trap.space),
+  detonateTrap: (spaceId) => {
+    const trap = trapAt(spaceId);
+    if (trap) returnTrap(trap);
+  },
+  actionsTaken: (player) => turnFlags.taken[player] || 0,
   coilsOf: (player) => pl(player).coils || 0,
   burnTopCard: (player) => {
     const target = pl(player);
@@ -2184,6 +2276,7 @@ function* startTurn() {
   }
   if (hero(me).id === "leonardo") yield* teamTactics(me);
   if (hero(me).id === "nikola-tesla") yield* electricalOverflow(me);
+  if (hero(me).id === "robert-muldoon") yield* offerTrap(me);
   if (hero(me).id === "moon-knight" && pl(me).identity === "moon") {
     yield* walk(me, me, 2, "promptMoonMove", { fighter: "hero" });
   }
@@ -2510,9 +2603,14 @@ function* maneuverMoves(me, resume = null) {
           }
         }
       }
+      trapStopped = false;
       place(me, answer);
       moved += hops.get(answer);
       started = true;
+      if (trapStopped) {
+        trapStopped = false;
+        break;
+      }
     }
     if (
       escapeReady(me, boosted) &&
@@ -3708,6 +3806,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       heat: 0,
       hellfire: deck.heroId === "ghost-rider" ? HELLFIRE_MAX : 0,
       coils: deck.heroId === "nikola-tesla" ? 1 : 0,
+      trapSupply: deck.heroId === "robert-muldoon" ? TRAP_SUPPLY : 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
       deck: shuffled.slice(startHandOf(deck.heroId)),
@@ -3726,6 +3825,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
     pl(other(first)).space = active.map.starts.p2;
   }
   game.tokens = placeTokens();
+  game.traps = [];
   game.fog = [];
   game.question = { p1: null, p2: null };
   placeSidekicks();
@@ -3892,6 +3992,7 @@ function resetGame(clearNotice = true) {
   mulliganChoices = { p1: null, p2: null };
   game.mulligan = null;
   game.tokens = [];
+  game.traps = [];
   game.fog = [];
   game.question = { p1: null, p2: null };
   game.turnNo = 0;
@@ -4117,6 +4218,7 @@ function snapshotString() {
     logLength: game.log.length,
     flags: turnFlags,
     tokens: game.tokens,
+    traps: game.traps,
     fog: game.fog,
     question: game.question,
   });
@@ -4142,6 +4244,7 @@ function restoreSnapshot(snap) {
   turnFlags.anyRange = snap.flags.anyRange;
   turnFlags.showdown = snap.flags.showdown;
   game.tokens = snap.tokens;
+  game.traps = snap.traps || [];
   game.fog = snap.fog;
   game.question = snap.question;
   turnFlags.hurt = snap.flags.hurt;
@@ -4150,6 +4253,7 @@ function restoreSnapshot(snap) {
   turnFlags.played = snap.flags.played;
   turnFlags.heroBonus = snap.flags.heroBonus;
   turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
+  turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };
   cur[game.turn] = "hero";
   game.prompt = null;
 }

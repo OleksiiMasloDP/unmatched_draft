@@ -89,4 +89,7 @@ export const eventArts = {
   cd_shadow: "Cloak & Dagger/living_shadow",
   cd_light: "Cloak & Dagger/the_living_light",
   cd_dimension: "Cloak & Dagger/darkforce_dimension",
+  muldoon_hunt: "Robert Muldoon/shoot_her",
+  muldoon_backup: "Robert Muldoon/tactical_advance",
+  muldoon_hunted: "Robert Muldoon/ive_hunted_most_things_that_can_hunt_you",
 };

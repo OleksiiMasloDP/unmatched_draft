@@ -878,6 +878,18 @@ export function useBot(options = {}) {
           positionScore(stand, id, bot, state.turtle),
       );
     }
+    if (title === "promptPlaceTrap") {
+      return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
+    if (title === "promptDetonateTrap") {
+      const foes = fightersOf(other(bot));
+      return bestBy(
+        options,
+        (id) =>
+          foes.filter((foe) => (distances(id).get(foe.space) ?? 99) === 1)
+            .length,
+      );
+    }
     if (title === "promptChosenFateTarget") {
       const mine = fightersOf(bot).filter((item) =>
         options.includes(item.space),
@@ -1418,6 +1430,16 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptBackupChoice": {
+        const state = game.players[bot];
+        const lost =
+          (state.fallen || []).length +
+          state.sidekicks.filter((kid) => kid.down).length;
+        if (has("workers") && lost >= 2) return "workers";
+        if (has("traps") && (state.trapSupply || 0) > 0) return "traps";
+        if (has("draw")) return "draw";
+        return values[0];
+      }
       case "promptChosenFateAmount": {
         const mine = fightersOf(bot);
         if (mine.length < 2) return "0";

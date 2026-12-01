@@ -1137,7 +1137,10 @@ export const cardEffects = {
             item.owner === c.foe &&
             !c.g.fighterDefeated(item.owner, item.fighter),
         );
-      for (const item of targets) c.g.damage(c.foe, n, item.fighter);
+      for (const item of targets) {
+        if (c.g.fighterDefeated(c.foe, item.fighter)) continue;
+        c.g.damage(c.foe, n, item.fighter);
+      }
     },
   },
 
@@ -1455,7 +1458,10 @@ export const cardEffects = {
             item.owner === c.foe &&
             !c.g.fighterDefeated(item.owner, item.fighter),
         );
-      for (const item of targets) c.g.damage(c.foe, n, item.fighter);
+      for (const item of targets) {
+        if (c.g.fighterDefeated(c.foe, item.fighter)) continue;
+        c.g.damage(c.foe, n, item.fighter);
+      }
     },
   },
 
@@ -1681,6 +1687,109 @@ export const cardEffects = {
       if (dealt > 0 && !c.g.fighterDefeated(c.me, mine)) {
         c.g.damage(c.me, dealt, mine);
       }
+    },
+  },
+
+  "they-should-all-be-destroyed": {
+    value: (c, value) => {
+      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
+      const links = c.g.spaceLinks(target);
+      return (
+        value + c.g.trapsOf(c.me).filter((id) => links.includes(id)).length
+      );
+    },
+  },
+
+  "shoot-her": {
+    value: (c, value) =>
+      c.g.isTurnOf(c.me) && c.g.actionsTaken(c.me) === 1 ? 5 : value,
+  },
+
+  "rending-shot": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      const previous = c.g.fighterNow(c.foe);
+      c.g.setFighter(c.foe, theirs);
+      yield* c.g.walk(c.me, c.foe, 3, "promptMoveFoe", { fighter: theirs });
+      c.g.setFighter(c.foe, previous);
+    },
+  },
+
+  "tactical-advance": {
+    *after(c) {
+      for (const fighter of c.g.sidekicksOf(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, fighter);
+        yield* c.g.walk(c.me, c.me, 2, "promptMoveSidekick", { fighter });
+        c.g.setFighter(c.me, previous);
+      }
+    },
+  },
+
+  "i-ve-hunted-most-things-that-can-hunt-you": {
+    *after(c) {
+      yield* c.g.moveAll(c.me, 5, true);
+    },
+  },
+
+  "call-for-backup": {
+    *scheme(c) {
+      const all = [
+        { value: "traps", label: "gameBackupTraps" },
+        { value: "workers", label: "gameBackupWorkers" },
+        { value: "draw", label: "gameBackupDraw" },
+      ];
+      const first =
+        (yield c.g.askChoice(c.me, "promptBackupChoice", all)) || "draw";
+      const rest = all.filter((item) => item.value !== first);
+      const second =
+        (yield c.g.askChoice(c.me, "promptBackupChoice", rest)) ||
+        rest[0].value;
+      for (const pick of [first, second]) {
+        if (pick === "traps") {
+          for (let i = 0; i < 3; i++) {
+            if (!(yield* c.g.offerTrap(c.me))) break;
+          }
+        } else if (pick === "workers") {
+          while (c.g.hasDefeatedKid(c.me)) {
+            const options = c.g.reviveSpaces(c.me);
+            if (!options.length) break;
+            const space =
+              (yield c.g.askSpace(c.me, "promptPlaceWorker", options)) ||
+              options[0];
+            c.g.reviveKid(c.me, space);
+          }
+        } else {
+          c.g.draw(c.me, 2);
+        }
+      }
+    },
+  },
+
+  "remote-detonation": {
+    *scheme(c) {
+      const workers = c.g
+        .sidekicksOf(c.me)
+        .filter((f) => !c.g.fighterDefeated(c.me, f));
+      const zones = new Set(workers.flatMap((f) => c.g.zoneSpaceIds(c.me, f)));
+      const options = c.g.trapsOf(c.me).filter((id) => zones.has(id));
+      if (!options.length) return;
+      const space =
+        options.length > 1
+          ? (yield c.g.askSpace(c.me, "promptDetonateTrap", options)) ||
+            options[0]
+          : options[0];
+      const links = c.g.spaceLinks(space);
+      const targets = c.g
+        .foeFighterIds(c.me)
+        .filter((fighter) => links.includes(c.g.fighterSpace(c.foe, fighter)));
+      for (const fighter of targets) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        c.g.damage(c.foe, 1, fighter);
+      }
+      c.g.detonateTrap(space);
     },
   },
 

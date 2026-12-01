@@ -30,6 +30,7 @@ import {
   ghostRiderCards,
   teslaCards,
   cloakDaggerCards,
+  muldoonCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -696,9 +697,53 @@ export const packDraftHeroes = [
     },
     cards: cloakDaggerCards,
   },
+  {
+    id: "robert-muldoon",
+    name: "Robert Muldoon",
+    hp: 14,
+    move: 3,
+    attack: "range",
+    image: "images/ingen.webp",
+    passive: {
+      name: "Traps",
+      text: {
+        en: "Muldoon starts with 8 traps. At the start of your turn, you may place a trap in an empty space in Muldoon's zone. When an opposing fighter enters a space with a trap, they stop moving and take 1 damage, and the trap is returned to the box. Whenever one of your traps is returned to the box, draw a card.",
+        ua: "Muldoon починає з 8 пастками. На початку вашого ходу ви можете поставити пастку на порожню клітинку в зоні Muldoon. Коли ворожий боєць заходить на клітинку з пасткою, він зупиняється й отримує 1 шкоди, а пастка повертається в коробку. Щоразу, коли одна з ваших пасток повертається в коробку, візьміть карту.",
+      },
+    },
+    sidekick: {
+      name: "InGen Worker",
+      hp: 1,
+      attack: "range",
+      image: "images/ingen_worker_1.webp",
+      images: [
+        "images/ingen_worker_1.webp",
+        "images/ingen_worker_2.webp",
+        "images/ingen_worker_3.webp",
+      ],
+      count: 3,
+    },
+    cards: muldoonCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "robert-muldoon": {
+    dir: "Robert Muldoon",
+    files: {
+      they_should_all_be_destroyed: "attack",
+      shoot_her: "attack",
+      rending_shot: "attack",
+      second_shot: "attack",
+      leap_away: "versatile",
+      tactical_advance: "versatile",
+      feint: "versatile",
+      regroup: "versatile",
+      ive_hunted_most_things_that_can_hunt_you: "defense",
+      call_for_backup: "scheme",
+      remote_detonation: "scheme",
+    },
+  },
   "cloak-dagger": {
     dir: "Cloak & Dagger",
     files: {

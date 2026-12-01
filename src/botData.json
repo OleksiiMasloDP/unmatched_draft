@@ -1042,6 +1042,72 @@
       "lean": 7,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "robert-muldoon:they-should-all-be-destroyed": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "robert-muldoon:shoot-her": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "robert-muldoon:rending-shot": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "robert-muldoon:second-shot": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "robert-muldoon:leap-away": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "robert-muldoon:tactical-advance": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "robert-muldoon:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "robert-muldoon:regroup": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "robert-muldoon:i-ve-hunted-most-things-that-can-hunt-you": {
+      "importance": 7,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "robert-muldoon:call-for-backup": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "robert-muldoon:remote-detonation": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -1188,6 +1254,13 @@
       "heroFocus": 6,
       "aggro": 1,
       "kidFear": 0.4,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "robert-muldoon": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.1,
       "boostHand": 3,
       "refill": 4
     }

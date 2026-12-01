@@ -289,6 +289,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-32",
+      name: "Robert Muldoon Deck",
+      heroId: "robert-muldoon",
+      cardIds: allCards
+        .filter((card) => card.heroId === "robert-muldoon")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

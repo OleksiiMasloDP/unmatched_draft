@@ -662,6 +662,20 @@
             <span class="game-sidekick-hp">{{ t("gameHeat") }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'robert-muldoon'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-trap-token"
+                :src="'images/tokens/trap.webp'"
+                alt=""
+              />
+              {{ game.players[player].trapSupply || 0 }} / 8
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameTraps") }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'nikola-tesla'"
             class="game-sidekick"
           >
@@ -792,6 +806,7 @@
             :active="activeFighter"
             :fx="game.fx"
             :tokens="game.tokens"
+            :traps="game.traps || []"
             :fog="game.fog"
             :hide-heroes="game.phase === 'startpick'"
             :ghost="kidGhost"
@@ -3335,6 +3350,12 @@ function onResultAction() {
 .game-hellfire-token {
   width: 9px;
   height: 19px;
+  object-fit: contain;
+}
+
+.game-trap-token {
+  width: 18px;
+  height: 18px;
   object-fit: contain;
 }
 

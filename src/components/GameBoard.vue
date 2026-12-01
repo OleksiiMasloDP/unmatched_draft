@@ -88,6 +88,21 @@
     </defs>
 
     <g
+      v-for="trap in trapViews"
+      :key="'trap-' + trap.space"
+      class="board-trap"
+      :transform="`translate(${trap.x} ${trap.y})`"
+    >
+      <image
+        :href="'images/tokens/trap.webp'"
+        x="-30"
+        y="-30"
+        width="60"
+        height="60"
+      />
+    </g>
+
+    <g
       v-for="token in tokenViews"
       :key="token.id"
       class="board-token"
@@ -357,6 +372,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  traps: {
+    type: Array,
+    default: () => [],
+  },
   hideHeroes: {
     type: Boolean,
     default: false,
@@ -437,6 +456,15 @@ watch(
 );
 
 const emit = defineEmits(["select"]);
+
+const trapViews = computed(() =>
+  props.traps
+    .map((trap) => {
+      const space = byId.value.get(trap.space);
+      return space ? { space: trap.space, x: space.x, y: space.y } : null;
+    })
+    .filter(Boolean),
+);
 
 const byId = computed(
   () => new Map(props.map.spaces.map((space) => [space.id, space])),
@@ -643,6 +671,11 @@ const initials = (heroId) =>
   stroke: #fff;
   stroke-width: 3;
   stroke-dasharray: 6 5;
+}
+
+.board-trap {
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
 
 .board-token-box {

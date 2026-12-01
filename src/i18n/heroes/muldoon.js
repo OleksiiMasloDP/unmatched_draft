@@ -1,0 +1,28 @@
+export const muldoonText = {
+  en: {
+    gameTraps: "Traps",
+    logTrapPlaced: "{player} places a trap",
+    logTrapSprung: "A trap goes off on {player}'s fighter",
+    logTrapReturned: "{player}'s trap returns to the box",
+    promptPlaceTrap: "Place a trap in an empty space in your zone",
+    promptPlaceWorker: "Place a defeated InGen Worker",
+    promptDetonateTrap: "Choose a trap to detonate",
+    promptBackupChoice: "Choose an effect",
+    gameBackupTraps: "Place up to 3 traps",
+    gameBackupWorkers: "Return defeated InGen Workers",
+    gameBackupDraw: "Draw 2 cards",
+  },
+  ua: {
+    gameTraps: "Пастки",
+    logTrapPlaced: "{player} ставить пастку",
+    logTrapSprung: "Пастка спрацьовує на бійця {player}",
+    logTrapReturned: "Пастка {player} повертається в коробку",
+    promptPlaceTrap: "Поставте пастку на порожню клітинку у вашій зоні",
+    promptPlaceWorker: "Поставте переможеного InGen Worker",
+    promptDetonateTrap: "Оберіть пастку для підриву",
+    promptBackupChoice: "Оберіть ефект",
+    gameBackupTraps: "Поставити до 3 пасток",
+    gameBackupWorkers: "Повернути переможених InGen Workers",
+    gameBackupDraw: "Взяти 2 карти",
+  },
+};
