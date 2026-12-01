@@ -1497,15 +1497,19 @@ export function useBot(options = {}) {
     if (kill === "attack") return go("attack");
     const desperate =
       fatigueEdge(bot) < 0 && (game.players[bot].deck || []).length <= 4;
+    const firstHero =
+      game.players[bot].heroId === "golden-bat" && available.attack;
     if (
       available.attack &&
       available.maneuver &&
       hand.length < 6 &&
       !hand.some(fitDefense) &&
-      !desperate
+      !desperate &&
+      !firstHero
     ) {
       available.attack = false;
     }
+    if (firstHero) available.maneuver = false;
     if (
       available.attack &&
       knowledge(bot).noDefense >= 0.6 &&

@@ -74,4 +74,7 @@ export const eventArts = {
   mikey_pizza: "Michelangelo/guaranteed_delivery",
   mikey_sewer: "Michelangelo/heroes_in_a_half_shell",
   mikey_party: "Michelangelo/michelangelo_is_a_party_dude",
+  goldenbat_fortress: "Golden Bat/alpine_fortress",
+  goldenbat_rescue: "Golden Bat/arrive_just_in_time",
+  goldenbat_ancients: "Golden Bat/insight_of_the_ancients",
 };
