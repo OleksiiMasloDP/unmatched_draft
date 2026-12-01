@@ -133,6 +133,7 @@ function loadHistory() {
 }
 
 const history = reactive(loadHistory());
+export const rogueHistory = history;
 
 const run = reactive(load());
 

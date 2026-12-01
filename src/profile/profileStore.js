@@ -253,7 +253,7 @@ const rng = (seed) => {
   };
 };
 
-const modes = ["bot", "roguelike", "online", "packDraft"];
+const modes = ["online", "packDraft"];
 
 export const buildHistory = (id) => {
   const random = rng(hash(`history${id}`));

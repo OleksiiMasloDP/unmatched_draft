@@ -27,16 +27,16 @@ export const profileDict = {
     },
     statTabs: {
       players: "Vs players",
-      bots: "Vs bots",
       modes: "Pack draft",
       league: "UM League",
     },
     xpRate: {
       players: "Full XP for wins and losses",
-      bots: "XP is 1/50 of a game with a player",
       modes: "XP is 1/25 of a game with a player",
       league: "",
     },
+    botsNote: "Games vs bots are not counted in stats and give 5 XP each.",
+    rogueNote: "Roguelike runs are not counted in stats and give 10 XP each.",
     leaguePrimary: "Make this my main stats",
     leagueMerge: "Merge with my player stats",
     noStats: "No games here yet.",
@@ -204,12 +204,12 @@ export const profileDict = {
     tabs: {
       overview: "Profile",
       history: "Battles",
+      rogue: "Roguelike",
       stats: "Statistics",
       achievements: "Achievements",
       customize: "Style",
     },
     modes: {
-      bot: "Vs bot",
       roguelike: "Roguelike",
       online: "Online",
       packDraft: "Pack draft",
@@ -313,16 +313,17 @@ export const profileDict = {
     },
     statTabs: {
       players: "Проти людей",
-      bots: "Проти ботів",
       modes: "Пак-драфт",
       league: "UM League",
     },
     xpRate: {
       players: "Повний досвід за перемоги й поразки",
-      bots: "Досвід у 50 разів менший, ніж за гру з людиною",
       modes: "Досвід у 25 разів менший, ніж за гру з людиною",
       league: "",
     },
+    botsNote: "Ігри проти ботів не входять у статистику й дають по 5 досвіду.",
+    rogueNote:
+      "Забіги роуглайку не входять у статистику й дають по 10 досвіду.",
     leaguePrimary: "Зробити основною статистикою",
     leagueMerge: "Об'єднати зі статистикою проти людей",
     noStats: "Тут ще немає ігор.",
@@ -491,12 +492,12 @@ export const profileDict = {
     tabs: {
       overview: "Профіль",
       history: "Бої",
+      rogue: "Роуглайк",
       stats: "Статистика",
       achievements: "Досягнення",
       customize: "Стиль",
     },
     modes: {
-      bot: "Проти бота",
       roguelike: "Роуглайк",
       online: "Онлайн",
       packDraft: "Пак-драфт",

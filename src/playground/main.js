@@ -51,7 +51,6 @@ const statsData = {
     heroes,
     foes: [{ id: "u1", nick: "Oleh", played: 5, wins: 3 }],
   },
-  bots: { wins: 0, losses: 0, games: 0, dealt: 0, heroes: [] },
   modes: { wins: 0, losses: 0, games: 0, dealt: 0, heroes: [] },
   league: {
     username: "player",

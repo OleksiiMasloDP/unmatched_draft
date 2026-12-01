@@ -226,22 +226,25 @@ export const buildAchievements = (stats) =>
 
 export const xpWeights = {
   online: 1,
-  bot: 1 / 50,
   packDraft: 1 / 25,
-  roguelike: 1 / 25,
 };
+
+export const botGameXp = 5;
+export const rogueRunXp = 10;
 
 export const levelOf = (stats, achievements) => {
   const modes = Object.entries(stats.perMode || {});
   const played = modes.reduce(
     (sum, [mode, row]) =>
       sum +
-      (row.wins * 40 + (row.played - row.wins) * 15) *
-        (xpWeights[mode] ?? xpWeights.bot),
+      (row.wins * 40 + (row.played - row.wins) * 15) * (xpWeights[mode] ?? 0),
     0,
   );
   const xp = Math.round(
-    played + achievements.filter((item) => item.done).length * 120,
+    played +
+      (stats.botGames || 0) * botGameXp +
+      (stats.runs || 0) * rogueRunXp +
+      achievements.filter((item) => item.done).length * 120,
   );
   let level = 1;
   let need = 200;

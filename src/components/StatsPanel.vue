@@ -258,8 +258,8 @@ const FighterCard = defineComponent({
 const leagueOn = computed(() => Boolean(props.data.league));
 const tabs = computed(() =>
   props.prefs.leaguePrimary && leagueOn.value
-    ? ["league", "players", "bots", "modes"]
-    : ["players", "bots", "modes", "league"],
+    ? ["league", "players", "modes"]
+    : ["players", "modes", "league"],
 );
 const tab = ref(tabs.value[0]);
 watch(

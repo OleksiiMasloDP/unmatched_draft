@@ -188,7 +188,14 @@
             </ul>
           </section>
 
+          <section v-else-if="tab === 'rogue'" class="pf-card">
+            <h2 class="pf-h">{{ L.tabs.rogue }}</h2>
+            <p class="pf-note">{{ L.rogueNote }}</p>
+            <RogueRuns :history="rogueHistory" />
+          </section>
+
           <section v-else-if="tab === 'stats'" class="pf-card">
+            <p class="pf-note">{{ L.botsNote }}</p>
             <StatsPanel
               :data="statsData"
               :L="L"
@@ -549,6 +556,7 @@
 import { computed, h, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
+import RogueRuns from "../RogueRuns.vue";
 import ProfileCard from "../ProfileCard.vue";
 import StatsPanel from "../StatsPanel.vue";
 import { useDraftState } from "../../composables/useDraftState";
@@ -567,6 +575,7 @@ import {
 } from "../../profile/profileStore";
 import { getMap } from "../../gameMaps";
 import { matchStats } from "../../profile/matchStats";
+import { rogueHistory } from "../../composables/useRogue";
 import { buildStatsData, mainTotals } from "../../profile/publicProfile";
 import {
   importTabletop,
@@ -585,10 +594,18 @@ const doSignOut = async () => {
   router.push({ name: "home" });
 };
 
-const tabs = ["overview", "history", "stats", "achievements", "customize"];
+const tabs = [
+  "overview",
+  "history",
+  "rogue",
+  "stats",
+  "achievements",
+  "customize",
+];
 const tabIcons = {
   overview: "castle",
   history: "scrollUnfurled",
+  rogue: "campfire",
   stats: "scales",
   achievements: "trophy",
   customize: "pentacle",
@@ -614,7 +631,7 @@ const runImport = async () => {
 const styleTabs = ["card", "avatar", "banner", "profile"];
 const styleTab = ref("card");
 const histFilter = ref("all");
-const historyFilters = ["all", "bot", "online", "packDraft"];
+const historyFilters = ["all", "online", "packDraft"];
 
 const history = computed(() => matchStats.history);
 const statsData = computed(() => buildStatsData(matchStats, tabletop.current));

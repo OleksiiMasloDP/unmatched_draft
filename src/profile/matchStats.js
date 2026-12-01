@@ -33,7 +33,9 @@ export const empty = () => ({
   foes: {},
   kinds: {},
   modeHeroes: {},
+  botGames: 0,
   rogueSplit: true,
+  botSplit: true,
   history: [],
 });
 
@@ -42,7 +44,7 @@ export const kindOfMode = (mode) =>
     ? "players"
     : mode === "packDraft" || mode === "roguelike"
       ? "modes"
-      : "bots";
+      : null;
 
 const emptyKind = () => ({
   games: 0,
@@ -62,7 +64,7 @@ const fillKinds = (target) => {
     kinds[key] = { ...emptyKind(), ...(kinds[key] || {}) };
   if (fresh) {
     for (const [mode, row] of Object.entries(target.perMode || {})) {
-      const kind = kinds[kindOfMode(mode)];
+      const kind = kinds[kindOfMode(mode) || "bots"];
       kind.games += row.played;
       kind.wins += row.wins;
       kind.losses += row.played - row.wins;
@@ -74,6 +76,38 @@ const fillKinds = (target) => {
     }
   }
   target.kinds = kinds;
+};
+
+const dropBotsFromStats = (target) => {
+  const bots = target.kinds.bots;
+  delete target.kinds.bots;
+  if (target.botSplit) return;
+  const sub = (key, value) => {
+    target[key] = Math.max(0, (target[key] || 0) - (value || 0));
+  };
+  sub("games", bots.games);
+  sub("wins", bots.wins);
+  sub("losses", bots.losses);
+  sub("dealt", bots.dealt);
+  sub("healed", bots.healed);
+  for (const [key, row] of Object.entries(bots.perHero || {})) {
+    const have = target.perHero[key];
+    if (!have) continue;
+    have.played -= row.played;
+    have.wins -= row.wins;
+    if (have.played <= 0) delete target.perHero[key];
+  }
+  const botMode = (target.perMode || {}).bot;
+  target.botGames = (target.botGames || 0) + (botMode ? botMode.played : 0);
+  delete target.perMode.bot;
+  target.history = (target.history || []).filter(
+    (row) => kindOfMode(row.mode) !== null,
+  );
+  const kinds = Object.values(target.kinds);
+  target.bestStreak = Math.max(0, ...kinds.map((kind) => kind.bestStreak || 0));
+  const last = target.history[0];
+  target.curStreak = last ? target.kinds[kindOfMode(last.mode)].curStreak : 0;
+  target.botSplit = true;
 };
 
 const dropRogueFromStats = (target) => {
@@ -120,7 +154,7 @@ const backfillFromHistory = (target) => {
     });
     target.foes = foes;
   }
-  for (const kindName of ["players", "bots", "modes"]) {
+  for (const kindName of ["players", "modes"]) {
     const kind = target.kinds[kindName];
     if (kind.bestStreak || kind.curStreak) continue;
     const rows = history.filter((row) => kindOfMode(row.mode) === kindName);
@@ -181,9 +215,11 @@ const loadFor = (account) => {
   const saved = account ? read(account.id) : null;
   Object.assign(matchStats, empty(), saved || {});
   if (saved && !saved.rogueSplit) matchStats.rogueSplit = false;
+  if (saved && !saved.botSplit) matchStats.botSplit = false;
   delete matchStats.owner;
   fillKinds(matchStats);
   dropRogueFromStats(matchStats);
+  dropBotsFromStats(matchStats);
   backfillFromHistory(matchStats);
   if (account && saved && !localStorage.getItem(STORE_KEY)) save();
 };
@@ -232,6 +268,12 @@ export function recordMatch(info) {
   if (!loadedFor) return false;
   const win = Boolean(info.win);
   const s = matchStats;
+  const kind = s.kinds[kindOfMode(info.mode)];
+  if (!kind) {
+    s.botGames = (s.botGames || 0) + 1;
+    save();
+    return true;
+  }
   s.games += 1;
   if (win) s.wins += 1;
   else s.losses += 1;
@@ -255,7 +297,6 @@ export function recordMatch(info) {
   if (hour < 5) s.night += 1;
   bump(s.perHero, heroKeyOf(info.hero), win);
   bump(s.perMode, info.mode, win);
-  const kind = s.kinds[kindOfMode(info.mode)];
   kind.games += 1;
   if (win) kind.wins += 1;
   else kind.losses += 1;
@@ -300,6 +341,7 @@ export function recordRun({ victory, wins }) {
 export const resetStats = () => {
   Object.assign(matchStats, empty());
   fillKinds(matchStats);
+  dropBotsFromStats(matchStats);
   backfillFromHistory(matchStats);
   save();
 };

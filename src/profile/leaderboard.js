@@ -143,7 +143,6 @@ const demoCard = (index, stats, heroes, level) => ({
         wins: row.wins,
       })),
     },
-    bots: { games: 0, wins: 0, losses: 0, dealt: 0, heroes: [] },
     modes: {
       games: 0,
       wins: 0,

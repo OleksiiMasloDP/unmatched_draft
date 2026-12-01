@@ -26,7 +26,6 @@ const foeRows = (map) =>
 
 export const buildStatsData = (stats, league) => ({
   players: { ...kindData(stats.kinds.players), foes: foeRows(stats.foes) },
-  bots: kindData(stats.kinds.bots),
   modes: kindData(stats.kinds.modes),
   league: league
     ? {
@@ -70,8 +69,8 @@ export const leagueTotals = (league) =>
 
 export const mainTotals = (data, primary, merge) => {
   const own = {
-    games: data.players.games + data.bots.games + data.modes.games,
-    wins: data.players.wins + data.bots.wins + data.modes.wins,
+    games: data.players.games + data.modes.games,
+    wins: data.players.wins + data.modes.wins,
   };
   const league = leagueTotals(data.league);
   if (primary && data.league) return league;
