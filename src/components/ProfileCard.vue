@@ -25,28 +25,7 @@
             ></i>
           </template>
         </span>
-        <div class="pc-info">
-          <div class="pc-head">
-            <span class="pc-lvl">{{ level.level }}</span>
-            <b class="pc-nick">{{ nick }}</b>
-          </div>
-          <span class="pc-title">{{ title }}</span>
-          <div class="pc-xp">
-            <i :style="{ width: xpPct + '%' }"></i>
-          </div>
-          <div class="pc-foot">
-            <span>{{ games }} · {{ winrate }}%</span>
-            <span class="pc-badges">
-              <RogueIcon
-                v-for="item in badges"
-                :key="item.id"
-                :name="item.icon"
-                :metal="item.metal"
-                size="22px"
-              />
-            </span>
-          </div>
-        </div>
+        <span class="pc-shade"></span>
       </div>
     </div>
     <span class="pc-brk"></span>
@@ -57,6 +36,28 @@
       aria-hidden="true"
       v-html="artDef.svg"
     ></svg>
+    <div class="pc-info">
+      <div class="pc-head">
+        <span class="pc-lvl">{{ level.level }}</span>
+        <b class="pc-nick">{{ nick }}</b>
+      </div>
+      <span class="pc-title">{{ title }}</span>
+      <div class="pc-xp">
+        <i :style="{ width: xpPct + '%' }"></i>
+      </div>
+      <div class="pc-foot">
+        <span>{{ games }} · {{ winrate }}%</span>
+        <span class="pc-badges">
+          <RogueIcon
+            v-for="item in badges"
+            :key="item.id"
+            :name="item.icon"
+            :metal="item.metal"
+            size="22px"
+          />
+        </span>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -200,21 +201,27 @@ const onLeave = () => {
   text-align: center;
 }
 
-.pc-info {
+.pc-shade {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 44px 16px 16px;
+  height: 46%;
+  pointer-events: none;
   background: linear-gradient(0deg, rgba(8, 3, 20, 0.96) 55%, transparent);
+}
+
+.pc-info {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: var(--pad);
+  z-index: 7;
+  padding: 44px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.pc-info > * {
-  position: relative;
-  z-index: 7;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .pc-head {

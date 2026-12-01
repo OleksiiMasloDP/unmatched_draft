@@ -1504,6 +1504,13 @@ const HistoryRow = {
   gap: 24px;
 }
 
+@media (max-width: 860px) {
+  .pf-compact .pf-cardlab {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
 .pf-subtabs {
   display: flex;
   gap: 2px;
