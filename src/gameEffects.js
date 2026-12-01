@@ -144,6 +144,15 @@ function* discardTwo(c, title) {
   return true;
 }
 
+function* heroMove(c, steps) {
+  const mine = c.combat?.fighters?.[c.me] || "hero";
+  if (c.g.fighterDefeated(c.me, mine)) return;
+  const previous = c.g.fighterNow(c.me);
+  c.g.setFighter(c.me, mine);
+  yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: mine });
+  c.g.setFighter(c.me, previous);
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -2116,6 +2125,120 @@ export const cardEffects = {
       if (c.combat.won[c.me]) return;
       const target = yield* pickAdjacent(c, true, false);
       if (target) c.g.damage(target.owner, 1, target.fighter);
+    },
+  },
+
+  "world-s-greatest-assassin": {
+    *immediate(c) {
+      if (c.g.wonCombatThisTurn(c.me)) {
+        c.combat.assassin = { ...(c.combat.assassin || {}), [c.me]: true };
+      }
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.assassin?.[c.me]),
+  },
+
+  "i-never-miss": {
+    canBoost: () => true,
+    *during(c) {
+      if (!c.g.boostedNow(c.me)) c.g.draw(c.me, 1);
+    },
+  },
+
+  "i-planned-to-be-here": {
+    value: (c, value) =>
+      c.g.movedThisTurn(c.me, c.combat.fighters[c.me]) ? value : 5,
+  },
+
+  ricochet: {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      const zone = c.g.zoneSpaceIds(c.foe, theirs);
+      const targets = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+            targets.push({ owner, fighter });
+          }
+        }
+      }
+      if (!targets.length) return;
+      let target = targets.find(
+        (item) => item.owner === c.foe && item.fighter === theirs,
+      );
+      if (targets.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          targets.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        target =
+          targets.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) ||
+          target ||
+          targets[0];
+      }
+      if (target) c.g.damage(target.owner, 1, target.fighter);
+    },
+  },
+
+  "master-strategist": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const options = c.g.exactEnds(c.me, mine, 4);
+      if (!options.length) return;
+      const space =
+        (yield c.g.askSpace(c.me, "promptMoveExact", options)) || options[0];
+      c.g.placeFighter(c.me, mine, space);
+    },
+  },
+
+  "right-between-the-eyes": {
+    *immediate(c) {
+      if (!c.g.wonCombatThisTurn(c.me) || !c.g.handSize(c.foe)) return;
+      const [id] = yield c.g.askCards(
+        c.foe,
+        "promptDiscardOne",
+        c.g.handOf(c.foe),
+        { min: 1, max: 1 },
+      );
+      if (id) c.g.discardFromHand(c.foe, id);
+    },
+  },
+
+  "i-m-better-and-i-ll-prove-it": {
+    value: (c, value) => (c.g.wonCombatThisTurn(c.me) ? 6 : value),
+  },
+
+  "arrogant-but-effective": {
+    *after(c) {
+      c.g.claimWin(c.me, c.combat);
+      yield* heroMove(c, 2);
+    },
+  },
+
+  "tactical-retreat": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const zone = c.g.zoneSpaceIds(c.me, mine);
+      const options = c.g.freeSpaces().filter((id) => !zone.includes(id));
+      if (!options.length) return;
+      const space =
+        (yield c.g.askSpace(c.me, "promptPlaceAny", options)) || options[0];
+      c.g.placeFighter(c.me, mine, space);
+    },
+  },
+
+  "study-the-target": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      if (c.g.wonCombatThisTurn(c.me)) {
+        c.g.draw(c.me, 1);
+        c.g.gainAction(1);
+      }
     },
   },
 

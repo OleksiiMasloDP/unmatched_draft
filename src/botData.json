@@ -1258,6 +1258,78 @@
       "lean": 7,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "bullseye:world-s-greatest-assassin": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "bullseye:i-never-miss": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bullseye:for-my-next-trick": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bullseye:i-planned-to-be-here": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "bullseye:ricochet": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bullseye:master-strategist": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "bullseye:right-between-the-eyes": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "bullseye:i-m-better-and-i-ll-prove-it": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bullseye:arrogant-but-effective": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bullseye:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bullseye:tactical-retreat": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "bullseye:study-the-target": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -1422,6 +1494,13 @@
       "refill": 4
     },
     "the-genie": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "bullseye": {
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.2,

@@ -98,4 +98,7 @@ export const eventArts = {
   genie_lamp: "The Genie/back_in_the_lamp",
   genie_freed: "The Genie/i_am_freed",
   genie_wishes: "The Genie/wishing_for_more_wishes",
+  bullseye_darts: "Bullseye/i_never_miss",
+  bullseye_chess: "Bullseye/master_strategist",
+  bullseye_target: "Bullseye/tactical_retreat",
 };

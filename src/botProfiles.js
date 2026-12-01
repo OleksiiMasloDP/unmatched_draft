@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  bullseye: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["world-s-greatest-assassin", "i-m-better-and-i-ll-prove-it"],
+    boostHand: 3,
+  },
   "the-genie": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["three-wishes", "careful-what-you-wish-for"],

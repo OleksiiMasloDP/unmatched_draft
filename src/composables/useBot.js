@@ -368,6 +368,7 @@ export function useBot(options = {}) {
         hp: state.hp,
         max: state.maxHp || state.hp,
         attack: data.attack,
+        reach: data.reach || 0,
         move: data.move ?? 3,
       });
     }
@@ -402,9 +403,11 @@ export function useBot(options = {}) {
   };
 
   const canHit = (fighter, from, targetSpace) =>
-    fighter.attack === "range"
+    (fighter.reach > 0 &&
+      (distances(from).get(targetSpace) ?? 99) <= fighter.reach) ||
+    (fighter.attack === "range"
       ? sharesZone(from, targetSpace)
-      : linked(from, targetSpace);
+      : linked(from, targetSpace));
 
   const handOf = (seat) => (toRaw(game).players[seat]?.hand || []).map(getCard);
   const deckOf = (seat) => (toRaw(game).players[seat]?.deck || []).map(getCard);

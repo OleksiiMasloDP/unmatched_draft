@@ -33,6 +33,7 @@ import {
   muldoonCards,
   jekyllHydeCards,
   genieCards,
+  bullseyeCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -766,9 +767,44 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: genieCards,
   },
+  {
+    id: "bullseye",
+    name: "Bullseye",
+    hp: 14,
+    move: 2,
+    attack: "range",
+    reach: 5,
+    image: "images/bullseye.webp",
+    passive: {
+      name: "Perfect Aim",
+      text: {
+        en: "Bullseye can attack from up to 5 spaces away (ignoring zones).",
+        ua: "Bullseye може атакувати з відстані до 5 клітинок (ігноруючи зони).",
+      },
+    },
+    sidekick: null,
+    cards: bullseyeCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  bullseye: {
+    dir: "Bullseye",
+    files: {
+      worlds_greatest_assassin: "attack",
+      i_never_miss: "attack",
+      for_my_next_trick: "attack",
+      i_planned_to_be_here: "attack",
+      ricochet: "versatile",
+      master_strategist: "versatile",
+      right_between_the_eyes: "versatile",
+      im_better_and_ill_prove_it: "versatile",
+      arrogant_but_effective: "versatile",
+      feint: "versatile",
+      tactical_retreat: "defense",
+      study_the_target: "scheme",
+    },
+  },
   "the-genie": {
     dir: "The Genie",
     files: {

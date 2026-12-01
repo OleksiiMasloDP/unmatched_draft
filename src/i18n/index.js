@@ -27,6 +27,7 @@ import { cloakDaggerText } from "./heroes/cloakDagger.js";
 import { muldoonText } from "./heroes/muldoon.js";
 import { jekyllHydeText } from "./heroes/jekyllHyde.js";
 import { genieText } from "./heroes/genie.js";
+import { bullseyeText } from "./heroes/bullseye.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -68,6 +69,7 @@ const parts = [
   muldoonText,
   jekyllHydeText,
   genieText,
+  bullseyeText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

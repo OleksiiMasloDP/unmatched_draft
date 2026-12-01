@@ -339,7 +339,8 @@ function inRange(player, mine = "hero", theirs = "hero") {
         ...hero(player),
         attack: kid ? kid.attack : hero(player).attack,
       };
-      const reachDistance = data.id === "ms-marvel" && mine === "hero" ? 2 : 1;
+      const reachDistance =
+        mine === "hero" ? (data.id === "ms-marvel" ? 2 : data.reach || 1) : 1;
       if (data.attack === "range") {
         return shared(player, foe) || distance(player, foe) <= reachDistance;
       }
@@ -2034,6 +2035,31 @@ const api = {
     log("logSwap");
   },
   wonCombatThisTurn: (player) => turnFlags.wonCombat[player],
+  claimWin: (player, combat) => {
+    combat.won[player] = true;
+    turnFlags.wonCombat[player] = true;
+  },
+  boostedNow: (player) => Boolean(game.combat?.boost?.[player]),
+  exactEnds: (player, fighter, steps) =>
+    withFighter(player, fighter, () => {
+      const start = spaceOf(player);
+      const busy = occupied();
+      const ends = new Set();
+      const walkFrom = (node, left, seen) => {
+        if (left === 0) {
+          if (!busy.includes(node)) ends.add(node);
+          return;
+        }
+        for (const next of stepsFor(player, node)) {
+          if (seen.has(next)) continue;
+          seen.add(next);
+          walkFrom(next, left - 1, seen);
+          seen.delete(next);
+        }
+      };
+      walkFrom(start, steps, new Set([start]));
+      return [...ends];
+    }),
   heroHp: (player) => pl(player).hp,
   putOnDeckBottom: (player, id) => {
     const target = pl(player);

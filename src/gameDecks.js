@@ -316,6 +316,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-35",
+      name: "Bullseye Deck",
+      heroId: "bullseye",
+      cardIds: allCards
+        .filter((card) => card.heroId === "bullseye")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 
