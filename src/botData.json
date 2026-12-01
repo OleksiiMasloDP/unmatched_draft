@@ -1186,6 +1186,78 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "the-genie:three-wishes": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "the-genie:back-in-the-lamp": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "the-genie:prisoner-s-torment": {
+      "importance": 4,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "the-genie:this-is-no-parlor-trick": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "the-genie:i-grant-you-death": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "the-genie:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "the-genie:i-ve-made-sultans-out-of-less": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "the-genie:wishing-for-more-wishes": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "the-genie:your-wish-is-my-command": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "the-genie:imprisoned-wrath": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "the-genie:i-am-freed": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "the-genie:careful-what-you-wish-for": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -1343,6 +1415,13 @@
       "refill": 4
     },
     "jekyll-hyde": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "the-genie": {
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.2,

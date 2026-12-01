@@ -16,6 +16,7 @@ import { nikola_teslaEvents } from "./heroes/nikola-tesla.js";
 import { cloak_daggerEvents } from "./heroes/cloak-dagger.js";
 import { robert_muldoonEvents } from "./heroes/robert-muldoon.js";
 import { jekyll_hydeEvents } from "./heroes/jekyll-hyde.js";
+import { the_genieEvents } from "./heroes/the-genie.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -38,4 +39,5 @@ export const heroEvents = [
   ...cloak_daggerEvents,
   ...robert_muldoonEvents,
   ...jekyll_hydeEvents,
+  ...the_genieEvents,
 ];

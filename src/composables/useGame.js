@@ -107,6 +107,7 @@ const turnFlags = {
   heroBonus: { p1: 0, p2: 0 },
   maneuvered: { p1: false, p2: false },
   taken: { p1: 0, p2: 0 },
+  wish4: { p1: false, p2: false },
 };
 
 function resetTurnFlags() {
@@ -122,6 +123,7 @@ function resetTurnFlags() {
   turnFlags.heroBonus = { p1: 0, p2: 0 };
   turnFlags.maneuvered = { p1: false, p2: false };
   turnFlags.taken = { p1: 0, p2: 0 };
+  turnFlags.wish4 = { p1: false, p2: false };
 }
 
 let activeCard = null;
@@ -1956,6 +1958,10 @@ const api = {
   offerTrap,
   transformTo,
   formOf: (player) => pl(player).lead || null,
+  wishFour: (player) => {
+    turnFlags.wish4[player] = true;
+    log("logWishFour", { player });
+  },
   cardMember: (id) => getCard(id)?.member || null,
   arrangeTop: (player, count, keepId, bottomOrder) => {
     const target = pl(player);
@@ -2324,6 +2330,19 @@ function* startTurn() {
   if (hero(me).id === "nikola-tesla") yield* electricalOverflow(me);
   if (hero(me).id === "robert-muldoon") yield* offerTrap(me);
   if (hero(me).id === "jekyll-hyde") yield* chooseForm(me);
+  if (hero(me).id === "the-genie" && pl(me).hand.length && pl(me).hp > 0) {
+    const ids = yield askCards(me, "promptInfinitePower", [...pl(me).hand], {
+      min: 0,
+      max: 1,
+      skip: "gameSkip",
+    });
+    if (ids[0]) {
+      activeCard = hero(me).passive.name;
+      discardFromHand(me, ids[0]);
+      gainAction(1);
+      activeCard = null;
+    }
+  }
   if (hero(me).id === "moon-knight" && pl(me).identity === "moon") {
     yield* walk(me, me, 2, "promptMoonMove", { fighter: "hero" });
   }
@@ -3307,6 +3326,12 @@ function* attack(me) {
     }
   }
 
+  const wished = (player) =>
+    Boolean(turnFlags.wish4?.[player]) && game.turn === player;
+  const lockedTo = (player, card) => (wished(player) ? 4 : card.value);
+  for (const player of players) {
+    if (combat.cards[player] && wished(player)) locked[player] = true;
+  }
   for (const player of players) {
     const card = combat.cards[player];
     if (!card) continue;
@@ -3315,7 +3340,15 @@ function* attack(me) {
     if (effect?.value && !combat.canceled[player]) {
       value = effect.value(context(player, card, combat), value);
     }
-    if (locked[player]) value = card.value;
+    const otherCard = combat.cards[other(player)];
+    const otherEffect = otherCard && cardEffects[otherCard.key];
+    if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
+      value = otherEffect.foeValue(
+        context(other(player), otherCard, combat),
+        card,
+      );
+    }
+    if (locked[player]) value = lockedTo(player, card);
     if (ignored[player]) value = 0;
     baseValues[player] = value;
     if (value !== card.value) {
@@ -3334,7 +3367,7 @@ function* attack(me) {
         extras[player].push({ name: card.name, n: total - before });
       }
     }
-    if (locked[player]) total = ignored[player] ? 0 : card.value;
+    if (locked[player]) total = ignored[player] ? 0 : lockedTo(player, card);
     if (
       player !== me &&
       !locked[player] &&
@@ -3441,6 +3474,9 @@ function* attack(me) {
     heated +
     firstHero;
   if (ignored[me]) combat.values[me] = 0;
+  if (wished(me) && combat.cards[me]) {
+    combat.values[me] = ignored[me] ? 0 : 4;
+  }
 
   const raw = Math.max(0, combat.values[me] - combat.values[foe]);
   let dealt = raw;
@@ -4311,6 +4347,7 @@ function restoreSnapshot(snap) {
   turnFlags.heroBonus = snap.flags.heroBonus;
   turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
   turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };
+  turnFlags.wish4 = snap.flags.wish4 || { p1: false, p2: false };
   cur[game.turn] = "hero";
   game.prompt = null;
 }

@@ -95,4 +95,7 @@ export const eventArts = {
   jh_study: "Jekyll & Hyde/calming_research",
   jh_mirror: "Jekyll & Hyde/duality_of_man",
   jh_alley: "Jekyll & Hyde/forever_hyde",
+  genie_lamp: "The Genie/back_in_the_lamp",
+  genie_freed: "The Genie/i_am_freed",
+  genie_wishes: "The Genie/wishing_for_more_wishes",
 };

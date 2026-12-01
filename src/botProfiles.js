@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "the-genie": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["three-wishes", "careful-what-you-wish-for"],
+    boostHand: 3,
+  },
   "jekyll-hyde": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["forever-hyde", "duality-of-man"],

@@ -1,0 +1,26 @@
+export const genieText = {
+  en: {
+    promptInfinitePower: "Infinite Power: discard 1 card to gain 1 action?",
+    promptThreeWishes: "Choose a wish",
+    gameWishDraw: "Draw 5 cards",
+    gameWishFour: "Your cards' values are 4 this turn",
+    gameWishDiscard: "Opponent discards 2 cards",
+    logWishFour: "{player}: card values are 4 for the rest of the turn",
+    promptSultansPick: "Choose a card for your opponent to discard",
+    promptWishAction: "Discard 2 cards to gain 1 action?",
+    promptWrathDiscard: "Discard 2 cards to deal 2 damage?",
+    promptDamageTarget: "Choose a fighter to damage",
+  },
+  ua: {
+    promptInfinitePower: "Infinite Power: скинути 1 карту, щоб отримати 1 дію?",
+    promptThreeWishes: "Оберіть бажання",
+    gameWishDraw: "Взяти 5 карт",
+    gameWishFour: "Значення ваших карт 4 цього ходу",
+    gameWishDiscard: "Супротивник скидає 2 карти",
+    logWishFour: "{player}: значення карт дорівнюють 4 до кінця ходу",
+    promptSultansPick: "Оберіть карту, яку скине супротивник",
+    promptWishAction: "Скинути 2 карти, щоб отримати 1 дію?",
+    promptWrathDiscard: "Скинути 2 карти, щоб завдати 2 шкоди?",
+    promptDamageTarget: "Оберіть бійця, якому завдати шкоди",
+  },
+};

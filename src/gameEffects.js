@@ -101,6 +101,49 @@ function* formMove(c, steps) {
   c.g.setFighter(c.me, previous);
 }
 
+function adjacentTargets(c, foesOnly) {
+  const mine = c.combat?.fighters?.[c.me] || c.g.fighterNow(c.me);
+  if (c.g.fighterDefeated(c.me, mine)) return [];
+  const previous = c.g.fighterNow(c.me);
+  c.g.setFighter(c.me, mine);
+  const near = c.g.adjacentFightersTo(c.me);
+  c.g.setFighter(c.me, previous);
+  return near.filter(
+    (item) =>
+      (!foesOnly || item.owner === c.foe) &&
+      !c.g.fighterDefeated(item.owner, item.fighter),
+  );
+}
+
+function* pickAdjacent(c, foesOnly, optional) {
+  const near = adjacentTargets(c, foesOnly);
+  if (!near.length) return null;
+  if (near.length === 1 && !optional) return near[0];
+  const space = yield c.g.askSpace(
+    c.me,
+    "promptDamageTarget",
+    near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+  );
+  if (!space) return optional ? null : near[0];
+  return (
+    near.find((item) => c.g.fighterSpace(item.owner, item.fighter) === space) ||
+    near[0]
+  );
+}
+
+function* discardTwo(c, title) {
+  const hand = c.g.handOf(c.me);
+  if (hand.length < 2) return false;
+  const ids = yield c.g.askCards(c.me, title, hand, {
+    min: 0,
+    max: 2,
+    skip: "gameSkip",
+  });
+  if (ids.length < 2) return false;
+  for (const id of ids) c.g.discardFromHand(c.me, id);
+  return true;
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -1962,6 +2005,118 @@ export const cardEffects = {
       };
     },
     value: (c, value) => value + 2 * (c.combat.foreverHyde?.[c.me] || 0),
+  },
+
+  "three-wishes": {
+    *scheme(c) {
+      c.g.gainAction(1);
+      const pick = yield c.g.askChoice(c.me, "promptThreeWishes", [
+        { value: "draw", label: "gameWishDraw" },
+        { value: "four", label: "gameWishFour" },
+        { value: "discard", label: "gameWishDiscard" },
+      ]);
+      if (pick === "four") {
+        c.g.wishFour(c.me);
+      } else if (pick === "discard") {
+        const hand = c.g.handOf(c.foe);
+        const n = Math.min(2, hand.length);
+        if (n) {
+          const ids = yield c.g.askCards(c.foe, "promptDiscardTwo", hand, {
+            min: n,
+            max: n,
+          });
+          for (const id of ids) c.g.discardFromHand(c.foe, id);
+        }
+      } else {
+        c.g.draw(c.me, 5);
+      }
+    },
+  },
+
+  "back-in-the-lamp": {
+    *immediate(c) {
+      c.g.heal(c.me, 4, "hero");
+    },
+  },
+
+  "prisoner-s-torment": {
+    *after(c) {
+      const taken = c.combat.taken?.[c.me] || 0;
+      if (taken > 0) c.g.draw(c.me, taken);
+    },
+  },
+
+  "this-is-no-parlor-trick": {
+    foeValue: (c, card) => card.boost || 0,
+  },
+
+  "i-grant-you-death": {
+    *after(c) {
+      const target = yield* pickAdjacent(c, false, true);
+      if (target) c.g.damage(target.owner, 1, target.fighter);
+    },
+  },
+
+  "i-ve-made-sultans-out-of-less": {
+    *after(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptSultansPick", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, id || hand[0]);
+    },
+  },
+
+  "wishing-for-more-wishes": {
+    *after(c) {
+      c.g.draw(c.foe, 1);
+      c.g.draw(c.me, 3);
+    },
+  },
+
+  "your-wish-is-my-command": {
+    *after(c) {
+      if (!c.combat.won[c.me] || c.g.handSize(c.me) < 2) return;
+      if (yield* discardTwo(c, "promptWishAction")) c.g.gainAction(1);
+    },
+  },
+
+  "imprisoned-wrath": {
+    *after(c) {
+      if (c.g.handSize(c.me) < 2) return;
+      const near = adjacentTargets(c, true);
+      if (!near.length) return;
+      if (!(yield* discardTwo(c, "promptWrathDiscard"))) return;
+      const target = yield* pickAdjacent(c, true, false);
+      if (target) c.g.damage(target.owner, 2, target.fighter);
+    },
+  },
+
+  "i-am-freed": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const options = c.g.freeSpaces();
+      if (options.length) {
+        const space =
+          (yield c.g.askSpace(c.me, "promptPlaceAny", options)) || options[0];
+        c.g.placeFighter(c.me, mine, space);
+      }
+      for (const item of adjacentTargets(c, false)) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        c.g.damage(item.owner, 1, item.fighter);
+      }
+    },
+  },
+
+  "careful-what-you-wish-for": {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      const target = yield* pickAdjacent(c, true, false);
+      if (target) c.g.damage(target.owner, 1, target.fighter);
+    },
   },
 
   "claws-that-catch": {

@@ -32,6 +32,7 @@ import {
   cloakDaggerCards,
   muldoonCards,
   jekyllHydeCards,
+  genieCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -748,9 +749,43 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: jekyllHydeCards,
   },
+  {
+    id: "the-genie",
+    name: "The Genie",
+    hp: 16,
+    move: 3,
+    attack: "range",
+    image: "images/genie.webp",
+    passive: {
+      name: "Infinite Power",
+      text: {
+        en: "At the start of your turn, you may discard 1 card to gain 1 action.",
+        ua: "На початку вашого ходу ви можете скинути 1 карту, щоб отримати 1 дію.",
+      },
+    },
+    sidekick: null,
+    cards: genieCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "the-genie": {
+    dir: "The Genie",
+    files: {
+      three_wishes: "scheme",
+      back_in_the_lamp: "defense",
+      prisoners_torment: "defense",
+      this_is_no_parlor_trick: "versatile",
+      i_grant_you_death: "versatile",
+      feint: "versatile",
+      ive_made_sultans_out_of_less: "versatile",
+      wishing_for_more_wishes: "versatile",
+      your_wish_is_my_command: "attack",
+      imprisoned_wrath: "attack",
+      i_am_freed: "attack",
+      careful_what_you_wish_for: "attack",
+    },
+  },
   "jekyll-hyde": {
     dir: "Jekyll & Hyde",
     files: {

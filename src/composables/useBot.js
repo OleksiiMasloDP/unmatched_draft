@@ -1351,6 +1351,26 @@ export function useBot(options = {}) {
         .slice(0, prompt.min ?? 1)
         .map((card) => card.id);
     }
+    const spare = (card) =>
+      cardPower(card) +
+      (profile.keep?.includes(card.key) ? 5 : 0) +
+      (rate(card).importance - 5) * 0.4;
+    const worst = (count) =>
+      [...options]
+        .sort((a, b) => spare(a) - spare(b))
+        .slice(0, count)
+        .map((card) => card.id);
+    if (title === "promptInfinitePower") {
+      return handOf(bot).length >= 5 ? worst(1) : [];
+    }
+    if (title === "promptWishAction" || title === "promptWrathDiscard") {
+      return handOf(bot).length >= 4 ? worst(2) : [];
+    }
+    if (title === "promptSultansPick") {
+      return [
+        options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
+      ];
+    }
     const min = prompt.min ?? 0;
     if (!min) return [];
     const discard = /Discard|Bottom|Sacrifice/i.test(title);
@@ -1430,6 +1450,12 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptThreeWishes": {
+        const foeHand = (game.players[other(bot)]?.hand || []).length;
+        if (hand <= 2) return "draw";
+        if (foeHand >= 3) return "discard";
+        return hand >= 5 ? "four" : "draw";
+      }
       case "promptTransform": {
         const hand = handOf(bot);
         const hyde = hand.filter((card) => card.member === "Mr. Hyde").length;
