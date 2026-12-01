@@ -1507,7 +1507,7 @@
         </div>
       </div>
     </template>
-    <GameChat v-if="online" />
+    <GameChat v-if="online || fakeData" />
   </div>
 </template>
 
@@ -1541,6 +1541,7 @@ import VersusIntro from "../VersusIntro.vue";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
 import { loadPlayer } from "../../profile/leaderboard";
+import { fakeData } from "../../profile/fakeData";
 import { profileDict } from "../../profile/profileDict";
 import {
   ownSeatCard,
@@ -1607,9 +1608,13 @@ const seatModal = ref(null);
 async function seatCard(seat) {
   const hero = heroOf(seat);
   const L = profileL.value;
-  if (solo.value && seat === meSeat.value && user.value) {
+  if ((solo.value || fakeData) && seat === meSeat.value && user.value) {
     const own = ownSeatCard(L.titles);
     if (own) return own;
+  }
+  if (fakeData && !online.value && seat !== meSeat.value && !game.bot) {
+    const row = await loadPlayer("demo-1");
+    if (row && row.card) return rowSeatCard(row, L.titles);
   }
   if (online.value && seat !== meSeat.value && netState.foe) {
     const row = await loadPlayer(netState.foe.id);

@@ -1,6 +1,7 @@
 import { reactive, watch } from "vue";
 import { user } from "../cloud/useAuth.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
+import { fakeData, fakeMatchStats } from "./fakeData.js";
 
 const prefix = "matchstats:";
 const STORE_KEY = "unmatched_matchstats";
@@ -212,7 +213,11 @@ export const onStatsChange = (listener) => {
 
 const loadFor = (account) => {
   loadedFor = account ? account.id : null;
-  const saved = account ? read(account.id) : null;
+  const saved = account
+    ? fakeData
+      ? fakeMatchStats()
+      : read(account.id)
+    : null;
   Object.assign(matchStats, empty(), saved || {});
   if (saved && !saved.rogueSplit) matchStats.rogueSplit = false;
   if (saved && !saved.botSplit) matchStats.botSplit = false;
@@ -221,7 +226,7 @@ const loadFor = (account) => {
   dropRogueFromStats(matchStats);
   dropBotsFromStats(matchStats);
   backfillFromHistory(matchStats);
-  if (account && saved && !localStorage.getItem(STORE_KEY)) save();
+  if (account && saved && !fakeData && !localStorage.getItem(STORE_KEY)) save();
 };
 
 watch(user, loadFor, { immediate: true });
@@ -236,7 +241,7 @@ registerSyncable({
 });
 
 function save() {
-  if (!loadedFor) return;
+  if (!loadedFor || fakeData) return;
   try {
     localStorage.setItem(
       STORE_KEY,
