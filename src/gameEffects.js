@@ -76,6 +76,18 @@ function* discharge(c) {
   return n;
 }
 
+const pairNative = (c) => c.g.hero(c.me).id === "cloak-dagger";
+
+function playedBy(c, name) {
+  if (pairNative(c)) return c.combat.memberAtPlay?.[c.me] === name;
+  return c.combat.fighters[c.me] === "hero";
+}
+
+function pairMember(c, name) {
+  if (pairNative(c)) return c.g.memberFighter(c.me, name);
+  return c.g.fightersOf(c.me).includes("hero") ? "hero" : null;
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -1549,11 +1561,12 @@ export const cardEffects = {
 
   "living-shadow": {
     *during(c) {
-      const mine = c.combat.fighters[c.me];
-      if (c.g.memberName(c.me, mine) !== "Dagger") return;
+      if (!playedBy(c, "Dagger")) return;
       c.combat.shadow = { ...(c.combat.shadow || {}), [c.me]: true };
-      const cloak = c.g.memberFighter(c.me, "Cloak");
-      if (cloak) c.g.swapDefender(c.me, c.combat, cloak);
+      const cloak = pairMember(c, "Cloak");
+      if (cloak && cloak !== c.combat.fighters[c.me]) {
+        c.g.swapDefender(c.me, c.combat, cloak);
+      }
     },
     value: (c, value) => (c.combat.shadow?.[c.me] ? 4 : value),
   },
@@ -1588,13 +1601,12 @@ export const cardEffects = {
 
   "the-living-light": {
     *after(c) {
-      const name = c.combat.memberAtPlay?.[c.me];
       const attacking = c.g.isTurnOf(c.me);
-      if (name === "Cloak" && !attacking) {
-        const dagger = c.g.memberFighter(c.me, "Dagger");
+      if (playedBy(c, "Cloak") && !attacking) {
+        const dagger = pairMember(c, "Dagger");
         if (dagger) c.g.heal(c.me, 2, dagger);
-      } else if (name === "Dagger" && attacking) {
-        const cloak = c.g.memberFighter(c.me, "Cloak");
+      } else if (playedBy(c, "Dagger") && attacking) {
+        const cloak = pairMember(c, "Cloak");
         if (cloak) c.g.heal(c.me, 2, cloak);
       }
     },
@@ -1602,8 +1614,8 @@ export const cardEffects = {
 
   "perfect-balance": {
     value: (c, value) => {
-      const cloak = c.g.memberFighter(c.me, "Cloak");
-      const dagger = c.g.memberFighter(c.me, "Dagger");
+      const cloak = pairMember(c, "Cloak");
+      const dagger = pairMember(c, "Dagger");
       if (!cloak || !dagger) return value;
       const links = c.g.spaceLinks(
         c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]),
@@ -1621,8 +1633,8 @@ export const cardEffects = {
 
   "channel-the-dark": {
     *after(c) {
-      if (c.combat.memberAtPlay?.[c.me] !== "Cloak") return;
-      const dagger = c.g.memberFighter(c.me, "Dagger");
+      if (!playedBy(c, "Cloak")) return;
+      const dagger = pairMember(c, "Dagger");
       const theirs = c.combat.fighters[c.foe];
       if (dagger && !c.g.fighterDefeated(c.foe, theirs)) {
         const busy = c.g.occupiedSpaces();
