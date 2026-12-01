@@ -671,7 +671,7 @@
                 :key="n"
                 class="game-coil-token"
                 :class="{ 'is-spent': n > (game.players[player].coils || 0) }"
-                src="images/tokens/tesla_coil.webp"
+                :src="'images/tokens/tesla_coil.webp'"
                 alt=""
               />
               {{ game.players[player].coils || 0 }} / 2
