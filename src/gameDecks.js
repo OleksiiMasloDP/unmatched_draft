@@ -280,6 +280,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-31",
+      name: "Cloak & Dagger Deck",
+      heroId: "cloak-dagger",
+      cardIds: allCards
+        .filter((card) => card.heroId === "cloak-dagger")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

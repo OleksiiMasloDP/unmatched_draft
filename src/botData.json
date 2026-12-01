@@ -970,6 +970,78 @@
       "lean": 5,
       "boostWill": 3,
       "uses": ["scheme"]
+    },
+    "cloak-dagger:chosen-fate": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "cloak-dagger:living-shadow": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "cloak-dagger:traverse-the-darkforce": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "cloak-dagger:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "cloak-dagger:into-darkness": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "cloak-dagger:the-living-light": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "cloak-dagger:perfect-balance": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "cloak-dagger:into-the-void": {
+      "importance": 4,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "cloak-dagger:channel-the-dark": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "cloak-dagger:darkforce-dimension": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "cloak-dagger:commanding-impact": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "cloak-dagger:lightforce-barrage": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -1109,6 +1181,13 @@
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "cloak-dagger": {
+      "heroFocus": 6,
+      "aggro": 1,
+      "kidFear": 0.4,
       "boostHand": 3,
       "refill": 4
     }

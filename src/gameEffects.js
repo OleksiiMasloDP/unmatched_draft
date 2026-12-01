@@ -1517,6 +1517,161 @@ export const cardEffects = {
     },
   },
 
+  "chosen-fate": {
+    *scheme(c) {
+      const mine = c.g.fightersOf(c.me);
+      if (mine.length) {
+        let target = mine[0];
+        if (mine.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptChosenFateTarget",
+            mine.map((f) => c.g.fighterSpace(c.me, f)),
+          );
+          target =
+            mine.find((f) => c.g.fighterSpace(c.me, f) === space) || target;
+        }
+        const pick = yield c.g.askChoice(
+          c.me,
+          "promptChosenFateAmount",
+          [0, 1, 2, 3, 4].map((n) => ({ value: String(n), label: String(n) })),
+        );
+        const n = Math.max(0, Math.min(4, Number(pick || 0)));
+        if (n) {
+          const partner = mine.find((f) => f !== target);
+          if (partner) c.g.heal(c.me, n, partner);
+          c.g.damage(c.me, n, target);
+        }
+      }
+      if (c.g.fightersOf(c.me).length) c.g.draw(c.me, 2);
+    },
+  },
+
+  "living-shadow": {
+    *during(c) {
+      const mine = c.combat.fighters[c.me];
+      if (c.g.memberName(c.me, mine) !== "Dagger") return;
+      c.combat.shadow = { ...(c.combat.shadow || {}), [c.me]: true };
+      const cloak = c.g.memberFighter(c.me, "Cloak");
+      if (cloak) c.g.swapDefender(c.me, c.combat, cloak);
+    },
+    value: (c, value) => (c.combat.shadow?.[c.me] ? 4 : value),
+  },
+
+  "traverse-the-darkforce": {
+    *after(c) {
+      yield* c.g.moveAll(c.me, 2);
+    },
+  },
+
+  "into-darkness": {
+    *after(c) {
+      const pick = yield c.g.askChoice(c.me, "promptIntoDarknessWho", [
+        { value: "me", label: "gameSkirmishMe" },
+        { value: "foe", label: "gameSkirmishFoe" },
+      ]);
+      const owner = pick === "foe" ? c.foe : c.me;
+      const fighter = c.combat.fighters[owner];
+      if (c.g.fighterDefeated(owner, fighter)) return;
+      const previous = c.g.fighterNow(owner);
+      c.g.setFighter(owner, fighter);
+      yield* c.g.walk(
+        c.me,
+        owner,
+        3,
+        owner === c.me ? "promptMoveSpace" : "promptMoveFoe",
+        { fighter },
+      );
+      c.g.setFighter(owner, previous);
+    },
+  },
+
+  "the-living-light": {
+    *after(c) {
+      const name = c.combat.memberAtPlay?.[c.me];
+      const attacking = c.g.isTurnOf(c.me);
+      if (name === "Cloak" && !attacking) {
+        const dagger = c.g.memberFighter(c.me, "Dagger");
+        if (dagger) c.g.heal(c.me, 2, dagger);
+      } else if (name === "Dagger" && attacking) {
+        const cloak = c.g.memberFighter(c.me, "Cloak");
+        if (cloak) c.g.heal(c.me, 2, cloak);
+      }
+    },
+  },
+
+  "perfect-balance": {
+    value: (c, value) => {
+      const cloak = c.g.memberFighter(c.me, "Cloak");
+      const dagger = c.g.memberFighter(c.me, "Dagger");
+      if (!cloak || !dagger) return value;
+      const links = c.g.spaceLinks(
+        c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]),
+      );
+      return links.includes(c.g.fighterSpace(c.me, cloak)) &&
+        links.includes(c.g.fighterSpace(c.me, dagger))
+        ? 6
+        : value;
+    },
+  },
+
+  "into-the-void": {
+    canBoost: () => true,
+  },
+
+  "channel-the-dark": {
+    *after(c) {
+      if (c.combat.memberAtPlay?.[c.me] !== "Cloak") return;
+      const dagger = c.g.memberFighter(c.me, "Dagger");
+      const theirs = c.combat.fighters[c.foe];
+      if (dagger && !c.g.fighterDefeated(c.foe, theirs)) {
+        const busy = c.g.occupiedSpaces();
+        const options = c.g
+          .spaceLinks(c.g.fighterSpace(c.me, dagger))
+          .filter((id) => !busy.includes(id));
+        if (options.length) {
+          const space = yield c.g.askSpace(c.me, "promptPlaceFoe", options);
+          c.g.placeFighter(c.foe, theirs, space || options[0]);
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "darkforce-dimension": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!c.g.fighterDefeated(c.foe, theirs)) {
+        const options = c.g.freeSpaces();
+        if (options.length) {
+          const space = yield c.g.askSpace(c.me, "promptPlaceFoe", options);
+          if (space) c.g.placeFighter(c.foe, theirs, space);
+        }
+      }
+      if (c.g.handSize(c.foe)) {
+        const ids = yield c.g.askCards(
+          c.foe,
+          "promptDiscardOne",
+          c.g.handOf(c.foe),
+          { min: 1, max: 1 },
+        );
+        if (ids[0]) c.g.discardFromHand(c.foe, ids[0]);
+      }
+    },
+  },
+
+  "lightforce-barrage": {
+    uncancelable: true,
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const dealt = c.combat.taken?.[c.foe] || 0;
+      const mine = c.combat.fighters[c.me];
+      if (dealt > 0 && !c.g.fighterDefeated(c.me, mine)) {
+        c.g.damage(c.me, dealt, mine);
+      }
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

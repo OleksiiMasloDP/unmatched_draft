@@ -878,6 +878,13 @@ export function useBot(options = {}) {
           positionScore(stand, id, bot, state.turtle),
       );
     }
+    if (title === "promptChosenFateTarget") {
+      const mine = fightersOf(bot).filter((item) =>
+        options.includes(item.space),
+      );
+      if (!mine.length) return options[0];
+      return mine.reduce((a, b) => (b.hp > a.hp ? b : a)).space;
+    }
     if (title === "promptTeamTactics") {
       const own = fightersOf(bot).map((item) => item.space);
       const hero = fightersOf(bot).find((item) => item.isHero);
@@ -1411,6 +1418,14 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptChosenFateAmount": {
+        const mine = fightersOf(bot);
+        if (mine.length < 2) return "0";
+        const [high, low] = [...mine].sort((a, b) => b.hp - a.hp);
+        const room = (low.max || low.hp) - low.hp;
+        const n = Math.max(0, Math.min(4, room, high.hp - 3));
+        return String(n);
+      }
       case "promptDischarge": {
         const most = values[values.length - 1];
         if (prompt.cardKey === "lightning-storm") {

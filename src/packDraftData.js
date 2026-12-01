@@ -29,6 +29,7 @@ import {
   leonardoCards,
   ghostRiderCards,
   teslaCards,
+  cloakDaggerCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -668,9 +669,53 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: teslaCards,
   },
+  {
+    id: "cloak-dagger",
+    name: "Cloak & Dagger",
+    hp: 8,
+    move: 2,
+    attack: "melee",
+    team: true,
+    lead: "Cloak",
+    token: "images/cloak.webp",
+    image: "images/cloak_dagger.webp",
+    passive: {
+      name: "Umbra & Refraction",
+      text: {
+        en: "Umbra: after you attack, if Cloak dealt at least 2 combat damage, your opponent discards 1 card. Refraction: after you attack, if Dagger dealt at least 2 combat damage, gain 1 action. You lose only when both are defeated.",
+        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, ваш супротивник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
+      },
+    },
+    sidekick: {
+      name: "Dagger",
+      hp: 8,
+      attack: "melee",
+      image: "images/dagger.webp",
+      images: ["images/dagger.webp"],
+      count: 1,
+    },
+    cards: cloakDaggerCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "cloak-dagger": {
+    dir: "Cloak & Dagger",
+    files: {
+      chosen_fate: "scheme",
+      living_shadow: "defense",
+      traverse_the_darkforce: "versatile",
+      feint: "versatile",
+      into_darkness: "versatile",
+      the_living_light: "versatile",
+      perfect_balance: "versatile",
+      into_the_void: "attack",
+      channel_the_dark: "attack",
+      darkforce_dimension: "attack",
+      commanding_impact: "attack",
+      lightforce_barrage: "attack",
+    },
+  },
   "nikola-tesla": {
     dir: "Nikola Tesla",
     files: {
@@ -1267,7 +1312,17 @@ function slug(value) {
 
 function expandDeck(hero) {
   return hero.cards.flatMap(
-    ([quantity, name, value, boost, en, ua, kind = "hero", cardType]) => {
+    ([
+      quantity,
+      name,
+      value,
+      boost,
+      en,
+      ua,
+      kind = "hero",
+      cardType,
+      member,
+    ]) => {
       const art = cardImage(hero, name);
       return Array.from({ length: quantity }, (_, index) => ({
         id: `${hero.id}-${slug(name)}-${index + 1}`,
@@ -1275,6 +1330,7 @@ function expandDeck(hero) {
         heroId: hero.id,
         kind,
         sidekick: kind === "sidekick" ? hero.sidekick.name : null,
+        member: member || null,
         name,
         type: value === null ? "scheme" : art?.type || cardType || null,
         value,

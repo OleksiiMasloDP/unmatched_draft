@@ -86,4 +86,7 @@ export const eventArts = {
   tesla_lab: "Nikola Tesla/intense_experimentation",
   tesla_storm: "Nikola Tesla/lightning_storm",
   tesla_ray: "Nikola Tesla/death_ray",
+  cd_shadow: "Cloak & Dagger/living_shadow",
+  cd_light: "Cloak & Dagger/the_living_light",
+  cd_dimension: "Cloak & Dagger/darkforce_dimension",
 };

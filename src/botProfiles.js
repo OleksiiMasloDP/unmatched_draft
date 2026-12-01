@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "cloak-dagger": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["lightforce-barrage", "darkforce-dimension"],
+    boostHand: 3,
+  },
   "nikola-tesla": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["death-ray", "polyphase-coils"],

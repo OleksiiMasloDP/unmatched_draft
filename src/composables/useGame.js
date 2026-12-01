@@ -179,7 +179,9 @@ const tokenFighters = (player, kind) => {
 };
 
 const fighterName = (player, fighter) =>
-  fighter === "hero" ? hero(player).name : kidOf(player, fighter).name;
+  fighter === "hero"
+    ? pl(player).lead || hero(player).name
+    : kidOf(player, fighter).name;
 
 function withFighter(player, fighter, fn) {
   const before = cur[player];
@@ -195,11 +197,13 @@ const isHeroFighter = (player, fighter) =>
   fighter === "hero" || Boolean(hero(player)?.team);
 
 const allowedFor = (card, fighter, player) =>
-  card.kind === "sidekick"
-    ? !isHeroFighter(player, fighter)
-    : card.kind === "any"
-      ? true
-      : isHeroFighter(player, fighter);
+  card.member && card.heroId === hero(player)?.id
+    ? fighterName(player, fighter) === card.member
+    : card.kind === "sidekick"
+      ? !isHeroFighter(player, fighter)
+      : card.kind === "any"
+        ? true
+        : isHeroFighter(player, fighter);
 
 function shuffle(list) {
   const result = [...list];
@@ -387,6 +391,7 @@ function fallHero(player) {
     return;
   }
   log("logSidekickDown", { who: kid.name });
+  if (target.lead) target.lead = kid.name;
   target.hp = kid.hp;
   target.maxHp = kid.maxHp;
   target.space = kid.space;
@@ -479,7 +484,7 @@ function damage(player, amount, fighter = cur[player]) {
   if (amount > 0) turnFlags.hurt[player] = true;
   log(source() ? "logDamageSrc" : "logDamage", {
     player,
-    who: hero(player).name,
+    who: pl(player).lead || hero(player).name,
     n: amount,
     src: source(),
   });
@@ -507,7 +512,11 @@ function heal(player, amount, fighter = cur[player]) {
   const healed = Math.min(amount, target.maxHp - target.hp);
   target.hp += healed;
   tallyHeal(player, healed);
-  log("logHeal", { player, who: hero(player).name, n: healed });
+  log("logHeal", {
+    player,
+    who: pl(player).lead || hero(player).name,
+    n: healed,
+  });
   if (healed > 0) fx("heal", player, { n: healed, fighter: "hero" });
 }
 
@@ -894,7 +903,7 @@ function place(player, spaceId) {
   if (cur[player] !== "hero") {
     log("logMove", { player, who: kidOf(player, cur[player]).name });
   } else {
-    log("logMove", { player, who: hero(player).name });
+    log("logMove", { player, who: pl(player).lead || hero(player).name });
   }
   if (from !== spaceId) attackOfOpportunity(player, from);
 }
@@ -1913,6 +1922,26 @@ const api = {
     setSpace(player, b, spaceA);
     log("logSpringSwap", { player });
   },
+  memberName: (player, fighter) =>
+    fighter && fightersOf(player).includes(fighter)
+      ? fighterName(player, fighter)
+      : null,
+  memberFighter: (player, name) =>
+    fightersOf(player).find(
+      (fighter) => fighterName(player, fighter) === name,
+    ) || null,
+  swapDefender: (player, combat, target) => {
+    const mine = combat.fighters[player];
+    if (!target || target === mine) return false;
+    const spaceA = fighterSpace(player, mine);
+    setSpace(player, mine, fighterSpace(player, target));
+    setSpace(player, target, spaceA);
+    cur[player] = target;
+    combat.fighters[player] = target;
+    if (game.combat) game.combat.fighters[player] = target;
+    log("logSpringSwap", { player });
+    return true;
+  },
   sharesStartZone: (player, fighter = "hero") => {
     const start = game.turnStarts?.[player]?.[fighter];
     if (start === undefined || start === null) return true;
@@ -2924,6 +2953,10 @@ function* attack(me) {
     attacker: me,
     defender: foe,
     fighters: { [me]: mine, [foe]: theirs },
+    memberAtPlay: {
+      [me]: fighterName(me, mine),
+      [foe]: theirs ? fighterName(foe, theirs) : null,
+    },
     cards: { [me]: attackCard, [foe]: defenseCard },
     canceled: { p1: false, p2: false },
     taken: { p1: 0, p2: 0 },
@@ -3266,6 +3299,7 @@ function* attack(me) {
   if (toughened) dealt = Math.max(0, dealt - 2);
   const attackerWon = dealt > 0;
   combat.taken[foe] = dealt;
+  combat.attackerName = fighterName(me, combat.fighters[me]);
   combat.won[me] = attackerWon;
   combat.won[foe] = !attackerWon;
   for (const player of [me, foe]) {
@@ -3459,6 +3493,24 @@ function* attack(me) {
 
   pizzaParty(me);
 
+  if (
+    game.phase === "play" &&
+    hero(me).id === "cloak-dagger" &&
+    (combat.taken[foe] || 0) >= 2
+  ) {
+    activeCard = hero(me).passive.name;
+    if (combat.attackerName === "Cloak" && pl(foe).hand.length) {
+      const ids = yield askCards(foe, "promptDiscardOne", [...pl(foe).hand], {
+        min: 1,
+        max: 1,
+      });
+      if (ids[0]) discardFromHand(foe, ids[0]);
+    } else if (combat.attackerName === "Dagger") {
+      gainAction(1);
+    }
+    activeCard = null;
+  }
+
   if (game.phase === "play" && !turnEnded && hero(me).id === "robin-hood") {
     const fighter = cur[me];
     const alive = fighter === "hero" || !kidOf(me, fighter)?.down;
@@ -3629,6 +3681,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       maxHp: data.hp,
       size: null,
       identity: data.id === "moon-knight" ? "moon" : null,
+      lead: data.lead || null,
+      skin: data.token || undefined,
       space: active.map.starts[player],
       sidekicks: data.sidekick
         ? Array.from(

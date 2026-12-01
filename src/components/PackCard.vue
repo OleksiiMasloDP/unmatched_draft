@@ -93,6 +93,7 @@ const showImage = computed(
 const { t, lang } = useDraftState();
 
 const ownerLabel = computed(() => {
+  if (props.card.member) return props.card.member;
   if (props.card.kind === "sidekick") return props.card.sidekick;
   if (props.card.kind === "any") return t("packOwnerAny");
   return everyHero.find((hero) => hero.id === props.card.heroId)?.name;
