@@ -75,6 +75,8 @@
           {{ foesAll ? L.tl.showLess : L.tl.showAll }}
         </button>
       </template>
+      <slot name="battles" :mode="tab === 'players' ? 'online' : 'packDraft'">
+      </slot>
     </template>
 
     <template v-else>
@@ -337,6 +339,7 @@ const view = computed(() => {
 
 .sp-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   margin-bottom: 12px;
@@ -346,8 +349,7 @@ const view = computed(() => {
 }
 
 .sp-tab {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
   padding: 7px 10px;
   border: 0;
   border-radius: 7px;
@@ -357,8 +359,6 @@ const view = computed(() => {
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
   transition:
     background 0.15s,

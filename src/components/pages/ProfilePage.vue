@@ -164,30 +164,6 @@
             </div>
           </section>
 
-          <section v-else-if="tab === 'history'" class="pf-card">
-            <h2 class="pf-h">{{ L.tabs.history }}</h2>
-            <div class="pf-filters">
-              <button
-                v-for="item in historyFilters"
-                :key="item"
-                type="button"
-                class="pf-chip"
-                :class="{ on: histFilter === item }"
-                @click="histFilter = item"
-              >
-                {{ item === "all" ? L.all : L.modes[item] }}
-              </button>
-            </div>
-            <p v-if="!filteredHistory.length" class="pf-bio">
-              {{ L.noBattles }}
-            </p>
-            <ul class="pf-list">
-              <li v-for="row in filteredHistory" :key="row.id">
-                <HistoryRow :row="row" :L="L" />
-              </li>
-            </ul>
-          </section>
-
           <section v-else-if="tab === 'stats'" class="pf-card">
             <StatsPanel
               :data="statsData"
@@ -198,6 +174,17 @@
             >
               <template #rogue>
                 <RogueRuns :history="rogueHistory" />
+              </template>
+              <template #battles="{ mode }">
+                <h3 class="sp-h">{{ L.tabs.history }}</h3>
+                <p v-if="!battlesOf(mode).length" class="pf-bio">
+                  {{ L.noBattles }}
+                </p>
+                <ul class="pf-list">
+                  <li v-for="row in battlesOf(mode)" :key="row.id">
+                    <HistoryRow :row="row" :L="L" />
+                  </li>
+                </ul>
               </template>
               <template #league-form>
                 <div class="pf-tl">
@@ -589,10 +576,9 @@ const doSignOut = async () => {
   router.push({ name: "home" });
 };
 
-const tabs = ["overview", "history", "stats", "achievements", "customize"];
+const tabs = ["overview", "stats", "achievements", "customize"];
 const tabIcons = {
   overview: "castle",
-  history: "scrollUnfurled",
   stats: "scales",
   achievements: "trophy",
   customize: "pentacle",
@@ -617,8 +603,6 @@ const runImport = async () => {
 };
 const styleTabs = ["card", "avatar", "banner", "profile"];
 const styleTab = ref("card");
-const histFilter = ref("all");
-const historyFilters = ["all", "online", "packDraft"];
 
 const history = computed(() => matchStats.history);
 const statsData = computed(() => buildStatsData(matchStats, tabletop.current));
@@ -637,11 +621,7 @@ const winrate = computed(() =>
 const doneCount = computed(
   () => achievements.value.filter((item) => item.done).length,
 );
-const filteredHistory = computed(() =>
-  history.value.filter(
-    (row) => histFilter.value === "all" || row.mode === histFilter.value,
-  ),
-);
+const battlesOf = (mode) => history.value.filter((row) => row.mode === mode);
 const showcaseItems = computed(() =>
   profile.showcase
     .map((id) => achievements.value.find((item) => item.id === id))
@@ -1517,6 +1497,7 @@ const HistoryRow = {
 
 .pf-subtabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   margin-bottom: 4px;
@@ -1526,8 +1507,7 @@ const HistoryRow = {
 }
 
 .pf-subtab {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
   padding: 7px 10px;
   border: 0;
   border-radius: 7px;
@@ -1537,8 +1517,6 @@ const HistoryRow = {
   font-weight: 800;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
   transition:
     background 0.15s,
