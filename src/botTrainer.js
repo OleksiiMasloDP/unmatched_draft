@@ -360,6 +360,53 @@ const HERO_QUESTIONS = [
   },
 ];
 
+const PLAN_QUESTIONS = [
+  {
+    id: "vsRanged",
+    field: "vsRanged",
+    en: "{hero} against a ranged hero: distance?",
+    ua: "{hero} проти героя дальнього бою: дистанція?",
+    options: [
+      opt(1, "Close in", "Зближуватись", "hot"),
+      opt(0, "Depends", "Залежить", "mid"),
+      opt(-1, "Keep away", "Триматись подалі", "cold"),
+    ],
+  },
+  {
+    id: "vsMelee",
+    field: "vsMelee",
+    en: "{hero} against a melee hero: distance?",
+    ua: "{hero} проти героя ближнього бою: дистанція?",
+    options: [
+      opt(1, "Close in", "Зближуватись", "hot"),
+      opt(0, "Depends", "Залежить", "mid"),
+      opt(-1, "Keep away", "Триматись подалі", "cold"),
+    ],
+  },
+  {
+    id: "vsKids",
+    field: "vsKids",
+    en: "{hero} against a hero with sidekicks: whom first?",
+    ua: "{hero} проти героя з помічниками: кого насамперед?",
+    options: [
+      opt(9, "The hero", "Героя", "hot"),
+      opt(6, "Depends", "Залежить", "mid"),
+      opt(2, "Sidekicks", "Помічників", "cold"),
+    ],
+  },
+  {
+    id: "foeEmpty",
+    field: "foeEmpty",
+    en: "{hero}: the enemy deck is almost empty. Plan?",
+    ua: "{hero}: ворожа колода майже порожня. План?",
+    options: [
+      opt(1, "Press and finish", "Тиснути й добивати", "hot"),
+      opt(0, "Depends", "Залежить", "mid"),
+      opt(-1, "Back off and wait", "Відходити й чекати", "cold"),
+    ],
+  },
+];
+
 const PRESS = { a: [1.4, 0.75], even: [1, 1], b: [0.75, 1.4] };
 
 const uniqueCards = () => {
@@ -406,6 +453,21 @@ export function questionBank() {
             : Object.keys(item.apply(item.options[0].value)).every(
                 (field) => base.heroes?.[hero.id]?.[field] !== undefined,
               ),
+      });
+    }
+  }
+  for (const hero of everyHero) {
+    for (const item of PLAN_QUESTIONS) {
+      list.push({
+        id: `plan:${hero.id}:${item.id}`,
+        kind: "plan",
+        heroes: [hero.id],
+        hero,
+        en: fill(item.en, { hero: hero.name }),
+        ua: fill(item.ua, { hero: hero.name }),
+        options: item.options,
+        weight: 6,
+        known: base.heroes?.[hero.id]?.[item.field] !== undefined,
       });
     }
   }
@@ -517,6 +579,10 @@ export function trainerData(answers = trainer.answers) {
         heroId,
         values,
       );
+    } else if (kind === "plan") {
+      const [heroId, question] = rest;
+      const item = PLAN_QUESTIONS.find((entry) => entry.id === question);
+      if (item) patch("heroes", heroId, { [item.field]: value });
     } else if (kind === "pair") {
       const [pair, question] = rest;
       const [a, b] = pair.split("|");

@@ -19,6 +19,10 @@ export const heroSettingKeys = [
   "boostHand",
   "refill",
   "fatigue",
+  "vsRanged",
+  "vsMelee",
+  "vsKids",
+  "foeEmpty",
 ];
 
 export const useContexts = [

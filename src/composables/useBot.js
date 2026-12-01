@@ -145,11 +145,25 @@ export function useBot(options = {}) {
     for (const name of heroSettingKeys) {
       if (edited[name] !== undefined) result[name] = edited[name];
     }
-    const versus = matchupInfo(
-      heroKey,
-      game.players[other(seat)]?.heroId,
-      store,
-    );
+    const foeKey = game.players[other(seat)]?.heroId;
+    const foeData = getHero(foeKey);
+    if (foeData) {
+      const side =
+        foeData.attack === "range" ? edited.vsRanged : edited.vsMelee;
+      if (side !== undefined) result.approach = side;
+      if (foeData.sidekick && edited.vsKids !== undefined) {
+        result.heroFocus = edited.vsKids;
+      }
+      const left = (game.players[other(seat)]?.deck || []).length;
+      if (edited.foeEmpty && left <= 4) {
+        if (edited.foeEmpty > 0) result.aggro = (result.aggro ?? 1) * 1.3;
+        else {
+          result.aggro = (result.aggro ?? 1) * 0.7;
+          result.fatigue = Math.max(result.fatigue ?? 1, 2);
+        }
+      }
+    }
+    const versus = matchupInfo(heroKey, foeKey, store);
     if (versus.aggroMul) result.aggro = (result.aggro ?? 1) * versus.aggroMul;
     if (versus.heroFocus !== undefined) result.heroFocus = versus.heroFocus;
     return result;
@@ -198,13 +212,36 @@ export function useBot(options = {}) {
     const hand = handOf(other(bot));
     const value = (list) =>
       list.reduce((best, card) => Math.max(best, card.value ?? 0), 0);
+    const attack = value(hand.filter(isAttackCard));
+    const cancel = hand.some((card) => /cancel/i.test(textOf(card)));
+    let soonAttack = attack;
+    let soonCancel = cancel ? 1 : 0;
+    if (weightsOf(bot).track !== false) {
+      const deck = deckOf(other(bot));
+      if (deck.length) {
+        soonAttack =
+          deck.reduce(
+            (sum, card) =>
+              sum +
+              Math.max(attack, isAttackCard(card) ? (card.value ?? 0) : 0),
+            0,
+          ) / deck.length;
+        if (!cancel) {
+          soonCancel =
+            (0.5 * deck.filter((card) => /cancel/i.test(textOf(card))).length) /
+            deck.length;
+        }
+      }
+    }
     return {
-      attack: value(hand.filter(isAttackCard)),
+      soonAttack,
+      soonCancel,
+      attack,
       defense: value(hand.filter(isDefenseCard)),
       boost: hand.reduce((best, card) => Math.max(best, card.boost ?? 0), 0),
       size: hand.length,
       noDefense: hand.some(isDefenseCard) ? 0 : 1,
-      cancel: hand.some((card) => /cancel/i.test(textOf(card))) ? 1 : 0,
+      cancel: cancel ? 1 : 0,
     };
   };
 
@@ -452,7 +489,7 @@ export function useBot(options = {}) {
     if (
       known &&
       fighter.isHero &&
-      known.attack + known.boost * 0.5 >= fighter.hp
+      (known.soonAttack ?? known.attack) + known.boost * 0.5 >= fighter.hp
     ) {
       base *= 2;
     }
@@ -563,7 +600,14 @@ export function useBot(options = {}) {
       fighter.attack === "range" &&
       !needsClose &&
       foes.some((foe) => linked(space, foe.space));
+    const approach =
+      fighter.isHero && profile.approach
+        ? profile.approach > 0
+          ? -0.4 * dist
+          : 0.3 * Math.min(dist, 6)
+        : 0;
     return (
+      approach +
       (hugging ? -1.5 : 0) +
       (blocked * (fighter.block || 0) * 1.5) / 10 +
       (careful ? 1 : 2) * aggro * strike +
@@ -629,6 +673,10 @@ export function useBot(options = {}) {
   };
 
   const foeCancel = (bot) => knowledge(bot).cancel;
+  const foeCancelSoon = (bot) => {
+    const known = knowledge(bot);
+    return Math.max(known.cancel, known.soonCancel ?? 0);
+  };
 
   const foeCombatCard = (bot) => {
     const combat = game.combat;
@@ -728,7 +776,7 @@ export function useBot(options = {}) {
       value -= 0.4 * Math.max(0, hand - 1);
     }
     const info = rate(card);
-    const waiting = foeCancel(bot) * info.cancelCare * 0.35;
+    const waiting = foeCancelSoon(bot) * info.cancelCare * 0.35;
     return (
       (known ? value + (info.importance - 5) * 0.15 : 0) -
       (5 - info.timing) * 0.35 -
@@ -1610,6 +1658,13 @@ export function useBot(options = {}) {
       !(game.noSearch || []).includes(bot)
     ) {
       const prior = Object.fromEntries(options);
+      const floor = Math.min(5, Math.max(3, profile.boostHand ?? 4));
+      const short = Math.max(0, floor - hand.length);
+      const lean = weightsOf(bot).handPlan ?? 0;
+      if (short && lean && prior.maneuver !== undefined) {
+        prior.maneuver += short * lean;
+        if (prior.attack !== undefined) prior.attack -= short * lean * 0.5;
+      }
       const key = `${game.turnNo}:${game.actions}`;
       const reuse = pending && pending.key === key && pending.seat === bot;
       const result = reuse

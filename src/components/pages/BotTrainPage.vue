@@ -48,7 +48,10 @@
           <span class="bt-tag">{{ L["kind_" + current.kind] }}</span>
 
           <div v-if="current.kind === 'tactic'" class="bt-art">🧠</div>
-          <div v-else-if="current.kind === 'hero'" class="bt-hero">
+          <div
+            v-else-if="current.kind === 'hero' || current.kind === 'plan'"
+            class="bt-hero"
+          >
             <img :src="current.hero.image" :alt="current.hero.name" />
             <b>{{ current.hero.name }}</b>
           </div>
@@ -196,6 +199,7 @@ const dict = {
     kind_card: "Cards",
     kind_matchup: "Matchups",
     kind_position: "Positions",
+    kind_plan: "Game plans",
     botSame: "The bot agrees:",
     botOther: "The bot would pick:",
     anyHero: "Any hero",
@@ -221,6 +225,7 @@ const dict = {
     kind_card: "Карти",
     kind_matchup: "Матчапи",
     kind_position: "Позиції",
+    kind_plan: "Плани на гру",
     botSame: "Бот згоден:",
     botOther: "Бот обрав би:",
     anyHero: "Будь-який герой",
@@ -239,7 +244,7 @@ const dict = {
 };
 const L = computed(() => dict[lang.value]);
 
-const kinds = ["all", "position", "tactic", "hero", "card", "matchup"];
+const kinds = ["all", "position", "plan", "tactic", "hero", "card", "matchup"];
 const positions = ref([]);
 const bank = computed(() => [
   ...questionBank(),
@@ -283,7 +288,14 @@ const hasNote = computed(
 
 const optLabel = (item) => item[lang.value];
 
-const SHARE = { position: 4, tactic: 4, hero: 3, card: 2.5, matchup: 1 };
+const SHARE = {
+  position: 4,
+  plan: 4,
+  tactic: 4,
+  hero: 3,
+  card: 2.5,
+  matchup: 1,
+};
 
 const next = () => {
   noteOpen.value = false;
@@ -582,6 +594,9 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 }
 .bt-card.k-tactic {
   border-color: #6366f1;
+}
+.bt-card.k-plan {
+  border-color: #a855f7;
 }
 .bt-card.k-hero {
   border-color: #f59e0b;
