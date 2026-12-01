@@ -36,6 +36,11 @@ function* aliceMove(c, steps) {
   yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: who });
 }
 
+function* goldenBatMove(c, steps) {
+  const who = yield* c.g.actor(c);
+  yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: who });
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -993,6 +998,105 @@ export const cardEffects = {
           shuffleRandomDiscard(c, 2);
         }
       }
+    },
+  },
+
+  "arrive-just-in-time": {
+    *scheme(c) {
+      const who = yield* c.g.actor(c);
+      const options = c.g.freeSpaces();
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+      if (space) c.g.placeFighter(c.me, who, space);
+    },
+  },
+
+  "alpine-fortress": {
+    *scheme(c) {
+      const pile = c.g.discardOf(c.me);
+      if (pile.length) {
+        const ids = yield c.g.askCards(c.me, "promptAlpineShuffle", pile, {
+          min: 1,
+          max: 1,
+        });
+        if (ids.length) c.g.shuffleIntoDeck(c.me, ids);
+      }
+      c.g.draw(c.me, 2);
+      yield* goldenBatMove(c, 4);
+    },
+  },
+
+  "imposing-presence": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+  },
+
+  "sight-beyond-sight": {
+    *after(c) {
+      const top = c.g.topCards(c.foe, 3);
+      if (!top.length) return;
+      for (const id of top) c.g.logRevealTop(c.me, id);
+      const rest = [...top];
+      const order = [];
+      while (rest.length > 1) {
+        const [first] = yield c.g.askCards(c.me, "promptDeductionTop", rest, {
+          min: 1,
+          max: 1,
+        });
+        order.push(first);
+        rest.splice(rest.indexOf(first), 1);
+      }
+      order.push(...rest);
+      c.g.reorderTop(c.foe, top.length, null, order);
+    },
+  },
+
+  "like-a-flash-of-golden-light": {
+    value: (c, value) =>
+      c.g.sharesStartZone(c.me, c.combat.fighters[c.me]) ? value : 4,
+    *after(c) {
+      yield* goldenBatMove(c, 5);
+    },
+  },
+
+  "insight-of-the-ancients": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const pile = c.g.discardOf(c.me);
+      if (!pile.length) return;
+      c.g.returnFromDiscard(
+        c.me,
+        pile[Math.floor(Math.random() * pile.length)],
+      );
+    },
+  },
+
+  "terrifying-roar": {
+    *immediate(c) {
+      c.g.pin(c.me);
+      c.g.pin(c.foe);
+    },
+  },
+
+  "a-punch-to-shake-the-earth": {
+    *after(c) {
+      const who = yield* c.g.actor(c);
+      const n = c.combat.won[c.me] ? 2 : 1;
+      const targets = c.g
+        .fightersInHeroZone(c.me, who)
+        .filter(
+          (item) =>
+            item.owner === c.foe &&
+            !c.g.fighterDefeated(item.owner, item.fighter),
+        );
+      for (const item of targets) c.g.damage(c.foe, n, item.fighter);
+    },
+  },
+
+  "vaporizing-eyebeams": {
+    *after(c) {
+      if (c.g.handSize(c.foe)) c.g.discardRandom(c.foe, 1);
     },
   },
 

@@ -688,6 +688,78 @@
       "lean": 5,
       "boostWill": 1,
       "uses": ["scheme"]
+    },
+    "golden-bat:arrive-just-in-time": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "golden-bat:alpine-fortress": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "golden-bat:imposing-presence": {
+      "importance": 7,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "golden-bat:he-laughs-at-your-feebleness": {
+      "importance": 7,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "golden-bat:sight-beyond-sight": {
+      "importance": 3,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "golden-bat:like-a-flash-of-golden-light": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "golden-bat:insight-of-the-ancients": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "golden-bat:terrifying-roar": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "golden-bat:skirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "golden-bat:a-punch-to-shake-the-earth": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "golden-bat:vaporizing-eyebeams": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "golden-bat:super-strength": {
+      "importance": 8,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -801,6 +873,13 @@
       "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
+    },
+    "golden-bat": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 2,
+      "refill": 3
     }
   }
 }

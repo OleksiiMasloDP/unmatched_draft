@@ -244,6 +244,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-27",
+      name: "Golden Bat Deck",
+      heroId: "golden-bat",
+      cardIds: allCards
+        .filter((card) => card.heroId === "golden-bat")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

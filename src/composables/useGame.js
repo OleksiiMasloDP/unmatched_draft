@@ -102,6 +102,7 @@ const turnFlags = {
   lastStand: { p1: false, p2: false },
   played: { p1: 0, p2: 0 },
   heroBonus: { p1: 0, p2: 0 },
+  maneuvered: { p1: false, p2: false },
 };
 
 function resetTurnFlags() {
@@ -115,6 +116,7 @@ function resetTurnFlags() {
   turnFlags.lastStand = { p1: false, p2: false };
   turnFlags.played = { p1: 0, p2: 0 };
   turnFlags.heroBonus = { p1: 0, p2: 0 };
+  turnFlags.maneuvered = { p1: false, p2: false };
 }
 
 let activeCard = null;
@@ -1795,6 +1797,14 @@ const api = {
     }
   },
   actionsLeft: regularActions,
+  sharesStartZone: (player, fighter = "hero") => {
+    const start = game.turnStarts?.[player]?.[fighter];
+    if (start === undefined || start === null) return true;
+    const zones = active.spaceById.get(start)?.zones || [];
+    return active.spaceById
+      .get(fighterSpace(player, fighter))
+      .zones.some((zone) => zones.includes(zone));
+  },
   movedThisTurn: (player, fighter = cur[player]) => {
     const start = game.turnStarts?.[player]?.[fighter];
     return start !== undefined && fighterSpace(player, fighter) !== start;
@@ -2156,6 +2166,7 @@ const escapeReady = (player, boosted) =>
 
 function* maneuver(me) {
   spendAction();
+  turnFlags.maneuvered[me] = true;
   log("logManeuver", { player: me, act: 1 });
   draw(me, game.question[me] === "be" ? 2 : 1);
   if (game.phase !== "play") return true;
@@ -2987,6 +2998,12 @@ function* attack(me) {
           ? 1
           : 0)
       : 0;
+  const firstHero =
+    hero(me).id === "golden-bat" &&
+    combat.fighters[me] === "hero" &&
+    !turnFlags.maneuvered[me]
+      ? 2
+      : 0;
   if (turnFlags.attackBonus[me]) {
     extras[me].push({ key: "gameBonusPlain", n: turnFlags.attackBonus[me] });
   }
@@ -2995,7 +3012,7 @@ function* attack(me) {
   if (heroBonus) {
     extras[me].push({ key: "gameBonusPlain", n: heroBonus });
   }
-  for (const n of [pack, question, pearls, heated]) {
+  for (const n of [pack, question, pearls, heated, firstHero]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
   combat.values[me] +=
@@ -3005,7 +3022,8 @@ function* attack(me) {
     pack +
     question +
     pearls +
-    heated;
+    heated +
+    firstHero;
   if (ignored[me]) combat.values[me] = 0;
 
   const raw = Math.max(0, combat.values[me] - combat.values[foe]);
@@ -3847,6 +3865,7 @@ function restoreSnapshot(snap) {
   turnFlags.lastStand = snap.flags.lastStand;
   turnFlags.played = snap.flags.played;
   turnFlags.heroBonus = snap.flags.heroBonus;
+  turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
   cur[game.turn] = "hero";
   game.prompt = null;
 }

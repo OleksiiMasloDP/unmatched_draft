@@ -25,6 +25,7 @@ import {
   aliceCards,
   moonKnightCards,
   michelangeloCards,
+  goldenBatCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -590,9 +591,43 @@ export const packDraftHeroes = [
     },
     cards: houdiniCards,
   },
+  {
+    id: "golden-bat",
+    name: "Golden Bat",
+    hp: 18,
+    move: 3,
+    attack: "melee",
+    image: "images/golden_bat.webp",
+    passive: {
+      name: "The First Superhero",
+      text: {
+        en: "If you haven't taken a Maneuver action this turn, add +2 to the value of Golden Bat's attacks.",
+        ua: "Якщо цього ходу ви не виконували дію маневру, додайте +2 до значення атак Golden Bat.",
+      },
+    },
+    sidekick: null,
+    cards: goldenBatCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "golden-bat": {
+    dir: "Golden Bat",
+    files: {
+      arrive_just_in_time: "scheme",
+      alpine_fortress: "scheme",
+      imposing_presence: "defense",
+      he_laughs_at_your_feebleness: "defense",
+      sight_beyond_sight: "versatile",
+      like_a_flash_of_golden_light: "versatile",
+      insight_of_the_ancients: "versatile",
+      terrifying_roar: "versatile",
+      skirmish: "versatile",
+      a_punch_to_shake_the_earth: "attack",
+      vaporizing_eyebeams: "attack",
+      super_strength: "attack",
+    },
+  },
   "ms-marvel": {
     dir: "Ms. Marvel",
     files: {
