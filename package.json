@@ -21,11 +21,22 @@
   "homepage": "https://github.com/OleksiiMasloDP/unmatched_draft#readme",
   "description": "",
   "dependencies": {
+    "@mojs/core": "^1.3.0",
     "@supabase/supabase-js": "^2.45.0",
+    "@tsparticles/engine": "^4.6.0",
+    "@tsparticles/slim": "^4.6.0",
+    "animejs": "^4.5.0",
+    "granim": "^2.0.0",
     "gsap": "3.12.5",
+    "matter-js": "^0.20.0",
+    "p5": "^2.4.0",
+    "paper": "^0.17.0",
+    "pixi.js": "^8.23.0",
+    "roughjs": "^4.6.6",
     "three": "0.170.0",
     "vue": "^3.5.38",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "zdog": "^1.1.3"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.7",

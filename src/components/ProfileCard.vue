@@ -36,6 +36,7 @@
       aria-hidden="true"
       v-html="artDef.svg"
     ></svg>
+    <LibFrame v-else-if="libDef" :lib="frameId.slice(4)" />
     <div class="pc-info">
       <div class="pc-head">
         <span class="pc-lvl">{{ level.level }}</span>
@@ -64,7 +65,9 @@
 <script setup>
 import { computed, ref } from "vue";
 import { cardArt } from "../profile/cardArt";
+import { libFrameDefs } from "../profile/libFrames/index.js";
 import RogueIcon from "./RogueIcon.vue";
+import LibFrame from "./LibFrame.vue";
 
 const props = defineProps({
   nick: { type: String, default: "" },
@@ -78,11 +81,25 @@ const props = defineProps({
   badges: { type: Array, default: () => [] },
 });
 
-const frameId = computed(() =>
-  cardArt[props.frame.replace("art-", "")] ? props.frame : "art-filigree",
+const frameId = computed(() => {
+  if (props.frame.startsWith("lib-"))
+    return libFrameDefs[props.frame.slice(4)] ? props.frame : "art-filigree";
+  return cardArt[props.frame.replace("art-", "")]
+    ? props.frame
+    : "art-filigree";
+});
+
+const artDef = computed(() =>
+  frameId.value.startsWith("art-") ? cardArt[frameId.value.slice(4)] : null,
 );
 
-const artDef = computed(() => cardArt[frameId.value.slice(4)]);
+const libDef = computed(() =>
+  frameId.value.startsWith("lib-")
+    ? libFrameDefs[frameId.value.slice(4)]
+    : null,
+);
+
+const frameDef = computed(() => artDef.value || libDef.value);
 
 const particleKinds = [
   "sparkles",
@@ -128,8 +145,8 @@ const xpPct = computed(() =>
 
 const tilt = ref({ x: 0, y: 0, mx: 50, my: 50 });
 const tiltStyle = computed(() => ({
-  ...(artDef.value
-    ? { "--pad": artDef.value.pad + "px", "--glow": artDef.value.glow }
+  ...(frameDef.value
+    ? { "--pad": frameDef.value.pad + "px", "--glow": frameDef.value.glow }
     : {}),
   "--rx": `${tilt.value.x}deg`,
   "--ry": `${tilt.value.y}deg`,

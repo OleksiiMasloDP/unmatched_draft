@@ -4,6 +4,7 @@ import { notifyChanged, registerSyncable } from "../cloud/sync.js";
 import { portraitUrls } from "../components/authAssets.js";
 import "./cardArt.css";
 import { artFrames } from "./cardArt.js";
+import { libFrames } from "./libFrames/index.js";
 
 const prefix = "profile:";
 const MAIN_KEY = "unmatched_profile";
@@ -50,7 +51,7 @@ export const titles = [
   { id: "legend", lvl: 18 },
 ];
 
-export const cardFrames = artFrames;
+export const cardFrames = [...libFrames, ...artFrames];
 
 export const cardEffects = [
   { id: "none", lvl: 1 },
