@@ -51,6 +51,17 @@ function* zoneStrike(c, amount, drawCard) {
   if (drawCard) c.g.draw(c.me, 1);
 }
 
+function* spendAny(c, title, have) {
+  const choices = Array.from({ length: have + 1 }, (_, n) => ({
+    value: String(n),
+    label: String(n),
+  }));
+  const pick = Number((yield c.g.askChoice(c.me, title, choices)) || 0);
+  const n = Math.max(0, Math.min(have, pick));
+  if (n && !c.g.spendHellfire(c.me, n)) return 0;
+  return n;
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -1224,6 +1235,134 @@ export const cardEffects = {
       if (!ids.length) return;
       c.g.discardFromHand(c.me, ids[0]);
       c.g.gainAction(1);
+    },
+  },
+
+  "hell-rides-with-me": {
+    *scheme(c) {
+      const near = c.g
+        .adjacentFightersTo(c.me)
+        .filter((item) => !c.g.fighterDefeated(item.owner, item.fighter));
+      let partner = null;
+      if (near.length) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptHellRidesPick",
+          near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        partner =
+          near.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || null;
+      }
+      yield* c.g.walk(c.me, c.me, 4, "promptMoveSpace", { fighter: "hero" });
+      if (partner && !c.g.fighterDefeated(partner.owner, partner.fighter)) {
+        const previous = c.g.fighterNow(partner.owner);
+        c.g.setFighter(partner.owner, partner.fighter);
+        yield* c.g.walk(
+          c.me,
+          partner.owner,
+          4,
+          partner.owner === c.me ? "promptMoveSidekick" : "promptMoveFoe",
+          { fighter: partner.fighter },
+        );
+        c.g.setFighter(partner.owner, previous);
+      }
+      c.g.gainHellfire(c.me, 2);
+      c.g.gainAction(1);
+    },
+  },
+
+  "chains-of-hellfire": {
+    *scheme(c) {
+      c.g.setHellfire(c.me, 5);
+    },
+  },
+
+  "deal-with-the-devil": {
+    *during(c) {
+      const have = c.g.hellfireOf(c.me);
+      if (!have) return;
+      const n = yield* spendAny(c, "promptDevilSpend", have);
+      c.combat.devil = { ...(c.combat.devil || {}), [c.me]: n };
+    },
+    value: (c, value) => value + (c.combat.devil?.[c.me] || 0),
+  },
+
+  "stoke-the-flames": {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      const taken = c.combat.taken?.[c.me] || 0;
+      if (taken > 0) c.g.gainHellfire(c.me, taken);
+    },
+  },
+
+  "control-the-demon": {
+    value: (c, value) => value + c.g.hellfireOf(c.me),
+  },
+
+  "the-wicked-will-burn": {
+    *after(c) {
+      if (c.g.movedThisTurn(c.me, "hero")) c.g.gainHellfire(c.me, 2);
+    },
+  },
+
+  "i-finally-escaped-hell": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero") || c.g.hellfireOf(c.me) < 1) return;
+      if (!(yield c.g.askConfirm(c.me, "promptEscapedHell"))) return;
+      if (!c.g.spendHellfire(c.me, 1)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", { fighter: "hero" });
+      c.g.setFighter(c.me, previous);
+    },
+  },
+
+  "penance-stare": {
+    *during(c) {
+      const foeCard = c.combat.cards[c.foe];
+      if (!foeCard?.boost || c.g.hellfireOf(c.me) < 2) return;
+      if (!(yield c.g.askConfirm(c.me, "promptPenanceSpend"))) return;
+      if (c.g.spendHellfire(c.me, 2)) {
+        c.combat.penance = { ...(c.combat.penance || {}), [c.me]: true };
+      }
+    },
+    value: (c, value) => {
+      const boost = c.combat.cards[c.foe]?.boost || 0;
+      return value + boost * (c.combat.penance?.[c.me] ? 2 : 1);
+    },
+  },
+
+  "blaze-of-glory": {
+    *after(c) {
+      const have = c.g.hellfireOf(c.me);
+      if (!have || c.g.fighterDefeated(c.me, "hero")) return;
+      const n = yield* spendAny(c, "promptBlazeSpend", have);
+      if (!n) return;
+      const targets = c.g.fightersInHeroZone(c.me, "hero");
+      for (const item of targets) {
+        if (!c.g.fighterDefeated(item.owner, item.fighter)) {
+          c.g.damage(item.owner, n, item.fighter);
+        }
+      }
+      c.g.damage(c.me, n, "hero");
+    },
+  },
+
+  "i-brought-the-devil-with-me": {
+    *after(c) {
+      if (c.g.hellfireOf(c.me) < 2) return;
+      if (!(yield c.g.askConfirm(c.me, "promptDevilAction"))) return;
+      if (c.g.spendHellfire(c.me, 2)) c.g.gainAction(1);
+    },
+  },
+
+  "spirit-of-vengeance": {
+    *after(c) {
+      if (c.g.hellfireOf(c.me) < 1) return;
+      if (!(yield c.g.askConfirm(c.me, "promptVengeanceDraw"))) return;
+      if (c.g.spendHellfire(c.me, 1)) c.g.draw(c.me, 2);
     },
   },
 

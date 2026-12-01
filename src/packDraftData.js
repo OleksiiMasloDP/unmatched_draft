@@ -27,6 +27,7 @@ import {
   michelangeloCards,
   goldenBatCards,
   leonardoCards,
+  ghostRiderCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -632,9 +633,43 @@ export const packDraftHeroes = [
     },
     cards: leonardoCards,
   },
+  {
+    id: "ghost-rider",
+    name: "Ghost Rider",
+    hp: 17,
+    move: 2,
+    attack: "melee",
+    image: "images/ghost_rider.webp",
+    passive: {
+      name: "Hell Cycle",
+      text: {
+        en: "Ghost Rider starts the game with 5 Hellfire. When you maneuver, you may spend 1 Hellfire. If you do, increase Ghost Rider's move value to 4, and he may move through opposing fighters. Then deal 1 damage to each opposing fighter he moved through.",
+        ua: "Ghost Rider починає гру з 5 Hellfire. Коли ви робите маневр, ви можете витратити 1 Hellfire. Якщо ви це робите, значення руху Ghost Rider стає 4, і він може рухатися крізь ворожих бійців. Потім завдайте 1 шкоди кожному ворожому бійцю, крізь якого він пройшов.",
+      },
+    },
+    sidekick: null,
+    cards: ghostRiderCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "ghost-rider": {
+    dir: "Ghost Rider",
+    files: {
+      hell_rides_with_me: "scheme",
+      chains_of_hellfire: "scheme",
+      deal_with_the_devil: "defense",
+      stoke_the_flames: "defense",
+      feint: "versatile",
+      control_the_demon: "versatile",
+      the_wicked_will_burn: "versatile",
+      i_finally_escaped_hell: "versatile",
+      penance_stare: "versatile",
+      blaze_of_glory: "attack",
+      i_brought_the_devil_with_me: "attack",
+      spirit_of_vengeance: "attack",
+    },
+  },
   leonardo: {
     dir: "Leonardo",
     files: {

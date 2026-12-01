@@ -1353,6 +1353,8 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptHellCycle":
+        return (game.players[bot].hellfire || 0) >= 2;
       default:
         return true;
     }
@@ -1364,6 +1366,14 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptDevilSpend":
+        return values[values.length - 1];
+      case "promptBlazeSpend": {
+        const foes = fightersOf(other(bot)).length;
+        const mine = myHp(bot);
+        const n = Math.min(values.length - 1, 3, Math.max(0, mine - 4));
+        return foes ? String(n) : "0";
+      }
       case "promptKisoChoice":
         return missing >= 2 ? "heal" : "action";
       case "promptUtilityBelt":

@@ -10,6 +10,7 @@ const START_HAND = 5;
 const startHandOf = (heroId) => (heroId === "michelangelo" ? 3 : START_HAND);
 const handLimitOf = (heroId) => (heroId === "michelangelo" ? 3 : HAND_LIMIT);
 const ACTIONS_PER_TURN = 2;
+const HELLFIRE_MAX = 5;
 const EXHAUSTION_DAMAGE = 2;
 
 function computeDistances(map, spaceById) {
@@ -934,6 +935,23 @@ function discardOngoing(player) {
   log("logOngoingEnd", { player, card: getCard(id).name, cardId: id });
 }
 
+function gainHellfire(player, amount) {
+  const target = pl(player);
+  const before = target.hellfire || 0;
+  target.hellfire = Math.max(0, Math.min(HELLFIRE_MAX, before + amount));
+  if (target.hellfire !== before) {
+    log("logHellfire", { player, n: target.hellfire });
+  }
+}
+
+function spendHellfire(player, amount) {
+  const target = pl(player);
+  if (amount <= 0 || (target.hellfire || 0) < amount) return false;
+  target.hellfire -= amount;
+  log("logHellfireSpend", { player, n: amount, left: target.hellfire });
+  return true;
+}
+
 function gainHeat(player, amount) {
   const target = pl(player);
   const before = target.heat;
@@ -1016,6 +1034,40 @@ function pathBetween(player, from, to, through) {
       if (foes.includes(next) || parent.has(next)) continue;
       parent.set(next, node);
       queue.push(next);
+    }
+  }
+  const path = [];
+  let node = parent.get(to);
+  while (node && node !== from) {
+    path.unshift(node);
+    node = parent.get(node);
+  }
+  return path;
+}
+
+function burnPath(player, from, to) {
+  const foes = occupiedBy(other(player));
+  const dist = new Map([[from, 0]]);
+  const score = new Map([[from, 0]]);
+  const parent = new Map([[from, null]]);
+  const queue = [from];
+  while (queue.length) {
+    const node = queue.shift();
+    for (const next of stepsFor(player, node)) {
+      const gain = next !== to && foes.includes(next) ? 1 : 0;
+      const value = score.get(node) + gain;
+      if (!dist.has(next)) {
+        dist.set(next, dist.get(node) + 1);
+        score.set(next, value);
+        parent.set(next, node);
+        queue.push(next);
+      } else if (
+        dist.get(next) === dist.get(node) + 1 &&
+        value > score.get(next)
+      ) {
+        score.set(next, value);
+        parent.set(next, node);
+      }
     }
   }
   const path = [];
@@ -1746,6 +1798,11 @@ const api = {
   hurtThisTurn: (player) => turnFlags.hurt[player],
   gainHeat,
   heatOf: (player) => pl(player).heat,
+  gainHellfire,
+  spendHellfire,
+  hellfireOf: (player) => pl(player).hellfire || 0,
+  setHellfire: (player, n) =>
+    gainHellfire(player, n - (pl(player).hellfire || 0)),
   ongoingKey: (player) =>
     pl(player).ongoing ? getCard(pl(player).ongoing).key : null,
   setLastStand: (player) => {
@@ -2242,13 +2299,27 @@ function* maneuverMoves(me, resume = null) {
     yield* boostedWith(me, boostCard);
     commitBoost(boostCard);
   };
+  let cycle = false;
+  const burned = new Set();
+  if (
+    !resume &&
+    hero(me).id === "ghost-rider" &&
+    (pl(me).hellfire || 0) > 0 &&
+    fightersOf(me).includes("hero")
+  ) {
+    const ok = yield askConfirm(me, "promptHellCycle");
+    if (ok && spendHellfire(me, 1)) cycle = true;
+  }
+  const cycling = (fighter) => cycle && fighter === "hero";
+  const limitOf = (fighter) =>
+    cycling(fighter) ? 4 : hero(me).move + boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
-    stepOptions(me, false, hero(me).move + boostSteps).size > 0;
+    stepOptions(me, cycling(cur[me]), limitOf(cur[me])).size > 0;
   let started = false;
   const remaining = [...fightersOf(me)];
   while (game.phase === "play") {
-    if (!boosted && !started && boostPool(me).length) {
+    if (!cycle && !boosted && !started && boostPool(me).length) {
       const stuck = !remaining.some((fighter) => {
         if (!fightersOf(me).includes(fighter)) return false;
         cur[me] = fighter;
@@ -2270,11 +2341,9 @@ function* maneuverMoves(me, resume = null) {
     const fighter = yield* chooseMover(
       me,
       remaining,
-      () =>
-        escapeReady(me, boosted) ||
-        stepOptions(me, false, hero(me).move + boostSteps).size > 0,
+      canMoveNow,
       {
-        pool: () => (!boosted && !started ? boostPool(me) : []),
+        pool: () => (!cycle && !boosted && !started ? boostPool(me) : []),
         use: applyBoost,
       },
       true,
@@ -2285,11 +2354,11 @@ function* maneuverMoves(me, resume = null) {
     let moved = 0;
     while (
       !escapeReady(me, boosted) &&
-      moved < hero(me).move + boostSteps &&
+      moved < limitOf(fighter) &&
       game.phase === "play"
     ) {
-      const left = hero(me).move + boostSteps - moved;
-      const hops = stepOptions(me, false, left);
+      const left = limitOf(fighter) - moved;
+      const hops = stepOptions(me, cycling(fighter), left);
       if (!hops.size) break;
       const prompt = askSpace(
         me,
@@ -2298,7 +2367,7 @@ function* maneuverMoves(me, resume = null) {
       );
       prompt.fighter = fighter;
       prompt.left = left;
-      prompt.boostOptions = !boosted && !started ? boostPool(me) : [];
+      prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
       prompt.undo = true;
       const answer = yield prompt;
       if (answer && typeof answer === "object") {
@@ -2307,6 +2376,14 @@ function* maneuverMoves(me, resume = null) {
         continue;
       }
       if (!answer) break;
+      if (cycling(fighter)) {
+        const foe = other(me);
+        for (const space of burnPath(me, spaceOf(me), answer)) {
+          for (const target of fightersOf(foe)) {
+            if (fighterSpace(foe, target) === space) burned.add(target);
+          }
+        }
+      }
       place(me, answer);
       moved += hops.get(answer);
       started = true;
@@ -2333,6 +2410,10 @@ function* maneuverMoves(me, resume = null) {
     yield done;
   }
   cur[me] = "hero";
+  for (const target of burned) {
+    if (game.phase !== "play") break;
+    if (fightersOf(other(me)).includes(target)) damage(other(me), 1, target);
+  }
   return true;
 }
 
@@ -2862,6 +2943,14 @@ function* attack(me) {
         n: boostCard.boost,
       });
       fx("discard", player, { cardId: id });
+    }
+  }
+
+  for (const player of players) {
+    const card = combat.cards[player];
+    const effect = card && cardEffects[card.key];
+    if (effect?.during && !combat.canceled[player] && game.phase === "play") {
+      yield* runEffect(player, card, "during", combat);
     }
   }
 
@@ -3466,6 +3555,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       fallen: [],
       coins: data.id === "blackbeard" ? 2 : 0,
       heat: 0,
+      hellfire: deck.heroId === "ghost-rider" ? HELLFIRE_MAX : 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
       deck: shuffled.slice(startHandOf(deck.heroId)),

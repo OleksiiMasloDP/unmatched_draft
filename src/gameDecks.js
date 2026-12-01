@@ -262,6 +262,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-29",
+      name: "Ghost Rider Deck",
+      heroId: "ghost-rider",
+      cardIds: allCards
+        .filter((card) => card.heroId === "ghost-rider")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

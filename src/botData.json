@@ -832,6 +832,78 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "ghost-rider:hell-rides-with-me": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "ghost-rider:chains-of-hellfire": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "ghost-rider:deal-with-the-devil": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "ghost-rider:stoke-the-flames": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "ghost-rider:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "ghost-rider:control-the-demon": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "ghost-rider:the-wicked-will-burn": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "ghost-rider:i-finally-escaped-hell": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "ghost-rider:penance-stare": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "ghost-rider:blaze-of-glory": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "ghost-rider:i-brought-the-devil-with-me": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "ghost-rider:spirit-of-vengeance": {
+      "importance": 8,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -954,6 +1026,13 @@
       "refill": 3
     },
     "leonardo": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "ghost-rider": {
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.2,

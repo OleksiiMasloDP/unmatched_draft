@@ -80,4 +80,7 @@ export const eventArts = {
   leo_rooftop: "Leonardo/fearless_leader",
   leo_sensei: "Leonardo/spatial_awareness",
   leo_plan: "Leonardo/i_have_a_plan",
+  rider_highway: "Ghost Rider/hell_rides_with_me",
+  rider_skeletons: "Ghost Rider/the_wicked_will_burn",
+  rider_penance: "Ghost Rider/penance_stare",
 };
