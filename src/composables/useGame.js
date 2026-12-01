@@ -2664,6 +2664,31 @@ function* attack(me) {
   game.combat.shown[foe] = defenseCard ? defenseCard.id : null;
   game.combat.stage = "immediate";
 
+  if (game.bot && !simulating) {
+    const shownCard = (player) => (player === me ? attackCard : defenseCard);
+    yield {
+      kind: "info",
+      player: null,
+      title: "gameCardsShown",
+      combat: {
+        preview: true,
+        attacker: me,
+        defender: foe,
+        fighters: { [me]: mine, [foe]: theirs },
+        cardIds: {
+          [me]: attackCard.id,
+          [foe]: defenseCard ? defenseCard.id : null,
+        },
+        values: { p1: 0, p2: 0 },
+        base: {
+          p1: shownCard("p1") ? shownCard("p1").value : 0,
+          p2: shownCard("p2") ? shownCard("p2").value : 0,
+        },
+      },
+    };
+    if (game.phase !== "play" || !game.combat) return true;
+  }
+
   const combat = {
     attacker: me,
     defender: foe,

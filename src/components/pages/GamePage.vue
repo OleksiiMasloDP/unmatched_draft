@@ -897,7 +897,11 @@
             :preview="blockPreview"
           />
           <h3
-            v-if="blockingPrompt.kind !== 'info' || blockingPrompt.mists"
+            v-if="
+              blockingPrompt.kind !== 'info' ||
+              blockingPrompt.mists ||
+              blockingPrompt.combat?.preview
+            "
             class="game-modal-title"
           >
             {{ promptTitle(blockingPrompt) }}
@@ -1024,7 +1028,12 @@
                   :card="side.card"
                 />
                 <div v-else class="reveal-empty">{{ t("gameNoCard") }}</div>
-                <div class="vs-calc">
+                <div v-if="side.preview" class="vs-calc">
+                  <span v-if="side.card">
+                    {{ t("gameCardValue").replace("{n}", side.base) }}
+                  </span>
+                </div>
+                <div v-else class="vs-calc">
                   <span v-if="side.card">
                     {{ t("gameCardValue").replace("{n}", side.base) }}
                   </span>
@@ -1061,10 +1070,10 @@
               </div>
               <div class="vs-center">
                 <div class="vs-mark">VS</div>
-                <div class="vs-score">
+                <div v-if="!blockingPrompt.combat.preview" class="vs-score">
                   {{ revealSides[0].total }} – {{ revealSides[1].total }}
                 </div>
-                <div class="vs-damage">
+                <div v-if="!blockingPrompt.combat.preview" class="vs-damage">
                   {{
                     blockingPrompt.combat.dealt
                       ? t("gameDamageDealt").replace(
@@ -1094,7 +1103,13 @@
                 class="btn btn-success btn-sm action-btn"
                 @click="answerPrompt()"
               >
-                {{ t("gameConfirm") }}
+                {{
+                  t(
+                    blockingPrompt.combat?.preview
+                      ? "gameNextStep"
+                      : "gameConfirm",
+                  )
+                }}
               </button>
             </div>
           </template>
@@ -1399,7 +1414,7 @@
         :entry="effectEntry"
         :lines="effectLines"
         :picks="effectPicks"
-        :prompt="effectPrompt"
+        :prompt="effectDialogPrompt"
         :cards="effectCards"
         :selection="selection"
         :mine="effectMine"
@@ -1528,7 +1543,7 @@ import RogueIcon from "../RogueIcon.vue";
 import ActionIcon from "../ActionIcon.vue";
 import CombatPopup from "../CombatPopup.vue";
 import DiceRoll from "../DiceRoll.vue";
-import { useBot } from "../../composables/useBot.js";
+import { botPace, useBot } from "../../composables/useBot.js";
 import EffectDialog from "../EffectDialog.vue";
 import ReportBugButton from "../ReportBugButton.vue";
 import GameBoard from "../GameBoard.vue";
@@ -1678,6 +1693,7 @@ const armWait = () => {
   clearTimeout(waitTimer);
   waitTimer = setTimeout(() => {
     if (!game.bot || game.phase !== "play") return stopWait();
+    if (botPace.hold) return armWait();
     waitLevel += 1;
     botControl.unstick(game.bot, waitLevel);
     armWait();
@@ -1889,8 +1905,13 @@ const setupPlayers = computed(() => (online.value ? [mySeat.value] : players));
 const mine = (prompt) =>
   !solo.value || prompt.player === null || prompt.player === meSeat.value;
 
+const effectHold = ref(false);
+const livePrompt = computed(() => (effectHold.value ? null : game.prompt));
+
 const spacePrompt = computed(() =>
-  game.prompt?.kind === "space" && mine(game.prompt) ? game.prompt : null,
+  livePrompt.value?.kind === "space" && mine(livePrompt.value)
+    ? livePrompt.value
+    : null,
 );
 
 const activeFighter = computed(() =>
@@ -1900,8 +1921,10 @@ const activeFighter = computed(() =>
 );
 
 const blockingPrompt = computed(() =>
-  game.prompt && game.prompt.kind !== "space" && mine(game.prompt)
-    ? game.prompt
+  livePrompt.value &&
+  livePrompt.value.kind !== "space" &&
+  mine(livePrompt.value)
+    ? livePrompt.value
     : null,
 );
 
@@ -2095,6 +2118,7 @@ const defenseSkip = computed(() => {
 });
 
 const EFFECT_MIN_MS = 2200;
+const EFFECT_BOT_MS = 3200;
 const EFFECT_HIDE_MS = 4500;
 const floatHidden = ref(false);
 
@@ -2117,14 +2141,16 @@ let effectSeen = game.announces.reduce(
   0,
 );
 let effectShownAt = 0;
+let effectPinned = false;
 let effectPump = null;
 let effectHide = null;
+const paced = computed(() => Boolean(game.bot) && !online.value);
 
 const effectEntry = computed(
   () => game.announces.find((item) => item.id === effectShown.value) || null,
 );
 
-const effectPrompt = computed(() => {
+const effectPromptRaw = computed(() => {
   const note = game.announce;
   if (!note || !note.open || !game.prompt) return null;
   const prompt = game.prompt;
@@ -2135,6 +2161,16 @@ const effectPrompt = computed(() => {
     title: promptTitle(prompt),
   };
 });
+
+const effectPrompt = computed(() =>
+  effectHold.value ? null : effectPromptRaw.value,
+);
+
+const effectDialogPrompt = computed(() =>
+  effectEntry.value && effectEntry.value.id === game.announce?.id
+    ? effectPrompt.value
+    : null,
+);
 
 const effectBlocking = computed(
   () =>
@@ -2178,14 +2214,61 @@ function showEffect(id, pinned) {
   effectShown.value = id;
   effectHidden.value = false;
   effectShownAt = Date.now();
+  effectPinned = pinned;
   clearTimeout(effectHide);
   if (!pinned) {
     effectHide = setTimeout(() => (effectShown.value = null), EFFECT_HIDE_MS);
   }
 }
 
+function setHold(value) {
+  effectHold.value = value;
+  botPace.hold = value;
+}
+
+const botNote = (id) =>
+  game.announces.find((item) => item.id === id)?.player === game.bot;
+const noteMs = (id) => (botNote(id) ? EFFECT_BOT_MS : EFFECT_MIN_MS);
+
+function pumpPaced() {
+  const note = game.announce;
+  const pinNow = Boolean(note && note.open && effectPromptRaw.value);
+  const wait = effectShown.value
+    ? effectShownAt + noteMs(effectShown.value) - Date.now()
+    : 0;
+  if (wait > 0 && (effectQueue.length || botNote(effectShown.value))) {
+    setHold(true);
+    effectPump = setTimeout(pumpEffects, wait);
+    return;
+  }
+  if (effectQueue.length) {
+    const id = effectQueue.shift();
+    showEffect(id, pinNow && id === note.id);
+    if (effectQueue.length || botNote(id)) {
+      setHold(true);
+      effectPump = setTimeout(pumpEffects, noteMs(id));
+      return;
+    }
+  }
+  setHold(false);
+  if (pinNow) {
+    if (effectShown.value !== note.id) showEffect(note.id, true);
+    else {
+      clearTimeout(effectHide);
+      effectPinned = true;
+    }
+    return;
+  }
+  if (effectPinned && effectShown.value) {
+    effectPinned = false;
+    effectHide = setTimeout(() => (effectShown.value = null), EFFECT_HIDE_MS);
+  }
+}
+
 function pumpEffects() {
   clearTimeout(effectPump);
+  if (paced.value) return pumpPaced();
+  setHold(false);
   const note = game.announce;
   if (note && note.open && effectPrompt.value) {
     effectQueue = effectQueue.filter((id) => id > note.id);
@@ -2225,6 +2308,9 @@ watch(
   () => {
     effectShown.value = null;
     effectQueue = [];
+    effectPinned = false;
+    clearTimeout(effectPump);
+    setHold(false);
     effectSeen = game.announces.reduce(
       (max, item) => Math.max(max, item.id),
       0,
@@ -2234,12 +2320,16 @@ watch(
 
 function onEffectClose() {
   if (effectBlocking.value) effectHidden.value = true;
-  else effectShown.value = null;
+  else {
+    effectShown.value = null;
+    pumpEffects();
+  }
 }
 
 onBeforeUnmount(() => {
   clearTimeout(effectPump);
   clearTimeout(effectHide);
+  setHold(false);
 });
 
 // Перегляд скиду (свого і суперника): скид відкритий для обох.
@@ -2418,6 +2508,7 @@ const revealSides = computed(() => {
       extras: combat.extras?.[player] ?? [],
       terrain: combat.attacker === player ? (combat.terrain ?? 0) : 0,
       total: combat.values[player],
+      preview: Boolean(combat.preview),
     };
   });
 });

@@ -15,6 +15,7 @@ import { useGame } from "./useGame.js";
 import { createSearch, validReply, DEFAULT_WEIGHTS } from "./botSearch.js";
 
 const TICK = 650;
+export const botPace = { hold: false };
 const other = (seat) => (seat === "p1" ? "p2" : "p1");
 const isAttackCard = (card) =>
   card && card.type !== "defense" && card.type !== "scheme" && card.value;
@@ -1755,6 +1756,10 @@ export function useBot(options = {}) {
       unstick(bot, level);
     };
     timer = setInterval(() => {
+      if (botPace.hold && !options.manual) {
+        same = 0;
+        return;
+      }
       try {
         step();
       } catch (error) {
