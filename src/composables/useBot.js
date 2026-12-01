@@ -2190,6 +2190,16 @@ export function useBot(options = {}) {
   onBeforeUnmount(() => clearInterval(timer));
 
   const features = (seat) => withSeat(seat, () => search.features(seat));
+  const evaluate = (seat) => withSeat(seat, () => search.evaluate(seat));
 
-  return { step, propose, choose, preview, forget, unstick, features };
+  return {
+    step,
+    propose,
+    choose,
+    preview,
+    forget,
+    unstick,
+    features,
+    evaluate,
+  };
 }

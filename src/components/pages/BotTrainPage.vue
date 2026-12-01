@@ -46,6 +46,7 @@
             {{ optLabel(dragHint) }}
           </div>
           <span class="bt-tag">{{ L["kind_" + current.kind] }}</span>
+          <span v-if="current.blunder" class="bt-flag">{{ L.blunder }}</span>
 
           <div v-if="current.kind === 'tactic'" class="bt-art">🧠</div>
           <div
@@ -207,6 +208,7 @@ const dict = {
     kind_matchup: "Matchups",
     kind_position: "Positions",
     kind_plan: "Game plans",
+    blunder: "The bot lost ground here",
     botSame: "The bot agrees:",
     botOther: "The bot would pick:",
     anyHero: "Any hero",
@@ -233,6 +235,7 @@ const dict = {
     kind_matchup: "Матчапи",
     kind_position: "Позиції",
     kind_plan: "Плани на гру",
+    blunder: "Тут бот погіршив позицію",
     botSame: "Бот згоден:",
     botOther: "Бот обрав би:",
     anyHero: "Будь-який герой",
@@ -344,7 +347,10 @@ const next = () => {
     }
   }
   const list = groups[chosen];
-  current.value = list[Math.floor(Math.random() * list.length)];
+  const sum = list.reduce((total, item) => total + item.weight, 0);
+  let left = Math.random() * sum;
+  current.value =
+    list.find((item) => (left -= item.weight) <= 0) || list[list.length - 1];
 };
 
 const setKind = (item) => {
@@ -639,6 +645,16 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #94a3b8;
+}
+.bt-flag {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #7f1d1d;
+  color: #fecaca;
+  font-size: 11px;
 }
 .bt-hint {
   position: absolute;

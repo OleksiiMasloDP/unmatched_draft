@@ -630,6 +630,7 @@ export function positionQuestions(positions = []) {
         hero,
         pos,
         bot: pos.bot,
+        blunder: Boolean(pos.blunder),
         en: `${hero?.name}'s turn, ${pos.actions} action(s) left. Best action?`,
         ua: `Хід ${hero?.name}, лишилось дій: ${pos.actions}. Найкраща дія?`,
         options: actions.map((name) =>
@@ -640,7 +641,7 @@ export function positionQuestions(positions = []) {
             ACTION_TONE[name],
           ),
         ),
-        weight: 5,
+        weight: pos.blunder ? 8 : 5,
       });
     }
     const cards = (pos.attackCards || [])

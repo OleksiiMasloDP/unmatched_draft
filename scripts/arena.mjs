@@ -28,6 +28,7 @@ let configA = JSON.parse(args.a || "{}");
 let configB = JSON.parse(args.b || "{}");
 const shared = JSON.parse(args.shared || '{"budget":250,"lethalBudget":150}');
 const maxTurns = Number(args.turns || 60);
+const blunderAt = Number(args.blunderAt || 8);
 const heroPool = (
   args.heroes ? args.heroes.split(",") : Object.keys(botProfiles)
 ).filter((id) => everyHero.some((hero) => hero.id === id));
@@ -118,6 +119,8 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   let lastTurn = "";
   const seen = [];
   const samples = [];
+  const blunders = [];
+  let watching = null;
   let same = 0;
   let sig = "";
   let level = 0;
@@ -177,6 +180,38 @@ const play = (heroA, heroB, mapId, seatOfA) => {
         samples.push({ side, turn: game.turnNo, f: bots[side].features(side) });
       }
     }
+    if (watching && !game.prompt) {
+      const key = `${game.turnNo}:${game.actions}:${game.turn}`;
+      if (key !== watching.key) {
+        watching.after = bots[watching.seat].evaluate(watching.seat);
+        watching.drop = Number((watching.before - watching.after).toFixed(2));
+        if (watching.drop >= blunderAt) blunders.push(watching);
+        watching = null;
+      }
+    }
+    if (args.blunders && !watching && !game.prompt && game.turn === seat) {
+      const snap = engine.snapshot();
+      const found = snap ? bots[seat].propose(seat) : null;
+      if (engine.snapshot() !== snap) continue;
+      const scores = found?.found?.scores;
+      if (snap && scores && scores.length >= 2) {
+        watching = {
+          key: `${game.turnNo}:${game.actions}:${game.turn}`,
+          seat,
+          turn: game.turnNo,
+          actions: game.actions,
+          mapId: game.mapId,
+          players: compact(seat),
+          bot: found.found.action,
+          scores: scores.map(([action, value]) => [
+            action,
+            Number(value.toFixed(2)),
+          ]),
+          before: bots[seat].evaluate(seat),
+          snapshot: snap,
+        };
+      }
+    }
     if (args.positions && !game.prompt && game.turn === seat) {
       const before = engine.snapshot();
       const found = before ? bots[seat].propose(seat) : null;
@@ -220,6 +255,17 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   }
   if (game.phase !== "over") return { draw: true, turns: game.turnNo };
   if (args.positions) keepPositions(seen, heroA, heroB);
+  if (args.blunders) {
+    const worst = blunders.sort((x, y) => y.drop - x.drop).slice(0, 2);
+    for (const item of worst) {
+      const { key, before, after, ...rest } = item;
+      appendFileSync(
+        args.blunders,
+        JSON.stringify({ ...rest, blunder: true, heroes: [heroA, heroB] }) +
+          "\n",
+      );
+    }
+  }
   if (args.features) {
     for (const item of samples) {
       appendFileSync(

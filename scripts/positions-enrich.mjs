@@ -32,6 +32,7 @@ const load = (pos) => {
 };
 
 for (const pos of positions) {
+  if (pos.available) continue;
   load(pos);
   const available = engine.availableActions(true);
   pos.available = ["attack", "scheme", "maneuver"].filter(
