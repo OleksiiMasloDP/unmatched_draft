@@ -6,13 +6,6 @@ export const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
 export const rrPath = (x, y, w, h, r) =>
   `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
 
-export const ringMask = (pad) => {
-  const outer = rrPath(0, 0, W, H, 16);
-  const inner = rrPath(pad, pad, W - pad * 2, H - pad * 2, 8);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path fill-rule="evenodd" d="${outer}${inner}"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-};
-
 export const ringPoint = (t, inset = 8, r = 12) => {
   const w = W - inset * 2 - r * 2;
   const h = H - inset * 2 - r * 2;
