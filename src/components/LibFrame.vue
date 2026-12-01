@@ -7,11 +7,14 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { libFrameDefs } from "../profile/libFrames/index.js";
 
 const loaders = {
-  three: () => import("../profile/libFrames/threeFrame.js"),
+  pixi: () => import("../profile/libFrames/pixiFrame.js"),
   rough: () => import("../profile/libFrames/roughFrame.js"),
 };
 
-const props = defineProps({ lib: { type: String, required: true } });
+const props = defineProps({
+  lib: { type: String, required: true },
+  motion: { type: Boolean, default: true },
+});
 
 const host = ref(null);
 let inst = null;
@@ -32,19 +35,28 @@ const mount = async () => {
   if (!def || !host.value) return;
   const mod = await loaders[def.kind]();
   if (current !== token || !host.value) return;
-  inst = mod.default(host.value, def);
-  inst.visible(shown);
+  const made = await mod.default(host.value, def);
+  if (current !== token) {
+    made.destroy();
+    return;
+  }
+  inst = made;
+  inst.set({ shown, motion: props.motion });
 };
 
 onMounted(() => {
   mount();
   observer = new IntersectionObserver(([entry]) => {
     shown = entry.isIntersecting;
-    if (inst) inst.visible(shown);
+    if (inst) inst.set({ shown });
   });
   observer.observe(host.value);
 });
 watch(() => props.lib, mount);
+watch(
+  () => props.motion,
+  (motion) => inst && inst.set({ motion }),
+);
 onBeforeUnmount(() => {
   if (observer) observer.disconnect();
   unmount();

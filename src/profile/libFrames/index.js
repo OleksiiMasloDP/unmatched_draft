@@ -1,118 +1,244 @@
-const three = (mode, colors, deco, glow, extra = {}) => ({
-  kind: "three",
+const pixi = (glow, layers, extra = {}) => ({
+  kind: "pixi",
   pad: 16,
-  mode,
-  colors,
-  deco,
   glow,
+  layers,
   ...extra,
 });
 const sketch = (glow, def) => ({ kind: "rough", pad: 16, glow, ...def });
 
 export const libFrameDefs = {
-  "t-plasma": three(
-    0,
-    ["#a855f7", "#22d3ee", "#f472b6"],
-    "gems",
-    "rgba(168,85,247,.7)",
+  "p-comets": pixi("rgba(34,211,238,.65)", [
+    ["band", { color: 0x0b1020 }],
+    [
+      "lines",
+      {
+        items: [
+          [8, 6, 0x0f172a],
+          [8, 1.5, 0x334155],
+        ],
+      },
+    ],
+    [
+      "comets",
+      {
+        items: [
+          [0x22d3ee, 0.11, 0],
+          [0xf0abfc, 0.11, 0.5],
+          [0xfacc15, -0.07, 0.25],
+        ],
+      },
+    ],
+  ]),
+  "p-pearls": pixi(
+    "rgba(226,232,240,.45)",
+    [
+      ["band", { color: 0x111827 }],
+      [
+        "lines",
+        {
+          items: [
+            [3, 2, 0xd4a537],
+            [15, 1.5, 0xd4a537],
+          ],
+        },
+      ],
+      [
+        "beads",
+        { count: 64, size: 3.4, inset: 9, color: 0xf8fafc, dark: 0x94a3b8 },
+      ],
+      ["corners", { shape: "stud", color: 0xd4a537, dark: 0x78350f, size: 7 }],
+    ],
+    { still: true },
   ),
-  "t-inferno": three(
-    1,
-    ["#7f1d1d", "#f97316", "#fde047"],
-    "spikes",
-    "rgba(249,115,22,.75)",
-    { width: 4, decoColors: ["#f97316", "#facc15"] },
+  "p-neon": pixi("rgba(244,114,182,.75)", [
+    ["band", { color: 0x0a0414 }],
+    [
+      "glow",
+      {
+        items: [
+          [6, 2.5, 0xf472b6],
+          [13, 1.5, 0x22d3ee],
+        ],
+        core: 0xffffff,
+        pulse: 2.2,
+        blur: 8,
+      },
+    ],
+  ]),
+  "p-gold": pixi(
+    "rgba(245,158,11,.6)",
+    [
+      ["band", { color: 0x1c1206 }],
+      [
+        "glow",
+        {
+          items: [
+            [5, 3, 0xf59e0b],
+            [12, 1.5, 0xfde68a],
+          ],
+          blur: 4,
+        },
+      ],
+      ["corners", { shape: "gem", color: 0xe11d48, dark: 0x4c0519, size: 10 }],
+      ["medallion", { metal: 0xd4a537, dark: 0x78350f, gem: 0xe11d48 }],
+    ],
+    { still: true },
   ),
-  "t-thunder": three(
-    2,
-    ["#1e3a8a", "#38bdf8", "#ffffff"],
-    "orbs",
-    "rgba(56,189,248,.7)",
-    { width: 3, decoColors: ["#38bdf8", "#e0f2fe", "#6366f1"] },
+  "p-starlight": pixi("rgba(165,180,252,.6)", [
+    ["band", { color: 0x0b1030 }],
+    [
+      "lines",
+      {
+        items: [
+          [7, 1.6, 0xc7d2fe],
+          [13, 1, 0x818cf8, 0.7],
+        ],
+      },
+    ],
+    ["sparkles", { count: 26, color: 0xa5b4fc }],
+  ]),
+  "p-ants": pixi("rgba(74,222,128,.55)", [
+    ["band", { color: 0x04120a }],
+    ["lines", { items: [[13, 1, 0x166534]] }],
+    ["ants", { count: 46, inset: 7, width: 2.4, color: 0x4ade80, speed: 0.6 }],
+    ["corners", { shape: "bracket", color: 0x86efac }],
+  ]),
+  "p-embers": pixi("rgba(249,115,22,.75)", [
+    ["band", { color: 0x1a0503 }],
+    ["glow", { items: [[13, 1.5, 0xf97316]], blur: 5, pulse: 1.4 }],
+    ["embers", { colors: [0xdc2626, 0xf97316, 0xfde047] }],
+  ]),
+  "p-rainbow": pixi("rgba(168,85,247,.6)", [
+    ["band", { color: 0x0a0a12 }],
+    ["rainbow", { inset: 8, width: 3 }],
+  ]),
+  "p-ruby": pixi("rgba(225,29,72,.65)", [
+    ["band", { color: 0x16030a }],
+    [
+      "lines",
+      {
+        items: [
+          [3, 1.5, 0xfda4af, 0.7],
+          [15, 1.5, 0xfda4af, 0.7],
+        ],
+      },
+    ],
+    [
+      "beads",
+      {
+        count: 44,
+        size: 3.6,
+        inset: 9,
+        color: 0xbe123c,
+        dark: 0x4c0519,
+        lit: 0xfb7185,
+        chase: 0.35,
+      },
+    ],
+  ]),
+  "p-ice": pixi(
+    "rgba(125,211,252,.65)",
+    [
+      ["band", { color: 0x06182a }],
+      [
+        "glow",
+        {
+          items: [
+            [6, 2, 0x7dd3fc],
+            [12, 1.2, 0xe0f2fe],
+          ],
+          blur: 5,
+        },
+      ],
+      ["corners", { shape: "crystal", color: 0x67e8f9 }],
+    ],
+    { still: true },
   ),
-  "t-glacier": three(
-    3,
-    ["#0e7490", "#a5f3fc", "#ffffff"],
-    "crystals",
-    "rgba(125,211,252,.7)",
-    { decoColors: ["#67e8f9", "#e0f2fe", "#22d3ee"] },
+  "p-tech": pixi(
+    "rgba(56,189,248,.6)",
+    [
+      ["band", { color: 0x020617 }],
+      ["glow", { items: [[11, 1.5, 0x38bdf8]], blur: 4 }],
+      [
+        "dashes",
+        {
+          count: 52,
+          inset: 5,
+          size: 3,
+          width: 1.5,
+          color: 0x7dd3fc,
+          alpha: 0.7,
+        },
+      ],
+      ["corners", { shape: "bracket", color: 0x38bdf8 }],
+    ],
+    { still: true },
   ),
-  "t-gold": three(
-    4,
-    ["#78350f", "#f59e0b", "#fffbeb"],
-    "cubes",
-    "rgba(245,158,11,.65)",
-    { width: 6, decoColors: ["#f59e0b", "#fde68a"] },
+  "p-royal": pixi(
+    "rgba(124,58,237,.6)",
+    [
+      ["band", { color: 0x2e1065 }],
+      [
+        "lines",
+        {
+          items: [
+            [4, 2.5, 0xfacc15],
+            [9, 1, 0xfde68a, 0.8],
+            [14, 1.5, 0xfacc15],
+          ],
+        },
+      ],
+      ["corners", { shape: "star", color: 0xfacc15, dark: 0x78350f, size: 10 }],
+      [
+        "medallion",
+        { metal: 0xfacc15, dark: 0x78350f, gem: 0xffffff, star: true },
+      ],
+    ],
+    { still: true },
   ),
-  "t-neon": three(
-    5,
-    ["#1e1b4b", "#f472b6", "#22d3ee"],
-    "rings",
-    "rgba(244,114,182,.7)",
-    { decoColors: ["#f472b6", "#22d3ee"] },
-  ),
-  "t-aurora": three(
-    6,
-    ["#064e3b", "#34d399", "#a78bfa"],
-    "stars",
-    "rgba(52,211,153,.65)",
-    { width: 5, decoColors: ["#34d399", "#a78bfa", "#f0abfc"] },
-  ),
-  "t-prism": three(
-    7,
-    ["#fff", "#fff", "#fff"],
-    "knots",
-    "rgba(168,85,247,.6)",
-    { decoColors: ["#f472b6", "#38bdf8"] },
-  ),
-  "t-heart": three(
-    8,
-    ["#7f1d1d", "#ef4444", "#fecaca"],
-    "orbs",
-    "rgba(239,68,68,.7)",
-    { decoColors: ["#ef4444", "#f87171", "#fda4af"] },
-  ),
-  "t-void": three(
-    9,
-    ["#0b0218", "#4c1d95", "#c084fc"],
-    "planets",
-    "rgba(124,58,237,.7)",
-    { width: 6, decoColors: ["#7c3aed", "#c4b5fd", "#a855f7"] },
-  ),
-  "t-toxic": three(
-    1,
-    ["#14532d", "#84cc16", "#ecfccb"],
-    "spikes",
-    "rgba(132,204,22,.7)",
-    { width: 4, decoColors: ["#65a30d", "#bef264"] },
-  ),
-  "t-sapphire": three(
-    4,
-    ["#172554", "#3b82f6", "#e0f2fe"],
-    "gems",
-    "rgba(59,130,246,.7)",
-    { width: 6, decoColors: ["#2563eb", "#60a5fa", "#e2e8f0"] },
-  ),
-  "t-emerald": three(
-    5,
-    ["#022c22", "#10b981", "#d1fae5"],
-    "cubes",
-    "rgba(16,185,129,.65)",
-    { decoColors: ["#10b981", "#6ee7b7"] },
-  ),
-  "t-storm": three(
-    2,
-    ["#2e1065", "#c084fc", "#faf5ff"],
-    "crystals",
-    "rgba(192,132,252,.7)",
-    { decoColors: ["#a855f7", "#f5d0fe", "#7c3aed"] },
-  ),
-  "t-sunset": three(
-    0,
-    ["#f97316", "#ec4899", "#facc15"],
-    "rings",
-    "rgba(249,115,22,.65)",
-    { decoColors: ["#fbbf24", "#f472b6"] },
+  "p-lanterns": pixi("rgba(251,191,36,.6)", [
+    ["band", { color: 0x140d05 }],
+    ["lines", { items: [[8, 1, 0x92400e]] }],
+    [
+      "beads",
+      {
+        count: 24,
+        size: 4,
+        inset: 8,
+        color: 0xfbbf24,
+        dark: 0x92400e,
+        lit: 0xf59e0b,
+        chase: 1,
+        flicker: true,
+      },
+    ],
+  ]),
+  "p-emerald": pixi("rgba(16,185,129,.6)", [
+    ["band", { color: 0x022c22 }],
+    [
+      "glow",
+      {
+        items: [
+          [7, 2, 0x10b981],
+          [13, 1, 0x6ee7b7],
+        ],
+        blur: 5,
+        pulse: 1.6,
+      },
+    ],
+    [
+      "corners",
+      { shape: "gem", color: 0x10b981, dark: 0x064e3b, size: 10, pulse: 2 },
+    ],
+  ]),
+  "p-shadow": pixi(
+    "rgba(255,255,255,.25)",
+    [
+      ["band", { color: 0x050505 }],
+      ["glow", { items: [[9, 1.2, 0xe5e7eb]], blur: 6 }],
+    ],
+    { still: true },
   ),
 
   "r-chalk": sketch("rgba(255,255,255,.35)", {
@@ -133,6 +259,7 @@ export const libFrameDefs = {
     boil: 180,
   }),
   "r-ink": sketch("rgba(0,0,0,.6)", {
+    still: true,
     band: "#f5f0e1",
     lines: [
       [4, "#111827", 2.6, 1.8, 2],
@@ -142,6 +269,7 @@ export const libFrameDefs = {
     corner: { shape: "spiral", stroke: "#111827", width: 1.8, size: 22 },
   }),
   "r-blueprint": sketch("rgba(59,130,246,.55)", {
+    still: true,
     band: "#1e3a8a",
     lines: [
       [5, "#e0f2fe", 1.6, 1, 0.5],
@@ -270,6 +398,7 @@ export const libFrameDefs = {
     boil: 110,
   }),
   "r-pencil": sketch("rgba(148,163,184,.4)", {
+    still: true,
     lines: [
       [4, "#94a3b8", 1.2, 2.8, 5],
       [6, "#64748b", 1, 2.6, 4],
@@ -303,6 +432,7 @@ export const libFrameDefs = {
     },
   }),
   "r-tattoo": sketch("rgba(220,38,38,.55)", {
+    still: true,
     lines: [
       [4, "#0f172a", 3, 1.2, 1],
       [13, "#0f172a", 1.6, 1],
@@ -350,6 +480,7 @@ export const libFrameDefs = {
     top: { shape: "crown", stroke: "#78350f", fill: "#fbbf24", size: 30 },
   }),
   "r-notebook": sketch("rgba(96,165,250,.4)", {
+    still: true,
     band: "#fefce8",
     lines: [
       [4, "#60a5fa", 1.4, 1.2],

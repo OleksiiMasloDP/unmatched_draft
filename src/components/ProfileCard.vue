@@ -1,7 +1,7 @@
 <template>
   <div
     class="pc"
-    :class="['cf-' + frameId, 'ce-' + effect]"
+    :class="['cf-' + frameId, 'ce-' + effect, { 'pc-still': !motion }]"
     :style="tiltStyle"
     @pointermove="onMove"
     @pointerleave="onLeave"
@@ -31,12 +31,13 @@
     <span class="pc-brk"></span>
     <svg
       v-if="artDef"
+      ref="artSvg"
       class="pcx"
       viewBox="0 0 280 400"
       aria-hidden="true"
       v-html="artDef.svg"
     ></svg>
-    <LibFrame v-else-if="libDef" :lib="frameId.slice(4)" />
+    <LibFrame v-else-if="libDef" :lib="frameId.slice(4)" :motion="motion" />
     <div class="pc-info">
       <div class="pc-head">
         <span class="pc-lvl">{{ level.level }}</span>
@@ -63,7 +64,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { cardArt } from "../profile/cardArt";
 import { libFrameDefs } from "../profile/libFrames/index.js";
 import RogueIcon from "./RogueIcon.vue";
@@ -79,6 +80,7 @@ const props = defineProps({
   games: { type: Number, default: 0 },
   winrate: { type: Number, default: 0 },
   badges: { type: Array, default: () => [] },
+  motion: { type: Boolean, default: true },
 });
 
 const frameId = computed(() => {
@@ -100,6 +102,22 @@ const libDef = computed(() =>
 );
 
 const frameDef = computed(() => artDef.value || libDef.value);
+
+const artSvg = ref(null);
+watch(
+  [artSvg, () => props.motion, frameId],
+  async () => {
+    await nextTick();
+    const svg = artSvg.value;
+    if (!svg || !svg.pauseAnimations) return;
+    if (props.motion) svg.unpauseAnimations();
+    else {
+      svg.pauseAnimations();
+      svg.setCurrentTime(0);
+    }
+  },
+  { immediate: true },
+);
 
 const particleKinds = [
   "sparkles",

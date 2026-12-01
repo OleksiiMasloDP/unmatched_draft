@@ -25,7 +25,11 @@ const cards = () =>
           title: "Duelist",
           art: "images/alice.webp",
           frame: frame.id,
-          effect: cardEffects[index % cardEffects.length].id,
+          effect:
+            params.get("fx") === "0"
+              ? "none"
+              : cardEffects[index % cardEffects.length].id,
+          motion: params.get("motion") !== "0",
           level,
           games: 10,
           winrate: 50,

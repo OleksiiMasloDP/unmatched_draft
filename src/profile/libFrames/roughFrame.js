@@ -299,11 +299,16 @@ export default (host, def) => {
   };
 
   draw();
-  let timer = setInterval(draw, def.boil || 140);
+  let timer = 0;
+  let shown = true;
+  let motion = false;
   return {
-    visible: (value) => {
+    set: (next) => {
+      shown = next.shown ?? shown;
+      motion = next.motion ?? motion;
       clearInterval(timer);
-      timer = value ? setInterval(draw, def.boil || 140) : 0;
+      timer =
+        shown && motion && !def.still ? setInterval(draw, def.boil || 140) : 0;
     },
     destroy: () => {
       clearInterval(timer);

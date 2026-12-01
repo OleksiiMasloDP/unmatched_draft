@@ -32,6 +32,7 @@ const fromRow = (row, titles, own) => {
     avatar: ava,
     frame: card ? card.cardFrame : "art-filigree",
     effect: card ? card.cardEffect : "shine",
+    motion: card ? card.cardMotion !== false : true,
     level: card ? card.level : { level: row.level, xp: 0, need: 100 },
     games: totals.games,
     winrate: Math.round((totals.wins / Math.max(1, totals.games)) * 100),

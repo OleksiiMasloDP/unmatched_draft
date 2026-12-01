@@ -105,6 +105,7 @@
                 :art="artSrc"
                 :frame="profile.cardFrame"
                 :effect="profile.cardEffect"
+                :motion="profile.cardMotion"
                 :level="lvl"
                 :games="totals.games"
                 :winrate="winrate"
@@ -280,6 +281,7 @@
                     :art="artSrc"
                     :frame="profile.cardFrame"
                     :effect="profile.cardEffect"
+                    :motion="profile.cardMotion"
                     :level="lvl"
                     :games="totals.games"
                     :winrate="winrate"
@@ -314,6 +316,10 @@
                         {{ L.cardFrames[item.id] }}
                       </button>
                     </div>
+                    <label class="pf-check"
+                      ><input v-model="profile.cardMotion" type="checkbox" />
+                      {{ L.cardMotion }}</label
+                    >
                     <label class="pf-label">{{ L.cardEffect }}</label>
                     <div class="pf-filters">
                       <button

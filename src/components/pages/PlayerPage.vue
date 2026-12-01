@@ -41,6 +41,7 @@
               :art="heroImage(card.favHero)"
               :frame="card.cardFrame"
               :effect="card.cardEffect"
+              :motion="card.cardMotion !== false"
               :level="card.level"
               :games="totals.games"
               :winrate="rate"
