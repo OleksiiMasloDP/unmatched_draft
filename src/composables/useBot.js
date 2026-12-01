@@ -795,9 +795,17 @@ export function useBot(options = {}) {
         { card: null, value: -Infinity },
       );
 
+  const liveCard = (card, bot) => {
+    if (weightsOf(bot).live === false || inSim) return card;
+    const value = engine.previewValue(bot, card.id);
+    return value === (card.value ?? 0) ? card : { ...card, value };
+  };
+
   const attackUtility = (bot) => {
     const known = knowledge(bot);
-    const cards = handOf(bot).filter(fitAttack);
+    const cards = handOf(bot)
+      .filter(fitAttack)
+      .map((card) => liveCard(card, bot));
     if (!cards.length) return 0;
     const top = cards.reduce((best, card) =>
       attackPower(card) > attackPower(best) ? card : best,
@@ -916,6 +924,23 @@ export function useBot(options = {}) {
       if (lead && (!prompt.fighter || prompt.fighter === "hero")) {
         const pick = tomoePush(prompt, bot);
         if (pick !== undefined) return pick;
+      }
+    }
+    if (title === "promptMoveFoe" && weightsOf(bot).push !== false) {
+      const mine = fightersOf(bot).find((item) => item.isHero);
+      const foes = fightersOf(other(bot));
+      const moving =
+        foes.find(
+          (item) =>
+            item.id === (prompt.fighter || game.combat?.fighters?.[other(bot)]),
+        ) || foes.find((item) => item.isHero);
+      if (mine && moving) {
+        const safety = (spot) =>
+          Math.min(distances(spot).get(mine.space) ?? 9, 6) -
+          (canHit(moving, spot, mine.space) ? 3 : 0) -
+          (moving.attack === "range" && sharesZone(spot, mine.space) ? 1 : 0);
+        const best = bestBy(options, safety);
+        return safety(best) > safety(moving.space) + 0.01 ? best : null;
       }
     }
     if (title === "promptMoveWith") {
@@ -1128,6 +1153,12 @@ export function useBot(options = {}) {
     const state = plan(bot);
     if (title === "promptAttackCard") {
       if (!options.length) return [];
+      if (weightsOf(bot).live !== false) {
+        options = options.map((card) => {
+          const value = engine.previewValue(bot, card.id);
+          return value === (card.value ?? 0) ? card : { ...card, value };
+        });
+      }
       const sorted = [...options].sort(
         (a, b) =>
           attackPower(b) +

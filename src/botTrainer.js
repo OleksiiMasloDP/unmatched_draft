@@ -610,20 +610,26 @@ const ACTION_TEXT = {
   maneuver: ["Maneuver", "Маневр"],
 };
 
+const cardById = new Map(
+  [...buildAllCards(), ...buildCustomCards()].map((card) => [card.id, card]),
+);
+
 export function positionQuestions(positions = []) {
-  return positions
-    .filter((pos) => !(`pos:${pos.id}` in (trained.answers || {})))
-    .map((pos) => {
-      const hero = heroById.get(pos.players[pos.seat].heroId);
-      const actions = ["attack", "scheme", "maneuver"].filter((name) =>
-        pos.scores.some(([action]) => action === name),
-      );
-      return {
+  const done = trained.answers || {};
+  const list = [];
+  for (const pos of positions) {
+    const hero = heroById.get(pos.players[pos.seat].heroId);
+    if (!(`pos:${pos.id}` in done)) {
+      const actions = (
+        pos.available || pos.scores.map(([action]) => action)
+      ).filter((name) => ACTION_TEXT[name]);
+      list.push({
         id: `pos:${pos.id}`,
         kind: "position",
         heroes: pos.heroes,
         hero,
         pos,
+        bot: pos.bot,
         en: `${hero?.name}'s turn, ${pos.actions} action(s) left. Best action?`,
         ua: `Хід ${hero?.name}, лишилось дій: ${pos.actions}. Найкраща дія?`,
         options: actions.map((name) =>
@@ -635,6 +641,27 @@ export function positionQuestions(positions = []) {
           ),
         ),
         weight: 5,
-      };
-    });
+      });
+    }
+    const cards = (pos.attackCards || [])
+      .map((id) => cardById.get(id))
+      .filter(Boolean);
+    if (cards.length >= 2 && !(`poscard:${pos.id}` in done)) {
+      list.push({
+        id: `poscard:${pos.id}`,
+        kind: "position",
+        heroes: pos.heroes,
+        hero,
+        pos,
+        bot: pos.botCard,
+        en: `${hero?.name} attacks. Which card?`,
+        ua: `${hero?.name} атакує. Якою картою?`,
+        options: cards.map((card) =>
+          opt(card.key, card.name, card.name, "mid"),
+        ),
+        weight: 5,
+      });
+    }
+  }
+  return list;
 }

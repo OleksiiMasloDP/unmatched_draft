@@ -30,7 +30,7 @@ export const DEFAULT_WEIGHTS = {
   hp: 2,
   kidHp: 0.7,
   kidCount: 1.2,
-  card: 0.9,
+  card: 1.3,
   lowHand: 1.1,
   noDefense: 2.2,
   noAttack: 1.2,
@@ -43,7 +43,7 @@ export const DEFAULT_WEIGHTS = {
   prior: 3,
   honest: false,
   taught: true,
-  handPlan: 3,
+  handPlan: 6,
   rounds: 1,
 };
 

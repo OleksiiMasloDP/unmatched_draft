@@ -1920,6 +1920,35 @@ function context(player, card, combat = null) {
   return { g: api, me: player, foe: other(player), card, combat };
 }
 
+function previewValue(player, cardId) {
+  const card = getCard(cardId);
+  if (!card) return 0;
+  const base = card.value ?? 0;
+  const effect = cardEffects[card.key];
+  if (!effect?.value || game.phase !== "play" || !pl(player)) return base;
+  const foe = other(player);
+  const now = game.combat;
+  const combat = {
+    attacker: now?.attacker ?? player,
+    defender: now?.defender ?? foe,
+    fighters: now?.fighters ?? { [player]: cur[player], [foe]: cur[foe] },
+    cards: { ...(now?.cards || {}), [player]: card },
+    won: { p1: false, p2: false },
+    taken: { p1: 0, p2: 0 },
+    canceled: { p1: false, p2: false },
+    ransomPaid: {},
+    values: {},
+    ...(now || {}),
+  };
+  combat.cards = { ...(combat.cards || {}), [player]: card };
+  try {
+    const value = effect.value(context(player, card, combat), base);
+    return Number.isFinite(value) ? value : base;
+  } catch {
+    return base;
+  }
+}
+
 function* runEffect(player, card, phase, combat) {
   const effect = cardEffects[card.key];
   if (!effect) {
@@ -4342,6 +4371,7 @@ export function useGame() {
     exportBattle,
     forceEndTurn,
     importBattle,
+    previewValue,
     startRogueBattle,
     chooseDeck,
     resetGame,

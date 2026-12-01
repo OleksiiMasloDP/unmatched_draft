@@ -77,11 +77,15 @@
               </span>
             </div>
             <div class="bt-hand">
-              <PackCard
+              <button
                 v-for="id in current.pos.players[current.pos.seat].hand"
                 :key="id"
-                :card="cardOf(id)"
-              />
+                type="button"
+                class="bt-handcard"
+                @click="zoom = cardOf(id)"
+              >
+                <PackCard :card="cardOf(id)" />
+              </button>
             </div>
           </div>
           <div v-else class="bt-pair">
@@ -157,6 +161,9 @@
           {{ L.reset }}
         </button>
         <span v-if="flash" class="bt-flash">{{ flash }}</span>
+      </div>
+      <div v-if="zoom" class="bt-zoom" @click="zoom = null">
+        <PackCard :card="zoom" />
       </div>
       <div v-if="verdict" class="bt-verdict" :class="{ ok: verdict.same }">
         {{ verdict.same ? L.botSame : L.botOther }}
@@ -252,6 +259,7 @@ const bank = computed(() => [
 ]);
 const cardOf = (id) => getCard(id) || { id, name: id };
 const verdict = ref(null);
+const zoom = ref(null);
 let verdictTimer = null;
 const heroes = [...everyHero].sort((a, b) => a.name.localeCompare(b.name));
 const heroName = (id) => everyHero.find((hero) => hero.id === id)?.name ?? "";
@@ -357,7 +365,7 @@ const pick = (value) => {
   saveNote();
   answer(current.value.id, value);
   if (current.value.kind === "position" && value !== "skip") {
-    const bot = current.value.pos.bot;
+    const bot = current.value.bot;
     const item = current.value.options.find((entry) => entry.value === bot);
     verdict.value = { same: bot === value, label: item ? optLabel(item) : bot };
     clearTimeout(verdictTimer);
@@ -697,7 +705,28 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   gap: 4px;
   margin-top: 8px;
+}
+.bt-handcard {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.bt-handcard :deep(.pack-card) {
   pointer-events: none;
+}
+.bt-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.8);
+  cursor: zoom-out;
+}
+.bt-zoom :deep(.pack-card) {
+  width: min(300px, 80vw);
 }
 .bt-verdict {
   position: fixed;

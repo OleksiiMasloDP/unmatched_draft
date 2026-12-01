@@ -68,7 +68,10 @@
       ["attack", -19.4],
       ["maneuver", -35.29]
     ],
-    "heroes": ["medusa", "tomoe-gozen"]
+    "heroes": ["medusa", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["tomoe-gozen-a-worthy-opponent-3"],
+    "botCard": "a-worthy-opponent"
   },
   {
     "id": "p2",
@@ -141,7 +144,10 @@
       ["attack", -22.4],
       ["maneuver", -39.44]
     ],
-    "heroes": ["medusa", "tomoe-gozen"]
+    "heroes": ["medusa", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["tomoe-gozen-a-worthy-opponent-3"],
+    "botCard": "a-worthy-opponent"
   },
   {
     "id": "p3",
@@ -208,7 +214,10 @@
       ["scheme", -345.36],
       ["maneuver", -986.8]
     ],
-    "heroes": ["tomoe-gozen", "medusa"]
+    "heroes": ["tomoe-gozen", "medusa"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p4",
@@ -280,7 +289,10 @@
       ["attack", 9.34],
       ["maneuver", 6.57]
     ],
-    "heroes": ["tomoe-gozen", "medusa"]
+    "heroes": ["tomoe-gozen", "medusa"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["medusa-clutching-claws-1"],
+    "botCard": "clutching-claws"
   },
   {
     "id": "p5",
@@ -344,7 +356,15 @@
       ["attack", -20.36],
       ["maneuver", -21.42]
     ],
-    "heroes": ["chupacabra", "blackbeard"]
+    "heroes": ["chupacabra", "blackbeard"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "chupacabra-wounded-beast-3",
+      "chupacabra-feint-3",
+      "chupacabra-tooth-and-tail-3",
+      "chupacabra-feeding-3"
+    ],
+    "botCard": "wounded-beast"
   },
   {
     "id": "p6",
@@ -399,7 +419,15 @@
       ["maneuver", -17.75],
       ["attack", -22.63]
     ],
-    "heroes": ["chupacabra", "blackbeard"]
+    "heroes": ["chupacabra", "blackbeard"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "chupacabra-wounded-beast-3",
+      "chupacabra-tooth-and-tail-3",
+      "chupacabra-feeding-3",
+      "chupacabra-the-more-they-struggle-2"
+    ],
+    "botCard": "the-more-they-struggle"
   },
   {
     "id": "p7",
@@ -442,7 +470,13 @@
       ["maneuver", -6.58],
       ["scheme", -17.73]
     ],
-    "heroes": ["moon-knight", "invisible-man"]
+    "heroes": ["moon-knight", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "invisible-man-emerge-from-mist-1",
+      "invisible-man-slip-away-2"
+    ],
+    "botCard": "slip-away"
   },
   {
     "id": "p8",
@@ -484,7 +518,10 @@
       ["maneuver", 10.07],
       ["scheme", -0.16]
     ],
-    "heroes": ["moon-knight", "invisible-man"]
+    "heroes": ["moon-knight", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-emerge-from-mist-1"],
+    "botCard": "emerge-from-mist"
   },
   {
     "id": "p9",
@@ -549,7 +586,13 @@
       ["maneuver", -4.16],
       ["scheme", -6.77]
     ],
-    "heroes": ["dr-jill-trent", "sinbad"]
+    "heroes": ["dr-jill-trent", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "sinbad-voyage-to-the-city-of-the-king-of-serendib-1",
+      "sinbad-voyage-to-the-city-of-the-man-eating-apes-1"
+    ],
+    "botCard": "voyage-to-the-city-of-the-king-of-serendib"
   },
   {
     "id": "p10",
@@ -614,7 +657,13 @@
       ["attack", -3.39],
       ["maneuver", -4.2]
     ],
-    "heroes": ["dr-jill-trent", "sinbad"]
+    "heroes": ["dr-jill-trent", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "sinbad-regroup-1",
+      "sinbad-voyage-to-the-city-of-the-king-of-serendib-1"
+    ],
+    "botCard": "regroup"
   },
   {
     "id": "p11",
@@ -653,7 +702,10 @@
       ["maneuver", -23.57],
       ["scheme", -29.98]
     ],
-    "heroes": ["invisible-man", "moon-knight"]
+    "heroes": ["invisible-man", "moon-knight"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p12",
@@ -695,7 +747,10 @@
       ["maneuver", -672],
       ["scheme", -1000]
     ],
-    "heroes": ["invisible-man", "moon-knight"]
+    "heroes": ["invisible-man", "moon-knight"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p13",
@@ -740,7 +795,10 @@
       ["maneuver", -7],
       ["attack", -7.54]
     ],
-    "heroes": ["dr-jill-trent", "wyatt-earp"]
+    "heroes": ["dr-jill-trent", "wyatt-earp"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["wyatt-earp-better-swear-me-in-2"],
+    "botCard": "better-swear-me-in"
   },
   {
     "id": "p14",
@@ -784,7 +842,10 @@
       ["maneuver", -6.23],
       ["attack", -7.1]
     ],
-    "heroes": ["dr-jill-trent", "wyatt-earp"]
+    "heroes": ["dr-jill-trent", "wyatt-earp"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["wyatt-earp-fan-the-hammer-2"],
+    "botCard": "fan-the-hammer"
   },
   {
     "id": "p15",
@@ -838,7 +899,13 @@
       ["attack", 17.35],
       ["maneuver", -6.96]
     ],
-    "heroes": ["michelangelo", "harry-houdini"]
+    "heroes": ["michelangelo", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "michelangelo-cowabunga-1",
+      "michelangelo-boisterous-beatdown-3"
+    ],
+    "botCard": "boisterous-beatdown"
   },
   {
     "id": "p16",
@@ -891,7 +958,10 @@
       ["attack", -0.91],
       ["maneuver", -5.45]
     ],
-    "heroes": ["michelangelo", "harry-houdini"]
+    "heroes": ["michelangelo", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-let-s-go-2"],
+    "botCard": "let-s-go"
   },
   {
     "id": "p17",
@@ -936,7 +1006,10 @@
       ["maneuver", -10.18],
       ["scheme", -17.38]
     ],
-    "heroes": ["wyatt-earp", "dr-jill-trent"]
+    "heroes": ["wyatt-earp", "dr-jill-trent"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p18",
@@ -981,7 +1054,10 @@
       ["maneuver", -14.57],
       ["scheme", -22.13]
     ],
-    "heroes": ["wyatt-earp", "dr-jill-trent"]
+    "heroes": ["wyatt-earp", "dr-jill-trent"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p19",
@@ -1043,7 +1119,10 @@
       ["scheme", -331.37],
       ["maneuver", -333.09]
     ],
-    "heroes": ["harry-houdini", "michelangelo"]
+    "heroes": ["harry-houdini", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["harry-houdini-the-big-reveal-2"],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p20",
@@ -1106,7 +1185,10 @@
       ["maneuver", -3.26],
       ["scheme", -8.48]
     ],
-    "heroes": ["harry-houdini", "michelangelo"]
+    "heroes": ["harry-houdini", "michelangelo"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p21",
@@ -1161,7 +1243,10 @@
       ["attack", 15.66],
       ["maneuver", 5.5]
     ],
-    "heroes": ["deadman-danny", "michelangelo"]
+    "heroes": ["deadman-danny", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["deadman-danny-hard-sell-1"],
+    "botCard": "hard-sell"
   },
   {
     "id": "p22",
@@ -1215,7 +1300,14 @@
       ["attack", 9.44],
       ["maneuver", -0.07]
     ],
-    "heroes": ["deadman-danny", "michelangelo"]
+    "heroes": ["deadman-danny", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "deadman-danny-hard-sell-2",
+      "deadman-danny-walking-hazard-2",
+      "deadman-danny-close-the-deal-2"
+    ],
+    "botCard": "walking-hazard"
   },
   {
     "id": "p23",
@@ -1259,7 +1351,10 @@
       ["scheme", 5.63],
       ["maneuver", 1.43]
     ],
-    "heroes": ["blackbeard", "she-hulk"]
+    "heroes": ["blackbeard", "she-hulk"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p24",
@@ -1312,7 +1407,10 @@
       ["attack", 26.02],
       ["maneuver", 4.66]
     ],
-    "heroes": ["blackbeard", "she-hulk"]
+    "heroes": ["blackbeard", "she-hulk"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["blackbeard-avast-ye-1"],
+    "botCard": "avast-ye"
   },
   {
     "id": "p25",
@@ -1356,7 +1454,10 @@
       ["scheme", 1.93],
       ["maneuver", -328.06]
     ],
-    "heroes": ["she-hulk", "blackbeard"]
+    "heroes": ["she-hulk", "blackbeard"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p26",
@@ -1410,7 +1511,14 @@
       ["attack", -985.6],
       ["maneuver", -994]
     ],
-    "heroes": ["she-hulk", "blackbeard"]
+    "heroes": ["she-hulk", "blackbeard"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "blackbeard-give-no-quarter-2",
+      "blackbeard-show-a-leg-1",
+      "blackbeard-parley-3"
+    ],
+    "botCard": "parley"
   },
   {
     "id": "p27",
@@ -1474,7 +1582,10 @@
       ["maneuver", 2.94],
       ["scheme", -2.67]
     ],
-    "heroes": ["annie-christmas", "doctor-strange"]
+    "heroes": ["annie-christmas", "doctor-strange"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p28",
@@ -1533,7 +1644,10 @@
       ["maneuver", -655.55],
       ["scheme", -1000]
     ],
-    "heroes": ["annie-christmas", "doctor-strange"]
+    "heroes": ["annie-christmas", "doctor-strange"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p29",
@@ -1576,7 +1690,10 @@
       ["attack", -4.48],
       ["maneuver", -16.29]
     ],
-    "heroes": ["doctor-strange", "annie-christmas"]
+    "heroes": ["doctor-strange", "annie-christmas"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["annie-christmas-keep-your-hands-to-yourself-3"],
+    "botCard": "keep-your-hands-to-yourself"
   },
   {
     "id": "p30",
@@ -1618,7 +1735,10 @@
       ["maneuver", 1.02],
       ["scheme", -17.94]
     ],
-    "heroes": ["doctor-strange", "annie-christmas"]
+    "heroes": ["doctor-strange", "annie-christmas"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p31",
@@ -1662,7 +1782,10 @@
       ["scheme", -660.34],
       ["attack", -987.4]
     ],
-    "heroes": ["black-panther", "tomoe-gozen"]
+    "heroes": ["black-panther", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["black-panther-wakanda-forever-3"],
+    "botCard": "wakanda-forever"
   },
   {
     "id": "p32",
@@ -1707,7 +1830,13 @@
       ["maneuver", -27.46],
       ["scheme", -990.7]
     ],
-    "heroes": ["black-panther", "tomoe-gozen"]
+    "heroes": ["black-panther", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "black-panther-wakanda-forever-3",
+      "black-panther-analyze-and-adjust-1"
+    ],
+    "botCard": "wakanda-forever"
   },
   {
     "id": "p33",
@@ -1751,7 +1880,13 @@
       ["attack", -660.17],
       ["maneuver", -664.49]
     ],
-    "heroes": ["tomoe-gozen", "black-panther"]
+    "heroes": ["tomoe-gozen", "black-panther"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "black-panther-wakanda-forever-2",
+      "black-panther-regroup-1"
+    ],
+    "botCard": "wakanda-forever"
   },
   {
     "id": "p34",
@@ -1794,7 +1929,13 @@
       ["attack", -660.89],
       ["maneuver", -670.69]
     ],
-    "heroes": ["tomoe-gozen", "black-panther"]
+    "heroes": ["tomoe-gozen", "black-panther"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "black-panther-wakanda-forever-2",
+      "black-panther-regroup-1"
+    ],
+    "botCard": "wakanda-forever"
   },
   {
     "id": "p35",
@@ -1844,7 +1985,10 @@
       ["attack", 13.8],
       ["maneuver", 5.86]
     ],
-    "heroes": ["raptors", "moon-knight"]
+    "heroes": ["raptors", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["raptors-pack-hunters-1"],
+    "botCard": "pack-hunters"
   },
   {
     "id": "p36",
@@ -1894,7 +2038,10 @@
       ["attack", 5.5],
       ["maneuver", -9.47]
     ],
-    "heroes": ["raptors", "moon-knight"]
+    "heroes": ["raptors", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["raptors-they-remember-3"],
+    "botCard": "they-remember"
   },
   {
     "id": "p37",
@@ -1958,7 +2105,13 @@
       ["attack", -6.95],
       ["maneuver", -8.97]
     ],
-    "heroes": ["raptors", "annie-christmas"]
+    "heroes": ["raptors", "annie-christmas"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "annie-christmas-better-together-3",
+      "annie-christmas-quite-a-pair-1"
+    ],
+    "botCard": "quite-a-pair"
   },
   {
     "id": "p38",
@@ -2021,7 +2174,13 @@
       ["maneuver", -7.98],
       ["attack", -666.21]
     ],
-    "heroes": ["raptors", "annie-christmas"]
+    "heroes": ["raptors", "annie-christmas"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "annie-christmas-better-together-3",
+      "annie-christmas-quite-a-pair-1"
+    ],
+    "botCard": "quite-a-pair"
   },
   {
     "id": "p39",
@@ -2074,7 +2233,13 @@
       ["attack", 4.35],
       ["maneuver", -9.53]
     ],
-    "heroes": ["wyatt-earp", "dr-jill-trent"]
+    "heroes": ["wyatt-earp", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-battle-of-wits-1",
+      "dr-jill-trent-laser-pen-2"
+    ],
+    "botCard": "laser-pen"
   },
   {
     "id": "p40",
@@ -2123,7 +2288,13 @@
       ["attack", 6.32],
       ["maneuver", -13.54]
     ],
-    "heroes": ["wyatt-earp", "dr-jill-trent"]
+    "heroes": ["wyatt-earp", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-battle-of-wits-1",
+      "dr-jill-trent-laser-pen-2"
+    ],
+    "botCard": "battle-of-wits"
   },
   {
     "id": "p41",
@@ -2186,7 +2357,13 @@
       ["attack", -4.56],
       ["maneuver", -13.15]
     ],
-    "heroes": ["dr-jill-trent", "wyatt-earp"]
+    "heroes": ["dr-jill-trent", "wyatt-earp"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-laser-pen-1",
+      "dr-jill-trent-stasis-diffuser-2"
+    ],
+    "botCard": "laser-pen"
   },
   {
     "id": "p42",
@@ -2248,7 +2425,13 @@
       ["attack", -980.5],
       ["maneuver", -996.7]
     ],
-    "heroes": ["dr-jill-trent", "wyatt-earp"]
+    "heroes": ["dr-jill-trent", "wyatt-earp"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-sisters-in-arms-2",
+      "dr-jill-trent-caught-red-handed-2"
+    ],
+    "botCard": "sisters-in-arms"
   },
   {
     "id": "p43",
@@ -2297,7 +2480,10 @@
       ["maneuver", -316.63],
       ["scheme", -332.72]
     ],
-    "heroes": ["annie-christmas", "raptors"]
+    "heroes": ["annie-christmas", "raptors"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p44",
@@ -2346,7 +2532,10 @@
       ["maneuver", 0.8],
       ["attack", -329.23]
     ],
-    "heroes": ["annie-christmas", "raptors"]
+    "heroes": ["annie-christmas", "raptors"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["annie-christmas-quite-a-pair-2"],
+    "botCard": "quite-a-pair"
   },
   {
     "id": "p45",
@@ -2395,7 +2584,10 @@
       ["attack", 4.8],
       ["maneuver", -6.3]
     ],
-    "heroes": ["moon-knight", "michelangelo"]
+    "heroes": ["moon-knight", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-cowabunga-1"],
+    "botCard": "cowabunga"
   },
   {
     "id": "p46",
@@ -2448,7 +2640,14 @@
       ["attack", -11.01],
       ["maneuver", -26.77]
     ],
-    "heroes": ["moon-knight", "michelangelo"]
+    "heroes": ["moon-knight", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "michelangelo-boisterous-beatdown-1",
+      "michelangelo-hi-yaaaaah-1",
+      "michelangelo-cowabunga-1"
+    ],
+    "botCard": "boisterous-beatdown"
   },
   {
     "id": "p47",
@@ -2508,7 +2707,10 @@
       ["maneuver", -12.44],
       ["attack", -14.68]
     ],
-    "heroes": ["raptors", "doctor-strange"]
+    "heroes": ["raptors", "doctor-strange"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["doctor-strange-cloak-of-levitation-1"],
+    "botCard": "cloak-of-levitation"
   },
   {
     "id": "p48",
@@ -2558,7 +2760,10 @@
       ["attack", -6.69],
       ["maneuver", -20.62]
     ],
-    "heroes": ["raptors", "doctor-strange"]
+    "heroes": ["raptors", "doctor-strange"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["doctor-strange-cloak-of-levitation-1"],
+    "botCard": "cloak-of-levitation"
   },
   {
     "id": "p49",
@@ -2601,7 +2806,10 @@
       ["attack", -991.6],
       ["maneuver", -996.4]
     ],
-    "heroes": ["michelangelo", "moon-knight"]
+    "heroes": ["michelangelo", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-let-s-go-3", "michelangelo-turtle-power-2"],
+    "botCard": "let-s-go"
   },
   {
     "id": "p50",
@@ -2643,7 +2851,10 @@
       ["attack", -988.6],
       ["maneuver", -994.6]
     ],
-    "heroes": ["michelangelo", "moon-knight"]
+    "heroes": ["michelangelo", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-let-s-go-3"],
+    "botCard": "let-s-go"
   },
   {
     "id": "p51",
@@ -2706,7 +2917,10 @@
       ["maneuver", 0.91],
       ["attack", -0.97]
     ],
-    "heroes": ["oda-nobunaga", "dr-jill-trent"]
+    "heroes": ["oda-nobunaga", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-insightful-deduction-2"],
+    "botCard": "insightful-deduction"
   },
   {
     "id": "p52",
@@ -2770,7 +2984,10 @@
       ["attack", 4.14],
       ["maneuver", -2.92]
     ],
-    "heroes": ["oda-nobunaga", "dr-jill-trent"]
+    "heroes": ["oda-nobunaga", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-gyroscopic-jetpack-1"],
+    "botCard": "gyroscopic-jetpack"
   },
   {
     "id": "p53",
@@ -2823,7 +3040,10 @@
       ["maneuver", 7.26],
       ["scheme", -26.87]
     ],
-    "heroes": ["doctor-strange", "raptors"]
+    "heroes": ["doctor-strange", "raptors"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p54",
@@ -2887,7 +3107,13 @@
       ["attack", 10.14],
       ["maneuver", 5.57]
     ],
-    "heroes": ["doctor-strange", "raptors"]
+    "heroes": ["doctor-strange", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-the-rings-of-raggadorr-3",
+      "doctor-strange-master-of-kamar-taj-1"
+    ],
+    "botCard": "the-rings-of-raggadorr"
   },
   {
     "id": "p55",
@@ -2951,7 +3177,10 @@
       ["attack", -12.52],
       ["maneuver", -16.94]
     ],
-    "heroes": ["dr-jill-trent", "oda-nobunaga"]
+    "heroes": ["dr-jill-trent", "oda-nobunaga"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-insightful-deduction-2"],
+    "botCard": "insightful-deduction"
   },
   {
     "id": "p56",
@@ -3016,7 +3245,13 @@
       ["attack", 2.47],
       ["maneuver", -11.4]
     ],
-    "heroes": ["dr-jill-trent", "oda-nobunaga"]
+    "heroes": ["dr-jill-trent", "oda-nobunaga"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-insightful-deduction-2",
+      "dr-jill-trent-laser-pen-3"
+    ],
+    "botCard": "laser-pen"
   },
   {
     "id": "p57",
@@ -3069,7 +3304,10 @@
       ["maneuver", 5.02],
       ["scheme", -342.64]
     ],
-    "heroes": ["raptors", "invisible-man"]
+    "heroes": ["raptors", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-surprise-attack-2"],
+    "botCard": "surprise-attack"
   },
   {
     "id": "p58",
@@ -3119,7 +3357,10 @@
       ["maneuver", 10.17],
       ["scheme", -7.3]
     ],
-    "heroes": ["raptors", "invisible-man"]
+    "heroes": ["raptors", "invisible-man"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p59",
@@ -3162,7 +3403,10 @@
       ["attack", 2.37],
       ["maneuver", -12.8]
     ],
-    "heroes": ["she-hulk", "black-panther"]
+    "heroes": ["she-hulk", "black-panther"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["black-panther-analyze-and-adjust-1"],
+    "botCard": "analyze-and-adjust"
   },
   {
     "id": "p60",
@@ -3204,7 +3448,10 @@
       ["maneuver", -4.27],
       ["scheme", -10.27]
     ],
-    "heroes": ["she-hulk", "black-panther"]
+    "heroes": ["she-hulk", "black-panther"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p61",
@@ -3258,7 +3505,10 @@
       ["scheme", 2.14],
       ["maneuver", -6.75]
     ],
-    "heroes": ["black-panther", "she-hulk"]
+    "heroes": ["black-panther", "she-hulk"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p62",
@@ -3301,7 +3551,10 @@
       ["maneuver", 1.53],
       ["scheme", 0.99]
     ],
-    "heroes": ["black-panther", "she-hulk"]
+    "heroes": ["black-panther", "she-hulk"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p63",
@@ -3366,7 +3619,13 @@
       ["maneuver", -9.46],
       ["attack", -21.01]
     ],
-    "heroes": ["alice", "doctor-strange"]
+    "heroes": ["alice", "doctor-strange"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-master-of-kamar-taj-2",
+      "doctor-strange-bolts-of-balthakk-4"
+    ],
+    "botCard": "bolts-of-balthakk"
   },
   {
     "id": "p64",
@@ -3431,7 +3690,13 @@
       ["maneuver", -2.96],
       ["attack", -12.69]
     ],
-    "heroes": ["alice", "doctor-strange"]
+    "heroes": ["alice", "doctor-strange"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-master-of-kamar-taj-2",
+      "doctor-strange-bolts-of-balthakk-4"
+    ],
+    "botCard": "bolts-of-balthakk"
   },
   {
     "id": "p65",
@@ -3491,7 +3756,10 @@
       ["maneuver", -5.91],
       ["attack", -334.82]
     ],
-    "heroes": ["moon-knight", "raptors"]
+    "heroes": ["moon-knight", "raptors"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["moon-knight-that-s-the-part-i-like-2"],
+    "botCard": "that-s-the-part-i-like"
   },
   {
     "id": "p66",
@@ -3555,7 +3823,10 @@
       ["attack", -663.18],
       ["scheme", -997]
     ],
-    "heroes": ["moon-knight", "raptors"]
+    "heroes": ["moon-knight", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["moon-knight-that-s-the-part-i-like-2"],
+    "botCard": "that-s-the-part-i-like"
   },
   {
     "id": "p67",
@@ -3600,7 +3871,10 @@
       ["scheme", 4.82],
       ["maneuver", 3.12]
     ],
-    "heroes": ["doctor-strange", "alice"]
+    "heroes": ["doctor-strange", "alice"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p68",
@@ -3645,7 +3919,14 @@
       ["attack", 29.3],
       ["maneuver", 2.7]
     ],
-    "heroes": ["doctor-strange", "alice"]
+    "heroes": ["doctor-strange", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-the-winds-of-watoomb-2",
+      "doctor-strange-cloak-of-levitation-1",
+      "doctor-strange-seven-suns-of-cinnibus-2"
+    ],
+    "botCard": "the-winds-of-watoomb"
   },
   {
     "id": "p69",
@@ -3684,7 +3965,10 @@
       ["attack", -8.32],
       ["maneuver", -12.08]
     ],
-    "heroes": ["raptors", "moon-knight"]
+    "heroes": ["raptors", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["moon-knight-a-totally-sane-thing-to-do-2"],
+    "botCard": "a-totally-sane-thing-to-do"
   },
   {
     "id": "p70",
@@ -3726,7 +4010,10 @@
       ["scheme", 333.32],
       ["maneuver", -330.04]
     ],
-    "heroes": ["raptors", "moon-knight"]
+    "heroes": ["raptors", "moon-knight"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p71",
@@ -3768,7 +4055,13 @@
       ["attack", -0.37],
       ["maneuver", -5.53]
     ],
-    "heroes": ["invisible-man", "sinbad"]
+    "heroes": ["invisible-man", "sinbad"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "invisible-man-slip-away-3",
+      "invisible-man-dreaming-of-revenge-2"
+    ],
+    "botCard": "dreaming-of-revenge"
   },
   {
     "id": "p72",
@@ -3822,7 +4115,10 @@
       ["attack", -12.22],
       ["maneuver", -13.07]
     ],
-    "heroes": ["tomoe-gozen", "doctor-strange"]
+    "heroes": ["tomoe-gozen", "doctor-strange"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["doctor-strange-the-winds-of-watoomb-3"],
+    "botCard": "the-winds-of-watoomb"
   },
   {
     "id": "p73",
@@ -3877,7 +4173,13 @@
       ["attack", 20.34],
       ["maneuver", 11.79]
     ],
-    "heroes": ["tomoe-gozen", "doctor-strange"]
+    "heroes": ["tomoe-gozen", "doctor-strange"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-feint-1",
+      "doctor-strange-the-rings-of-raggadorr-3"
+    ],
+    "botCard": "feint"
   },
   {
     "id": "p74",
@@ -3921,7 +4223,10 @@
       ["maneuver", -662.64],
       ["scheme", -994]
     ],
-    "heroes": ["sinbad", "invisible-man"]
+    "heroes": ["sinbad", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-slip-away-1"],
+    "botCard": "slip-away"
   },
   {
     "id": "p75",
@@ -3965,7 +4270,10 @@
       ["maneuver", -334.63],
       ["scheme", -994]
     ],
-    "heroes": ["sinbad", "invisible-man"]
+    "heroes": ["sinbad", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-slip-away-2"],
+    "botCard": "slip-away"
   },
   {
     "id": "p76",
@@ -4017,7 +4325,10 @@
       ["scheme", -38.28],
       ["maneuver", -350.88]
     ],
-    "heroes": ["doctor-strange", "tomoe-gozen"]
+    "heroes": ["doctor-strange", "tomoe-gozen"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p77",
@@ -4066,7 +4377,10 @@
       ["maneuver", -42.08],
       ["attack", -357.13]
     ],
-    "heroes": ["doctor-strange", "tomoe-gozen"]
+    "heroes": ["doctor-strange", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["tomoe-gozen-skirmish-1"],
+    "botCard": "skirmish"
   },
   {
     "id": "p78",
@@ -4129,7 +4443,10 @@
       ["maneuver", -45.68],
       ["scheme", -49.25]
     ],
-    "heroes": ["michelangelo", "king-arthur"]
+    "heroes": ["michelangelo", "king-arthur"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-hard-hitting-investigation-3"],
+    "botCard": "hard-hitting-investigation"
   },
   {
     "id": "p79",
@@ -4193,7 +4510,10 @@
       ["maneuver", -69.01],
       ["scheme", -77.06]
     ],
-    "heroes": ["michelangelo", "king-arthur"]
+    "heroes": ["michelangelo", "king-arthur"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-hard-hitting-investigation-3"],
+    "botCard": "hard-hitting-investigation"
   },
   {
     "id": "p80",
@@ -4245,7 +4565,10 @@
       ["attack", -656.56],
       ["maneuver", -994.21]
     ],
-    "heroes": ["alice", "tomoe-gozen"]
+    "heroes": ["alice", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["tomoe-gozen-five-against-thousands-2"],
+    "botCard": "five-against-thousands"
   },
   {
     "id": "p81",
@@ -4300,7 +4623,10 @@
       ["maneuver", -18.58],
       ["scheme", -24.02]
     ],
-    "heroes": ["alice", "tomoe-gozen"]
+    "heroes": ["alice", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["tomoe-gozen-five-against-thousands-2"],
+    "botCard": "five-against-thousands"
   },
   {
     "id": "p82",
@@ -4354,7 +4680,10 @@
       ["attack", 1.14],
       ["maneuver", -4.3]
     ],
-    "heroes": ["tomoe-gozen", "alice"]
+    "heroes": ["tomoe-gozen", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-i-m-late-i-m-late-1", "alice-snicker-snack-1"],
+    "botCard": "i-m-late-i-m-late"
   },
   {
     "id": "p83",
@@ -4409,7 +4738,10 @@
       ["attack", -11],
       ["maneuver", -17.31]
     ],
-    "heroes": ["tomoe-gozen", "alice"]
+    "heroes": ["tomoe-gozen", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-regroup-2", "alice-momentous-shift-1"],
+    "botCard": "regroup"
   },
   {
     "id": "p84",
@@ -4468,7 +4800,10 @@
       ["attack", -12.45],
       ["maneuver", -16.63]
     ],
-    "heroes": ["alice", "dr-jill-trent"]
+    "heroes": ["alice", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-gyroscopic-jetpack-2"],
+    "botCard": "gyroscopic-jetpack"
   },
   {
     "id": "p85",
@@ -4507,7 +4842,10 @@
       ["maneuver", -16.95],
       ["attack", -987.4]
     ],
-    "heroes": ["alice", "dr-jill-trent"]
+    "heroes": ["alice", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-insightful-deduction-2"],
+    "botCard": "insightful-deduction"
   },
   {
     "id": "p86",
@@ -4583,7 +4921,14 @@
       ["maneuver", -660.05],
       ["scheme", -664.11]
     ],
-    "heroes": ["harry-houdini", "dracula"]
+    "heroes": ["harry-houdini", "dracula"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "harry-houdini-the-big-reveal-1",
+      "harry-houdini-sleight-of-hand-1",
+      "harry-houdini-flourish-1"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p87",
@@ -4660,7 +5005,13 @@
       ["scheme", -16.63],
       ["attack", -988.9]
     ],
-    "heroes": ["harry-houdini", "dracula"]
+    "heroes": ["harry-houdini", "dracula"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "harry-houdini-sleight-of-hand-1",
+      "harry-houdini-flourish-1"
+    ],
+    "botCard": "flourish"
   },
   {
     "id": "p88",
@@ -4714,7 +5065,10 @@
       ["attack", -15.42],
       ["maneuver", -16.68]
     ],
-    "heroes": ["dr-jill-trent", "alice"]
+    "heroes": ["dr-jill-trent", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-regroup-2"],
+    "botCard": "regroup"
   },
   {
     "id": "p89",
@@ -4768,7 +5122,10 @@
       ["attack", -14.28],
       ["maneuver", -23.27]
     ],
-    "heroes": ["dr-jill-trent", "alice"]
+    "heroes": ["dr-jill-trent", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-i-m-late-i-m-late-3"],
+    "botCard": "i-m-late-i-m-late"
   },
   {
     "id": "p90",
@@ -4833,7 +5190,14 @@
       ["attack", -988.6],
       ["maneuver", -994.96]
     ],
-    "heroes": ["dracula", "harry-houdini"]
+    "heroes": ["dracula", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-flourish-1",
+      "harry-houdini-an-illusion-of-my-own-design-2",
+      "harry-houdini-misdirection-1"
+    ],
+    "botCard": "flourish"
   },
   {
     "id": "p91",
@@ -4886,7 +5250,13 @@
       ["attack", -988.6],
       ["maneuver", -999.88]
     ],
-    "heroes": ["dracula", "harry-houdini"]
+    "heroes": ["dracula", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-an-illusion-of-my-own-design-2",
+      "harry-houdini-misdirection-1"
+    ],
+    "botCard": "an-illusion-of-my-own-design"
   },
   {
     "id": "p92",
@@ -4944,7 +5314,10 @@
       ["maneuver", -9.66],
       ["attack", -22.07]
     ],
-    "heroes": ["winter-soldier", "medusa"]
+    "heroes": ["winter-soldier", "medusa"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["winter-soldier-feint-2", "winter-soldier-wily-fighting-1"],
+    "botCard": "feint"
   },
   {
     "id": "p93",
@@ -5006,7 +5379,14 @@
       ["attack", 5.17],
       ["maneuver", -12.41]
     ],
-    "heroes": ["winter-soldier", "medusa"]
+    "heroes": ["winter-soldier", "medusa"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "winter-soldier-feint-2",
+      "winter-soldier-wily-fighting-1",
+      "winter-soldier-reflex-memories-2"
+    ],
+    "botCard": "reflex-memories"
   },
   {
     "id": "p94",
@@ -5051,7 +5431,10 @@
       ["attack", -13.14],
       ["maneuver", -17.85]
     ],
-    "heroes": ["moon-knight", "wyatt-earp"]
+    "heroes": ["moon-knight", "wyatt-earp"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["wyatt-earp-gunfight-at-the-o-k-corral-2"],
+    "botCard": "gunfight-at-the-o-k-corral"
   },
   {
     "id": "p95",
@@ -5123,7 +5506,14 @@
       ["attack", 16.18],
       ["maneuver", -0.07]
     ],
-    "heroes": ["medusa", "winter-soldier"]
+    "heroes": ["medusa", "winter-soldier"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "winter-soldier-programmed-to-kill-1",
+      "winter-soldier-reprogram-2",
+      "winter-soldier-without-remorse-2"
+    ],
+    "botCard": "without-remorse"
   },
   {
     "id": "p96",
@@ -5190,7 +5580,10 @@
       ["attack", 4.97],
       ["maneuver", -20.78]
     ],
-    "heroes": ["medusa", "winter-soldier"]
+    "heroes": ["medusa", "winter-soldier"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["winter-soldier-born-in-the-barracks-1"],
+    "botCard": "born-in-the-barracks"
   },
   {
     "id": "p97",
@@ -5242,7 +5635,13 @@
       ["maneuver", -29.55],
       ["attack", -64.16]
     ],
-    "heroes": ["wyatt-earp", "moon-knight"]
+    "heroes": ["wyatt-earp", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "moon-knight-that-s-why-i-always-win-3",
+      "moon-knight-fist-of-khonshu-2"
+    ],
+    "botCard": "fist-of-khonshu"
   },
   {
     "id": "p98",
@@ -5296,7 +5695,14 @@
       ["attack", -2.65],
       ["maneuver", -2.78]
     ],
-    "heroes": ["wyatt-earp", "moon-knight"]
+    "heroes": ["wyatt-earp", "moon-knight"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "moon-knight-that-s-the-part-i-like-1",
+      "moon-knight-fist-of-khonshu-1",
+      "moon-knight-let-your-insanity-guide-you-1"
+    ],
+    "botCard": "let-your-insanity-guide-you"
   },
   {
     "id": "p99",
@@ -5350,7 +5756,10 @@
       ["attack", 13.23],
       ["maneuver", -7.52]
     ],
-    "heroes": ["annie-christmas", "winter-soldier"]
+    "heroes": ["annie-christmas", "winter-soldier"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["annie-christmas-the-turn-and-the-river-1"],
+    "botCard": "the-turn-and-the-river"
   },
   {
     "id": "p100",
@@ -5395,7 +5804,16 @@
       ["maneuver", -21],
       ["attack", -24.91]
     ],
-    "heroes": ["chupacabra", "tomoe-gozen"]
+    "heroes": ["chupacabra", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "chupacabra-blood-in-the-air-2",
+      "chupacabra-the-more-they-struggle-1",
+      "chupacabra-wounded-beast-1",
+      "chupacabra-ambush-1",
+      "chupacabra-feint-3"
+    ],
+    "botCard": "the-more-they-struggle"
   },
   {
     "id": "p101",
@@ -5448,7 +5866,14 @@
       ["maneuver", -327.33],
       ["attack", -657.94]
     ],
-    "heroes": ["winter-soldier", "annie-christmas"]
+    "heroes": ["winter-soldier", "annie-christmas"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "winter-soldier-reprogram-3",
+      "winter-soldier-marksman-1",
+      "winter-soldier-bionic-arm-1"
+    ],
+    "botCard": "reprogram"
   },
   {
     "id": "p102",
@@ -5502,7 +5927,14 @@
       ["maneuver", -668.09],
       ["attack", -990.4]
     ],
-    "heroes": ["winter-soldier", "annie-christmas"]
+    "heroes": ["winter-soldier", "annie-christmas"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "winter-soldier-reprogram-3",
+      "winter-soldier-marksman-1",
+      "winter-soldier-bionic-arm-1"
+    ],
+    "botCard": "bionic-arm"
   },
   {
     "id": "p103",
@@ -5544,7 +5976,10 @@
       ["maneuver", -334.02],
       ["scheme", -347.24]
     ],
-    "heroes": ["luke-cage", "invisible-man"]
+    "heroes": ["luke-cage", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-emerge-from-mist-2"],
+    "botCard": "emerge-from-mist"
   },
   {
     "id": "p104",
@@ -5583,7 +6018,10 @@
       ["attack", -0.4],
       ["maneuver", -11.94]
     ],
-    "heroes": ["luke-cage", "invisible-man"]
+    "heroes": ["luke-cage", "invisible-man"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["invisible-man-slip-away-1"],
+    "botCard": "slip-away"
   },
   {
     "id": "p105",
@@ -5637,7 +6075,10 @@
       ["attack", -24.55],
       ["maneuver", -24.77]
     ],
-    "heroes": ["invisible-man", "luke-cage"]
+    "heroes": ["invisible-man", "luke-cage"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-confound-2"],
+    "botCard": "confound"
   },
   {
     "id": "p106",
@@ -5680,7 +6121,10 @@
       ["maneuver", -661.18],
       ["scheme", -994]
     ],
-    "heroes": ["invisible-man", "luke-cage"]
+    "heroes": ["invisible-man", "luke-cage"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p107",
@@ -5735,7 +6179,14 @@
       ["maneuver", -23.55],
       ["attack", -33.25]
     ],
-    "heroes": ["michelangelo", "chupacabra"]
+    "heroes": ["michelangelo", "chupacabra"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "chupacabra-blood-in-the-air-3",
+      "chupacabra-ravenous-lunge-1",
+      "chupacabra-wounded-beast-2"
+    ],
+    "botCard": "wounded-beast"
   },
   {
     "id": "p108",
@@ -5790,7 +6241,16 @@
       ["attack", -11.79],
       ["maneuver", -12.36]
     ],
-    "heroes": ["doctor-strange", "chupacabra"]
+    "heroes": ["doctor-strange", "chupacabra"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "chupacabra-tooth-and-tail-3",
+      "chupacabra-wounded-beast-3",
+      "chupacabra-ravenous-lunge-2",
+      "chupacabra-blood-in-the-air-3",
+      "chupacabra-feint-3"
+    ],
+    "botCard": "wounded-beast"
   },
   {
     "id": "p109",
@@ -5863,7 +6323,13 @@
       ["attack", -6.35],
       ["maneuver", -11.57]
     ],
-    "heroes": ["medusa", "winter-soldier"]
+    "heroes": ["medusa", "winter-soldier"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "winter-soldier-bionic-arm-2",
+      "winter-soldier-reflex-memories-1"
+    ],
+    "botCard": "bionic-arm"
   },
   {
     "id": "p110",
@@ -5926,7 +6392,13 @@
       ["attack", -1.14],
       ["maneuver", -7.25]
     ],
-    "heroes": ["medusa", "winter-soldier"]
+    "heroes": ["medusa", "winter-soldier"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "winter-soldier-reflex-memories-1",
+      "winter-soldier-bionic-arm-3"
+    ],
+    "botCard": "bionic-arm"
   },
   {
     "id": "p111",
@@ -5980,7 +6452,13 @@
       ["attack", -10.02],
       ["maneuver", -19.35]
     ],
-    "heroes": ["moon-knight", "michelangelo"]
+    "heroes": ["moon-knight", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "michelangelo-guaranteed-delivery-3",
+      "michelangelo-let-s-go-1"
+    ],
+    "botCard": "let-s-go"
   },
   {
     "id": "p112",
@@ -6033,7 +6511,14 @@
       ["attack", -27.03],
       ["maneuver", -41.07]
     ],
-    "heroes": ["moon-knight", "michelangelo"]
+    "heroes": ["moon-knight", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "michelangelo-turtle-power-1",
+      "michelangelo-hi-yaaaaah-2",
+      "michelangelo-cowabunga-1"
+    ],
+    "botCard": "cowabunga"
   },
   {
     "id": "p113",
@@ -6086,7 +6571,10 @@
       ["maneuver", -990.58],
       ["scheme", -994.94]
     ],
-    "heroes": ["michelangelo", "moon-knight"]
+    "heroes": ["michelangelo", "moon-knight"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-boisterous-beatdown-3"],
+    "botCard": "boisterous-beatdown"
   },
   {
     "id": "p114",
@@ -6139,7 +6627,10 @@
       ["maneuver", -989.08],
       ["scheme", -994.94]
     ],
-    "heroes": ["michelangelo", "moon-knight"]
+    "heroes": ["michelangelo", "moon-knight"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-hard-hitting-investigation-1"],
+    "botCard": "hard-hitting-investigation"
   },
   {
     "id": "p115",
@@ -6183,7 +6674,10 @@
       ["maneuver", -656.08],
       ["scheme", -1000]
     ],
-    "heroes": ["winter-soldier", "michelangelo"]
+    "heroes": ["winter-soldier", "michelangelo"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p116",
@@ -6229,7 +6723,10 @@
       ["maneuver", -363.54],
       ["attack", -989.35]
     ],
-    "heroes": ["winter-soldier", "michelangelo"]
+    "heroes": ["winter-soldier", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["winter-soldier-born-in-the-barracks-2"],
+    "botCard": "born-in-the-barracks"
   },
   {
     "id": "p117",
@@ -6282,7 +6779,10 @@
       ["attack", -6.44],
       ["maneuver", -16.97]
     ],
-    "heroes": ["michelangelo", "winter-soldier"]
+    "heroes": ["michelangelo", "winter-soldier"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-let-s-go-3"],
+    "botCard": "let-s-go"
   },
   {
     "id": "p118",
@@ -6335,7 +6835,10 @@
       ["attack", 3.62],
       ["maneuver", -20.43]
     ],
-    "heroes": ["michelangelo", "winter-soldier"]
+    "heroes": ["michelangelo", "winter-soldier"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-cowabunga-3", "michelangelo-hi-yaaaaah-1"],
+    "botCard": "hi-yaaaaah"
   },
   {
     "id": "p119",
@@ -6400,7 +6903,14 @@
       ["attack", 12.62],
       ["maneuver", 3.04]
     ],
-    "heroes": ["luke-cage", "harry-houdini"]
+    "heroes": ["luke-cage", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-the-big-reveal-1",
+      "harry-houdini-flourish-3",
+      "harry-houdini-for-my-next-trick-1"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p120",
@@ -6465,7 +6975,15 @@
       ["attack", 15.88],
       ["maneuver", -15.65]
     ],
-    "heroes": ["luke-cage", "harry-houdini"]
+    "heroes": ["luke-cage", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-for-my-next-trick-1",
+      "harry-houdini-and-the-beautiful-bess-1",
+      "harry-houdini-misdirection-3",
+      "harry-houdini-flourish-3"
+    ],
+    "botCard": "for-my-next-trick"
   },
   {
     "id": "p121",
@@ -6529,7 +7047,13 @@
       ["maneuver", -34.22],
       ["attack", -667.01]
     ],
-    "heroes": ["harry-houdini", "luke-cage"]
+    "heroes": ["harry-houdini", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-sleight-of-hand-1",
+      "harry-houdini-an-illusion-of-my-own-design-2"
+    ],
+    "botCard": "an-illusion-of-my-own-design"
   },
   {
     "id": "p122",
@@ -6594,7 +7118,14 @@
       ["attack", -664.79],
       ["maneuver", -673.89]
     ],
-    "heroes": ["harry-houdini", "luke-cage"]
+    "heroes": ["harry-houdini", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-sleight-of-hand-1",
+      "harry-houdini-an-illusion-of-my-own-design-2",
+      "harry-houdini-the-big-reveal-2"
+    ],
+    "botCard": "an-illusion-of-my-own-design"
   },
   {
     "id": "p123",
@@ -6639,7 +7170,14 @@
       ["attack", -323.73],
       ["maneuver", -347.56]
     ],
-    "heroes": ["dracula", "tomoe-gozen"]
+    "heroes": ["dracula", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "tomoe-gozen-witness-my-last-battle-1",
+      "tomoe-gozen-five-against-thousands-1",
+      "tomoe-gozen-flash-of-steel-3"
+    ],
+    "botCard": "five-against-thousands"
   },
   {
     "id": "p124",
@@ -6695,7 +7233,15 @@
       ["attack", 8.71],
       ["maneuver", -12.19]
     ],
-    "heroes": ["dracula", "tomoe-gozen"]
+    "heroes": ["dracula", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "tomoe-gozen-witness-my-last-battle-1",
+      "tomoe-gozen-five-against-thousands-1",
+      "tomoe-gozen-flash-of-steel-3",
+      "tomoe-gozen-a-worthy-opponent-1"
+    ],
+    "botCard": "five-against-thousands"
   },
   {
     "id": "p125",
@@ -6738,7 +7284,10 @@
       ["maneuver", -655.9],
       ["scheme", -1000]
     ],
-    "heroes": ["tomoe-gozen", "dracula"]
+    "heroes": ["tomoe-gozen", "dracula"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p126",
@@ -6782,7 +7331,10 @@
       ["maneuver", 2.37],
       ["attack", -0.27]
     ],
-    "heroes": ["tomoe-gozen", "dracula"]
+    "heroes": ["tomoe-gozen", "dracula"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dracula-feeding-frenzy-1", "dracula-ambush-2"],
+    "botCard": "ambush"
   },
   {
     "id": "p127",
@@ -6846,7 +7398,10 @@
       ["attack", 16.43],
       ["maneuver", 0.7]
     ],
-    "heroes": ["king-arthur", "harry-houdini"]
+    "heroes": ["king-arthur", "harry-houdini"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["king-arthur-aid-the-chosen-one-1"],
+    "botCard": "aid-the-chosen-one"
   },
   {
     "id": "p128",
@@ -6911,7 +7466,10 @@
       ["maneuver", -2.23],
       ["scheme", -330.09]
     ],
-    "heroes": ["king-arthur", "harry-houdini"]
+    "heroes": ["king-arthur", "harry-houdini"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["king-arthur-aid-the-chosen-one-1"],
+    "botCard": "aid-the-chosen-one"
   },
   {
     "id": "p129",
@@ -6953,7 +7511,10 @@
       ["maneuver", -10.64],
       ["scheme", -15.43]
     ],
-    "heroes": ["invisible-man", "she-hulk"]
+    "heroes": ["invisible-man", "she-hulk"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p130",
@@ -6997,7 +7558,10 @@
       ["scheme", -13.93],
       ["maneuver", -15.67]
     ],
-    "heroes": ["invisible-man", "she-hulk"]
+    "heroes": ["invisible-man", "she-hulk"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-confound-1"],
+    "botCard": "confound"
   },
   {
     "id": "p131",
@@ -7060,7 +7624,13 @@
       ["attack", -16.4],
       ["maneuver", -21.46]
     ],
-    "heroes": ["harry-houdini", "king-arthur"]
+    "heroes": ["harry-houdini", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-vanishing-act-2",
+      "harry-houdini-the-big-reveal-1"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p132",
@@ -7124,7 +7694,14 @@
       ["attack", -10.24],
       ["maneuver", -21.9]
     ],
-    "heroes": ["harry-houdini", "king-arthur"]
+    "heroes": ["harry-houdini", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-vanishing-act-2",
+      "harry-houdini-flourish-2",
+      "harry-houdini-the-big-reveal-1"
+    ],
+    "botCard": "flourish"
   },
   {
     "id": "p133",
@@ -7169,7 +7746,14 @@
       ["maneuver", -655.53],
       ["attack", -660.7]
     ],
-    "heroes": ["she-hulk", "harry-houdini"]
+    "heroes": ["she-hulk", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-the-big-reveal-2",
+      "harry-houdini-misdirection-3",
+      "harry-houdini-sleight-of-hand-2"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p134",
@@ -7224,7 +7808,14 @@
       ["maneuver", -37.33],
       ["attack", -46.7]
     ],
-    "heroes": ["harry-houdini", "she-hulk"]
+    "heroes": ["harry-houdini", "she-hulk"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-flourish-2",
+      "harry-houdini-vanishing-act-2",
+      "harry-houdini-for-my-next-trick-1"
+    ],
+    "botCard": "vanishing-act"
   },
   {
     "id": "p135",
@@ -7278,7 +7869,14 @@
       ["attack", -48.77],
       ["maneuver", -59.36]
     ],
-    "heroes": ["harry-houdini", "she-hulk"]
+    "heroes": ["harry-houdini", "she-hulk"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-vanishing-act-2",
+      "harry-houdini-sleight-of-hand-2",
+      "harry-houdini-flourish-4"
+    ],
+    "botCard": "vanishing-act"
   },
   {
     "id": "p136",
@@ -7331,7 +7929,10 @@
       ["attack", -12.37],
       ["maneuver", -14.9]
     ],
-    "heroes": ["wyatt-earp", "black-panther"]
+    "heroes": ["wyatt-earp", "black-panther"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["black-panther-regroup-2"],
+    "botCard": "regroup"
   },
   {
     "id": "p137",
@@ -7385,7 +7986,13 @@
       ["attack", -0.55],
       ["maneuver", -16.1]
     ],
-    "heroes": ["wyatt-earp", "black-panther"]
+    "heroes": ["wyatt-earp", "black-panther"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "black-panther-wakanda-forever-1",
+      "black-panther-regroup-2"
+    ],
+    "botCard": "regroup"
   },
   {
     "id": "p138",
@@ -7440,7 +8047,14 @@
       ["maneuver", -18.59],
       ["attack", -333.56]
     ],
-    "heroes": ["sinbad", "luke-cage"]
+    "heroes": ["sinbad", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "sinbad-voyage-to-the-valley-of-the-giant-snakes-1",
+      "sinbad-voyage-to-the-city-of-the-king-of-serendib-1",
+      "sinbad-exploit-2"
+    ],
+    "botCard": "voyage-to-the-valley-of-the-giant-snakes"
   },
   {
     "id": "p139",
@@ -7493,7 +8107,10 @@
       ["attack", 3.36],
       ["maneuver", 2.23]
     ],
-    "heroes": ["luke-cage", "sinbad"]
+    "heroes": ["luke-cage", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["sinbad-toil-and-danger-4"],
+    "botCard": "toil-and-danger"
   },
   {
     "id": "p140",
@@ -7547,7 +8164,14 @@
       ["maneuver", -9.98],
       ["attack", -13.99]
     ],
-    "heroes": ["luke-cage", "sinbad"]
+    "heroes": ["luke-cage", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "sinbad-voyage-to-the-valley-of-the-giant-snakes-1",
+      "sinbad-voyage-to-the-creature-with-eyes-like-coals-of-fire-1",
+      "sinbad-regroup-2"
+    ],
+    "botCard": "voyage-to-the-valley-of-the-giant-snakes"
   },
   {
     "id": "p141",
@@ -7602,7 +8226,10 @@
       ["maneuver", -32.29],
       ["scheme", -42.95]
     ],
-    "heroes": ["sinbad", "raptors"]
+    "heroes": ["sinbad", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["raptors-they-remember-4", "raptors-clever-girl-1"],
+    "botCard": "they-remember"
   },
   {
     "id": "p142",
@@ -7657,7 +8284,10 @@
       ["maneuver", -669.7],
       ["scheme", -1000]
     ],
-    "heroes": ["sinbad", "raptors"]
+    "heroes": ["sinbad", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["raptors-they-remember-4", "raptors-clever-girl-1"],
+    "botCard": "they-remember"
   },
   {
     "id": "p143",
@@ -7733,7 +8363,10 @@
       ["attack", 5.1],
       ["maneuver", -0.31]
     ],
-    "heroes": ["raptors", "sinbad"]
+    "heroes": ["raptors", "sinbad"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["sinbad-exploit-2", "sinbad-feint-2"],
+    "botCard": "exploit"
   },
   {
     "id": "p144",
@@ -7806,7 +8439,12 @@
       ["maneuver", 5.98],
       ["scheme", -0.9]
     ],
-    "heroes": ["raptors", "sinbad"]
+    "heroes": ["raptors", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "sinbad-voyage-to-the-cannibals-with-the-root-of-madness-1"
+    ],
+    "botCard": "voyage-to-the-cannibals-with-the-root-of-madness"
   },
   {
     "id": "p145",
@@ -7860,7 +8498,10 @@
       ["maneuver", -17.2],
       ["scheme", -359.99]
     ],
-    "heroes": ["deadman-danny", "luke-cage"]
+    "heroes": ["deadman-danny", "luke-cage"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["deadman-danny-hard-sell-1", "deadman-danny-strix-salvo-4"],
+    "botCard": "hard-sell"
   },
   {
     "id": "p146",
@@ -7915,7 +8556,10 @@
       ["scheme", -25.86],
       ["maneuver", -32.64]
     ],
-    "heroes": ["deadman-danny", "luke-cage"]
+    "heroes": ["deadman-danny", "luke-cage"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["deadman-danny-hard-sell-1", "deadman-danny-strix-salvo-4"],
+    "botCard": "hard-sell"
   },
   {
     "id": "p147",
@@ -7971,7 +8615,10 @@
       ["maneuver", -7.65],
       ["scheme", -35.72]
     ],
-    "heroes": ["luke-cage", "deadman-danny"]
+    "heroes": ["luke-cage", "deadman-danny"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p148",
@@ -8028,7 +8675,10 @@
       ["maneuver", -366.37],
       ["scheme", -1000]
     ],
-    "heroes": ["luke-cage", "deadman-danny"]
+    "heroes": ["luke-cage", "deadman-danny"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p149",
@@ -8071,7 +8721,10 @@
       ["maneuver", -1.44],
       ["scheme", -25.15]
     ],
-    "heroes": ["blackbeard", "invisible-man"]
+    "heroes": ["blackbeard", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-emerge-from-mist-1"],
+    "botCard": "emerge-from-mist"
   },
   {
     "id": "p150",
@@ -8115,7 +8768,10 @@
       ["maneuver", -4.63],
       ["scheme", -32.56]
     ],
-    "heroes": ["blackbeard", "invisible-man"]
+    "heroes": ["blackbeard", "invisible-man"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p151",
@@ -8159,7 +8815,15 @@
       ["attack", 11.69],
       ["maneuver", 2.93]
     ],
-    "heroes": ["she-hulk", "moon-knight"]
+    "heroes": ["she-hulk", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "moon-knight-that-s-the-part-i-like-2",
+      "moon-knight-a-totally-sane-thing-to-do-3",
+      "moon-knight-past-and-present-intermingle-1",
+      "moon-knight-let-your-insanity-guide-you-1"
+    ],
+    "botCard": "past-and-present-intermingle"
   },
   {
     "id": "p152",
@@ -8204,7 +8868,10 @@
       ["scheme", 21],
       ["maneuver", 2.76]
     ],
-    "heroes": ["she-hulk", "moon-knight"]
+    "heroes": ["she-hulk", "moon-knight"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p153",
@@ -8243,7 +8910,10 @@
       ["maneuver", -309.6],
       ["scheme", -341.11]
     ],
-    "heroes": ["moon-knight", "she-hulk"]
+    "heroes": ["moon-knight", "she-hulk"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p154",
@@ -8286,7 +8956,10 @@
       ["maneuver", -0.97],
       ["scheme", -18.59]
     ],
-    "heroes": ["moon-knight", "she-hulk"]
+    "heroes": ["moon-knight", "she-hulk"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p155",
@@ -8340,7 +9013,10 @@
       ["maneuver", -6.99],
       ["scheme", -27.41]
     ],
-    "heroes": ["alice", "dracula"]
+    "heroes": ["alice", "dracula"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-the-other-side-of-the-mushroom-1"],
+    "botCard": "the-other-side-of-the-mushroom"
   },
   {
     "id": "p156",
@@ -8393,7 +9069,10 @@
       ["maneuver", -17.95],
       ["scheme", -20.32]
     ],
-    "heroes": ["alice", "dracula"]
+    "heroes": ["alice", "dracula"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-the-other-side-of-the-mushroom-1"],
+    "botCard": "the-other-side-of-the-mushroom"
   },
   {
     "id": "p157",
@@ -8478,7 +9157,10 @@
       ["maneuver", 2.96],
       ["scheme", -12.96]
     ],
-    "heroes": ["dracula", "alice"]
+    "heroes": ["dracula", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-jaws-that-bite-2", "alice-claws-that-catch-2"],
+    "botCard": "jaws-that-bite"
   },
   {
     "id": "p158",
@@ -8564,7 +9246,10 @@
       ["maneuver", 1.67],
       ["scheme", -10.22]
     ],
-    "heroes": ["dracula", "alice"]
+    "heroes": ["dracula", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-snicker-snack-1"],
+    "botCard": "snicker-snack"
   },
   {
     "id": "p159",
@@ -8618,7 +9303,10 @@
       ["maneuver", 19.25],
       ["scheme", 5.44]
     ],
-    "heroes": ["tomoe-gozen", "dr-jill-trent"]
+    "heroes": ["tomoe-gozen", "dr-jill-trent"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p160",
@@ -8673,7 +9361,13 @@
       ["attack", 13.04],
       ["maneuver", 5.15]
     ],
-    "heroes": ["tomoe-gozen", "dr-jill-trent"]
+    "heroes": ["tomoe-gozen", "dr-jill-trent"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-sisters-in-arms-1",
+      "dr-jill-trent-insightful-deduction-2"
+    ],
+    "botCard": "sisters-in-arms"
   },
   {
     "id": "p161",
@@ -8728,7 +9422,10 @@
       ["attack", -16.35],
       ["maneuver", -345.75]
     ],
-    "heroes": ["michelangelo", "king-arthur"]
+    "heroes": ["michelangelo", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["king-arthur-divine-intervention-1"],
+    "botCard": "divine-intervention"
   },
   {
     "id": "p162",
@@ -8781,7 +9478,10 @@
       ["attack", -10.52],
       ["maneuver", -674.56]
     ],
-    "heroes": ["michelangelo", "king-arthur"]
+    "heroes": ["michelangelo", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["king-arthur-divine-intervention-2"],
+    "botCard": "divine-intervention"
   },
   {
     "id": "p163",
@@ -8824,7 +9524,10 @@
       ["attack", 2.84],
       ["maneuver", -982.39]
     ],
-    "heroes": ["dr-jill-trent", "tomoe-gozen"]
+    "heroes": ["dr-jill-trent", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-stasis-diffuser-1"],
+    "botCard": "stasis-diffuser"
   },
   {
     "id": "p164",
@@ -8867,7 +9570,10 @@
       ["maneuver", 15.61],
       ["attack", 1.65]
     ],
-    "heroes": ["dr-jill-trent", "tomoe-gozen"]
+    "heroes": ["dr-jill-trent", "tomoe-gozen"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["dr-jill-trent-stasis-diffuser-1"],
+    "botCard": "stasis-diffuser"
   },
   {
     "id": "p165",
@@ -8920,7 +9626,14 @@
       ["attack", -17.99],
       ["maneuver", -62.54]
     ],
-    "heroes": ["king-arthur", "michelangelo"]
+    "heroes": ["king-arthur", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "michelangelo-boisterous-beatdown-3",
+      "michelangelo-turtle-power-1",
+      "michelangelo-cowabunga-3"
+    ],
+    "botCard": "boisterous-beatdown"
   },
   {
     "id": "p166",
@@ -8983,7 +9696,10 @@
       ["scheme", -66.71],
       ["maneuver", -69.03]
     ],
-    "heroes": ["king-arthur", "michelangelo"]
+    "heroes": ["king-arthur", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-hard-hitting-investigation-3"],
+    "botCard": "hard-hitting-investigation"
   },
   {
     "id": "p167",
@@ -9035,7 +9751,10 @@
       ["maneuver", -21.67],
       ["scheme", -47.76]
     ],
-    "heroes": ["blackbeard", "michelangelo"]
+    "heroes": ["blackbeard", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-turtle-power-2"],
+    "botCard": "turtle-power"
   },
   {
     "id": "p168",
@@ -9087,7 +9806,10 @@
       ["maneuver", -25.9],
       ["attack", -34.7]
     ],
-    "heroes": ["blackbeard", "michelangelo"]
+    "heroes": ["blackbeard", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-hi-yaaaaah-2"],
+    "botCard": "hi-yaaaaah"
   },
   {
     "id": "p169",
@@ -9130,7 +9852,10 @@
       ["maneuver", -330.75],
       ["attack", -677.3]
     ],
-    "heroes": ["luke-cage", "wyatt-earp"]
+    "heroes": ["luke-cage", "wyatt-earp"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["luke-cage-regroup-2"],
+    "botCard": "regroup"
   },
   {
     "id": "p170",
@@ -9174,7 +9899,10 @@
       ["maneuver", -8.23],
       ["scheme", -995.5]
     ],
-    "heroes": ["luke-cage", "wyatt-earp"]
+    "heroes": ["luke-cage", "wyatt-earp"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p171",
@@ -9228,7 +9956,13 @@
       ["maneuver", -1.59],
       ["attack", -8.99]
     ],
-    "heroes": ["michelangelo", "blackbeard"]
+    "heroes": ["michelangelo", "blackbeard"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "blackbeard-fearsome-and-calculating-1",
+      "blackbeard-give-no-quarter-2"
+    ],
+    "botCard": "fearsome-and-calculating"
   },
   {
     "id": "p172",
@@ -9289,7 +10023,10 @@
       ["maneuver", 47.88],
       ["scheme", 4.92]
     ],
-    "heroes": ["michelangelo", "blackbeard"]
+    "heroes": ["michelangelo", "blackbeard"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p173",
@@ -9354,7 +10091,14 @@
       ["attack", 41.07],
       ["maneuver", 21.06]
     ],
-    "heroes": ["harry-houdini", "dr-jill-trent"]
+    "heroes": ["harry-houdini", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-caught-red-handed-2",
+      "dr-jill-trent-insightful-deduction-2",
+      "dr-jill-trent-laser-pen-1"
+    ],
+    "botCard": "caught-red-handed"
   },
   {
     "id": "p174",
@@ -9418,7 +10162,13 @@
       ["attack", 35.05],
       ["maneuver", 24.78]
     ],
-    "heroes": ["harry-houdini", "dr-jill-trent"]
+    "heroes": ["harry-houdini", "dr-jill-trent"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "dr-jill-trent-insightful-deduction-2",
+      "dr-jill-trent-laser-pen-1"
+    ],
+    "botCard": "laser-pen"
   },
   {
     "id": "p175",
@@ -9457,7 +10207,10 @@
       ["maneuver", -310.45],
       ["attack", -663.16]
     ],
-    "heroes": ["wyatt-earp", "luke-cage"]
+    "heroes": ["wyatt-earp", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["luke-cage-get-paid-1"],
+    "botCard": "get-paid"
   },
   {
     "id": "p176",
@@ -9512,7 +10265,10 @@
       ["maneuver", -13.04],
       ["scheme", -18.91]
     ],
-    "heroes": ["wyatt-earp", "luke-cage"]
+    "heroes": ["wyatt-earp", "luke-cage"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["luke-cage-get-paid-1", "luke-cage-hero-for-hire-2"],
+    "botCard": "hero-for-hire"
   },
   {
     "id": "p177",
@@ -9575,7 +10331,13 @@
       ["maneuver", 5.94],
       ["scheme", -4.02]
     ],
-    "heroes": ["dr-jill-trent", "harry-houdini"]
+    "heroes": ["dr-jill-trent", "harry-houdini"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "harry-houdini-the-big-reveal-2",
+      "harry-houdini-misdirection-2"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p178",
@@ -9639,7 +10401,14 @@
       ["attack", -16.56],
       ["maneuver", -17.83]
     ],
-    "heroes": ["dr-jill-trent", "harry-houdini"]
+    "heroes": ["dr-jill-trent", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-for-my-next-trick-1",
+      "harry-houdini-an-illusion-of-my-own-design-1",
+      "harry-houdini-the-big-reveal-2"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p179",
@@ -9722,7 +10491,10 @@
       ["attack", -20.67],
       ["maneuver", -20.73]
     ],
-    "heroes": ["sinbad", "medusa"]
+    "heroes": ["sinbad", "medusa"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["sinbad-feint-3", "sinbad-by-fortune-and-fate-1"],
+    "botCard": "feint"
   },
   {
     "id": "p180",
@@ -9805,7 +10577,10 @@
       ["maneuver", -20.91],
       ["attack", -22.68]
     ],
-    "heroes": ["sinbad", "medusa"]
+    "heroes": ["sinbad", "medusa"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["sinbad-feint-3", "sinbad-by-fortune-and-fate-1"],
+    "botCard": "feint"
   },
   {
     "id": "p181",
@@ -9858,7 +10633,14 @@
       ["attack", -13.97],
       ["maneuver", -18.59]
     ],
-    "heroes": ["medusa", "sinbad"]
+    "heroes": ["medusa", "sinbad"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "sinbad-feint-2",
+      "sinbad-voyage-home-1",
+      "sinbad-leap-away-1"
+    ],
+    "botCard": "voyage-home"
   },
   {
     "id": "p182",
@@ -9907,7 +10689,10 @@
       ["maneuver", -8.23],
       ["attack", -31.05]
     ],
-    "heroes": ["medusa", "sinbad"]
+    "heroes": ["medusa", "sinbad"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["sinbad-feint-2", "sinbad-voyage-home-1"],
+    "botCard": "voyage-home"
   },
   {
     "id": "p183",
@@ -9960,7 +10745,10 @@
       ["attack", -986.2],
       ["maneuver", -996.12]
     ],
-    "heroes": ["michelangelo", "dracula"]
+    "heroes": ["michelangelo", "dracula"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-hi-yaaaaah-2", "michelangelo-cowabunga-2"],
+    "botCard": "cowabunga"
   },
   {
     "id": "p184",
@@ -10024,7 +10812,10 @@
       ["attack", -25.95],
       ["maneuver", -33.28]
     ],
-    "heroes": ["michelangelo", "dracula"]
+    "heroes": ["michelangelo", "dracula"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-hi-yaaaaah-1", "michelangelo-cowabunga-1"],
+    "botCard": "cowabunga"
   },
   {
     "id": "p185",
@@ -10069,7 +10860,10 @@
       ["scheme", 15.52],
       ["maneuver", 9.78]
     ],
-    "heroes": ["dracula", "michelangelo"]
+    "heroes": ["dracula", "michelangelo"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p186",
@@ -10112,7 +10906,10 @@
       ["maneuver", -987.4],
       ["scheme", -1000]
     ],
-    "heroes": ["wyatt-earp", "hamlet"]
+    "heroes": ["wyatt-earp", "hamlet"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p187",
@@ -10158,7 +10955,13 @@
       ["maneuver", -19.91],
       ["scheme", -24.68]
     ],
-    "heroes": ["wyatt-earp", "hamlet"]
+    "heroes": ["wyatt-earp", "hamlet"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "hamlet-cruel-to-be-kind-1",
+      "hamlet-the-play-s-the-thing-1"
+    ],
+    "botCard": "the-play-s-the-thing"
   },
   {
     "id": "p188",
@@ -10213,7 +11016,14 @@
       ["attack", -7.53],
       ["maneuver", -12.9]
     ],
-    "heroes": ["blackbeard", "winter-soldier"]
+    "heroes": ["blackbeard", "winter-soldier"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "winter-soldier-bionic-arm-1",
+      "winter-soldier-wily-fighting-2",
+      "winter-soldier-marksman-2"
+    ],
+    "botCard": "marksman"
   },
   {
     "id": "p189",
@@ -10256,7 +11066,10 @@
       ["maneuver", -348.62],
       ["scheme", -384.03]
     ],
-    "heroes": ["blackbeard", "winter-soldier"]
+    "heroes": ["blackbeard", "winter-soldier"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["winter-soldier-bionic-arm-1"],
+    "botCard": "bionic-arm"
   },
   {
     "id": "p190",
@@ -10301,7 +11114,10 @@
       ["maneuver", -11.17],
       ["scheme", -30.36]
     ],
-    "heroes": ["hamlet", "wyatt-earp"]
+    "heroes": ["hamlet", "wyatt-earp"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p191",
@@ -10346,7 +11162,10 @@
       ["maneuver", -339.7],
       ["scheme", -992.5]
     ],
-    "heroes": ["hamlet", "wyatt-earp"]
+    "heroes": ["hamlet", "wyatt-earp"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["hamlet-cruel-to-be-kind-1", "hamlet-uncertain-doom-2"],
+    "botCard": "cruel-to-be-kind"
   },
   {
     "id": "p192",
@@ -10399,7 +11218,13 @@
       ["maneuver", 14.13],
       ["scheme", 1.23]
     ],
-    "heroes": ["winter-soldier", "blackbeard"]
+    "heroes": ["winter-soldier", "blackbeard"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "winter-soldier-without-remorse-3",
+      "winter-soldier-marksman-2"
+    ],
+    "botCard": "without-remorse"
   },
   {
     "id": "p193",
@@ -10452,7 +11277,13 @@
       ["maneuver", 8.52],
       ["attack", -22.97]
     ],
-    "heroes": ["winter-soldier", "blackbeard"]
+    "heroes": ["winter-soldier", "blackbeard"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "winter-soldier-without-remorse-3",
+      "winter-soldier-marksman-2"
+    ],
+    "botCard": "without-remorse"
   },
   {
     "id": "p194",
@@ -10505,7 +11336,10 @@
       ["maneuver", -351.67],
       ["attack", -991.6]
     ],
-    "heroes": ["moon-knight", "michelangelo"]
+    "heroes": ["moon-knight", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-let-s-go-2"],
+    "botCard": "let-s-go"
   },
   {
     "id": "p195",
@@ -10559,7 +11393,10 @@
       ["attack", 5.7],
       ["maneuver", -21.23]
     ],
-    "heroes": ["moon-knight", "michelangelo"]
+    "heroes": ["moon-knight", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-guaranteed-delivery-2"],
+    "botCard": "guaranteed-delivery"
   },
   {
     "id": "p196",
@@ -10612,7 +11449,10 @@
       ["maneuver", -30.26],
       ["attack", -665.27]
     ],
-    "heroes": ["michelangelo", "moon-knight"]
+    "heroes": ["michelangelo", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-hard-hitting-investigation-2"],
+    "botCard": "hard-hitting-investigation"
   },
   {
     "id": "p197",
@@ -10665,7 +11505,14 @@
       ["attack", -986.2],
       ["maneuver", -1000.9]
     ],
-    "heroes": ["michelangelo", "moon-knight"]
+    "heroes": ["michelangelo", "moon-knight"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "michelangelo-hi-yaaaaah-2",
+      "michelangelo-cowabunga-2",
+      "michelangelo-turtle-power-1"
+    ],
+    "botCard": "cowabunga"
   },
   {
     "id": "p198",
@@ -10748,7 +11595,14 @@
       ["attack", -34.92],
       ["maneuver", -42.19]
     ],
-    "heroes": ["medusa", "harry-houdini"]
+    "heroes": ["medusa", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-misdirection-2",
+      "harry-houdini-sleight-of-hand-2",
+      "harry-houdini-the-big-reveal-1"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p199",
@@ -10830,7 +11684,14 @@
       ["scheme", -28.17],
       ["maneuver", -30.88]
     ],
-    "heroes": ["medusa", "harry-houdini"]
+    "heroes": ["medusa", "harry-houdini"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "harry-houdini-misdirection-2",
+      "harry-houdini-an-illusion-of-my-own-design-2",
+      "harry-houdini-sleight-of-hand-2"
+    ],
+    "botCard": "an-illusion-of-my-own-design"
   },
   {
     "id": "p200",
@@ -10879,7 +11740,10 @@
       ["maneuver", 5.96],
       ["attack", 1.47]
     ],
-    "heroes": ["annie-christmas", "king-arthur"]
+    "heroes": ["annie-christmas", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["king-arthur-swift-strike-1"],
+    "botCard": "swift-strike"
   },
   {
     "id": "p201",
@@ -10932,7 +11796,10 @@
       ["attack", -5.81],
       ["maneuver", -20.66]
     ],
-    "heroes": ["annie-christmas", "king-arthur"]
+    "heroes": ["annie-christmas", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["king-arthur-swift-strike-1", "king-arthur-regroup-3"],
+    "botCard": "regroup"
   },
   {
     "id": "p202",
@@ -11015,7 +11882,14 @@
       ["maneuver", -27.48],
       ["scheme", -337.57]
     ],
-    "heroes": ["harry-houdini", "medusa"]
+    "heroes": ["harry-houdini", "medusa"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "harry-houdini-sleight-of-hand-2",
+      "harry-houdini-for-my-next-trick-2",
+      "harry-houdini-the-big-reveal-2"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p203",
@@ -11098,7 +11972,15 @@
       ["attack", -12.81],
       ["maneuver", -996.4]
     ],
-    "heroes": ["harry-houdini", "medusa"]
+    "heroes": ["harry-houdini", "medusa"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-sleight-of-hand-2",
+      "harry-houdini-vanishing-act-2",
+      "harry-houdini-misdirection-3",
+      "harry-houdini-the-big-reveal-2"
+    ],
+    "botCard": "the-big-reveal"
   },
   {
     "id": "p204",
@@ -11143,7 +12025,14 @@
       ["attack", 18.24],
       ["maneuver", 9.66]
     ],
-    "heroes": ["deadman-danny", "invisible-man"]
+    "heroes": ["deadman-danny", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "invisible-man-emerge-from-mist-1",
+      "invisible-man-dreaming-of-revenge-1",
+      "invisible-man-surprise-attack-2"
+    ],
+    "botCard": "surprise-attack"
   },
   {
     "id": "p205",
@@ -11186,7 +12075,10 @@
       ["maneuver", 10.89],
       ["scheme", -26.28]
     ],
-    "heroes": ["deadman-danny", "invisible-man"]
+    "heroes": ["deadman-danny", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-emerge-from-mist-1"],
+    "botCard": "emerge-from-mist"
   },
   {
     "id": "p206",
@@ -11235,7 +12127,10 @@
       ["maneuver", 29.37],
       ["attack", -6.23]
     ],
-    "heroes": ["king-arthur", "annie-christmas"]
+    "heroes": ["king-arthur", "annie-christmas"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["annie-christmas-quite-a-pair-1"],
+    "botCard": "quite-a-pair"
   },
   {
     "id": "p207",
@@ -11287,7 +12182,10 @@
       ["maneuver", 26.52],
       ["attack", -2.41]
     ],
-    "heroes": ["king-arthur", "annie-christmas"]
+    "heroes": ["king-arthur", "annie-christmas"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["annie-christmas-quite-a-pair-1"],
+    "botCard": "quite-a-pair"
   },
   {
     "id": "p208",
@@ -11331,7 +12229,10 @@
       ["maneuver", 24.55],
       ["attack", 17.98]
     ],
-    "heroes": ["invisible-man", "deadman-danny"]
+    "heroes": ["invisible-man", "deadman-danny"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-dreaming-of-revenge-2"],
+    "botCard": "dreaming-of-revenge"
   },
   {
     "id": "p209",
@@ -11375,7 +12276,10 @@
       ["maneuver", 25.43],
       ["scheme", 15.76]
     ],
-    "heroes": ["invisible-man", "deadman-danny"]
+    "heroes": ["invisible-man", "deadman-danny"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p210",
@@ -11451,7 +12355,10 @@
       ["attack", 1.29],
       ["maneuver", -12.24]
     ],
-    "heroes": ["luke-cage", "raptors"]
+    "heroes": ["luke-cage", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["luke-cage-hero-for-hire-2", "luke-cage-get-paid-2"],
+    "botCard": "hero-for-hire"
   },
   {
     "id": "p211",
@@ -11527,7 +12434,13 @@
       ["attack", -988.6],
       ["scheme", -996.72]
     ],
-    "heroes": ["raptors", "alice"]
+    "heroes": ["raptors", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "alice-the-other-side-of-the-mushroom-1",
+      "alice-i-m-late-i-m-late-2"
+    ],
+    "botCard": "i-m-late-i-m-late"
   },
   {
     "id": "p212",
@@ -11603,7 +12516,10 @@
       ["maneuver", -0.29],
       ["attack", -3.05]
     ],
-    "heroes": ["raptors", "alice"]
+    "heroes": ["raptors", "alice"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-i-m-late-i-m-late-3"],
+    "botCard": "i-m-late-i-m-late"
   },
   {
     "id": "p213",
@@ -11647,7 +12563,10 @@
       ["attack", -987.1],
       ["maneuver", -1000.9]
     ],
-    "heroes": ["raptors", "luke-cage"]
+    "heroes": ["raptors", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["raptors-clever-girl-2", "raptors-ambush-1"],
+    "botCard": "ambush"
   },
   {
     "id": "p214",
@@ -11701,7 +12620,10 @@
       ["attack", -15.73],
       ["maneuver", -24]
     ],
-    "heroes": ["raptors", "luke-cage"]
+    "heroes": ["raptors", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["raptors-clever-girl-2", "raptors-ambush-3"],
+    "botCard": "ambush"
   },
   {
     "id": "p215",
@@ -11761,7 +12683,10 @@
       ["maneuver", 25.31],
       ["scheme", -3.9]
     ],
-    "heroes": ["alice", "raptors"]
+    "heroes": ["alice", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-snicker-snack-1"],
+    "botCard": "snicker-snack"
   },
   {
     "id": "p216",
@@ -11831,7 +12756,10 @@
       ["attack", 3.51],
       ["maneuver", -1.99]
     ],
-    "heroes": ["alice", "raptors"]
+    "heroes": ["alice", "raptors"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["alice-regroup-1"],
+    "botCard": "regroup"
   },
   {
     "id": "p217",
@@ -11883,7 +12811,10 @@
       ["scheme", -16.18],
       ["maneuver", -22.72]
     ],
-    "heroes": ["king-arthur", "blackbeard"]
+    "heroes": ["king-arthur", "blackbeard"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p218",
@@ -11937,7 +12868,14 @@
       ["maneuver", -4.87],
       ["attack", -35.86]
     ],
-    "heroes": ["wyatt-earp", "moon-knight"]
+    "heroes": ["wyatt-earp", "moon-knight"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "moon-knight-past-and-present-intermingle-1",
+      "moon-knight-a-totally-sane-thing-to-do-3",
+      "moon-knight-that-s-why-i-always-win-2"
+    ],
+    "botCard": "a-totally-sane-thing-to-do"
   },
   {
     "id": "p219",
@@ -11992,7 +12930,14 @@
       ["attack", 12.79],
       ["maneuver", -1.49]
     ],
-    "heroes": ["wyatt-earp", "moon-knight"]
+    "heroes": ["wyatt-earp", "moon-knight"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "moon-knight-good-enough-for-us-1",
+      "moon-knight-past-and-present-intermingle-1",
+      "moon-knight-a-totally-sane-thing-to-do-1"
+    ],
+    "botCard": "a-totally-sane-thing-to-do"
   },
   {
     "id": "p220",
@@ -12035,7 +12980,10 @@
       ["attack", -6.75],
       ["maneuver", -11.25]
     ],
-    "heroes": ["blackbeard", "king-arthur"]
+    "heroes": ["blackbeard", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["king-arthur-momentous-shift-1"],
+    "botCard": "momentous-shift"
   },
   {
     "id": "p221",
@@ -12078,7 +13026,10 @@
       ["maneuver", -10.21],
       ["attack", -990.7]
     ],
-    "heroes": ["blackbeard", "king-arthur"]
+    "heroes": ["blackbeard", "king-arthur"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["king-arthur-feint-3"],
+    "botCard": "feint"
   },
   {
     "id": "p222",
@@ -12144,7 +13095,10 @@
       ["attack", 3.1],
       ["maneuver", -1.89]
     ],
-    "heroes": ["black-panther", "oda-nobunaga"]
+    "heroes": ["black-panther", "oda-nobunaga"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["black-panther-nanotriage-processor-2"],
+    "botCard": "nanotriage-processor"
   },
   {
     "id": "p223",
@@ -12209,7 +13163,10 @@
       ["maneuver", 16.16],
       ["scheme", 5.87]
     ],
-    "heroes": ["black-panther", "oda-nobunaga"]
+    "heroes": ["black-panther", "oda-nobunaga"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p224",
@@ -12253,7 +13210,10 @@
       ["maneuver", -316.9],
       ["scheme", -345]
     ],
-    "heroes": ["invisible-man", "tomoe-gozen"]
+    "heroes": ["invisible-man", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-covert-preparation-2"],
+    "botCard": "covert-preparation"
   },
   {
     "id": "p225",
@@ -12297,7 +13257,13 @@
       ["attack", 16.06],
       ["maneuver", 8.54]
     ],
-    "heroes": ["invisible-man", "tomoe-gozen"]
+    "heroes": ["invisible-man", "tomoe-gozen"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "invisible-man-surprise-attack-1",
+      "invisible-man-emerge-from-mist-2"
+    ],
+    "botCard": "emerge-from-mist"
   },
   {
     "id": "p226",
@@ -12342,7 +13308,10 @@
       ["maneuver", -2.93],
       ["scheme", -10.54]
     ],
-    "heroes": ["tomoe-gozen", "invisible-man"]
+    "heroes": ["tomoe-gozen", "invisible-man"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p227",
@@ -12387,7 +13356,10 @@
       ["maneuver", -4.58],
       ["scheme", -14]
     ],
-    "heroes": ["tomoe-gozen", "invisible-man"]
+    "heroes": ["tomoe-gozen", "invisible-man"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p228",
@@ -12440,7 +13412,13 @@
       ["scheme", 1.78],
       ["maneuver", -306.71]
     ],
-    "heroes": ["winter-soldier", "michelangelo"]
+    "heroes": ["winter-soldier", "michelangelo"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "winter-soldier-marksman-1",
+      "winter-soldier-without-remorse-3"
+    ],
+    "botCard": "marksman"
   },
   {
     "id": "p229",
@@ -12493,7 +13471,14 @@
       ["attack", -361.71],
       ["maneuver", -662.67]
     ],
-    "heroes": ["winter-soldier", "michelangelo"]
+    "heroes": ["winter-soldier", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "winter-soldier-without-remorse-3",
+      "winter-soldier-programmed-to-kill-1",
+      "winter-soldier-feint-2"
+    ],
+    "botCard": "feint"
   },
   {
     "id": "p230",
@@ -12570,7 +13555,13 @@
       ["maneuver", -5.21],
       ["scheme", -330.09]
     ],
-    "heroes": ["oda-nobunaga", "black-panther"]
+    "heroes": ["oda-nobunaga", "black-panther"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "black-panther-anti-metal-claws-2",
+      "black-panther-vibranium-shockwave-1"
+    ],
+    "botCard": "anti-metal-claws"
   },
   {
     "id": "p231",
@@ -12646,7 +13637,13 @@
       ["attack", -18.71],
       ["maneuver", -20.23]
     ],
-    "heroes": ["oda-nobunaga", "black-panther"]
+    "heroes": ["oda-nobunaga", "black-panther"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "black-panther-vibranium-shockwave-2",
+      "black-panther-anti-metal-claws-2"
+    ],
+    "botCard": "anti-metal-claws"
   },
   {
     "id": "p232",
@@ -12689,7 +13686,13 @@
       ["scheme", -680.59],
       ["maneuver", -965.8]
     ],
-    "heroes": ["michelangelo", "winter-soldier"]
+    "heroes": ["michelangelo", "winter-soldier"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "winter-soldier-marksman-1",
+      "winter-soldier-without-remorse-2"
+    ],
+    "botCard": "without-remorse"
   },
   {
     "id": "p233",
@@ -12732,7 +13735,10 @@
       ["maneuver", -12.85],
       ["scheme", -38.84]
     ],
-    "heroes": ["michelangelo", "winter-soldier"]
+    "heroes": ["michelangelo", "winter-soldier"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p234",
@@ -12777,7 +13783,10 @@
       ["maneuver", -49.86],
       ["attack", -57.16]
     ],
-    "heroes": ["she-hulk", "chupacabra"]
+    "heroes": ["she-hulk", "chupacabra"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["chupacabra-wounded-beast-2", "chupacabra-feint-3"],
+    "botCard": "wounded-beast"
   },
   {
     "id": "p235",
@@ -12821,7 +13830,14 @@
       ["attack", -55.21],
       ["maneuver", -63.78]
     ],
-    "heroes": ["she-hulk", "chupacabra"]
+    "heroes": ["she-hulk", "chupacabra"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "chupacabra-wounded-beast-3",
+      "chupacabra-ambush-1",
+      "chupacabra-the-more-they-struggle-3"
+    ],
+    "botCard": "the-more-they-struggle"
   },
   {
     "id": "p236",
@@ -12860,7 +13876,10 @@
       ["maneuver", -2.71],
       ["attack", -26.96]
     ],
-    "heroes": ["michelangelo", "luke-cage"]
+    "heroes": ["michelangelo", "luke-cage"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-cowabunga-1"],
+    "botCard": "cowabunga"
   },
   {
     "id": "p237",
@@ -12905,7 +13924,13 @@
       ["scheme", -350.86],
       ["maneuver", -678.33]
     ],
-    "heroes": ["michelangelo", "luke-cage"]
+    "heroes": ["michelangelo", "luke-cage"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "michelangelo-turtle-power-2",
+      "michelangelo-guaranteed-delivery-1"
+    ],
+    "botCard": "guaranteed-delivery"
   },
   {
     "id": "p238",
@@ -12957,7 +13982,10 @@
       ["maneuver", 11.2],
       ["scheme", -3.84]
     ],
-    "heroes": ["wyatt-earp", "moon-knight"]
+    "heroes": ["wyatt-earp", "moon-knight"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p239",
@@ -13010,7 +14038,10 @@
       ["attack", 7.39],
       ["maneuver", -4.2]
     ],
-    "heroes": ["wyatt-earp", "moon-knight"]
+    "heroes": ["wyatt-earp", "moon-knight"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["moon-knight-feint-3"],
+    "botCard": "feint"
   },
   {
     "id": "p240",
@@ -13063,7 +14094,10 @@
       ["attack", -980.2],
       ["maneuver", -1000]
     ],
-    "heroes": ["luke-cage", "michelangelo"]
+    "heroes": ["luke-cage", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-guaranteed-delivery-1"],
+    "botCard": "guaranteed-delivery"
   },
   {
     "id": "p241",
@@ -13116,7 +14150,10 @@
       ["attack", -11.67],
       ["maneuver", -24.52]
     ],
-    "heroes": ["luke-cage", "michelangelo"]
+    "heroes": ["luke-cage", "michelangelo"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["michelangelo-cowabunga-3", "michelangelo-hi-yaaaaah-2"],
+    "botCard": "hi-yaaaaah"
   },
   {
     "id": "p242",
@@ -13162,7 +14199,10 @@
       ["attack", -7.44],
       ["scheme", -16.24]
     ],
-    "heroes": ["moon-knight", "wyatt-earp"]
+    "heroes": ["moon-knight", "wyatt-earp"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["wyatt-earp-i-m-your-huckleberry-3"],
+    "botCard": "i-m-your-huckleberry"
   },
   {
     "id": "p243",
@@ -13206,7 +14246,10 @@
       ["maneuver", -10.13],
       ["scheme", -18.6]
     ],
-    "heroes": ["moon-knight", "wyatt-earp"]
+    "heroes": ["moon-knight", "wyatt-earp"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p244",
@@ -13251,7 +14294,10 @@
       ["maneuver", 18.47],
       ["scheme", 14.26]
     ],
-    "heroes": ["invisible-man", "hamlet"]
+    "heroes": ["invisible-man", "hamlet"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p245",
@@ -13294,7 +14340,10 @@
       ["maneuver", 16.87],
       ["scheme", 3.57]
     ],
-    "heroes": ["invisible-man", "hamlet"]
+    "heroes": ["invisible-man", "hamlet"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p246",
@@ -13349,7 +14398,13 @@
       ["attack", 11.05],
       ["maneuver", 9.51]
     ],
-    "heroes": ["annie-christmas", "deadman-danny"]
+    "heroes": ["annie-christmas", "deadman-danny"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "annie-christmas-quite-a-pair-1",
+      "annie-christmas-long-shot-1"
+    ],
+    "botCard": "long-shot"
   },
   {
     "id": "p247",
@@ -13403,7 +14458,10 @@
       ["maneuver", 25.83],
       ["attack", 15.83]
     ],
-    "heroes": ["annie-christmas", "deadman-danny"]
+    "heroes": ["annie-christmas", "deadman-danny"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["annie-christmas-the-turn-and-the-river-2"],
+    "botCard": "the-turn-and-the-river"
   },
   {
     "id": "p248",
@@ -13448,7 +14506,10 @@
       ["attack", 13.02],
       ["maneuver", 4.09]
     ],
-    "heroes": ["deadman-danny", "annie-christmas"]
+    "heroes": ["deadman-danny", "annie-christmas"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["deadman-danny-feint-1", "deadman-danny-close-the-deal-1"],
+    "botCard": "feint"
   },
   {
     "id": "p249",
@@ -13493,7 +14554,10 @@
       ["scheme", -0.98],
       ["attack", -994.38]
     ],
-    "heroes": ["deadman-danny", "annie-christmas"]
+    "heroes": ["deadman-danny", "annie-christmas"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["deadman-danny-feint-3", "deadman-danny-hard-sell-1"],
+    "botCard": "feint"
   },
   {
     "id": "p250",
@@ -13532,7 +14596,10 @@
       ["maneuver", -960.7],
       ["attack", -1008.4]
     ],
-    "heroes": ["she-hulk", "dracula"]
+    "heroes": ["she-hulk", "dracula"],
+    "available": ["attack", "maneuver"],
+    "attackCards": ["she-hulk-legalese-1"],
+    "botCard": "legalese"
   },
   {
     "id": "p251",
@@ -13577,7 +14644,13 @@
       ["attack", 3.75],
       ["maneuver", -1000.61]
     ],
-    "heroes": ["hamlet", "invisible-man"]
+    "heroes": ["hamlet", "invisible-man"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "hamlet-the-play-s-the-thing-1",
+      "hamlet-outrageous-fortune-2"
+    ],
+    "botCard": "outrageous-fortune"
   },
   {
     "id": "p252",
@@ -13623,7 +14696,10 @@
       ["scheme", -9.05],
       ["maneuver", -22.01]
     ],
-    "heroes": ["dracula", "she-hulk"]
+    "heroes": ["dracula", "she-hulk"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["dracula-feint-2", "dracula-ambush-1"],
+    "botCard": "ambush"
   },
   {
     "id": "p253",
@@ -13669,7 +14745,10 @@
       ["attack", -2.55],
       ["scheme", -2.61]
     ],
-    "heroes": ["dracula", "she-hulk"]
+    "heroes": ["dracula", "she-hulk"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["dracula-feint-3", "dracula-ambush-1"],
+    "botCard": "ambush"
   },
   {
     "id": "p254",
@@ -13714,7 +14793,10 @@
       ["maneuver", -22.37],
       ["scheme", -30.94]
     ],
-    "heroes": ["oda-nobunaga", "invisible-man"]
+    "heroes": ["oda-nobunaga", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["oda-nobunaga-fire-and-flames-1"],
+    "botCard": "fire-and-flames"
   },
   {
     "id": "p255",
@@ -13760,7 +14842,10 @@
       ["attack", -1.09],
       ["scheme", -6.96]
     ],
-    "heroes": ["oda-nobunaga", "invisible-man"]
+    "heroes": ["oda-nobunaga", "invisible-man"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["oda-nobunaga-momentous-shift-1"],
+    "botCard": "momentous-shift"
   },
   {
     "id": "p256",
@@ -13815,7 +14900,10 @@
       ["scheme", -38.79],
       ["maneuver", -352.59]
     ],
-    "heroes": ["oda-nobunaga", "wyatt-earp"]
+    "heroes": ["oda-nobunaga", "wyatt-earp"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p257",
@@ -13871,7 +14959,10 @@
       ["maneuver", -24.84],
       ["scheme", -26.63]
     ],
-    "heroes": ["oda-nobunaga", "wyatt-earp"]
+    "heroes": ["oda-nobunaga", "wyatt-earp"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p258",
@@ -13937,7 +15028,10 @@
       ["maneuver", -669.89],
       ["scheme", -994]
     ],
-    "heroes": ["invisible-man", "oda-nobunaga"]
+    "heroes": ["invisible-man", "oda-nobunaga"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["invisible-man-slip-away-1"],
+    "botCard": "slip-away"
   },
   {
     "id": "p259",
@@ -14002,7 +15096,10 @@
       ["maneuver", -19.46],
       ["scheme", -24.53]
     ],
-    "heroes": ["invisible-man", "oda-nobunaga"]
+    "heroes": ["invisible-man", "oda-nobunaga"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p260",
@@ -14058,7 +15155,13 @@
       ["scheme", -991.3],
       ["maneuver", -991.88]
     ],
-    "heroes": ["wyatt-earp", "oda-nobunaga"]
+    "heroes": ["wyatt-earp", "oda-nobunaga"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "oda-nobunaga-battle-maneuvers-2",
+      "oda-nobunaga-patience-and-strategy-3"
+    ],
+    "botCard": "patience-and-strategy"
   },
   {
     "id": "p261",
@@ -14113,7 +15216,10 @@
       ["scheme", 18.76],
       ["maneuver", 18.22]
     ],
-    "heroes": ["wyatt-earp", "oda-nobunaga"]
+    "heroes": ["wyatt-earp", "oda-nobunaga"],
+    "available": ["scheme", "maneuver"],
+    "attackCards": [],
+    "botCard": null
   },
   {
     "id": "p262",
@@ -14175,7 +15281,10 @@
       ["maneuver", -18.14],
       ["scheme", -33.54]
     ],
-    "heroes": ["michelangelo", "sinbad"]
+    "heroes": ["michelangelo", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-boisterous-beatdown-3"],
+    "botCard": "boisterous-beatdown"
   },
   {
     "id": "p263",
@@ -14238,7 +15347,10 @@
       ["scheme", -28.74],
       ["maneuver", -34.55]
     ],
-    "heroes": ["michelangelo", "sinbad"]
+    "heroes": ["michelangelo", "sinbad"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["michelangelo-boisterous-beatdown-3"],
+    "botCard": "boisterous-beatdown"
   },
   {
     "id": "p264",
@@ -14304,7 +15416,16 @@
       ["attack", -27.3],
       ["maneuver", -38.06]
     ],
-    "heroes": ["oda-nobunaga", "sinbad"]
+    "heroes": ["oda-nobunaga", "sinbad"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "sinbad-voyage-home-1",
+      "sinbad-voyage-to-the-valley-of-the-giant-snakes-1",
+      "sinbad-commanding-impact-1",
+      "sinbad-voyage-to-the-creature-with-eyes-like-coals-of-fire-1",
+      "sinbad-momentous-shift-2"
+    ],
+    "botCard": "voyage-to-the-valley-of-the-giant-snakes"
   },
   {
     "id": "p265",
@@ -14369,7 +15490,13 @@
       ["attack", -4.26],
       ["maneuver", -7.5]
     ],
-    "heroes": ["wyatt-earp", "doctor-strange"]
+    "heroes": ["wyatt-earp", "doctor-strange"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-steadfast-disciple-3",
+      "doctor-strange-master-of-kamar-taj-3"
+    ],
+    "botCard": "steadfast-disciple"
   },
   {
     "id": "p266",
@@ -14433,7 +15560,10 @@
       ["maneuver", 12.89],
       ["attack", 2.45]
     ],
-    "heroes": ["wyatt-earp", "doctor-strange"]
+    "heroes": ["wyatt-earp", "doctor-strange"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": ["doctor-strange-steadfast-disciple-3"],
+    "botCard": "steadfast-disciple"
   },
   {
     "id": "p267",
@@ -14478,7 +15608,13 @@
       ["attack", 9.65],
       ["maneuver", -6.65]
     ],
-    "heroes": ["doctor-strange", "wyatt-earp"]
+    "heroes": ["doctor-strange", "wyatt-earp"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-cloak-of-levitation-1",
+      "doctor-strange-seven-suns-of-cinnibus-1"
+    ],
+    "botCard": "cloak-of-levitation"
   },
   {
     "id": "p268",
@@ -14533,7 +15669,14 @@
       ["attack", -6.26],
       ["maneuver", -24.6]
     ],
-    "heroes": ["doctor-strange", "wyatt-earp"]
+    "heroes": ["doctor-strange", "wyatt-earp"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "doctor-strange-the-rings-of-raggadorr-1",
+      "doctor-strange-bolts-of-balthakk-1",
+      "doctor-strange-cloak-of-levitation-1"
+    ],
+    "botCard": "cloak-of-levitation"
   },
   {
     "id": "p269",
@@ -14598,7 +15741,14 @@
       ["maneuver", -25.23],
       ["attack", -331.17]
     ],
-    "heroes": ["dr-jill-trent", "harry-houdini"]
+    "heroes": ["dr-jill-trent", "harry-houdini"],
+    "available": ["attack", "maneuver"],
+    "attackCards": [
+      "harry-houdini-for-my-next-trick-1",
+      "harry-houdini-sleight-of-hand-2",
+      "harry-houdini-misdirection-3"
+    ],
+    "botCard": "for-my-next-trick"
   },
   {
     "id": "p270",
@@ -14663,6 +15813,13 @@
       ["maneuver", -31.92],
       ["attack", -346.07]
     ],
-    "heroes": ["dr-jill-trent", "harry-houdini"]
+    "heroes": ["dr-jill-trent", "harry-houdini"],
+    "available": ["attack", "scheme", "maneuver"],
+    "attackCards": [
+      "harry-houdini-flourish-2",
+      "harry-houdini-for-my-next-trick-1",
+      "harry-houdini-vanishing-act-2"
+    ],
+    "botCard": "vanishing-act"
   }
 ]
