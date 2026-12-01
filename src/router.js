@@ -10,8 +10,7 @@ import GamePage from "./components/pages/GamePage.vue";
 import RoguePage from "./components/pages/RoguePage.vue";
 import MapEditor from "./components/pages/MapEditor.vue";
 import HomePage from "./components/pages/HomePage.vue";
-import BotEditor from "./components/pages/BotEditor.vue";
-import BotWatch from "./components/pages/BotWatch.vue";
+import BotTrainPage from "./components/pages/BotTrainPage.vue";
 import SeoEntityPage from "./components/pages/SeoEntityPage.vue";
 import AuthPage from "./components/pages/AuthPage.vue";
 import PlayerPage from "./components/pages/PlayerPage.vue";
@@ -74,8 +73,7 @@ export const routes = [
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/login-styles", name: "auth-styles", component: AuthStyles },
   { path: "/map-editor", name: "map-editor", component: MapEditor },
-  { path: "/bot-editor", name: "bot-editor", component: BotEditor },
-  { path: "/bot-watch", name: "bot-watch", component: BotWatch },
+  { path: "/bot-train", name: "bot-train", component: BotTrainPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
 ];
 

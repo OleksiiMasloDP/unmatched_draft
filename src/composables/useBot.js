@@ -10,6 +10,7 @@ import {
   heroSettingKeys,
   kidInfo,
   loadBotData,
+  matchupInfo,
 } from "../botData.js";
 import { useGame } from "./useGame.js";
 import { createSearch, validReply, DEFAULT_WEIGHTS } from "./botSearch.js";
@@ -144,6 +145,13 @@ export function useBot(options = {}) {
     for (const name of heroSettingKeys) {
       if (edited[name] !== undefined) result[name] = edited[name];
     }
+    const versus = matchupInfo(
+      heroKey,
+      game.players[other(seat)]?.heroId,
+      store,
+    );
+    if (versus.aggroMul) result.aggro = (result.aggro ?? 1) * versus.aggroMul;
+    if (versus.heroFocus !== undefined) result.heroFocus = versus.heroFocus;
     return result;
   };
 

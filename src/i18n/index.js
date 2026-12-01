@@ -5,7 +5,6 @@ import { packDraftText } from "./packDraft.js";
 import { gameText } from "./game.js";
 import { onlineText } from "./online.js";
 import { gameLogText } from "./gameLog.js";
-import { botText } from "./bot.js";
 import { blackPantherText } from "./heroes/blackPanther.js";
 import { houdiniText } from "./heroes/houdini.js";
 import { chupacabraText } from "./heroes/chupacabra.js";
@@ -30,7 +29,6 @@ import { wyattText } from "./heroes/wyatt.js";
 import { combatText } from "./combat.js";
 import { setupText } from "./setup.js";
 import { tokensText } from "./tokens.js";
-import { botEditorText } from "./botEditor.js";
 import { rogueText } from "./rogue.js";
 
 const parts = [
@@ -41,7 +39,6 @@ const parts = [
   gameText,
   onlineText,
   gameLogText,
-  botText,
   blackPantherText,
   chupacabraText,
   draculaText,
@@ -66,7 +63,6 @@ const parts = [
   combatText,
   setupText,
   tokensText,
-  botEditorText,
   rogueText,
 ];
 

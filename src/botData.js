@@ -1,4 +1,5 @@
 import base from "./botData.json";
+import { trainerData } from "./botTrainer.js";
 
 export const BOT_DATA_KEY = "unmatched-bot-data";
 
@@ -36,6 +37,7 @@ const empty = () => ({
   cards: {},
   sidekicks: {},
   heroes: {},
+  matchups: {},
   lessons: [],
 });
 
@@ -71,12 +73,21 @@ const uniqueLessons = (list) => {
   return [...seen.values()];
 };
 
+const mergeByKey = (first = {}, second = {}) => {
+  const out = { ...first };
+  for (const [key, value] of Object.entries(second)) {
+    out[key] = { ...(first[key] || {}), ...value };
+  }
+  return out;
+};
+
 const merge = (first, second) => ({
   version: 1,
   types: { ...first.types, ...second.types },
-  cards: { ...first.cards, ...normalizeCards(second.cards) },
-  sidekicks: { ...first.sidekicks, ...second.sidekicks },
-  heroes: { ...first.heroes, ...second.heroes },
+  cards: mergeByKey(first.cards, normalizeCards(second.cards)),
+  sidekicks: mergeByKey(first.sidekicks, second.sidekicks),
+  heroes: mergeByKey(first.heroes, second.heroes),
+  matchups: mergeByKey(first.matchups, second.matchups),
   lessons: uniqueLessons([...(first.lessons || []), ...(second.lessons || [])]),
 });
 
@@ -90,7 +101,14 @@ export function readStored() {
 }
 
 export function loadBotData() {
-  return merge(merge(empty(), base), readStored() || empty());
+  return merge(
+    merge(merge(empty(), base), readStored() || empty()),
+    trainerData(),
+  );
+}
+
+export function matchupInfo(heroId, foeId, data = loadBotData()) {
+  return data.matchups[`${heroId}|${foeId}`] || {};
 }
 
 export const cardId = (card) => `${card.heroId}:${card.key}`;
@@ -118,27 +136,3 @@ export function kidInfo(heroId, data = loadBotData()) {
 export function heroInfo(heroId, data = loadBotData()) {
   return data.heroes[heroId] || {};
 }
-
-function editStored(change) {
-  let raw = {};
-  try {
-    raw = JSON.parse(localStorage.getItem(BOT_DATA_KEY) || "{}") || {};
-  } catch {
-    raw = {};
-  }
-  raw.version = 1;
-  raw.lessons = uniqueLessons(change(raw.lessons || []));
-  try {
-    localStorage.setItem(BOT_DATA_KEY, JSON.stringify(raw, null, 2));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export const addLessons = (items) => editStored((list) => [...list, ...items]);
-
-export const removeLesson = (lesson) =>
-  editStored((list) =>
-    list.filter((item) => lessonKey(item) !== lessonKey(lesson)),
-  );
