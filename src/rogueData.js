@@ -16,22 +16,12 @@ export const levels = [
     boss: "agent-venom",
     accent: "#ff4d8d",
     glow: "rgba(255, 77, 141, 0.22)",
-    name: { en: "Road to the Lab", ua: "Шлях до лабораторії" },
-    text: {
-      en: "Streets, then a skyscraper roof, then the lab doors. All of it already covered in black.",
-      ua: "Вулиці, потім дах хмарочоса, потім двері лабораторії. Усе вже вкрите чорним.",
-    },
   },
   {
     id: 2,
     boss: "deadman-danny",
     accent: "#ff9a2e",
     glow: "rgba(255, 154, 46, 0.22)",
-    name: { en: "Burning Airbase", ua: "Палаюча авіабаза" },
-    text: {
-      en: "The gate, the hangars, and finally the base itself, burning.",
-      ua: "Вхід, ангари і нарешті сама база, що палає.",
-    },
   },
 ];
 
