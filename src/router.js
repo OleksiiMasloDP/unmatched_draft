@@ -18,6 +18,7 @@ import PlayerPage from "./components/pages/PlayerPage.vue";
 import LeaderboardPage from "./components/pages/LeaderboardPage.vue";
 import ProfilePage from "./components/pages/ProfilePage.vue";
 import RatePage from "./components/pages/RatePage.vue";
+import MapRatePage from "./components/pages/MapRatePage.vue";
 import AuthStyles from "./components/pages/AuthStyles.vue";
 
 export const routes = [
@@ -29,6 +30,7 @@ export const routes = [
   { path: "/maps", name: "maps", component: HeroMapGuide },
   { path: "/matchups", name: "matchups", component: MatchupExplorer },
   { path: "/rate", name: "rate", component: RatePage },
+  { path: "/map-rate", name: "map-rate", component: MapRatePage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
   { path: "/formats/new", name: "format-new", component: FormatEditor },
