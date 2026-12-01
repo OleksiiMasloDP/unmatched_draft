@@ -41,13 +41,44 @@ export const DEFAULT_WEIGHTS = {
   beatGuard: 0.4,
   position: 0.3,
   prior: 3,
+  honest: true,
+  rounds: 1,
+};
+
+const shuffled = (list) => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 };
 
 export function createSearch(api) {
   const { engine, game } = api;
-  const BUDGET = () => api.weightsOf(null).budget ?? 700;
-  const SAMPLES = () => api.weightsOf(null).samples ?? 3;
+  const BUDGET = (bot) => api.weightsOf(bot).budget ?? 700;
+  const SAMPLES = (bot) => api.weightsOf(bot).samples ?? 3;
   const DEPTH = 7;
+
+  const redeal = (bot, order = shuffled) => {
+    if (api.weightsOf(bot).honest === false) return;
+    const state = game.players[other(bot)];
+    if (!state) return;
+    const size = (state.hand || []).length;
+    const pool = order([...(state.hand || []), ...(state.deck || [])]);
+    state.hand = pool.slice(0, size);
+    state.deck = pool.slice(size);
+  };
+
+  const guardValue = (id) => {
+    const card = getCard(id);
+    if (!card) return 0;
+    const cancel = /cancel/i.test(card.text?.en || "") ? 3 : 0;
+    const guard = card.type === "attack" ? 0 : (card.value ?? 0);
+    return guard + (card.boost ?? 0) * 0.5 + cancel;
+  };
+  const worstCase = (list) =>
+    [...list].sort((a, b) => guardValue(b) - guardValue(a));
 
   const evaluate = (bot) => {
     const w = api.weightsOf(bot);
@@ -195,6 +226,7 @@ export function createSearch(api) {
   const playout = (bot, saved, action, overrides, trace) => {
     engine.restore(saved);
     engine.shuffleDecks();
+    redeal(bot);
     const ctx = { bot, overrides, trace, index: 0 };
     api.startSim(action);
     if (action === "attack") engine.doAttack();
@@ -203,14 +235,19 @@ export function createSearch(api) {
     drive(ctx, true);
     let guard = 0;
     let away = false;
-    while (game.phase === "play" && guard++ < DEPTH * 6) {
+    let rounds = Math.max(1, api.weightsOf(bot).rounds ?? 1);
+    while (game.phase === "play" && guard++ < DEPTH * 6 * rounds) {
       if (game.prompt) {
         drive(ctx, false);
         continue;
       }
       const seat = game.turn;
       if (seat !== bot) away = true;
-      else if (away) break;
+      else if (away) {
+        rounds -= 1;
+        if (rounds <= 0) break;
+        away = false;
+      }
       const before = JSON.stringify([game.actions, game.turnNo]);
       api.step(seat);
       drive(ctx, false);
@@ -236,7 +273,7 @@ export function createSearch(api) {
     );
     if (!options.length) return null;
     const started = performance.now();
-    const over = () => performance.now() - started > BUDGET();
+    const over = () => performance.now() - started > BUDGET(bot);
     let result = null;
     engine.simulate(() => {
       const keep = game.bot;
@@ -246,7 +283,7 @@ export function createSearch(api) {
           scores: [],
           trace: [],
         }));
-        for (let round = 0; round < SAMPLES(); round++) {
+        for (let round = 0; round < SAMPLES(bot); round++) {
           for (const row of rows) {
             if (round && over()) continue;
             row.scores.push(
@@ -478,6 +515,10 @@ export function createSearch(api) {
       try {
         engine.restore(saved);
         engine.shuffleDecks();
+        redeal(
+          bot,
+          api.weightsOf(bot).lethalSafe === false ? shuffled : worstCase,
+        );
         const root = engine.snapshot();
         if (root) result = search(root, 3);
       } finally {

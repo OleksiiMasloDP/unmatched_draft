@@ -46,6 +46,38 @@ const schemeDamage = (card) =>
 const HEAL = /recover|heal|regain/i;
 const KID_HEROES = ["dr-jill-trent", "black-panther"];
 
+const noneDrawn = (total, kept, draws) => {
+  let chance = 1;
+  for (let i = 0; i < draws; i++) {
+    if (kept - i <= 0) return 0;
+    chance *= (kept - i) / (total - i);
+  }
+  return chance;
+};
+const chanceOfAny = (total, hits, draws) =>
+  total && draws > 0
+    ? 1 - noneDrawn(total, total - hits, Math.min(draws, total))
+    : 0;
+const expectedMax = (values, draws) => {
+  const total = values.length;
+  const count = Math.min(draws, total);
+  if (!total || count <= 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  let result = 0;
+  let before = 0;
+  let i = 0;
+  while (i < total) {
+    let j = i;
+    while (j < total && sorted[j] === sorted[i]) j++;
+    const upTo = noneDrawn(total, j, count);
+    result += sorted[i] * (upTo - before);
+    before = upTo;
+    i = j;
+  }
+  return result;
+};
+const beliefCache = new Map();
+
 const graphCache = new Map();
 const reachCache = new Map();
 const distCache = new Map();
@@ -146,7 +178,14 @@ export function useBot(options = {}) {
 
   const fatigueEdge = (bot) => reserve(bot) - reserve(other(bot));
 
-  const knowledge = (bot) => {
+  const weightsOf = (seat) => ({
+    ...DEFAULT_WEIGHTS,
+    ...(LEVEL_WEIGHTS[game.botLevel] || {}),
+    ...(game.weights?.[seat] || game.weights?.all || {}),
+  });
+  const honest = (bot) => weightsOf(bot).honest !== false;
+
+  const peek = (bot) => {
     const hand = handOf(other(bot));
     const value = (list) =>
       list.reduce((best, card) => Math.max(best, card.value ?? 0), 0);
@@ -155,7 +194,45 @@ export function useBot(options = {}) {
       defense: value(hand.filter(isDefenseCard)),
       boost: hand.reduce((best, card) => Math.max(best, card.boost ?? 0), 0),
       size: hand.length,
+      noDefense: hand.some(isDefenseCard) ? 0 : 1,
+      cancel: hand.some((card) => /cancel/i.test(textOf(card))) ? 1 : 0,
     };
+  };
+
+  const knowledge = (bot) => {
+    if (!honest(bot)) return peek(bot);
+    const state = toRaw(game).players[other(bot)];
+    if (!state) return peek(bot);
+    const size = (state.hand || []).length;
+    const ids = [...(state.hand || []), ...(state.deck || [])];
+    const key = `${size}|${ids.slice().sort().join(",")}`;
+    if (beliefCache.has(key)) return beliefCache.get(key);
+    const pool = ids.map(getCard).filter(Boolean);
+    const belief = {
+      attack: expectedMax(
+        pool.map((card) => (isAttackCard(card) ? (card.value ?? 0) : 0)),
+        size,
+      ),
+      defense: expectedMax(
+        pool.map((card) => (isDefenseCard(card) ? (card.value ?? 0) : 0)),
+        size,
+      ),
+      boost: expectedMax(
+        pool.map((card) => card.boost ?? 0),
+        size,
+      ),
+      size,
+      noDefense:
+        1 - chanceOfAny(pool.length, pool.filter(isDefenseCard).length, size),
+      cancel: chanceOfAny(
+        pool.length,
+        pool.filter((card) => /cancel/i.test(textOf(card))).length,
+        size,
+      ),
+    };
+    if (beliefCache.size > 500) beliefCache.clear();
+    beliefCache.set(key, belief);
+    return belief;
   };
   let lastTurn = -1;
   let turnManeuvers = 0;
@@ -542,8 +619,20 @@ export function useBot(options = {}) {
     return Math.min(total, 3);
   };
 
-  const foeHasCancel = (bot) =>
-    handOf(other(bot)).some((card) => /cancel/i.test(textOf(card)));
+  const foeCancel = (bot) => knowledge(bot).cancel;
+
+  const foeCombatCard = (bot) => {
+    const combat = game.combat;
+    if (!combat) return null;
+    const seat = other(bot);
+    if (!honest(bot)) return getCard(combat.cardIds?.[seat]);
+    const seen = combat.shown?.[seat] || combat.revealed?.[seat];
+    if (seen) return getCard(seen);
+    if (combat.announcedValue != null && combat.attacker === seat) {
+      return { value: combat.announcedValue };
+    }
+    return null;
+  };
 
   const fighterKind = (bot) => game.combat?.fighters?.[bot];
 
@@ -552,9 +641,7 @@ export function useBot(options = {}) {
     const kind = fighterKind(bot);
     const who = kind ? ((info.who - 5) / 5) * (kind === "hero" ? 1 : -1) : 0;
     return (
-      (info.timing - 5) * 0.15 -
-      (foeHasCancel(bot) ? info.cancelCare * 0.25 : 0) +
-      who
+      (info.timing - 5) * 0.15 - foeCancel(bot) * info.cancelCare * 0.25 + who
     );
   };
 
@@ -632,7 +719,7 @@ export function useBot(options = {}) {
       value -= 0.4 * Math.max(0, hand - 1);
     }
     const info = rate(card);
-    const waiting = foeHasCancel(bot) ? info.cancelCare * 0.35 : 0;
+    const waiting = foeCancel(bot) * info.cancelCare * 0.35;
     return (
       (known ? value + (info.importance - 5) * 0.15 : 0) -
       (5 - info.timing) * 0.35 -
@@ -1031,7 +1118,7 @@ export function useBot(options = {}) {
       const me = game.players[bot];
       const known = knowledge(bot);
       if (known) {
-        const comingCard = getCard(game.combat?.cardIds?.[other(bot)]);
+        const comingCard = foeCombatCard(bot);
         const incoming =
           (comingCard?.value ?? known.attack) +
           (known.size > 1 ? known.boost * 0.5 : 0);
@@ -1041,7 +1128,7 @@ export function useBot(options = {}) {
           return [];
         return [sorted[0].id];
       }
-      const comingCard = getCard(game.combat?.cardIds?.[other(bot)]);
+      const comingCard = foeCombatCard(bot);
       const expected = comingCard?.value ?? foeAverageAttack(other(bot));
       if (me.hp <= 6 || state.turtle) return [sorted[0].id];
       if (
@@ -1079,14 +1166,14 @@ export function useBot(options = {}) {
           0,
         );
         if (combat.defender === bot) {
-          const comingCard = getCard(combat.cardIds?.[other(bot)]);
+          const comingCard = foeCombatCard(bot);
           const base = comingCard?.value ?? foeAverageAttack(other(bot));
           if (value >= base || defenseBoostPointless(bot)) return [];
           if (known && value + gain < base && game.players[bot].hp > base) {
             return [];
           }
         } else if (combat.attacker === bot) {
-          const foeCard = getCard(combat.cardIds?.[other(bot)]);
+          const foeCard = foeCombatCard(bot);
           const guard =
             (foeCard?.value ?? 0) + (combat.boostTotal?.[other(bot)] ?? 0);
           const target = fightersOf(other(bot)).find(
@@ -1162,7 +1249,7 @@ export function useBot(options = {}) {
     const played = combat.cardIds?.[bot] && getCard(combat.cardIds[bot]);
     if (!played) return false;
     const value = Math.max(played.value ?? 0, combat.values?.[bot] ?? 0);
-    const comingCard = getCard(combat.cardIds?.[other(bot)]);
+    const comingCard = foeCombatCard(bot);
     const base = comingCard?.value ?? foeAverageAttack(other(bot));
     if (value >= base) return true;
     const mine = fightersOf(bot).find(
@@ -1313,14 +1400,13 @@ export function useBot(options = {}) {
     const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
     if (!foeHero) return null;
     const hp = foeHero.hp;
-    const foeHand = handOf(other(bot));
-    const guards = foeHand.filter(isDefenseCard);
+    const known = knowledge(bot);
     const bestBoost = (cards) =>
       cards.reduce((best, card) => Math.max(best, card.boost ?? 0), 0);
-    const guard = guards.length
-      ? guards.reduce((best, card) => Math.max(best, card.value ?? 0), 0) +
-        (foeHand.length > 1 ? bestBoost(foeHand) : 0)
-      : 0;
+    const guard =
+      known.noDefense >= 1
+        ? 0
+        : known.defense + (known.size > 1 ? known.boost : 0);
     const mine = handOf(bot);
     const cards = mine.filter(fitAttack);
     const reach = fightersOf(bot).some((fighter) =>
@@ -1401,7 +1487,7 @@ export function useBot(options = {}) {
     }
     if (
       available.attack &&
-      !handOf(other(bot)).some(isDefenseCard) &&
+      knowledge(bot).noDefense >= 0.6 &&
       hand.some(fitDefense)
     ) {
       return engine.doAttack();
@@ -1536,11 +1622,7 @@ export function useBot(options = {}) {
   const search = createSearch({
     engine,
     game,
-    weightsOf: (seat) => ({
-      ...DEFAULT_WEIGHTS,
-      ...(LEVEL_WEIGHTS[game.botLevel] || {}),
-      ...(game.weights?.[seat] || game.weights?.all || {}),
-    }),
+    weightsOf,
     fightersOf,
     handOf,
     fatigueEdge,
