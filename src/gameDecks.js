@@ -298,6 +298,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-33",
+      name: "Jekyll & Hyde Deck",
+      heroId: "jekyll-hyde",
+      cardIds: allCards
+        .filter((card) => card.heroId === "jekyll-hyde")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

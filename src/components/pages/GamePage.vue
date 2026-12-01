@@ -662,6 +662,20 @@
             <span class="game-sidekick-hp">{{ t("gameHeat") }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'jekyll-hyde'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-form-token"
+                :src="game.players[player].skin || heroOf(player).image"
+                alt=""
+              />
+              {{ game.players[player].lead }}
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameForm") }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'robert-muldoon'"
             class="game-sidekick"
           >
@@ -3351,6 +3365,13 @@ function onResultAction() {
   width: 9px;
   height: 19px;
   object-fit: contain;
+}
+
+.game-form-token {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .game-trap-token {

@@ -31,6 +31,7 @@ import {
   teslaCards,
   cloakDaggerCards,
   muldoonCards,
+  jekyllHydeCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -725,9 +726,49 @@ export const packDraftHeroes = [
     },
     cards: muldoonCards,
   },
+  {
+    id: "jekyll-hyde",
+    name: "Dr. Jekyll & Mr. Hyde",
+    hp: 16,
+    move: 2,
+    attack: "melee",
+    lead: "Dr. Jekyll",
+    forms: {
+      "Dr. Jekyll": "images/jekyll.webp",
+      "Mr. Hyde": "images/hyde.webp",
+    },
+    image: "images/jekyll_hyde.webp",
+    passive: {
+      name: "Transformation",
+      text: {
+        en: "Start the game as Dr. Jekyll. At the start of your turn, you may transform into Dr. Jekyll or Mr. Hyde. While Mr. Hyde, after you maneuver, take 1 damage.",
+        ua: "Почніть гру як Dr. Jekyll. На початку вашого ходу ви можете перетворитися на Dr. Jekyll або Mr. Hyde. Поки ви Mr. Hyde, після маневру отримайте 1 шкоди.",
+      },
+    },
+    sidekick: null,
+    cards: jekyllHydeCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "jekyll-hyde": {
+    dir: "Jekyll & Hyde",
+    files: {
+      calming_research: "scheme",
+      strange_case: "scheme",
+      pure_evil: "scheme",
+      scientific_method: "defense",
+      with_haste: "defense",
+      feint: "versatile",
+      succumb_to_compulsion: "versatile",
+      duality_of_man: "versatile",
+      distracted_triage: "versatile",
+      madness_relents: "versatile",
+      skirmish: "versatile",
+      recoiling_blow: "attack",
+      forever_hyde: "attack",
+    },
+  },
   "robert-muldoon": {
     dir: "Robert Muldoon",
     files: {

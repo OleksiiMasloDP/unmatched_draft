@@ -1108,6 +1108,84 @@
       "lean": 5,
       "boostWill": 2,
       "uses": ["scheme"]
+    },
+    "jekyll-hyde:calming-research": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "jekyll-hyde:strange-case": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "jekyll-hyde:pure-evil": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "jekyll-hyde:scientific-method": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "jekyll-hyde:with-haste": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "jekyll-hyde:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "jekyll-hyde:succumb-to-compulsion": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "jekyll-hyde:duality-of-man": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "jekyll-hyde:distracted-triage": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "jekyll-hyde:madness-relents": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "jekyll-hyde:skirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "jekyll-hyde:recoiling-blow": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "jekyll-hyde:forever-hyde": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -1261,6 +1339,13 @@
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.1,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "jekyll-hyde": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     }

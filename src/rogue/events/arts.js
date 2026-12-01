@@ -92,4 +92,7 @@ export const eventArts = {
   muldoon_hunt: "Robert Muldoon/shoot_her",
   muldoon_backup: "Robert Muldoon/tactical_advance",
   muldoon_hunted: "Robert Muldoon/ive_hunted_most_things_that_can_hunt_you",
+  jh_study: "Jekyll & Hyde/calming_research",
+  jh_mirror: "Jekyll & Hyde/duality_of_man",
+  jh_alley: "Jekyll & Hyde/forever_hyde",
 };

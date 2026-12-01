@@ -1430,6 +1430,22 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptTransform": {
+        const hand = handOf(bot);
+        const hyde = hand.filter((card) => card.member === "Mr. Hyde").length;
+        const jekyll = hand.filter(
+          (card) => card.member === "Dr. Jekyll",
+        ).length;
+        const me = fightersOf(bot).find((item) => item.isHero);
+        const healthy = me && me.hp > 5;
+        return healthy && hyde > jekyll && has("Mr. Hyde")
+          ? "Mr. Hyde"
+          : has("Dr. Jekyll")
+            ? "Dr. Jekyll"
+            : values[0];
+      }
+      case "promptResearchCount":
+        return values[values.length - 1];
       case "promptBackupChoice": {
         const state = game.players[bot];
         const lost =

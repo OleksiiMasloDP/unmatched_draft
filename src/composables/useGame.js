@@ -991,6 +991,26 @@ function placeTrap(player, spaceId) {
   return true;
 }
 
+function transformTo(player, name) {
+  const forms = hero(player).forms;
+  if (!forms || !forms[name] || pl(player).lead === name) return false;
+  pl(player).lead = name;
+  pl(player).skin = forms[name];
+  log("logTransform", { player, who: name });
+  return true;
+}
+
+function* chooseForm(me) {
+  const forms = Object.keys(hero(me).forms || {});
+  if (forms.length < 2 || pl(me).hp <= 0) return;
+  const pick = yield askChoice(
+    me,
+    "promptTransform",
+    forms.map((name) => ({ value: name, label: name })),
+  );
+  if (pick) transformTo(me, pick);
+}
+
 function* offerTrap(player, title = "promptPlaceTrap") {
   const options = trapSpaces(player);
   if (!options.length || (pl(player).trapSupply || 0) <= 0) return false;
@@ -1934,6 +1954,32 @@ const api = {
   chargeCoils,
   dischargeCoils,
   offerTrap,
+  transformTo,
+  formOf: (player) => pl(player).lead || null,
+  cardMember: (id) => getCard(id)?.member || null,
+  arrangeTop: (player, count, keepId, bottomOrder) => {
+    const target = pl(player);
+    const top = target.deck.splice(0, count);
+    if (keepId && top.includes(keepId)) {
+      target.hand.push(keepId);
+      log("logDraw", { player, n: 1 });
+      fx("draw", player, { n: 1 });
+    }
+    const rest = bottomOrder.filter((id) => top.includes(id) && id !== keepId);
+    for (const id of top) {
+      if (id !== keepId && !rest.includes(id)) rest.push(id);
+    }
+    target.deck.push(...rest);
+    if (rest.length) log("logBottomCards", { player, n: rest.length });
+  },
+  takeTop: (player) => {
+    const target = pl(player);
+    const id = target.deck.shift();
+    if (!id) return null;
+    target.hand.push(id);
+    log("logAddToHand", { player, card: getCard(id).name, cardId: id });
+    return id;
+  },
   trapSupplyOf: (player) => pl(player).trapSupply || 0,
   trapsOf: (player) =>
     (game.traps || [])
@@ -2277,6 +2323,7 @@ function* startTurn() {
   if (hero(me).id === "leonardo") yield* teamTactics(me);
   if (hero(me).id === "nikola-tesla") yield* electricalOverflow(me);
   if (hero(me).id === "robert-muldoon") yield* offerTrap(me);
+  if (hero(me).id === "jekyll-hyde") yield* chooseForm(me);
   if (hero(me).id === "moon-knight" && pl(me).identity === "moon") {
     yield* walk(me, me, 2, "promptMoonMove", { fighter: "hero" });
   }
@@ -2476,6 +2523,16 @@ function* maneuver(me) {
   maneuverBase = snapshotString();
   maneuverState = null;
   yield* maneuverMoves(me);
+  if (
+    game.phase === "play" &&
+    hero(me).id === "jekyll-hyde" &&
+    pl(me).lead === "Mr. Hyde" &&
+    pl(me).hp > 0
+  ) {
+    activeCard = hero(me).passive.name;
+    damage(me, 1, "hero");
+    activeCard = null;
+  }
   maneuverBase = null;
   maneuverState = null;
   maneuverState = null;
@@ -3780,7 +3837,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       size: null,
       identity: data.id === "moon-knight" ? "moon" : null,
       lead: data.lead || null,
-      skin: data.token || undefined,
+      skin: data.forms?.[data.lead] || data.token || undefined,
       space: active.map.starts[player],
       sidekicks: data.sidekick
         ? Array.from(

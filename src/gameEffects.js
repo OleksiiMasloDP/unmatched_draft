@@ -88,6 +88,19 @@ function pairMember(c, name) {
   return c.g.fightersOf(c.me).includes("hero") ? "hero" : null;
 }
 
+function formIs(c, name) {
+  if (c.g.hero(c.me).id !== "jekyll-hyde") return true;
+  return c.g.formOf(c.me) === name;
+}
+
+function* formMove(c, steps) {
+  if (c.g.fighterDefeated(c.me, "hero")) return;
+  const previous = c.g.fighterNow(c.me);
+  c.g.setFighter(c.me, "hero");
+  yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", { fighter: "hero" });
+  c.g.setFighter(c.me, previous);
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -1791,6 +1804,164 @@ export const cardEffects = {
       }
       c.g.detonateTrap(space);
     },
+  },
+
+  "calming-research": {
+    *scheme(c) {
+      c.g.heal(c.me, 2, "hero");
+      const max = Math.min(3, c.g.deckOf(c.me).length);
+      if (!max) return;
+      const pick = yield c.g.askChoice(
+        c.me,
+        "promptResearchCount",
+        Array.from({ length: max + 1 }, (_, n) => ({
+          value: String(n),
+          label: String(n),
+        })),
+      );
+      const n = Math.max(0, Math.min(max, Number(pick || 0)));
+      if (!n) return;
+      const top = c.g.topCards(c.me, n);
+      const [keep] = yield c.g.askCards(c.me, "promptResearchKeep", top, {
+        min: 1,
+        max: 1,
+      });
+      const rest = top.filter((id) => id !== keep);
+      const order = [];
+      while (rest.length > 1) {
+        const [next] = yield c.g.askCards(c.me, "promptResearchBottom", rest, {
+          min: 1,
+          max: 1,
+        });
+        order.push(next || rest[0]);
+        rest.splice(rest.indexOf(next || rest[0]), 1);
+      }
+      order.push(...rest);
+      c.g.arrangeTop(c.me, n, keep || top[0], order);
+    },
+  },
+
+  "strange-case": {
+    *scheme(c) {
+      const top = c.g.peekTop(c.me);
+      if (!top) return;
+      c.g.logRevealTop(c.me, top);
+      const amount = c.g.cardBoost(top);
+      const near = c.g
+        .adjacentFightersTo(c.me)
+        .filter((item) => !c.g.fighterDefeated(item.owner, item.fighter));
+      if (amount > 0 && near.length) {
+        let target = near[0];
+        if (near.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptAttackTarget",
+            near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+          );
+          target =
+            near.find(
+              (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+            ) || target;
+        }
+        c.g.damage(target.owner, amount, target.fighter);
+      }
+      if (c.g.peekTop(c.me) === top) c.g.takeTop(c.me);
+    },
+  },
+
+  "pure-evil": {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const options = c.g.zoneSpacesFor(c.me, "hero");
+      if (options.length) {
+        const space =
+          (yield c.g.askSpace(c.me, "promptPlaceAny", options)) || null;
+        if (space) c.g.placeFighter(c.me, "hero", space);
+      }
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      const near = c.g.adjacentFightersTo(c.me);
+      c.g.setFighter(c.me, previous);
+      for (const item of near) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        c.g.damage(item.owner, 2, item.fighter);
+      }
+    },
+  },
+
+  "scientific-method": {
+    *after(c) {
+      const taken = c.combat.taken?.[c.me] || 0;
+      if (taken > 0) c.g.draw(c.me, taken);
+    },
+  },
+
+  "with-haste": {
+    *after(c) {
+      yield* formMove(c, 4);
+    },
+  },
+
+  "succumb-to-compulsion": {
+    *after(c) {
+      yield* formMove(c, 2);
+      c.g.transformTo(c.me, "Mr. Hyde");
+    },
+  },
+
+  "duality-of-man": {
+    value: (c, value) => {
+      const attacking = c.g.isTurnOf(c.me);
+      if (!attacking && formIs(c, "Dr. Jekyll")) return 6;
+      if (attacking && formIs(c, "Mr. Hyde")) return 6;
+      return value;
+    },
+  },
+
+  "distracted-triage": {
+    *after(c) {
+      if (c.combat.won[c.me]) c.g.heal(c.me, 2, "hero");
+    },
+  },
+
+  "madness-relents": {
+    *after(c) {
+      c.g.transformTo(c.me, "Dr. Jekyll");
+    },
+  },
+
+  "recoiling-blow": {
+    *after(c) {
+      if (!c.g.fighterDefeated(c.me, "hero")) {
+        const options = c.g.zoneSpacesFor(c.me, "hero");
+        if (options.length) {
+          const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+          if (space) c.g.placeFighter(c.me, "hero", space);
+        }
+      }
+      c.g.transformTo(c.me, "Dr. Jekyll");
+    },
+  },
+
+  "forever-hyde": {
+    *during(c) {
+      const jekyll = c.g
+        .handOf(c.me)
+        .filter((id) => c.g.cardMember(id) === "Dr. Jekyll");
+      if (!jekyll.length) return;
+      const ids = yield c.g.askCards(c.me, "promptForeverHyde", jekyll, {
+        min: 0,
+        max: jekyll.length,
+        skip: "gameSkip",
+      });
+      for (const id of ids) c.g.discardFromHand(c.me, id);
+      c.combat.foreverHyde = {
+        ...(c.combat.foreverHyde || {}),
+        [c.me]: ids.length,
+      };
+    },
+    value: (c, value) => value + 2 * (c.combat.foreverHyde?.[c.me] || 0),
   },
 
   "claws-that-catch": {
