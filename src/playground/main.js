@@ -3,6 +3,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import "../profile/cardArt.css";
 import ProfileCard from "../components/ProfileCard.vue";
 import StatsPanel from "../components/StatsPanel.vue";
+import StylePicker from "../components/StylePicker.vue";
 import { cardEffects, cardFrames } from "../profile/profileStore.js";
 import { profileDict } from "../profile/profileDict.js";
 
@@ -109,7 +110,47 @@ const switcher = () =>
     ),
   ]);
 
-const views = { stats, switch: switcher };
+const pickedEffect = ref("shine");
+
+const picker = () =>
+  h("div", { style: "display:flex;gap:16px;align-items:flex-start" }, [
+    h(
+      "div",
+      { style: "width:290px;height:410px;flex:none" },
+      h(ProfileCard, {
+        nick: "Test",
+        title: "Duelist",
+        art: "images/alice.webp",
+        frame: picked.value,
+        effect: pickedEffect.value,
+        level,
+        games: 10,
+        winrate: 50,
+      }),
+    ),
+    h("div", { style: "width:520px" }, [
+      h(StylePicker, {
+        kind: "frame",
+        items: cardFrames,
+        labels: L.cardFrames,
+        groupLabels: L.frameGroups,
+        art: "images/alice.webp",
+        modelValue: picked.value,
+        "onUpdate:modelValue": (v) => (picked.value = v),
+      }),
+      h(StylePicker, {
+        kind: "effect",
+        items: cardEffects,
+        labels: L.cardEffects,
+        frame: picked.value,
+        art: "images/alice.webp",
+        modelValue: pickedEffect.value,
+        "onUpdate:modelValue": (v) => (pickedEffect.value = v),
+      }),
+    ]),
+  ]);
+
+const views = { stats, switch: switcher, picker };
 
 const router = createRouter({
   history: createMemoryHistory(),

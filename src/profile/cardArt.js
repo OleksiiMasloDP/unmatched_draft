@@ -681,5 +681,6 @@ export const cardArt = {
 export const artFrames = Object.keys(cardArt).map((id) => ({
   id: "art-" + id,
   art: id,
+  group: "classic",
   lvl: 1,
 }));

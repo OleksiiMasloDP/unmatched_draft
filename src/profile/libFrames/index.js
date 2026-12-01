@@ -1,13 +1,5 @@
-const p5 = (style, glow, opts, extra = {}) => ({
-  kind: "p5",
-  pad: 16,
-  style,
-  glow,
-  opts,
-  ...extra,
-});
-const vec = (style, glow, opts, extra = {}) => ({
-  kind: "paper",
+const live = (style, glow, opts, extra = {}) => ({
+  kind: "canvas",
   pad: 16,
   style,
   glow,
@@ -17,15 +9,15 @@ const vec = (style, glow, opts, extra = {}) => ({
 const sketch = (glow, def) => ({ kind: "rough", pad: 16, glow, ...def });
 
 export const libFrameDefs = {
-  "p5-fire": p5("fire", "rgba(249,115,22,.75)", {
+  "c-fire": live("fire", "rgba(249,115,22,.75)", {
     bg: "#120402",
     hot: [255, 230, 40],
   }),
-  "p5-frostfire": p5("fire", "rgba(56,189,248,.7)", {
+  "c-frostfire": live("fire", "rgba(56,189,248,.7)", {
     bg: "#020a18",
     hot: [120, 220, 255],
   }),
-  "p5-marble": p5(
+  "c-marble": live(
     "marble",
     "rgba(226,232,240,.4)",
     {
@@ -39,7 +31,7 @@ export const libFrameDefs = {
     },
     { still: true },
   ),
-  "p5-ribbons": p5("ribbons", "rgba(52,211,153,.6)", {
+  "c-ribbons": live("ribbons", "rgba(52,211,153,.6)", {
     bg: "#04121a",
     colors: [
       [52, 211, 153],
@@ -47,7 +39,7 @@ export const libFrameDefs = {
       [244, 114, 182],
     ],
   }),
-  "p5-mosaic": p5(
+  "c-mosaic": live(
     "mosaic",
     "rgba(59,130,246,.5)",
     {
@@ -63,31 +55,79 @@ export const libFrameDefs = {
     },
     { still: true },
   ),
-  "pp-liquid": vec("liquid", "rgba(45,212,191,.65)", {
+  "c-liquid": live("liquid", "rgba(45,212,191,.65)", {
+    bg: "#03141a",
     colors: ["#2dd4bf", "#c084fc", "#ffffff"],
     drop: "#a5f3fc",
   }),
-  "pp-vines": vec("vines", "rgba(244,114,182,.5)", {
+  "c-vines": live("vines", "rgba(244,114,182,.5)", {
     bg: "#0c1a10",
     stem: "#65a30d",
     leaves: ["#4ade80", "#22c55e", "#86efac"],
     petal: "#f9a8d4",
     heart: "#facc15",
   }),
-  "pp-ribbon": vec("ribbon", "rgba(250,204,21,.6)", {
+  "c-ribbon": live("ribbon", "rgba(250,204,21,.6)", {
     bg: "#140c02",
-    front: "#facc15",
-    back: "#b45309",
+    front: [250, 204, 21],
+    back: [180, 83, 9],
   }),
-  "pp-lace": vec(
+  "c-lace": live(
     "lace",
     "rgba(255,255,255,.35)",
     { bg: "#1e1b2e", lace: "#f5f0e6", gem: "#e11d48" },
     { still: true },
   ),
-  "pp-waves": vec("waves", "rgba(14,165,233,.6)", {
+  "c-waves": live("waves", "rgba(14,165,233,.6)", {
     colors: ["#0c4a6e", "#0369a1", "#38bdf8"],
     foam: "#e0f2fe",
+  }),
+  "c-stars": live("stars", "rgba(129,140,248,.6)", {
+    bg: ["#0b1030", "#1e1b4b"],
+    comet: [253, 224, 71],
+  }),
+  "c-pearls": live(
+    "pearls",
+    "rgba(226,232,240,.45)",
+    { bg: "#111827", metal: "#d4a537", pearl: "#f1f5f9", shade: "#64748b" },
+    { still: true },
+  ),
+  "c-aurora": live("aurora", "rgba(52,211,153,.6)", {
+    bg: "#020617",
+    colors: [
+      [16, 185, 129],
+      [56, 189, 248],
+      [168, 85, 247],
+    ],
+  }),
+  "c-circuit": live("circuit", "rgba(52,211,153,.55)", {
+    bg: "#03140c",
+    trace: "#15803d",
+    pulse: "#86efac",
+  }),
+  "c-matrix": live("matrix", "rgba(34,197,94,.55)", {
+    bg: "#010a04",
+    color: [34, 197, 94],
+  }),
+  "c-snow": live("snow", "rgba(186,230,253,.55)", {
+    bg: ["#0c2340", "#1e3a5f"],
+  }),
+  "c-prism": live("prism", "rgba(168,85,247,.6)", {}),
+  "c-honeycomb": live(
+    "honeycomb",
+    "rgba(245,158,11,.55)",
+    { bg: "#2a1703", honey: [245, 158, 11], wax: "#78350f" },
+    { still: true },
+  ),
+  "c-scales": live(
+    "scales",
+    "rgba(16,185,129,.55)",
+    { bg: "#022c22", light: "#6ee7b7", dark: "#065f46", edge: "#facc15" },
+    { still: true },
+  ),
+  "c-lightning": live("lightning", "rgba(125,211,252,.65)", {
+    bg: "#050b1f",
+    color: [125, 211, 252],
   }),
 
   "r-chalk": sketch("rgba(255,255,255,.35)", {
@@ -339,10 +379,300 @@ export const libFrameDefs = {
     corner: { shape: "spiral", stroke: "#1e3a8a", width: 1.6, size: 20 },
     boil: 300,
   }),
+  "r-sticky": sketch("rgba(250,204,21,.45)", {
+    still: true,
+    band: "#fde047",
+    lines: [
+      [5, "#a16207", 1.4, 1.4],
+      [14, "#a16207", 1, 1.2],
+    ],
+    corner: {
+      shape: "square",
+      stroke: "#a16207",
+      fill: "#facc15",
+      fillStyle: "hachure",
+      size: 16,
+    },
+  }),
+  "r-parchment": sketch("rgba(180,83,9,.5)", {
+    still: true,
+    band: "#e8d5a8",
+    lines: [
+      [4, "#7c4a14", 2, 2.2, 3],
+      [13, "#7c4a14", 1, 1.8],
+    ],
+    side: { type: "dashes", stroke: "#92400e", count: 40, inset: 8, size: 2.5 },
+    corner: {
+      shape: "leaf",
+      stroke: "#78350f",
+      fill: "#a16207",
+      fillStyle: "solid",
+      size: 20,
+    },
+  }),
+  "r-neon": sketch("rgba(217,70,239,.7)", {
+    band: "#0a0414",
+    lines: [
+      [6, "#f0abfc", 2.4, 1.8, 2],
+      [12, "#22d3ee", 2, 1.6],
+    ],
+    corner: {
+      shape: "star",
+      stroke: "#fef08a",
+      fill: "#f472b6",
+      fillStyle: "solid",
+    },
+    boil: 120,
+  }),
+  "r-spring": sketch("rgba(163,230,53,.5)", {
+    lines: [[7, "#86efac", 2, 1.8, 2]],
+    side: {
+      type: "shapes",
+      shape: "flower",
+      stroke: "#f9a8d4",
+      count: 16,
+      inset: 8,
+      size: 10,
+      fill: "#fbcfe8",
+    },
+    corner: {
+      shape: "sun",
+      stroke: "#facc15",
+      width: 2,
+      fill: "#fde047",
+      size: 26,
+    },
+  }),
+  "r-spooky": sketch("rgba(249,115,22,.65)", {
+    band: "#1c1917",
+    lines: [
+      [5, "#f97316", 2.6, 2.4, 3],
+      [12, "#a855f7", 1.6, 2],
+    ],
+    side: {
+      type: "shapes",
+      shape: "skull",
+      stroke: "#e7e5e4",
+      count: 14,
+      inset: 9,
+      size: 9,
+      fill: "#e7e5e4",
+    },
+    corner: { shape: "spiral", stroke: "#f97316", width: 1.8, size: 22 },
+    boil: 160,
+  }),
+  "r-winter": sketch("rgba(186,230,253,.55)", {
+    band: "#0c4a6e",
+    lines: [
+      [5, "#e0f2fe", 2, 1.8, 2],
+      [12, "#7dd3fc", 1.2, 1.4],
+    ],
+    side: {
+      type: "shapes",
+      shape: "star",
+      stroke: "#fff",
+      count: 20,
+      inset: 9,
+      size: 8,
+    },
+    corner: {
+      shape: "circle",
+      stroke: "#fff",
+      fill: "#bae6fd",
+      fillStyle: "cross-hatch",
+      size: 22,
+    },
+  }),
+  "r-ocean": sketch("rgba(14,165,233,.55)", {
+    lines: [[5, "#0ea5e9", 2.4, 1.6, 2]],
+    side: {
+      type: "waves",
+      stroke: "#67e8f9",
+      count: 60,
+      inset: 11,
+      amp: 3,
+      width: 1.8,
+    },
+    corner: { shape: "spiral", stroke: "#e0f2fe", width: 2, size: 22 },
+  }),
+  "r-royal": sketch("rgba(124,58,237,.6)", {
+    still: true,
+    band: "#2e1065",
+    lines: [
+      [4, "#facc15", 2.4, 1.2, 1],
+      [13, "#facc15", 1.4, 1],
+    ],
+    side: {
+      type: "shapes",
+      shape: "diamond",
+      stroke: "#fde68a",
+      count: 18,
+      inset: 8,
+      size: 8,
+      fill: "#a855f7",
+    },
+    corner: {
+      shape: "crown",
+      stroke: "#78350f",
+      fill: "#facc15",
+      fillStyle: "solid",
+      size: 22,
+    },
+    top: { shape: "crown", stroke: "#78350f", fill: "#facc15", size: 28 },
+  }),
+  "r-love": sketch("rgba(244,63,94,.6)", {
+    band: "#fff1f2",
+    lines: [[5, "#e11d48", 2, 1.8, 2]],
+    side: {
+      type: "shapes",
+      shape: "heart",
+      stroke: "#be123c",
+      count: 22,
+      inset: 9,
+      size: 9,
+      fill: "#fb7185",
+    },
+    corner: {
+      shape: "heart",
+      stroke: "#9f1239",
+      fill: "#e11d48",
+      fillStyle: "solid",
+      size: 26,
+    },
+  }),
+  "r-thunder": sketch("rgba(250,204,21,.6)", {
+    band: "#111827",
+    lines: [[6, "#facc15", 2.6, 2.6, 4]],
+    side: {
+      type: "zigzag",
+      stroke: "#fde047",
+      count: 70,
+      inset: 11,
+      amp: 3,
+      width: 1.6,
+    },
+    corner: {
+      shape: "bolt",
+      stroke: "#fef9c3",
+      fill: "#facc15",
+      fillStyle: "solid",
+      size: 26,
+    },
+    boil: 100,
+  }),
+  "r-jungle": sketch("rgba(34,197,94,.55)", {
+    band: "#052e16",
+    lines: [[4, "#15803d", 2, 2]],
+    side: {
+      type: "vines",
+      stroke: "#a3e635",
+      fill: "#22c55e",
+      count: 40,
+      inset: 10,
+      amp: 3,
+      size: 11,
+    },
+    corner: {
+      shape: "flower",
+      stroke: "#fde047",
+      fill: "#f97316",
+      fillStyle: "solid",
+      size: 24,
+    },
+  }),
+  "r-candy": sketch("rgba(244,114,182,.55)", {
+    still: true,
+    band: "#fdf2f8",
+    lines: [
+      [4, "#f472b6", 2.4, 1.6, 2],
+      [13, "#5eead4", 2.4, 1.6, 2],
+    ],
+    side: {
+      type: "zigzag",
+      stroke: "#a78bfa",
+      count: 80,
+      inset: 8.5,
+      amp: 2.5,
+      width: 1.8,
+    },
+    corner: {
+      shape: "circle",
+      stroke: "#db2777",
+      fill: ["#f9a8d4", "#99f6e4", "#c4b5fd", "#fde68a"],
+      fillStyle: "zigzag",
+      size: 22,
+    },
+  }),
+  "r-desert": sketch("rgba(234,179,8,.5)", {
+    still: true,
+    band: "#f5d9a3",
+    lines: [[5, "#b45309", 2, 2.2, 3]],
+    side: {
+      type: "waves",
+      stroke: "#d97706",
+      count: 40,
+      inset: 11,
+      amp: 2.5,
+      width: 1.4,
+    },
+    corner: {
+      shape: "sun",
+      stroke: "#ea580c",
+      width: 2,
+      fill: "#fb923c",
+      size: 26,
+    },
+  }),
+  "r-night": sketch("rgba(129,140,248,.55)", {
+    band: "#0f172a",
+    lines: [[6, "#c7d2fe", 1.4, 2, 3]],
+    side: {
+      type: "shapes",
+      shape: "star",
+      stroke: "#fde68a",
+      count: 26,
+      inset: 10,
+      size: 7,
+      fill: "#fde68a",
+    },
+    corner: {
+      shape: "circle",
+      stroke: "#fef3c7",
+      fill: "#fde68a",
+      fillStyle: "solid",
+      size: 18,
+    },
+    boil: 260,
+  }),
+  "r-arcade": sketch("rgba(34,211,238,.6)", {
+    band: "#09090b",
+    lines: [
+      [4, "#22d3ee", 2.4, 0.8, 0.5],
+      [12, "#e879f9", 2.4, 0.8, 0.5],
+    ],
+    side: {
+      type: "shapes",
+      shape: "square",
+      stroke: "#a3e635",
+      count: 30,
+      inset: 8,
+      size: 5,
+      fill: "#a3e635",
+    },
+    corner: {
+      shape: "square",
+      stroke: "#fff",
+      fill: "#f43f5e",
+      fillStyle: "solid",
+      size: 16,
+    },
+    boil: 220,
+  }),
 };
 
 export const libFrames = Object.keys(libFrameDefs).map((id) => ({
   id: "lib-" + id,
   lib: id,
+  group: libFrameDefs[id].kind === "rough" ? "sketch" : "live",
   lvl: 1,
 }));

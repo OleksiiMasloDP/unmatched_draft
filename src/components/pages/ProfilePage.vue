@@ -304,35 +304,27 @@
 
                   <template v-if="styleTab === 'card'">
                     <label class="pf-label">{{ L.cardFrame }}</label>
-                    <div class="pf-filters">
-                      <button
-                        v-for="item in cardFrames"
-                        :key="item.id"
-                        type="button"
-                        class="pf-chip"
-                        :class="{ on: profile.cardFrame === item.id }"
-                        @click="profile.cardFrame = item.id"
-                      >
-                        {{ L.cardFrames[item.id] }}
-                      </button>
-                    </div>
+                    <StylePicker
+                      v-model="profile.cardFrame"
+                      kind="frame"
+                      :items="cardFrames"
+                      :labels="L.cardFrames"
+                      :group-labels="L.frameGroups"
+                      :art="artSrc"
+                    />
                     <label class="pf-check"
                       ><input v-model="profile.cardMotion" type="checkbox" />
                       {{ L.cardMotion }}</label
                     >
                     <label class="pf-label">{{ L.cardEffect }}</label>
-                    <div class="pf-filters">
-                      <button
-                        v-for="item in cardEffects"
-                        :key="item.id"
-                        type="button"
-                        class="pf-chip"
-                        :class="{ on: profile.cardEffect === item.id }"
-                        @click="profile.cardEffect = item.id"
-                      >
-                        {{ L.cardEffects[item.id] }}
-                      </button>
-                    </div>
+                    <StylePicker
+                      v-model="profile.cardEffect"
+                      kind="effect"
+                      :items="cardEffects"
+                      :labels="L.cardEffects"
+                      :frame="profile.cardFrame"
+                      :art="artSrc"
+                    />
                     <label class="pf-label">{{ L.cardArt }}</label>
                     <div class="pf-filters">
                       <button
@@ -546,6 +538,7 @@ import { RouterLink, useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
 import RogueRuns from "../RogueRuns.vue";
 import ProfileCard from "../ProfileCard.vue";
+import StylePicker from "../StylePicker.vue";
 import StatsPanel from "../StatsPanel.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { openAuth, signOut, user } from "../../cloud/useAuth";

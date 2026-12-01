@@ -38,7 +38,7 @@
       v-html="artDef.svg"
     ></svg>
     <LibFrame v-else-if="libDef" :lib="frameId.slice(4)" :motion="motion" />
-    <div class="pc-info">
+    <div v-if="!mini" class="pc-info">
       <div class="pc-head">
         <span class="pc-lvl">{{ level.level }}</span>
         <b class="pc-nick">{{ nick }}</b>
@@ -81,6 +81,7 @@ const props = defineProps({
   winrate: { type: Number, default: 0 },
   badges: { type: Array, default: () => [] },
   motion: { type: Boolean, default: true },
+  mini: { type: Boolean, default: false },
 });
 
 const frameId = computed(() => {
