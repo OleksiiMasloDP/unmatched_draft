@@ -28,11 +28,20 @@ const attackPower = (card) =>
   cardPower(card) - (card.type === "versatile" ? 0.3 : 0) + leanOf(card) * 0.15;
 const defensePower = (card) =>
   cardPower(card) - (card.type === "versatile" ? 0.3 : 0) - leanOf(card) * 0.15;
-const schemeDamage = (card) => {
-  if (!card || card.type !== "scheme") return 0;
-  const found = /(\d+) damage/i.exec(card.text?.en || "");
-  return found ? Number(found[1]) : 0;
+const FOE_TARGET = /^(each|any|all|one|an?|the|that|opposing|up to)\b/;
+const damageParts = (card) => {
+  if (!card || card.type !== "scheme") return [];
+  const parts = [];
+  for (const sentence of (card.text?.en || "").toLowerCase().split(".")) {
+    for (const found of sentence.matchAll(/deal (\d+) damage to ([^.]*)/g)) {
+      if (!FOE_TARGET.test(found[2])) continue;
+      parts.push({ n: Number(found[1]), target: found[2], sentence });
+    }
+  }
+  return parts;
 };
+const schemeDamage = (card) =>
+  damageParts(card).reduce((best, part) => Math.max(best, part.n), 0);
 const HEAL = /recover|heal|regain/i;
 const KID_HEROES = ["dr-jill-trent", "black-panther"];
 
@@ -294,6 +303,25 @@ export function useBot(options = {}) {
     return values.reduce((sum, value) => sum + value, 0) / values.length;
   };
 
+  const schemeHit = (card, bot) => {
+    const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
+    if (!foeHero) return 0;
+    const mine = fightersOf(bot);
+    return damageParts(card).reduce((best, part) => {
+      if (/fog token|flanked|if at least/.test(part.sentence)) return best;
+      if (/adjacent/.test(part.target)) {
+        if (!mine.some((item) => linked(item.space, foeHero.space))) {
+          return best;
+        }
+      } else if (/zone/.test(part.sentence)) {
+        if (!mine.some((item) => sharesZone(item.space, foeHero.space))) {
+          return best;
+        }
+      }
+      return Math.max(best, part.n);
+    }, 0);
+  };
+
   const plan = (bot) => {
     const foeSeat = other(bot);
     const foeHero = fightersOf(foeSeat).find((fighter) => fighter.isHero);
@@ -301,7 +329,7 @@ export function useBot(options = {}) {
       return { finisher: false, turtle: false };
     }
     const inHand = handOf(bot).reduce(
-      (sum, card) => sum + schemeDamage(card),
+      (sum, card) => sum + schemeHit(card, bot),
       0,
     );
     const inDeck = deckOf(bot).reduce(
@@ -566,7 +594,7 @@ export function useBot(options = {}) {
       value += 0.5 * Math.min(heal, missingHp(bot));
       known = true;
     }
-    const damage = numberIn(/deal (\d+) damage/, text);
+    const damage = schemeHit(card, bot);
     if (damage) {
       value += 1.2 * damage;
       known = true;
@@ -1306,7 +1334,7 @@ export function useBot(options = {}) {
       attack = (top.value ?? 0) + bestBoost(rest) - guard;
     }
     const damages = mine
-      .map(schemeDamage)
+      .map((card) => schemeHit(card, bot))
       .filter(Boolean)
       .sort((a, b) => b - a);
     const sum = (count) =>
@@ -1334,6 +1362,27 @@ export function useBot(options = {}) {
       trace(`act hand ${hand.length} ${JSON.stringify(available)}`);
     }
     if (!inSim) reachCache.clear();
+    const searching =
+      !inSim &&
+      game.botLevel !== "easy" &&
+      !(game.noSearch || []).includes(bot);
+    if (searching) {
+      const key = `${game.turnNo}:${game.actions}:lethal`;
+      const reuse = pending && pending.key === key && pending.seat === bot;
+      const found = reuse ? pending.found : search.lethal(bot);
+      if (found) {
+        if (dry) {
+          pending = { seat: bot, key, found, prior: {} };
+          return;
+        }
+        pending = null;
+        planned = { index: 0, list: found.overrides, turn: game.turnNo };
+        trace(`lethal ${found.action}`);
+        return found.action === "attack"
+          ? engine.doAttack()
+          : engine.doScheme();
+      }
+    }
     if (state.finisher && available.scheme) return engine.doScheme();
     const kill = lethalMove(bot, available);
     if (kill === "scheme") return engine.doScheme();
@@ -1497,6 +1546,7 @@ export function useBot(options = {}) {
     positionScore: (fighter, space, bot) =>
       positionScore(fighter, space, bot, false),
     nearestFoe,
+    distance: (from, to) => distances(from).get(to) ?? 99,
     canHit,
     isAttackCard: fitAttack,
     isDefenseCard: fitDefense,

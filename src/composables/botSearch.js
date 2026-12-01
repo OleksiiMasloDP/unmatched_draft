@@ -310,5 +310,184 @@ export function createSearch(api) {
     return result;
   };
 
-  return { choose, evaluate };
+  const won = (bot) => game.phase === "over" && game.winner === bot;
+
+  const runLine = (bot, start, action, forced) => {
+    engine.restore(start);
+    if (action.type === "attack") engine.doAttack();
+    else engine.doScheme();
+    const open = [];
+    const seen = new Map();
+    let index = 0;
+    let guard = 0;
+    let key = "";
+    let repeats = 0;
+    while (game.prompt && game.phase === "play" && guard++ < 200) {
+      const prompt = game.prompt;
+      if (!prompt.player) {
+        engine.answerPrompt();
+        continue;
+      }
+      const sig = JSON.stringify([prompt.title, prompt.options]);
+      repeats = sig === key ? repeats + 1 : 0;
+      key = sig;
+      const times = (seen.get(prompt.title) || 0) + 1;
+      seen.set(prompt.title, times);
+      let reply;
+      if (prompt.kind === "confirm" && times > 4) reply = false;
+      else if (repeats >= 2) reply = api.fallback(prompt, repeats);
+      else if (prompt.player === bot) {
+        const at = index++;
+        const fixed = forced.get(at);
+        if (prompt.title === "promptSchemeSource") reply = "card";
+        else if (prompt.title === "promptSchemeCard" && action.card) {
+          reply = prompt.options.includes(action.card) ? [action.card] : [];
+        } else if (
+          fixed &&
+          fixed.title === prompt.title &&
+          validReply(prompt, fixed.value)
+        ) {
+          reply = fixed.value;
+        } else reply = api.decide(prompt, bot);
+        open.push({ index: at, prompt: brief(prompt), reply });
+      } else reply = api.decide(prompt, prompt.player);
+      engine.answerPrompt(reply);
+    }
+    return open;
+  };
+
+  const variants = (prompt, reply, bot) => {
+    const out = [];
+    const add = (value) => {
+      if (!validReply(prompt, value)) return;
+      if (same(value, reply) || out.some((item) => same(item, value))) return;
+      out.push(value);
+    };
+    if (prompt.title === "promptSchemeCard") return out;
+    if (prompt.kind === "space") {
+      const foeHero = api.fightersOf(other(bot)).find((item) => item.isHero);
+      if (!foeHero) return out;
+      const ordered = [...prompt.options].sort(
+        (a, b) =>
+          api.distance(a, foeHero.space) - api.distance(b, foeHero.space),
+      );
+      for (const id of ordered.slice(0, 3)) add(id);
+    } else if (prompt.kind === "cards" && (prompt.max ?? 0) === 1) {
+      const ids = prompt.options
+        .filter((id) => api.cardAllowed(prompt, id, bot))
+        .sort((a, b) => (getCard(b)?.value ?? 0) - (getCard(a)?.value ?? 0));
+      for (const id of ids.slice(0, 2)) add([id]);
+    } else if (prompt.kind === "choice") {
+      for (const item of prompt.choices) add(item.value);
+    } else if (prompt.kind === "confirm") add(!reply);
+    return out.slice(0, 3);
+  };
+
+  const reachable = (bot) => {
+    const foeHero = api.fightersOf(other(bot)).find((item) => item.isHero);
+    if (!foeHero) return false;
+    const hand = api.handOf(bot);
+    let total = 0;
+    for (const card of hand) {
+      if (card.type !== "scheme") continue;
+      for (const found of (card.text?.en || "").matchAll(/(\d+) damage/gi)) {
+        total += Number(found[1]);
+      }
+    }
+    const attacks = hand.filter(api.isAttackCard);
+    if (attacks.length) {
+      const top = attacks.reduce(
+        (best, card) => Math.max(best, card.value ?? 0),
+        0,
+      );
+      const boost = hand.reduce(
+        (best, card) => Math.max(best, card.boost ?? 0),
+        0,
+      );
+      total += (top + boost + 3) * Math.min(2, attacks.length);
+    }
+    return foeHero.hp <= total;
+  };
+
+  const lethal = (bot) => {
+    if (!reachable(bot)) return null;
+    const saved = engine.snapshot();
+    if (!saved) return null;
+    const started = performance.now();
+    const limit = api.weightsOf(bot).lethalBudget ?? 450;
+    const over = () => performance.now() - started > limit;
+    const search = (start, depth) => {
+      engine.restore(start);
+      const available = engine.availableActions(true);
+      const actions = [];
+      if (available.scheme) {
+        const keys = new Set();
+        for (const card of api.handOf(bot)) {
+          if (card.type !== "scheme" || keys.has(card.key)) continue;
+          keys.add(card.key);
+          actions.push({ type: "scheme", card: card.id });
+        }
+      }
+      if (available.attack) actions.push({ type: "attack" });
+      for (const action of actions) {
+        const queue = [new Map()];
+        let tries = 0;
+        while (queue.length && tries++ < 14 && !over()) {
+          const forced = queue.shift();
+          const open = runLine(bot, start, action, forced);
+          const line = new Map(
+            open.map((entry) => [
+              entry.index,
+              { title: entry.prompt.title, value: entry.reply },
+            ]),
+          );
+          if (won(bot)) return { action: action.type, overrides: line };
+          if (
+            depth > 1 &&
+            game.phase === "play" &&
+            game.turn === bot &&
+            !game.prompt
+          ) {
+            const next = engine.snapshot();
+            if (next && search(next, depth - 1)) {
+              return { action: action.type, overrides: line };
+            }
+          }
+          const last = Math.max(-1, ...forced.keys());
+          for (const entry of open) {
+            if (entry.index <= last) continue;
+            for (const value of variants(entry.prompt, entry.reply, bot)) {
+              const next = new Map();
+              for (const item of open) {
+                if (item.index < entry.index) {
+                  next.set(item.index, line.get(item.index));
+                }
+              }
+              next.set(entry.index, { title: entry.prompt.title, value });
+              queue.push(next);
+            }
+          }
+        }
+      }
+      return null;
+    };
+    let result = null;
+    engine.simulate(() => {
+      const keep = game.bot;
+      api.startSim("lethal");
+      try {
+        engine.restore(saved);
+        engine.shuffleDecks();
+        const root = engine.snapshot();
+        if (root) result = search(root, 3);
+      } finally {
+        game.bot = keep;
+        api.endSim();
+      }
+    });
+    engine.restore(saved);
+    return result;
+  };
+
+  return { choose, evaluate, lethal };
 }
