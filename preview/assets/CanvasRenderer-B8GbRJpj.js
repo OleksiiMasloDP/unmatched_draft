@@ -1,1 +1,0 @@
-import{r as e}from"./pixiFrame-Ibs47NnK.js";export{e as CanvasRenderer};
