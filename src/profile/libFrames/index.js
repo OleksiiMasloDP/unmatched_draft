@@ -1,245 +1,94 @@
-const pixi = (glow, layers, extra = {}) => ({
-  kind: "pixi",
+const p5 = (style, glow, opts, extra = {}) => ({
+  kind: "p5",
   pad: 16,
+  style,
   glow,
-  layers,
+  opts,
+  ...extra,
+});
+const vec = (style, glow, opts, extra = {}) => ({
+  kind: "paper",
+  pad: 16,
+  style,
+  glow,
+  opts,
   ...extra,
 });
 const sketch = (glow, def) => ({ kind: "rough", pad: 16, glow, ...def });
 
 export const libFrameDefs = {
-  "p-comets": pixi("rgba(34,211,238,.65)", [
-    ["band", { color: 0x0b1020 }],
-    [
-      "lines",
-      {
-        items: [
-          [8, 6, 0x0f172a],
-          [8, 1.5, 0x334155],
-        ],
-      },
-    ],
-    [
-      "comets",
-      {
-        items: [
-          [0x22d3ee, 0.11, 0],
-          [0xf0abfc, 0.11, 0.5],
-          [0xfacc15, -0.07, 0.25],
-        ],
-      },
-    ],
-  ]),
-  "p-pearls": pixi(
-    "rgba(226,232,240,.45)",
-    [
-      ["band", { color: 0x111827 }],
-      [
-        "lines",
-        {
-          items: [
-            [3, 2, 0xd4a537],
-            [15, 1.5, 0xd4a537],
-          ],
-        },
+  "p5-fire": p5("fire", "rgba(249,115,22,.75)", {
+    bg: "#120402",
+    hot: [255, 230, 40],
+  }),
+  "p5-frostfire": p5("fire", "rgba(56,189,248,.7)", {
+    bg: "#020a18",
+    hot: [120, 220, 255],
+  }),
+  "p5-marble": p5(
+    "marble",
+    "rgba(226,232,240,.4)",
+    {
+      bg: "#e7e2d6",
+      veins: [
+        [90, 80, 70],
+        [160, 130, 80],
+        [60, 60, 70],
       ],
-      [
-        "beads",
-        { count: 64, size: 3.4, inset: 9, color: 0xf8fafc, dark: 0x94a3b8 },
-      ],
-      ["corners", { shape: "stud", color: 0xd4a537, dark: 0x78350f, size: 7 }],
-    ],
+      seed: 11,
+    },
     { still: true },
   ),
-  "p-neon": pixi("rgba(244,114,182,.75)", [
-    ["band", { color: 0x0a0414 }],
-    [
-      "glow",
-      {
-        items: [
-          [6, 2.5, 0xf472b6],
-          [13, 1.5, 0x22d3ee],
-        ],
-        core: 0xffffff,
-        pulse: 2.2,
-        blur: 8,
-      },
+  "p5-ribbons": p5("ribbons", "rgba(52,211,153,.6)", {
+    bg: "#04121a",
+    colors: [
+      [52, 211, 153],
+      [167, 139, 250],
+      [244, 114, 182],
     ],
-  ]),
-  "p-gold": pixi(
-    "rgba(245,158,11,.6)",
-    [
-      ["band", { color: 0x1c1206 }],
-      [
-        "glow",
-        {
-          items: [
-            [5, 3, 0xf59e0b],
-            [12, 1.5, 0xfde68a],
-          ],
-          blur: 4,
-        },
+  }),
+  "p5-mosaic": p5(
+    "mosaic",
+    "rgba(59,130,246,.5)",
+    {
+      grout: "#1c1917",
+      colors: [
+        [37, 99, 235],
+        [14, 165, 233],
+        [234, 179, 8],
+        [220, 38, 38],
+        [22, 163, 74],
       ],
-      ["corners", { shape: "gem", color: 0xe11d48, dark: 0x4c0519, size: 10 }],
-      ["medallion", { metal: 0xd4a537, dark: 0x78350f, gem: 0xe11d48 }],
-    ],
+      seed: 5,
+    },
     { still: true },
   ),
-  "p-starlight": pixi("rgba(165,180,252,.6)", [
-    ["band", { color: 0x0b1030 }],
-    [
-      "lines",
-      {
-        items: [
-          [7, 1.6, 0xc7d2fe],
-          [13, 1, 0x818cf8, 0.7],
-        ],
-      },
-    ],
-    ["sparkles", { count: 26, color: 0xa5b4fc }],
-  ]),
-  "p-ants": pixi("rgba(74,222,128,.55)", [
-    ["band", { color: 0x04120a }],
-    ["lines", { items: [[13, 1, 0x166534]] }],
-    ["ants", { count: 46, inset: 7, width: 2.4, color: 0x4ade80, speed: 0.6 }],
-    ["corners", { shape: "bracket", color: 0x86efac }],
-  ]),
-  "p-embers": pixi("rgba(249,115,22,.75)", [
-    ["band", { color: 0x1a0503 }],
-    ["glow", { items: [[13, 1.5, 0xf97316]], blur: 5, pulse: 1.4 }],
-    ["embers", { colors: [0xdc2626, 0xf97316, 0xfde047] }],
-  ]),
-  "p-rainbow": pixi("rgba(168,85,247,.6)", [
-    ["band", { color: 0x0a0a12 }],
-    ["rainbow", { inset: 8, width: 3 }],
-  ]),
-  "p-ruby": pixi("rgba(225,29,72,.65)", [
-    ["band", { color: 0x16030a }],
-    [
-      "lines",
-      {
-        items: [
-          [3, 1.5, 0xfda4af, 0.7],
-          [15, 1.5, 0xfda4af, 0.7],
-        ],
-      },
-    ],
-    [
-      "beads",
-      {
-        count: 44,
-        size: 3.6,
-        inset: 9,
-        color: 0xbe123c,
-        dark: 0x4c0519,
-        lit: 0xfb7185,
-        chase: 0.35,
-      },
-    ],
-  ]),
-  "p-ice": pixi(
-    "rgba(125,211,252,.65)",
-    [
-      ["band", { color: 0x06182a }],
-      [
-        "glow",
-        {
-          items: [
-            [6, 2, 0x7dd3fc],
-            [12, 1.2, 0xe0f2fe],
-          ],
-          blur: 5,
-        },
-      ],
-      ["corners", { shape: "crystal", color: 0x67e8f9 }],
-    ],
+  "pp-liquid": vec("liquid", "rgba(45,212,191,.65)", {
+    colors: ["#2dd4bf", "#c084fc", "#ffffff"],
+    drop: "#a5f3fc",
+  }),
+  "pp-vines": vec("vines", "rgba(244,114,182,.5)", {
+    bg: "#0c1a10",
+    stem: "#65a30d",
+    leaves: ["#4ade80", "#22c55e", "#86efac"],
+    petal: "#f9a8d4",
+    heart: "#facc15",
+  }),
+  "pp-ribbon": vec("ribbon", "rgba(250,204,21,.6)", {
+    bg: "#140c02",
+    front: "#facc15",
+    back: "#b45309",
+  }),
+  "pp-lace": vec(
+    "lace",
+    "rgba(255,255,255,.35)",
+    { bg: "#1e1b2e", lace: "#f5f0e6", gem: "#e11d48" },
     { still: true },
   ),
-  "p-tech": pixi(
-    "rgba(56,189,248,.6)",
-    [
-      ["band", { color: 0x020617 }],
-      ["glow", { items: [[11, 1.5, 0x38bdf8]], blur: 4 }],
-      [
-        "dashes",
-        {
-          count: 52,
-          inset: 5,
-          size: 3,
-          width: 1.5,
-          color: 0x7dd3fc,
-          alpha: 0.7,
-        },
-      ],
-      ["corners", { shape: "bracket", color: 0x38bdf8 }],
-    ],
-    { still: true },
-  ),
-  "p-royal": pixi(
-    "rgba(124,58,237,.6)",
-    [
-      ["band", { color: 0x2e1065 }],
-      [
-        "lines",
-        {
-          items: [
-            [4, 2.5, 0xfacc15],
-            [9, 1, 0xfde68a, 0.8],
-            [14, 1.5, 0xfacc15],
-          ],
-        },
-      ],
-      ["corners", { shape: "star", color: 0xfacc15, dark: 0x78350f, size: 10 }],
-      [
-        "medallion",
-        { metal: 0xfacc15, dark: 0x78350f, gem: 0xffffff, star: true },
-      ],
-    ],
-    { still: true },
-  ),
-  "p-lanterns": pixi("rgba(251,191,36,.6)", [
-    ["band", { color: 0x140d05 }],
-    ["lines", { items: [[8, 1, 0x92400e]] }],
-    [
-      "beads",
-      {
-        count: 24,
-        size: 4,
-        inset: 8,
-        color: 0xfbbf24,
-        dark: 0x92400e,
-        lit: 0xf59e0b,
-        chase: 1,
-        flicker: true,
-      },
-    ],
-  ]),
-  "p-emerald": pixi("rgba(16,185,129,.6)", [
-    ["band", { color: 0x022c22 }],
-    [
-      "glow",
-      {
-        items: [
-          [7, 2, 0x10b981],
-          [13, 1, 0x6ee7b7],
-        ],
-        blur: 5,
-        pulse: 1.6,
-      },
-    ],
-    [
-      "corners",
-      { shape: "gem", color: 0x10b981, dark: 0x064e3b, size: 10, pulse: 2 },
-    ],
-  ]),
-  "p-shadow": pixi(
-    "rgba(255,255,255,.25)",
-    [
-      ["band", { color: 0x050505 }],
-      ["glow", { items: [[9, 1.2, 0xe5e7eb]], blur: 6 }],
-    ],
-    { still: true },
-  ),
+  "pp-waves": vec("waves", "rgba(14,165,233,.6)", {
+    colors: ["#0c4a6e", "#0369a1", "#38bdf8"],
+    foam: "#e0f2fe",
+  }),
 
   "r-chalk": sketch("rgba(255,255,255,.35)", {
     band: "#1f2937",
