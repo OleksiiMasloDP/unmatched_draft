@@ -10,7 +10,9 @@ console.warn = () => {};
 
 const root = new URL("..", import.meta.url).pathname;
 const { readFileSync } = await import("node:fs");
-const { useGame } = await import(`${root}src/composables/useGame.js`);
+const { useGame, takeLastAction } = await import(
+  `${root}src/composables/useGame.js`
+);
 const { useBot } = await import(`${root}src/composables/useBot.js`);
 const { getCard } = await import(`${root}src/gameDecks.js`);
 
@@ -44,7 +46,13 @@ let cardSame = 0;
 for (const move of moves) {
   load(move);
   const found = bots[move.seat].propose(move.seat);
-  const pick = found?.found?.action ?? "other";
+  let pick = found?.found?.action;
+  if (!pick) {
+    load(move);
+    takeLastAction();
+    bots[move.seat].step();
+    pick = takeLastAction() ?? "other";
+  }
   if (pick === move.action) same += 1;
   table[`${move.action}->${pick}`] =
     (table[`${move.action}->${pick}`] || 0) + 1;

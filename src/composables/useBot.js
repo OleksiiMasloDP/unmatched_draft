@@ -1234,9 +1234,9 @@ export function useBot(options = {}) {
           return [sorted[sorted.length - 1].id];
         }
         const loss = (card) =>
-          cardPower(card) +
+          cardPower(card) * 0.3 +
           Math.max(0, rate(card).importance - 5) * 0.5 +
-          (card.type === "versatile" ? 1 : 0) +
+          (card.type === "versatile" ? 3 : 0) +
           (profile.keep?.includes(card.key) ? 5 : 0);
         return [options.reduce((a, b) => (loss(b) < loss(a) ? b : a)).id];
       }

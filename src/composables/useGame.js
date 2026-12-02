@@ -4883,7 +4883,16 @@ function continueMulligan() {
   else applyMulliganContinue();
 }
 
+let lastActionType = null;
+
+export function takeLastAction() {
+  const type = lastActionType;
+  lastActionType = null;
+  return type;
+}
+
 function doAction(type) {
+  lastActionType = type;
   noteHuman(type);
   if (net.isGuest.value) send({ type });
   else applyAction(type, seatFor());
