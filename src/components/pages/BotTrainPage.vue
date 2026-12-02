@@ -232,11 +232,13 @@ const dict = {
     kind_position: "Positions",
     kind_plan: "Game plans",
     movesInfo:
-      "Your own moves in local games (vs the bot or hot-seat) are saved in this browser. Download the file and send it over: the bot learns from what you actually did.",
+      "Your own moves in local games (vs the bot or hot-seat) are saved in this browser. Download the file and send it over: the bot learns from what you actually did. Downloading clears the saved moves.",
     moves: "Saved moves",
     download: "Download moves",
     clear: "Clear",
     confirmClear: "Delete all saved moves?",
+    downloaded:
+      "Downloaded. Saved moves are cleared, the next file will have only new ones.",
     blunder: "The bot lost ground here",
     botSame: "The bot agrees:",
     botOther: "The bot would pick:",
@@ -265,11 +267,13 @@ const dict = {
     kind_position: "Позиції",
     kind_plan: "Плани на гру",
     movesInfo:
-      "Ваші ходи в локальних іграх (проти бота чи вдвох за одним пристроєм) зберігаються в цьому браузері. Завантажте файл і надішліть: бот вчиться на тому, що ви справді зробили.",
+      "Ваші ходи в локальних іграх (проти бота чи вдвох за одним пристроєм) зберігаються в цьому браузері. Завантажте файл і надішліть: бот вчиться на тому, що ви справді зробили. Після завантаження збережені ходи очищаються.",
     moves: "Збережено ходів",
     download: "Завантажити ходи",
     clear: "Очистити",
     confirmClear: "Видалити всі збережені ходи?",
+    downloaded:
+      "Завантажено. Збережені ходи очищено, наступний файл буде лише з новими.",
     blunder: "Тут бот погіршив позицію",
     botSame: "Бот згоден:",
     botOther: "Бот обрав би:",
@@ -308,6 +312,9 @@ const downloadMoves = () => {
   link.download = `unmatched-moves-${Date.now()}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  clearHumanMoves();
+  moveCount.value = 0;
+  showFlash(L.value.downloaded);
 };
 const dropMoves = () => {
   if (!window.confirm(L.value.confirmClear)) return;
