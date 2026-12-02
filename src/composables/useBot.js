@@ -1286,6 +1286,20 @@ export function useBot(options = {}) {
           Math.max(0, rate(card).importance - 5) * 0.5 +
           (card.type === "versatile" ? 3 : 0) +
           (profile.keep?.includes(card.key) ? 5 : 0);
+        if (weightsOf(bot).throwStrong) {
+          const pure = options.filter(
+            (card) =>
+              card.type !== "versatile" &&
+              rate(card).importance < 8 &&
+              !profile.keep?.includes(card.key),
+          );
+          if (pure.length) {
+            return [
+              pure.reduce((a, b) => ((b.value ?? 0) > (a.value ?? 0) ? b : a))
+                .id,
+            ];
+          }
+        }
         return [options.reduce((a, b) => (loss(b) < loss(a) ? b : a)).id];
       }
       const killers = hp
@@ -2070,8 +2084,10 @@ export function useBot(options = {}) {
       }
     }
     const worth = gain >= (weightsOf(bot).schemeMin ?? 1);
+    const strict = weightsOf(bot).schemeStrict && Number.isFinite(gain);
     const scheme =
-      found?.card && (!available.attack || lowHp || state.finisher || worth)
+      found?.card &&
+      (lowHp || state.finisher || worth || (!available.attack && !strict))
         ? found
         : null;
     if (available.scheme && !scheme?.card) available.scheme = false;
