@@ -67,6 +67,7 @@ export const gameLogText = {
     promptMoveWith: "Choose which fighter moves next",
     promptAttackWith: "Choose which fighter attacks",
     promptAttackTarget: "Choose which fighter to attack",
+    promptSwapFoeHero: "Choose which hero to swap spaces with",
     promptBlindBoost: "Blind boost: discard the top card of your deck?",
     promptScareTactics:
       "Scare Tactics: deal 2 damage to Agent Venom to make the opponent discard a random card?",
@@ -261,6 +262,7 @@ export const gameLogText = {
     promptMoveWith: "Оберіть, яким бійцем рухатись далі",
     promptAttackWith: "Оберіть, який боєць атакує",
     promptAttackTarget: "Оберіть, якого бійця атакувати",
+    promptSwapFoeHero: "Оберіть, з яким героєм помінятися місцями",
     promptBlindBoost: "Сліпий буст: скинути верхню карту колоди?",
     promptScareTactics:
       "Scare Tactics: завдати 2 шкоди Agent Venom, щоб супротивник скинув випадкову карту?",

@@ -232,7 +232,7 @@ function* pickFoeFighter(c, targets, title = "promptAttackTarget") {
   if (!targets.length) return null;
   if (targets.length === 1) return targets[0];
   const spaces = targets.map((f) => c.g.fighterSpace(c.foe, f));
-  const space = yield c.g.askSpace(c.me, title, spaces);
+  const space = yield { ...c.g.askSpace(c.me, title, spaces), required: true };
   return (
     targets.find((f) => c.g.fighterSpace(c.foe, f) === space) || targets[0]
   );
@@ -2621,9 +2621,17 @@ export const cardEffects = {
   "master-of-disguise": {
     *scheme(c) {
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      if (c.g.fighterDefeated(c.foe, "hero")) return;
-      c.g.swapHeroes(c.me);
-      c.g.damage(c.foe, 1, "hero");
+      const targets = c.g
+        .fightersOf(c.foe)
+        .filter(
+          (fighter) =>
+            c.g.isHeroFighter(c.foe, fighter) &&
+            !c.g.fighterDefeated(c.foe, fighter),
+        );
+      const target = yield* pickFoeFighter(c, targets, "promptSwapFoeHero");
+      if (!target) return;
+      c.g.swapWith(c.me, "hero", target);
+      c.g.damage(c.foe, 1, target);
     },
   },
 

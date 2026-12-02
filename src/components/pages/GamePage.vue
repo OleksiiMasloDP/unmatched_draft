@@ -519,9 +519,9 @@
           {{ t("gameConfirm") }}
         </button>
         <button
-          v-else
+          v-else-if="!spacePrompt.required"
           class="btn btn-sm btn-outline-light action-btn"
-          @click="answerPrompt(null)"
+          @click="skipSpace"
         >
           {{ t(spacePrompt.left ? "gameStopMove" : "gameSkip") }}
         </button>
@@ -1882,7 +1882,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import GameHistory from "../GameHistory.vue";
 import GameChat from "../GameChat.vue";
 
@@ -2433,6 +2433,26 @@ watch(
     kidPending.value = null;
   },
 );
+
+let spaceShownAt = 0;
+
+watch(spacePrompt, (prompt, before) => {
+  if (!prompt || prompt === before) return;
+  spaceShownAt = Date.now();
+  nextTick(() => {
+    const board = document.querySelector(".game-board");
+    if (!board) return;
+    const box = board.getBoundingClientRect();
+    if (box.bottom < 80 || box.top > window.innerHeight - 80) {
+      board.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+});
+
+function skipSpace() {
+  if (Date.now() - spaceShownAt < 500) return;
+  answerPrompt(null);
+}
 
 function onBoardSelect(space) {
   if (game.phase === "startpick") pickStart(space, startPickTurn.value);

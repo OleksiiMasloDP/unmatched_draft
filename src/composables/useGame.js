@@ -4877,7 +4877,8 @@ function validAnswer(prompt, answer) {
     if (answer && typeof answer === "object") {
       return prompt.boostOptions.includes(answer.boost);
     }
-    return answer === null || prompt.options.includes(answer);
+    if (answer === null) return !prompt.required;
+    return prompt.options.includes(answer);
   }
   if (prompt.kind === "cards") {
     return (
