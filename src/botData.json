@@ -31,7 +31,8 @@
       "importance": 10,
       "boostWill": 10,
       "timing": 10,
-      "who": 10
+      "who": 10,
+      "uses": ["boostManeuver"]
     },
     "harry-houdini:misdirection": {
       "importance": 10,

@@ -1923,6 +1923,32 @@ export function useBot(options = {}) {
     ) {
       available.attack = false;
     }
+    if (
+      available.attack &&
+      (available.maneuver || available.scheme) &&
+      !desperate &&
+      !firstHero &&
+      weightsOf(bot).guardReserve !== false
+    ) {
+      const attackers = hand.filter(fitAttack);
+      const spare = attackers.some((card) => !fitDefense(card));
+      const left = hand.filter(fitDefense).length - (spare ? 0 : 1);
+      const refill = attackers.some((card) => /draw/i.test(textOf(card)));
+      const mine = game.players[bot];
+      const pool = [...mine.hand, ...mine.deck, ...(mine.discard || [])]
+        .map(getCard)
+        .filter(Boolean);
+      const guardShare = pool.length
+        ? pool.filter(fitDefense).length / pool.length
+        : 0;
+      const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
+      const reachKill =
+        foeHero &&
+        attackers.some((card) => (card.value ?? 0) + 1 >= foeHero.hp);
+      if (left < 2 && !refill && guardShare >= 0.35 && !reachKill) {
+        available.attack = false;
+      }
+    }
     if (firstHero) available.maneuver = false;
     if (
       available.attack &&
@@ -1951,6 +1977,7 @@ export function useBot(options = {}) {
     ) {
       const gains = search.schemeGains(bot);
       for (const [id, value] of gains) {
+        if (!usesAllowed(getCard(id), "scheme")) continue;
         if (value > gain) {
           gain = value;
           found = { card: getCard(id), value: schemeValue(getCard(id), bot) };
