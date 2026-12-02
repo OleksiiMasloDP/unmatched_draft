@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  yennenga: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["master-of-the-hunt", "jaws-of-the-beast"],
+    boostHand: 3,
+  },
   achilles: {
     style: BOT_STYLES.PRESSURE,
     keep: ["brothers-in-arms", "test-for-weakness"],

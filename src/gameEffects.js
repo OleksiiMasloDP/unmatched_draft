@@ -3349,6 +3349,156 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "one-with-the-land": {
+    *scheme(c) {
+      for (const fighter of c.g.fightersOf(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, fighter);
+        yield* c.g.walk(
+          c.me,
+          c.me,
+          2,
+          fighter === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+          { fighter },
+        );
+        c.g.setFighter(c.me, previous);
+      }
+      for (const fighter of c.g.fightersOf(c.me)) {
+        if (!c.g.fighterDefeated(c.me, fighter)) c.g.heal(c.me, 1, fighter);
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "master-of-the-hunt": {
+    *scheme(c) {
+      c.g.gainAction(2);
+    },
+  },
+
+  "shield-formation": {
+    *immediate(c) {
+      const spaces = c.g.zoneSpacesFor(c.me, "hero");
+      if (!c.g.fallenKids(c.me).length || !spaces.length) return;
+      const hand = c.g.handOf(c.foe);
+      if (hand.length) {
+        const ids = yield c.g.askCards(c.foe, "promptShieldFormation", hand, {
+          min: 0,
+          max: 1,
+        });
+        if (ids?.length) {
+          c.g.discardFromHand(c.foe, ids[0]);
+          return;
+        }
+      }
+      const space =
+        spaces.length > 1
+          ? yield c.g.askSpace(c.me, "promptReturnArcher", spaces)
+          : spaces[0];
+      c.g.resurrectKid(c.me, spaces.includes(space) ? space : spaces[0], 2);
+    },
+  },
+
+  "pin-the-prey": {
+    *after(c) {
+      const fighter = c.combat.fighters[c.foe];
+      if (fighter && !c.g.fighterDefeated(c.foe, fighter)) {
+        yield* c.g.walk(c.me, c.foe, 4, "promptMoveFoe", { fighter });
+      }
+      if (!c.g.handSize(c.foe)) return;
+      const ids = yield c.g.askCards(
+        c.foe,
+        "promptDiscardOne",
+        c.g.handOf(c.foe),
+        { min: 1, max: 1 },
+      );
+      c.g.discardFromHand(c.foe, ids?.[0] || c.g.handOf(c.foe)[0]);
+    },
+  },
+
+  "point-blank": {
+    *after(c) {
+      const fighter = c.combat.fighters[c.foe];
+      if (!fighter || c.g.fighterDefeated(c.foe, fighter)) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (!c.g.linksOf(c.me, "hero").includes(c.g.fighterSpace(c.foe, fighter)))
+        return;
+      c.g.damage(c.foe, 2, fighter);
+    },
+  },
+
+  "divide-and-conquer": {
+    value: (c, value) => {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || c.g.fighterDefeated(c.me, "hero")) return value;
+      if (mine === "hero") return value;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      return zone.includes(c.g.fighterSpace(c.me, mine)) ? value : 4;
+    },
+  },
+
+  "stallion-charge": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      const trail = [];
+      yield* c.g.walk(c.me, c.me, 5, "promptMoveSpace", {
+        through: true,
+        fighter: "hero",
+        trail,
+      });
+      c.g.setFighter(c.me, previous);
+      const end = c.g.fighterSpace(c.me, "hero");
+      const hit = c.g.fightersOf(c.foe).filter((fighter) => {
+        const space = c.g.fighterSpace(c.foe, fighter);
+        return space !== end && trail.includes(space);
+      });
+      for (const fighter of hit) {
+        if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
+      }
+    },
+  },
+
+  "surprise-volley": {
+    *immediate(c) {
+      const target = c.combat.fighters[c.foe];
+      const spaces =
+        target && !c.g.fighterDefeated(c.foe, target)
+          ? c.g.zoneSpacesFor(c.foe, target)
+          : [];
+      if (
+        c.combat.attacker === c.me &&
+        c.g.fallenKids(c.me).length &&
+        spaces.length
+      ) {
+        const prompt = c.g.askSpace(c.me, "promptSurpriseVolley", spaces);
+        prompt.skip = "gameSkip";
+        const space = yield prompt;
+        if (space && spaces.includes(space)) {
+          c.g.resurrectKid(c.me, space, 2);
+          const archer = c.g
+            .fightersOf(c.me)
+            .find((fighter) => c.g.fighterSpace(c.me, fighter) === space);
+          if (archer) {
+            c.g.takeOverAttack(c.me, c.combat, archer);
+            return;
+          }
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "jaws-of-the-beast": {
+    value: (c, value) => {
+      const fighter = c.combat.fighters[c.foe];
+      if (!fighter) return value;
+      return value + c.g.zonesOf(c.foe, fighter);
+    },
+  },
+
   "spear-throw": {
     *scheme(c) {
       if (c.g.fighterDefeated(c.me, "hero")) return;

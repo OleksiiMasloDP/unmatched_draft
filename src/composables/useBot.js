@@ -1442,6 +1442,10 @@ export function useBot(options = {}) {
         ? spares.slice(0, 2).map((card) => card.id)
         : [];
     }
+    if (title === "promptShieldFormation") {
+      const spares = [...options].sort((a, b) => spare(a) - spare(b));
+      return handOf(bot).length >= 4 && spares.length ? [spares[0].id] : [];
+    }
     if (title === "promptUnbridledRage") {
       const keepTwo = handOf(bot).length <= 3 ? 1 : 2;
       return [...options]
@@ -1585,6 +1589,7 @@ export function useBot(options = {}) {
         const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
         return best && has(best[0]) ? best[0] : values[0];
       }
+      case "promptShield":
       case "promptWarKing":
       case "promptHornSpend":
         return values[values.length - 1];

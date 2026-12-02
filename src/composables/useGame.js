@@ -88,6 +88,7 @@ const game = reactive({
   question: { p1: null, p2: null },
   startPick: null,
   kidPick: null,
+  shield: [],
   bot: null,
 });
 
@@ -446,6 +447,69 @@ function griefOf(player) {
 
 const source = () => activeCard || damageSrc;
 
+let noShield = false;
+
+function shieldArchers(player) {
+  if (hero(player)?.id !== "yennenga" || pl(player).hp <= 0) return [];
+  const home = active.spaceById.get(pl(player).space);
+  if (!home) return [];
+  return pl(player).sidekicks.filter((kid) => {
+    if (kid.down || kid.hp <= 0 || !kid.space) return false;
+    const zones = active.spaceById.get(kid.space)?.zones || [];
+    return zones.some((zone) => home.zones.includes(zone));
+  });
+}
+
+function* resolveShield() {
+  while (game.shield?.length && game.phase === "play") {
+    const item = game.shield.shift();
+    let left = item.amount;
+    for (const kid of shieldArchers(item.player)) {
+      if (left <= 0 || game.phase !== "play") break;
+      const max = Math.min(left, kid.hp);
+      const choices = Array.from({ length: max + 1 }, (_, n) => ({
+        value: String(n),
+        label: "gameShieldN" + n,
+      }));
+      const prompt = askChoice(item.player, "promptShield", choices);
+      prompt.params = { n: left };
+      prompt.owner = item.player;
+      prompt.fighter = kid.id;
+      const n = Math.max(0, Math.min(max, Number((yield prompt) || 0)));
+      if (!n) continue;
+      const savedSrc = damageSrc;
+      const savedHit = combatHit;
+      damageSrc = item.src;
+      combatHit = item.hit;
+      damage(item.player, n, kid.id);
+      damageSrc = savedSrc;
+      combatHit = savedHit;
+      left -= n;
+    }
+    if (left > 0) {
+      const savedSrc = damageSrc;
+      const savedHit = combatHit;
+      damageSrc = item.src;
+      combatHit = item.hit;
+      noShield = true;
+      damage(item.player, left, "hero");
+      noShield = false;
+      damageSrc = savedSrc;
+      combatHit = savedHit;
+    }
+  }
+}
+
+function* shielded(generator) {
+  let answer;
+  while (true) {
+    const step = generator.next(answer);
+    if (game.shield?.length) yield* resolveShield();
+    if (step.done) return step.value;
+    answer = yield step.value;
+  }
+}
+
 function darken(player) {
   const target = pl(player);
   if (hero(player)?.id !== "willow" || target.dark) return;
@@ -498,6 +562,11 @@ function damage(player, amount, fighter = cur[player]) {
     return;
   }
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
+  if (fighter === "hero" && !noShield && shieldArchers(player).length) {
+    if (!game.shield) game.shield = [];
+    game.shield.push({ player, amount, src: source(), hit: combatHit });
+    return;
+  }
   if (fighter !== "hero") {
     const kid = kidOf(player, fighter);
     if (!kid || kid.down) return;
@@ -856,7 +925,9 @@ function draw(player, count) {
       drawn += 1;
     } else {
       log("logExhaust", { player, n: EXHAUSTION_DAMAGE });
+      noShield = true;
       damage(player, EXHAUSTION_DAMAGE, "hero");
+      noShield = false;
       for (const kid of [...target.sidekicks]) {
         damage(player, EXHAUSTION_DAMAGE, kid.id);
       }
@@ -2249,6 +2320,13 @@ const api = {
     fightersOf(player).find(
       (fighter) => fighterName(player, fighter) === name,
     ) || null,
+  takeOverAttack: (player, combat, target) => {
+    if (!target) return false;
+    cur[player] = target;
+    combat.fighters[player] = target;
+    if (game.combat) game.combat.fighters[player] = target;
+    return true;
+  },
   swapDefender: (player, combat, target) => {
     const mine = combat.fighters[player];
     if (!target || target === mine) return false;
@@ -2381,6 +2459,7 @@ function* runEffect(player, card, phase, combat) {
   activeCard = card.name;
   const ctx = context(player, card, combat);
   yield* handler(ctx);
+  if (game.shield?.length) yield* resolveShield();
   if (ctx.saved) cur[player] = ctx.saved;
   activeCard = null;
   endAnnounce();
@@ -3872,6 +3951,7 @@ function* attack(me, forced = null) {
     damage(foe, dealt);
     combatHit = false;
     damageSrc = null;
+    if (game.shield?.length) yield* resolveShield();
   } else log("logNoDamage");
   if (
     dealt > 0 &&
@@ -4160,7 +4240,7 @@ function advance(answer) {
 
 function run(generator) {
   resetFighters();
-  flow = generator;
+  flow = shielded(generator);
   advance(undefined);
 }
 
@@ -4296,6 +4376,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   game.mulligan = { decided: { p1: false, p2: false }, reveal: null };
   game.startPick = null;
   game.kidPick = null;
+  game.shield = [];
   if (game.tokens.length) {
     game.startPick = { order: [chooser], index: 0, taken: [] };
     game.phase = "startpick";
@@ -4491,6 +4572,7 @@ function resetGame(clearNotice = true) {
   game.turnNo = 0;
   game.startPick = null;
   game.kidPick = null;
+  game.shield = [];
   game.lobby = { p1: null, p2: null };
   game.toss = null;
   game.phase = "setup";
@@ -4767,6 +4849,7 @@ const SIM_SKIP = [
   "toss",
   "startPick",
   "kidPick",
+  "shield",
   "viewer",
   "bot",
   "prompt",

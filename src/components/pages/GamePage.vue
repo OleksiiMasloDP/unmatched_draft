@@ -2662,7 +2662,7 @@ watch(
 );
 
 function promptTitle(prompt) {
-  const base = t(prompt.title);
+  const base = t(prompt.title, prompt.params || {});
   const title = prompt.left ? `${base} (${prompt.left})` : base;
   return prompt.player ? `${playerLabel(prompt.player)}: ${title}` : title;
 }

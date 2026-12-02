@@ -45,6 +45,7 @@ import {
   willowCards,
   buffyCards,
   achillesCards,
+  yennengaCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1061,9 +1062,49 @@ export const packDraftHeroes = [
     },
     cards: achillesCards,
   },
+  {
+    id: "yennenga",
+    name: "Yennenga",
+    hp: 15,
+    move: 2,
+    attack: "range",
+    image: "images/yennenga.webp",
+    passive: {
+      name: "Archers' shield",
+      text: {
+        en: "If Yennenga would take damage, you may assign any amount of that damage to one or more Archers in her zone instead (no more than an Archer's remaining health).",
+        ua: "Якщо Yennenga мала б отримати шкоду, можете перенести будь-яку її частину на одного чи кількох Лучників у її зоні (не більше, ніж залишок здоров'я Лучника).",
+      },
+    },
+    sidekick: {
+      name: "Archer",
+      hp: 2,
+      attack: "range",
+      image: "images/archer.webp",
+      hurtImage: "images/archer_hurt.webp",
+      count: 2,
+    },
+    cards: yennengaCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  yennenga: {
+    dir: "Yennenga",
+    files: {
+      one_with_the_land: "scheme",
+      master_of_the_hunt: "scheme",
+      shield_formation: "defense",
+      pin_the_prey: "versatile",
+      point_blank: "versatile",
+      divide_and_conquer: "versatile",
+      stallion_charge: "versatile",
+      momentous_shift: "versatile",
+      surprise_volley: "attack",
+      skirmish: "versatile",
+      jaws_of_the_beast: "versatile",
+    },
+  },
   achilles: {
     dir: "Achilles",
     files: {

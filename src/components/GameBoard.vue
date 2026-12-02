@@ -573,7 +573,9 @@ const heroScale = (player) => {
 const kidImage = (player, kid) => {
   const heroId = props.players[player]?.heroId;
   if (!heroId || failedImages["kid-" + heroId]) return null;
-  return kid.image || getHero(heroId)?.sidekick?.image || null;
+  const data = getHero(heroId)?.sidekick;
+  if (data?.hurtImage && kid.hp < kid.maxHp) return data.hurtImage;
+  return kid.image || data?.image || null;
 };
 
 const initials = (heroId) =>

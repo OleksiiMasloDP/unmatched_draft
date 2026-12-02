@@ -2165,6 +2165,72 @@
       "lean": 7,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "yennenga:one-with-the-land": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "yennenga:master-of-the-hunt": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "yennenga:shield-formation": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "yennenga:pin-the-prey": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "yennenga:point-blank": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "yennenga:divide-and-conquer": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "yennenga:stallion-charge": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "yennenga:momentous-shift": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "yennenga:surprise-volley": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "yennenga:skirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "yennenga:jaws-of-the-beast": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
     }
   },
   "sidekicks": {
@@ -2409,6 +2475,13 @@
       "heroFocus": 8,
       "aggro": 2,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "yennenga": {
+      "heroFocus": 7,
+      "aggro": 1,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     },
