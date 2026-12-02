@@ -2126,6 +2126,16 @@ const api = {
     log("logSpringSwap", { player });
   },
   holmesLocked,
+  keepScheme: () => {
+    schemeBack = true;
+  },
+  swapWith: (player, mine, theirs) => {
+    const foe = other(player);
+    const spaceA = fighterSpace(player, mine);
+    setSpace(player, mine, fighterSpace(foe, theirs));
+    setSpace(foe, theirs, spaceA);
+    log("logSpringSwap", { player });
+  },
   swapHeroes: (player) => {
     const foe = other(player);
     const mine = fighterSpace(player, "hero");
@@ -2580,6 +2590,25 @@ function* endTurn() {
     activeCard = null;
     if (game.phase !== "play") return;
   }
+  if (
+    hero(me).id === "bruce-lee" &&
+    pl(me).hp > 0 &&
+    game.phase === "play" &&
+    stepOptions(me, false, 1).size
+  ) {
+    const saved = cur[me];
+    cur[me] = "hero";
+    activeCard = hero(me).passive.name;
+    const prompt = askSpace(me, "promptBruceStep", [
+      ...stepOptions(me, false, 1).keys(),
+    ]);
+    prompt.fighter = "hero";
+    prompt.skip = "gameSkip";
+    const space = yield prompt;
+    if (space) place(me, space);
+    activeCard = null;
+    cur[me] = saved;
+  }
   if (hero(me).id === "bigfoot" && pl(me).hp > 0 && game.phase === "play") {
     const zones = active.spaceById.get(fighterSpace(me, "hero")).zones;
     const foeNear = fightersOf(other(me)).some((fighter) =>
@@ -2992,11 +3021,18 @@ function* scheme(me) {
     cardId: card.id,
     act: 1,
   });
+  schemeBack = false;
   yield* runEffect(me, card, "scheme", null);
-  pl(me).discard.push(card.id);
+  if (schemeBack) {
+    pl(me).hand.push(card.id);
+    log("logAddToHand", { player: me, card: card.name, cardId: card.id });
+  } else pl(me).discard.push(card.id);
+  schemeBack = false;
   pizzaParty(me);
   return true;
 }
+
+let schemeBack = false;
 
 function* pickFighter(me, title, fighters) {
   if (fighters.length === 1) return fighters[0];

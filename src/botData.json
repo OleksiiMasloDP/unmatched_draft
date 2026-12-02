@@ -1618,6 +1618,108 @@
       "lean": 7,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "bruce-lee:nunchaku": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "bruce-lee:bring-it-on": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "bruce-lee:hoo-whaaaaa": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "bruce-lee:one-inch-punch": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "bruce-lee:taste-of-blood": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "bruce-lee:be-like-water": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 4,
+      "uses": ["defense"]
+    },
+    "bruce-lee:regroup": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bruce-lee:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bruce-lee:little-dragon": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "bruce-lee:momentous-shift": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "bruce-lee:skirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "bruce-lee:jeet-kune-do-short-lead-hook": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "bruce-lee:jeet-kune-do-high-straight-lead": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "bruce-lee:jeet-kune-do-wrist-lock": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bruce-lee:jeet-kune-do-intercepting-fist": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bruce-lee:jeet-kune-do-downward-side-kick": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bruce-lee:jeet-kune-do-corkscrew-finger-jab": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -1820,6 +1922,13 @@
       "heroFocus": 7,
       "aggro": 1,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "bruce-lee": {
+      "heroFocus": 8,
+      "aggro": 1,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     }

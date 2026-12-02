@@ -113,4 +113,7 @@ export const eventArts = {
   holmes_baker: "Sherlock Holmes/eliminate_the_impossible",
   holmes_elementary: "Sherlock Holmes/elementary",
   holmes_revolver: "Sherlock Holmes/service_revolver",
+  bruce_dojo: "Bruce Lee/bring_it_on",
+  bruce_mirrors: "Bruce Lee/hoo_whaaaaa",
+  bruce_dragon: "Bruce Lee/little_dragon",
 };

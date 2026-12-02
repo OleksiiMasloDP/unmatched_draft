@@ -1,0 +1,176 @@
+import { both, out, leave } from "../helpers.js";
+
+export const bruce_leeEvents = [
+  {
+    id: "bruce_dojo",
+    hero: "bruce-lee",
+    icon: "punch",
+    tint: "#f2b51c",
+    weight: 1,
+    title: both("The open dojo", "Відкрите додзьо"),
+    text: both(
+      "In a small dojo above a noodle shop, a lean fighter in a yellow suit is teaching a class. He stops, looks at your stance, and tells you that your style is too rigid. Then he invites you onto the mat.",
+      "У маленькому додзьо над локшинною худорлявий боєць у жовтому костюмі веде заняття. Він зупиняється, дивиться на твою стійку й каже, що твій стиль занадто скутий. А потім запрошує тебе на мат.",
+    ),
+    choices: [
+      {
+        icon: "crossedSwords",
+        label: both("Spar with him", "Провести з ним спаринг"),
+        outcomes: [
+          out(
+            3,
+            "You never land a single hit, but by the end you understand how to strike first.",
+            "Ти не завдаєш жодного удару, але під кінець розумієш, як бити першим.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "He is faster than anyone you have ever seen. You spend the lesson mostly on the floor.",
+            "Він швидший за будь-кого, кого ти бачив. Більшу частину уроку ти проводиш на підлозі.",
+            { health: -4, card: "own" },
+          ),
+        ],
+      },
+      {
+        icon: "bookPile",
+        label: both("Listen to his philosophy", "Послухати його філософію"),
+        outcomes: [
+          out(
+            3,
+            "Be like water, he says. Somehow, your wounds hurt less after that.",
+            "Будь як вода, каже він. Чомусь після цього рани болять менше.",
+            { health: 6 },
+          ),
+          out(
+            2,
+            "You do not fully understand, but you rethink one of your habits.",
+            "Ти не все розумієш, але переосмислюєш одну зі своїх звичок.",
+            { card: "own" },
+          ),
+        ],
+      },
+      {
+        icon: "monkFace",
+        label: both("Absorb what is useful", "Взяти лише корисне"),
+        remove: true,
+        gold: 0,
+        text: both(
+          "Discard what is useless, he says. You leave one old habit on the mat.",
+          "Відкинь непотрібне, каже він. Ти залишаєш одну стару звичку на маті.",
+        ),
+      },
+      leave(
+        "You bow and leave. Behind you, the class shouts in unison.",
+        "Ти вклоняєшся й ідеш. Позаду клас дружно вигукує.",
+      ),
+    ],
+  },
+  {
+    id: "bruce_mirrors",
+    hero: "bruce-lee",
+    icon: "crystalBall",
+    tint: "#e08a1a",
+    weight: 1,
+    title: both("The hall of mirrors", "Зала дзеркал"),
+    text: both(
+      "Dozens of reflections surround you, and somewhere among them a fighter is waiting. Every reflection moves at once. To find the real one, you will have to stop looking at the mirrors.",
+      "Тебе оточують десятки віддзеркалень, і десь серед них чекає боєць. Усі відображення рухаються одночасно. Щоб знайти справжнього, доведеться перестати дивитися в дзеркала.",
+    ),
+    choices: [
+      {
+        icon: "rock",
+        label: both("Close your eyes and listen", "Заплющити очі й слухати"),
+        outcomes: [
+          out(
+            3,
+            "You hear him before you see him. Your strike lands, and he nods with respect.",
+            "Ти чуєш його раніше, ніж бачиш. Твій удар влучає, і він шанобливо киває.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "You hear the wrong step. He does not miss.",
+            "Ти чуєш не той крок. Він не промахується.",
+            { health: -5 },
+          ),
+        ],
+      },
+      {
+        icon: "punch",
+        label: both("Smash the mirrors", "Розбити дзеркала"),
+        outcomes: [
+          out(
+            3,
+            "Glass rains down and the fighter is gone. Behind one mirror, a hidden purse.",
+            "Скло сиплеться, і боєць зникає. За одним із дзеркал — схований гаманець.",
+            { gold: 45 },
+          ),
+          out(2, "The glass cuts deep.", "Скло ранить глибоко.", {
+            health: -4,
+            gold: 15,
+          }),
+        ],
+      },
+      leave(
+        "You find the exit by feel and step out into daylight.",
+        "Ти навпомацки знаходиш вихід і виходиш на денне світло.",
+      ),
+    ],
+  },
+  {
+    id: "bruce_dragon",
+    hero: "bruce-lee",
+    icon: "hornedSkull",
+    tint: "#c9541a",
+    weight: 1,
+    title: both("Enter the dragon", "Вихід дракона"),
+    text: both(
+      "On an island tournament, a crowd roars as fighters take the stage one after another. A small, calm man in black waits for his turn. He tells you that the winner tonight takes home a fortune, and that he does not intend to lose.",
+      "На острівному турнірі натовп реве, поки бійці один за одним виходять на поміст. Невисокий спокійний чоловік у чорному чекає своєї черги. Він каже, що переможець цієї ночі забере статок, і що програвати він не збирається.",
+    ),
+    choices: [
+      {
+        icon: "crossedSwords",
+        label: both("Enter the tournament", "Взяти участь у турнірі"),
+        cost: 15,
+        outcomes: [
+          out(
+            3,
+            "You win three bouts before he knocks you out of the final. The prize for third place is still generous.",
+            "Ти виграєш три сутички, перш ніж він вибиває тебе у фіналі. Приз за третє місце однаково щедрий.",
+            { gold: 50, health: -3 },
+          ),
+          out(
+            2,
+            "Your first opponent is enormous. You lose, but you learn.",
+            "Твій перший суперник величезний. Ти програєш, але вчишся.",
+            { health: -5, card: "ally" },
+          ),
+        ],
+      },
+      {
+        icon: "rollingDices",
+        label: both("Bet on the small man", "Поставити на невисокого"),
+        cost: 20,
+        outcomes: [
+          out(
+            3,
+            "He wins in seconds. The bookmakers are not happy, but you are.",
+            "Він перемагає за секунди. Букмекери незадоволені, а ти — дуже.",
+            { gold: 60 },
+          ),
+          out(
+            2,
+            "He wins, but the bookmaker disappears with your money. You get a little back.",
+            "Він перемагає, але букмекер зникає з твоїми грошима. Дещо тобі вдається повернути.",
+            { gold: 25 },
+          ),
+        ],
+      },
+      leave(
+        "You leave on the last boat. The crowd's roar follows you across the water.",
+        "Ти відпливаєш останнім човном. Рев натовпу лине за тобою над водою.",
+      ),
+    ],
+  },
+];

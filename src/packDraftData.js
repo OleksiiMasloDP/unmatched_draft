@@ -38,6 +38,7 @@ import {
   beowulfCards,
   bigfootCards,
   sherlockCards,
+  bruceLeeCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -881,9 +882,48 @@ export const packDraftHeroes = [
     },
     cards: sherlockCards,
   },
+  {
+    id: "bruce-lee",
+    name: "Bruce Lee",
+    hp: 14,
+    move: 3,
+    attack: "melee",
+    image: "images/bruce_lee.webp",
+    passive: {
+      name: "Flow",
+      text: {
+        en: "At the end of your turn, you may move Bruce Lee 1 space.",
+        ua: "Наприкінці вашого ходу ви можете перемістити Bruce Lee на 1 клітинку.",
+      },
+    },
+    sidekick: null,
+    cards: bruceLeeCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "bruce-lee": {
+    dir: "Bruce Lee",
+    files: {
+      nunchaku: "scheme",
+      bring_it_on: "scheme",
+      hoo_whaaaaa: "scheme",
+      one_inch_punch: "scheme",
+      taste_of_blood: "defense",
+      be_like_water: "defense",
+      regroup: "versatile",
+      feint: "versatile",
+      little_dragon: "versatile",
+      momentous_shift: "versatile",
+      skirmish: "versatile",
+      jeet_kune_do_short_lead_hook: "attack",
+      jeet_kune_do_high_straight_lead: "attack",
+      jeet_kune_do_wrist_lock: "attack",
+      jeet_kune_do_intercepting_fist: "attack",
+      jeet_kune_do_downward_side_kick: "attack",
+      jeet_kune_do_corkscrew_finger_jab: "attack",
+    },
+  },
   "sherlock-holmes": {
     dir: "Sherlock Holmes",
     files: {

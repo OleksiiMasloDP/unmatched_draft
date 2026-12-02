@@ -168,6 +168,18 @@ function* throughMove(c, fighter, steps) {
   c.g.setFighter(c.me, previous);
 }
 
+function* takeJeetKuneDo(c) {
+  const pile = c.g
+    .discardOf(c.me)
+    .filter((id) => c.g.cardKey(id).startsWith("jeet-kune-do"));
+  if (!pile.length) return;
+  const [id] = yield c.g.askCards(c.me, "promptJeetKuneDo", pile, {
+    min: 1,
+    max: 1,
+  });
+  c.g.takeFromDiscard(c.me, id || pile[0]);
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -2718,6 +2730,151 @@ export const cardEffects = {
   "the-game-is-afoot": {
     *after(c) {
       yield* formMove(c, 3);
+    },
+  },
+
+  "bring-it-on": {
+    *scheme(c) {
+      if (!c.g.fighterDefeated(c.me, "hero")) {
+        const zone = c.g.zoneSpaceIds(c.me, "hero");
+        const foes = c.g
+          .foeFighterIds(c.me)
+          .filter((f) => zone.includes(c.g.fighterSpace(c.foe, f)));
+        if (foes.length) {
+          let target = foes[0];
+          if (foes.length > 1) {
+            const space = yield c.g.askSpace(
+              c.me,
+              "promptBringItOn",
+              foes.map((f) => c.g.fighterSpace(c.foe, f)),
+            );
+            target =
+              foes.find((f) => c.g.fighterSpace(c.foe, f) === space) || target;
+          }
+          const busy = c.g.occupiedSpaces();
+          const options = c.g
+            .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+            .filter((id) => !busy.includes(id));
+          if (options.length) {
+            const space =
+              (yield c.g.askSpace(c.me, "promptPlaceFoe", options)) ||
+              options[0];
+            c.g.placeFighter(c.foe, target, space);
+          }
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "hoo-whaaaaa": {
+    *scheme(c) {
+      yield* takeJeetKuneDo(c);
+      c.g.gainAction(1);
+    },
+  },
+
+  "one-inch-punch": {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      const near = c.g
+        .adjacentFightersTo(c.me)
+        .filter((item) => !c.g.fighterDefeated(item.owner, item.fighter));
+      c.g.setFighter(c.me, previous);
+      if (!near.length) return;
+      let target = near[0];
+      if (near.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        target =
+          near.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || target;
+      }
+      c.g.damage(target.owner, 2, target.fighter);
+      if (c.g.fighterDefeated(target.owner, target.fighter)) c.g.keepScheme();
+    },
+  },
+
+  "taste-of-blood": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (c.g.heroHp(c.me) <= 5) c.g.draw(c.me, 3);
+    },
+  },
+
+  "be-like-water": {
+    *after(c) {
+      yield* takeJeetKuneDo(c);
+    },
+  },
+
+  "little-dragon": {
+    value: (c, value) => (c.g.handSize(c.me) === 0 ? 6 : value),
+    *after(c) {
+      c.g.draw(c.me, 2);
+    },
+  },
+
+  "jeet-kune-do-short-lead-hook": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      const theirs = c.combat.fighters[c.foe];
+      if (
+        !c.g.fighterDefeated(c.me, mine) &&
+        !c.g.fighterDefeated(c.foe, theirs) &&
+        (yield c.g.askConfirm(c.me, "promptShortLeadSwap"))
+      ) {
+        c.g.swapWith(c.me, mine, theirs);
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "jeet-kune-do-high-straight-lead": {
+    value: (c, value) =>
+      c.g.movedThisTurn(c.me, c.combat.fighters[c.me]) ||
+      c.g.movedThisTurn(c.foe, c.combat.fighters[c.foe])
+        ? 5
+        : value,
+    *after(c) {
+      c.g.gainAction(1);
+    },
+  },
+
+  "jeet-kune-do-wrist-lock": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+    },
+  },
+
+  "jeet-kune-do-intercepting-fist": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *after(c) {
+      c.g.gainAction(1);
+    },
+  },
+
+  "jeet-kune-do-downward-side-kick": {
+    *after(c) {
+      if (c.g.handSize(c.foe)) c.g.discardRandom(c.foe, 1);
+      c.g.gainAction(1);
+    },
+  },
+
+  "jeet-kune-do-corkscrew-finger-jab": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!c.g.fighterDefeated(c.foe, theirs)) c.g.damage(c.foe, 1, theirs);
+      c.g.gainAction(1);
     },
   },
 
