@@ -2599,6 +2599,12 @@ function* startTurn() {
   if (hero(me).id === "ms-marvel") {
     yield* walk(me, me, 1, "promptStretchy");
   }
+  if (hero(me).id === "bloody-mary" && pl(me).hand.length === 3) {
+    activeCard = hero(me).passive.name;
+    log("logSayHerName", { player: me });
+    gainAction(1);
+    activeCard = null;
+  }
   if (hero(me).id === "leonardo") yield* teamTactics(me);
   if (hero(me).id === "nikola-tesla") yield* electricalOverflow(me);
   if (hero(me).id === "robert-muldoon") yield* offerTrap(me);
@@ -3378,7 +3384,13 @@ function* attack(me, forced = null) {
   } = picked;
   cur[me] = mine;
   cur[foe] = theirs;
-  if (forced) log("logRelentless", { player: me });
+  if (forced)
+    log(
+      forced.attackCard?.key === "bloody-reprise"
+        ? "logReprise"
+        : "logRelentless",
+      { player: me },
+    );
   else turnFlags.played[me] += 1;
   const faceUp = Boolean(cardEffects[attackCard.key]?.faceUp);
   game.combat = {
@@ -3486,6 +3498,7 @@ function* attack(me, forced = null) {
   }
 
   const combat = {
+    echo: forced?.echo ?? null,
     attacker: me,
     defender: foe,
     fighters: { [me]: mine, [foe]: theirs },
@@ -4185,8 +4198,9 @@ function* attack(me, forced = null) {
   resetFighters();
   const chaser = combat.fighters[me];
   const prey = combat.fighters[foe];
+  const chase = combat.relentless?.[me];
   if (
-    combat.relentless?.[me] &&
+    chase &&
     game.phase === "play" &&
     fightersOf(me).includes(chaser) &&
     fightersOf(foe).includes(prey)
@@ -4194,7 +4208,8 @@ function* attack(me, forced = null) {
     yield* attack(me, {
       mine: chaser,
       theirs: prey,
-      attackCard: getCard("achilles-relentless-assault"),
+      attackCard: getCard(chase.cardId || "achilles-relentless-assault"),
+      echo: chase.echo ?? null,
       freeAttack: false,
       attackToken: null,
       overheat: false,

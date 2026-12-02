@@ -30,6 +30,7 @@ import { willowEvents } from "./heroes/willow.js";
 import { buffyEvents } from "./heroes/buffy.js";
 import { achillesEvents } from "./heroes/achilles.js";
 import { yennengaEvents } from "./heroes/yennenga.js";
+import { bloodyMaryEvents } from "./heroes/bloodyMary.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -66,4 +67,5 @@ export const heroEvents = [
   ...buffyEvents,
   ...achillesEvents,
   ...yennengaEvents,
+  ...bloodyMaryEvents,
 ];

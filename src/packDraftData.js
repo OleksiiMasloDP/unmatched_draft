@@ -46,6 +46,7 @@ import {
   buffyCards,
   achillesCards,
   yennengaCards,
+  bloodyMaryCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1086,9 +1087,44 @@ export const packDraftHeroes = [
     },
     cards: yennengaCards,
   },
+  {
+    id: "bloody-mary",
+    name: "Bloody Mary",
+    hp: 16,
+    move: 3,
+    attack: "melee",
+    image: "images/bloody_mary.webp",
+    sidekick: null,
+    passive: {
+      name: "Say her name",
+      text: {
+        en: "At the start of your turn, if you have exactly 3 cards in hand, gain 1 action.",
+        ua: "На початку вашого ходу, якщо у вас у руці рівно 3 карти, отримайте 1 дію.",
+      },
+    },
+    cards: bloodyMaryCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "bloody-mary": {
+    dir: "BloodyMary",
+    files: {
+      closer_than_she_appears: "scheme",
+      mirror_image: "defense",
+      stolen_memories: "scheme",
+      trick_of_the_light: "versatile",
+      evade: "defense",
+      feint: "versatile",
+      jump_scare: "versatile",
+      broken_glass: "versatile",
+      infinity_mirror: "versatile",
+      bloody_requiem: "attack",
+      out_of_the_mirror: "attack",
+      ghostly_touch: "attack",
+      speak_three_times: "attack",
+    },
+  },
   yennenga: {
     dir: "Yennenga",
     files: {
@@ -2012,6 +2048,25 @@ function expandDeck(hero) {
 }
 
 export const virtualCards = [
+  {
+    id: "bloody-mary-bloody-reprise",
+    key: "bloody-reprise",
+    heroId: "bloody-mary",
+    kind: "hero",
+    sidekick: null,
+    member: null,
+    emblem: null,
+    name: "Bloody Reprise",
+    type: "attack",
+    value: 0,
+    boost: 0,
+    virtual: true,
+    text: {
+      en: "If your opponent played a card against Bloody Requiem, this attack's value is that card's printed value.",
+      ua: "Якщо супротивник зіграв карту проти Bloody Requiem, значення цієї атаки дорівнює надрукованому значенню тієї карти.",
+    },
+    image: encodeURI("images/cards/BloodyMary/bloody_requiem.webp"),
+  },
   {
     id: "achilles-relentless-assault",
     key: "relentless-assault",

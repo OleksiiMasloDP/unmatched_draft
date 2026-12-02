@@ -137,4 +137,7 @@ export const eventArts = {
   yennenga_stallion: "Yennenga/stallion_charge",
   yennenga_hunt: "Yennenga/master_of_the_hunt",
   yennenga_volley: "Yennenga/surprise_volley",
+  mary_mirror: "BloodyMary/closer_than_she_appears",
+  mary_corridor: "BloodyMary/trick_of_the_light",
+  mary_glass: "BloodyMary/broken_glass",
 };

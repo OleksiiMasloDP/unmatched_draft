@@ -1524,6 +1524,10 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptStolenDiscard": {
+        const n = prompt.params?.n ?? 0;
+        return n >= 2 || game.players[bot].hp <= n;
+      }
       case "promptDayOfDoom": {
         const kid = (game.players[bot].sidekicks || []).find(
           (item) => !item.down,
@@ -1588,6 +1592,13 @@ export function useBot(options = {}) {
         }
         const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
         return best && has(best[0]) ? best[0] : values[0];
+      }
+      case "promptBrokenGlass": {
+        const cards = game.combat?.cardIds || {};
+        const foeCard = getCard(cards[other(bot)]);
+        const diff = (foeCard?.value ?? 0) - 3;
+        if (foeCard && Math.abs(diff) === 1) return String(diff);
+        return game.combat?.attacker === bot ? "1" : has("1") ? "1" : values[0];
       }
       case "promptShield":
       case "promptWarKing":

@@ -3349,6 +3349,181 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "closer-than-she-appears": {
+    *scheme(c) {
+      yield* heroMove(c, 1);
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+    },
+  },
+
+  "mirror-image": {
+    value: (c, value) => {
+      const card = c.combat.cards[c.foe];
+      return card ? (card.value ?? 0) : value;
+    },
+  },
+
+  "stolen-memories": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const [pick] = yield c.g.askCards(c.me, "promptStolenPick", hand, {
+        min: 1,
+        max: 1,
+      });
+      const id = hand.includes(pick) ? pick : hand[0];
+      const boost = c.g.cardBoost(id) || 0;
+      const prompt = c.g.askConfirm(c.foe, "promptStolenDiscard");
+      prompt.params = { n: boost, card: c.g.cardName(id) };
+      if (yield prompt) {
+        c.g.discardFromHand(c.foe, id);
+        return;
+      }
+      if (boost && !c.g.fighterDefeated(c.foe, "hero")) {
+        c.g.damage(c.foe, boost, "hero");
+      }
+    },
+  },
+
+  "trick-of-the-light": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const target = c.combat.fighters[c.foe];
+      if (!target || c.g.fighterDefeated(c.foe, target)) return;
+      const busy = [...c.g.fightersOf(c.me)]
+        .map((fighter) => c.g.fighterSpace(c.me, fighter))
+        .concat(
+          c.g
+            .fightersOf(c.foe)
+            .map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+        );
+      const spaces = c.g
+        .linksOf(c.foe, target)
+        .filter((id) => !busy.includes(id));
+      if (!spaces.length) return;
+      const prompt = c.g.askSpace(c.me, "promptTrickOfLight", spaces);
+      prompt.skip = "gameSkip";
+      prompt.fighter = "hero";
+      const space = yield prompt;
+      if (space && spaces.includes(space)) {
+        c.g.placeFighter(c.me, "hero", space);
+      }
+    },
+  },
+
+  "jump-scare": {
+    value: (c, value) => (c.g.sharesStartZone(c.me, "hero") ? value : 6),
+  },
+
+  "broken-glass": {
+    *during(c) {
+      const pick = yield c.g.askChoice(c.me, "promptBrokenGlass", [
+        { value: "0", label: "gameGlassKeep" },
+        { value: "1", label: "gameGlassUp" },
+        { value: "-1", label: "gameGlassDown" },
+      ]);
+      const delta = Number(pick) || 0;
+      c.combat.glass = { ...(c.combat.glass || {}), [c.me]: delta };
+    },
+    value: (c, value) => value + (c.combat.glass?.[c.me] || 0),
+    *after(c) {
+      const values = c.combat.values || {};
+      if (values[c.me] === undefined || values[c.me] !== values[c.foe]) return;
+      c.g.draw(c.me, 1);
+      const target = c.combat.fighters[c.foe];
+      if (target && !c.g.fighterDefeated(c.foe, target)) {
+        c.g.damage(c.foe, 2, target);
+      }
+    },
+  },
+
+  "infinity-mirror": {
+    *after(c) {
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        const fighter = c.combat.fighters[owner];
+        if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+          options.push({ owner, fighter });
+        }
+      }
+      if (!options.length) return;
+      let pick = options[0];
+      if (options.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptSkirmishPick",
+          options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        pick =
+          options.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || pick;
+      }
+      if (pick.owner === c.me) {
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, pick.fighter);
+        yield* c.g.walk(c.me, c.me, 4, "promptMoveSpace", {
+          fighter: pick.fighter,
+        });
+        c.g.setFighter(c.me, previous);
+      } else {
+        yield* c.g.walk(c.me, c.foe, 4, "promptMoveFoe", {
+          fighter: pick.fighter,
+        });
+      }
+    },
+  },
+
+  "bloody-requiem": {
+    *after(c) {
+      if (c.combat.attacker !== c.me) return;
+      const card = c.combat.cards[c.foe];
+      c.combat.relentless = {
+        ...(c.combat.relentless || {}),
+        [c.me]: {
+          cardId: "bloody-mary-bloody-reprise",
+          echo: card ? (card.value ?? 0) : null,
+        },
+      };
+    },
+  },
+
+  "bloody-reprise": {
+    value: (c, value) => (c.combat.echo === null ? value : c.combat.echo),
+  },
+
+  "out-of-the-mirror": {
+    *during(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const id = hand[Math.floor(Math.random() * hand.length)];
+      const boost = c.g.cardBoost(id) || 0;
+      c.g.discardFromHand(c.foe, id);
+      c.combat.mirror = { ...(c.combat.mirror || {}), [c.me]: boost };
+    },
+    value: (c, value) => value + (c.combat.mirror?.[c.me] || 0),
+    *after(c) {
+      if (c.g.isTurnOf(c.me) && c.g.actionsTaken(c.me) === 3) c.g.draw(c.me, 1);
+    },
+  },
+
+  "ghostly-touch": {
+    canBoost: () => true,
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (c.g.isTurnOf(c.me) && c.g.actionsTaken(c.me) === 3) {
+        c.g.heal(c.me, 3, "hero");
+      }
+    },
+  },
+
+  "speak-three-times": {
+    value: (c, value) =>
+      c.g.isTurnOf(c.me) && c.g.actionsTaken(c.me) === 3 ? 7 : value,
+  },
+
   "one-with-the-land": {
     *scheme(c) {
       for (const fighter of c.g.fightersOf(c.me)) {

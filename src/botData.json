@@ -2231,6 +2231,84 @@
       "lean": 6,
       "boostWill": 3,
       "uses": ["attack", "defense"]
+    },
+    "bloody-mary:closer-than-she-appears": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "bloody-mary:mirror-image": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "bloody-mary:stolen-memories": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "bloody-mary:trick-of-the-light": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "bloody-mary:evade": {
+      "importance": 4,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "bloody-mary:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bloody-mary:jump-scare": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bloody-mary:broken-glass": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bloody-mary:infinity-mirror": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bloody-mary:bloody-requiem": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "bloody-mary:out-of-the-mirror": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bloody-mary:ghostly-touch": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bloody-mary:speak-three-times": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2477,6 +2555,13 @@
       "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4
+    },
+    "bloody-mary": {
+      "heroFocus": 7,
+      "aggro": 2,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 3
     },
     "yennenga": {
       "heroFocus": 7,
