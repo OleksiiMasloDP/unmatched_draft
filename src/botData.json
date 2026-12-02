@@ -1540,6 +1540,84 @@
       "lean": 8,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "sherlock-holmes:administer-aid": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "sherlock-holmes:master-of-disguise": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "sherlock-holmes:confirm-suspicion": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "sherlock-holmes:eliminate-the-impossible": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "sherlock-holmes:elementary": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "sherlock-holmes:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "sherlock-holmes:study-methods": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "sherlock-holmes:deduce-strategy": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "sherlock-holmes:education-never-ends": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "sherlock-holmes:fixed-point-in-a-changing-age": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "sherlock-holmes:counterpunch": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "sherlock-holmes:the-game-is-afoot": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "sherlock-holmes:service-revolver": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -1732,6 +1810,13 @@
       "refill": 4
     },
     "bigfoot": {
+      "heroFocus": 7,
+      "aggro": 1,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "sherlock-holmes": {
       "heroFocus": 7,
       "aggro": 1,
       "kidFear": 0.3,

@@ -7,6 +7,7 @@ const SECRETS_KEY = "a-magician-never-reveals-his-secrets";
 // A Magician Never Reveals His Secrets, він може розкрити її й скасувати ефект.
 // Повертає true, якщо ефект діє далі.
 function* lookAtFoeHand(c) {
+  if (c.g.holmesLocked(c.me, c.card)) return true;
   const secret = c.g
     .handOf(c.foe)
     .find((id) => c.g.cardKey(id) === SECRETS_KEY);
@@ -173,6 +174,7 @@ function cancelOpponentCard(c) {
   if (!targetCard) return;
   if (
     c.g.hero(target).id === "winter-soldier" ||
+    c.g.holmesLocked(target, targetCard) ||
     cardEffects[targetCard.key]?.uncancelable
   ) {
     c.g.log("logCantCancel", { card: targetCard.name });
@@ -2553,6 +2555,169 @@ export const cardEffects = {
         if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
         c.g.damage(item.owner, 1, item.fighter);
       }
+    },
+  },
+
+  "administer-aid": {
+    *scheme(c) {
+      const watson = c.g.sidekicksOf(c.me)[0];
+      if (
+        watson &&
+        !c.g.fighterDefeated(c.me, watson) &&
+        !c.g.fighterDefeated(c.me, "hero")
+      ) {
+        const busy = c.g.occupiedSpaces();
+        const options = c.g
+          .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+          .filter((id) => !busy.includes(id));
+        if (options.length) {
+          const space =
+            (yield c.g.askSpace(c.me, "promptPlaceAny", options)) || options[0];
+          c.g.placeFighter(c.me, watson, space);
+        }
+      }
+      c.g.heal(c.me, 1, "hero");
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "master-of-disguise": {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (c.g.fighterDefeated(c.foe, "hero")) return;
+      c.g.swapHeroes(c.me);
+      c.g.damage(c.foe, 1, "hero");
+    },
+  },
+
+  "confirm-suspicion": {
+    *scheme(c) {
+      const pick = yield c.g.askChoice(
+        c.me,
+        "promptNameValue",
+        Array.from({ length: 10 }, (_, n) => ({
+          value: String(n),
+          label: String(n),
+        })),
+      );
+      const named = Number(pick ?? 0);
+      c.g.log("logNameValue", { player: c.me, n: named });
+      const hand = c.g.handOf(c.foe);
+      const matching = hand.filter((id) => c.g.cardValue(id) === named);
+      if (matching.length) {
+        const [id] = yield c.g.askCards(
+          c.foe,
+          "promptSuspicionDiscard",
+          matching,
+          {
+            min: 1,
+            max: 1,
+          },
+        );
+        const chosen = id || matching[0];
+        const boost = c.g.cardBoost(chosen);
+        c.g.discardFromHand(c.foe, chosen);
+        if (boost > 0) c.g.damage(c.foe, boost, "hero");
+        return;
+      }
+      if (!hand.length) return;
+      c.g.log("logRevealHandAll", { player: c.foe });
+      yield c.g.askCards(c.me, "promptLookHand", hand, {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
+    },
+  },
+
+  "eliminate-the-impossible": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const [id] = yield c.g.askCards(c.me, "promptSultansPick", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, id || hand[0]);
+    },
+  },
+
+  elementary: {
+    predict: true,
+    *during(c) {
+      const foeCard = c.combat.cards[c.foe];
+      const guess = c.combat.predicted?.[c.me];
+      if (!foeCard || guess === null || guess === undefined) return;
+      if ((foeCard.value ?? -1) !== guess) {
+        c.g.log("logPredictMiss", { player: c.me });
+        return;
+      }
+      c.g.log("logPredictHit", { player: c.me });
+      cancelOpponentCard(c);
+      c.combat.elementary = { ...(c.combat.elementary || {}), [c.me]: true };
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.elementary?.[c.me]),
+  },
+
+  "study-methods": {
+    *after(c) {
+      if (!c.combat.won[c.me] || !c.g.handSize(c.foe)) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      yield c.g.askCards(c.me, "promptLookHand", c.g.handOf(c.foe), {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
+    },
+  },
+
+  "deduce-strategy": {
+    *during(c) {
+      if (!c.combat.cards[c.foe]) return;
+      if (!(yield c.g.askConfirm(c.me, "promptDeduce"))) return;
+      c.combat.deduce = { ...(c.combat.deduce || {}), [c.me]: true };
+    },
+    foeBase: (c, card) =>
+      c.combat.deduce?.[c.me] && !c.g.isTurnOf(c.me) ? card.boost || 0 : null,
+    foeValue: (c, card, value) =>
+      c.combat.deduce?.[c.me] && c.g.isTurnOf(c.me) ? card.boost || 0 : value,
+  },
+
+  "education-never-ends": {
+    *after(c) {
+      if (c.combat.won[c.me]) c.g.draw(c.foe, 1);
+      else c.g.draw(c.me, 2);
+    },
+  },
+
+  "fixed-point-in-a-changing-age": {
+    *after(c) {
+      const watson = c.g.sidekicksOf(c.me)[0];
+      if (!watson || c.g.fighterDefeated(c.me, watson)) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      if (!links.includes(c.g.fighterSpace(c.me, watson))) return;
+      c.g.heal(c.me, 1, "hero");
+      c.g.heal(c.me, 1, watson);
+    },
+  },
+
+  counterpunch: {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      if (links.includes(c.g.fighterSpace(c.foe, theirs))) {
+        c.g.damage(c.foe, 2, theirs);
+      }
+    },
+  },
+
+  "the-game-is-afoot": {
+    *after(c) {
+      yield* formMove(c, 3);
     },
   },
 

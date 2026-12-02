@@ -37,6 +37,7 @@ import {
   angelCards,
   beowulfCards,
   bigfootCards,
+  sherlockCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -857,9 +858,50 @@ export const packDraftHeroes = [
     },
     cards: bigfootCards,
   },
+  {
+    id: "sherlock-holmes",
+    name: "Sherlock Holmes",
+    hp: 16,
+    move: 2,
+    attack: "melee",
+    image: "images/sherlock.webp",
+    passive: {
+      name: "Mind Palace",
+      text: {
+        en: "Effects on HOLMES and DR. WATSON cards cannot be canceled by an opponent. Effects on ANY cards can be canceled.",
+        ua: "Ефекти на картах HOLMES і DR. WATSON супротивник не може скасувати. Ефекти на картах ANY можна скасувати.",
+      },
+    },
+    sidekick: {
+      name: "Dr. Watson",
+      hp: 8,
+      attack: "range",
+      image: "images/watson.webp",
+      count: 1,
+    },
+    cards: sherlockCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "sherlock-holmes": {
+    dir: "Sherlock Holmes",
+    files: {
+      administer_aid: "scheme",
+      master_of_disguise: "scheme",
+      confirm_suspicion: "scheme",
+      eliminate_the_impossible: "scheme",
+      elementary: "defense",
+      feint: "versatile",
+      study_methods: "versatile",
+      deduce_strategy: "versatile",
+      education_never_ends: "versatile",
+      fixed_point_in_a_changing_age: "versatile",
+      counterpunch: "versatile",
+      the_game_is_afoot: "attack",
+      service_revolver: "attack",
+    },
+  },
   bigfoot: {
     dir: "Bigfoot",
     files: {

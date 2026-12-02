@@ -384,6 +384,14 @@ function setOver(winner) {
   log("logWins", { player: winner });
 }
 
+const holmesLocked = (player, card) =>
+  Boolean(
+    card &&
+    hero(player)?.id === "sherlock-holmes" &&
+    card.heroId === "sherlock-holmes" &&
+    card.kind !== "any",
+  );
+
 const defeatDeferred = (player, fighter) =>
   Boolean(
     game.combat?.rescue?.[player] && game.combat.fighters[player] === fighter,
@@ -1681,6 +1689,10 @@ const api = {
   spaceOf,
   fighterSpace,
   cardBoost: (id) => getCard(id).boost,
+  cardValue: (id) => {
+    const card = getCard(id);
+    return card.type === "scheme" ? null : card.value;
+  },
   putOnDeckTop: (player, id) => {
     const target = pl(player);
     target.hand.splice(target.hand.indexOf(id), 1);
@@ -2111,6 +2123,14 @@ const api = {
     const spaceA = fighterSpace(player, a);
     setSpace(player, a, fighterSpace(player, b));
     setSpace(player, b, spaceA);
+    log("logSpringSwap", { player });
+  },
+  holmesLocked,
+  swapHeroes: (player) => {
+    const foe = other(player);
+    const mine = fighterSpace(player, "hero");
+    setSpace(player, "hero", fighterSpace(foe, "hero"));
+    setSpace(foe, "hero", mine);
     log("logSpringSwap", { player });
   },
   memberName: (player, fighter) =>
@@ -3149,6 +3169,20 @@ function* attack(me) {
     pl(foe).hand.splice(pl(foe).hand.indexOf(defenseCard.id), 1);
     turnFlags.played[foe] += 1;
   }
+  let predicted = null;
+  if (defenseCard && cardEffects[defenseCard.key]?.predict) {
+    game.combat.revealed[foe] = defenseCard.id;
+    const pick = yield askChoice(
+      foe,
+      "promptElementary",
+      Array.from({ length: 10 }, (_, n) => ({
+        value: String(n),
+        label: String(n),
+      })),
+    );
+    predicted = Number(pick ?? 0);
+    log("logPredict", { player: foe, n: predicted });
+  }
   const defenseToken = defenseCard ? yield* offerBoostToken(foe, theirs) : null;
   game.combat.token[foe] = defenseToken;
   game.combat.defense = defenseCard ? "card" : "none";
@@ -3187,6 +3221,7 @@ function* attack(me) {
     attacker: me,
     defender: foe,
     fighters: { [me]: mine, [foe]: theirs },
+    predicted: { [foe]: predicted },
     memberAtPlay: {
       [me]: fighterName(me, mine),
       [foe]: theirs ? fighterName(foe, theirs) : null,
@@ -3380,6 +3415,7 @@ function* attack(me) {
       if (
         targetCard &&
         hero(target).id !== "winter-soldier" &&
+        !holmesLocked(target, targetCard) &&
         !cardEffects[targetCard.key]?.uncancelable
       ) {
         combat.canceled[target] = true;
@@ -3398,15 +3434,23 @@ function* attack(me) {
     if (!card) continue;
     let value = card.value;
     const effect = cardEffects[card.key];
+    const otherCard = combat.cards[other(player)];
+    const otherEffect = otherCard && cardEffects[otherCard.key];
+    if (otherEffect?.foeBase && !combat.canceled[other(player)]) {
+      const base = otherEffect.foeBase(
+        context(other(player), otherCard, combat),
+        card,
+      );
+      if (base !== null && base !== undefined) value = base;
+    }
     if (effect?.value && !combat.canceled[player]) {
       value = effect.value(context(player, card, combat), value);
     }
-    const otherCard = combat.cards[other(player)];
-    const otherEffect = otherCard && cardEffects[otherCard.key];
     if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
       value = otherEffect.foeValue(
         context(other(player), otherCard, combat),
         card,
+        value,
       );
     }
     if (locked[player]) value = lockedTo(player, card);

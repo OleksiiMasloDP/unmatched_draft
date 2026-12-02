@@ -110,4 +110,7 @@ export const eventArts = {
   bigfoot_tracks: "Bigfoot/crash_through_the_trees",
   bigfoot_jackalope: "Bigfoot/jackalope_horns",
   bigfoot_hoax: "Bigfoot/hoax",
+  holmes_baker: "Sherlock Holmes/eliminate_the_impossible",
+  holmes_elementary: "Sherlock Holmes/elementary",
+  holmes_revolver: "Sherlock Holmes/service_revolver",
 };

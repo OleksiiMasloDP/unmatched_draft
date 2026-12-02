@@ -352,6 +352,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-39",
+      name: "Sherlock Holmes Deck",
+      heroId: "sherlock-holmes",
+      cardIds: allCards
+        .filter((card) => card.heroId === "sherlock-holmes")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

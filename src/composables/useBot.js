@@ -1473,6 +1473,11 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptDeduce": {
+        const id = game.combat?.cardIds?.[other(bot)];
+        const card = id ? getCard(id) : null;
+        return Boolean(card && (card.boost || 0) < (card.value || 0));
+      }
       case "promptHellCycle":
         return (game.players[bot].hellfire || 0) >= 1;
       default:
@@ -1486,6 +1491,29 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptElementary":
+      case "promptNameValue": {
+        const foeState = game.players[other(bot)];
+        const pool = [
+          ...(foeState?.deck || []),
+          ...(foeState?.hand || []),
+          ...(foeState?.discard || []),
+        ]
+          .map(getCard)
+          .filter(
+            (card) =>
+              card &&
+              card.type !== "scheme" &&
+              (prompt.title === "promptNameValue" || card.type !== "defense"),
+          );
+        const counts = {};
+        for (const card of pool) {
+          const n = String(card.value ?? 0);
+          counts[n] = (counts[n] || 0) + 1;
+        }
+        const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        return best && has(best[0]) ? best[0] : values[0];
+      }
       case "promptWarKing":
       case "promptHornSpend":
         return values[values.length - 1];
