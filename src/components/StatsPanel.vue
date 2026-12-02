@@ -14,36 +14,48 @@
     </div>
 
     <template v-if="tab === 'rogue'">
-      <p class="sp-note">{{ L.rogueNote }}</p>
-      <slot name="rogue"></slot>
+      <section class="sp-block">
+        <h3 class="sp-bh">{{ L.statTabs.rogue }}</h3>
+        <p class="sp-note">{{ L.rogueNote }}</p>
+        <slot name="rogue"></slot>
+      </section>
     </template>
 
     <template v-else-if="tab !== 'league'">
-      <p v-if="L.xpRate[tab]" class="sp-note">{{ L.xpRate[tab] }}</p>
-      <div class="sp-kpis">
-        <div class="sp-kpi">
-          <b>{{ view.wins }}</b><span>{{ L.wins }}</span>
+      <section class="sp-block">
+        <h3 class="sp-bh">{{ L.summary }}</h3>
+        <p v-if="L.xpRate[tab]" class="sp-note">{{ L.xpRate[tab] }}</p>
+        <div class="sp-kpis">
+          <div class="sp-kpi">
+            <b>{{ view.wins }}</b><span>{{ L.wins }}</span>
+          </div>
+          <div class="sp-kpi">
+            <b>{{ view.losses }}</b><span>{{ L.losses }}</span>
+          </div>
+          <div class="sp-kpi">
+            <b>{{ rate(view.wins, view.wins + view.losses) }}%</b
+            ><span>{{ L.winrate }}</span>
+          </div>
+          <div v-if="tab !== 'modes'" class="sp-kpi">
+            <b>{{ view.dealt }}</b><span>{{ L.damage }}</span>
+          </div>
         </div>
-        <div class="sp-kpi">
-          <b>{{ view.losses }}</b><span>{{ L.losses }}</span>
-        </div>
-        <div class="sp-kpi">
-          <b>{{ rate(view.wins, view.wins + view.losses) }}%</b
-          ><span>{{ L.winrate }}</span>
-        </div>
-        <div v-if="tab !== 'modes'" class="sp-kpi">
-          <b>{{ view.dealt }}</b><span>{{ L.damage }}</span>
-        </div>
-      </div>
+      </section>
       <StatFeature
         :sign="signature(view.heroes)"
         :streak="streakOf(view)"
         :L="L"
       />
-      <p v-if="!view.heroes.length" class="sp-note">{{ L.noStats }}</p>
-      <FighterCard v-else :rows="view.heroes" :L="L" />
-      <template v-if="tab === 'players' && view.foes && view.foes.length">
-        <h3 class="sp-h">{{ L.frequentOpponents }}</h3>
+      <section class="sp-block">
+        <h3 class="sp-bh">{{ L.fighterStats }}</h3>
+        <p v-if="!view.heroes.length" class="sp-note">{{ L.noStats }}</p>
+        <FighterCard v-else :rows="view.heroes" :L="L" />
+      </section>
+      <section
+        v-if="tab === 'players' && view.foes && view.foes.length"
+        class="sp-block"
+      >
+        <h3 class="sp-bh">{{ L.frequentOpponents }}</h3>
         <div class="sp-foes">
           <router-link
             v-for="foe in foesShown"
@@ -82,27 +94,38 @@
         >
           {{ foesAll ? L.tl.showLess : L.tl.showAll }}
         </button>
-      </template>
-      <slot name="battles" :mode="tab === 'players' ? 'online' : 'packDraft'">
-      </slot>
+      </section>
+      <section v-if="$slots.battles" class="sp-block">
+        <h3 class="sp-bh">{{ L.tabs.history }}</h3>
+        <slot
+          name="battles"
+          :mode="tab === 'players' ? 'online' : 'packDraft'"
+        ></slot>
+      </section>
     </template>
 
     <template v-else>
       <template v-if="data.league">
-        <div class="sp-kpis">
-          <div class="sp-kpi">
-            <b>{{ leagueView.wins }}</b><span>{{ L.wins }}</span>
+        <section class="sp-block">
+          <h3 class="sp-bh">{{ L.summary }}</h3>
+          <div class="sp-kpis">
+            <div class="sp-kpi">
+              <b>{{ leagueView.wins }}</b><span>{{ L.wins }}</span>
+            </div>
+            <div class="sp-kpi">
+              <b>{{ leagueView.losses }}</b><span>{{ L.losses }}</span>
+            </div>
+            <div class="sp-kpi">
+              <b>{{ rate(leagueView.wins, leagueView.games) }}%</b
+              ><span>{{ L.winrate }}</span>
+            </div>
           </div>
-          <div class="sp-kpi">
-            <b>{{ leagueView.losses }}</b><span>{{ L.losses }}</span>
-          </div>
-          <div class="sp-kpi">
-            <b>{{ rate(leagueView.wins, leagueView.games) }}%</b
-            ><span>{{ L.winrate }}</span>
-          </div>
-        </div>
+        </section>
         <StatFeature :sign="signature(leagueView.heroes)" :L="L" />
-        <FighterCard :rows="leagueView.heroes" :L="L" />
+        <section class="sp-block">
+          <h3 class="sp-bh">{{ L.fighterStats }}</h3>
+          <FighterCard :rows="leagueView.heroes" :L="L" />
+        </section>
         <div class="sp-sum">
           <b>{{ data.league.username }}</b>
           <span v-if="data.league.rating"
@@ -338,8 +361,8 @@ const view = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  padding: 3px;
-  margin-bottom: 12px;
+  padding: 4px;
+  margin-bottom: 14px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
   border-radius: 10px;
   background: rgba(2, 6, 23, 0.55);
@@ -367,11 +390,35 @@ const view = computed(() => {
 }
 
 .sp-tab.on {
-  color: var(--strong, #fff);
-  background: rgba(148, 163, 184, 0.22);
-  box-shadow:
-    inset 0 -2px 0 var(--acc, #facc15),
-    0 1px 3px rgba(0, 0, 0, 0.4);
+  color: #0b1220;
+  background: #e2e8f0;
+}
+
+.sp-block {
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.sp-bh {
+  margin: 0 0 14px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.sp-block .sp-kpis {
+  margin-bottom: 0;
+}
+
+.sp-block .sp-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .sp-chip {

@@ -52,15 +52,14 @@
               :badges="badges"
             />
           </div>
-          <section class="pp-box">
-            <h2>{{ L.tabs.stats }}</h2>
+          <section class="pp-stats">
             <StatsPanel
               v-if="card.data"
               :data="card.data"
               :L="L"
               :prefs="card"
             />
-            <p v-else class="pp-note">{{ L.hiddenStats }}</p>
+            <p v-else class="pp-box pp-note">{{ L.hiddenStats }}</p>
           </section>
         </div>
 
@@ -342,6 +341,10 @@ const goBack = () => {
 
 .pp-cardbox {
   padding: 6px 6px 30px;
+}
+
+.pp-stats {
+  min-width: 0;
 }
 
 .pp-box {

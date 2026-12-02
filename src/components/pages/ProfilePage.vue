@@ -174,7 +174,7 @@
             </div>
           </section>
 
-          <section v-else-if="tab === 'stats'" class="pf-card">
+          <section v-else-if="tab === 'stats'" class="pf-stats">
             <StatsPanel
               :data="statsData"
               :L="L"
@@ -186,7 +186,6 @@
                 <RogueRuns :history="rogueHistory" />
               </template>
               <template #battles="{ mode }">
-                <h3 class="sp-h">{{ L.tabs.history }}</h3>
                 <p v-if="!battlesOf(mode).length" class="pf-bio">
                   {{ L.noBattles }}
                 </p>
@@ -538,7 +537,7 @@
               </div>
             </div>
           </section>
-          <div class="pf-card pf-wide pf-account">
+          <div v-if="tab === 'overview'" class="pf-card pf-wide pf-account">
             <div>
               <h2 class="pf-h">{{ L.account }}</h2>
               <p class="pf-note">{{ user.email }}</p>
