@@ -789,9 +789,36 @@ export function useBot(options = {}) {
     );
   };
 
+  const SCHEME_GATES = {
+    "into-the-woods": () => false,
+    nunchaku: (bot) =>
+      handOf(bot).filter((card) => /^jeet-kune-do/.test(card.key)).length >= 2,
+    "one-inch-punch": (bot) => {
+      const hero = fightersOf(bot).find((item) => item.isHero);
+      if (!hero) return false;
+      const near = distances(hero.space);
+      return fightersOf(other(bot)).some(
+        (foe) => near.get(foe.space) === 1 && foe.hp <= 2,
+      );
+    },
+    "lord-kiso-s-final-stand": (bot) => {
+      const hero = fightersOf(bot).find((item) => item.isHero);
+      const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
+      return (
+        (hero && (hero.max ?? hero.hp) - hero.hp >= 2) ||
+        (foeHero && foeHero.hp <= 5)
+      );
+    },
+  };
+  const schemeOk = (card, bot) =>
+    usesAllowed(card, "scheme") &&
+    (weightsOf(bot).schemeGates === false ||
+      !SCHEME_GATES[card.key] ||
+      SCHEME_GATES[card.key](bot));
+
   const bestScheme = (bot) =>
     handOf(bot)
-      .filter((card) => card.type === "scheme" && usesAllowed(card, "scheme"))
+      .filter((card) => card.type === "scheme" && schemeOk(card, bot))
       .reduce(
         (best, card) => {
           const value = schemeValue(card, bot);
@@ -1358,6 +1385,8 @@ export function useBot(options = {}) {
     }
     if (title === "promptSchemeCard") {
       if (!options.length) return [];
+      const allowed = options.filter((card) => schemeOk(card, bot));
+      if (allowed.length) options = allowed;
       const fire = riderScheme(options, bot);
       if (fire) return [fire.id];
       if (
@@ -1635,8 +1664,10 @@ export function useBot(options = {}) {
         const n = Math.min(values.length - 1, 3, Math.max(0, mine - 4));
         return foes ? String(n) : "0";
       }
-      case "promptKisoChoice":
-        return missing >= 2 ? "heal" : "action";
+      case "promptKisoChoice": {
+        const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
+        return foeHero && foeHero.hp <= 5 && missing < 4 ? "action" : "heal";
+      }
       case "promptUtilityBelt":
         if (missing >= 1 && has("heal")) return "heal";
         return hand < 5 && has("draw") ? "draw" : "move";
@@ -1977,7 +2008,7 @@ export function useBot(options = {}) {
     ) {
       const gains = search.schemeGains(bot);
       for (const [id, value] of gains) {
-        if (!usesAllowed(getCard(id), "scheme")) continue;
+        if (!schemeOk(getCard(id), bot)) continue;
         if (value > gain) {
           gain = value;
           found = { card: getCard(id), value: schemeValue(getCard(id), bot) };

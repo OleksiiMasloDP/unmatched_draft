@@ -1725,8 +1725,8 @@
     "little-red:into-the-woods": {
       "importance": 5,
       "lean": 5,
-      "boostWill": 2,
-      "uses": ["scheme"]
+      "boostWill": 7,
+      "uses": ["boostAttack", "boostManeuver"]
     },
     "little-red:a-grimm-tale": {
       "importance": 5,
