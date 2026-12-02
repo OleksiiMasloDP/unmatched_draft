@@ -3710,6 +3710,12 @@ function* attack(me) {
 
   pizzaParty(me);
 
+  if (game.phase === "play" && hero(me).id === "angel" && !combat.won[me]) {
+    activeCard = hero(me).passive.name;
+    draw(me, 1);
+    activeCard = null;
+  }
+
   if (
     game.phase === "play" &&
     hero(me).id === "cloak-dagger" &&

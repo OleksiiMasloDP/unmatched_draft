@@ -2242,6 +2242,93 @@ export const cardEffects = {
     },
   },
 
+  "haunted-by-the-faces": {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const options = c.g.zoneSpacesFor(c.me, mine);
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPlaceZone", options);
+      if (space) c.g.placeFighter(c.me, mine, space);
+    },
+  },
+
+  "killer-of-the-dead": {
+    *scheme(c) {
+      const faith = c.g.sidekicksOf(c.me)[0];
+      if (!faith || c.g.fighterDefeated(c.me, faith)) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, faith));
+      const near = c.g
+        .foeFighterIds(c.me)
+        .filter((f) => links.includes(c.g.fighterSpace(c.foe, f)));
+      if (!near.length) return;
+      let target = near[0];
+      if (near.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          near.map((f) => c.g.fighterSpace(c.foe, f)),
+        );
+        target =
+          near.find((f) => c.g.fighterSpace(c.foe, f) === space) || target;
+      }
+      c.g.damage(c.foe, 2, target);
+    },
+  },
+
+  "the-rogue-slayer": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      const faith = mine !== "hero" ? mine : c.g.sidekicksOf(c.me)[0];
+      if (!faith || c.g.fighterDefeated(c.me, faith)) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, faith));
+      const near = c.g
+        .foeFighterIds(c.me)
+        .filter((f) => links.includes(c.g.fighterSpace(c.foe, f)));
+      for (const fighter of near) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        c.g.damage(c.foe, 1, fighter);
+      }
+    },
+  },
+
+  brooding: {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (!c.g.fighterDefeated(c.foe, theirs)) c.g.damage(c.foe, 1, theirs);
+    },
+  },
+
+  "wisdom-of-ages": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "cursed-with-a-soul": {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      const mine = c.combat.fighters[c.me];
+      if (!c.g.fighterDefeated(c.me, mine)) c.g.heal(c.me, 1, mine);
+    },
+  },
+
+  "five-by-five": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, mine);
+      yield* c.g.walk(c.me, c.me, 5, "promptMoveSpace", {
+        fighter: mine,
+        through: true,
+      });
+      c.g.setFighter(c.me, previous);
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

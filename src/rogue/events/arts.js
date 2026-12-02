@@ -101,4 +101,7 @@ export const eventArts = {
   bullseye_darts: "Bullseye/i_never_miss",
   bullseye_chess: "Bullseye/master_strategist",
   bullseye_target: "Bullseye/tactical_retreat",
+  angel_brooding: "Angel/brooding",
+  angel_slayer: "Angel/five_by_five",
+  angel_killer: "Angel/killer_of_the_dead",
 };

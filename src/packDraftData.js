@@ -34,6 +34,7 @@ import {
   jekyllHydeCards,
   genieCards,
   bullseyeCards,
+  angelCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -785,9 +786,49 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: bullseyeCards,
   },
+  {
+    id: "angel",
+    name: "Angel",
+    hp: 16,
+    move: 2,
+    attack: "melee",
+    image: "images/angel.webp",
+    passive: {
+      name: "Champion",
+      text: {
+        en: "After Angel or Faith attacks, if you lost the combat, draw 1 card.",
+        ua: "Після атаки Angel або Faith, якщо ви програли бій, візьміть 1 карту.",
+      },
+    },
+    sidekick: {
+      name: "Faith",
+      hp: 8,
+      attack: "melee",
+      image: "images/faith.webp",
+      count: 1,
+    },
+    cards: angelCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  angel: {
+    dir: "Angel",
+    files: {
+      haunted_by_the_faces: "defense",
+      regroup: "versatile",
+      killer_of_the_dead: "scheme",
+      feint: "versatile",
+      momentous_shift: "versatile",
+      the_rogue_slayer: "versatile",
+      brooding: "versatile",
+      wisdom_of_ages: "attack",
+      cursed_with_a_soul: "attack",
+      five_by_five: "attack",
+      angelus_scourge_of_europe: "attack",
+      disengage: "attack",
+    },
+  },
   bullseye: {
     dir: "Bullseye",
     files: {
