@@ -143,4 +143,7 @@ export const eventArts = {
   abe_scene: "AbeSapien/secure_the_scene",
   abe_ward: "AbeSapien/cold_iron_and_holy_water",
   abe_touch: "AbeSapien/advanced_psychometry",
+  donatello_wagon: "Donatello/party_wagon",
+  donatello_lab: "Donatello/shift_focus",
+  donatello_robot: "Donatello/the_future_of_ninjutsu",
 };

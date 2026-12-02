@@ -1507,6 +1507,31 @@ export function useBot(options = {}) {
         ? spares.slice(0, 2).map((card) => card.id)
         : [];
     }
+    if (
+      title === "promptGrenadeRemove" ||
+      title === "promptGridRemove" ||
+      title === "promptSmokeRemove"
+    ) {
+      return options.slice(0, 4).map((card) => card.id);
+    }
+    if (title === "promptInventiveBottom") {
+      const spares = [...options].sort((a, b) => spare(a) - spare(b));
+      return spares.length ? [spares[0].id] : [];
+    }
+    if (title === "promptThinkingAhead" || title === "promptMachinesReturn") {
+      const best = [...options].sort(
+        (a, b) =>
+          (b.value ?? 0) + (b.boost ?? 0) - ((a.value ?? 0) + (a.boost ?? 0)),
+      )[0];
+      return best ? [best.id] : [];
+    }
+    if (title === "promptNinjutsuBottom") {
+      const card = options[0];
+      if (!card) return [];
+      const mine = game.players[bot].deck[0] === card.id;
+      const strong = (card.value ?? 0) >= 3 || card.type === "scheme";
+      return mine !== strong ? [card.id] : [];
+    }
     if (title === "promptShieldFormation") {
       const spares = [...options].sort((a, b) => spare(a) - spare(b));
       return handOf(bot).length >= 4 && spares.length ? [spares[0].id] : [];
@@ -1589,6 +1614,8 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptInventiveDraw":
+        return true;
       case "promptStolenDiscard": {
         const n = prompt.params?.n ?? 0;
         return n >= 2 || game.players[bot].hp <= n;
@@ -1658,6 +1685,8 @@ export function useBot(options = {}) {
         const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
         return best && has(best[0]) ? best[0] : values[0];
       }
+      case "promptNinjutsuDeck":
+        return has(other(bot)) ? other(bot) : values[0];
       case "promptPerfectShot": {
         const shown = (game.players[other(bot)]?.hand || [])
           .map(getCard)

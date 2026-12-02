@@ -3349,6 +3349,258 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "thinking-ahead": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const pile = c.g.discardOf(c.me);
+      if (!pile.length) return;
+      const ids = yield c.g.askCards(c.me, "promptThinkingAhead", pile, {
+        min: 0,
+        max: 1,
+        skip: "gameSkip",
+      });
+      if (!ids?.length || !pile.includes(ids[0])) return;
+      c.g.discardToBottom(c.me, ids[0]);
+    },
+  },
+
+  "electro-grenade": {
+    invention: true,
+    *during(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => ["attack", "versatile"].includes(c.g.cardType(id)));
+      if (!pile.length) return;
+      const ids = yield c.g.askCards(c.me, "promptGrenadeRemove", pile, {
+        min: 0,
+        max: Math.min(4, pile.length),
+        skip: "gameSkip",
+      });
+      const n = c.g.removeFromDiscard(
+        c.me,
+        (ids || []).filter((id) => pile.includes(id)).slice(0, 4),
+      );
+      c.combat.grenade = { ...(c.combat.grenade || {}), [c.me]: n };
+    },
+    value: (c, value) => value + (c.combat.grenade?.[c.me] || 0),
+  },
+
+  "short-circuit": {
+    *immediate(c) {
+      const card = c.combat.cards[c.foe];
+      const effect = card && cardEffects[card.key];
+      if (!effect?.after) return;
+      if (effect.uncancelable) {
+        c.g.log("logCantCancel", { card: card.name });
+        return;
+      }
+      c.combat.noAfter = { ...(c.combat.noAfter || {}), [c.foe]: true };
+      c.g.log("logShortCircuit", { card: card.name });
+    },
+  },
+
+  "shift-focus": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === "hero") continue;
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+            options.push({ owner, fighter });
+          }
+        }
+      }
+      if (!options.length) return;
+      const prompt = c.g.askSpace(
+        c.me,
+        "promptShiftFocus",
+        options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+      );
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      const pick = options.find(
+        (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+      );
+      if (!pick) return;
+      if (pick.owner === c.me) {
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, pick.fighter);
+        yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", {
+          fighter: pick.fighter,
+          through: true,
+        });
+        c.g.setFighter(c.me, previous);
+      } else {
+        yield* c.g.walk(c.me, c.foe, 3, "promptMoveFoe", {
+          fighter: pick.fighter,
+          through: true,
+        });
+      }
+    },
+  },
+
+  "untested-enhancements": {
+    *during(c) {
+      const id = c.g.discardBottom(c.me);
+      c.combat.untested = {
+        ...(c.combat.untested || {}),
+        [c.me]: id ? c.g.cardBoost(id) || 0 : 0,
+      };
+    },
+    value: (c, value) => value + (c.combat.untested?.[c.me] || 0),
+  },
+
+  "bo-staff": {
+    *after(c) {
+      if (!c.g.fighterDefeated(c.me, "hero")) {
+        const links = c.g.linksOf(c.me, "hero");
+        const near = c.g
+          .fightersOf(c.foe)
+          .filter((fighter) =>
+            links.includes(c.g.fighterSpace(c.foe, fighter)),
+          );
+        if (near.length) {
+          let target = near[0];
+          if (near.length > 1) {
+            const space = yield c.g.askSpace(
+              c.me,
+              "promptDamageTarget",
+              near.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+            );
+            target =
+              near.find(
+                (fighter) => c.g.fighterSpace(c.foe, fighter) === space,
+              ) || target;
+          }
+          c.g.damage(c.foe, 1, target);
+        }
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "self-defense-grid": {
+    invention: true,
+    *after(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => ["defense", "versatile"].includes(c.g.cardType(id)));
+      if (!pile.length) return;
+      const ids = yield c.g.askCards(c.me, "promptGridRemove", pile, {
+        min: 0,
+        max: Math.min(4, pile.length),
+        skip: "gameSkip",
+      });
+      const n = c.g.removeFromDiscard(
+        c.me,
+        (ids || []).filter((id) => pile.includes(id)).slice(0, 4),
+      );
+      if (n && !c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, n, "hero");
+    },
+  },
+
+  "party-wagon": {
+    *scheme(c) {
+      const fighter = yield* pickFriendly(c, "promptMoveWho");
+      if (!fighter || c.g.fighterDefeated(c.me, fighter)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, fighter);
+      const trail = [];
+      yield* c.g.walk(c.me, c.me, 5, "promptMoveSpace", {
+        through: true,
+        fighter,
+        trail,
+      });
+      c.g.setFighter(c.me, previous);
+      const end = c.g.fighterSpace(c.me, fighter);
+      const hit = c.g.fightersOf(c.foe).filter((foe) => {
+        const space = c.g.fighterSpace(c.foe, foe);
+        return space !== end && trail.includes(space);
+      });
+      if (!hit.length) return;
+      let target = hit[0];
+      if (hit.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          hit.map((foe) => c.g.fighterSpace(c.foe, foe)),
+        );
+        target =
+          hit.find((foe) => c.g.fighterSpace(c.foe, foe) === space) || target;
+      }
+      c.g.damage(c.foe, 2, target);
+    },
+  },
+
+  "smoke-bomb": {
+    invention: true,
+    *scheme(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardType(id) === "scheme");
+      if (!pile.length) return;
+      const ids = yield c.g.askCards(c.me, "promptSmokeRemove", pile, {
+        min: 0,
+        max: Math.min(4, pile.length),
+        skip: "gameSkip",
+      });
+      const n = c.g.removeFromDiscard(
+        c.me,
+        (ids || []).filter((id) => pile.includes(id)).slice(0, 4),
+      );
+      if (n) c.g.gainAction(n);
+    },
+  },
+
+  "donatello-does-machines": {
+    *scheme(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) =>
+          ["attack", "versatile", "defense"].includes(c.g.cardType(id)),
+        );
+      if (pile.length) {
+        const ids = yield c.g.askCards(c.me, "promptMachinesReturn", pile, {
+          min: 0,
+          max: 1,
+          skip: "gameSkip",
+        });
+        if (ids?.length && pile.includes(ids[0])) {
+          c.g.takeFromDiscard(c.me, ids[0]);
+        }
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "the-future-of-ninjutsu": {
+    *scheme(c) {
+      const decks = [c.me, c.foe].filter((player) => c.g.topOfDeck(player));
+      if (decks.length) {
+        let owner = decks[0];
+        if (decks.length > 1) {
+          owner =
+            (yield c.g.askChoice(c.me, "promptNinjutsuDeck", [
+              { value: c.me, label: "gameNinjutsuMine" },
+              { value: c.foe, label: "gameNinjutsuFoe" },
+            ])) || c.me;
+        }
+        const top = c.g.topOfDeck(owner);
+        const ids = yield c.g.askCards(c.me, "promptNinjutsuBottom", [top], {
+          min: 0,
+          max: 1,
+          skip: "gameNinjutsuKeep",
+        });
+        if (ids?.length) c.g.topToBottom(owner);
+      }
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+    },
+  },
+
   "faster-stronger": {
     *immediate(c) {
       yield* heroMove(c, 2);

@@ -48,6 +48,7 @@ import {
   yennengaCards,
   bloodyMaryCards,
   abeSapienCards,
+  donatelloCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1134,9 +1135,51 @@ export const packDraftHeroes = [
     },
     cards: abeSapienCards,
   },
+  {
+    id: "donatello",
+    name: "Donatello",
+    hp: 14,
+    move: 2,
+    attack: "melee",
+    image: "images/donatello_portrait.webp",
+    passive: {
+      name: "Inventive",
+      text: {
+        en: "When you maneuver, you may draw 2 cards instead of 1. If you do, put a card in your hand on the bottom of your deck. After you play an invention, tuck it under this card. For the rest of the game, its invention bonus applies.",
+        ua: "Коли ви маневруєте, можете взяти 2 карти замість 1. Якщо так, покладіть карту з руки під низ колоди. Зігравши винахід, підкладіть його під цю карту. До кінця гри діє його бонус винаходу.",
+      },
+    },
+    sidekick: {
+      name: "Metalhead",
+      hp: 7,
+      attack: "melee",
+      image: "images/metalhead.webp",
+      count: 1,
+    },
+    cards: donatelloCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  donatello: {
+    dir: "Donatello",
+    files: {
+      turtle_power: "attack",
+      thinking_ahead: "attack",
+      quick_strike: "versatile",
+      electro_grenade: "attack",
+      short_circuit: "versatile",
+      shift_focus: "versatile",
+      untested_enhancements: "versatile",
+      heroes_in_a_half_shell: "defense",
+      bo_staff: "defense",
+      self_defense_grid: "defense",
+      party_wagon: "scheme",
+      smoke_bomb: "scheme",
+      donatello_does_machines: "scheme",
+      the_future_of_ninjutsu: "scheme",
+    },
+  },
   "abe-sapien": {
     dir: "AbeSapien",
     files: {

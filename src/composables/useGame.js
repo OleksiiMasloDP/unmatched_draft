@@ -2353,6 +2353,41 @@ const api = {
     fightersOf(player).find(
       (fighter) => fighterName(player, fighter) === name,
     ) || null,
+  removeFromDiscard: (player, ids) => {
+    const state = pl(player);
+    const gone = ids.filter((id) => state.discard.includes(id));
+    if (!gone.length) return 0;
+    state.discard = state.discard.filter((id) => !gone.includes(id));
+    if (!state.removed) state.removed = [];
+    state.removed.push(...gone);
+    log("logRemoveGame", { player, n: gone.length });
+    return gone.length;
+  },
+  discardBottom: (player) => {
+    const state = pl(player);
+    if (!state.deck.length) return null;
+    const id = state.deck.pop();
+    state.discard.push(id);
+    log("logDiscard", { player, card: getCard(id).name, cardId: id });
+    return id;
+  },
+  topOfDeck: (player) => pl(player).deck[0] || null,
+  discardToBottom: (player, id) => {
+    const state = pl(player);
+    const index = state.discard.indexOf(id);
+    if (index === -1) return false;
+    state.discard.splice(index, 1);
+    state.deck.push(id);
+    log("logToDeckBottom", { player });
+    return true;
+  },
+  topToBottom: (player) => {
+    const state = pl(player);
+    if (!state.deck.length) return false;
+    state.deck.push(state.deck.shift());
+    log("logToDeckBottom", { player });
+    return true;
+  },
   discardChosen: (player, cardId) => {
     voluntaryDiscard = true;
     const out = discardFromHand(player, cardId);
@@ -2921,7 +2956,26 @@ function* maneuver(me) {
   spendAction();
   turnFlags.maneuvered[me] = true;
   log("logManeuver", { player: me, act: 1 });
-  draw(me, game.question[me] === "be" ? 2 : 1);
+  const baseDraw = game.question[me] === "be" ? 2 : 1;
+  if (hero(me).id === "donatello" && pl(me).deck.length > baseDraw) {
+    const more = yield askConfirm(me, "promptInventiveDraw");
+    if (more) {
+      activeCard = hero(me).passive.name;
+      draw(me, baseDraw + 1);
+      activeCard = null;
+      const hand = pl(me).hand;
+      if (hand.length) {
+        const [id] = yield askCards(me, "promptInventiveBottom", hand, {
+          min: 1,
+          max: 1,
+        });
+        const pick = hand.includes(id) ? id : hand[hand.length - 1];
+        hand.splice(hand.indexOf(pick), 1);
+        pl(me).deck.push(pick);
+        log("logToDeckBottom", { player: me });
+      }
+    } else draw(me, baseDraw);
+  } else draw(me, baseDraw);
   if (game.phase !== "play") return true;
   maneuverBase = snapshotString();
   maneuverState = null;
@@ -3301,17 +3355,45 @@ function* scheme(me) {
   if (schemeBack) {
     pl(me).hand.push(card.id);
     log("logAddToHand", { player: me, card: card.name, cardId: card.id });
+  } else if (tuckInvention(me, card)) {
+    schemeBack = false;
   } else if (cardEffects[card.key]?.ongoing) {
     discardOngoing(me);
     pl(me).ongoing = card.id;
     log("logOngoingStart", { player: me, card: card.name, cardId: card.id });
   } else pl(me).discard.push(card.id);
   schemeBack = false;
+  if (
+    game.phase === "play" &&
+    inventionOf(me, "smoke-bomb") &&
+    card.key !== "smoke-bomb"
+  ) {
+    activeCard = getCard(inventionOf(me, "smoke-bomb")).name;
+    gainAction(1);
+    activeCard = null;
+  }
   pizzaParty(me);
   return true;
 }
 
 let schemeBack = false;
+
+function inventionOf(player, key) {
+  if (hero(player)?.id !== "donatello") return null;
+  return (
+    (pl(player).inventions || []).find((id) => getCard(id)?.key === key) || null
+  );
+}
+
+function tuckInvention(player, card) {
+  if (hero(player)?.id !== "donatello" || !card) return false;
+  if (!cardEffects[card.key]?.invention) return false;
+  const state = pl(player);
+  if (!state.inventions) state.inventions = [];
+  state.inventions.push(card.id);
+  log("logInvention", { player, card: card.name, cardId: card.id });
+  return true;
+}
 
 function* pickFighter(me, title, fighters) {
   if (fighters.length === 1) return fighters[0];
@@ -3985,6 +4067,16 @@ function* attack(me, forced = null) {
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
   }
+  const grenade = inventionOf(me, "electro-grenade");
+  if (grenade && combat.cards[me] && !ignored[me] && !wished(me)) {
+    combat.values[me] += 1;
+    extras[me].push({ cardId: grenade, n: 1 });
+  }
+  const grid = inventionOf(foe, "self-defense-grid");
+  if (grid && combat.cards[foe] && !ignored[foe]) {
+    combat.values[foe] += 1;
+    extras[foe].push({ cardId: grid, n: 1 });
+  }
 
   const raw = Math.max(0, combat.values[me] - combat.values[foe]);
   let dealt = raw;
@@ -4128,6 +4220,7 @@ function* attack(me, forced = null) {
   for (const player of players) {
     const card = combat.cards[player];
     if (turnEnded || !card || combat.canceled[player]) continue;
+    if (combat.noAfter?.[player]) continue;
     if (game.phase !== "play") continue;
     yield* runEffect(player, card, "after", combat);
     if (cardEffects[card.key]?.endsTurn && game.actions <= 0) turnEnded = true;
@@ -4317,6 +4410,7 @@ function* attack(me, forced = null) {
   const finish = (player, card) => {
     if (!card || card.virtual || combat.kept[player]) return;
     if (combat.returnToHand[player]) pl(player).hand.push(card.id);
+    else if (tuckInvention(player, card)) return;
     else if (cardEffects[card.key]?.ongoing && !combat.canceled[player]) {
       discardOngoing(player);
       pl(player).ongoing = card.id;
@@ -4477,6 +4571,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       coils: deck.heroId === "nikola-tesla" ? 1 : 0,
       trapSupply: deck.heroId === "robert-muldoon" ? TRAP_SUPPLY : 0,
       rage: deck.heroId === "beowulf" ? 1 : 0,
+      inventions: [],
+      removed: [],
       intuition: 0,
       nextBonus: 0,
       ongoing: null,

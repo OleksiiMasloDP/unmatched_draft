@@ -2393,6 +2393,90 @@
       "lean": 5,
       "boostWill": 3,
       "uses": ["scheme"]
+    },
+    "donatello:turtle-power": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "donatello:thinking-ahead": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "donatello:quick-strike": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "donatello:electro-grenade": {
+      "importance": 8,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "donatello:short-circuit": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "donatello:shift-focus": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "donatello:untested-enhancements": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "donatello:heroes-in-a-half-shell": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "donatello:bo-staff": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "donatello:self-defense-grid": {
+      "importance": 8,
+      "lean": 3,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "donatello:party-wagon": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "donatello:smoke-bomb": {
+      "importance": 8,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "donatello:donatello-does-machines": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "donatello:the-future-of-ninjutsu": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -2636,6 +2720,13 @@
     "buffy": {
       "heroFocus": 8,
       "aggro": 2,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "donatello": {
+      "heroFocus": 7,
+      "aggro": 1,
       "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4

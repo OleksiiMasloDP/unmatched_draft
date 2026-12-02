@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  donatello: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["electro-grenade", "smoke-bomb", "self-defense-grid"],
+    boostHand: 3,
+  },
   "abe-sapien": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["faster-stronger", "counterhex-shield"],

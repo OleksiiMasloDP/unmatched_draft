@@ -692,6 +692,28 @@
             <span class="game-sidekick-hp">{{ t("gameRage") }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'donatello'"
+            class="game-inventions"
+          >
+            <span class="game-inventions-title">{{ t("gameInventions") }}</span>
+            <div
+              v-for="slot in inventionSlots(player)"
+              :key="slot.key"
+              class="game-invention"
+              :class="{ 'is-active': slot.active }"
+              role="button"
+              tabindex="0"
+              @click="slot.id && (logCardView = getCard(slot.id))"
+              @keydown.enter="slot.id && (logCardView = getCard(slot.id))"
+            >
+              <span class="game-invention-mark">{{
+                slot.active ? "✓" : "○"
+              }}</span>
+              <span class="game-invention-name">{{ slot.name }}</span>
+              <span class="game-invention-bonus">{{ t(slot.bonus) }}</span>
+            </div>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'abe-sapien'"
             class="game-sidekick"
           >
@@ -2286,6 +2308,35 @@ function onBoardSelect(space) {
   else answerPrompt(space);
 }
 
+const INVENTIONS = [
+  {
+    key: "electro-grenade",
+    name: "Electro Grenade",
+    bonus: "gameInventionAttack",
+  },
+  {
+    key: "self-defense-grid",
+    name: "Self Defense Grid",
+    bonus: "gameInventionDefense",
+  },
+  { key: "smoke-bomb", name: "Smoke Bomb", bonus: "gameInventionScheme" },
+];
+
+function inventionSlots(player) {
+  const state = game.players[player];
+  const tucked = (state?.inventions || []).map(getCard).filter(Boolean);
+  const roster = (state?.roster || []).map(getCard).filter(Boolean);
+  return INVENTIONS.map((item) => {
+    const card = tucked.find((entry) => entry.key === item.key);
+    const any = card || roster.find((entry) => entry.key === item.key);
+    return {
+      ...item,
+      id: any?.id || null,
+      active: Boolean(card),
+    };
+  });
+}
+
 const kidPickTurn = computed(() =>
   game.phase === "kidpick" && game.kidPick
     ? game.kidPick.order[game.kidPick.index]
@@ -3594,6 +3645,59 @@ function onResultAction() {
   width: 9px;
   height: 19px;
   object-fit: contain;
+}
+
+.game-inventions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.game-inventions-title {
+  color: var(--text-light);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.game-invention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 1px;
+  padding: 4px 8px;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 8px;
+  color: var(--text-light);
+  font-size: 12px;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.game-invention.is-active {
+  border-color: rgba(168, 85, 247, 0.8);
+  background: rgba(168, 85, 247, 0.18);
+  color: var(--text-white);
+  opacity: 1;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+}
+
+.game-invention-mark {
+  color: #c084fc;
+  font-weight: 900;
+}
+
+.game-invention-name {
+  font-weight: 800;
+}
+
+.game-invention-bonus {
+  flex-basis: 100%;
+  padding-left: 16px;
+  font-size: 11px;
 }
 
 .game-intuition-token {
