@@ -810,8 +810,38 @@ export function useBot(options = {}) {
     );
   };
 
+  const heroOf = (seat) => fightersOf(seat).find((item) => item.isHero) || null;
+  const gapTo = (bot) => {
+    const mine = heroOf(bot);
+    const theirs = heroOf(other(bot));
+    if (!mine || !theirs) return 0;
+    return distances(mine.space).get(theirs.space) ?? 9;
+  };
   const SCHEME_GATES = {
     "into-the-woods": () => false,
+    "where-s-my-money": (bot) => {
+      const rest = handOf(bot).filter(
+        (card) => card.key !== "where-s-my-money",
+      );
+      const armed = rest.some(fitAttack) && rest.some(fitDefense);
+      const kids = fightersOf(other(bot)).some((item) => !item.isHero);
+      return game.first === bot && !kids && armed;
+    },
+    reinforce: (bot) => {
+      const hurt = fightersOf(bot)
+        .filter((item) => !item.isHero)
+        .reduce((sum, item) => sum + (item.max - item.hp), 0);
+      return handOf(bot).length <= 4 || hurt >= 2;
+    },
+    "hell-rides-with-me": (bot) =>
+      (game.players[bot].hellfire || 0) === 0 || handOf(bot).length >= 8,
+    "arrive-just-in-time": (bot) =>
+      handOf(bot).length >= 6 && handOf(bot).some(fitAttack),
+    "crash-through-the-trees": (bot) => {
+      const theirs = heroOf(other(bot));
+      return Boolean(theirs && theirs.hp <= theirs.max / 2 && gapTo(bot) >= 4);
+    },
+    "captain-s-orders": (bot) => (heroOf(other(bot))?.hp ?? 99) > 3,
     nunchaku: (bot) =>
       handOf(bot).filter((card) => /^jeet-kune-do/.test(card.key)).length >= 2,
     "one-inch-punch": (bot) => {
@@ -1724,6 +1754,15 @@ export function useBot(options = {}) {
         const mine = myHp(bot);
         const n = Math.min(values.length - 1, 3, Math.max(0, mine - 4));
         return foes ? String(n) : "0";
+      }
+      case "promptReinforce": {
+        if (has("action")) return "action";
+        const hurt = fightersOf(bot)
+          .filter((item) => !item.isHero)
+          .reduce((sum, item) => sum + (item.max - item.hp), 0);
+        if (hand <= 4 && has("draw")) return "draw";
+        if (hurt >= 2 && has("heal")) return "heal";
+        return has("draw") ? "draw" : values[0];
       }
       case "promptKisoChoice": {
         const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
