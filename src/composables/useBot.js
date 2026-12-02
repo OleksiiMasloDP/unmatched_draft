@@ -414,6 +414,27 @@ export function useBot(options = {}) {
   const handOf = (seat) => (toRaw(game).players[seat]?.hand || []).map(getCard);
   const deckOf = (seat) => (toRaw(game).players[seat]?.deck || []).map(getCard);
 
+  const digFor = (bot) => {
+    const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
+    if (!foeHero || foeHero.hp > 6) return 0;
+    const hand = handOf(bot);
+    const deck = deckOf(bot).filter(Boolean);
+    if (!deck.length) return 0;
+    const known = knowledge(bot);
+    const guard = known.noDefense >= 1 ? 0 : known.defense + known.boost * 0.5;
+    const boost = (skip) =>
+      hand.reduce(
+        (best, card) =>
+          card === skip ? best : Math.max(best, card.boost ?? 0),
+        0,
+      );
+    const kills = (card, extra) =>
+      fitAttack(card) && (card.value ?? 0) + extra - guard >= foeHero.hp;
+    if (hand.some((card) => kills(card, boost(card)))) return 0;
+    const outs = deck.filter((card) => kills(card, boost(null))).length;
+    return outs / deck.length;
+  };
+
   const healsFoe = (foeSeat) => {
     const state = game.players[foeSeat];
     const data = state && getHero(state.heroId);
@@ -2144,6 +2165,12 @@ export function useBot(options = {}) {
       if (short && lean && prior.maneuver !== undefined) {
         prior.maneuver += short * lean;
         if (prior.attack !== undefined) prior.attack -= short * lean * 0.5;
+      }
+      const hunt = digFor(bot);
+      const pull = weightsOf(bot).dig ?? 0;
+      if (hunt && pull && prior.maneuver !== undefined) {
+        prior.maneuver += pull * (1 + hunt * 3);
+        if (prior.attack !== undefined) prior.attack -= pull;
       }
       const key = `${game.turnNo}:${game.actions}`;
       const reuse = pending && pending.key === key && pending.seat === bot;

@@ -44,6 +44,7 @@ export const DEFAULT_WEIGHTS = {
   honest: false,
   taught: true,
   handPlan: 6,
+  dig: 2,
   rounds: 1,
 };
 
