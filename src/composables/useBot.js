@@ -183,6 +183,7 @@ export function useBot(options = {}) {
   };
 
   let tries = { key: "", count: {} };
+  let schemePick = { key: "", id: null };
   let inSim = false;
   let simTurn = -1;
   let saveSim = null;
@@ -1218,7 +1219,7 @@ export function useBot(options = {}) {
         sorted[sorted.length - 1] &&
         (sorted[0].value ?? 0) <= guard
       ) {
-        if (weightsOf(bot).throwCheap !== true) {
+        if (weightsOf(bot).throwCheap === false) {
           return [sorted[sorted.length - 1].id];
         }
         const loss = (card) =>
@@ -1348,6 +1349,13 @@ export function useBot(options = {}) {
       if (!options.length) return [];
       const fire = riderScheme(options, bot);
       if (fire) return [fire.id];
+      if (
+        !inSim &&
+        schemePick.key === `${game.turnNo}:${game.actions}` &&
+        options.some((card) => card.id === schemePick.id)
+      ) {
+        return [schemePick.id];
+      }
       if (isGenie(bot)) {
         const wish = options.find(isWish);
         if (wish) return [wish.id];
@@ -1856,9 +1864,32 @@ export function useBot(options = {}) {
     }
     const me = fightersOf(bot).find((item) => item.isHero);
     const lowHp = !!me && me.hp <= Math.max(5, (me.max || 14) * 0.4);
-    const found = available.scheme ? bestScheme(bot) : null;
+    let found = available.scheme ? bestScheme(bot) : null;
+    let gain = -Infinity;
+    if (
+      found?.card &&
+      !inSim &&
+      game.botLevel !== "easy" &&
+      weightsOf(bot).schemeSim !== false
+    ) {
+      const gains = search.schemeGains(bot);
+      for (const [id, value] of gains) {
+        if (value > gain) {
+          gain = value;
+          found = { card: getCard(id), value: schemeValue(getCard(id), bot) };
+        }
+      }
+      if (Number.isFinite(gain)) {
+        found.value += gain * (weightsOf(bot).schemeGain ?? 0.5);
+        schemePick = {
+          key: `${game.turnNo}:${game.actions}`,
+          id: found.card.id,
+        };
+      }
+    }
+    const worth = gain >= (weightsOf(bot).schemeMin ?? 1);
     const scheme =
-      found?.card && (!available.attack || lowHp || state.finisher)
+      found?.card && (!available.attack || lowHp || state.finisher || worth)
         ? found
         : null;
     if (available.scheme && !scheme?.card) available.scheme = false;
@@ -1939,7 +1970,10 @@ export function useBot(options = {}) {
       !(game.noSearch || []).includes(bot)
     ) {
       const prior = Object.fromEntries(options);
-      const floor = Math.min(5, Math.max(3, profile.boostHand ?? 4));
+      const floor = Math.min(
+        weightsOf(bot).handCap ?? 5,
+        Math.max(3, profile.boostHand ?? 4),
+      );
       const short = Math.max(0, floor - hand.length);
       const lean = weightsOf(bot).handPlan ?? 0;
       if (short && lean && prior.maneuver !== undefined) {

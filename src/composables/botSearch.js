@@ -236,6 +236,37 @@ export function createSearch(api) {
     }
   };
 
+  const schemeGains = (bot) => {
+    const saved = engine.snapshot();
+    const out = new Map();
+    if (!saved) return out;
+    engine.simulate(() => {
+      const keep = game.bot;
+      try {
+        engine.restore(saved);
+        const base = evaluate(bot);
+        engine.doScheme();
+        const first = game.prompt;
+        const ids =
+          first?.title === "promptSchemeCard"
+            ? [...new Set(first.options)]
+            : [];
+        for (const id of ids.slice(0, 6)) {
+          engine.restore(saved);
+          engine.doScheme();
+          if (game.prompt?.title !== "promptSchemeCard") continue;
+          engine.answerPrompt([id]);
+          drive({ bot, overrides: new Map(), index: 0 }, false);
+          out.set(id, evaluate(bot) - base);
+        }
+      } finally {
+        engine.restore(saved);
+        game.bot = keep;
+      }
+    });
+    return out;
+  };
+
   const playout = (bot, saved, action, overrides, trace) => {
     engine.restore(saved);
     engine.shuffleDecks();
@@ -543,5 +574,5 @@ export function createSearch(api) {
     return result;
   };
 
-  return { choose, evaluate, features, lethal };
+  return { choose, evaluate, features, lethal, schemeGains };
 }
