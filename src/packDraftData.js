@@ -41,6 +41,7 @@ import {
   bruceLeeCards,
   littleRedCards,
   spikeCards,
+  raphaelCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -961,9 +962,49 @@ export const packDraftHeroes = [
     },
     cards: spikeCards,
   },
+  {
+    id: "raphael",
+    name: "Raphael",
+    hp: 17,
+    move: 2,
+    attack: "melee",
+    image: "images/raphael.webp",
+    passive: {
+      name: "Anger Issues",
+      text: {
+        en: "On each of your turns, the first time you lose combat, gain 1 action.",
+        ua: "У кожен ваш хід, коли ви вперше програєте бій, отримайте 1 дію.",
+      },
+    },
+    sidekick: {
+      name: "Casey Jones",
+      hp: 8,
+      attack: "range",
+      image: "images/casey_jones.webp",
+      count: 1,
+    },
+    cards: raphaelCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  raphael: {
+    dir: "Raphael",
+    files: {
+      raphael_is_cool_but_rude: "scheme",
+      heroes_in_a_half_shell: "defense",
+      slapshot: "versatile",
+      payback_time: "versatile",
+      break_something: "versatile",
+      relentless: "versatile",
+      sai: "versatile",
+      lets_do_this: "attack",
+      crowd_control: "attack",
+      unbridled_rage: "attack",
+      turtle_power: "attack",
+      batter_up: "attack",
+    },
+  },
   spike: {
     dir: "Spike",
     files: {

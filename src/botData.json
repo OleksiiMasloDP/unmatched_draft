@@ -1864,6 +1864,78 @@
       "lean": 6,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "raphael:raphael-is-cool-but-rude": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "raphael:heroes-in-a-half-shell": {
+      "importance": 7,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "raphael:slapshot": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "raphael:payback-time": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "raphael:break-something": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "raphael:relentless": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "raphael:sai": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "raphael:let-s-do-this": {
+      "importance": 4,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "raphael:crowd-control": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "raphael:unbridled-rage": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "raphael:turtle-power": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "raphael:batter-up": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2084,6 +2156,13 @@
       "refill": 4
     },
     "spike": {
+      "heroFocus": 7,
+      "aggro": 1,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "raphael": {
       "heroFocus": 7,
       "aggro": 1,
       "kidFear": 0.3,

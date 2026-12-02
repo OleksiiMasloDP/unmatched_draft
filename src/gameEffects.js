@@ -3103,6 +3103,125 @@ export const cardEffects = {
     value: (c, value) => (c.combat.arrogance?.[c.me] ? 6 : value),
   },
 
+  "raphael-is-cool-but-rude": {
+    *scheme(c) {
+      const friends = c.g
+        .fightersOf(c.me)
+        .map((f) => c.g.fighterSpace(c.me, f));
+      const targets = c.g.foeFighterIds(c.me).filter((f) => {
+        const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, f));
+        return friends.some((id) => links.includes(id));
+      });
+      for (const fighter of targets) {
+        if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  slapshot: {
+    value: (c, value) => {
+      const casey = c.g.sidekicksOf(c.me)[0];
+      if (!casey || c.g.fighterDefeated(c.me, casey)) return value;
+      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
+      return c.g.spaceLinks(target).includes(c.g.fighterSpace(c.me, casey))
+        ? 6
+        : value;
+    },
+  },
+
+  "payback-time": {
+    value: (c, value) => (c.g.lostCombatThisTurn(c.me) ? 5 : value),
+  },
+
+  "break-something": {
+    *immediate(c) {
+      const card = c.combat.cards[c.foe];
+      const effect = card && cardEffects[card.key];
+      const later =
+        effect &&
+        (effect.during ||
+          effect.after ||
+          effect.value ||
+          effect.canBoost ||
+          effect.foeValue ||
+          effect.foeBase ||
+          effect.blindBoost);
+      if (!later) return;
+      const before = Boolean(c.combat.canceled[c.foe]);
+      cancelOpponentCard(c);
+      if (!before && c.combat.canceled[c.foe]) {
+        if (!c.combat.immediateDone?.[c.foe]) {
+          c.combat.keepImmediate = {
+            ...(c.combat.keepImmediate || {}),
+            [c.foe]: true,
+          };
+        }
+        c.combat.broke = { ...(c.combat.broke || {}), [c.me]: true };
+      }
+    },
+    *after(c) {
+      if (c.combat.broke?.[c.me]) return;
+      const target = yield* pickAdjacent(c, true, false);
+      if (target) c.g.damage(target.owner, 2, target.fighter);
+    },
+  },
+
+  relentless: {
+    *after(c) {
+      c.g.recycleCombatCard(c.me, c.combat);
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "let-s-do-this": {
+    *after(c) {
+      c.g.draw(c.me, c.combat.won[c.me] ? 2 : 1);
+    },
+  },
+
+  "crowd-control": {
+    *after(c) {
+      const near = adjacentTargets(c, true);
+      if (!near.length) return;
+      c.g.draw(c.me, near.length);
+      for (const item of near) {
+        if (!c.g.fighterDefeated(item.owner, item.fighter)) {
+          c.g.damage(item.owner, 1, item.fighter);
+        }
+      }
+    },
+  },
+
+  "unbridled-rage": {
+    *during(c) {
+      const pool = c.g
+        .handOf(c.me)
+        .filter((id) => ["defense", "versatile"].includes(c.g.cardType(id)));
+      if (!pool.length) return;
+      const ids = yield c.g.askCards(c.me, "promptUnbridledRage", pool, {
+        min: 0,
+        max: pool.length,
+        skip: "gameSkip",
+      });
+      for (const id of ids) c.g.discardFromHand(c.me, id);
+      c.combat.rage = { ...(c.combat.rage || {}), [c.me]: ids.length };
+    },
+    value: (c, value) => value + 2 * (c.combat.rage?.[c.me] || 0),
+  },
+
+  "batter-up": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      const previous = c.g.fighterNow(c.foe);
+      c.g.setFighter(c.foe, theirs);
+      yield* c.g.walk(c.me, c.foe, 3, "promptMoveFoe", { fighter: theirs });
+      c.g.setFighter(c.foe, previous);
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

@@ -122,4 +122,7 @@ export const eventArts = {
   spike_crypt: "Spike/seek_the_shadows",
   spike_drusilla: "Spike/the_sight",
   spike_rush: "Spike/the_rush",
+  raph_rooftop: "Raphael/raphael_is_cool_but_rude",
+  raph_casey: "Raphael/batter_up",
+  raph_sewer: "Raphael/unbridled_rage",
 };

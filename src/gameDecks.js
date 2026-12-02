@@ -388,6 +388,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-43",
+      name: "Raphael Deck",
+      heroId: "raphael",
+      cardIds: allCards
+        .filter((card) => card.heroId === "raphael")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

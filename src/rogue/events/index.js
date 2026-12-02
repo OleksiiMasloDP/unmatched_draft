@@ -25,6 +25,7 @@ import { sherlock_holmesEvents } from "./heroes/sherlock-holmes.js";
 import { bruce_leeEvents } from "./heroes/bruce-lee.js";
 import { little_redEvents } from "./heroes/little-red.js";
 import { spikeEvents } from "./heroes/spike.js";
+import { raphaelEvents } from "./heroes/raphael.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -56,4 +57,5 @@ export const heroEvents = [
   ...bruce_leeEvents,
   ...little_redEvents,
   ...spikeEvents,
+  ...raphaelEvents,
 ];

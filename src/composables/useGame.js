@@ -103,6 +103,7 @@ const turnFlags = {
   showdown: { p1: [], p2: [] },
   hurt: { p1: false, p2: false },
   wonCombat: { p1: false, p2: false },
+  lostCombat: { p1: false, p2: false },
   lastStand: { p1: false, p2: false },
   played: { p1: 0, p2: 0 },
   heroBonus: { p1: 0, p2: 0 },
@@ -119,6 +120,7 @@ function resetTurnFlags() {
   turnFlags.showdown = { p1: [], p2: [] };
   turnFlags.hurt = { p1: false, p2: false };
   turnFlags.wonCombat = { p1: false, p2: false };
+  turnFlags.lostCombat = { p1: false, p2: false };
   turnFlags.lastStand = { p1: false, p2: false };
   turnFlags.played = { p1: 0, p2: 0 };
   turnFlags.heroBonus = { p1: 0, p2: 0 };
@@ -1717,6 +1719,7 @@ const api = {
   spaceOf,
   fighterSpace,
   cardBoost: (id) => getCard(id).boost,
+  cardType: (id) => getCard(id)?.type || null,
   cardValue: (id) => {
     const card = getCard(id);
     return card.type === "scheme" ? null : card.value;
@@ -2154,6 +2157,14 @@ const api = {
     log("logSpringSwap", { player });
   },
   holmesLocked,
+  lostCombatThisTurn: (player) => turnFlags.lostCombat[player],
+  recycleCombatCard: (player, combat) => {
+    const card = combat.cards[player];
+    if (!card) return;
+    combat.kept[player] = true;
+    pl(player).deck = shuffle([...pl(player).deck, card.id]);
+    log("logShuffleCard", { player, card: card.name, cardId: card.id });
+  },
   placeShadow,
   shadowAt,
   shadowSpaces: (player) =>
@@ -3339,7 +3350,7 @@ function* attack(me) {
   const players = [foe, me];
   for (const player of players) {
     const card = combat.cards[player];
-    if (card && !combat.canceled[player]) {
+    if (card && (!combat.canceled[player] || combat.keepImmediate?.[player])) {
       yield* runEffect(player, card, "immediate", combat);
       const effect = cardEffects[card.key];
       if (effect?.immediateValue && !combat.canceled[player]) {
@@ -3785,6 +3796,18 @@ function* attack(me) {
 
   for (const player of players) {
     if (combat.won[player]) turnFlags.wonCombat[player] = true;
+    else {
+      if (
+        !turnFlags.lostCombat[player] &&
+        game.turn === player &&
+        hero(player).id === "raphael" &&
+        game.phase === "play"
+      ) {
+        log("logAngerIssues", { player });
+        gainAction(1);
+      }
+      turnFlags.lostCombat[player] = true;
+    }
   }
 
   if (game.combat) game.combat.stage = "after";
@@ -4550,6 +4573,7 @@ function restoreSnapshot(snap) {
   game.question = snap.question;
   turnFlags.hurt = snap.flags.hurt;
   turnFlags.wonCombat = snap.flags.wonCombat;
+  turnFlags.lostCombat = snap.flags.lostCombat || { p1: false, p2: false };
   turnFlags.lastStand = snap.flags.lastStand;
   turnFlags.played = snap.flags.played;
   turnFlags.heroBonus = snap.flags.heroBonus;

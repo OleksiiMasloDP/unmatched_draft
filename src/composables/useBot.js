@@ -1413,6 +1413,13 @@ export function useBot(options = {}) {
         ? spares.slice(0, 2).map((card) => card.id)
         : [];
     }
+    if (title === "promptUnbridledRage") {
+      const keepTwo = handOf(bot).length <= 3 ? 1 : 2;
+      return [...options]
+        .sort((a, b) => spare(a) - spare(b))
+        .slice(0, Math.max(0, options.length - keepTwo))
+        .map((card) => card.id);
+    }
     if (title === "promptSultansPick") {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
