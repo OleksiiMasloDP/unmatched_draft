@@ -114,7 +114,10 @@
             @click="pick(item.value)"
           >
             <kbd>{{ index + 1 }}</kbd>
-            {{ optLabel(item) }}
+            <span class="bt-optText">
+              {{ optLabel(item) }}
+              <small v-if="optSub(item)">{{ optSub(item) }}</small>
+            </span>
           </button>
         </div>
 
@@ -356,6 +359,7 @@ const hasNote = computed(
 );
 
 const optLabel = (item) => item[lang.value];
+const optSub = (item) => (lang.value === "ua" ? item.subUa : item.subEn);
 
 const SHARE = {
   position: 4,
@@ -868,6 +872,16 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 .bt-opt:hover {
   transform: translateY(-1px);
 }
+.bt-optText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bt-optText small {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.3;
+}
 .bt-opt kbd {
   min-width: 22px;
   padding: 1px 6px;
@@ -937,6 +951,16 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 }
 @media (hover: none) {
   .bt-keys,
+  .bt-optText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bt-optText small {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.3;
+  }
   .bt-opt kbd {
     display: none;
   }
