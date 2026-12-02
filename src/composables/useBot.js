@@ -818,6 +818,8 @@ export function useBot(options = {}) {
     return distances(mine.space).get(theirs.space) ?? 9;
   };
   const SCHEME_GATES = {
+    "party-wagon": (bot) => donatelloWagonOk(bot),
+    "smoke-bomb": (bot) => donatelloSchemesInDiscard(bot) >= 3,
     "into-the-woods": () => false,
     "where-s-my-money": (bot) => {
       const rest = handOf(bot).filter(
@@ -1270,6 +1272,10 @@ export function useBot(options = {}) {
       if (!options.length) return [];
       const burn = riderAttack(options, bot);
       if (burn) return [burn.id];
+      if (isDonatello(bot)) {
+        const grenade = options.find((card) => card.key === "electro-grenade");
+        if (grenade) return [grenade.id];
+      }
       if (
         !inSim &&
         attackPick.key === `${game.turnNo}:${game.actions}` &&
@@ -1972,6 +1978,51 @@ export function useBot(options = {}) {
     if (chain && available.attack) return "attack";
     return null;
   };
+  const isDonatello = (bot) => game.players[bot]?.heroId === "donatello";
+  function donatelloSchemesInDiscard(bot) {
+    return (game.players[bot]?.discard || [])
+      .map(getCard)
+      .filter((card) => card?.type === "scheme").length;
+  }
+  function donatelloWagonOk(bot) {
+    const wagons = handOf(bot).filter((card) => card.key === "party-wagon");
+    if (wagons.length >= 2) return true;
+    const foes = fightersOf(other(bot));
+    if (foes.some((item) => item.hp <= 2)) return true;
+    return (game.players[bot].deck || []).length <= 4;
+  }
+  const donatelloPlan = (bot, available, hand) => {
+    const schemes = hand.filter((card) => card.type === "scheme");
+    const ninjutsu = schemes.find(
+      (card) => card.key === "the-future-of-ninjutsu",
+    );
+    if (available.scheme && ninjutsu) {
+      schemePick = { key: `${game.turnNo}:${game.actions}`, id: ninjutsu.id };
+      return "scheme";
+    }
+    const smoke = schemes.find((card) => card.key === "smoke-bomb");
+    const pile = donatelloSchemesInDiscard(bot);
+    const strikes = hand.filter(fitAttack).length;
+    if (
+      available.scheme &&
+      smoke &&
+      (pile >= 4 || (pile >= 3 && strikes >= 2))
+    ) {
+      schemePick = { key: `${game.turnNo}:${game.actions}`, id: smoke.id };
+      return "scheme";
+    }
+    const machines = schemes.find(
+      (card) => card.key === "donatello-does-machines",
+    );
+    const strongInPile = (game.players[bot].discard || [])
+      .map(getCard)
+      .some((card) => card && card.type !== "scheme" && (card.value ?? 0) >= 4);
+    if (available.scheme && machines && strongInPile && hand.length <= 5) {
+      schemePick = { key: `${game.turnNo}:${game.actions}`, id: machines.id };
+      return "scheme";
+    }
+    return null;
+  };
   const isRider = (bot) => game.players[bot]?.heroId === "ghost-rider";
   const riderMoved = (bot) => {
     const start = game.turnStarts?.[bot]?.hero;
@@ -2060,6 +2111,10 @@ export function useBot(options = {}) {
     if (kill === "attack") return go("attack");
     if (isGenie(bot)) {
       const pick = geniePlan(bot, available, hand);
+      if (pick) return go(pick);
+    }
+    if (isDonatello(bot)) {
+      const pick = donatelloPlan(bot, available, hand);
       if (pick) return go(pick);
     }
     if (isRider(bot)) {
