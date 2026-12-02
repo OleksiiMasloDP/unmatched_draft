@@ -59,13 +59,6 @@
         -->
 
         <button
-          type="button"
-          class="btn btn-sm action-btn fp-toggle"
-          @click="toggleFragpunk"
-        >
-          <span class="fp-dot"></span>Fragpunk
-        </button>
-        <button
           v-if="currentStep === 'characters' && history.length > 0"
           class="btn btn-primary btn-sm action-btn"
           @click="undo"
@@ -303,8 +296,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
-import "../../assets/fragpunk.css";
+import { computed, ref, onMounted, nextTick } from "vue";
 import { useDraftState } from "../../composables/useDraftState.js";
 import CharacterDraft from "../CharacterDraft.vue";
 import LadderDraft from "../LadderDraft.vue";
@@ -387,41 +379,7 @@ const showBans = computed(
 
 let bsModalInstance = null;
 
-const FP_FONT_ID = "fp-font-link";
-const fragpunk = ref(false);
-
-function applyFragpunk() {
-  document.body.classList.toggle("fp-on", fragpunk.value);
-  if (fragpunk.value && !document.getElementById(FP_FONT_ID)) {
-    const link = document.createElement("link");
-    link.id = FP_FONT_ID;
-    link.rel = "stylesheet";
-    link.href =
-      "https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap";
-    document.head.appendChild(link);
-  }
-}
-
-function toggleFragpunk() {
-  fragpunk.value = !fragpunk.value;
-  try {
-    localStorage.setItem("draftFragpunk", fragpunk.value ? "1" : "0");
-  } catch (error) {
-    applyFragpunk();
-    return;
-  }
-  applyFragpunk();
-}
-
-onBeforeUnmount(() => document.body.classList.remove("fp-on"));
-
 onMounted(async () => {
-  try {
-    fragpunk.value = localStorage.getItem("draftFragpunk") === "1";
-  } catch (error) {
-    fragpunk.value = false;
-  }
-  applyFragpunk();
   nextTick(() => {
     const modalEl = document.getElementById("resetConfirmModal");
     if (modalEl && window.bootstrap) {
