@@ -3,6 +3,7 @@ import App from "./App.vue";
 import router from "./router";
 import "./assets/style.css";
 import Header from "./components/Header.vue";
+import { installErrorLog } from "./errorLog";
 import "./composables/usePackDraft";
 import "./composables/useGame";
 
@@ -13,6 +14,7 @@ const app = createApp(App);
 
 app.component("Header", Header);
 app.use(router);
+installErrorLog(app, router);
 
 app.mount("#app");
 

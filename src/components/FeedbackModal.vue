@@ -135,6 +135,7 @@ import { useRoute } from "vue-router";
 import { useDraftState } from "../composables/useDraftState";
 import { useFeedback } from "../composables/useFeedback";
 import { FEEDBACK } from "../feedbackConfig";
+import { technicalInfo } from "../errorLog";
 
 const { lang } = useDraftState();
 const { isOpen, preset, closeFeedback } = useFeedback();
@@ -164,7 +165,7 @@ const dict = {
     stepsPh: "1) … 2) … 3) …",
     contact: "How to reach you (optional)",
     contactPh: "Nickname / Telegram",
-    attach: "Attach technical info (page, browser, screen size)",
+    attach: "Attach technical info (page, browser, recent errors and actions)",
     send: "Send",
     sendMail: "Send by email",
     sending: "Sending…",
@@ -204,7 +205,8 @@ const dict = {
     stepsPh: "1) … 2) … 3) …",
     contact: "Як із вами зв'язатися (необов'язково)",
     contactPh: "Нік / Telegram",
-    attach: "Додати технічну інформацію (сторінка, браузер, розмір екрана)",
+    attach:
+      "Додати технічну інформацію (сторінка, браузер, останні помилки й дії)",
     send: "Надіслати",
     sendMail: "Надіслати поштою",
     sending: "Надсилаю…",
@@ -264,7 +266,6 @@ const readContact = () => {
 
 const type = ref("bug");
 const section = ref("other");
-import { botDiag } from "../composables/useBot.js";
 const message = ref("");
 const steps = ref("");
 const contact = ref(readContact());
@@ -308,22 +309,7 @@ function buildText() {
   if (contact.value.trim()) {
     lines.push("", `**${l.fContact}:** ${contact.value.trim()}`);
   }
-  if (attach.value) {
-    lines.push(
-      "",
-      "---",
-      `Page: ${window.location.href}`,
-      `Browser: ${navigator.userAgent}`,
-      `Screen: ${window.innerWidth}x${window.innerHeight} (dpr ${window.devicePixelRatio})`,
-      `Lang: ${lang.value}`,
-      `Time: ${new Date().toISOString()}`,
-    );
-    if (botDiag.stall) lines.push("", "Bot stall:", botDiag.stall);
-    if (botDiag.error) lines.push("", "Bot error:", botDiag.error);
-    if (botDiag.trace.length) {
-      lines.push("", "Bot trace:", botDiag.trace.slice(-25).join("\n"));
-    }
-  }
+  if (attach.value) lines.push("", "---", technicalInfo(lang.value));
   return lines.join("\n");
 }
 
