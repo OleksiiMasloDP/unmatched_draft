@@ -126,7 +126,7 @@ const play = (heroA, heroB, mapId, seatOfA) => {
   let level = 0;
   while (game.phase !== "over" && steps++ < 20000) {
     if (game.turnNo > maxTurns) break;
-    if (game.phase === "startpick") {
+    if (game.phase === "kidpick" || game.phase === "startpick") {
       for (const seat of ["p1", "p2"]) {
         game.bot = seat;
         bots[seat].step();

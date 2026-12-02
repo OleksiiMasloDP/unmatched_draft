@@ -87,6 +87,7 @@ const game = reactive({
   fog: [],
   question: { p1: null, p2: null },
   startPick: null,
+  kidPick: null,
   bot: null,
 });
 
@@ -1214,7 +1215,8 @@ const askChoice = (player, title, choices) => ({
 });
 
 const dannyThrough = (player) =>
-  hero(player).id === "deadman-danny" && cur[player] === "hero";
+  ["deadman-danny", "buffy"].includes(hero(player).id) &&
+  cur[player] === "hero";
 
 function stepOptions(player, through = false, left = 1) {
   through = through || dannyThrough(player);
@@ -4156,10 +4158,11 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
             },
             (_, i) => ({
               id: "sk" + (i + 1),
-              name: data.sidekick.name,
+              name: data.sidekick.choices?.[0]?.name ?? data.sidekick.name,
               hp: data.sidekick.hp,
               maxHp: data.sidekick.hp,
-              image: data.sidekick.images?.[i],
+              image:
+                data.sidekick.choices?.[0]?.image ?? data.sidekick.images?.[i],
               attack: data.sidekick.attack,
               space: null,
               down: false,
@@ -4221,10 +4224,61 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   mulliganChoices = { p1: null, p2: null };
   game.mulligan = { decided: { p1: false, p2: false }, reveal: null };
   game.startPick = null;
-  game.phase = "mulligan";
+  game.kidPick = null;
   if (game.tokens.length) {
     game.startPick = { order: [chooser], index: 0, taken: [] };
     game.phase = "startpick";
+  } else enterKidPick();
+  syncOut();
+}
+
+function enterKidPick() {
+  const order = [game.turn, other(game.turn)].filter(
+    (player) => hero(player).sidekick?.choices?.length,
+  );
+  if (!order.length) {
+    game.kidPick = null;
+    game.phase = "mulligan";
+    return;
+  }
+  game.kidPick = { order, index: 0, chosen: {} };
+  game.phase = "kidpick";
+}
+
+function applyKidPick(player, name) {
+  const pick = game.kidPick;
+  if (game.phase !== "kidpick" || !pick) return;
+  if (pick.order[pick.index] !== player) return;
+  const choices = hero(player).sidekick?.choices || [];
+  const choice = choices.find((item) => item.name === name);
+  if (!choice) return;
+  const state = pl(player);
+  for (const kid of state.sidekicks) {
+    kid.name = choice.name;
+    kid.image = choice.image;
+  }
+  const drop = choices
+    .filter((item) => item !== choice)
+    .map((item) => item.name);
+  const keep = (id) => {
+    const card = getCard(id);
+    return !(
+      card?.member &&
+      card.heroId === state.heroId &&
+      drop.includes(card.member)
+    );
+  };
+  state.roster = state.roster.filter(keep);
+  const pile = shuffle([...state.hand, ...state.deck].filter(keep));
+  const size = startHandOf(state.heroId);
+  state.hand = pile.slice(0, size);
+  state.deck = pile.slice(size);
+  pick.chosen[player] = choice.name;
+  log("logKidPick", { player, name: choice.name });
+  pick.index += 1;
+  if (pick.index >= pick.order.length) {
+    game.kidPick = null;
+    game.phase = "mulligan";
   }
   syncOut();
 }
@@ -4255,7 +4309,7 @@ function applyStartPick(player, spaceId) {
   if (pick.index >= pick.order.length) {
     placeSidekicks();
     game.startPick = null;
-    game.phase = "mulligan";
+    enterKidPick();
   }
 }
 
@@ -4365,6 +4419,7 @@ function resetGame(clearNotice = true) {
   game.question = { p1: null, p2: null };
   game.turnNo = 0;
   game.startPick = null;
+  game.kidPick = null;
   game.lobby = { p1: null, p2: null };
   game.toss = null;
   game.phase = "setup";
@@ -4640,6 +4695,7 @@ const SIM_SKIP = [
   "mulligan",
   "toss",
   "startPick",
+  "kidPick",
   "viewer",
   "bot",
   "prompt",
@@ -4810,6 +4866,11 @@ function answerPrompt(answer) {
 function pickStart(spaceId, player) {
   if (net.isGuest.value) send({ type: "startPick", spaceId });
   else applyStartPick(net.isHost.value ? "p1" : player, spaceId);
+}
+
+function pickKid(name, player) {
+  if (net.isGuest.value) send({ type: "kidPick", name });
+  else applyKidPick(net.isHost.value ? "p1" : player, name);
 }
 
 function chooseMulligan(redraw, player) {
@@ -5009,6 +5070,7 @@ net.on("game:cmd", (message) => {
   else if (message.type === "deck") setLobbyDeck("p2", message.deck);
   else if (message.type === "surrender") applySurrender("p2");
   else if (message.type === "startPick") applyStartPick("p2", message.spaceId);
+  else if (message.type === "kidPick") applyKidPick("p2", message.name);
   else if (message.type === "mulligan") applyMulligan("p2", message.redraw);
   else if (message.type === "mulliganContinue") applyMulliganContinue();
   else if (message.type === "map") applyMap("p2", message.id);
@@ -5063,6 +5125,7 @@ export function useGame() {
     confirmMap,
     chooseOrder,
     pickStart,
+    pickKid,
     snapshot,
     restore,
     simulate,

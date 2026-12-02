@@ -128,4 +128,7 @@ export const eventArts = {
   willow_library: "Willow/hacker",
   willow_dark: "Willow/flayed_alive",
   willow_tara: "Willow/meditation",
+  buffy_graveyard: "Buffy/regroup",
+  buffy_library: "Buffy/training",
+  buffy_slayer: "Buffy/slayers_strength",
 };

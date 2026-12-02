@@ -307,6 +307,9 @@
           <template v-else-if="game.phase === 'startpick'">
             {{ t("gameStartPickBanner") }}
           </template>
+          <template v-else-if="game.phase === 'kidpick'">
+            {{ t("kidPickBanner") }}
+          </template>
           <template v-else>
             {{ replacePlayer("gameTurnOf", game.turn) }} ·
             {{ t("gameActionsLeft").replace("{n}", game.actions) }}
@@ -537,7 +540,10 @@
           </div>
           <div v-if="heroOf(player).sidekick" class="game-sidekick">
             <span class="game-sidekick-name">
-              {{ heroOf(player).sidekick.name }}
+              {{
+                game.players[player].sidekicks[0]?.name ??
+                heroOf(player).sidekick.name
+              }}
             </span>
             <span
               v-for="kid in game.players[player].sidekicks"
@@ -1624,6 +1630,67 @@
         </div>
       </div>
 
+      <div v-if="game.phase === 'kidpick' && game.kidPick" class="game-modal">
+        <div class="game-modal-box is-kidpick">
+          <template v-if="kidPickMine">
+            <h3 class="game-modal-title">
+              {{ t("kidPickTitle") }} · {{ playerTag(kidPickTurn) }}
+            </h3>
+            <p class="mulligan-note">{{ t("kidPickNote") }}</p>
+            <div class="kidpick-options">
+              <button
+                v-for="option in kidPickOptions"
+                :key="option.name"
+                type="button"
+                class="kidpick-option"
+                @click="pickKid(option.name, kidPickTurn)"
+              >
+                <div class="kidpick-head">
+                  <img class="kidpick-portrait" :src="option.image" alt="" />
+                  <div class="kidpick-info">
+                    <span class="kidpick-name">{{ option.name }}</span>
+                    <span class="kidpick-stats">
+                      ❤ {{ option.hp }} ·
+                      {{
+                        t(
+                          option.attack === "melee"
+                            ? "packAttackMelee"
+                            : "packAttackRange",
+                        )
+                      }}
+                    </span>
+                  </div>
+                  <span class="btn btn-success btn-sm action-btn">
+                    {{ t("kidPickChoose") }}
+                  </span>
+                </div>
+                <p class="kidpick-label">
+                  {{
+                    option.cards.length
+                      ? t("kidPickCards")
+                      : t("kidPickNoCards")
+                  }}
+                </p>
+                <div class="kidpick-cards">
+                  <div
+                    v-for="entry in option.cards"
+                    :key="entry.card.key"
+                    class="kidpick-card"
+                  >
+                    <PackCard :card="entry.card" />
+                    <span class="kidpick-count">×{{ entry.count }}</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </template>
+          <template v-else>
+            <h3 class="game-modal-title">{{ t("kidPickBanner") }}</h3>
+            <p class="mulligan-note">{{ t("kidPickWait") }}</p>
+          </template>
+        </div>
+      </div>
+
       <div v-if="needsPass" class="game-pass">
         <div class="game-pass-box">
           <h3>{{ replacePlayer("gamePassTitle", passTarget) }}</h3>
@@ -1702,6 +1769,7 @@ const {
   availableActions,
   heroOf,
   pickStart,
+  pickKid,
   setBot,
 } = useGame();
 
@@ -2044,7 +2112,10 @@ const spacePrompt = computed(() =>
 
 const activeFighter = computed(() =>
   game.prompt?.kind === "space" && game.prompt.fighter
-    ? { player: game.prompt.player, fighter: game.prompt.fighter }
+    ? {
+        player: game.prompt.owner || game.prompt.player,
+        fighter: game.prompt.fighter,
+      }
     : null,
 );
 
@@ -2169,6 +2240,42 @@ function onBoardSelect(space) {
   else if (placingKid.value) kidPending.value = space;
   else answerPrompt(space);
 }
+
+const kidPickTurn = computed(() =>
+  game.phase === "kidpick" && game.kidPick
+    ? game.kidPick.order[game.kidPick.index]
+    : null,
+);
+
+const kidPickMine = computed(
+  () =>
+    kidPickTurn.value !== null &&
+    (!solo.value || kidPickTurn.value === meSeat.value),
+);
+
+const kidPickOptions = computed(() => {
+  const seat = kidPickTurn.value;
+  const state = seat ? game.players[seat] : null;
+  if (!state) return [];
+  const data = getHero(state.heroId);
+  const roster = (state.roster || []).map(getCard).filter(Boolean);
+  return (data?.sidekick?.choices || []).map((choice) => {
+    const groups = new Map();
+    for (const card of roster) {
+      if (card.member !== choice.name || card.heroId !== state.heroId) continue;
+      const entry = groups.get(card.key);
+      if (entry) entry.count += 1;
+      else groups.set(card.key, { card, count: 1 });
+    }
+    return {
+      name: choice.name,
+      image: choice.image,
+      hp: data.sidekick.hp,
+      attack: data.sidekick.attack,
+      cards: [...groups.values()],
+    };
+  });
+});
 
 const mulliganTurn = computed(() => {
   const state = game.mulligan;
@@ -3855,6 +3962,109 @@ function onResultAction() {
 @media (max-width: 560px) {
   .mulligan-hand {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.game-modal-box.is-kidpick {
+  max-width: min(1080px, 96vw);
+  max-height: 92vh;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.kidpick-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kidpick-option {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--border-medium);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-white);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.kidpick-option:hover {
+  border-color: #f59e0b;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.35);
+  transform: translateY(-2px);
+}
+
+.kidpick-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kidpick-portrait {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.6);
+}
+
+.kidpick-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kidpick-name {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.kidpick-stats {
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kidpick-label {
+  margin: 0;
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kidpick-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kidpick-card {
+  position: relative;
+}
+
+.kidpick-count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+@media (max-width: 640px) {
+  .kidpick-options {
+    grid-template-columns: 1fr;
   }
 }
 

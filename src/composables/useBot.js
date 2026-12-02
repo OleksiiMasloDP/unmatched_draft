@@ -1491,6 +1491,16 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptSlayerStrength": {
+        const home = game.players[bot].space;
+        const foes = fightersOf(other(bot)).filter((item) =>
+          linked(item.space, home),
+        ).length;
+        const mine = fightersOf(bot).filter(
+          (item) => !item.isHero && linked(item.space, home),
+        ).length;
+        return foes > 0 && foes >= mine;
+      }
       case "promptArrogance":
         return handOf(bot).length <= 2;
       case "promptDeduce": {
@@ -2136,6 +2146,19 @@ export function useBot(options = {}) {
     if (game.phase === "mulligan" && game.mulligan) {
       if (!game.mulligan.reveal && !game.mulligan.decided[bot]) {
         chooseMulligan(bot);
+      }
+      return;
+    }
+    if (game.phase === "kidpick" && game.kidPick) {
+      const { order, index } = game.kidPick;
+      if (order[index] === bot) {
+        const choices = getHero(game.players[bot].heroId)?.sidekick?.choices;
+        if (choices?.length) {
+          const pick =
+            profile.kid ||
+            choices[Math.floor(Math.random() * choices.length)].name;
+          engine.pickKid(pick, bot);
+        }
       }
       return;
     }

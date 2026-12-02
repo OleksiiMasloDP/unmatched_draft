@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  buffy: {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["mr-pointy", "slayer-s-strength"],
+    boostHand: 3,
+  },
   willow: {
     style: BOT_STYLES.NEUTRAL,
     keep: ["flayed-alive", "resurrect"],

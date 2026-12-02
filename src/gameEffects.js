@@ -3349,6 +3349,117 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  training: {
+    *scheme(c) {
+      c.g.draw(c.me, 3);
+    },
+  },
+
+  insight: {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const [id] = yield c.g.askCards(c.me, "promptSultansPick", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, id || hand[0]);
+    },
+  },
+
+  "cartwheel-kick": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", { fighter: "hero" });
+      const near = c.g
+        .adjacentFightersTo(c.me)
+        .filter((item) => item.owner === c.foe);
+      c.g.setFighter(c.me, previous);
+      for (const item of near) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        c.g.damage(item.owner, 1, item.fighter);
+      }
+    },
+  },
+
+  "right-hand-man": {
+    value: (c, value) => {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || mine === "hero") return value;
+      if (c.g.fighterDefeated(c.me, "hero")) return value;
+      return c.g.linksOf(c.me, "hero").includes(c.g.fighterSpace(c.me, mine))
+        ? 6
+        : value;
+    },
+  },
+
+  "rapid-recovery": {
+    *after(c) {
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 1, "hero");
+    },
+  },
+
+  "slayer-s-strength": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const links = c.g.linksOf(c.me, "hero");
+      const near = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === "hero") continue;
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (links.includes(c.g.fighterSpace(owner, fighter))) {
+            near.push({ owner, fighter });
+          }
+        }
+      }
+      if (!near.length) return;
+      if (!(yield c.g.askConfirm(c.me, "promptSlayerStrength"))) return;
+      const moved = [];
+      for (const item of near) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        const options = c.g.zoneSpacesFor(item.owner, item.fighter);
+        if (!options.length) continue;
+        const prompt = c.g.askSpace(c.me, "promptSlayerMove", options);
+        prompt.owner = item.owner;
+        prompt.fighter = item.fighter;
+        prompt.undo = false;
+        const space = (yield prompt) || options[0];
+        c.g.placeFighter(
+          item.owner,
+          item.fighter,
+          options.includes(space) ? space : options[0],
+        );
+        moved.push(item);
+      }
+      for (const item of moved) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        c.g.damage(item.owner, 1, item.fighter);
+      }
+    },
+  },
+
+  "military-knowledge": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "daring-strike": {
+    *after(c) {
+      if (c.combat.won[c.me]) {
+        c.g.draw(c.me, 2);
+        return;
+      }
+      const who = yield* c.g.actor(c);
+      if (c.g.fighterDefeated(c.me, who)) return;
+      c.g.damage(c.me, 1, who);
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

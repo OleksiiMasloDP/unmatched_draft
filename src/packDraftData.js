@@ -43,6 +43,7 @@ import {
   spikeCards,
   raphaelCards,
   willowCards,
+  buffyCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1009,9 +1010,54 @@ export const packDraftHeroes = [
     },
     cards: willowCards,
   },
+  {
+    id: "buffy",
+    name: "Buffy",
+    hp: 14,
+    move: 3,
+    attack: "melee",
+    image: "images/buffy.webp",
+    passive: {
+      name: "Slayer",
+      text: {
+        en: "Buffy may move through spaces containing opposing fighters (including when she is moved by effects). At the start of the game, choose Giles or Xander as your sidekick; the other one's cards are removed from your deck.",
+        ua: "Buffy може проходити крізь клітинки з ворожими бійцями (зокрема, коли її переміщують ефекти). На початку гри оберіть помічника: Giles або Xander; карти іншого прибираються з колоди.",
+      },
+    },
+    sidekick: {
+      name: "Giles / Xander",
+      hp: 6,
+      attack: "melee",
+      image: "images/giles.webp",
+      count: 1,
+      choices: [
+        { name: "Giles", image: "images/giles.webp" },
+        { name: "Xander", image: "images/xander.webp" },
+      ],
+    },
+    cards: buffyCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  buffy: {
+    dir: "Buffy",
+    files: {
+      training: "scheme",
+      insight: "scheme",
+      cartwheel_kick: "defense",
+      right_hand_man: "versatile",
+      regroup: "versatile",
+      feint: "versatile",
+      rapid_recovery: "versatile",
+      slayers_strength: "versatile",
+      skirmish: "versatile",
+      swift_strike: "attack",
+      military_knowledge: "attack",
+      daring_strike: "attack",
+      mr_pointy: "attack",
+    },
+  },
   willow: {
     dir: "Willow",
     files: {
