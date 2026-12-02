@@ -88,6 +88,14 @@
             <div v-else class="combat-back">
               <span>UNMATCHED</span>
             </div>
+            <div
+              v-if="spideyFor(side)"
+              class="combat-spidey-badge"
+              :title="t('combatSpidey').replace('{n}', combat.announcedValue)"
+            >
+              <span class="combat-spidey-icon">🕷</span>
+              <span class="combat-spidey-num">{{ combat.announcedValue }}</span>
+            </div>
           </div>
 
           <button
@@ -150,8 +158,11 @@
         </div>
       </div>
 
-      <p v-if="combat.announcedValue !== null" class="combat-spidey">
-        {{ t("combatSpidey").replace("{n}", combat.announcedValue) }}
+      <p v-if="combat.announcedValue != null" class="combat-spidey">
+        <span class="combat-spidey-icon">🕷</span>
+        <span>{{
+          t("combatSpidey").replace("{n}", combat.announcedValue)
+        }}</span>
       </p>
     </div>
   </div>
@@ -164,6 +175,14 @@ import { getCard, getHero } from "../gameDecks";
 import { coverImage } from "../packDraftData";
 import { TOKENS } from "../gameTokens";
 import PackCard from "./PackCard.vue";
+
+function spideyFor(side) {
+  return (
+    props.combat.announcedValue != null &&
+    side.role === "attacker" &&
+    !props.combat.revealed?.[side.player]
+  );
+}
 
 const props = defineProps({
   combat: { type: Object, required: true },
@@ -492,6 +511,7 @@ const stageText = computed(() => {
 
 /* зона карти: велика, щоб було видно атаку/захист */
 .combat-slot {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -621,15 +641,62 @@ const stageText = computed(() => {
 }
 
 .combat-spidey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 10px 0 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(var(--color-info-rgb), 0.5);
-  background: rgba(var(--color-info-rgb), 0.12);
-  color: var(--text-light);
-  font-size: 12.5px;
-  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid #e23636;
+  background: linear-gradient(
+    90deg,
+    rgba(226, 54, 54, 0.28),
+    rgba(30, 90, 200, 0.28)
+  );
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
   text-align: center;
+  animation: spidey-pulse 1.4s ease-in-out infinite;
+}
+
+.combat-spidey-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.combat-spidey-badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: #e23636;
+  color: #fff;
+  font-weight: 900;
+  box-shadow: 0 0 0 0 rgba(226, 54, 54, 0.7);
+  animation: spidey-pulse 1.4s ease-in-out infinite;
+}
+
+.combat-spidey-num {
+  font-size: 22px;
+  line-height: 1;
+}
+
+@keyframes spidey-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(226, 54, 54, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 14px 4px rgba(226, 54, 54, 0.55);
+  }
 }
 
 @media (max-width: 575px) {

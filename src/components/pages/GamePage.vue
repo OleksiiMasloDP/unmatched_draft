@@ -440,7 +440,11 @@
         class="game-prompt-line is-float"
       >
         {{ promptTitle(handPrompt) }}
-        <span v-if="handPrompt.hint" class="game-hint">
+        <span
+          v-if="handPrompt.hint"
+          class="game-hint"
+          :class="{ 'is-spidey': handPrompt.hint.key === 'promptSpideySense' }"
+        >
           {{ t(handPrompt.hint.key).replace("{n}", handPrompt.hint.n) }}
         </span>
         <button
@@ -1587,12 +1591,18 @@ const allDecks = computed(() => [
   ...savedDecks.value,
 ]);
 const deckSource = ref({ p1: "base", p2: "base" });
+const deckTitle = (deck) =>
+  deck.isTest ? getHero(deck.heroId)?.name || deck.name : deck.name;
+const byDeckTitle = (list) =>
+  [...list].sort((a, b) => deckTitle(a).localeCompare(deckTitle(b)));
+const sortedTestDecks = byDeckTitle(testDecks);
+const sortedCustomDecks = byDeckTitle(customDecks);
 const decksFor = (player) =>
   deckSource.value[player] === "draft"
     ? savedDecks.value
     : deckSource.value[player] === "custom"
-      ? customDecks
-      : testDecks;
+      ? sortedCustomDecks
+      : sortedTestDecks;
 const deckSearch = reactive({ p1: "", p2: "" });
 const mapSearch = ref("");
 const matchesSearch = (query, ...names) => {
@@ -3673,6 +3683,18 @@ function onResultAction() {
   color: var(--text-light);
   font-size: 12px;
   font-weight: 800;
+}
+
+.game-hint.is-spidey {
+  padding: 4px 12px;
+  border: 2px solid #e23636;
+  background: rgba(226, 54, 54, 0.3);
+  color: #fff;
+  font-size: 14px;
+}
+
+.game-hint.is-spidey::before {
+  content: "🕷 ";
 }
 
 /* ---------- кнопки в рядку підказки ---------- */
