@@ -2878,6 +2878,120 @@ export const cardEffects = {
     },
   },
 
+  "into-the-woods": {
+    *scheme(c) {
+      yield* formMove(c, 3);
+      c.g.gainAction(1);
+    },
+  },
+
+  "a-grimm-tale": {
+    *scheme(c) {
+      c.g.heal(c.me, c.g.basketHas(c.me, "wolf") ? 4 : 2, "hero");
+    },
+  },
+
+  "never-leave-the-path": {
+    *scheme(c) {
+      const wolf = c.g.basketHas(c.me, "wolf");
+      const knife = c.g.basketHas(c.me, "knife");
+      const rose = c.g.basketHas(c.me, "rose");
+      if (wolf && !c.g.fighterDefeated(c.me, "hero")) {
+        const options = c.g.freeSpaces();
+        if (options.length) {
+          const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+          if (space) c.g.placeFighter(c.me, "hero", space);
+        }
+        c.g.gainAction(1);
+      }
+      if (knife && !c.g.fighterDefeated(c.me, "hero")) {
+        const zone = c.g.zoneSpaceIds(c.me, "hero");
+        const targets = c.g
+          .foeFighterIds(c.me)
+          .filter((f) => zone.includes(c.g.fighterSpace(c.foe, f)));
+        for (const fighter of targets) {
+          if (!c.g.fighterDefeated(c.foe, fighter))
+            c.g.damage(c.foe, 2, fighter);
+        }
+      }
+      if (rose) c.g.draw(c.me, 3);
+    },
+  },
+
+  "what-a-terrible-big-mouth-you-have": {
+    *after(c) {
+      if (!c.g.basketHas(c.me, "wolf")) return;
+      const theirs = c.combat.fighters[c.foe];
+      const printed = c.combat.cards[c.foe]?.value || 0;
+      if (printed > 0 && !c.g.fighterDefeated(c.foe, theirs)) {
+        c.g.damage(c.foe, printed, theirs);
+      }
+    },
+  },
+
+  "the-wolf-s-skin": {
+    *after(c) {
+      if (c.g.basketHas(c.me, "wolf")) c.g.draw(c.me, 2);
+    },
+  },
+
+  "stones-in-the-belly": {
+    *during(c) {
+      if (!c.g.basketHas(c.me, "knife")) return;
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const id = hand[Math.floor(Math.random() * hand.length)];
+      const boost = c.g.cardBoost(id) || 0;
+      c.g.discardFromHand(c.foe, id);
+      c.combat.stones = { ...(c.combat.stones || {}), [c.me]: boost };
+    },
+    value: (c, value) => value + (c.combat.stones?.[c.me] || 0),
+  },
+
+  "what-big-eyes-you-have": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+      if (c.g.basketHas(c.me, "rose")) {
+        c.combat.bigEyes = { ...(c.combat.bigEyes || {}), [c.me]: true };
+      }
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.bigEyes?.[c.me]),
+  },
+
+  "once-upon-a-time": {
+    *after(c) {
+      if (!c.g.basketHas(c.me, "knife")) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (!c.g.fighterDefeated(c.foe, theirs)) c.g.damage(c.foe, 3, theirs);
+    },
+  },
+
+  "what-large-hands-you-have": {
+    *after(c) {
+      const pile = c.g.discardOf(c.me);
+      const top = pile[pile.length - 1];
+      const choices = [{ value: "self", label: "gameHandsSelf" }];
+      if (top && c.g.basketHas(c.me, "rose")) {
+        choices.push({ value: "top", label: "gameHandsTop" });
+      }
+      choices.push({ value: "none", label: "gameSkip" });
+      const pick = yield c.g.askChoice(c.me, "promptLargeHands", choices);
+      if (pick === "self") c.combat.returnToHand[c.me] = true;
+      else if (pick === "top" && top) c.g.takeFromDiscard(c.me, top);
+    },
+  },
+
+  "long-have-i-sought-you": {
+    value: (c, value) => {
+      const huntsman = c.g.sidekicksOf(c.me)[0];
+      if (!huntsman || c.g.fighterDefeated(c.me, huntsman)) return value;
+      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
+      return c.g.spaceLinks(target).includes(c.g.fighterSpace(c.me, huntsman))
+        ? 6
+        : value;
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

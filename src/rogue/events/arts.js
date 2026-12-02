@@ -116,4 +116,7 @@ export const eventArts = {
   bruce_dojo: "Bruce Lee/bring_it_on",
   bruce_mirrors: "Bruce Lee/hoo_whaaaaa",
   bruce_dragon: "Bruce Lee/little_dragon",
+  red_path: "Little Red/into_the_woods",
+  red_grandmother: "Little Red/what_big_eyes_you_have",
+  red_huntsman: "Little Red/long_have_i_sought_you",
 };

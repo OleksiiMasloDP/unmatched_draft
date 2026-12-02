@@ -681,6 +681,13 @@
             <span class="game-sidekick-hp">{{ t("gameRage") }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'little-red'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name">{{ t(basketLabel(player)) }}</span>
+            <span class="game-sidekick-hp">{{ t("gameBasket") }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'jekyll-hyde'"
             class="game-sidekick"
           >
@@ -1675,6 +1682,20 @@ const {
   pickStart,
   setBot,
 } = useGame();
+
+const basketLabel = (player) => {
+  const pile = game.players[player]?.discard || [];
+  if (!pile.length) return "gameBasketAny";
+  const item = getCard(pile[pile.length - 1])?.emblem;
+  return item
+    ? {
+        any: "gameBasketAny",
+        wolf: "gameBasketWolf",
+        rose: "gameBasketRose",
+        knife: "gameBasketKnife",
+      }[item]
+    : "gameBasketNone";
+};
 
 const moveBonus = (player) =>
   heroOf(player).id === "sinbad"

@@ -23,6 +23,7 @@ import { beowulfEvents } from "./heroes/beowulf.js";
 import { bigfootEvents } from "./heroes/bigfoot.js";
 import { sherlock_holmesEvents } from "./heroes/sherlock-holmes.js";
 import { bruce_leeEvents } from "./heroes/bruce-lee.js";
+import { little_redEvents } from "./heroes/little-red.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -52,4 +53,5 @@ export const heroEvents = [
   ...bigfootEvents,
   ...sherlock_holmesEvents,
   ...bruce_leeEvents,
+  ...little_redEvents,
 ];

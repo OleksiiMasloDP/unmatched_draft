@@ -1720,6 +1720,78 @@
       "lean": 7,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "little-red:into-the-woods": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "little-red:a-grimm-tale": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "little-red:never-leave-the-path": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "little-red:what-a-terrible-big-mouth-you-have": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "little-red:the-wolf-s-skin": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "little-red:stones-in-the-belly": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "little-red:what-big-eyes-you-have": {
+      "importance": 7,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "little-red:once-upon-a-time": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "little-red:what-s-that-in-my-basket": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "little-red:what-large-hands-you-have": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "little-red:long-have-i-sought-you": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "little-red:what-big-ears-you-have": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
     }
   },
   "sidekicks": {
@@ -1929,6 +2001,13 @@
       "heroFocus": 8,
       "aggro": 1,
       "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "little-red": {
+      "heroFocus": 7,
+      "aggro": 1,
+      "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4
     }

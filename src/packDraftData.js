@@ -39,6 +39,7 @@ import {
   bigfootCards,
   sherlockCards,
   bruceLeeCards,
+  littleRedCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -899,9 +900,63 @@ export const packDraftHeroes = [
     sidekick: null,
     cards: bruceLeeCards,
   },
+  {
+    id: "little-red",
+    name: "Little Red",
+    hp: 14,
+    move: 2,
+    attack: "melee",
+    image: "images/little_red.webp",
+    passive: {
+      name: "Little Red's Basket",
+      text: {
+        en: "Resolve an effect on a card you play if the symbol next to the effect matches the item in your basket: the top card of your discard pile. An empty basket and What's That in My Basket? match any symbol.",
+        ua: "Ефект на зіграній карті спрацьовує, якщо символ поруч із ним збігається з предметом у кошику: верхньою картою вашого скиду. Порожній кошик і What's That in My Basket? збігаються з будь-яким символом.",
+      },
+    },
+    emblems: {
+      "into-the-woods": "wolf",
+      "a-grimm-tale": "rose",
+      "never-leave-the-path": "wolf",
+      "what-a-terrible-big-mouth-you-have": "knife",
+      "the-wolf-s-skin": "knife",
+      "stones-in-the-belly": "rose",
+      "what-big-eyes-you-have": "wolf",
+      "once-upon-a-time": "rose",
+      "what-s-that-in-my-basket": "any",
+      "what-large-hands-you-have": "wolf",
+      "long-have-i-sought-you": "knife",
+      "what-big-ears-you-have": "wolf",
+    },
+    sidekick: {
+      name: "Huntsman",
+      hp: 9,
+      attack: "range",
+      image: "images/huntsman.webp",
+      count: 1,
+    },
+    cards: littleRedCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "little-red": {
+    dir: "Little Red",
+    files: {
+      into_the_woods: "scheme",
+      a_grimm_tale: "scheme",
+      never_leave_the_path: "scheme",
+      what_a_terrible_big_mouth_you_have: "defense",
+      the_wolfs_skin: "defense",
+      stones_in_the_belly: "versatile",
+      what_big_eyes_you_have: "versatile",
+      once_upon_a_time: "versatile",
+      whats_that_in_my_basket: "versatile",
+      what_large_hands_you_have: "attack",
+      long_have_i_sought_you: "attack",
+      what_big_ears_you_have: "attack",
+    },
+  },
   "bruce-lee": {
     dir: "Bruce Lee",
     files: {
@@ -1692,6 +1747,7 @@ function expandDeck(hero) {
         kind,
         sidekick: kind === "sidekick" ? hero.sidekick.name : null,
         member: member || null,
+        emblem: hero.emblems?.[slug(name)] || null,
         name,
         type: value === null ? "scheme" : art?.type || cardType || null,
         value,

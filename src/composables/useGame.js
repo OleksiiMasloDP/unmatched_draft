@@ -1389,7 +1389,7 @@ function* swapPlayedCard(player, combat) {
     const card = getCard(id);
     return attacking
       ? attackPlayable(player, card, fighter)
-      : canDefendWith(card) && allowedFor(card, fighter, player);
+      : canDefendWith(card, player) && allowedFor(card, fighter, player);
   });
   if (!options.length) return;
   const ok = yield askConfirm(player, "promptSleightReturn");
@@ -2126,6 +2126,8 @@ const api = {
     log("logSpringSwap", { player });
   },
   holmesLocked,
+  basketHas,
+  basketItem,
   keepScheme: () => {
     schemeBack = true;
   },
@@ -2191,7 +2193,24 @@ const attackPlayable = (player, card, fighter = cur[player]) =>
     fighter,
     () => cardEffects[card.key]?.canAttack?.(context(player, card)) ?? true,
   );
-const canDefendWith = (card) => !isScheme(card) && card.type !== "attack";
+function basketItem(player) {
+  const pile = pl(player).discard;
+  if (!pile.length) return "any";
+  return getCard(pile[pile.length - 1])?.emblem || null;
+}
+
+function basketHas(player, symbol) {
+  if (hero(player)?.id !== "little-red") return true;
+  const item = basketItem(player);
+  return item === "any" || item === symbol;
+}
+
+const canDefendWith = (card, player) =>
+  !isScheme(card) &&
+  (card.type !== "attack" ||
+    (card.key === "what-big-ears-you-have" &&
+      Boolean(player) &&
+      basketHas(player, "knife")));
 
 const attackCardsFor = (player, fighter) =>
   pl(player).hand.filter((id) => attackPlayable(player, getCard(id), fighter));
@@ -2291,7 +2310,9 @@ function* mistsReplace(me, combat) {
       typeOk &&
       !isScheme(card) &&
       allowedFor(card, fighter, foe) &&
-      (attackerRole ? attackPlayable(foe, card, fighter) : canDefendWith(card));
+      (attackerRole
+        ? attackPlayable(foe, card, fighter)
+        : canDefendWith(card, foe));
     if (playable) {
       found = card;
       break;
@@ -3182,7 +3203,7 @@ function* attack(me) {
   let defenseCard = null;
   const defenseOptions = pl(foe).hand.filter((id) => {
     const card = getCard(id);
-    return canDefendWith(card) && allowedFor(card, theirs, foe);
+    return canDefendWith(card, foe) && allowedFor(card, theirs, foe);
   });
   const defensePrompt = askCards(foe, "promptDefenseCard", defenseOptions, {
     min: 0,
