@@ -102,6 +102,7 @@
           </div>
 
           <p class="bt-q">{{ current[lang] }}</p>
+          <p v-if="questionNote" class="bt-note-line">{{ questionNote }}</p>
         </div>
 
         <div class="bt-opts">
@@ -359,6 +360,13 @@ const hasNote = computed(
 );
 
 const optLabel = (item) => item[lang.value];
+const questionNote = computed(() =>
+  current.value
+    ? lang.value === "ua"
+      ? current.value.noteUa
+      : current.value.noteEn
+    : "",
+);
 const optSub = (item) => (lang.value === "ua" ? item.subUa : item.subEn);
 
 const SHARE = {
@@ -842,6 +850,12 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   font-weight: 900;
   color: #ef4444;
   font-size: 22px;
+}
+.bt-note-line {
+  margin: 8px 0 0;
+  color: #fbbf24;
+  font-size: 13px;
+  line-height: 1.35;
 }
 .bt-q {
   font-size: 18px;

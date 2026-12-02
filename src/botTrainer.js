@@ -990,8 +990,18 @@ export function positionQuestions(positions = []) {
       const actions = (
         pos.available || pos.scores.map(([action]) => action)
       ).filter((name) => ACTION_TEXT[name]);
+      const schemeInHand = (pos.players[pos.seat].hand || []).some(
+        (id) => cardById.get(id)?.type === "scheme",
+      );
+      const blocked = schemeInHand && !actions.includes("scheme");
       list.push({
         id: `pos:${pos.id}`,
+        noteEn: blocked
+          ? "The schemes in hand can't be played right now: they belong to another fighter (another form, or a defeated sidekick)."
+          : "",
+        noteUa: blocked
+          ? "Схеми в руці зараз не можна зіграти: їх грає інший боєць (інша форма героя або помічник, що вибув)."
+          : "",
         kind: "position",
         heroes: pos.heroes,
         hero,
