@@ -5434,6 +5434,15 @@ function startLocalToss(deckA, deckB) {
   game.lobby.p2 = { name: deckB.name, heroId: deckB.heroId };
   rollToss();
 }
+function cancelLocalToss() {
+  if (game.phase !== "setup" || !game.toss || net.online.value) return;
+  game.toss = null;
+  game.lobby.p1 = null;
+  game.lobby.p2 = null;
+  lobbyDecks.p1 = null;
+  lobbyDecks.p2 = null;
+}
+
 function startOnlineGame() {
   game.notice = null;
   if (!net.isHost.value || game.phase !== "setup" || game.toss) return;
@@ -5513,6 +5522,7 @@ export function useGame() {
     startGame,
     startOnlineGame,
     startLocalToss,
+    cancelLocalToss,
     setBot,
     setBotLevel,
     exportBattle,

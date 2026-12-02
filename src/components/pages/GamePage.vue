@@ -26,7 +26,14 @@
         </span>
         <span
           class="game-step"
-          :class="{ active: setupStep === 2, done: setupStep > 2 }"
+          :class="{
+            active: setupStep === 2,
+            done: setupStep > 2,
+            'is-link': canBackToHeroes,
+          }"
+          :role="canBackToHeroes ? 'button' : null"
+          :title="canBackToHeroes ? t('gameBackHeroes') : ''"
+          @click="canBackToHeroes && backToHeroes()"
         >
           <b>2</b> {{ t("gameStepHeroes") }}
         </span>
@@ -135,6 +142,13 @@
                 {{ t(sourceKeys[source]) }}
               </button>
             </div>
+            <button
+              type="button"
+              class="gs-random"
+              @click="randomDeck(pickFor)"
+            >
+              <span>🎲</span> {{ t("gameRandom") }}
+            </button>
             <input
               v-model="deckSearch[pickFor]"
               type="search"
@@ -188,6 +202,14 @@
         </div>
 
         <div class="gs-foot">
+          <button
+            v-if="canGoBack"
+            type="button"
+            class="gs-back"
+            @click="backToFormat"
+          >
+            ← <span class="gs-txt">{{ t("gameBackFormat") }}</span>
+          </button>
           <template v-if="online">
             <button
               class="btn btn-primary btn-sm action-btn"
@@ -255,51 +277,60 @@
                   : replacePlayer("diceChooser", game.toss.winner)
               }}
             </p>
-            <div
-              v-if="game.toss.stage === 'map' && canPickMap"
-              class="ms-actions"
-            >
-              <button
-                type="button"
-                class="btn btn-outline-secondary btn-sm action-btn"
-                @click="randomMap"
-              >
-                🎲 {{ t("gameRandom") }}
-              </button>
-              <button
-                class="btn btn-success action-btn"
-                :disabled="!game.mapId"
-                @click="confirmMap"
-              >
-                {{ t("tossConfirmMap") }}
-              </button>
-            </div>
             <template v-if="game.toss.stage !== 'map'">
-              <div v-if="!solo || !iWonToss" class="ms-order">
-                <p class="game-prompt-line">
-                  {{
-                    solo
-                      ? t("tossPickOrder")
-                      : replacePlayer("diceOrderChooser", orderChooser)
-                  }}
-                </p>
-                <div class="ms-actions">
-                  <button
-                    class="btn btn-success action-btn"
-                    @click="chooseOrder(true)"
-                  >
-                    {{ t("tossFirst") }}
-                  </button>
-                  <button
-                    class="btn btn-primary action-btn"
-                    @click="chooseOrder(false)"
-                  >
-                    {{ t("tossSecond") }}
-                  </button>
-                </div>
-              </div>
+              <p v-if="!solo || !iWonToss" class="game-prompt-line">
+                {{
+                  solo
+                    ? t("tossPickOrder")
+                    : replacePlayer("diceOrderChooser", orderChooser)
+                }}
+              </p>
               <p v-else class="game-prompt-line">{{ t("tossWaitOrder") }}</p>
             </template>
+            <div class="ms-bar">
+              <button
+                v-if="canBackToHeroes"
+                type="button"
+                class="gs-back"
+                @click="backToHeroes"
+              >
+                ← <span class="gs-txt">{{ t("gameBackHeroes") }}</span>
+              </button>
+              <template v-if="game.toss.stage === 'map' && canPickMap">
+                <button
+                  type="button"
+                  class="gs-random"
+                  :title="t('gameRandom')"
+                  @click="randomMap"
+                >
+                  <span>🎲</span>
+                  <span class="gs-txt">{{ t("gameRandom") }}</span>
+                </button>
+                <button
+                  class="btn btn-success action-btn ms-go"
+                  :disabled="!game.mapId"
+                  @click="confirmMap"
+                >
+                  {{ t("tossConfirmMap") }}
+                </button>
+              </template>
+              <template
+                v-if="game.toss.stage !== 'map' && (!solo || !iWonToss)"
+              >
+                <button
+                  class="btn btn-success action-btn ms-go"
+                  @click="chooseOrder(true)"
+                >
+                  {{ t("tossFirst") }}
+                </button>
+                <button
+                  class="btn btn-primary action-btn ms-go"
+                  @click="chooseOrder(false)"
+                >
+                  {{ t("tossSecond") }}
+                </button>
+              </template>
+            </div>
           </div>
 
           <div v-if="canPickMap" class="ms-list">
@@ -1897,6 +1928,7 @@ const {
   confirmMap,
   chooseOrder,
   startLocalToss,
+  cancelLocalToss,
   startOnlineGame,
   chooseDeck,
   resetGame,
@@ -2082,6 +2114,14 @@ const setupStep = computed(() => {
   return online.value || localChosen.value ? 2 : 1;
 });
 const canGoBack = computed(() => setupStep.value === 2);
+const canBackToHeroes = computed(
+  () => setupStep.value > 2 && !online.value && game.phase === "setup",
+);
+
+function backToHeroes() {
+  clearTimeout(botTimer);
+  cancelLocalToss();
+}
 
 function backToFormat() {
   if (netState.role) leaveRoom();
@@ -3550,6 +3590,65 @@ function onResultAction() {
   align-self: center;
 }
 
+.gs-back {
+  margin-right: auto;
+  padding: 9px 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.gs-back:hover {
+  border-color: var(--text-muted);
+  color: var(--text-white);
+}
+
+.gs-random {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 10px;
+  background: rgba(250, 204, 21, 0.08);
+  color: #facc15;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.gs-random > span:first-child {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.gs-random:hover {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+}
+
+.ms-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms-bar .gs-back {
+  margin-right: 0;
+}
+
+.ms-go {
+  flex: 1;
+  padding: 10px 18px;
+}
+
 .gs-go {
   padding: 10px 22px;
   font-size: 14px;
@@ -3608,24 +3707,6 @@ function onResultAction() {
   font-size: 13px;
 }
 
-.ms-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.ms-actions .btn-success,
-.ms-actions .btn-primary {
-  flex: 1;
-  padding: 10px 18px;
-}
-
-.ms-order {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .ms-list .game-search {
   max-width: none;
 }
@@ -3668,6 +3749,51 @@ function onResultAction() {
 }
 
 @media (max-width: 760px) {
+  .gs,
+  .ms {
+    padding-bottom: 88px;
+  }
+
+  .gs-foot,
+  .ms-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-medium);
+    border-radius: 0;
+    background: rgba(var(--bg-dark-rgb), 0.96);
+    backdrop-filter: blur(8px);
+  }
+
+  .gs-foot .gs-back,
+  .ms-bar .gs-back {
+    flex: none;
+    margin: 0;
+    padding: 10px 12px;
+  }
+
+  .gs-foot .gs-go,
+  .ms-bar .ms-go {
+    flex: 1;
+    margin: 0;
+  }
+
+  .ms-bar .gs-random {
+    flex: none;
+    padding: 10px 12px;
+  }
+
+  .gs-foot .gs-txt,
+  .ms-bar .gs-txt {
+    display: none;
+  }
+
   .gs-duel {
     gap: 6px;
   }
