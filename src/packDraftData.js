@@ -1111,7 +1111,7 @@ export const packDraftHeroes = [
     hp: 13,
     move: 2,
     attack: "range",
-    image: "images/abe_sapien.webp",
+    image: "images/abe-sapien.webp",
     passive: {
       name: "Uncanny Intuition",
       text: {
