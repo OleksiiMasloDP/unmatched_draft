@@ -66,29 +66,84 @@
     </div>
 
     <template v-if="game.phase === 'setup'">
-      <div v-if="setupStep === 2" class="game-setup">
-        <div
-          v-for="player in setupPlayers"
-          :key="player"
-          class="game-setup-row"
-        >
-          <h2 class="game-subtitle">
-            {{ playerTag(player) }} · {{ t("gameDeckLabel") }}
-          </h2>
-          <div class="game-source">
-            <label :for="'source-' + player">{{ t("gameDeckSource") }}</label>
-            <select
-              :id="'source-' + player"
-              v-model="deckSource[player]"
-              class="form-select form-select-sm game-source-select"
+      <div v-if="setupStep === 2" class="game-setup gs">
+        <div class="gs-duel">
+          <template v-for="(player, index) in players" :key="player">
+            <span v-if="index === 1" class="gs-vs">VS</span>
+            <div
+              class="gs-slot"
+              :class="{
+                'is-active': pickFor === player,
+                'is-locked': !canEditSeat(player),
+              }"
+              :role="canEditSeat(player) ? 'button' : null"
+              :tabindex="canEditSeat(player) ? 0 : null"
+              @click="canEditSeat(player) && (pickFor = player)"
             >
-              <option value="base">{{ t("gameSourceBase") }}</option>
-              <option value="draft">{{ t("gameSourceDraft") }}</option>
-              <option value="custom">{{ t("gameSourceCustom") }}</option>
-            </select>
+              <img
+                v-if="slotDeck(player)"
+                class="gs-slot-img"
+                :src="getHero(slotDeck(player).heroId).image"
+                :alt="getHero(slotDeck(player).heroId).name"
+              />
+              <span v-else class="gs-slot-img gs-slot-empty">?</span>
+              <span class="gs-slot-text">
+                <small>{{ playerTag(player) }}</small>
+                <b>{{
+                  slotDeck(player)
+                    ? deckTitle(slotDeck(player))
+                    : t("onlineNotReady")
+                }}</b>
+                <span
+                  v-if="
+                    slotDeck(player) &&
+                    !slotDeck(player).isTest &&
+                    slotDeck(player).cardIds.length
+                  "
+                  class="gs-slot-meta"
+                  >{{ deckMeta(slotDeck(player)) }}</span
+                >
+                <span v-if="online && game.lobby[player]" class="gs-slot-ready"
+                  >✓ {{ t("onlineDeckReady") }}</span
+                >
+              </span>
+              <button
+                v-if="canEditSeat(player)"
+                type="button"
+                class="gs-dice"
+                :title="t('gameRandom')"
+                @click.stop="randomDeck(player)"
+              >
+                🎲
+              </button>
+            </div>
+          </template>
+        </div>
+
+        <div class="gs-picker">
+          <div class="gs-tools">
+            <span class="gs-for">{{ playerTag(pickFor) }}</span>
+            <div class="gs-sources">
+              <button
+                v-for="source in ['base', 'draft', 'custom']"
+                :key="source"
+                type="button"
+                class="gs-source"
+                :class="{ on: deckSource[pickFor] === source }"
+                @click="deckSource[pickFor] = source"
+              >
+                {{ t(sourceKeys[source]) }}
+              </button>
+            </div>
+            <input
+              v-model="deckSearch[pickFor]"
+              type="search"
+              class="game-search gs-search"
+              :placeholder="t('gameSearch')"
+            />
           </div>
           <p
-            v-if="deckSource[player] === 'draft' && !savedDecks.length"
+            v-if="deckSource[pickFor] === 'draft' && !savedDecks.length"
             class="game-empty"
           >
             {{ t("gameNoSaved") }}
@@ -96,83 +151,78 @@
               {{ t("packDraftTitle") }}
             </router-link>
           </p>
-          <input
-            v-model="deckSearch[player]"
-            type="search"
-            class="game-search"
-            :placeholder="t('gameSearch')"
-          />
-          <div class="deck-tiles">
-            <div
-              v-for="deck in filteredDecks(player)"
+          <div class="gs-grid">
+            <button
+              v-for="deck in filteredDecks(pickFor)"
               :key="deck.id"
-              class="deck-tile"
+              type="button"
+              class="gs-hero"
               :class="{
-                'is-selected': selected[player] === deck.id,
-                'is-disabled': takenBy(player, deck),
+                'is-selected': selected[pickFor] === deck.id,
+                'is-rival': rivalHero(pickFor) === deck.heroId,
+                'is-disabled': takenBy(pickFor, deck),
               }"
-              role="button"
-              tabindex="0"
               :data-deck="deck.id"
-              :title="takenBy(player, deck) ? t('gameHeroTaken') : ''"
-              @click="pickDeck(player, deck)"
-              @keyup.enter="pickDeck(player, deck)"
+              :title="
+                takenBy(pickFor, deck) ? t('gameHeroTaken') : deckMeta(deck)
+              "
+              @click="choosePick(pickFor, deck)"
             >
               <img
                 v-if="getHero(deck.heroId).image"
                 :src="getHero(deck.heroId).image"
                 :alt="getHero(deck.heroId).name"
+                loading="lazy"
               />
-              <div class="deck-tile-info">
-                <div class="deck-name">
-                  {{ deck.isTest ? getHero(deck.heroId).name : deck.name }}
-                </div>
-                <div class="deck-meta">{{ deckMeta(deck) }}</div>
-              </div>
-            </div>
+              <span class="gs-hero-name">{{ deckTitle(deck) }}</span>
+              <span v-if="!deck.isTest" class="gs-hero-sub">{{
+                getHero(deck.heroId).name
+              }}</span>
+              <span
+                v-if="rivalHero(pickFor) === deck.heroId"
+                class="gs-badge"
+                >{{ playerLabel(opponentOf(pickFor)) }}</span
+              >
+            </button>
           </div>
         </div>
 
-        <template v-if="online">
+        <div class="gs-foot">
+          <template v-if="online">
+            <button
+              class="btn btn-primary btn-sm action-btn"
+              :disabled="!currentDeck"
+              @click="onChooseDeck"
+            >
+              {{
+                game.lobby[mySeat]
+                  ? t("onlineChangeDeck")
+                  : t("onlineConfirmDeck")
+              }}
+            </button>
+            <button
+              v-if="isHost"
+              class="btn btn-success btn-sm action-btn"
+              :disabled="!game.lobby.p1 || !game.lobby.p2"
+              @click="startOnlineGame"
+            >
+              {{ t("tossRoll") }}
+            </button>
+            <span v-else class="game-prompt-line">{{
+              t("onlineWaitHost")
+            }}</span>
+          </template>
           <button
-            class="btn btn-primary btn-sm action-btn"
-            :disabled="!currentDeck"
-            @click="onChooseDeck"
+            v-else
+            class="btn btn-success action-btn gs-go"
+            @click="onStart"
           >
-            {{
-              game.lobby[mySeat]
-                ? t("onlineChangeDeck")
-                : t("onlineConfirmDeck")
-            }}
+            🎲 {{ t("tossRoll") }}
           </button>
-          <div v-for="player in players" :key="player" class="game-lobby-line">
-            {{ playerLabel(player) }}:
-            {{
-              game.lobby[player]
-                ? `${t("onlineDeckReady")} · ${game.lobby[player].name} (${getHero(game.lobby[player].heroId).name})`
-                : t("onlineNotReady")
-            }}
-          </div>
-          <button
-            v-if="isHost"
-            class="btn btn-success btn-sm action-btn game-start"
-            :disabled="!game.lobby.p1 || !game.lobby.p2"
-            @click="startOnlineGame"
-          >
-            {{ t("tossRoll") }}
-          </button>
-          <p v-else class="game-prompt-line">{{ t("onlineWaitHost") }}</p>
-        </template>
-        <button
-          v-else
-          class="btn btn-success btn-sm action-btn game-start"
-          @click="onStart"
-        >
-          {{ t("tossRoll") }}
-        </button>
+        </div>
       </div>
 
-      <div v-if="setupStep === 4" class="game-setup">
+      <div v-if="setupStep === 4" class="game-setup ms">
         <p class="game-prompt-line">
           {{
             solo
@@ -180,68 +230,100 @@
               : replacePlayer("diceWinner", game.toss.winner)
           }}
         </p>
-        <h2 class="game-subtitle">{{ t("gameMapLabel") }}</h2>
-        <p v-if="game.toss.stage === 'map'" class="game-prompt-line">
-          {{
-            solo && !iWonToss
-              ? t("tossWaitMap")
-              : replacePlayer("diceChooser", game.toss.winner)
-          }}
-        </p>
-        <input
-          v-model="mapSearch"
-          type="search"
-          class="game-search"
-          :placeholder="t('gameSearch')"
-        />
-        <div class="map-tiles">
-          <button
-            v-for="item in filteredMaps"
-            :key="item.id"
-            type="button"
-            class="map-tile"
-            :class="{ 'is-selected': game.mapId === item.id }"
-            :disabled="!canPickMap"
-            @click="setMap(item.id)"
-          >
-            <img :src="item.image" :alt="item.name" />
-            <span>{{ item.name }}</span>
-          </button>
-        </div>
-
-        <template v-if="game.toss.stage === 'map'">
-          <button
-            v-if="canPickMap"
-            class="btn btn-success btn-sm action-btn game-start"
-            @click="confirmMap"
-          >
-            {{ t("tossConfirmMap") }}
-          </button>
-        </template>
-        <template v-else>
-          <div v-if="!solo || !iWonToss" class="toss-order">
-            <p class="game-prompt-line">
+        <div class="ms-layout" :class="{ 'is-view': !canPickMap }">
+          <div class="ms-preview">
+            <div class="ms-frame">
+              <img
+                v-if="pickedMap"
+                :key="pickedMap.id"
+                :src="pickedMap.image"
+                :alt="pickedMap.name"
+              />
+              <span v-else class="ms-wait">🗺️</span>
+            </div>
+            <div class="ms-info">
+              <b>{{ pickedMap ? pickedMap.name : t("gameMapLabel") }}</b>
+              <span v-if="pickedMap && pickedMap.set">{{ pickedMap.set }}</span>
+            </div>
+            <p
+              v-if="game.toss.stage === 'map' && !canPickMap"
+              class="game-prompt-line"
+            >
               {{
-                solo
-                  ? t("tossPickOrder")
-                  : replacePlayer("diceOrderChooser", orderChooser)
+                solo && !iWonToss
+                  ? t("tossWaitMap")
+                  : replacePlayer("diceChooser", game.toss.winner)
               }}
             </p>
-            <button
-              class="btn btn-success btn-sm action-btn"
-              @click="chooseOrder(true)"
+            <div
+              v-if="game.toss.stage === 'map' && canPickMap"
+              class="ms-actions"
             >
-              {{ t("tossFirst") }}
-            </button>
-            <button
-              class="btn btn-primary btn-sm action-btn"
-              @click="chooseOrder(false)"
-            >
-              {{ t("tossSecond") }}
-            </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm action-btn"
+                @click="randomMap"
+              >
+                🎲 {{ t("gameRandom") }}
+              </button>
+              <button
+                class="btn btn-success action-btn"
+                :disabled="!game.mapId"
+                @click="confirmMap"
+              >
+                {{ t("tossConfirmMap") }}
+              </button>
+            </div>
+            <template v-if="game.toss.stage !== 'map'">
+              <div v-if="!solo || !iWonToss" class="ms-order">
+                <p class="game-prompt-line">
+                  {{
+                    solo
+                      ? t("tossPickOrder")
+                      : replacePlayer("diceOrderChooser", orderChooser)
+                  }}
+                </p>
+                <div class="ms-actions">
+                  <button
+                    class="btn btn-success action-btn"
+                    @click="chooseOrder(true)"
+                  >
+                    {{ t("tossFirst") }}
+                  </button>
+                  <button
+                    class="btn btn-primary action-btn"
+                    @click="chooseOrder(false)"
+                  >
+                    {{ t("tossSecond") }}
+                  </button>
+                </div>
+              </div>
+              <p v-else class="game-prompt-line">{{ t("tossWaitOrder") }}</p>
+            </template>
           </div>
-          <p v-else class="game-prompt-line">{{ t("tossWaitOrder") }}</p>
-        </template>
+
+          <div v-if="canPickMap" class="ms-list">
+            <input
+              v-model="mapSearch"
+              type="search"
+              class="game-search"
+              :placeholder="t('gameSearch')"
+            />
+            <div class="ms-grid">
+              <button
+                v-for="item in filteredMaps"
+                :key="item.id"
+                type="button"
+                class="ms-tile"
+                :class="{ 'is-selected': game.mapId === item.id }"
+                @click="setMap(item.id)"
+              >
+                <img :src="item.image" :alt="item.name" loading="lazy" />
+                <span>{{ item.name }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div v-if="game.toss && !mapsOpen" class="dice-overlay">
@@ -2062,6 +2144,16 @@ const filteredMaps = computed(() =>
   ),
 );
 const selected = ref({ p1: testDecks[0].id, p2: testDecks[1].id });
+const pickFor = ref("p1");
+const pickTouched = ref(false);
+const sourceKeys = {
+  base: "gameSourceBase",
+  draft: "gameSourceDraft",
+  custom: "gameSourceCustom",
+};
+const pickedMap = computed(() =>
+  game.mapId ? maps.find((item) => item.id === game.mapId) || null : null,
+);
 const selection = ref([]);
 
 const available = computed(() => availableActions());
@@ -2970,6 +3062,50 @@ const currentDeck = computed(() => {
   return deck && !takenBy(mySeat.value, deck) ? deck : null;
 });
 
+const canEditSeat = (player) => (online.value ? player === mySeat.value : true);
+
+const slotDeck = (player) => {
+  if (online.value && player !== mySeat.value) {
+    const lobby = game.lobby[player];
+    return lobby ? { ...lobby, cardIds: lobby.cardIds || [] } : null;
+  }
+  return findDeck(selected.value[player]) || null;
+};
+
+const rivalHero = (player) => slotDeck(opponentOf(player))?.heroId || null;
+
+function choosePick(player, deck) {
+  if (takenBy(player, deck)) return;
+  pickDeck(player, deck);
+  if (!online.value && player === "p1" && !pickTouched.value) {
+    pickTouched.value = true;
+    pickFor.value = "p2";
+  }
+}
+
+function randomDeck(player) {
+  const rival = rivalHero(player);
+  const pool = decksFor(player).filter(
+    (deck) => deck.heroId !== rival && !takenBy(player, deck),
+  );
+  if (!pool.length) return;
+  pickFor.value = player;
+  pickDeck(player, pool[Math.floor(Math.random() * pool.length)]);
+}
+
+function randomMap() {
+  if (!canPickMap.value) return;
+  setMap(maps[Math.floor(Math.random() * maps.length)].id);
+}
+
+watch(
+  () => [online.value, mySeat.value],
+  ([isOnline, seat]) => {
+    if (isOnline && seat) pickFor.value = seat;
+  },
+  { immediate: true },
+);
+
 function onStart() {
   const deckA = findDeck(selected.value.p1);
   const deckB = findDeck(selected.value.p2);
@@ -3142,21 +3278,470 @@ function onResultAction() {
   border-radius: 12px;
 }
 
-.game-setup-map {
+.gs {
+  gap: 16px;
+}
+
+.gs-duel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.gs-vs {
+  align-self: center;
   color: var(--text-dim);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.gs-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px;
+  border: 2px solid var(--border-light);
+  border-radius: 16px;
+  background: rgba(var(--bg-dark-rgb), 0.45);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.gs-slot.is-active {
+  border-color: var(--color-proceed);
+  background: rgba(var(--color-proceed-rgb), 0.1);
+}
+
+.gs-slot.is-locked {
+  cursor: default;
+}
+
+.gs-slot-img {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: top;
+  background: rgba(var(--bg-dark-rgb), 0.6);
+}
+
+.gs-slot-empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.gs-slot-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.gs-slot-text small {
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.game-setup-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.gs-slot-text b {
+  overflow: hidden;
+  color: var(--text-white);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.game-setup-row label {
+.gs-slot-meta {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.gs-slot-ready {
+  color: var(--color-proceed);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gs-dice {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  background: rgba(var(--bg-slate-rgb), 0.8);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.gs-dice:hover {
+  border-color: var(--color-info);
+}
+
+.gs-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gs-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gs-for {
+  color: var(--text-white);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gs-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  background: rgba(var(--bg-dark-rgb), 0.5);
+}
+
+.gs-source {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gs-source.on {
+  background: #e2e8f0;
+  color: #0b1220;
+}
+
+.gs-search {
+  flex: 1 1 200px;
+  margin: 0 0 0 auto;
+}
+
+.gs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 8px;
+}
+
+.gs-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: auto;
+  padding: 4px 4px 6px;
+  border: 2px solid var(--border-light);
+  border-radius: 12px;
+  background: rgba(var(--bg-slate-rgb), 0.8);
   color: var(--text-light);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.gs-hero:hover {
+  border-color: var(--color-info);
+  transform: translateY(-2px);
+}
+
+.gs-hero img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 5px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.gs-hero-name {
+  overflow: hidden;
+  color: var(--text-white);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-hero-sub {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-hero.is-selected {
+  border-color: var(--color-proceed);
+  background: rgba(var(--color-proceed-rgb), 0.15);
+  box-shadow: 0 0 0 2px rgba(var(--color-proceed-rgb), 0.35);
+}
+
+.gs-hero.is-rival {
+  opacity: 0.45;
+}
+
+.gs-hero.is-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.gs-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--text-white);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.gs-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 0 -16px -16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-light);
+  border-radius: 0 0 12px 12px;
+  background: rgba(var(--bg-dark-rgb), 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.gs-foot .action-btn,
+.ms .action-btn {
+  align-self: center;
+}
+
+.gs-go {
+  padding: 10px 22px;
+  font-size: 14px;
+}
+
+.ms-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 420px) 1fr;
+  align-items: start;
+  gap: 18px;
+}
+
+.ms-layout.is-view {
+  grid-template-columns: minmax(0, 620px);
+  justify-content: center;
+}
+
+.ms-preview {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border: 2px solid var(--border-medium);
+  border-radius: 14px;
+  background: rgba(var(--bg-dark-rgb), 0.6);
+}
+
+.ms-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ms-wait {
+  font-size: 48px;
+  opacity: 0.5;
+}
+
+.ms-info b {
+  display: block;
+  color: var(--text-white);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.ms-info span {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.ms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ms-actions .btn-success,
+.ms-actions .btn-primary {
+  flex: 1;
+  padding: 10px 18px;
+}
+
+.ms-order {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ms-list .game-search {
+  max-width: none;
+}
+
+.ms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.ms-tile {
+  width: auto;
+  padding: 4px 4px 6px;
+  border: 2px solid var(--border-light);
+  border-radius: 12px;
+  background: rgba(var(--bg-slate-rgb), 0.8);
+  color: var(--text-light);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.ms-tile:hover {
+  border-color: var(--color-info);
+}
+
+.ms-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.ms-tile.is-selected {
+  border-color: var(--color-proceed);
+  background: rgba(var(--color-proceed-rgb), 0.15);
+}
+
+@media (max-width: 760px) {
+  .gs-duel {
+    gap: 6px;
+  }
+
+  .gs-vs {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .gs-slot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px;
+    text-align: center;
+  }
+
+  .gs-slot-img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .gs-slot-text b {
+    font-size: 14px;
+  }
+
+  .gs-slot-meta {
+    display: none;
+  }
+
+  .gs-dice {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .gs-slot-img {
+    max-height: 140px;
+    object-fit: cover;
+  }
+
+  .gs-search {
+    margin: 0;
+  }
+
+  .gs-grid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+  }
+
+  .gs-hero-name {
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .ms-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ms-preview {
+    position: static;
+  }
+
+  .ms-grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+}
+
+.game-setup-map {
+  color: var(--text-dim);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -3191,17 +3776,6 @@ function onResultAction() {
   border-radius: 12px;
 }
 
-.deck-name {
-  color: var(--text-white);
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.deck-meta {
-  color: var(--text-dim);
-  font-size: 12px;
-}
-
 .game-banner {
   margin-bottom: 14px;
   padding: 14px;
@@ -3228,28 +3802,6 @@ function onResultAction() {
   background: var(--color-proceed);
 }
 
-.map-tiles,
-.deck-tiles {
-  display: grid;
-  gap: 8px;
-  max-height: 360px;
-  padding: 4px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  background: rgba(var(--bg-dark-rgb), 0.35);
-}
-
-.deck-tiles {
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-}
-
-.map-tiles {
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  max-height: 420px;
-}
-
 .game-search {
   width: 100%;
   max-width: 320px;
@@ -3265,71 +3817,6 @@ function onResultAction() {
 .game-search:focus {
   outline: none;
   border-color: var(--color-info);
-}
-
-.map-tile {
-  width: auto;
-  padding: 5px;
-  border-radius: 10px;
-  border: 2px solid var(--border-light);
-  background: rgba(var(--bg-slate-rgb), 0.8);
-  color: var(--text-light);
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.map-tile img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 4px;
-  border-radius: 6px;
-  object-fit: cover;
-}
-
-.map-tile.is-selected,
-.deck-tile.is-selected {
-  border-color: var(--color-proceed);
-  background: rgba(var(--color-proceed-rgb), 0.12);
-}
-
-.map-tile:disabled {
-  cursor: default;
-}
-
-.deck-tile {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 6px 30px 6px 6px;
-  border-radius: 10px;
-  border: 2px solid var(--border-light);
-  background: rgba(var(--bg-slate-rgb), 0.8);
-  cursor: pointer;
-}
-
-.deck-tile img {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  object-fit: cover;
-  object-position: top;
-}
-
-.deck-tile-info {
-  min-width: 0;
-}
-
-.deck-test {
-  margin-left: 4px;
-  color: var(--color-info);
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
 }
 
 .game-start {
@@ -4022,24 +4509,6 @@ function onResultAction() {
   letter-spacing: 3px;
 }
 
-.game-source {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.game-source label {
-  color: var(--text-light);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.game-source-select {
-  width: auto;
-  min-width: 220px;
-}
-
 .dice-overlay {
   position: fixed;
   inset: 0;
@@ -4510,11 +4979,6 @@ function onResultAction() {
   justify-content: flex-end;
   gap: 10px;
   margin: 16px 0;
-}
-
-.deck-tile.is-disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 .game-confirm-box {
