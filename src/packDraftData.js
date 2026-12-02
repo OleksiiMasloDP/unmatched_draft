@@ -44,6 +44,7 @@ import {
   raphaelCards,
   willowCards,
   buffyCards,
+  achillesCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1037,9 +1038,49 @@ export const packDraftHeroes = [
     },
     cards: buffyCards,
   },
+  {
+    id: "achilles",
+    name: "Achilles",
+    hp: 18,
+    move: 2,
+    attack: "melee",
+    image: "images/achilles.webp",
+    passive: {
+      name: "Wrath of Achilles",
+      text: {
+        en: "When Patroclus is defeated, discard 2 random cards. While Patroclus is defeated: add +2 to the value of all Achilles' attacks; if Achilles wins combat, draw 1 card.",
+        ua: "Коли Patroclus переможений, скиньте 2 випадкові карти. Поки Patroclus переможений: додавайте +2 до значення всіх атак Achilles; якщо Achilles виграє бій, візьміть 1 карту.",
+      },
+    },
+    sidekick: {
+      name: "Patroclus",
+      hp: 6,
+      attack: "melee",
+      image: "images/patroclus.webp",
+      count: 1,
+    },
+    cards: achillesCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  achilles: {
+    dir: "Achilles",
+    files: {
+      spear_throw: "scheme",
+      under_achilles_helm: "defense",
+      achilles_heel: "defense",
+      battle_hardened: "versatile",
+      feint: "versatile",
+      blessed_by_hermes: "versatile",
+      wily_fighting: "versatile",
+      skirmish: "versatile",
+      test_for_weakness: "attack",
+      the_day_of_your_doom: "attack",
+      battle_frenzy: "attack",
+      brothers_in_arms: "attack",
+    },
+  },
   buffy: {
     dir: "Buffy",
     files: {
@@ -1928,6 +1969,28 @@ function expandDeck(hero) {
     },
   );
 }
+
+export const virtualCards = [
+  {
+    id: "achilles-relentless-assault",
+    key: "relentless-assault",
+    heroId: "achilles",
+    kind: "any",
+    sidekick: null,
+    member: null,
+    emblem: null,
+    name: "Relentless Assault",
+    type: "attack",
+    value: 3,
+    boost: 0,
+    virtual: true,
+    text: {
+      en: "Another attack against the same opposing fighter with value 3.",
+      ua: "Ще одна атака по тому самому ворожому бійцю зі значенням 3.",
+    },
+    image: encodeURI("images/cards/Achilles/test_for_weakness.webp"),
+  },
+];
 
 export function buildAllCards() {
   return packDraftHeroes.flatMap(expandDeck);

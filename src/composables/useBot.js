@@ -1491,6 +1491,18 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptDayOfDoom": {
+        const kid = (game.players[bot].sidekicks || []).find(
+          (item) => !item.down,
+        );
+        return Boolean(kid && kid.hp > 2);
+      }
+      case "promptHelmSwap": {
+        const kid = (game.players[bot].sidekicks || []).find(
+          (item) => !item.down,
+        );
+        return Boolean(kid && kid.hp >= 4);
+      }
       case "promptSlayerStrength": {
         const home = game.players[bot].space;
         const foes = fightersOf(other(bot)).filter((item) =>

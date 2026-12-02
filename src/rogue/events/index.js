@@ -28,6 +28,7 @@ import { spikeEvents } from "./heroes/spike.js";
 import { raphaelEvents } from "./heroes/raphael.js";
 import { willowEvents } from "./heroes/willow.js";
 import { buffyEvents } from "./heroes/buffy.js";
+import { achillesEvents } from "./heroes/achilles.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -62,4 +63,5 @@ export const heroEvents = [
   ...raphaelEvents,
   ...willowEvents,
   ...buffyEvents,
+  ...achillesEvents,
 ];

@@ -431,6 +431,17 @@ function finalizeDefeat(player, fighter) {
   if (!kid) return;
   kid.down = true;
   log("logSidekickDown", { who: kid.name });
+  griefOf(player);
+}
+
+const patroclusDown = (player) =>
+  hero(player)?.id === "achilles" &&
+  !pl(player).sidekicks.some((kid) => !kid.down);
+
+function griefOf(player) {
+  if (game.phase !== "play" || !patroclusDown(player)) return;
+  log("logWrath", { player });
+  discardRandom(player, 2);
 }
 
 const source = () => activeCard || damageSrc;
@@ -506,6 +517,7 @@ function damage(player, amount, fighter = cur[player]) {
     if (kid.hp === 0) {
       kid.down = true;
       log("logSidekickDown", { who: kid.name });
+      griefOf(player);
       if (!game.combat) buryKids(player);
     }
     return;
@@ -3185,21 +3197,21 @@ function* offerBoostToken(player, fighter) {
   return token.id;
 }
 
-function* attack(me) {
+function* chooseAttack(me) {
   const foe = other(me);
   const choices = attackChoices(me);
-  if (!choices.length) return false;
+  if (!choices.length) return null;
 
   const mine = yield* pickFighter(me, "promptAttackWith", [
     ...new Set(choices.map((item) => item.mine)),
   ]);
-  if (!mine) return false;
+  if (!mine) return null;
   const theirs = yield* pickTarget(me, foe, [
     ...new Set(
       choices.filter((item) => item.mine === mine).map((item) => item.theirs),
     ),
   ]);
-  if (!theirs) return false;
+  if (!theirs) return null;
 
   cur[me] = mine;
   cur[foe] = theirs;
@@ -3212,7 +3224,7 @@ function* attack(me) {
   });
   if (!attackIds.length) {
     resetFighters();
-    return false;
+    return null;
   }
 
   const freeAttack = game.turn === me && regularActions() === 0;
@@ -3261,8 +3273,34 @@ function* attack(me) {
       log("logArthurBoostDown", { player: me });
     }
   }
+  return {
+    mine,
+    theirs,
+    attackCard,
+    freeAttack,
+    attackToken,
+    overheat,
+    faceDownId,
+  };
+}
 
-  turnFlags.played[me] += 1;
+function* attack(me, forced = null) {
+  const foe = other(me);
+  const picked = forced || (yield* chooseAttack(me));
+  if (!picked) return false;
+  const {
+    mine,
+    theirs,
+    attackCard,
+    freeAttack,
+    attackToken,
+    overheat,
+    faceDownId,
+  } = picked;
+  cur[me] = mine;
+  cur[foe] = theirs;
+  if (forced) log("logRelentless", { player: me });
+  else turnFlags.played[me] += 1;
   const faceUp = Boolean(cardEffects[attackCard.key]?.faceUp);
   game.combat = {
     faceDown: { p1: null, p2: null, [me]: faceDownId },
@@ -3703,6 +3741,7 @@ function* attack(me) {
           ? 1
           : 0)
       : 0;
+  const wrath = patroclusDown(me) && combat.fighters[me] === "hero" ? 2 : 0;
   const firstHero =
     hero(me).id === "golden-bat" &&
     combat.fighters[me] === "hero" &&
@@ -3717,7 +3756,7 @@ function* attack(me) {
   if (heroBonus) {
     extras[me].push({ key: "gameBonusPlain", n: heroBonus });
   }
-  for (const n of [pack, question, pearls, heated, firstHero]) {
+  for (const n of [pack, question, pearls, heated, firstHero, wrath]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
   combat.values[me] +=
@@ -3728,7 +3767,8 @@ function* attack(me) {
     question +
     pearls +
     heated +
-    firstHero;
+    firstHero +
+    wrath;
   if (ignored[me]) combat.values[me] = 0;
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
@@ -3952,6 +3992,19 @@ function* attack(me) {
 
   pizzaParty(me);
 
+  for (const player of players) {
+    if (
+      game.phase === "play" &&
+      combat.won[player] &&
+      combat.fighters[player] === "hero" &&
+      patroclusDown(player)
+    ) {
+      activeCard = hero(player).passive.name;
+      draw(player, 1);
+      activeCard = null;
+    }
+  }
+
   if (game.phase === "play" && hero(me).id === "angel" && !combat.won[me]) {
     activeCard = hero(me).passive.name;
     draw(me, 1);
@@ -4037,7 +4090,7 @@ function* attack(me) {
   fallHero(me);
 
   const finish = (player, card) => {
-    if (!card || combat.kept[player]) return;
+    if (!card || card.virtual || combat.kept[player]) return;
     if (combat.returnToHand[player]) pl(player).hand.push(card.id);
     else if (cardEffects[card.key]?.ongoing && !combat.canceled[player]) {
       discardOngoing(player);
@@ -4050,6 +4103,24 @@ function* attack(me) {
   for (const player of ["p1", "p2"]) buryKids(player);
   game.combat = null;
   resetFighters();
+  const chaser = combat.fighters[me];
+  const prey = combat.fighters[foe];
+  if (
+    combat.relentless?.[me] &&
+    game.phase === "play" &&
+    fightersOf(me).includes(chaser) &&
+    fightersOf(foe).includes(prey)
+  ) {
+    yield* attack(me, {
+      mine: chaser,
+      theirs: prey,
+      attackCard: getCard("achilles-relentless-assault"),
+      freeAttack: false,
+      attackToken: null,
+      overheat: false,
+      faceDownId: null,
+    });
+  }
   return true;
 }
 

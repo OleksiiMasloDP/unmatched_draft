@@ -2092,6 +2092,78 @@
       "lean": 8,
       "boostWill": 4,
       "uses": ["attack"]
+    },
+    "achilles:spear-throw": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "achilles:under-achilles-helm": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 4,
+      "uses": ["defense"]
+    },
+    "achilles:achilles-heel": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "achilles:battle-hardened": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "achilles:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "achilles:blessed-by-hermes": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "achilles:wily-fighting": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "achilles:skirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "achilles:test-for-weakness": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "achilles:the-day-of-your-doom": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "achilles:battle-frenzy": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "achilles:brothers-in-arms": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2336,6 +2408,13 @@
       "heroFocus": 8,
       "aggro": 2,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "achilles": {
+      "heroFocus": 9,
+      "aggro": 2,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     }

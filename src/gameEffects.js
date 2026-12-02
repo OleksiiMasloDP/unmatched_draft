@@ -3349,6 +3349,112 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "spear-throw": {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const targets = c.g
+        .fightersOf(c.foe)
+        .filter((fighter) => zone.includes(c.g.fighterSpace(c.foe, fighter)));
+      if (!targets.length) return;
+      let target = targets[0];
+      if (targets.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          targets.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+        );
+        target =
+          targets.find(
+            (fighter) => c.g.fighterSpace(c.foe, fighter) === space,
+          ) || target;
+      }
+      c.g.damage(c.foe, 2, target);
+    },
+  },
+
+  "under-achilles-helm": {
+    *immediate(c) {
+      if (c.combat.fighters[c.me] !== "hero") return;
+      const kids = c.g.fightersOf(c.me).filter((fighter) => fighter !== "hero");
+      if (!kids.length) return;
+      let kid = kids[0];
+      if (kids.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptHelmSwap",
+          kids.map((fighter) => c.g.fighterSpace(c.me, fighter)),
+        );
+        if (!space) return;
+        kid = kids.find((fighter) => c.g.fighterSpace(c.me, fighter) === space);
+        if (!kid) return;
+      } else if (!(yield c.g.askConfirm(c.me, "promptHelmSwap"))) return;
+      c.g.swapDefender(c.me, c.combat, kid);
+    },
+  },
+
+  "achilles-heel": {
+    *after(c) {
+      if (!c.combat.won[c.me] && c.g.isTurnOf(c.foe)) c.g.gainAction(1);
+    },
+  },
+
+  "battle-hardened": {
+    *after(c) {
+      const pile = c.g.discardOf(c.me);
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptCraftPick", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromDiscard(c.me, id || pile[pile.length - 1]);
+    },
+  },
+
+  "blessed-by-hermes": {
+    *after(c) {
+      for (const fighter of c.g.fightersOf(c.me)) {
+        yield* throughMove(c, fighter, 3);
+      }
+    },
+  },
+
+  "test-for-weakness": {
+    *after(c) {
+      if (c.combat.attacker !== c.me) return;
+      c.combat.relentless = { ...(c.combat.relentless || {}), [c.me]: true };
+    },
+  },
+
+  "the-day-of-your-doom": {
+    *during(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || mine === "hero" || c.g.fighterDefeated(c.me, mine)) return;
+      if (!(yield c.g.askConfirm(c.me, "promptDayOfDoom"))) return;
+      c.g.damage(c.me, 2, mine);
+      c.combat.doom = { ...(c.combat.doom || {}), [c.me]: true };
+    },
+    value: (c, value) => (c.combat.doom?.[c.me] ? 5 : value),
+  },
+
+  "battle-frenzy": {
+    *after(c) {
+      for (const owner of [c.foe, c.me]) {
+        const fighter = c.combat.fighters[owner];
+        if (!fighter || c.g.fighterDefeated(owner, fighter)) continue;
+        c.g.damage(owner, 2, fighter);
+      }
+    },
+  },
+
+  "brothers-in-arms": {
+    *after(c) {
+      if (c.g.fightersOf(c.me).some((fighter) => fighter !== "hero")) {
+        c.g.gainAction(1);
+      }
+    },
+  },
+
   training: {
     *scheme(c) {
       c.g.draw(c.me, 3);

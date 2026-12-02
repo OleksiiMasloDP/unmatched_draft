@@ -1,8 +1,15 @@
-import { buildAllCards, buildCustomCards, everyHero } from "./packDraftData.js";
+import {
+  buildAllCards,
+  buildCustomCards,
+  everyHero,
+  virtualCards,
+} from "./packDraftData.js";
 import { customHeroes } from "./customHeroes.js";
 
 const allCards = [...buildAllCards(), ...buildCustomCards()];
-const cardById = new Map(allCards.map((card) => [card.id, card]));
+const cardById = new Map(
+  [...allCards, ...virtualCards].map((card) => [card.id, card]),
+);
 
 export const getCard = (id) => cardById.get(id);
 
@@ -412,6 +419,15 @@ function buildTestDecks() {
       heroId: "buffy",
       cardIds: allCards
         .filter((card) => card.heroId === "buffy")
+        .map((card) => card.id),
+      isTest: true,
+    },
+    {
+      id: "test-deck-46",
+      name: "Achilles Deck",
+      heroId: "achilles",
+      cardIds: allCards
+        .filter((card) => card.heroId === "achilles")
         .map((card) => card.id),
       isTest: true,
     },

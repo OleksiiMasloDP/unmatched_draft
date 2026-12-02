@@ -131,4 +131,7 @@ export const eventArts = {
   buffy_graveyard: "Buffy/regroup",
   buffy_library: "Buffy/training",
   buffy_slayer: "Buffy/slayers_strength",
+  achilles_brothers: "Achilles/brothers_in_arms",
+  achilles_shrine: "Achilles/blessed_by_hermes",
+  achilles_heel: "Achilles/achilles_heel",
 };

@@ -37,6 +37,7 @@ import { spikeText } from "./heroes/spike.js";
 import { raphaelText } from "./heroes/raphael.js";
 import { willowText } from "./heroes/willow.js";
 import { buffyText } from "./heroes/buffy.js";
+import { achillesText } from "./heroes/achilles.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -88,6 +89,7 @@ const parts = [
   raphaelText,
   willowText,
   buffyText,
+  achillesText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,
