@@ -83,6 +83,7 @@ const game = reactive({
   toss: null,
   tokens: [],
   traps: [],
+  shadows: [],
   fog: [],
   question: { p1: null, p2: null },
   startPick: null,
@@ -1021,6 +1022,33 @@ function* chooseForm(me) {
     forms.map((name) => ({ value: name, label: name })),
   );
   if (pick) transformTo(me, pick);
+}
+
+const shadowAt = (player, spaceId) =>
+  (game.shadows || []).some(
+    (item) => item.owner === player && item.space === spaceId,
+  );
+
+function placeShadow(player, spaceId) {
+  if (!spaceId || shadowAt(player, spaceId)) return false;
+  game.shadows = [...(game.shadows || []), { owner: player, space: spaceId }];
+  log("logShadowPlaced", { player });
+  return true;
+}
+
+function* offerShadow(player) {
+  const near = new Set();
+  for (const fighter of fightersOf(player)) {
+    for (const id of active.spaceById.get(fighterSpace(player, fighter))
+      .links) {
+      if (!shadowAt(player, id)) near.add(id);
+    }
+  }
+  if (!near.size) return;
+  const prompt = askSpace(player, "promptPlaceShadow", [...near]);
+  prompt.skip = "gameSkip";
+  const space = yield prompt;
+  if (space) placeShadow(player, space);
 }
 
 function* offerTrap(player, title = "promptPlaceTrap") {
@@ -2126,6 +2154,12 @@ const api = {
     log("logSpringSwap", { player });
   },
   holmesLocked,
+  placeShadow,
+  shadowAt,
+  shadowSpaces: (player) =>
+    (game.shadows || [])
+      .filter((item) => item.owner === player)
+      .map((item) => item.space),
   basketHas,
   basketItem,
   keepScheme: () => {
@@ -2427,6 +2461,7 @@ function* startTurn() {
   if (hero(me).id === "leonardo") yield* teamTactics(me);
   if (hero(me).id === "nikola-tesla") yield* electricalOverflow(me);
   if (hero(me).id === "robert-muldoon") yield* offerTrap(me);
+  if (hero(me).id === "spike" && pl(me).hp > 0) yield* offerShadow(me);
   if (hero(me).id === "jekyll-hyde") yield* chooseForm(me);
   if (hero(me).id === "the-genie" && pl(me).hand.length && pl(me).hp > 0) {
     const ids = yield askCards(me, "promptInfinitePower", [...pl(me).hand], {
@@ -4088,6 +4123,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   }
   game.tokens = placeTokens();
   game.traps = [];
+  game.shadows = [];
   game.fog = [];
   game.question = { p1: null, p2: null };
   placeSidekicks();
@@ -4255,6 +4291,7 @@ function resetGame(clearNotice = true) {
   game.mulligan = null;
   game.tokens = [];
   game.traps = [];
+  game.shadows = [];
   game.fog = [];
   game.question = { p1: null, p2: null };
   game.turnNo = 0;
@@ -4481,6 +4518,7 @@ function snapshotString() {
     flags: turnFlags,
     tokens: game.tokens,
     traps: game.traps,
+    shadows: game.shadows,
     fog: game.fog,
     question: game.question,
   });
@@ -4507,6 +4545,7 @@ function restoreSnapshot(snap) {
   turnFlags.showdown = snap.flags.showdown;
   game.tokens = snap.tokens;
   game.traps = snap.traps || [];
+  game.shadows = snap.shadows || [];
   game.fog = snap.fog;
   game.question = snap.question;
   turnFlags.hurt = snap.flags.hurt;

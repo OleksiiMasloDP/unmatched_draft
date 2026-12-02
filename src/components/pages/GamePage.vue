@@ -847,6 +847,7 @@
             :fx="game.fx"
             :tokens="game.tokens"
             :traps="game.traps || []"
+            :shadows="game.shadows || []"
             :fog="game.fog"
             :hide-heroes="game.phase === 'startpick'"
             :ghost="kidGhost"

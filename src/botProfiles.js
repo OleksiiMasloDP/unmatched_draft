@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  spike: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["the-rush", "bloody-hell"],
+    boostHand: 3,
+  },
   "little-red": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["what-s-that-in-my-basket", "never-leave-the-path"],

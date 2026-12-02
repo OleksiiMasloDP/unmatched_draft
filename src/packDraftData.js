@@ -40,6 +40,7 @@ import {
   sherlockCards,
   bruceLeeCards,
   littleRedCards,
+  spikeCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -937,9 +938,49 @@ export const packDraftHeroes = [
     },
     cards: littleRedCards,
   },
+  {
+    id: "spike",
+    name: "Spike",
+    hp: 15,
+    move: 2,
+    attack: "melee",
+    image: "images/spike.webp",
+    passive: {
+      name: "Shadows",
+      text: {
+        en: "At the start of your turn, you may place a Shadow token in any space adjacent to Spike or Drusilla.",
+        ua: "На початку вашого ходу ви можете покласти жетон тіні на будь-яку клітинку поруч зі Spike або Drusilla.",
+      },
+    },
+    sidekick: {
+      name: "Drusilla",
+      hp: 7,
+      attack: "melee",
+      image: "images/drusilla.webp",
+      count: 1,
+    },
+    cards: spikeCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  spike: {
+    dir: "Spike",
+    files: {
+      seek_the_shadows: "scheme",
+      the_sight: "scheme",
+      regroup: "versatile",
+      always_surprising: "versatile",
+      feint: "versatile",
+      empathy: "versatile",
+      bloody_hell: "versatile",
+      lets_dance: "versatile",
+      leap_away: "versatile",
+      skirmish: "versatile",
+      the_rush: "attack",
+      arrogance: "attack",
+    },
+  },
   "little-red": {
     dir: "Little Red",
     files: {

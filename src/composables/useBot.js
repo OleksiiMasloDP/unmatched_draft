@@ -883,6 +883,9 @@ export function useBot(options = {}) {
           positionScore(stand, id, bot, state.turtle),
       );
     }
+    if (title === "promptPlaceShadow") {
+      return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
     if (title === "promptPlaceTrap") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1481,6 +1484,8 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptArrogance":
+        return handOf(bot).length <= 2;
       case "promptDeduce": {
         const id = game.combat?.cardIds?.[other(bot)];
         const card = id ? getCard(id) : null;

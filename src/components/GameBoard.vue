@@ -88,6 +88,21 @@
     </defs>
 
     <g
+      v-for="shadow in shadowViews"
+      :key="'shadow-' + shadow.space"
+      class="board-shadow"
+      :transform="`translate(${shadow.x} ${shadow.y})`"
+    >
+      <image
+        :href="'images/tokens/shadow.webp'"
+        x="-34"
+        y="-24"
+        width="68"
+        height="48"
+      />
+    </g>
+
+    <g
       v-for="trap in trapViews"
       :key="'trap-' + trap.space"
       class="board-trap"
@@ -376,6 +391,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  shadows: {
+    type: Array,
+    default: () => [],
+  },
   hideHeroes: {
     type: Boolean,
     default: false,
@@ -456,6 +475,15 @@ watch(
 );
 
 const emit = defineEmits(["select"]);
+
+const shadowViews = computed(() =>
+  [...new Set(props.shadows.map((item) => item.space))]
+    .map((id) => {
+      const space = byId.value.get(id);
+      return space ? { space: id, x: space.x, y: space.y } : null;
+    })
+    .filter(Boolean),
+);
 
 const trapViews = computed(() =>
   props.traps
@@ -671,6 +699,11 @@ const initials = (heroId) =>
   stroke: #fff;
   stroke-width: 3;
   stroke-dasharray: 6 5;
+}
+
+.board-shadow {
+  pointer-events: none;
+  opacity: 0.85;
 }
 
 .board-trap {

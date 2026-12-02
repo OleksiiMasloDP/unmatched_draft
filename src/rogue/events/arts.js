@@ -119,4 +119,7 @@ export const eventArts = {
   red_path: "Little Red/into_the_woods",
   red_grandmother: "Little Red/what_big_eyes_you_have",
   red_huntsman: "Little Red/long_have_i_sought_you",
+  spike_crypt: "Spike/seek_the_shadows",
+  spike_drusilla: "Spike/the_sight",
+  spike_rush: "Spike/the_rush",
 };

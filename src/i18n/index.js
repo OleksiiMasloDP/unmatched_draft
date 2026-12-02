@@ -33,6 +33,7 @@ import { bigfootText } from "./heroes/bigfoot.js";
 import { sherlockText } from "./heroes/sherlock.js";
 import { bruceLeeText } from "./heroes/bruceLee.js";
 import { littleRedText } from "./heroes/littleRed.js";
+import { spikeText } from "./heroes/spike.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -80,6 +81,7 @@ const parts = [
   sherlockText,
   bruceLeeText,
   littleRedText,
+  spikeText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

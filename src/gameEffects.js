@@ -180,6 +180,19 @@ function* takeJeetKuneDo(c) {
   c.g.takeFromDiscard(c.me, id || pile[0]);
 }
 
+function spikeShadowed(c) {
+  const theirs = c.combat.fighters[c.foe];
+  const spikeHere =
+    c.g.hero(c.me).id === "spike" &&
+    !c.g.fighterDefeated(c.me, "hero") &&
+    c.g.shadowAt(c.me, c.g.fighterSpace(c.me, "hero"));
+  const foeHere =
+    theirs &&
+    !c.g.fighterDefeated(c.foe, theirs) &&
+    c.g.shadowAt(c.me, c.g.fighterSpace(c.foe, theirs));
+  return Boolean(spikeHere || foeHere);
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -3002,6 +3015,92 @@ export const cardEffects = {
         ? 6
         : value;
     },
+  },
+
+  "seek-the-shadows": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const here = c.g.fighterSpace(c.me, "hero");
+      c.g.placeShadow(c.me, here);
+      for (const id of c.g.spaceLinks(here)) c.g.placeShadow(c.me, id);
+    },
+  },
+
+  "the-sight": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const shadowed = c.g
+        .foeFighterIds(c.me)
+        .some((f) => c.g.shadowAt(c.me, c.g.fighterSpace(c.foe, f)));
+      const n = Math.min(shadowed ? 2 : 1, hand.length);
+      const ids = yield c.g.askCards(c.me, "promptSightPick", hand, {
+        min: n,
+        max: n,
+      });
+      const picks = ids.length ? ids : hand.slice(0, n);
+      for (const id of picks) c.g.discardFromHand(c.foe, id);
+    },
+  },
+
+  "always-surprising": {
+    *during(c) {
+      const top = c.g.peekTop(c.me);
+      if (!top) return;
+      c.g.burnTopCard(c.me);
+      let boost = c.g.cardBoost(top) || 0;
+      const mine = c.combat.fighters[c.me];
+      if (
+        c.g.memberName(c.me, mine) === "Drusilla" &&
+        c.g.shadowAt(c.me, c.g.fighterSpace(c.me, mine))
+      ) {
+        boost *= 2;
+      }
+      c.combat.surprise = { ...(c.combat.surprise || {}), [c.me]: boost };
+    },
+    value: (c, value) => value + (c.combat.surprise?.[c.me] || 0),
+  },
+
+  empathy: {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      const shadowed =
+        !c.g.fighterDefeated(c.foe, theirs) &&
+        c.g.shadowAt(c.me, c.g.fighterSpace(c.foe, theirs));
+      c.g.draw(c.me, shadowed ? 3 : 1);
+    },
+  },
+
+  "bloody-hell": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      c.g.damage(c.foe, 1, theirs);
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      const extra = c.g
+        .spaceLinks(c.g.fighterSpace(c.foe, theirs))
+        .filter((id) => c.g.shadowAt(c.me, id)).length;
+      if (extra) c.g.damage(c.foe, extra, theirs);
+    },
+  },
+
+  "let-s-dance": {
+    canBoost: (c) => spikeShadowed(c),
+  },
+
+  "the-rush": {
+    value: (c, value) => (spikeShadowed(c) ? 5 : value),
+  },
+
+  arrogance: {
+    *during(c) {
+      if (!(yield c.g.askConfirm(c.me, "promptArrogance"))) return;
+      for (const id of [...c.g.handOf(c.me)]) c.g.discardFromHand(c.me, id);
+      c.combat.arrogance = { ...(c.combat.arrogance || {}), [c.me]: true };
+    },
+    value: (c, value) => (c.combat.arrogance?.[c.me] ? 6 : value),
   },
 
   "claws-that-catch": {
