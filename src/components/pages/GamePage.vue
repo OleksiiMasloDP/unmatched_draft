@@ -3691,6 +3691,15 @@ function onResultAction() {
   background: rgba(226, 54, 54, 0.3);
   color: #fff;
   font-size: 14px;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575px) {
+  .game-hint.is-spidey {
+    font-size: 12.5px;
+  }
 }
 
 .game-hint.is-spidey::before {
