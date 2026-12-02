@@ -193,6 +193,18 @@ function spikeShadowed(c) {
   return Boolean(spikeHere || foeHere);
 }
 
+const darkOn = (c) => c.g.hero(c.me).id === "willow" && c.g.isDark(c.me);
+
+function* blindBoostSelf(c) {
+  const top = c.g.peekTop(c.me);
+  if (!top) return;
+  c.g.burnTopCard(c.me);
+  c.combat.blind = {
+    ...(c.combat.blind || {}),
+    [c.me]: (c.combat.blind?.[c.me] || 0) + (c.g.cardBoost(top) || 0),
+  };
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -3220,6 +3232,121 @@ export const cardEffects = {
       yield* c.g.walk(c.me, c.foe, 3, "promptMoveFoe", { fighter: theirs });
       c.g.setFighter(c.foe, previous);
     },
+  },
+
+  resurrect: {
+    *scheme(c) {
+      if (!c.g.fallenKids(c.me).length || c.g.fighterDefeated(c.me, "hero")) {
+        return;
+      }
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const busy = c.g.occupiedSpaces();
+      const options = zone.filter((id) => !busy.includes(id));
+      if (!options.length) return;
+      const space =
+        (yield c.g.askSpace(c.me, "promptPlaceAny", options)) || options[0];
+      c.g.resurrectKid(c.me, space, 3);
+    },
+  },
+
+  "love-loss": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      if (!darkOn(c)) return;
+      c.g.burnTopCard(c.me);
+      c.g.burnTopCard(c.me);
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const targets = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (fighter === "hero") continue;
+          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+            targets.push({ owner, fighter });
+          }
+        }
+      }
+      if (!targets.length) return;
+      let target = targets[0];
+      if (targets.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          targets.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        target =
+          targets.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || target;
+      }
+      c.g.damage(target.owner, 3, target.fighter);
+    },
+  },
+
+  meditation: {
+    *after(c) {
+      if (darkOn(c)) c.g.lighten(c.me);
+    },
+  },
+
+  hacker: {
+    *after(c) {
+      const top = c.g.peekTop(c.me);
+      if (!top) return;
+      const keep = yield c.g.askCards(c.me, "promptHackerTop", [top], {
+        min: 0,
+        max: 1,
+        skip: "gameHackerBottom",
+      });
+      if (!keep.length) c.g.arrangeTop(c.me, 1, null, [top]);
+    },
+  },
+
+  revoke: {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+  },
+
+  "black-magic": {
+    *during(c) {
+      if (darkOn(c)) yield* blindBoostSelf(c);
+    },
+    value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "knowledge-of-the-craft": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const pile = c.g.discardOf(c.me);
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptCraftPick", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromDiscard(c.me, id || pile[pile.length - 1]);
+    },
+  },
+
+  "when-good-magic-fails": {
+    *after(c) {
+      if (!darkOn(c)) return;
+      if (!c.g.fighterDefeated(c.me, "hero")) {
+        const options = c.g.zoneSpacesFor(c.me, "hero");
+        if (options.length) {
+          const space = yield c.g.askSpace(c.me, "promptPlaceZone", options);
+          if (space) c.g.placeFighter(c.me, "hero", space);
+        }
+      }
+      c.g.burnTopCard(c.me);
+    },
+  },
+
+  "flayed-alive": {
+    *during(c) {
+      if (darkOn(c)) yield* blindBoostSelf(c);
+    },
+    value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
   "claws-that-catch": {

@@ -680,6 +680,27 @@
             </span>
             <span class="game-sidekick-hp">{{ t("gameRage") }}</span>
           </div>
+          <div v-else-if="heroOf(player).id === 'willow'" class="game-sidekick">
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-willow-form"
+                :src="
+                  game.players[player].dark
+                    ? 'images/tokens/dark_willow_form.webp'
+                    : 'images/tokens/willow_form.webp'
+                "
+                alt=""
+              />
+              {{
+                t(
+                  game.players[player].dark
+                    ? "gameDarkWillowForm"
+                    : "gameWillowForm",
+                )
+              }}
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameForm") }}</span>
+          </div>
           <div
             v-else-if="heroOf(player).id === 'little-red'"
             class="game-sidekick"
@@ -3411,6 +3432,12 @@ function onResultAction() {
 .game-rage-token {
   width: 15px;
   height: 18px;
+  object-fit: contain;
+}
+
+.game-willow-form {
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 

@@ -42,6 +42,7 @@ import {
   littleRedCards,
   spikeCards,
   raphaelCards,
+  willowCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -985,9 +986,50 @@ export const packDraftHeroes = [
     },
     cards: raphaelCards,
   },
+  {
+    id: "willow",
+    name: "Willow",
+    hp: 14,
+    move: 2,
+    attack: "range",
+    image: "images/willow.webp",
+    passive: {
+      name: "Dark Willow",
+      text: {
+        en: "When Willow or Tara is dealt damage, Willow becomes Dark Willow. At the end of your turn, if Dark Willow is adjacent to Tara, she becomes Willow. Effects marked [Dark Willow] resolve only while she is Dark Willow.",
+        ua: "Коли Willow або Tara отримує шкоду, Willow стає Dark Willow. Наприкінці вашого ходу, якщо Dark Willow стоїть поруч із Tara, вона знову стає Willow. Ефекти з позначкою [Dark Willow] спрацьовують лише тоді, коли вона Dark Willow.",
+      },
+    },
+    sidekick: {
+      name: "Tara",
+      hp: 6,
+      attack: "range",
+      image: "images/tara.webp",
+      count: 1,
+    },
+    cards: willowCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  willow: {
+    dir: "Willow",
+    files: {
+      resurrect: "scheme",
+      love_loss: "scheme",
+      meditation: "defense",
+      regroup: "versatile",
+      feint: "versatile",
+      hacker: "versatile",
+      revoke: "versatile",
+      black_magic: "versatile",
+      knowledge_of_the_craft: "versatile",
+      swift_strike: "attack",
+      rending_shot: "attack",
+      when_good_magic_fails: "attack",
+      flayed_alive: "attack",
+    },
+  },
   raphael: {
     dir: "Raphael",
     files: {

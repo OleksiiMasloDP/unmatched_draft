@@ -434,6 +434,20 @@ function finalizeDefeat(player, fighter) {
 
 const source = () => activeCard || damageSrc;
 
+function darken(player) {
+  const target = pl(player);
+  if (hero(player)?.id !== "willow" || target.dark) return;
+  target.dark = true;
+  log("logDarkWillow", { player });
+}
+
+function lighten(player) {
+  const target = pl(player);
+  if (!target.dark) return;
+  target.dark = false;
+  log("logWillowBack", { player });
+}
+
 function buryKids(player) {
   const target = pl(player);
   if (!target.fallen) target.fallen = [];
@@ -477,6 +491,7 @@ function damage(player, amount, fighter = cur[player]) {
     if (!kid || kid.down) return;
     tallyDamage(player, Math.min(amount, kid.hp));
     kid.hp = Math.max(0, kid.hp - amount);
+    darken(player);
     log(source() ? "logDamageSkSrc" : "logDamageSk", {
       who: kid.name,
       n: amount,
@@ -502,6 +517,7 @@ function damage(player, amount, fighter = cur[player]) {
   tallyDamage(player, Math.min(amount, target.hp));
   target.hp = Math.max(0, target.hp - amount);
   if (amount > 0) turnFlags.hurt[player] = true;
+  darken(player);
   log(source() ? "logDamageSrc" : "logDamage", {
     player,
     who: pl(player).lead || hero(player).name,
@@ -2157,6 +2173,27 @@ const api = {
     log("logSpringSwap", { player });
   },
   holmesLocked,
+  isDark: (player) => Boolean(pl(player).dark),
+  lighten,
+  fallenKids: (player) => [
+    ...(pl(player).fallen || []),
+    ...pl(player).sidekicks.filter((kid) => kid.down),
+  ],
+  resurrectKid: (player, spaceId, hp) => {
+    const target = pl(player);
+    let kid = target.sidekicks.find((item) => item.down);
+    if (!kid && target.fallen?.length) {
+      kid = target.fallen.shift();
+      target.sidekicks.push(kid);
+    }
+    if (!kid) return false;
+    kid.down = false;
+    kid.unplaced = false;
+    kid.hp = Math.min(hp, kid.maxHp);
+    kid.space = spaceId;
+    log("logSummon", { who: kid.name, space: spaceId });
+    return true;
+  },
   lostCombatThisTurn: (player) => turnFlags.lostCombat[player],
   recycleCombatCard: (player, combat) => {
     const card = combat.cards[player];
@@ -2656,6 +2693,15 @@ function* endTurn() {
     damage(me, 2, "hero");
     activeCard = null;
     if (game.phase !== "play") return;
+  }
+  if (hero(me).id === "willow" && pl(me).dark && pl(me).hp > 0) {
+    const tara = pl(me).sidekicks.find((kid) => !kid.down);
+    if (
+      tara &&
+      active.spaceById.get(fighterSpace(me, "hero")).links.includes(tara.space)
+    ) {
+      lighten(me);
+    }
   }
   if (
     hero(me).id === "bruce-lee" &&

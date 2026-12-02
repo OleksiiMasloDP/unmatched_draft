@@ -35,6 +35,7 @@ import { bruceLeeText } from "./heroes/bruceLee.js";
 import { littleRedText } from "./heroes/littleRed.js";
 import { spikeText } from "./heroes/spike.js";
 import { raphaelText } from "./heroes/raphael.js";
+import { willowText } from "./heroes/willow.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -84,6 +85,7 @@ const parts = [
   littleRedText,
   spikeText,
   raphaelText,
+  willowText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

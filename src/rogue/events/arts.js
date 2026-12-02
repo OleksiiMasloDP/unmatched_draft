@@ -125,4 +125,7 @@ export const eventArts = {
   raph_rooftop: "Raphael/raphael_is_cool_but_rude",
   raph_casey: "Raphael/batter_up",
   raph_sewer: "Raphael/unbridled_rage",
+  willow_library: "Willow/hacker",
+  willow_dark: "Willow/flayed_alive",
+  willow_tara: "Willow/meditation",
 };
