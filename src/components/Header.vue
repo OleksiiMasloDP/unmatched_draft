@@ -608,8 +608,25 @@ onBeforeUnmount(() => {
 }
 .header-right {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 12px;
+}
+@media (max-width: 380px) {
+  .header-left {
+    min-width: 0;
+    gap: 10px;
+  }
+  .engine-title-desktop,
+  .logo-accent {
+    font-size: 14px;
+  }
+  .header-right {
+    gap: 8px;
+  }
+  .lang-btn {
+    padding: 4px 8px;
+  }
 }
 .desk-icon {
   width: 16px;
