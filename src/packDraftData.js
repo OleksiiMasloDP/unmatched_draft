@@ -47,6 +47,7 @@ import {
   achillesCards,
   yennengaCards,
   bloodyMaryCards,
+  abeSapienCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1104,9 +1105,57 @@ export const packDraftHeroes = [
     },
     cards: bloodyMaryCards,
   },
+  {
+    id: "abe-sapien",
+    name: "Abe Sapien",
+    hp: 13,
+    move: 2,
+    attack: "range",
+    image: "images/abe_sapien.webp",
+    passive: {
+      name: "Uncanny Intuition",
+      text: {
+        en: "You have two Intuition tokens. When Abe deals combat damage to an adjacent fighter, activate a token. When Abe is attacked, if you have an active token, deactivate it, then draw 1 card, and the attack is played face up.",
+        ua: "У вас є два жетони Інтуїції. Коли Abe завдає бойової шкоди бійцеві поруч, активуйте жетон. Коли Abe атакують і у вас є активний жетон, деактивуйте його, візьміть 1 карту, а атака розігрується відкритою.",
+      },
+    },
+    sidekick: {
+      name: "B.P.R.D. Agent",
+      names: ["Kate", "Carla", "Victor"],
+      hp: 1,
+      attack: "range",
+      image: "images/bprd_kate.webp",
+      images: [
+        "images/bprd_kate.webp",
+        "images/bprd_carla.webp",
+        "images/bprd_victor.webp",
+      ],
+      count: 3,
+    },
+    cards: abeSapienCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "abe-sapien": {
+    dir: "AbeSapien",
+    files: {
+      faster_stronger: "attack",
+      advanced_psychometry: "attack",
+      perfect_shot: "attack",
+      secure_the_scene: "attack",
+      leap_away: "versatile",
+      cold_iron_and_holy_water: "versatile",
+      bprd_training: "versatile",
+      arcane_dampener: "versatile",
+      concussion_device: "versatile",
+      shock_and_awe: "versatile",
+      ward_and_prepare: "defense",
+      every_possible_angle: "scheme",
+      counterhex_shield: "scheme",
+      bprd_utility_belt: "scheme",
+    },
+  },
   "bloody-mary": {
     dir: "BloodyMary",
     files: {

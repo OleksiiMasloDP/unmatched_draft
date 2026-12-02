@@ -140,4 +140,7 @@ export const eventArts = {
   mary_mirror: "BloodyMary/closer_than_she_appears",
   mary_corridor: "BloodyMary/trick_of_the_light",
   mary_glass: "BloodyMary/broken_glass",
+  abe_scene: "AbeSapien/secure_the_scene",
+  abe_ward: "AbeSapien/cold_iron_and_holy_water",
+  abe_touch: "AbeSapien/advanced_psychometry",
 };

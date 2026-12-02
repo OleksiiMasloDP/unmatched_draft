@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "abe-sapien": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["faster-stronger", "counterhex-shield"],
+    boostHand: 3,
+  },
   "bloody-mary": {
     style: BOT_STYLES.PRESSURE,
     keep: ["bloody-requiem", "closer-than-she-appears"],

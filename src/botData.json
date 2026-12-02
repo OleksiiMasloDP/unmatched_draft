@@ -2309,6 +2309,90 @@
       "lean": 6,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "abe-sapien:faster-stronger": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "abe-sapien:advanced-psychometry": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "abe-sapien:perfect-shot": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "abe-sapien:secure-the-scene": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "abe-sapien:leap-away": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "abe-sapien:cold-iron-and-holy-water": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "abe-sapien:b-p-r-d-training": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "abe-sapien:arcane-dampener": {
+      "importance": 6,
+      "lean": 3,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "abe-sapien:concussion-device": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "abe-sapien:shock-and-awe": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "abe-sapien:ward-and-prepare": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "abe-sapien:every-possible-angle": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "abe-sapien:counterhex-shield": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "abe-sapien:b-p-r-d-utility-belt": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -2553,6 +2637,13 @@
       "heroFocus": 8,
       "aggro": 2,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "abe-sapien": {
+      "heroFocus": 7,
+      "aggro": 1,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     },

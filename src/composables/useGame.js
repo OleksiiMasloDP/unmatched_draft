@@ -112,6 +112,7 @@ const turnFlags = {
   maneuvered: { p1: false, p2: false },
   taken: { p1: 0, p2: 0 },
   wish4: { p1: false, p2: false },
+  noGain: { p1: false, p2: false },
 };
 
 function resetTurnFlags() {
@@ -128,6 +129,7 @@ function resetTurnFlags() {
   turnFlags.heroBonus = { p1: 0, p2: 0 };
   turnFlags.maneuvered = { p1: false, p2: false };
   turnFlags.taken = { p1: 0, p2: 0 };
+  turnFlags.noGain = { p1: false, p2: false };
   turnFlags.wish4 = { p1: false, p2: false };
 }
 
@@ -448,6 +450,26 @@ function griefOf(player) {
 const source = () => activeCard || damageSrc;
 
 let noShield = false;
+let effectOwner = null;
+let voluntaryDiscard = false;
+
+const hexed = (player) =>
+  Boolean(
+    pl(player)?.ongoing &&
+    getCard(pl(player).ongoing)?.key === "counterhex-shield",
+  );
+
+function foreignEffect(player) {
+  if (effectOwner) return effectOwner !== player;
+  const foePassive = hero(other(player))?.passive?.name;
+  return Boolean(activeCard && foePassive && activeCard === foePassive);
+}
+
+function hexBlocks(player) {
+  if (!hexed(player) || !foreignEffect(player)) return false;
+  log("logCounterhex", { player });
+  return true;
+}
 
 function shieldArchers(player) {
   if (hero(player)?.id !== "yennenga" || pl(player).hp <= 0) return [];
@@ -562,6 +584,7 @@ function damage(player, amount, fighter = cur[player]) {
     return;
   }
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
+  if (!combatHit && !noShield && hexBlocks(player)) return;
   if (fighter === "hero" && !noShield && shieldArchers(player).length) {
     if (!game.shield) game.shield = [];
     game.shield.push({ player, amount, src: source(), hit: combatHit });
@@ -951,6 +974,7 @@ function drawUntil(player, size) {
 
 function discardFromHand(player, cardId) {
   const target = pl(player);
+  if (!voluntaryDiscard && hexBlocks(player)) return null;
   const index = target.hand.indexOf(cardId);
   if (index === -1) return null;
   target.hand.splice(index, 1);
@@ -1162,6 +1186,10 @@ function* offerTrap(player, title = "promptPlaceTrap") {
 }
 
 function gainAction(count) {
+  if (count > 0 && turnFlags.noGain[game.turn]) {
+    log("logNoGain", { player: game.turn });
+    return;
+  }
   game.actions += count;
   log("logAction", { n: count });
 }
@@ -1394,6 +1422,7 @@ function* walk(
 ) {
   let left = steps;
   if (actorGone(player) && (!fighter || fighter === cur[player])) return;
+  if (chooser !== player && hexBlocks(player)) return;
   trapStopped = false;
   while (left > 0 && game.phase === "play") {
     const hops = stepOptions(player, through, left);
@@ -2320,6 +2349,27 @@ const api = {
     fightersOf(player).find(
       (fighter) => fighterName(player, fighter) === name,
     ) || null,
+  discardChosen: (player, cardId) => {
+    voluntaryDiscard = true;
+    const out = discardFromHand(player, cardId);
+    voluntaryDiscard = false;
+    return out;
+  },
+  handToDeckTop: (player, cardId) => {
+    const target = pl(player);
+    const index = target.hand.indexOf(cardId);
+    if (index === -1) return false;
+    target.hand.splice(index, 1);
+    target.deck.unshift(cardId);
+    log("logToDeckTop", { player, card: getCard(cardId).name, cardId });
+    return true;
+  },
+  addNextAttack: (player, n) => {
+    pl(player).nextBonus = (pl(player).nextBonus || 0) + n;
+  },
+  blockGain: (player) => {
+    turnFlags.noGain[player] = true;
+  },
   takeOverAttack: (player, combat, target) => {
     if (!target) return false;
     cur[player] = target;
@@ -2457,8 +2507,11 @@ function* runEffect(player, card, phase, combat) {
   if (!handler) return;
   beginAnnounce(player, card, phase);
   activeCard = card.name;
+  const ownerBefore = effectOwner;
+  effectOwner = player;
   const ctx = context(player, card, combat);
   yield* handler(ctx);
+  effectOwner = ownerBefore;
   if (game.shield?.length) yield* resolveShield();
   if (ctx.saved) cur[player] = ctx.saved;
   activeCard = null;
@@ -3238,6 +3291,10 @@ function* scheme(me) {
   if (schemeBack) {
     pl(me).hand.push(card.id);
     log("logAddToHand", { player: me, card: card.name, cardId: card.id });
+  } else if (cardEffects[card.key]?.ongoing) {
+    discardOngoing(me);
+    pl(me).ongoing = card.id;
+    log("logOngoingStart", { player: me, card: card.name, cardId: card.id });
   } else pl(me).discard.push(card.id);
   schemeBack = false;
   pizzaParty(me);
@@ -3392,7 +3449,37 @@ function* attack(me, forced = null) {
       { player: me },
     );
   else turnFlags.played[me] += 1;
-  const faceUp = Boolean(cardEffects[attackCard.key]?.faceUp);
+  let attackPredict = null;
+  if (!forced && cardEffects[attackCard.key]?.predictAttack) {
+    const pick = yield askChoice(me, "promptPerfectShot", [
+      { value: "skip", label: "gameSkip" },
+      ...Array.from({ length: 10 }, (_, n) => ({
+        value: String(n),
+        label: String(n),
+      })),
+    ]);
+    if (pick !== null && pick !== undefined && pick !== "skip") {
+      attackPredict = Number(pick);
+      log("logPredict", { player: me, n: attackPredict });
+    }
+  }
+  let sensed = false;
+  if (
+    theirs === "hero" &&
+    hero(foe).id === "abe-sapien" &&
+    (pl(foe).intuition || 0) > 0
+  ) {
+    pl(foe).intuition -= 1;
+    activeCard = hero(foe).passive.name;
+    log("logIntuitionSpend", { player: foe });
+    draw(foe, 1);
+    activeCard = null;
+    sensed = true;
+  }
+  const faceUp =
+    Boolean(cardEffects[attackCard.key]?.faceUp) ||
+    attackPredict !== null ||
+    sensed;
   game.combat = {
     faceDown: { p1: null, p2: null, [me]: faceDownId },
     attacker: me,
@@ -3502,7 +3589,7 @@ function* attack(me, forced = null) {
     attacker: me,
     defender: foe,
     fighters: { [me]: mine, [foe]: theirs },
-    predicted: { [foe]: predicted },
+    predicted: { [foe]: predicted, [me]: attackPredict },
     memberAtPlay: {
       [me]: fighterName(me, mine),
       [foe]: theirs ? fighterName(foe, theirs) : null,
@@ -3843,6 +3930,11 @@ function* attack(me, forced = null) {
   if (turnFlags.attackBonus[me]) {
     extras[me].push({ key: "gameBonusPlain", n: turnFlags.attackBonus[me] });
   }
+  const belt = pl(me).nextBonus || 0;
+  if (belt) {
+    pl(me).nextBonus = 0;
+    extras[me].push({ key: "gameBonusPlain", n: belt });
+  }
   const heroBonus =
     combat.fighters[me] === "hero" ? turnFlags.heroBonus[me] : 0;
   if (heroBonus) {
@@ -3853,6 +3945,7 @@ function* attack(me, forced = null) {
   }
   combat.values[me] +=
     turnFlags.attackBonus[me] +
+    belt +
     heroBonus +
     terrain +
     pack +
@@ -3958,6 +4051,18 @@ function* attack(me, forced = null) {
   const shownReveals = (game.combat?.reveals || []).length;
   yield revealInfo();
 
+  if (
+    dealt > 0 &&
+    hero(me).id === "abe-sapien" &&
+    combat.fighters[me] === "hero" &&
+    (pl(me).intuition || 0) < 2 &&
+    active.spaceById
+      .get(pl(me).space)
+      ?.links.includes(fighterSpace(foe, combat.fighters[foe]))
+  ) {
+    pl(me).intuition = (pl(me).intuition || 0) + 1;
+    log("logIntuitionGain", { player: me, n: pl(me).intuition });
+  }
   if (dealt > 0) {
     damageSrc = combat.cards[me] ? combat.cards[me].name : null;
     combatHit = true;
@@ -4324,7 +4429,10 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
             },
             (_, i) => ({
               id: "sk" + (i + 1),
-              name: data.sidekick.choices?.[0]?.name ?? data.sidekick.name,
+              name:
+                data.sidekick.choices?.[0]?.name ??
+                data.sidekick.names?.[i] ??
+                data.sidekick.name,
               hp: data.sidekick.hp,
               maxHp: data.sidekick.hp,
               image:
@@ -4342,6 +4450,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       coils: deck.heroId === "nikola-tesla" ? 1 : 0,
       trapSupply: deck.heroId === "robert-muldoon" ? TRAP_SUPPLY : 0,
       rage: deck.heroId === "beowulf" ? 1 : 0,
+      intuition: 0,
+      nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
       deck: shuffled.slice(startHandOf(deck.heroId)),

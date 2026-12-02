@@ -545,7 +545,8 @@
           <div v-if="heroOf(player).sidekick" class="game-sidekick">
             <span class="game-sidekick-name">
               {{
-                game.players[player].sidekicks[0]?.name ??
+                (heroOf(player).sidekick.choices &&
+                  game.players[player].sidekicks[0]?.name) ||
                 heroOf(player).sidekick.name
               }}
             </span>
@@ -689,6 +690,26 @@
               {{ game.players[player].rage || 0 }} / 3
             </span>
             <span class="game-sidekick-hp">{{ t("gameRage") }}</span>
+          </div>
+          <div
+            v-else-if="heroOf(player).id === 'abe-sapien'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                v-for="n in 2"
+                :key="n"
+                class="game-intuition-token"
+                :src="
+                  n <= (game.players[player].intuition || 0)
+                    ? 'images/tokens/intuition_on.webp'
+                    : 'images/tokens/intuition_off.webp'
+                "
+                alt=""
+              />
+              {{ game.players[player].intuition || 0 }} / 2
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameIntuition") }}</span>
           </div>
           <div v-else-if="heroOf(player).id === 'willow'" class="game-sidekick">
             <span class="game-sidekick-name game-hellfire-row">
@@ -3544,6 +3565,12 @@ function onResultAction() {
   width: 9px;
   height: 19px;
   object-fit: contain;
+}
+
+.game-intuition-token {
+  width: 34px;
+  height: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
 .game-rage-token {

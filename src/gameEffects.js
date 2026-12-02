@@ -3349,6 +3349,172 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "faster-stronger": {
+    *immediate(c) {
+      yield* heroMove(c, 2);
+    },
+    *after(c) {
+      if (c.g.isTurnOf(c.me)) c.g.gainAction(1);
+    },
+  },
+
+  "advanced-psychometry": {
+    *after(c) {
+      const target = c.combat.fighters[c.foe];
+      const mine = c.combat.fighters[c.me];
+      if (!target || c.g.fighterDefeated(c.foe, target)) return;
+      if (!mine || c.g.fighterDefeated(c.me, mine)) return;
+      if (!c.g.linksOf(c.me, mine).includes(c.g.fighterSpace(c.foe, target)))
+        return;
+      yield* lookAtFoeHand(c);
+    },
+  },
+
+  "perfect-shot": {
+    predictAttack: true,
+    value: (c, value) => {
+      const guess = c.combat.predicted?.[c.me];
+      const card = c.combat.cards[c.foe];
+      if (guess === null || guess === undefined || !card) return value;
+      return (card.value ?? -1) === guess ? value + 2 : value;
+    },
+  },
+
+  "secure-the-scene": {
+    *after(c) {
+      const spaces = c.g.reviveSpaces(c.me);
+      if (c.g.fallenKids(c.me).length && spaces.length) {
+        const space = yield c.g.askSpace(c.me, "promptSummonAgent", spaces);
+        c.g.resurrectKid(c.me, spaces.includes(space) ? space : spaces[0], 1);
+      }
+      const fighter = yield* pickFriendly(c, "promptMoveWho");
+      if (!fighter || c.g.fighterDefeated(c.me, fighter)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, fighter);
+      yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", { fighter });
+      c.g.setFighter(c.me, previous);
+    },
+  },
+
+  "cold-iron-and-holy-water": {
+    *immediate(c) {
+      c.g.blockDraw(c.foe);
+      c.g.blockGain(c.foe);
+      c.g.log("logColdIron", { player: c.foe });
+    },
+  },
+
+  "b-p-r-d-training": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+      for (const fighter of c.g.fightersOf(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, fighter);
+        yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", { fighter });
+        c.g.setFighter(c.me, previous);
+      }
+    },
+  },
+
+  "arcane-dampener": {
+    *immediate(c) {
+      const target = c.combat.fighters[c.foe];
+      const mine = c.combat.fighters[c.me];
+      if (!target || !mine) return;
+      if (c.g.fighterDefeated(c.me, mine) || c.g.fighterDefeated(c.foe, target))
+        return;
+      if (c.g.linksOf(c.me, mine).includes(c.g.fighterSpace(c.foe, target))) {
+        c.combat.dampen = { ...(c.combat.dampen || {}), [c.me]: true };
+      }
+    },
+    foeValue: (c, card, value) =>
+      c.combat.dampen?.[c.me] ? Math.max(0, value - 3) : value,
+  },
+
+  "concussion-device": {
+    *after(c) {
+      const pick = yield* pickAdjacent(c, true);
+      if (!pick) return;
+      c.g.damage(pick.owner, 2, pick.fighter);
+      if (c.g.fighterDefeated(pick.owner, pick.fighter)) return;
+      yield* c.g.walk(c.me, c.foe, 3, "promptMoveFoe", {
+        fighter: pick.fighter,
+      });
+    },
+  },
+
+  "shock-and-awe": {
+    value: (c, value) =>
+      c.g.movedThisTurn(c.me, c.combat.fighters[c.me]) ? 4 : value,
+    *after(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const ids = yield c.g.askCards(c.foe, "promptDiscardOne", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, ids?.[0] || hand[0]);
+    },
+  },
+
+  "ward-and-prepare": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *after(c) {
+      const schemes = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardType(id) === "scheme");
+      if (!schemes.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptWardScheme", schemes, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromDiscard(c.me, schemes.includes(id) ? id : schemes[0]);
+    },
+  },
+
+  "every-possible-angle": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length && (yield* lookAtFoeHand(c))) {
+        const [id] = yield c.g.askCards(c.me, "promptAngleTop", hand, {
+          min: 1,
+          max: 1,
+        });
+        c.g.handToDeckTop(c.foe, hand.includes(id) ? id : hand[0]);
+      }
+      yield* heroMove(c, 3);
+    },
+  },
+
+  "counterhex-shield": {
+    *scheme(c) {
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+    },
+    ongoing: true,
+    ongoingEnd: "turnStart",
+  },
+
+  "b-p-r-d-utility-belt": {
+    *scheme(c) {
+      c.g.addNextAttack(c.me, 1);
+      const healed = yield* pickFriendly(c, "promptHealWho");
+      if (healed && !c.g.fighterDefeated(c.me, healed))
+        c.g.heal(c.me, 1, healed);
+      const mover = yield* pickFriendly(c, "promptMoveWho");
+      if (mover && !c.g.fighterDefeated(c.me, mover)) {
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, mover);
+        yield* c.g.walk(c.me, c.me, 1, "promptMoveSpace", { fighter: mover });
+        c.g.setFighter(c.me, previous);
+      }
+      c.g.gainAction(1);
+    },
+  },
+
   "closer-than-she-appears": {
     *scheme(c) {
       yield* heroMove(c, 1);
@@ -3378,7 +3544,7 @@ export const cardEffects = {
       const prompt = c.g.askConfirm(c.foe, "promptStolenDiscard");
       prompt.params = { n: boost, card: c.g.cardName(id) };
       if (yield prompt) {
-        c.g.discardFromHand(c.foe, id);
+        c.g.discardChosen(c.foe, id);
         return;
       }
       if (boost && !c.g.fighterDefeated(c.foe, "hero")) {
@@ -3563,7 +3729,7 @@ export const cardEffects = {
           max: 1,
         });
         if (ids?.length) {
-          c.g.discardFromHand(c.foe, ids[0]);
+          c.g.discardChosen(c.foe, ids[0]);
           return;
         }
       }
