@@ -2200,7 +2200,7 @@ function basketItem(player) {
 }
 
 function basketHas(player, symbol) {
-  if (hero(player)?.id !== "little-red") return true;
+  if (hero(player)?.id !== "little-red") return false;
   const item = basketItem(player);
   return item === "any" || item === symbol;
 }

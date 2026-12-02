@@ -2893,28 +2893,40 @@ export const cardEffects = {
 
   "never-leave-the-path": {
     *scheme(c) {
-      const wolf = c.g.basketHas(c.me, "wolf");
-      const knife = c.g.basketHas(c.me, "knife");
-      const rose = c.g.basketHas(c.me, "rose");
-      if (wolf && !c.g.fighterDefeated(c.me, "hero")) {
-        const options = c.g.freeSpaces();
-        if (options.length) {
-          const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
-          if (space) c.g.placeFighter(c.me, "hero", space);
+      const options = [
+        { value: "wolf", label: "gamePathPlace" },
+        { value: "knife", label: "gamePathDamage" },
+        { value: "rose", label: "gamePathDraw" },
+      ].filter((item) => c.g.basketHas(c.me, item.value));
+      if (!options.length) return;
+      const pick =
+        options.length > 1
+          ? (yield c.g.askChoice(c.me, "promptPathEffect", options)) ||
+            options[0].value
+          : options[0].value;
+      if (pick === "wolf") {
+        if (!c.g.fighterDefeated(c.me, "hero")) {
+          const spaces = c.g.freeSpaces();
+          if (spaces.length) {
+            const space = yield c.g.askSpace(c.me, "promptPlaceAny", spaces);
+            if (space) c.g.placeFighter(c.me, "hero", space);
+          }
         }
         c.g.gainAction(1);
-      }
-      if (knife && !c.g.fighterDefeated(c.me, "hero")) {
+      } else if (pick === "knife") {
+        if (c.g.fighterDefeated(c.me, "hero")) return;
         const zone = c.g.zoneSpaceIds(c.me, "hero");
         const targets = c.g
           .foeFighterIds(c.me)
           .filter((f) => zone.includes(c.g.fighterSpace(c.foe, f)));
         for (const fighter of targets) {
-          if (!c.g.fighterDefeated(c.foe, fighter))
+          if (!c.g.fighterDefeated(c.foe, fighter)) {
             c.g.damage(c.foe, 2, fighter);
+          }
         }
+      } else {
+        c.g.draw(c.me, 3);
       }
-      if (rose) c.g.draw(c.me, 3);
     },
   },
 

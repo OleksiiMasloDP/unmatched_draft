@@ -910,8 +910,8 @@ export const packDraftHeroes = [
     passive: {
       name: "Little Red's Basket",
       text: {
-        en: "Resolve an effect on a card you play if the symbol next to the effect matches the item in your basket: the top card of your discard pile. An empty basket and What's That in My Basket? match any symbol.",
-        ua: "Ефект на зіграній карті спрацьовує, якщо символ поруч із ним збігається з предметом у кошику: верхньою картою вашого скиду. Порожній кошик і What's That in My Basket? збігаються з будь-яким символом.",
+        en: "Resolve an effect on a card you play if the symbol next to the effect matches the item in your basket: the top card of your discard pile. An empty basket and What's That in My Basket? match any symbol; if several effects on a card match, choose one.",
+        ua: "Ефект на зіграній карті спрацьовує, якщо символ поруч із ним збігається з предметом у кошику: верхньою картою вашого скиду. Порожній кошик і What's That in My Basket? збігаються з будь-яким символом; якщо підходять кілька ефектів карти, оберіть один.",
       },
     },
     emblems: {

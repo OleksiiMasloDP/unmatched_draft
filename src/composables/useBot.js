@@ -1561,6 +1561,13 @@ export function useBot(options = {}) {
         if (has("draw")) return "draw";
         return values[0];
       }
+      case "promptPathEffect": {
+        const foes = fightersOf(other(bot)).length;
+        if (has("knife") && foes >= 2) return "knife";
+        if (has("rose") && hand <= 4) return "rose";
+        if (has("knife")) return "knife";
+        return values[0];
+      }
       case "promptChosenFateAmount": {
         const mine = fightersOf(bot);
         if (mine.length < 2) return "0";

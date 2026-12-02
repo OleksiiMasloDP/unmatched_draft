@@ -9,6 +9,10 @@ export const littleRedText = {
     promptLargeHands: "Which card to return to your hand?",
     gameHandsSelf: "This card",
     gameHandsTop: "Top card of the discard pile",
+    promptPathEffect: "Choose one effect",
+    gamePathPlace: "Place Little Red anywhere, gain 1 action",
+    gamePathDamage: "2 damage to each opposing fighter in her zone",
+    gamePathDraw: "Draw 3 cards",
   },
   ua: {
     gameBasket: "Кошик",
@@ -20,5 +24,9 @@ export const littleRedText = {
     promptLargeHands: "Яку карту повернути в руку?",
     gameHandsSelf: "Цю карту",
     gameHandsTop: "Верхню карту скиду",
+    promptPathEffect: "Оберіть один ефект",
+    gamePathPlace: "Поставити Little Red будь-де, +1 дія",
+    gamePathDamage: "2 шкоди кожному ворожому бійцю в її зоні",
+    gamePathDraw: "Взяти 3 карти",
   },
 };
