@@ -539,8 +539,8 @@ const HERO_QUESTIONS = [
     id: "kids",
     when: hasKids,
     target: "sidekicks",
-    en: "How dangerous and valuable are {hero}'s sidekicks?",
-    ua: "Наскільки небезпечні й цінні помічники {hero}?",
+    en: "{kid} ({hero}): how dangerous and valuable?",
+    ua: "{kid} ({hero}): наскільки небезпечні й цінні?",
     options: [
       opt(
         9,
@@ -573,8 +573,8 @@ const HERO_QUESTIONS = [
     id: "block",
     when: hasKids,
     target: "sidekicks",
-    en: "Should {hero}'s sidekicks shield the hero?",
-    ua: "Чи мають помічники {hero} закривати героя собою?",
+    en: "Should {kid} shield {lead}?",
+    ua: "Чи має {kid} закривати собою {lead}?",
     options: [
       opt(
         8,
@@ -736,6 +736,39 @@ const PLAN_QUESTIONS = [
   },
 ];
 
+const names = (hero) => ({
+  hero: hero.name,
+  lead: hero.name.includes("&") ? hero.name.split("&")[0].trim() : hero.name,
+  kid: hero.sidekick?.name ?? "",
+});
+
+const whoOptions = ({ lead, kid }) => [
+  opt(
+    9,
+    lead,
+    lead,
+    "hot",
+    `The bot plays it mostly with ${lead}`,
+    `Бот гратиме нею переважно: ${lead}`,
+  ),
+  opt(
+    5,
+    "Anyone",
+    "Будь-хто",
+    "mid",
+    "Whoever is in a better spot",
+    "Хто зручніше стоїть",
+  ),
+  opt(
+    1,
+    kid,
+    kid,
+    "cold",
+    `The bot plays it mostly with ${kid}`,
+    `Бот гратиме нею переважно: ${kid}`,
+  ),
+];
+
 const PRESS = { a: [1.4, 0.75], even: [1, 1], b: [0.75, 1.4] };
 
 const uniqueCards = () => {
@@ -771,8 +804,8 @@ export function questionBank() {
         kind: "hero",
         heroes: [hero.id],
         hero,
-        en: fill(item.en, { hero: hero.name }),
-        ua: fill(item.ua, { hero: hero.name }),
+        en: fill(item.en, names(hero)),
+        ua: fill(item.ua, names(hero)),
         options: item.options,
         weight: 7,
         known:
@@ -805,14 +838,19 @@ export function questionBank() {
     const cardKey = `${card.heroId}:${card.key}`;
     for (const item of CARD_QUESTIONS) {
       if (!item.when(card, hero)) continue;
+      const who = item.id === "who" ? names(hero) : null;
       list.push({
         id: `card:${cardKey}:${item.id}`,
         kind: "card",
         heroes: [card.heroId],
         card,
-        en: item.en,
-        ua: item.ua,
-        options: item.options,
+        en: who
+          ? `Who should play this card: ${who.lead} or ${who.kid}?`
+          : item.en,
+        ua: who
+          ? `Хто має грати цю карту: ${who.lead} чи ${who.kid}?`
+          : item.ua,
+        options: who ? whoOptions(who) : item.options,
         weight: 4,
         known: base.cards?.[cardKey]?.[item.field] !== undefined,
       });
