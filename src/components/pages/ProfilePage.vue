@@ -8,8 +8,12 @@
     </div>
 
     <template v-else>
-      <div class="pf-bg" :class="'bn-' + profile.banner">
-        <img :src="bannerSrc" alt="" />
+      <div
+        class="pf-bg"
+        :class="['bn-' + profile.banner, { 'is-wide': profile.bannerImg }]"
+      >
+        <img class="pf-bg-blur" :src="bannerSrc" alt="" />
+        <img class="pf-bg-main" :src="bannerSrc" alt="" />
         <span class="pf-bg-shade"></span>
         <div class="pf-edit">
           <label class="pf-edit-btn">
@@ -158,7 +162,12 @@
                 <p v-if="!history.length" class="pf-bio">{{ L.noBattles }}</p>
                 <ul class="pf-list">
                   <li v-for="row in history.slice(0, 5)" :key="row.id">
-                    <HistoryRow :row="row" :L="L" />
+                    <BattleRow
+                      :row="row"
+                      :L="L"
+                      :me-nick="profile.nick || L.noNick"
+                      :me-avatar="avatarSrc"
+                    />
                   </li>
                 </ul>
               </div>
@@ -183,7 +192,12 @@
                 </p>
                 <ul class="pf-list">
                   <li v-for="row in battlesOf(mode)" :key="row.id">
-                    <HistoryRow :row="row" :L="L" />
+                    <BattleRow
+                      :row="row"
+                      :L="L"
+                      :me-nick="profile.nick || L.noNick"
+                      :me-avatar="avatarSrc"
+                    />
                   </li>
                 </ul>
               </template>
@@ -303,6 +317,26 @@
                   </div>
 
                   <template v-if="styleTab === 'card'">
+                    <label class="pf-label">{{ L.cardPhoto }}</label>
+                    <div class="pf-upl">
+                      <label class="pf-btn pf-file">
+                        {{ L.uploadCard }}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          @change="uploadCard"
+                        />
+                      </label>
+                      <button
+                        v-if="profile.cardImg"
+                        type="button"
+                        class="pf-btn ghost"
+                        @click="profile.cardImg = ''"
+                      >
+                        {{ L.resetImg }}
+                      </button>
+                    </div>
+                    <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
                     <label class="pf-label">{{ L.cardFrame }}</label>
                     <StylePicker
                       v-model="profile.cardFrame"
@@ -520,11 +554,12 @@
 </template>
 
 <script setup>
-import { computed, h, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
 import RogueRuns from "../RogueRuns.vue";
 import ProfileCard from "../ProfileCard.vue";
+import BattleRow from "../BattleRow.vue";
 import StylePicker from "../StylePicker.vue";
 import StatsPanel from "../StatsPanel.vue";
 import { useDraftState } from "../../composables/useDraftState";
@@ -537,11 +572,9 @@ import {
   frames,
   heroImage,
   heroKeys,
-  heroName,
   profile,
   titles,
 } from "../../profile/profileStore";
-import { getMap } from "../../gameMaps";
 import { matchStats } from "../../profile/matchStats";
 import { rogueHistory } from "../../composables/useRogue";
 import { buildStatsData, mainTotals } from "../../profile/publicProfile";
@@ -620,7 +653,7 @@ const avatarSrc = computed(
 const bannerSrc = computed(
   () => profile.bannerImg || heroImage(profile.favHero),
 );
-const artSrc = computed(() => heroImage(profile.favHero));
+const artSrc = computed(() => profile.cardImg || heroImage(profile.favHero));
 const cardBadges = computed(() =>
   showcaseItems.value.map((item) => ({
     id: item.id,
@@ -645,6 +678,8 @@ const uploadAvatar = (event) =>
   upload(event, { width: 256, height: 256 }, "avatarImg");
 const uploadBanner = (event) =>
   upload(event, { width: 1280, height: 512 }, "bannerImg");
+const uploadCard = (event) =>
+  upload(event, { width: 420, height: 594 }, "cardImg");
 
 const metals = {
   common: "bronze",
@@ -659,56 +694,6 @@ const toggleShowcase = (id) => {
   const index = profile.showcase.indexOf(id);
   if (index >= 0) profile.showcase.splice(index, 1);
   else if (profile.showcase.length < 3) profile.showcase.push(id);
-};
-
-const HistoryRow = {
-  props: { row: Object, L: Object },
-  setup(props) {
-    const details = () => {
-      const row = props.row;
-      const parts = [
-        `${props.L.modes[row.mode]} · ${row.turns} ${props.L.turns}`,
-      ];
-      if (row.map) parts.push(getMap(row.map).name);
-      if (row.first !== null && row.first !== undefined)
-        parts.push(row.first ? props.L.wentFirst : props.L.wentSecond);
-      if (row.foeHpLeft !== null && row.foeHpLeft !== undefined)
-        parts.push(`${props.L.hpEnd} ${row.hpLeft} : ${row.foeHpLeft}`);
-      parts.push(new Date(row.at).toLocaleDateString());
-      return parts.join(" · ");
-    };
-    return () =>
-      h("div", { class: ["pf-row", props.row.win ? "win" : "loss"] }, [
-        h("img", { src: heroImage(props.row.hero), alt: "" }),
-        h("div", { class: "pf-row-main" }, [
-          h(
-            "b",
-            props.row.enemy
-              ? `${heroName(props.row.hero)} ${props.L.vs} ${heroName(props.row.enemy)}`
-              : heroName(props.row.hero),
-          ),
-          h("span", details()),
-          props.row.foeId
-            ? h(
-                RouterLink,
-                {
-                  class: "pf-foe-link",
-                  to: { name: "player", params: { id: props.row.foeId } },
-                },
-                () => `${props.row.foeNick || props.L.foeLink} →`,
-              )
-            : null,
-        ]),
-        props.row.enemy
-          ? h("img", {
-              class: "pf-row-foe",
-              src: heroImage(props.row.enemy),
-              alt: "",
-            })
-          : null,
-        h("em", props.row.win ? props.L.win : props.L.loss),
-      ]);
-  },
 };
 </script>
 
@@ -780,13 +765,6 @@ const HistoryRow = {
   color: var(--acc);
   font-weight: 800;
   font-size: 13px;
-}
-
-.pf-foe-link {
-  display: block;
-  color: var(--acc);
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .pf-id {
@@ -961,59 +939,6 @@ const HistoryRow = {
   padding: 0;
   display: grid;
   gap: 8px;
-}
-
-.pf :deep(.pf-row) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: var(--kpi);
-  border-left: 4px solid #64748b;
-}
-
-.pf :deep(.pf-row.win) {
-  border-left-color: #22c55e;
-}
-.pf :deep(.pf-row.loss) {
-  border-left-color: #ef4444;
-}
-
-.pf :deep(.pf-row) img {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.pf :deep(.pf-row-main) {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.pf :deep(.pf-row-main) b {
-  font-size: 13.5px;
-}
-
-.pf :deep(.pf-row-main) span {
-  font-size: 11.5px;
-  color: var(--mut);
-}
-
-.pf :deep(.pf-row) em {
-  font-style: normal;
-  font-weight: 900;
-  font-size: 12px;
-}
-
-.pf :deep(.pf-row.win) em {
-  color: #4ade80;
-}
-.pf :deep(.pf-row.loss) em {
-  color: #f87171;
 }
 
 .pf-filters {
@@ -1291,11 +1216,49 @@ const HistoryRow = {
 }
 
 .pf-bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
+  position: absolute;
   display: block;
+}
+
+.pf-bg-blur {
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(30px) saturate(1.2);
+}
+
+.pf-bg-main {
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+}
+
+.pf-bg.is-wide .pf-bg-main {
+  inset: 0;
+  width: 100%;
+  object-fit: cover;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .pf-bg-shade {
@@ -1344,6 +1307,9 @@ const HistoryRow = {
 }
 .pf .pf-bg img {
   opacity: 0.9;
+}
+.pf .pf-bg .pf-bg-blur {
+  opacity: 0.6;
 }
 .pf .pf-wrap {
   padding-top: 240px;

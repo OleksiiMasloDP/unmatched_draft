@@ -113,6 +113,7 @@ const turnFlags = {
   taken: { p1: 0, p2: 0 },
   wish4: { p1: false, p2: false },
   noGain: { p1: false, p2: false },
+  bonusSrc: { p1: [], p2: [] },
 };
 
 function resetTurnFlags() {
@@ -131,6 +132,7 @@ function resetTurnFlags() {
   turnFlags.taken = { p1: 0, p2: 0 };
   turnFlags.noGain = { p1: false, p2: false };
   turnFlags.wish4 = { p1: false, p2: false };
+  turnFlags.bonusSrc = { p1: [], p2: [] };
 }
 
 let activeCard = null;
@@ -1895,11 +1897,13 @@ const api = {
   blockDraw: (player) => {
     turnFlags.noDraw[player] = true;
   },
-  addAttackBonus: (player, n) => {
+  addAttackBonus: (player, n, cardId) => {
     turnFlags.attackBonus[player] += n;
+    if (cardId) turnFlags.bonusSrc[player].push({ cardId, n, hero: false });
   },
-  addHeroAttackBonus: (player, n) => {
+  addHeroAttackBonus: (player, n, cardId) => {
     turnFlags.heroBonus[player] += n;
+    if (cardId) turnFlags.bonusSrc[player].push({ cardId, n, hero: true });
   },
   cardsPlayed: (player) => turnFlags.played[player],
   pin: (player, fighter) => {
@@ -2364,8 +2368,14 @@ const api = {
     log("logToDeckTop", { player, card: getCard(cardId).name, cardId });
     return true;
   },
-  addNextAttack: (player, n) => {
+  addNextAttack: (player, n, cardId) => {
     pl(player).nextBonus = (pl(player).nextBonus || 0) + n;
+    if (cardId) {
+      pl(player).nextBonusSrc = [
+        ...(pl(player).nextBonusSrc || []),
+        { cardId, n },
+      ];
+    }
   },
   blockGain: (player) => {
     turnFlags.noGain[player] = true;
@@ -3927,18 +3937,35 @@ function* attack(me, forced = null) {
     !turnFlags.maneuvered[me]
       ? 2
       : 0;
+  const pushSourced = (amount, sources) => {
+    let rest = amount;
+    for (const src of sources) {
+      extras[me].push({ cardId: src.cardId, n: src.n });
+      rest -= src.n;
+    }
+    if (rest) extras[me].push({ key: "gameBonusPlain", n: rest });
+  };
+  const srcs = turnFlags.bonusSrc?.[me] || [];
   if (turnFlags.attackBonus[me]) {
-    extras[me].push({ key: "gameBonusPlain", n: turnFlags.attackBonus[me] });
+    pushSourced(
+      turnFlags.attackBonus[me],
+      srcs.filter((src) => !src.hero),
+    );
   }
   const belt = pl(me).nextBonus || 0;
   if (belt) {
+    const beltSrc = pl(me).nextBonusSrc || [];
     pl(me).nextBonus = 0;
-    extras[me].push({ key: "gameBonusPlain", n: belt });
+    pl(me).nextBonusSrc = [];
+    pushSourced(belt, beltSrc);
   }
   const heroBonus =
     combat.fighters[me] === "hero" ? turnFlags.heroBonus[me] : 0;
   if (heroBonus) {
-    extras[me].push({ key: "gameBonusPlain", n: heroBonus });
+    pushSourced(
+      heroBonus,
+      srcs.filter((src) => src.hero),
+    );
   }
   for (const n of [pack, question, pearls, heated, firstHero, wrath]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
@@ -4959,6 +4986,7 @@ function restoreSnapshot(snap) {
   turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
   turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };
   turnFlags.wish4 = snap.flags.wish4 || { p1: false, p2: false };
+  turnFlags.bonusSrc = snap.flags.bonusSrc || { p1: [], p2: [] };
   cur[game.turn] = "hero";
   game.prompt = null;
 }

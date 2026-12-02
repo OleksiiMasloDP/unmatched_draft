@@ -19,8 +19,13 @@ const fromRow = (row, titles, own) => {
     ? mainTotals(data, card.leaguePrimary, card.leagueMerge)
     : { games: row.stats.games, wins: row.stats.wins };
   const ava =
-    own && profile.avatarImg ? profile.avatarImg : heroImage(row.avatar);
-  const art = heroImage(card ? card.favHero : row.avatar);
+    own && profile.avatarImg
+      ? profile.avatarImg
+      : (card && card.avatarImg) || heroImage(row.avatar);
+  const art =
+    own && profile.cardImg
+      ? profile.cardImg
+      : (card && card.cardImg) || heroImage(card ? card.favHero : row.avatar);
   return {
     nick: row.nick,
     title: titles[row.title] || "",

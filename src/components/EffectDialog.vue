@@ -11,6 +11,14 @@
         {{ blocking ? "👁" : "✕" }}
       </button>
 
+      <CombatPopup
+        v-if="blocking && combat && players"
+        class="fx-combat"
+        :combat="combat"
+        :players="players"
+        :viewer="viewer"
+      />
+
       <div class="fx-head">{{ head }}</div>
 
       <div class="fx-body" :class="{ 'no-card': !card }">
@@ -109,6 +117,7 @@ import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { getCard } from "../gameDecks";
 import PackCard from "./PackCard.vue";
+import CombatPopup from "./CombatPopup.vue";
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -120,6 +129,9 @@ const props = defineProps({
   mine: { type: Boolean, default: false },
   blocking: { type: Boolean, default: false },
   playerLabel: { type: String, default: "" },
+  combat: { type: Object, default: null },
+  players: { type: Object, default: null },
+  viewer: { type: String, default: "p1" },
 });
 
 const emit = defineEmits(["answer", "toggle", "confirm", "close"]);
@@ -146,6 +158,14 @@ const waitText = computed(() =>
 </script>
 
 <style scoped>
+.fx-combat {
+  position: static;
+  width: 100%;
+  margin-bottom: 12px;
+  transform: none;
+  pointer-events: auto;
+}
+
 .fx-wrap {
   position: fixed;
   top: 84px;

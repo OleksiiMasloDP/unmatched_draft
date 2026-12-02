@@ -9,7 +9,7 @@ import { libFrames } from "./libFrames/index.js";
 const prefix = "profile:";
 const MAIN_KEY = "unmatched_profile";
 const IMG_KEY = "unmatched_profile_img";
-const imageFields = ["avatarImg", "bannerImg"];
+const imageFields = ["avatarImg", "bannerImg", "cardImg"];
 
 export const heroKeys = portraitUrls.map((url) =>
   url.split("/").pop().replace(".webp", ""),
@@ -136,6 +136,7 @@ const defaults = (account) => ({
   showcase: ["firstBlood", "explorer", "firstRun"],
   avatarImg: "",
   bannerImg: "",
+  cardImg: "",
   cardFrame: "art-filigree",
   cardEffect: "shine",
   cardMotion: true,

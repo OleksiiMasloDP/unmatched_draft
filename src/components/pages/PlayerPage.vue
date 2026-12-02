@@ -9,13 +9,17 @@
         {{ L.playerNotFound }}
       </p>
       <template v-else>
-        <div class="pp-bg" :class="'bn-' + card.banner">
-          <img :src="heroImage(card.favHero)" alt="" />
+        <div
+          class="pp-bg"
+          :class="['bn-' + card.banner, { 'is-wide': card.bannerImg }]"
+        >
+          <img class="pp-bg-blur" :src="bannerSrc" alt="" />
+          <img class="pp-bg-main" :src="bannerSrc" alt="" />
           <span class="pp-shade"></span>
         </div>
         <section class="pp-head">
           <div class="pp-ava" :class="'fr-' + card.frame">
-            <img :src="heroImage(row.avatar)" alt="" />
+            <img :src="card.avatarImg || heroImage(row.avatar)" alt="" />
             <span class="pp-lvl">{{ card.level.level }}</span>
           </div>
           <div class="pp-id">
@@ -38,7 +42,7 @@
             <ProfileCard
               :nick="row.nick"
               :title="L.titles[row.title]"
-              :art="heroImage(card.favHero)"
+              :art="card.cardImg || heroImage(card.favHero)"
               :frame="card.cardFrame"
               :effect="card.cardEffect"
               :motion="card.cardMotion !== false"
@@ -148,6 +152,10 @@ const badges = computed(() =>
     })),
 );
 
+const bannerSrc = computed(
+  () => card.value.bannerImg || heroImage(card.value.favHero),
+);
+
 const goBack = () => {
   if (window.history.length > 1) router.back();
   else router.push({ name: "leaderboard" });
@@ -189,16 +197,56 @@ const goBack = () => {
 
 .pp-bg {
   position: relative;
-  height: 160px;
+  height: 220px;
   border-radius: 16px;
   overflow: hidden;
+  background: #0f172a;
 }
 
 .pp-bg img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  display: block;
+}
+
+.pp-bg-blur {
+  inset: -30px;
+  width: calc(100% + 60px);
+  height: calc(100% + 60px);
   object-fit: cover;
+  filter: blur(26px) saturate(1.2);
   opacity: 0.55;
+}
+
+.pp-bg-main {
+  top: 0;
+  right: 6%;
+  height: 100%;
+  width: auto;
+  max-width: 70%;
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 22%,
+    #000 78%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 22%,
+    #000 78%,
+    transparent
+  );
+}
+
+.pp-bg.is-wide .pp-bg-main {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  object-fit: cover;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .pp-shade {

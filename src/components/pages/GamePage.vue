@@ -1193,13 +1193,24 @@
                     :key="index"
                     :class="extra.n > 0 ? 'is-boost' : 'is-cut'"
                   >
-                    {{ extra.name || t(extra.key) }}
+                    {{ extraLabel(extra) }}
                     {{ extra.n > 0 ? "+" : "" }}{{ extra.n }}
                   </span>
                   <span v-if="side.terrain" class="is-boost">
                     {{ t("gameTerrainValue").replace("{n}", side.terrain) }}
                   </span>
                   <strong>{{ side.total }}</strong>
+                </div>
+                <div v-if="side.bonusCards.length" class="vs-boost is-bonus">
+                  <span>{{ t("vsBonusFrom") }}</span>
+                  <div class="vs-boost-row">
+                    <PackCard
+                      v-for="bonus in side.bonusCards"
+                      :key="bonus.id"
+                      class="vs-boost-card"
+                      :card="bonus"
+                    />
+                  </div>
                 </div>
                 <div v-if="side.boostCards.length" class="vs-boost">
                   <span>{{ t("vsBoosted") }}</span>
@@ -1565,6 +1576,9 @@
         :mine="effectMine"
         :blocking="effectBlocking"
         :player-label="playerLabel(effectEntry.player)"
+        :combat="game.combat"
+        :players="game.players"
+        :viewer="viewer"
         @answer="answerPrompt"
         @toggle="toggleSelection"
         @confirm="confirmCards"
@@ -1728,7 +1742,7 @@
         </div>
       </div>
     </template>
-    <GameChat v-if="online || fakeData" />
+    <GameChat v-if="(online || fakeData) && !game.bot" />
   </div>
 </template>
 
@@ -2772,12 +2786,27 @@ const revealSides = computed(() => {
       boost: combat.boosts?.[player] ?? 0,
       tokenName: combat.tokenBoost?.[player] ?? null,
       extras: combat.extras?.[player] ?? [],
+      bonusCards: [
+        ...new Set(
+          (combat.extras?.[player] ?? [])
+            .map((extra) => extra.cardId)
+            .filter(Boolean),
+        ),
+      ]
+        .map(getCard)
+        .filter(Boolean),
       terrain: combat.attacker === player ? (combat.terrain ?? 0) : 0,
       total: combat.values[player],
       preview: Boolean(combat.preview),
     };
   });
 });
+
+function extraLabel(extra) {
+  if (extra.name) return extra.name;
+  if (extra.cardId) return getCard(extra.cardId)?.name ?? t("gameBonusPlain");
+  return t(extra.key);
+}
 
 const revealedCards = computed(() =>
   (blockingPrompt.value?.combat?.reveals || [])
@@ -4674,6 +4703,11 @@ function onResultAction() {
   font-weight: 800;
   letter-spacing: 0.6px;
   text-transform: uppercase;
+}
+
+.vs-boost.is-bonus {
+  border-color: var(--color-success, #22c55e);
+  color: var(--color-success, #22c55e);
 }
 
 .vs-boost-row {

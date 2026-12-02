@@ -748,7 +748,7 @@ export const cardEffects = {
 
   "with-great-power": {
     *scheme(c) {
-      c.g.addAttackBonus(c.me, 1);
+      c.g.addAttackBonus(c.me, 1, c.card.id);
       c.g.draw(c.me, 1);
       c.g.gainAction(1);
     },
@@ -1124,7 +1124,7 @@ export const cardEffects = {
 
   nunchaku: {
     *scheme(c) {
-      c.g.addHeroAttackBonus(c.me, 1);
+      c.g.addHeroAttackBonus(c.me, 1, c.card.id);
       c.g.gainAction(1);
     },
   },
@@ -3500,7 +3500,7 @@ export const cardEffects = {
 
   "b-p-r-d-utility-belt": {
     *scheme(c) {
-      c.g.addNextAttack(c.me, 1);
+      c.g.addNextAttack(c.me, 1, c.card.id);
       const healed = yield* pickFriendly(c, "promptHealWho");
       if (healed && !c.g.fighterDefeated(c.me, healed))
         c.g.heal(c.me, 1, healed);

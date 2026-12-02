@@ -214,19 +214,11 @@ export async function loadBoard() {
     const client = await getClient();
     const { data, error } = await client
       .from(TABLE)
-      .select(`${COLUMNS},card`)
+      .select(COLUMNS)
       .order("level", { ascending: false })
       .limit(500);
-    let list = data;
-    if (error) {
-      const retry = await client
-        .from(TABLE)
-        .select(COLUMNS)
-        .order("level", { ascending: false })
-        .limit(500);
-      if (retry.error) throw retry.error;
-      list = retry.data;
-    }
+    if (error) throw error;
+    const list = data;
     const rows = list.map(fromRow);
     const others = mine ? rows.filter((row) => row.id !== mine.id) : rows;
     board.value = mine && mine.stats.games ? [...others, mine] : others;

@@ -35,36 +35,44 @@
           <b>{{ view.dealt }}</b><span>{{ L.damage }}</span>
         </div>
       </div>
-      <div v-if="streakOf(view)" class="sp-streak">
-        {{ L.winStreak }}: <b>{{ streakOf(view).cur }}</b>
-        <span>· {{ L.bestStreak }}: {{ streakOf(view).best }}</span>
-      </div>
-      <div v-if="signature(view.heroes)" class="sp-sign">
-        <img
-          v-if="signature(view.heroes).image"
-          :src="signature(view.heroes).image"
-          alt=""
-        />
-        <span v-else class="sp-noimg"></span>
-        <small>{{ L.signature }}</small>
-        <b>{{ signature(view.heroes).name }}</b>
-        <span>
-          {{ signature(view.heroes).played }} {{ L.gamesWord }} ·
-          {{ signature(view.heroes).pct }}% {{ L.wonWord }}
-        </span>
-      </div>
+      <StatFeature
+        :sign="signature(view.heroes)"
+        :streak="streakOf(view)"
+        :L="L"
+      />
       <p v-if="!view.heroes.length" class="sp-note">{{ L.noStats }}</p>
       <FighterCard v-else :rows="view.heroes" :L="L" />
       <template v-if="tab === 'players' && view.foes && view.foes.length">
         <h3 class="sp-h">{{ L.frequentOpponents }}</h3>
-        <div v-for="foe in foesShown" :key="foe.id" class="sp-foe">
-          <router-link :to="{ name: 'player', params: { id: foe.id } }">
-            {{ foe.nick || L.anonymous }}
+        <div class="sp-foes">
+          <router-link
+            v-for="foe in foesShown"
+            :key="foe.id"
+            class="sp-foe"
+            :to="{ name: 'player', params: { id: foe.id } }"
+          >
+            <img
+              v-if="foeAvatar(foe.id)"
+              class="sp-foe-ava"
+              :src="foeAvatar(foe.id)"
+              alt=""
+            />
+            <span v-else class="sp-foe-ava is-ph">{{
+              (foe.nick || L.anonymous).charAt(0).toUpperCase()
+            }}</span>
+            <span class="sp-foe-main">
+              <b>{{ foe.nick || L.anonymous }}</b>
+              <small>{{ foe.played }} {{ L.gamesWord }}</small>
+              <span class="sp-foe-bar"
+                ><i :style="{ width: rate(foe.wins, foe.played) + '%' }"></i
+              ></span>
+            </span>
+            <span class="sp-foe-rec">
+              <span class="is-w">{{ foe.wins }}</span><i>–</i
+              ><span class="is-l">{{ foe.played - foe.wins }}</span>
+              <small>{{ rate(foe.wins, foe.played) }}%</small>
+            </span>
           </router-link>
-          <span class="sp-val">
-            {{ foe.wins }}-{{ foe.played - foe.wins }} · {{ foe.played }}
-            {{ L.gamesWord }} · {{ rate(foe.wins, foe.played) }}%
-          </span>
         </div>
         <button
           v-if="view.foes.length > 6"
@@ -93,20 +101,7 @@
             ><span>{{ L.winrate }}</span>
           </div>
         </div>
-        <div v-if="signature(leagueView.heroes)" class="sp-sign">
-          <img
-            v-if="signature(leagueView.heroes).image"
-            :src="signature(leagueView.heroes).image"
-            alt=""
-          />
-          <span v-else class="sp-noimg"></span>
-          <small>{{ L.signature }}</small>
-          <b>{{ signature(leagueView.heroes).name }}</b>
-          <span>
-            {{ signature(leagueView.heroes).played }} {{ L.gamesWord }} ·
-            {{ signature(leagueView.heroes).pct }}% {{ L.wonWord }}
-          </span>
-        </div>
+        <StatFeature :sign="signature(leagueView.heroes)" :L="L" />
         <FighterCard :rows="leagueView.heroes" :L="L" />
         <div class="sp-sum">
           <b>{{ data.league.username }}</b>
@@ -150,6 +145,8 @@
 <script setup>
 import { computed, defineComponent, h, ref, useSlots, watch } from "vue";
 import { resolveHero } from "../profile/heroLookup";
+import { foeAvatar } from "../profile/foeAvatars";
+import StatFeature from "./StatFeature.vue";
 
 const props = defineProps({
   data: { type: Object, required: true },
@@ -503,50 +500,6 @@ const view = computed(() => {
   margin: 8px 0 12px;
 }
 
-.sp-streak {
-  margin: 0 0 12px;
-  font-size: 14px;
-}
-
-.sp-streak b {
-  font-size: 18px;
-}
-
-.sp-streak span {
-  color: #94a3b8;
-}
-
-.sp-sign {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 4px 14px 4px 4px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.1);
-  font-size: 13px;
-}
-
-.sp-sign img,
-.sp-sign .sp-noimg {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.sp-sign small {
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #94a3b8;
-}
-
-.sp-sign span {
-  color: #94a3b8;
-}
-
 .sp-card {
   margin-bottom: 14px;
   padding: 12px 14px;
@@ -562,13 +515,111 @@ const view = computed(() => {
   margin-bottom: 12px;
 }
 
+.sp-foes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
 .sp-foe {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.6);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.sp-foe:hover {
+  border-color: rgba(250, 204, 21, 0.6);
+  transform: translateY(-1px);
+}
+
+.sp-foe-ava {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1e293b;
+  box-sizing: border-box;
+}
+
+.sp-foe-ava.is-ph {
+  display: grid;
+  place-items: center;
+  color: #e2e8f0;
+  font-weight: 900;
+}
+
+.sp-foe-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sp-foe-main b {
+  overflow: hidden;
+  color: #f1f5f9;
   font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sp-foe-main small {
+  color: #94a3b8;
+  font-size: 11.5px;
+}
+
+.sp-foe-bar {
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.35);
+  overflow: hidden;
+}
+
+.sp-foe-bar i {
+  display: block;
+  height: 100%;
+  background: #22c55e;
+}
+
+.sp-foe-rec {
+  flex: none;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.sp-foe-rec i {
+  margin: 0 2px;
+  color: #64748b;
+  font-style: normal;
+}
+
+.sp-foe-rec .is-w {
+  color: #4ade80;
+}
+
+.sp-foe-rec .is-l {
+  color: #f87171;
+}
+
+.sp-foe-rec small {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .sp-toggles {
