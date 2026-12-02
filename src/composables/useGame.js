@@ -4617,7 +4617,80 @@ function send(command) {
   net.send("game:cmd", command);
 }
 
+const HUMAN_KEY = "humanMoves_v1";
+let lastHuman = null;
+
+function readHuman() {
+  try {
+    return JSON.parse(localStorage.getItem(HUMAN_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHuman(list) {
+  let keep = list.slice(-150);
+  while (keep.length) {
+    try {
+      localStorage.setItem(HUMAN_KEY, JSON.stringify(keep));
+      return;
+    } catch {
+      keep = keep.slice(Math.ceil(keep.length / 4));
+    }
+  }
+}
+
+function noteHuman(type) {
+  if (simulating || net.online.value || game.phase !== "play") return;
+  const seat = game.turn;
+  if (!seat || (game.bot && seat === game.bot)) return;
+  const snap = snapshot();
+  if (!snap) return;
+  lastHuman = {
+    at: Date.now(),
+    seat,
+    action: type,
+    turn: game.turnNo,
+    actions: game.actions,
+    mapId: game.mapId,
+    heroes: [game.players.p1?.heroId, game.players.p2?.heroId],
+    vsBot: Boolean(game.bot),
+    snapshot: snap,
+  };
+  writeHuman([...readHuman(), lastHuman]);
+}
+
+function noteHumanCard(answer) {
+  const prompt = game.prompt;
+  if (simulating || !lastHuman || !prompt) return;
+  if (prompt.title !== "promptAttackCard" || prompt.player !== lastHuman.seat) {
+    return;
+  }
+  if (lastHuman.turn !== game.turnNo || lastHuman.action !== "attack") return;
+  const card = getCard(Array.isArray(answer) ? answer[0] : null);
+  if (!card) return;
+  lastHuman.card = card.key;
+  const list = readHuman();
+  const index = list.findIndex((item) => item.at === lastHuman.at);
+  if (index >= 0) list[index] = lastHuman;
+  writeHuman(list);
+}
+
+export function humanMoves() {
+  return readHuman();
+}
+
+export function clearHumanMoves() {
+  lastHuman = null;
+  try {
+    localStorage.removeItem(HUMAN_KEY);
+  } catch {
+    return;
+  }
+}
+
 function answerPrompt(answer) {
+  noteHumanCard(answer);
   if (net.isGuest.value) {
     send({ type: "answer", answer: answer === undefined ? null : answer });
     return;
@@ -4641,6 +4714,7 @@ function continueMulligan() {
 }
 
 function doAction(type) {
+  noteHuman(type);
   if (net.isGuest.value) send({ type });
   else applyAction(type, seatFor());
 }

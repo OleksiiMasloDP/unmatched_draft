@@ -163,6 +163,28 @@
         </button>
         <span v-if="flash" class="bt-flash">{{ flash }}</span>
       </div>
+      <div class="bt-moves">
+        <p>{{ L.movesInfo }}</p>
+        <div class="bt-row">
+          <span class="bt-count">{{ L.moves }}: {{ moveCount }}</span>
+          <button
+            type="button"
+            class="bt-ok"
+            :disabled="!moveCount"
+            @click="downloadMoves"
+          >
+            {{ L.download }}
+          </button>
+          <button
+            type="button"
+            class="bt-ghost"
+            :disabled="!moveCount"
+            @click="dropMoves"
+          >
+            {{ L.clear }}
+          </button>
+        </div>
+      </div>
       <div v-if="zoom" class="bt-zoom" @click="zoom = null">
         <PackCard :card="zoom" />
       </div>
@@ -182,6 +204,7 @@ import PackCard from "../PackCard.vue";
 import GameBoard from "../GameBoard.vue";
 import { getMap } from "../../gameMaps";
 import { getCard } from "../../gameDecks";
+import { clearHumanMoves, humanMoves } from "../../composables/useGame";
 import {
   answer,
   exportTrainer,
@@ -208,6 +231,12 @@ const dict = {
     kind_matchup: "Matchups",
     kind_position: "Positions",
     kind_plan: "Game plans",
+    movesInfo:
+      "Your own moves in local games (vs the bot or hot-seat) are saved in this browser. Download the file and send it over: the bot learns from what you actually did.",
+    moves: "Saved moves",
+    download: "Download moves",
+    clear: "Clear",
+    confirmClear: "Delete all saved moves?",
     blunder: "The bot lost ground here",
     botSame: "The bot agrees:",
     botOther: "The bot would pick:",
@@ -235,6 +264,12 @@ const dict = {
     kind_matchup: "Матчапи",
     kind_position: "Позиції",
     kind_plan: "Плани на гру",
+    movesInfo:
+      "Ваші ходи в локальних іграх (проти бота чи вдвох за одним пристроєм) зберігаються в цьому браузері. Завантажте файл і надішліть: бот вчиться на тому, що ви справді зробили.",
+    moves: "Збережено ходів",
+    download: "Завантажити ходи",
+    clear: "Очистити",
+    confirmClear: "Видалити всі збережені ходи?",
     blunder: "Тут бот погіршив позицію",
     botSame: "Бот згоден:",
     botOther: "Бот обрав би:",
@@ -263,6 +298,22 @@ const bank = computed(() => [
 const cardOf = (id) => getCard(id) || { id, name: id };
 const verdict = ref(null);
 const zoom = ref(null);
+const moveCount = ref(humanMoves().length);
+const downloadMoves = () => {
+  const blob = new Blob([JSON.stringify(humanMoves())], {
+    type: "application/json",
+  });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `unmatched-moves-${Date.now()}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+const dropMoves = () => {
+  if (!window.confirm(L.value.confirmClear)) return;
+  clearHumanMoves();
+  moveCount.value = 0;
+};
 let verdictTimer = null;
 const heroes = [...everyHero].sort((a, b) => a.name.localeCompare(b.name));
 const heroName = (id) => everyHero.find((hero) => hero.id === id)?.name ?? "";
@@ -906,6 +957,17 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   padding: 8px 20px;
   font-weight: 700;
   cursor: pointer;
+}
+.bt-moves {
+  margin-top: 20px;
+  padding: 12px;
+  border: 1px dashed #334155;
+  border-radius: 12px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+.bt-moves p {
+  margin: 0 0 8px;
 }
 .bt-flash {
   color: #4ade80;
