@@ -1614,8 +1614,16 @@ export function useBot(options = {}) {
         const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
         return best && has(best[0]) ? best[0] : values[0];
       }
-      case "promptPerfectShot":
-        return has("skip") ? "skip" : values[0];
+      case "promptPerfectShot": {
+        const shown = (game.players[other(bot)]?.hand || [])
+          .map(getCard)
+          .filter(
+            (card) => card && card.type !== "scheme" && card.type !== "attack",
+          )
+          .map((card) => card.value);
+        const guess = shown.includes(3) ? "3" : shown.includes(4) ? "4" : "2";
+        return has(guess) ? guess : values[0];
+      }
       case "promptBrokenGlass": {
         const cards = game.combat?.cardIds || {};
         const foeCard = getCard(cards[other(bot)]);
