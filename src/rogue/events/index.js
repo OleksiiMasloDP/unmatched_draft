@@ -20,6 +20,7 @@ import { the_genieEvents } from "./heroes/the-genie.js";
 import { bullseyeEvents } from "./heroes/bullseye.js";
 import { angelEvents } from "./heroes/angel.js";
 import { beowulfEvents } from "./heroes/beowulf.js";
+import { bigfootEvents } from "./heroes/bigfoot.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -46,4 +47,5 @@ export const heroEvents = [
   ...bullseyeEvents,
   ...angelEvents,
   ...beowulfEvents,
+  ...bigfootEvents,
 ];

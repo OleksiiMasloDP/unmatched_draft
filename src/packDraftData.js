@@ -36,6 +36,7 @@ import {
   bullseyeCards,
   angelCards,
   beowulfCards,
+  bigfootCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -833,9 +834,48 @@ export const packDraftHeroes = [
     },
     cards: beowulfCards,
   },
+  {
+    id: "bigfoot",
+    name: "Bigfoot",
+    hp: 16,
+    move: 3,
+    attack: "melee",
+    image: "images/bigfoot.webp",
+    passive: {
+      name: "Unseen",
+      text: {
+        en: "At the end of your turn, if there are no opposing fighters in Bigfoot's zone, you may draw 1 card.",
+        ua: "Наприкінці вашого ходу, якщо в зоні Bigfoot немає ворожих бійців, ви можете взяти 1 карту.",
+      },
+    },
+    sidekick: {
+      name: "The Jackalope",
+      hp: 6,
+      attack: "melee",
+      image: "images/jackalope.webp",
+      count: 1,
+    },
+    cards: bigfootCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  bigfoot: {
+    dir: "Bigfoot",
+    files: {
+      crash_through_the_trees: "scheme",
+      jackalope_horns: "scheme",
+      its_just_your_imagination: "defense",
+      regroup: "versatile",
+      feint: "versatile",
+      momentous_shift: "versatile",
+      skirmish: "versatile",
+      hoax: "versatile",
+      disengage: "attack",
+      savagery: "attack",
+      larger_than_life: "attack",
+    },
+  },
   beowulf: {
     dir: "Beowulf",
     files: {

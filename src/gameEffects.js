@@ -153,6 +153,20 @@ function* heroMove(c, steps) {
   c.g.setFighter(c.me, previous);
 }
 
+function* throughMove(c, fighter, steps) {
+  if (!fighter || c.g.fighterDefeated(c.me, fighter)) return;
+  const previous = c.g.fighterNow(c.me);
+  c.g.setFighter(c.me, fighter);
+  yield* c.g.walk(
+    c.me,
+    c.me,
+    steps,
+    fighter === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+    { fighter, through: true },
+  );
+  c.g.setFighter(c.me, previous);
+}
+
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
@@ -2476,6 +2490,69 @@ export const cardEffects = {
     *after(c) {
       if (c.combat.won[c.me]) c.g.draw(c.me, 2);
       else c.g.draw(c.foe, 2);
+    },
+  },
+
+  "crash-through-the-trees": {
+    *scheme(c) {
+      yield* throughMove(c, "hero", 5);
+    },
+  },
+
+  "jackalope-horns": {
+    *scheme(c) {
+      const jackalope = c.g.sidekicksOf(c.me)[0];
+      if (!jackalope || c.g.fighterDefeated(c.me, jackalope)) return;
+      yield* throughMove(c, jackalope, 5);
+      if (c.g.fighterDefeated(c.me, jackalope)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, jackalope);
+      const near = c.g
+        .adjacentFightersTo(c.me)
+        .filter((item) => !c.g.fighterDefeated(item.owner, item.fighter));
+      c.g.setFighter(c.me, previous);
+      if (!near.length) return;
+      const space =
+        near.length > 1
+          ? yield c.g.askSpace(
+              c.me,
+              "promptDamageTarget",
+              near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+            )
+          : null;
+      const target =
+        near.find(
+          (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+        ) || near[0];
+      c.g.damage(target.owner, 2, target.fighter);
+    },
+  },
+
+  "it-s-just-your-imagination": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+  },
+
+  hoax: {
+    *after(c) {
+      yield* throughMove(c, c.combat.fighters[c.me], 5);
+    },
+  },
+
+  savagery: {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, mine);
+      const near = c.g.adjacentFightersTo(c.me);
+      c.g.setFighter(c.me, previous);
+      for (const item of near) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        c.g.damage(item.owner, 1, item.fighter);
+      }
     },
   },
 

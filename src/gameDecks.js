@@ -343,6 +343,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-38",
+      name: "Bigfoot Deck",
+      heroId: "bigfoot",
+      cardIds: allCards
+        .filter((card) => card.heroId === "bigfoot")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

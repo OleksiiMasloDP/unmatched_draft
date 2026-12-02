@@ -107,4 +107,7 @@ export const eventArts = {
   beowulf_mead: "Beowulf/golden_drinking_horn",
   beowulf_grendel: "Beowulf/the_equal_of_grendel",
   beowulf_poem: "Beowulf/epic_poem",
+  bigfoot_tracks: "Bigfoot/crash_through_the_trees",
+  bigfoot_jackalope: "Bigfoot/jackalope_horns",
+  bigfoot_hoax: "Bigfoot/hoax",
 };

@@ -1474,6 +1474,72 @@
       "lean": 6,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "bigfoot:crash-through-the-trees": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "bigfoot:jackalope-horns": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "bigfoot:it-s-just-your-imagination": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "bigfoot:regroup": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bigfoot:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bigfoot:momentous-shift": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "bigfoot:skirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "bigfoot:hoax": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "bigfoot:disengage": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "bigfoot:savagery": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "bigfoot:larger-than-life": {
+      "importance": 8,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -1659,6 +1725,13 @@
       "refill": 4
     },
     "beowulf": {
+      "heroFocus": 7,
+      "aggro": 1,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "bigfoot": {
       "heroFocus": 7,
       "aggro": 1,
       "kidFear": 0.3,

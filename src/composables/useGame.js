@@ -2560,6 +2560,19 @@ function* endTurn() {
     activeCard = null;
     if (game.phase !== "play") return;
   }
+  if (hero(me).id === "bigfoot" && pl(me).hp > 0 && game.phase === "play") {
+    const zones = active.spaceById.get(fighterSpace(me, "hero")).zones;
+    const foeNear = fightersOf(other(me)).some((fighter) =>
+      active.spaceById
+        .get(fighterSpace(other(me), fighter))
+        .zones.some((zone) => zones.includes(zone)),
+    );
+    if (!foeNear && (yield askConfirm(me, "promptBigfootDraw"))) {
+      activeCard = hero(me).passive.name;
+      draw(me, 1);
+      activeCard = null;
+    }
+  }
   const excess = pl(me).hand.length - handLimitOf(hero(me).id);
   if (excess > 0) {
     const ids = yield askCards(me, "promptDiscardDown", [...pl(me).hand], {
