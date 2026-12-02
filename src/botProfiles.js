@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  beowulf: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["the-war-king", "the-ancient-heirloom"],
+    boostHand: 3,
+  },
   angel: {
     style: BOT_STYLES.NEUTRAL,
     keep: ["angelus-scourge-of-europe", "five-by-five"],

@@ -35,6 +35,7 @@ import {
   genieCards,
   bullseyeCards,
   angelCards,
+  beowulfCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -809,9 +810,49 @@ export const packDraftHeroes = [
     },
     cards: angelCards,
   },
+  {
+    id: "beowulf",
+    name: "Beowulf",
+    hp: 17,
+    move: 2,
+    attack: "melee",
+    image: "images/beowulf.webp",
+    passive: {
+      name: "Rage",
+      text: {
+        en: "Beowulf starts with 1 Rage. When Beowulf is dealt damage, he gains 1 Rage. Beowulf has a maximum of 3 Rage.",
+        ua: "Beowulf починає з 1 Rage. Коли Beowulf отримує шкоду, він отримує 1 Rage. Максимум у Beowulf — 3 Rage.",
+      },
+    },
+    sidekick: {
+      name: "Wiglaf",
+      hp: 9,
+      attack: "melee",
+      image: "images/wiglaf.webp",
+      count: 1,
+    },
+    cards: beowulfCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  beowulf: {
+    dir: "Beowulf",
+    files: {
+      vigor_and_courage: "scheme",
+      golden_drinking_horn: "scheme",
+      remnant_of_valor: "scheme",
+      the_equal_of_grendel: "defense",
+      the_war_king: "versatile",
+      feint: "versatile",
+      skirmish: "versatile",
+      epic_poem: "attack",
+      no_contest_expecteth: "attack",
+      hot_for_the_battle: "attack",
+      the_ancient_heirloom: "attack",
+      fatal_struggle: "attack",
+    },
+  },
   angel: {
     dir: "Angel",
     files: {

@@ -2329,6 +2329,156 @@ export const cardEffects = {
     },
   },
 
+  "vigor-and-courage": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const id = hand[Math.floor(Math.random() * hand.length)];
+      c.g.discardFromHand(c.foe, id);
+      const boost = c.g.cardBoost(id);
+      if (boost > 0) c.g.gainRage(c.me, boost);
+    },
+  },
+
+  "golden-drinking-horn": {
+    *scheme(c) {
+      const have = Math.min(3, c.g.rageOf(c.me));
+      if (!have) return;
+      const amount = Number(
+        (yield c.g.askChoice(
+          c.me,
+          "promptHornSpend",
+          Array.from({ length: have + 1 }, (_, n) => ({
+            value: String(n),
+            label: String(n),
+          })),
+        )) || 0,
+      );
+      const n = Math.max(0, Math.min(have, amount));
+      if (!n) return;
+      let options = [
+        { value: "draw", label: "gameHornDraw" },
+        { value: "move", label: "gameHornMove" },
+        { value: "heal", label: "gameHornHeal" },
+      ];
+      const picks = [];
+      for (let i = 0; i < n; i++) {
+        const pick =
+          (yield c.g.askChoice(c.me, "promptHornEffect", options)) ||
+          options[0].value;
+        picks.push(pick);
+        options = options.filter((item) => item.value !== pick);
+      }
+      if (!c.g.spendRage(c.me, n)) return;
+      for (const pick of picks) {
+        if (pick === "draw") c.g.draw(c.me, 2);
+        else if (pick === "heal") c.g.heal(c.me, 2, "hero");
+        else yield* formMove(c, 4);
+      }
+    },
+  },
+
+  "remnant-of-valor": {
+    *scheme(c) {
+      const wiglaf = c.g.sidekicksOf(c.me)[0];
+      if (!wiglaf || c.g.fighterDefeated(c.me, wiglaf)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, wiglaf);
+      const near = c.g.adjacentFightersTo(c.me);
+      c.g.setFighter(c.me, previous);
+      let hitHero = false;
+      for (const item of near) {
+        if (c.g.fighterDefeated(item.owner, item.fighter)) continue;
+        if (item.owner === c.me && item.fighter === "hero") hitHero = true;
+        c.g.damage(item.owner, 1, item.fighter);
+      }
+      if (hitHero) c.g.gainAction(1);
+    },
+  },
+
+  "the-equal-of-grendel": {
+    *immediate(c) {
+      if (c.g.rageOf(c.me) < 2) return;
+      const theirs = c.combat.fighters[c.foe];
+      const printed = c.combat.cards[c.foe]?.value || 0;
+      if (!printed || c.g.fighterDefeated(c.foe, theirs)) return;
+      if (!(yield c.g.askConfirm(c.me, "promptGrendel"))) return;
+      if (c.g.spendRage(c.me, 2)) c.g.damage(c.foe, printed, theirs);
+    },
+  },
+
+  "the-war-king": {
+    *during(c) {
+      const have = c.g.rageOf(c.me);
+      if (!have) return;
+      const amount = Number(
+        (yield c.g.askChoice(
+          c.me,
+          "promptWarKing",
+          Array.from({ length: have + 1 }, (_, n) => ({
+            value: String(n),
+            label: String(n),
+          })),
+        )) || 0,
+      );
+      const n = Math.max(0, Math.min(have, amount));
+      if (n && c.g.spendRage(c.me, n)) {
+        c.combat.warKing = { ...(c.combat.warKing || {}), [c.me]: n };
+      }
+    },
+    value: (c, value) => value + 2 * (c.combat.warKing?.[c.me] || 0),
+  },
+
+  "epic-poem": {
+    *immediate(c) {
+      c.g.gainRage(c.me, 1);
+    },
+    value: (c, value) => value + c.g.rageOf(c.me),
+  },
+
+  "no-contest-expecteth": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs === "hero" || !c.combat.won[c.me]) return;
+      if (c.g.fighterDefeated(c.foe, theirs) || c.g.rageOf(c.me) < 3) return;
+      if (!(yield c.g.askConfirm(c.me, "promptNoContest"))) return;
+      if (c.g.spendRage(c.me, 3)) c.g.damage(c.foe, 99, theirs);
+    },
+  },
+
+  "hot-for-the-battle": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (mine === "hero" || c.g.fighterDefeated(c.me, mine)) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (!(yield c.g.askConfirm(c.me, "promptHotSwap"))) return;
+      c.g.swapFighters(c.me, mine, "hero");
+    },
+  },
+
+  "the-ancient-heirloom": {
+    uncancelable: true,
+    canBoost: (c) => c.g.rageOf(c.me) >= 1,
+    onBoost: (c) => {
+      c.g.spendRage(c.me, 1);
+    },
+    *during(c) {
+      if (c.g.rageOf(c.me) < 2) return;
+      if (!(yield c.g.askConfirm(c.me, "promptHeirloom"))) return;
+      if (c.g.spendRage(c.me, 2)) {
+        c.combat.heirloom = { ...(c.combat.heirloom || {}), [c.me]: true };
+      }
+    },
+    value: (c, value) => (c.combat.heirloom?.[c.me] ? 5 : value),
+  },
+
+  "fatal-struggle": {
+    *after(c) {
+      if (c.combat.won[c.me]) c.g.draw(c.me, 2);
+      else c.g.draw(c.foe, 2);
+    },
+  },
+
   "claws-that-catch": {
     value: (c, value) =>
       c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 5 : value,

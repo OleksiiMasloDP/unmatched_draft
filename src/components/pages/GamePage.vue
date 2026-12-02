@@ -662,6 +662,25 @@
             <span class="game-sidekick-hp">{{ t("gameHeat") }}</span>
           </div>
           <div
+            v-else-if="
+              heroOf(player).id === 'beowulf' || game.players[player].rage > 0
+            "
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                v-for="n in 3"
+                :key="n"
+                class="game-rage-token"
+                :class="{ 'is-spent': n > (game.players[player].rage || 0) }"
+                :src="'images/tokens/rage.webp'"
+                alt=""
+              />
+              {{ game.players[player].rage || 0 }} / 3
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameRage") }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'jekyll-hyde'"
             class="game-sidekick"
           >
@@ -3367,6 +3386,12 @@ function onResultAction() {
   object-fit: contain;
 }
 
+.game-rage-token {
+  width: 15px;
+  height: 18px;
+  object-fit: contain;
+}
+
 .game-form-token {
   width: 22px;
   height: 22px;
@@ -3386,6 +3411,7 @@ function onResultAction() {
   object-fit: contain;
 }
 
+.game-rage-token.is-spent,
 .game-coil-token.is-spent,
 .game-hellfire-token.is-spent {
   opacity: 0.2;

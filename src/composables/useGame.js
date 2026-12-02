@@ -498,6 +498,7 @@ function damage(player, amount, fighter = cur[player]) {
     src: source(),
   });
   fx("damage", player, { n: amount, src: activeCard, fighter: "hero" });
+  if (hero(player).id === "beowulf" && target.hp > 0) gainRage(player, 1);
   if (target.hp === 0 && defeatDeferred(player, "hero")) {
     game.combat.pending[player] = true;
     return;
@@ -1036,6 +1037,23 @@ function discardOngoing(player) {
   pl(player).ongoing = null;
   pl(player).discard.push(id);
   log("logOngoingEnd", { player, card: getCard(id).name, cardId: id });
+}
+
+const RAGE_MAX = 3;
+
+function gainRage(player, amount) {
+  const target = pl(player);
+  const before = target.rage || 0;
+  target.rage = Math.max(0, Math.min(RAGE_MAX, before + amount));
+  if (target.rage !== before) log("logRage", { player, n: target.rage });
+}
+
+function spendRage(player, amount) {
+  const target = pl(player);
+  if (amount <= 0 || (target.rage || 0) < amount) return false;
+  target.rage -= amount;
+  log("logRageSpend", { player, n: amount, left: target.rage });
+  return true;
 }
 
 function chargeCoils(player, amount) {
@@ -1956,6 +1974,9 @@ const api = {
   spendHellfire,
   chargeCoils,
   dischargeCoils,
+  gainRage,
+  spendRage,
+  rageOf: (player) => pl(player).rage || 0,
   offerTrap,
   transformTo,
   formOf: (player) => pl(player).lead || null,
@@ -3251,6 +3272,7 @@ function* attack(me) {
         boostLists[player].push(boostCard.id);
         game.combat.boost[player] = true;
         afterBoost(player);
+        effect.onBoost?.(context(player, card, combat));
         yield* boostedWith(player, boostCard, combat);
       }
     }
@@ -3932,6 +3954,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       hellfire: deck.heroId === "ghost-rider" ? HELLFIRE_MAX : 0,
       coils: deck.heroId === "nikola-tesla" ? 1 : 0,
       trapSupply: deck.heroId === "robert-muldoon" ? TRAP_SUPPLY : 0,
+      rage: deck.heroId === "beowulf" ? 1 : 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
       deck: shuffled.slice(startHandOf(deck.heroId)),

@@ -1478,6 +1478,15 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptWarKing":
+      case "promptHornSpend":
+        return values[values.length - 1];
+      case "promptHornEffect": {
+        const me = fightersOf(bot).find((item) => item.isHero);
+        if (has("heal") && me && me.max - me.hp >= 3) return "heal";
+        if (has("draw")) return "draw";
+        return values[0];
+      }
       case "promptThreeWishes": {
         const foeHand = (game.players[other(bot)]?.hand || []).length;
         return foeHand > 0 ? "discard" : "draw";

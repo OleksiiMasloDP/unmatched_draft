@@ -19,6 +19,7 @@ import { jekyll_hydeEvents } from "./heroes/jekyll-hyde.js";
 import { the_genieEvents } from "./heroes/the-genie.js";
 import { bullseyeEvents } from "./heroes/bullseye.js";
 import { angelEvents } from "./heroes/angel.js";
+import { beowulfEvents } from "./heroes/beowulf.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -44,4 +45,5 @@ export const heroEvents = [
   ...the_genieEvents,
   ...bullseyeEvents,
   ...angelEvents,
+  ...beowulfEvents,
 ];

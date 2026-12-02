@@ -334,6 +334,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-37",
+      name: "Beowulf Deck",
+      heroId: "beowulf",
+      cardIds: allCards
+        .filter((card) => card.heroId === "beowulf")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

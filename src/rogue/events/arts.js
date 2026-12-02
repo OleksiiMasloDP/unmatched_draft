@@ -104,4 +104,7 @@ export const eventArts = {
   angel_brooding: "Angel/brooding",
   angel_slayer: "Angel/five_by_five",
   angel_killer: "Angel/killer_of_the_dead",
+  beowulf_mead: "Beowulf/golden_drinking_horn",
+  beowulf_grendel: "Beowulf/the_equal_of_grendel",
+  beowulf_poem: "Beowulf/epic_poem",
 };
