@@ -59,9 +59,9 @@ const searchQuery = ref("");
 
 const filteredCharacters = computed(() => {
   const query = searchQuery.value.toLowerCase().trim();
-  return props.charactersList.filter(
-    (c) => !query || c.name.toLowerCase().includes(query),
-  );
+  return props.charactersList
+    .filter((c) => !query || c.name.toLowerCase().includes(query))
+    .sort((a, b) => a.name.localeCompare(b.name));
 });
 </script>
 

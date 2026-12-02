@@ -588,7 +588,9 @@ const playStage = computed(
   () => state.phase === "heroes" && state.pool.length >= poolSize,
 );
 const stageHeroes = computed(() =>
-  playStage.value ? poolHeroes.value : heroes,
+  [...(playStage.value ? poolHeroes.value : heroes)].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  ),
 );
 const heroSearch = ref("");
 const visibleHeroes = computed(() => {
