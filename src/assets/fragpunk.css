@@ -397,6 +397,12 @@ body.fp-on .app-header .engine-title-text {
   letter-spacing: 3px;
 }
 
+@media (max-width: 380px) {
+  body.fp-on .app-header .engine-title-text {
+    letter-spacing: 1px;
+  }
+}
+
 body.fp-on .desk-link {
   border-radius: 0;
   font-style: italic;

@@ -529,11 +529,12 @@ function resetCollectionFilter() {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(16px, 5vw, 48px);
+  gap: clamp(8px, 4vw, 48px);
   margin: 2.5rem 0;
 }
 
 .vs-col {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -542,8 +543,8 @@ function resetCollectionFilter() {
 
 .vs-slot {
   cursor: pointer;
-  width: clamp(140px, 30vw, 220px);
-  height: clamp(140px, 30vw, 220px);
+  width: clamp(110px, 33vw, 220px);
+  height: clamp(110px, 33vw, 220px);
   border-radius: 20px;
   border: 2px dashed var(--border-strong);
   background: rgba(var(--bg-dark-rgb), 0.6);
