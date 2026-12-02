@@ -267,6 +267,53 @@ export function createSearch(api) {
     return out;
   };
 
+  const attackGains = (bot) => {
+    const saved = engine.snapshot();
+    const out = new Map();
+    if (!saved) return out;
+    const reach = () => {
+      let guard = 0;
+      while (game.prompt && game.phase === "play" && guard++ < 40) {
+        const prompt = game.prompt;
+        if (prompt.player === bot && prompt.title === "promptAttackCard") {
+          return prompt;
+        }
+        if (!prompt.player) engine.answerPrompt();
+        else engine.answerPrompt(api.decide(prompt, prompt.player));
+      }
+      return null;
+    };
+    engine.simulate(() => {
+      const keep = game.bot;
+      try {
+        engine.restore(saved);
+        const base = evaluate(bot);
+        engine.doAttack();
+        const first = reach();
+        const seen = new Set();
+        const ids = (first?.options || []).filter((id) => {
+          const key = getCard(id)?.key || id;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        for (const id of ids.slice(0, 7)) {
+          engine.restore(saved);
+          engine.doAttack();
+          const prompt = reach();
+          if (!prompt || !prompt.options.includes(id)) continue;
+          engine.answerPrompt([id]);
+          drive({ bot, overrides: new Map(), index: 0 }, false);
+          out.set(id, evaluate(bot) - base);
+        }
+      } finally {
+        engine.restore(saved);
+        game.bot = keep;
+      }
+    });
+    return out;
+  };
+
   const playout = (bot, saved, action, overrides, trace) => {
     engine.restore(saved);
     engine.shuffleDecks();
@@ -574,5 +621,5 @@ export function createSearch(api) {
     return result;
   };
 
-  return { choose, evaluate, features, lethal, schemeGains };
+  return { choose, evaluate, features, lethal, schemeGains, attackGains };
 }

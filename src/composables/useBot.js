@@ -184,6 +184,7 @@ export function useBot(options = {}) {
 
   let tries = { key: "", count: {} };
   let schemePick = { key: "", id: null };
+  let attackPick = { key: "", id: null };
   let inSim = false;
   let simTurn = -1;
   let saveSim = null;
@@ -1188,6 +1189,13 @@ export function useBot(options = {}) {
       if (!options.length) return [];
       const burn = riderAttack(options, bot);
       if (burn) return [burn.id];
+      if (
+        !inSim &&
+        attackPick.key === `${game.turnNo}:${game.actions}` &&
+        options.some((card) => card.id === attackPick.id)
+      ) {
+        return [attackPick.id];
+      }
       if (weightsOf(bot).live !== false) {
         options = options.map((card) => {
           const value = engine.previewValue(bot, card.id);
@@ -1932,6 +1940,20 @@ export function useBot(options = {}) {
     const weight = profile.fatigue ?? 1;
     const edge = fatigueEdge(bot) * weight;
     const options = [];
+    if (
+      available.attack &&
+      !inSim &&
+      game.botLevel !== "easy" &&
+      weightsOf(bot).attackSim === true
+    ) {
+      let top = -Infinity;
+      for (const [id, value] of search.attackGains(bot)) {
+        if (value > top) {
+          top = value;
+          attackPick = { key: `${game.turnNo}:${game.actions}`, id };
+        }
+      }
+    }
     if (available.attack) {
       options.push([
         "attack",
