@@ -658,6 +658,7 @@ const stageText = computed(() => {
   font-size: 14px;
   font-weight: 800;
   text-align: center;
+  overflow-wrap: anywhere;
   animation: spidey-pulse 1.4s ease-in-out infinite;
 }
 
@@ -668,9 +669,10 @@ const stageText = computed(() => {
 
 .combat-spidey-badge {
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: 6px;
+  right: 6px;
   z-index: 2;
+  max-width: calc(100% - 12px);
   display: flex;
   align-items: center;
   gap: 2px;
@@ -695,7 +697,7 @@ const stageText = computed(() => {
     box-shadow: 0 0 0 0 rgba(226, 54, 54, 0.7);
   }
   50% {
-    box-shadow: 0 0 14px 4px rgba(226, 54, 54, 0.55);
+    box-shadow: 0 0 10px 2px rgba(226, 54, 54, 0.55);
   }
 }
 
