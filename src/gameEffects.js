@@ -3456,6 +3456,186 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "gear-tawny-owl": {
+    ongoing: true,
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      c.g.gainAction(1);
+    },
+  },
+
+  "gear-blizzard": {
+    ongoing: true,
+    *scheme(c) {
+      c.g.draw(c.me, 1);
+      yield* heroMove(c, 3);
+    },
+  },
+
+  "witcher-senses": {
+    *scheme(c) {
+      const isGear = (id) => /^gear:/i.test(c.g.cardName(id));
+      const fromDeck = c.g.deckOf(c.me).filter(isGear);
+      const fromDiscard = c.g.discardOf(c.me).filter(isGear);
+      const options = [...fromDeck, ...fromDiscard];
+      if (!options.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptWitcherSenses", options, {
+        min: 1,
+        max: 1,
+      });
+      const pick = options.includes(id) ? id : options[0];
+      if (fromDeck.includes(pick)) {
+        c.g.searchDeck(c.me, pick);
+        c.g.schemeToDeck();
+      } else c.g.takeFromDiscard(c.me, pick);
+    },
+  },
+
+  "gear-armor-of-the-forgotten-wolf": {
+    endsTurn: true,
+    value: (c, value) => {
+      const mine = c.combat.fighters[c.me];
+      if (mine !== "hero" || c.g.fighterDefeated(c.me, mine)) return value;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      let n = 0;
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === "hero") continue;
+          if (links.includes(c.g.fighterSpace(owner, fighter))) n += 1;
+        }
+      }
+      return value + n;
+    },
+    *after(c) {
+      c.g.endTurnNow();
+    },
+  },
+
+  "gear-wolf-medallion": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    ignoreFoeValue: (c) => {
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.me, "hero")) return false;
+      return !c.g
+        .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+        .includes(c.g.fighterSpace(c.foe, theirs));
+    },
+  },
+
+  yrden: {
+    *immediate(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs) c.g.pin(c.foe, theirs);
+    },
+    *after(c) {
+      yield* heroMove(c, 2);
+    },
+  },
+
+  riposte: {
+    *after(c) {
+      const near = adjacentTargets(c, false);
+      if (!near.length) return;
+      const pick = yield c.g.askChoice(c.me, "promptRiposte", [
+        { value: "hit", label: "gameRiposteHit" },
+        { value: "swap", label: "gameRiposteSwap" },
+      ]);
+      const target = yield* pickAdjacent(c, false, false);
+      if (!target) return;
+      if (pick === "swap") {
+        const mine = c.combat.fighters[c.me];
+        if (target.owner === c.me) {
+          c.g.swapFighterSpaces(c.me, mine, target.fighter);
+        } else c.g.swapWith(c.me, mine, target.fighter);
+      } else c.g.damage(target.owner, 1, target.fighter);
+    },
+  },
+
+  "plot-twist": {
+    *after(c) {
+      if (c.g.handSize(c.foe) && (yield* lookAtFoeHand(c))) {
+        const hand = c.g.handOf(c.foe);
+        const [id] = yield c.g.askCards(c.me, "promptPlotTwist", hand, {
+          min: 1,
+          max: 1,
+        });
+        c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  rend: {
+    canBoost: () => true,
+  },
+
+  "annoying-tune": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
+      yield* c.g.walk(c.me, c.foe, 4, "promptMoveFoe", { fighter: theirs });
+    },
+  },
+
+  "disciplined-duelist": {
+    *after(c) {
+      const printed = c.combat.cards[c.foe]?.value;
+      const theirs = c.combat.fighters[c.foe];
+      if (printed === 2) {
+        if (yield c.g.askConfirm(c.me, "promptDuelistDraw")) c.g.draw(c.me, 1);
+      } else if (printed === 3) {
+        if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+          c.g.damage(c.foe, 1, theirs);
+        }
+      } else if (printed === 4 && c.g.handSize(c.foe)) {
+        const hand = c.g.handOf(c.foe);
+        const [id] = yield c.g.askCards(c.foe, "promptDiscardOne", hand, {
+          min: 1,
+          max: 1,
+        });
+        c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+      }
+    },
+  },
+
+  igni: {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+        c.g.damage(c.foe, 2, theirs);
+      }
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === "hero") continue;
+          if (owner === c.foe && fighter === theirs) continue;
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (links.includes(c.g.fighterSpace(owner, fighter))) {
+            c.g.damage(owner, 1, fighter);
+          }
+        }
+      }
+    },
+  },
+
+  "gear-sword-of-steel": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      const hp =
+        theirs && !c.g.fighterDefeated(c.foe, theirs)
+          ? c.g.fighterHp(c.foe, theirs)
+          : 0;
+      c.g.gainAction(hp >= 8 ? 2 : 1);
+    },
+  },
+
+  "gear-sword-of-silver": {
+    ignoreFoeValue: (c) => (c.combat.cards[c.foe]?.value ?? 0) >= 4,
+  },
+
   "vanish-into-murder": {
     *scheme(c) {
       if (!c.g.friends(c.me).includes("hero")) return;

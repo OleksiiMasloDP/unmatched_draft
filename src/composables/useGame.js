@@ -89,6 +89,7 @@ const game = reactive({
   question: { p1: null, p2: null },
   startPick: null,
   kidPick: null,
+  gearPick: null,
   shield: [],
   bot: null,
 });
@@ -119,6 +120,7 @@ const turnFlags = {
   bonusSrc: { p1: [], p2: [] },
   combatDealt: { p1: 0, p2: 0 },
   heroAttacks: { p1: 0, p2: 0 },
+  attackedAny: { p1: false, p2: false },
 };
 
 function resetTurnFlags() {
@@ -142,6 +144,7 @@ function resetTurnFlags() {
   turnFlags.bonusSrc = { p1: [], p2: [] };
   turnFlags.combatDealt = { p1: 0, p2: 0 };
   turnFlags.heroAttacks = { p1: 0, p2: 0 };
+  turnFlags.attackedAny = { p1: false, p2: false };
 }
 
 let activeCard = null;
@@ -1052,6 +1055,15 @@ function drawUntil(player, size) {
 function discardFromHand(player, cardId) {
   const target = pl(player);
   if (!voluntaryDiscard && hexBlocks(player)) return null;
+  if (
+    !voluntaryDiscard &&
+    !noWildfire &&
+    owlOn(player) &&
+    foreignEffect(player)
+  ) {
+    if (pl(player).hand.includes(cardId)) log("logOwlIgnore", { player });
+    return null;
+  }
   const index = target.hand.indexOf(cardId);
   if (index === -1) return null;
   target.hand.splice(index, 1);
@@ -1288,12 +1300,21 @@ function gainAction(count) {
     log("logNoGain", { player: game.turn });
     return;
   }
+  if (count > 0 && blizzardOn(other(game.turn))) {
+    log("logBlizzard", { player: game.turn });
+    return;
+  }
   game.actions += count;
   log("logAction", { n: count });
 }
 
 const regularActions = () =>
   Math.max(0, game.actions - game.freeAttacks.length);
+
+const ongoingIs = (player, key) =>
+  Boolean(pl(player)?.ongoing) && getCard(pl(player).ongoing)?.key === key;
+const blizzardOn = (player) => ongoingIs(player, "gear-blizzard");
+const owlOn = (player) => ongoingIs(player, "gear-tawny-owl");
 
 const polymorphed = (player) =>
   Boolean(pl(player)?.ongoing) &&
@@ -1394,6 +1415,10 @@ function gainHeat(player, amount) {
 function gainAttackAction(target = null) {
   if (pactActive("pact-of-time")) {
     log("logPactTime");
+    return;
+  }
+  if (blizzardOn(other(game.turn))) {
+    log("logBlizzard", { player: game.turn });
     return;
   }
   game.actions += 1;
@@ -2520,6 +2545,9 @@ const api = {
       .map((item) => item.space),
   basketHas,
   basketItem,
+  schemeToDeck: () => {
+    schemeDeck = true;
+  },
   keepScheme: () => {
     schemeBack = true;
   },
@@ -3298,6 +3326,13 @@ function* endTurn() {
   }
   if (
     game.phase === "play" &&
+    (owlOn(me) || blizzardOn(me)) &&
+    !turnFlags.attackedAny[me]
+  ) {
+    discardOngoing(me);
+  }
+  if (
+    game.phase === "play" &&
     pl(me).ongoing &&
     getCard(pl(me).ongoing)?.key === "strength-of-the-pack" &&
     (pl(me).hidden ||
@@ -3760,10 +3795,14 @@ function* scheme(me) {
     act: 1,
   });
   schemeBack = false;
+  schemeDeck = false;
   yield* runEffect(me, card, "scheme", null);
   if (schemeBack) {
     pl(me).hand.push(card.id);
     log("logAddToHand", { player: me, card: card.name, cardId: card.id });
+  } else if (schemeDeck) {
+    schemeDeck = false;
+    shuffleIntoDeck(me, [card.id]);
   } else if (tuckInvention(me, card)) {
     schemeBack = false;
   } else if (cardEffects[card.key]?.ongoing) {
@@ -3786,6 +3825,7 @@ function* scheme(me) {
 }
 
 let schemeBack = false;
+let schemeDeck = false;
 
 function inventionOf(player, key) {
   if (hero(player)?.id !== "donatello") return null;
@@ -3942,6 +3982,7 @@ function* attack(me, forced = null) {
   } = picked;
   cur[me] = mine;
   cur[foe] = theirs;
+  turnFlags.attackedAny[me] = true;
   if (mine === "hero") {
     turnFlags.heroAttacked[me] = true;
     turnFlags.heroAttacks[me] = (turnFlags.heroAttacks[me] || 0) + 1;
@@ -5118,6 +5159,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   game.mulligan = { decided: { p1: false, p2: false }, reveal: null };
   game.startPick = null;
   game.kidPick = null;
+  game.gearPick = null;
   game.shield = [];
   if (game.tokens.length) {
     game.startPick = { order: [chooser], index: 0, taken: [] };
@@ -5132,11 +5174,77 @@ function enterKidPick() {
   );
   if (!order.length) {
     game.kidPick = null;
-    game.phase = "mulligan";
+    enterGearPick();
     return;
   }
   game.kidPick = { order, index: 0, chosen: {} };
   game.phase = "kidpick";
+}
+
+const isGearCard = (card) => /^gear:/i.test(card?.name || "");
+
+function gearOptions(player) {
+  const state = pl(player);
+  const groups = {};
+  for (const id of state.roster || []) {
+    const card = getCard(id);
+    if (!isGearCard(card) || card.heroId !== state.heroId) continue;
+    const list = (groups[card.type] = groups[card.type] || []);
+    if (!list.includes(card.key)) list.push(card.key);
+  }
+  return Object.fromEntries(
+    Object.entries(groups).filter(([, keys]) => keys.length > 1),
+  );
+}
+
+function enterGearPick() {
+  const order = [game.turn, other(game.turn)].filter(
+    (player) => Object.keys(gearOptions(player)).length > 0,
+  );
+  if (!order.length) {
+    game.gearPick = null;
+    game.phase = "mulligan";
+    return;
+  }
+  game.gearPick = { order, index: 0, chosen: {} };
+  game.phase = "gearpick";
+}
+
+function applyGearPick(player, keys) {
+  const pick = game.gearPick;
+  if (game.phase !== "gearpick" || !pick) return;
+  if (pick.order[pick.index] !== player) return;
+  const options = gearOptions(player);
+  const chosen = [];
+  for (const list of Object.values(options)) {
+    const key = list.find((item) => (keys || []).includes(item)) || list[0];
+    chosen.push(key);
+  }
+  const drop = Object.values(options)
+    .flat()
+    .filter((key) => !chosen.includes(key));
+  const state = pl(player);
+  const keep = (id) => !drop.includes(getCard(id)?.key);
+  state.roster = state.roster.filter(keep);
+  const pile = shuffle([...state.hand, ...state.deck].filter(keep));
+  const size = startHandOf(state.heroId);
+  state.hand = pile.slice(0, size);
+  state.deck = pile.slice(size);
+  pick.chosen[player] = chosen;
+  log("logGearPick", {
+    player,
+    cards: chosen
+      .map((key) => getCard(state.roster.find((id) => getCard(id).key === key)))
+      .filter(Boolean)
+      .map((card) => card.name.replace(/^gear:\s*/i, ""))
+      .join(", "),
+  });
+  pick.index += 1;
+  if (pick.index >= pick.order.length) {
+    game.gearPick = null;
+    game.phase = "mulligan";
+  }
+  syncOut();
 }
 
 function applyKidPick(player, name) {
@@ -5172,7 +5280,7 @@ function applyKidPick(player, name) {
   pick.index += 1;
   if (pick.index >= pick.order.length) {
     game.kidPick = null;
-    game.phase = "mulligan";
+    enterGearPick();
   }
   syncOut();
 }
@@ -5315,6 +5423,7 @@ function resetGame(clearNotice = true) {
   game.turnNo = 0;
   game.startPick = null;
   game.kidPick = null;
+  game.gearPick = null;
   game.shield = [];
   game.lobby = { p1: null, p2: null };
   game.toss = null;
@@ -5584,6 +5693,7 @@ function restoreSnapshot(snap) {
   turnFlags.bonusSrc = snap.flags.bonusSrc || { p1: [], p2: [] };
   turnFlags.combatDealt = snap.flags.combatDealt || { p1: 0, p2: 0 };
   turnFlags.heroAttacks = snap.flags.heroAttacks || { p1: 0, p2: 0 };
+  turnFlags.attackedAny = snap.flags.attackedAny || { p1: false, p2: false };
   cur[game.turn] = "hero";
   game.prompt = null;
 }
@@ -5599,6 +5709,7 @@ const SIM_SKIP = [
   "toss",
   "startPick",
   "kidPick",
+  "gearPick",
   "shield",
   "viewer",
   "bot",
@@ -5770,6 +5881,11 @@ function answerPrompt(answer) {
 function pickStart(spaceId, player) {
   if (net.isGuest.value) send({ type: "startPick", spaceId });
   else applyStartPick(net.isHost.value ? "p1" : player, spaceId);
+}
+
+function pickGear(keys, player) {
+  if (net.isGuest.value) send({ type: "gearPick", keys });
+  else applyGearPick(net.isHost.value ? "p1" : player, keys);
 }
 
 function pickKid(name, player) {
@@ -5997,6 +6113,7 @@ net.on("game:cmd", (message) => {
   else if (message.type === "surrender") applySurrender("p2");
   else if (message.type === "startPick") applyStartPick("p2", message.spaceId);
   else if (message.type === "kidPick") applyKidPick("p2", message.name);
+  else if (message.type === "gearPick") applyGearPick("p2", message.keys);
   else if (message.type === "mulligan") applyMulligan("p2", message.redraw);
   else if (message.type === "mulliganContinue") applyMulliganContinue();
   else if (message.type === "map") applyMap("p2", message.id);
@@ -6053,6 +6170,8 @@ export function useGame() {
     chooseOrder,
     pickStart,
     pickKid,
+    pickGear,
+    gearOptions,
     snapshot,
     restore,
     simulate,

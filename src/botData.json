@@ -3017,6 +3017,96 @@
       "lean": 8,
       "boostWill": 1,
       "uses": ["attack"]
+    },
+    "geralt-of-rivia:gear-tawny-owl": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "geralt-of-rivia:gear-blizzard": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "geralt-of-rivia:witcher-senses": {
+      "importance": 5,
+      "lean": 3,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "geralt-of-rivia:gear-armor-of-the-forgotten-wolf": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "geralt-of-rivia:gear-wolf-medallion": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "geralt-of-rivia:yrden": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:riposte": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:plot-twist": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:rend": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:annoying-tune": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:disciplined-duelist": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:damn-you-re-ugly": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 4,
+      "uses": ["attack", "defense"]
+    },
+    "geralt-of-rivia:igni": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "geralt-of-rivia:gear-sword-of-steel": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "geralt-of-rivia:gear-sword-of-silver": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3042,6 +3132,10 @@
     },
     "ancient-leshen": {
       "importance": 3,
+      "block": 5
+    },
+    "geralt-of-rivia": {
+      "importance": 4,
       "block": 5
     }
   },
@@ -3352,6 +3446,13 @@
     "ancient-leshen": {
       "heroFocus": 7,
       "aggro": 1.4,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "geralt-of-rivia": {
+      "heroFocus": 7,
+      "aggro": 2,
       "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4

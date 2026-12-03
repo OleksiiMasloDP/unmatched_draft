@@ -167,4 +167,7 @@ export const eventArts = {
   leshen_skull: "AncientLeshen/vanish_into_murder",
   leshen_guardian: "AncientLeshen/primeval_guardian",
   leshen_glade: "AncientLeshen/nature_abounds",
+  geralt_ghouls: "Geralt/gear_blizzard",
+  geralt_eyes: "Geralt/witcher_senses",
+  geralt_bard: "Geralt/annoying_tune",
 };

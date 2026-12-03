@@ -56,6 +56,7 @@ import {
   muhammadAliCards,
   philippaCards,
   ancientLeshenCards,
+  geraltCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1315,9 +1316,51 @@ export const packDraftHeroes = [
     },
     cards: ancientLeshenCards,
   },
+  {
+    id: "geralt-of-rivia",
+    name: "Geralt of Rivia",
+    hp: 16,
+    move: 2,
+    attack: "melee",
+    image: "images/geralt.webp",
+    sidekick: {
+      name: "Dandelion",
+      hp: 5,
+      attack: "range",
+      image: "images/dandelion.webp",
+    },
+    passive: {
+      name: "Always Prepared",
+      text: {
+        en: "At the start of the game, choose your gear. Select a POTION, ARMOR, and SWORD, and shuffle 2 copies of each into your deck.",
+        ua: "На початку гри оберіть спорядження: ЗІЛЛЯ, БРОНЮ та МЕЧ, і замішайте по 2 копії кожного у свою колоду.",
+      },
+    },
+    cards: geraltCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "geralt-of-rivia": {
+    dir: "Geralt",
+    files: {
+      gear_tawny_owl: "scheme",
+      gear_blizzard: "scheme",
+      witcher_senses: "scheme",
+      gear_armor_of_the_forgotten_wolf: "defense",
+      gear_wolf_medallion: "defense",
+      yrden: "versatile",
+      riposte: "versatile",
+      plot_twist: "versatile",
+      rend: "versatile",
+      annoying_tune: "versatile",
+      disciplined_duelist: "versatile",
+      damn_youre_ugly: "versatile",
+      igni: "attack",
+      gear_sword_of_steel: "attack",
+      gear_sword_of_silver: "attack",
+    },
+  },
   "ancient-leshen": {
     dir: "AncientLeshen",
     files: {

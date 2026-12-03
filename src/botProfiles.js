@@ -94,6 +94,12 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "geralt-of-rivia": {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["damn-you-re-ugly", "gear-sword-of-steel", "gear-sword-of-silver"],
+    gear: ["gear-tawny-owl", "gear-wolf-medallion", "gear-sword-of-steel"],
+    boostHand: 3,
+  },
   "ancient-leshen": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["flock-of-birds", "primeval-slam"],

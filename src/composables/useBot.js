@@ -2510,6 +2510,20 @@ export function useBot(options = {}) {
       }
       return;
     }
+    if (game.phase === "gearpick" && game.gearPick) {
+      const { order, index } = game.gearPick;
+      if (order[index] === bot) {
+        const options = engine.gearOptions(bot);
+        const liked = profile.gear || [];
+        const keys = Object.values(options).map(
+          (list) =>
+            list.find((key) => liked.includes(key)) ||
+            list[Math.floor(Math.random() * list.length)],
+        );
+        engine.pickGear(keys, bot);
+      }
+      return;
+    }
     if (game.phase === "kidpick" && game.kidPick) {
       const { order, index } = game.kidPick;
       if (order[index] === bot) {

@@ -415,6 +415,9 @@
           <template v-else-if="game.phase === 'kidpick'">
             {{ t("kidPickBanner") }}
           </template>
+          <template v-else-if="game.phase === 'gearpick'">
+            {{ t("gearPickBanner") }}
+          </template>
           <template v-else>
             {{ replacePlayer("gameTurnOf", game.turn) }} ·
             {{ t("gameActionsLeft").replace("{n}", game.actions) }}
@@ -1943,6 +1946,48 @@
         </div>
       </div>
 
+      <div v-if="game.phase === 'gearpick' && game.gearPick" class="game-modal">
+        <div class="game-modal-box is-kidpick">
+          <template v-if="gearPickMine">
+            <h3 class="game-modal-title">
+              {{ t("gearPickTitle") }} · {{ playerTag(gearPickTurn) }}
+            </h3>
+            <p class="mulligan-note">{{ t("gearPickNote") }}</p>
+            <div
+              v-for="group in gearGroups"
+              :key="group.type"
+              class="gearpick-group"
+            >
+              <p class="kidpick-label">{{ t(group.label) }}</p>
+              <div class="gearpick-row">
+                <button
+                  v-for="card in group.cards"
+                  :key="card.key"
+                  type="button"
+                  class="gearpick-card"
+                  :class="{ 'is-picked': gearChoice[group.type] === card.key }"
+                  @click="gearChoice[group.type] = card.key"
+                >
+                  <PackCard :card="card" />
+                </button>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-success action-btn gearpick-confirm"
+              :disabled="!gearReady"
+              @click="confirmGear"
+            >
+              {{ t("gearPickConfirm") }}
+            </button>
+          </template>
+          <template v-else>
+            <h3 class="game-modal-title">{{ t("gearPickBanner") }}</h3>
+            <p class="mulligan-note">{{ t("kidPickWait") }}</p>
+          </template>
+        </div>
+      </div>
+
       <div v-if="needsPass" class="game-pass">
         <div class="game-pass-box">
           <h3>{{ replacePlayer("gamePassTitle", passTarget) }}</h3>
@@ -2024,6 +2069,8 @@ const {
   heroOf,
   pickStart,
   pickKid,
+  pickGear,
+  gearOptions,
   setBot,
 } = useGame();
 
@@ -2591,6 +2638,54 @@ const kidPickMine = computed(
     kidPickTurn.value !== null &&
     (!solo.value || kidPickTurn.value === meSeat.value),
 );
+
+const gearPickTurn = computed(() =>
+  game.phase === "gearpick" && game.gearPick
+    ? game.gearPick.order[game.gearPick.index]
+    : null,
+);
+
+const gearPickMine = computed(
+  () =>
+    gearPickTurn.value !== null &&
+    (!solo.value || gearPickTurn.value === meSeat.value),
+);
+
+const GEAR_LABELS = {
+  scheme: "gearPickPotion",
+  defense: "gearPickArmor",
+  attack: "gearPickSword",
+};
+
+const gearChoice = reactive({});
+
+const gearGroups = computed(() => {
+  const seat = gearPickTurn.value;
+  const state = seat ? game.players[seat] : null;
+  if (!state) return [];
+  const options = gearOptions(seat);
+  const roster = (state.roster || []).map(getCard).filter(Boolean);
+  return ["scheme", "defense", "attack"]
+    .filter((type) => options[type])
+    .map((type) => ({
+      type,
+      label: GEAR_LABELS[type],
+      cards: options[type]
+        .map((key) => roster.find((card) => card.key === key))
+        .filter(Boolean),
+    }));
+});
+
+const gearReady = computed(() =>
+  gearGroups.value.every((group) => gearChoice[group.type]),
+);
+
+function confirmGear() {
+  if (!gearReady.value) return;
+  const keys = gearGroups.value.map((group) => gearChoice[group.type]);
+  for (const key of Object.keys(gearChoice)) delete gearChoice[key];
+  pickGear(keys, gearPickTurn.value);
+}
 
 const kidPickOptions = computed(() => {
   const seat = kidPickTurn.value;
@@ -4862,6 +4957,37 @@ function onResultAction() {
   max-height: 92vh;
   padding: 24px;
   overflow-y: auto;
+}
+
+.gearpick-group {
+  margin-bottom: 14px;
+}
+
+.gearpick-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 180px));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.gearpick-card {
+  padding: 4px;
+  border: 2px solid var(--border-medium);
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.gearpick-card.is-picked {
+  border-color: #22c55e;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+}
+
+.gearpick-confirm {
+  margin-top: 6px;
 }
 
 .kidpick-options {

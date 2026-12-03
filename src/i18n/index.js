@@ -49,6 +49,7 @@ import { johnHenryText } from "./heroes/johnHenry.js";
 import { muhammadAliText } from "./heroes/muhammadAli.js";
 import { philippaText } from "./heroes/philippa.js";
 import { ancientLeshenText } from "./heroes/ancientLeshen.js";
+import { geraltText } from "./heroes/geralt.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -112,6 +113,7 @@ const parts = [
   muhammadAliText,
   philippaText,
   ancientLeshenText,
+  geraltText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

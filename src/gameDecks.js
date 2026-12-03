@@ -530,6 +530,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-58",
+      name: "Geralt of Rivia Deck",
+      heroId: "geralt-of-rivia",
+      cardIds: allCards
+        .filter((card) => card.heroId === "geralt-of-rivia")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 
