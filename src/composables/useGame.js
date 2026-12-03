@@ -83,6 +83,7 @@ const game = reactive({
   toss: null,
   tokens: [],
   traps: [],
+  tracks: [],
   shadows: [],
   fog: [],
   question: { p1: null, p2: null },
@@ -114,6 +115,7 @@ const turnFlags = {
   wish4: { p1: false, p2: false },
   noGain: { p1: false, p2: false },
   heroAttacked: { p1: false, p2: false },
+  paths: { p1: [], p2: [] },
   bonusSrc: { p1: [], p2: [] },
 };
 
@@ -133,6 +135,7 @@ function resetTurnFlags() {
   turnFlags.taken = { p1: 0, p2: 0 };
   turnFlags.noGain = { p1: false, p2: false };
   turnFlags.heroAttacked = { p1: false, p2: false };
+  turnFlags.paths = { p1: [], p2: [] };
   turnFlags.wish4 = { p1: false, p2: false };
   turnFlags.bonusSrc = { p1: [], p2: [] };
 }
@@ -1417,7 +1420,19 @@ const dannyThrough = (player) =>
   ["deadman-danny", "buffy"].includes(hero(player).id) &&
   cur[player] === "hero";
 
-function stepOptions(player, through = false, left = 1) {
+function trackSpaces() {
+  return (game.tracks || []).map((track) => track.space);
+}
+
+function railsFor(player, chooser = player) {
+  return (
+    chooser === player &&
+    cur[player] === "hero" &&
+    hero(player)?.id === "john-henry"
+  );
+}
+
+function stepOptions(player, through = false, left = 1, rails = false) {
   through = through || dannyThrough(player);
   const hops = new Map();
   if (isPinned(player)) return hops;
@@ -1425,6 +1440,7 @@ function stepOptions(player, through = false, left = 1) {
   const start = spaceOf(player);
   const foes = through ? [] : occupiedBy(other(player));
   const busy = occupied();
+  const free = rails ? new Set(trackSpaces()) : null;
   const seen = new Map([[start, 0]]);
   const queue = [start];
   while (queue.length) {
@@ -1432,17 +1448,78 @@ function stepOptions(player, through = false, left = 1) {
     const depth = seen.get(current);
     if (depth >= left) continue;
     for (const next of stepsFor(player, current)) {
-      if (foes.includes(next) || seen.has(next)) continue;
-      seen.set(next, depth + 1);
+      if (foes.includes(next)) continue;
+      const cost = depth + (free?.has(next) ? 0 : 1);
+      if (seen.has(next) && seen.get(next) <= cost) continue;
+      seen.set(next, cost);
       if (traps.includes(next)) {
-        if (!busy.includes(next)) hops.set(next, depth + 1);
+        if (!busy.includes(next)) hops.set(next, cost);
         continue;
       }
       if (busy.includes(next)) queue.push(next);
-      else hops.set(next, depth + 1);
+      else hops.set(next, cost);
     }
   }
+  if (rails) hops.delete(start);
   return hops;
+}
+
+const TRACK_SUPPLY = 10;
+
+function trackTargets(player) {
+  const home = active.spaceById.get(fighterSpace(player, "hero"));
+  if (!home) return [];
+  const taken = new Set([...trackSpaces(), ...occupied()]);
+  return active.map.spaces
+    .filter(
+      (space) =>
+        !taken.has(space.id) &&
+        space.zones.some((zone) => home.zones.includes(zone)),
+    )
+    .map((space) => space.id);
+}
+
+function* summonTrack(player) {
+  const targets = trackTargets(player);
+  if (!targets.length) return;
+  activeCard = hero(player).passive.name;
+  const mine = (game.tracks || []).filter((track) => track.owner === player);
+  if (mine.length >= TRACK_SUPPLY) {
+    const prompt = askSpace(
+      player,
+      "promptTrackRemove",
+      mine.map((track) => track.space),
+    );
+    prompt.danger = true;
+    const space = yield prompt;
+    const pick = mine.find((track) => track.space === space) || mine[0];
+    game.tracks = game.tracks.filter((track) => track !== pick);
+    log("logTrackRemove", { player });
+  }
+  const options = trackTargets(player);
+  if (options.length) {
+    const space = yield askSpace(player, "promptTrackPlace", options);
+    const spot = options.includes(space) ? space : options[0];
+    game.tracks = [...(game.tracks || []), { owner: player, space: spot }];
+    log("logTrackPlace", {
+      player,
+      n: TRACK_SUPPLY - game.tracks.filter((t) => t.owner === player).length,
+    });
+  }
+  activeCard = null;
+}
+
+function notePaths(player, from, to, through) {
+  if (hero(player)?.id !== "john-henry" || cur[player] !== "hero") return;
+  if (!from || !to || from === to) return;
+  const route = [from, ...pathBetween(player, from, to, through), to];
+  if (!turnFlags.paths) turnFlags.paths = { p1: [], p2: [] };
+  const list = turnFlags.paths[player];
+  for (let i = 1; i < route.length; i += 1) {
+    const key = [route[i - 1], route[i]].sort().join("|");
+    if (!list.includes(key)) list.push(key);
+  }
+  pl(player).paths = list.length;
 }
 
 function pathBetween(player, from, to, through) {
@@ -1506,14 +1583,17 @@ function* walk(
   player,
   steps,
   title,
-  { through = false, fighter, trail } = {},
+  { through = false, fighter, trail, rails = false } = {},
 ) {
   let left = steps;
   if (actorGone(player) && (!fighter || fighter === cur[player])) return;
   if (chooser !== player && hexBlocks(player)) return;
   trapStopped = false;
+  const onRails = rails || railsFor(player, chooser);
+  const visited = new Set([spaceOf(player)]);
   while (left > 0 && game.phase === "play") {
-    const hops = stepOptions(player, through, left);
+    const hops = stepOptions(player, through, left, onRails);
+    if (onRails) for (const id of visited) hops.delete(id);
     if (!hops.size) break;
     const prompt = askSpace(chooser, title, [...hops.keys()]);
     prompt.left = left;
@@ -1522,7 +1602,10 @@ function* walk(
     if (!space) break;
     if (trail)
       trail.push(...pathBetween(player, spaceOf(player), space, through));
+    const fromSpace = spaceOf(player);
     place(player, space);
+    if (chooser === player) notePaths(player, fromSpace, space, through);
+    visited.add(space);
     left -= hops.get(space);
     if (trapStopped) {
       trapStopped = false;
@@ -2561,6 +2644,8 @@ const api = {
   blockGain: (player) => {
     turnFlags.noGain[player] = true;
   },
+  pathsUsed: (player) => (turnFlags.paths?.[player] || []).length,
+  trackSpaces: () => trackSpaces(),
   takeOverAttack: (player, combat, target) => {
     if (!target) return false;
     cur[player] = target;
@@ -2833,6 +2918,10 @@ function* startTurn() {
   log("logTurn", { player: me, n: game.turnNo, hero: hero(me).name });
   cur[me] = "hero";
   yield* returnHero(me);
+  pl(me).paths = 0;
+  if (hero(me).id === "john-henry" && pl(me).hp > 0 && game.phase === "play") {
+    yield* summonTrack(me);
+  }
   if (hero(me).id === "blackbeard" && pl(me).coins > 0) {
     const ok = yield askConfirm(me, "promptPayAction");
     if (ok) {
@@ -3243,7 +3332,7 @@ function* maneuverMoves(me, resume = null) {
     cycling(fighter) ? 4 : hero(me).move + boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
-    stepOptions(me, cycling(cur[me]), limitOf(cur[me])).size > 0;
+    stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size > 0;
   let started = false;
   const remaining = [...fightersOf(me)];
   while (game.phase === "play") {
@@ -3280,13 +3369,16 @@ function* maneuverMoves(me, resume = null) {
     remaining.splice(remaining.indexOf(fighter), 1);
     cur[me] = fighter;
     let moved = 0;
+    const railVisited = new Set([spaceOf(me)]);
     while (
       !escapeReady(me, boosted) &&
       moved < limitOf(fighter) &&
       game.phase === "play"
     ) {
       const left = limitOf(fighter) - moved;
-      const hops = stepOptions(me, cycling(fighter), left);
+      const rails = railsFor(me);
+      const hops = stepOptions(me, cycling(fighter), left, rails);
+      if (rails) for (const id of railVisited) hops.delete(id);
       if (!hops.size) break;
       const prompt = askSpace(
         me,
@@ -3328,7 +3420,10 @@ function* maneuverMoves(me, resume = null) {
         }
       }
       trapStopped = false;
+      const fromSpace = spaceOf(me);
       place(me, answer);
+      notePaths(me, fromSpace, answer, cycling(fighter));
+      railVisited.add(answer);
       moved += hops.get(answer);
       started = true;
       if (trapStopped) {
@@ -4473,6 +4568,7 @@ function* attack(me, forced = null) {
     const card = combat.cards[player];
     if (turnEnded || !card || combat.canceled[player]) continue;
     if (combat.noAfter?.[player]) continue;
+    if (combat.silly?.[other(player)] && combat.won[other(player)]) continue;
     if (game.phase !== "play") continue;
     yield* runEffect(player, card, "after", combat);
     if (cardEffects[card.key]?.endsTurn && game.actions <= 0) turnEnded = true;
@@ -4847,6 +4943,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   }
   game.tokens = placeTokens();
   game.traps = [];
+  game.tracks = [];
   game.shadows = [];
   game.fog = [];
   game.question = { p1: null, p2: null };
@@ -5067,6 +5164,7 @@ function resetGame(clearNotice = true) {
   game.mulligan = null;
   game.tokens = [];
   game.traps = [];
+  game.tracks = [];
   game.shadows = [];
   game.fog = [];
   game.question = { p1: null, p2: null };
@@ -5297,6 +5395,7 @@ function snapshotString() {
     flags: turnFlags,
     tokens: game.tokens,
     traps: game.traps,
+    tracks: game.tracks,
     shadows: game.shadows,
     fog: game.fog,
     question: game.question,
@@ -5324,6 +5423,7 @@ function restoreSnapshot(snap) {
   turnFlags.showdown = snap.flags.showdown;
   game.tokens = snap.tokens;
   game.traps = snap.traps || [];
+  game.tracks = snap.tracks || [];
   game.shadows = snap.shadows || [];
   game.fog = snap.fog;
   game.question = snap.question;
@@ -5332,6 +5432,7 @@ function restoreSnapshot(snap) {
   turnFlags.lostCombat = snap.flags.lostCombat || { p1: false, p2: false };
   turnFlags.lastStand = snap.flags.lastStand;
   turnFlags.played = snap.flags.played;
+  turnFlags.paths = snap.flags.paths || { p1: [], p2: [] };
   turnFlags.heroBonus = snap.flags.heroBonus;
   turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
   turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };

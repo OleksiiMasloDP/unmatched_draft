@@ -52,6 +52,7 @@ import {
   georgeWashingtonCards,
   babaYagaCards,
   lizShermanCards,
+  johnHenryCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1229,9 +1230,43 @@ export const packDraftHeroes = [
     },
     cards: lizShermanCards,
   },
+  {
+    id: "john-henry",
+    name: "John Henry",
+    hp: 17,
+    move: 2,
+    attack: "melee",
+    image: "images/john_henry.webp",
+    sidekick: null,
+    passive: {
+      name: "Steel-Driving Man",
+      text: {
+        en: "You have 10 track tokens. At the start of your turn, summon a track token in a space in John Henry's zone. When you move John Henry, do not count spaces with track tokens.",
+        ua: "У вас 10 жетонів колії. На початку ходу призвіть жетон колії на клітинку в зоні John Henry. Коли ви переміщуєте John Henry, не враховуйте клітинки з жетонами колії.",
+      },
+    },
+    cards: johnHenryCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "john-henry": {
+    dir: "JohnHenry",
+    files: {
+      striking_fire: "scheme",
+      cool_drink_of_water: "defense",
+      deeds_of_valor: "defense",
+      bring_down_the_mountain: "versatile",
+      power_through: "versatile",
+      momentous_shift: "versatile",
+      knock_them_silly: "versatile",
+      hear_that_cold_steel_ring: "attack",
+      nine_pound_hammer: "attack",
+      twelve_pound_hammer: "attack",
+      larger_than_life: "attack",
+      eighteen_pound_hammer: "attack",
+    },
+  },
   "liz-sherman": {
     dir: "LizSherman",
     files: {

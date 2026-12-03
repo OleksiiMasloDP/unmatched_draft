@@ -3357,6 +3357,138 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "striking-fire": {
+    *scheme(c) {
+      yield* heroMove(c, 4);
+      c.g.gainAction(1);
+    },
+  },
+
+  "cool-drink-of-water": {
+    *after(c) {
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 3, "hero");
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "bring-down-the-mountain": {
+    value: (c, value) =>
+      value +
+      c.g.discardOf(c.me).filter((id) => /hammer/i.test(c.g.cardName(id)))
+        .length,
+  },
+
+  "power-through": {
+    *after(c) {
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        const fighter = c.combat.fighters[owner];
+        if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+          options.push({ owner, fighter });
+        }
+      }
+      if (!options.length) return;
+      let pick = options[0];
+      if (options.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptSkirmishPick",
+          options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        pick =
+          options.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || pick;
+      }
+      if (pick.owner === c.me) {
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, pick.fighter);
+        yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", {
+          fighter: pick.fighter,
+          rails: true,
+        });
+        c.g.setFighter(c.me, previous);
+      } else {
+        yield* c.g.walk(c.me, c.foe, 2, "promptMoveFoe", {
+          fighter: pick.fighter,
+          rails: true,
+        });
+      }
+    },
+  },
+
+  "knock-them-silly": {
+    *immediate(c) {
+      c.combat.silly = { ...(c.combat.silly || {}), [c.me]: true };
+    },
+  },
+
+  "hear-that-cold-steel-ring": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+      yield* heroMove(c, 1);
+      if (c.g.isTurnOf(c.me)) c.g.gainAttackAction(null);
+    },
+  },
+
+  "nine-pound-hammer": {
+    *after(c) {
+      if (c.g.pathsUsed(c.me) < 4 || c.g.fighterDefeated(c.me, "hero")) return;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const hit = c.g
+        .fightersOf(c.foe)
+        .filter((fighter) => zone.includes(c.g.fighterSpace(c.foe, fighter)));
+      for (const fighter of hit) {
+        if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 2, fighter);
+      }
+    },
+  },
+
+  "twelve-pound-hammer": {
+    *after(c) {
+      if (c.g.pathsUsed(c.me) < 4) return;
+      const busy = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          busy.push(c.g.fighterSpace(owner, fighter));
+        }
+      }
+      const spaces = c.g.trackSpaces().filter((id) => !busy.includes(id));
+      if (!spaces.length) return;
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        const fighter = c.combat.fighters[owner];
+        if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+          options.push({ owner, fighter });
+        }
+      }
+      if (!options.length) return;
+      const prompt = c.g.askSpace(
+        c.me,
+        "promptTwelveWho",
+        options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+      );
+      prompt.skip = "gameSkip";
+      const from = yield prompt;
+      const pick = options.find(
+        (item) => c.g.fighterSpace(item.owner, item.fighter) === from,
+      );
+      if (!pick) return;
+      const where = c.g.askSpace(c.me, "promptTwelveWhere", spaces);
+      where.owner = pick.owner;
+      where.fighter = pick.fighter;
+      const space = yield where;
+      if (spaces.includes(space))
+        c.g.placeFighter(pick.owner, pick.fighter, space);
+    },
+  },
+
+  "eighteen-pound-hammer": {
+    *immediate(c) {
+      if (c.g.pathsUsed(c.me) >= 4) cancelOpponentCard(c);
+    },
+  },
+
   "fight-or-flight": {
     ongoing: true,
     ongoingEnd: "turnStart",

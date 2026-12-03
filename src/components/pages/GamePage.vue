@@ -827,6 +827,22 @@
             </div>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'john-henry'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-track-token"
+                :src="'images/tokens/track.webp'"
+                alt=""
+              />
+              {{ tracksLeft(player) }} / 10
+            </span>
+            <span class="game-sidekick-hp">
+              {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
+            </span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'george-washington'"
             class="game-sidekick"
           >
@@ -1051,6 +1067,8 @@
             :fx="game.fx"
             :tokens="game.tokens"
             :traps="game.traps || []"
+            :tracks="game.tracks || []"
+            :danger="Boolean(spacePrompt?.danger)"
             :shadows="game.shadows || []"
             :fog="game.fog"
             :hide-heroes="game.phase === 'startpick'"
@@ -2475,6 +2493,12 @@ function onBoardSelect(space) {
   if (game.phase === "startpick") pickStart(space, startPickTurn.value);
   else if (placingKid.value) kidPending.value = space;
   else answerPrompt(space);
+}
+
+function tracksLeft(player) {
+  return (
+    10 - (game.tracks || []).filter((track) => track.owner === player).length
+  );
 }
 
 const INVENTIONS = [
@@ -4348,6 +4372,11 @@ function onResultAction() {
   flex-basis: 100%;
   padding-left: 16px;
   font-size: 11px;
+}
+
+.game-track-token {
+  width: 14px;
+  height: auto;
 }
 
 .game-ruse-token {

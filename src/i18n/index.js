@@ -45,6 +45,7 @@ import { donatelloText } from "./heroes/donatello.js";
 import { georgeWashingtonText } from "./heroes/georgeWashington.js";
 import { babaYagaText } from "./heroes/babaYaga.js";
 import { lizShermanText } from "./heroes/lizSherman.js";
+import { johnHenryText } from "./heroes/johnHenry.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -104,6 +105,7 @@ const parts = [
   georgeWashingtonText,
   babaYagaText,
   lizShermanText,
+  johnHenryText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

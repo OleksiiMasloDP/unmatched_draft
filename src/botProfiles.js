@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "john-henry": {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["larger-than-life", "eighteen-pound-hammer"],
+    boostHand: 3,
+  },
   "liz-sherman": {
     style: BOT_STYLES.PRESSURE,
     keep: ["incinerate", "fireball", "fight-or-flight"],

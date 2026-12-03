@@ -155,4 +155,7 @@ export const eventArts = {
   liz_campfire: "LizSherman/rekindle",
   liz_hourglass: "LizSherman/fleeting_moments",
   liz_wings: "LizSherman/fight_or_flight",
+  henry_tunnel: "JohnHenry/bring_down_the_mountain",
+  henry_water: "JohnHenry/cool_drink_of_water",
+  henry_hammer: "JohnHenry/hear_that_cold_steel_ring",
 };

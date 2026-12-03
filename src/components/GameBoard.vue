@@ -4,6 +4,7 @@
     :viewBox="`0 0 ${map.width} ${map.height}`"
     role="img"
     :aria-label="map.name"
+    :class="{ 'is-danger': danger }"
   >
     <image :href="map.image" :width="map.width" :height="map.height" />
 
@@ -99,6 +100,21 @@
         y="-24"
         width="68"
         height="48"
+      />
+    </g>
+
+    <g
+      v-for="track in trackViews"
+      :key="'track-' + track.space"
+      class="board-track"
+      :transform="`translate(${track.x} ${track.y})`"
+    >
+      <image
+        :href="'images/tokens/track.webp'"
+        x="-18"
+        y="-34"
+        width="36"
+        height="68"
       />
     </g>
 
@@ -395,6 +411,14 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  tracks: {
+    type: Array,
+    default: () => [],
+  },
+  danger: {
+    type: Boolean,
+    default: false,
+  },
   hideHeroes: {
     type: Boolean,
     default: false,
@@ -481,6 +505,15 @@ const shadowViews = computed(() =>
     .map((id) => {
       const space = byId.value.get(id);
       return space ? { space: id, x: space.x, y: space.y } : null;
+    })
+    .filter(Boolean),
+);
+
+const trackViews = computed(() =>
+  props.tracks
+    .map((track) => {
+      const space = byId.value.get(track.space);
+      return space ? { space: track.space, x: space.x, y: space.y } : null;
     })
     .filter(Boolean),
 );
@@ -633,6 +666,19 @@ const initials = (heroId) =>
   stroke: var(--color-proceed);
   stroke-width: 6;
   stroke-dasharray: 14 8;
+}
+
+.game-board.is-danger .board-space.is-option .space-hit {
+  fill: rgba(231, 76, 60, 0.28);
+}
+
+.game-board.is-danger .option-ring {
+  stroke: #e74c3c;
+}
+
+.board-track {
+  pointer-events: none;
+  opacity: 0.92;
 }
 
 .board-token {
