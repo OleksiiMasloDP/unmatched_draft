@@ -1622,6 +1622,21 @@ export function useBot(options = {}) {
         return hand >= 4;
       case "promptInventiveDraw":
         return true;
+      case "promptUseRuse": {
+        const id = game.combat?.cardIds?.[bot];
+        const key = getCard(id)?.key;
+        if (
+          ["agent-711", "circumvent", "sabotage", "allies-everywhere"].includes(
+            key,
+          )
+        )
+          return true;
+        return (game.players[bot].ruse || 0) >= 3 && Math.random() < 0.35;
+      }
+      case "promptRemoveRuse": {
+        const me = game.players[bot];
+        return me.hand.length >= 4 || me.hp <= 9;
+      }
       case "promptStolenDiscard": {
         const n = prompt.params?.n ?? 0;
         return n >= 2 || game.players[bot].hp <= n;

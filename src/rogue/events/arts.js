@@ -146,4 +146,7 @@ export const eventArts = {
   donatello_wagon: "Donatello/party_wagon",
   donatello_lab: "Donatello/shift_focus",
   donatello_robot: "Donatello/the_future_of_ninjutsu",
+  washington_lantern: "GeorgeWashington/gather_information",
+  washington_allies: "GeorgeWashington/allies_everywhere",
+  washington_fuse: "GeorgeWashington/sabotage",
 };

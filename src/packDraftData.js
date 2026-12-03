@@ -49,6 +49,7 @@ import {
   bloodyMaryCards,
   abeSapienCards,
   donatelloCards,
+  georgeWashingtonCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1158,9 +1159,55 @@ export const packDraftHeroes = [
     },
     cards: donatelloCards,
   },
+  {
+    id: "george-washington",
+    name: "George Washington",
+    hp: 14,
+    move: 2,
+    attack: "melee",
+    image: "images/george_washington.webp",
+    passive: {
+      name: "Espionage",
+      text: {
+        en: "You start with 4 ruse tokens. When you attack, you may use a ruse token, placing it next to the card. Before your opponent chooses whether or not to defend, they may discard 1 random card to remove the ruse token. Ruse effects work only while the token stays.",
+        ua: "Ви починаєте з 4 жетонами хитрощів. Атакуючи, можете використати жетон, поклавши його біля карти. Перш ніж вирішити, чи захищатися, супротивник може скинути 1 випадкову карту, щоб прибрати жетон. Ефекти «Хитрість» діють, лише поки жетон лежить.",
+      },
+    },
+    sidekick: {
+      name: "Culper Spy",
+      hp: 1,
+      attack: "melee",
+      image: "images/culper_spy_1.webp",
+      images: [
+        "images/culper_spy_1.webp",
+        "images/culper_spy_2.webp",
+        "images/culper_spy_3.webp",
+      ],
+      count: 3,
+    },
+    cards: georgeWashingtonCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "george-washington": {
+    dir: "GeorgeWashington",
+    files: {
+      gather_information: "scheme",
+      sympathetic_stain: "scheme",
+      undercover_agent: "defense",
+      network_of_spies: "versatile",
+      recruit_to_the_ring: "versatile",
+      feint: "versatile",
+      make_a_stand: "versatile",
+      misinformation: "versatile",
+      allies_everywhere: "attack",
+      sabotage: "attack",
+      circumvent: "attack",
+      agent_711: "attack",
+      lead_astray: "attack",
+    },
+  },
   donatello: {
     dir: "Donatello",
     files: {

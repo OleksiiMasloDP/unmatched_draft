@@ -2353,6 +2353,14 @@ const api = {
     fightersOf(player).find(
       (fighter) => fighterName(player, fighter) === name,
     ) || null,
+  regainRuse: (player) => {
+    const state = pl(player);
+    if (hero(player)?.id !== "george-washington") return false;
+    if ((state.ruse || 0) >= 4) return false;
+    state.ruse = (state.ruse || 0) + 1;
+    log("logRuseRegain", { player, n: state.ruse });
+    return true;
+  },
   removeFromDiscard: (player, ids) => {
     const state = pl(player);
     const gone = ids.filter((id) => state.discard.includes(id));
@@ -3600,7 +3608,29 @@ function* attack(me, forced = null) {
     free: freeAttack,
     overheat,
     noHeat: overheat,
+    ruse: false,
   };
+
+  let ruse = false;
+  if (
+    !forced &&
+    hero(me).id === "george-washington" &&
+    (pl(me).ruse || 0) > 0 &&
+    (yield askConfirm(me, "promptUseRuse"))
+  ) {
+    pl(me).ruse -= 1;
+    ruse = true;
+    game.combat.ruse = true;
+    log("logRuse", { player: me, n: pl(me).ruse });
+    if (pl(foe).hand.length && (yield askConfirm(foe, "promptRemoveRuse"))) {
+      voluntaryDiscard = true;
+      discardRandom(foe, 1);
+      voluntaryDiscard = false;
+      ruse = false;
+      game.combat.ruse = false;
+      log("logRuseRemoved", { player: foe });
+    }
+  }
 
   let defenseCard = null;
   const defenseOptions = pl(foe).hand.filter((id) => {
@@ -3677,6 +3707,7 @@ function* attack(me, forced = null) {
   }
 
   const combat = {
+    ruse,
     echo: forced?.echo ?? null,
     attacker: me,
     defender: foe,
@@ -4574,6 +4605,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       inventions: [],
       removed: [],
       intuition: 0,
+      ruse: deck.heroId === "george-washington" ? 4 : 0,
       nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),

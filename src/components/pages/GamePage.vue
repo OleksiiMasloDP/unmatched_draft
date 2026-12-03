@@ -827,6 +827,23 @@
             </div>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'george-washington'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                v-for="n in 4"
+                :key="n"
+                class="game-ruse-token"
+                :class="{ 'is-spent': n > (game.players[player].ruse || 0) }"
+                :src="'images/tokens/ruse.webp'"
+                alt=""
+              />
+              {{ game.players[player].ruse || 0 }} / 4
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameRuse") }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'abe-sapien'"
             class="game-sidekick"
           >
@@ -4331,6 +4348,17 @@ function onResultAction() {
   flex-basis: 100%;
   padding-left: 16px;
   font-size: 11px;
+}
+
+.game-ruse-token {
+  width: 24px;
+  height: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.game-ruse-token.is-spent {
+  opacity: 0.2;
+  filter: grayscale(1);
 }
 
 .game-intuition-token {

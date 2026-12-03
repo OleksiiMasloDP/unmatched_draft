@@ -467,6 +467,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-51",
+      name: "George Washington Deck",
+      heroId: "george-washington",
+      cardIds: allCards
+        .filter((card) => card.heroId === "george-washington")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

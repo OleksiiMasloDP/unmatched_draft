@@ -3357,6 +3357,182 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "gather-information": {
+    *scheme(c) {
+      c.g.draw(c.me, 3);
+      for (const fighter of c.g.fightersOf(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, fighter);
+        yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", {
+          fighter,
+          through: true,
+        });
+        c.g.setFighter(c.me, previous);
+      }
+    },
+  },
+
+  "sympathetic-stain": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const foeSpaces = c.g
+        .fightersOf(c.foe)
+        .map((fighter) => c.g.fighterSpace(c.foe, fighter));
+      const spyNear = c.g
+        .fightersOf(c.me)
+        .filter((fighter) => fighter !== "hero")
+        .some((fighter) =>
+          c.g.linksOf(c.me, fighter).some((id) => foeSpaces.includes(id)),
+        );
+      if (!spyNear) return;
+      const [id] = yield c.g.askCards(c.me, "promptSultansPick", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+      c.g.regainRuse(c.me);
+    },
+  },
+
+  "undercover-agent": {
+    *during(c) {
+      if (c.combat.fighters[c.me] !== "hero") return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const links = c.g.linksOf(c.me, "hero");
+      const spies = c.g
+        .fightersOf(c.me)
+        .filter(
+          (fighter) =>
+            fighter !== "hero" &&
+            links.includes(c.g.fighterSpace(c.me, fighter)),
+        );
+      if (!spies.length) return;
+      const prompt = c.g.askSpace(
+        c.me,
+        "promptUndercover",
+        spies.map((fighter) => c.g.fighterSpace(c.me, fighter)),
+      );
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      const spy = spies.find(
+        (fighter) => c.g.fighterSpace(c.me, fighter) === space,
+      );
+      if (spy) c.g.swapDefender(c.me, c.combat, spy);
+    },
+  },
+
+  "network-of-spies": {
+    value: (c, value) => {
+      if (c.g.fighterDefeated(c.me, "hero")) return value;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const mine = c.combat.fighters[c.me];
+      const others = c.g
+        .fightersOf(c.me)
+        .filter(
+          (fighter) =>
+            fighter !== "hero" &&
+            fighter !== mine &&
+            zone.includes(c.g.fighterSpace(c.me, fighter)),
+        ).length;
+      const heroOther = mine !== "hero" ? 1 : 0;
+      return value + others + heroOther;
+    },
+  },
+
+  "recruit-to-the-ring": {
+    *after(c) {
+      if (!c.g.fallenKids(c.me).length) return;
+      if (c.g.fighterDefeated(c.me, "hero") && !c.combat.won[c.me]) return;
+      const spaces = c.combat.won[c.me]
+        ? c.g.freeSpaces()
+        : c.g.freeSpacesAdjacentTo(c.me, "hero");
+      if (!spaces.length) return;
+      const space = yield c.g.askSpace(c.me, "promptRecruitSpy", spaces);
+      c.g.resurrectKid(c.me, spaces.includes(space) ? space : spaces[0], 1);
+    },
+  },
+
+  "make-a-stand": {
+    value: (c, value) =>
+      c.g.movedThisTurn(c.me, c.combat.fighters[c.me]) ? value : 5,
+  },
+
+  misinformation: {
+    *after(c) {
+      if (c.combat.won[c.me]) c.g.regainRuse(c.me);
+    },
+  },
+
+  "allies-everywhere": {
+    *after(c) {
+      if (c.combat.ruse && c.combat.attacker === c.me) {
+        if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 3, "hero");
+      }
+      if (c.g.isTurnOf(c.me)) c.g.gainAttackAction(null);
+    },
+  },
+
+  sabotage: {
+    *after(c) {
+      if (!c.combat.ruse || c.combat.attacker !== c.me) return;
+      if (c.combat.won[c.me]) c.g.discardRandom(c.foe, 2);
+    },
+  },
+
+  circumvent: {
+    ignoreFoeValue: (c) => Boolean(c.combat.ruse && c.combat.attacker === c.me),
+  },
+
+  "agent-711": {
+    *after(c) {
+      if (!c.combat.ruse || c.combat.attacker !== c.me) return;
+      if (!c.combat.won[c.me]) return;
+      const target = c.combat.fighters[c.foe];
+      if (!target || c.g.fighterDefeated(c.foe, target)) return;
+      c.g.damage(c.foe, 7, target);
+    },
+  },
+
+  "lead-astray": {
+    *after(c) {
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        const fighter = c.combat.fighters[owner];
+        if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+          options.push({ owner, fighter });
+        }
+      }
+      if (!options.length) return;
+      let pick = options[0];
+      if (options.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptSkirmishPick",
+          options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        pick =
+          options.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || pick;
+      }
+      if (pick.owner === c.me) {
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, pick.fighter);
+        yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", {
+          fighter: pick.fighter,
+        });
+        c.g.setFighter(c.me, previous);
+      } else {
+        yield* c.g.walk(c.me, c.foe, 2, "promptMoveFoe", {
+          fighter: pick.fighter,
+        });
+      }
+    },
+  },
+
   "thinking-ahead": {
     *after(c) {
       if (!c.combat.won[c.me]) return;

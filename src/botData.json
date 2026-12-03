@@ -2477,6 +2477,84 @@
       "lean": 5,
       "boostWill": 1,
       "uses": ["scheme"]
+    },
+    "george-washington:gather-information": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "george-washington:sympathetic-stain": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "george-washington:undercover-agent": {
+      "importance": 4,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "george-washington:network-of-spies": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "george-washington:recruit-to-the-ring": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "george-washington:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "george-washington:make-a-stand": {
+      "importance": 6,
+      "lean": 3,
+      "boostWill": 1,
+      "uses": ["defense", "attack"]
+    },
+    "george-washington:misinformation": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "george-washington:allies-everywhere": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "george-washington:sabotage": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "george-washington:circumvent": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "george-washington:agent-711": {
+      "importance": 8,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "george-washington:lead-astray": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2720,6 +2798,13 @@
     "buffy": {
       "heroFocus": 8,
       "aggro": 2,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "george-washington": {
+      "heroFocus": 7,
+      "aggro": 1,
       "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4

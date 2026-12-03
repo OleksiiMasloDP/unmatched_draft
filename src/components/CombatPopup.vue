@@ -88,6 +88,13 @@
             <div v-else class="combat-back">
               <span>UNMATCHED</span>
             </div>
+            <img
+              v-if="combat.ruse && side.role === 'attacker'"
+              class="combat-ruse-badge"
+              :src="'images/tokens/ruse.webp'"
+              :title="t('combatRuse')"
+              alt=""
+            />
             <div
               v-if="spideyFor(side)"
               class="combat-spidey-badge"
@@ -284,6 +291,17 @@ const stageText = computed(() => {
 </script>
 
 <style scoped>
+.combat-ruse-badge {
+  position: absolute;
+  bottom: -10px;
+  left: -14px;
+  z-index: 3;
+  width: 54px;
+  height: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+  pointer-events: auto;
+}
+
 .combat-wrap {
   position: absolute;
   top: 10px;
