@@ -1876,6 +1876,8 @@
           :key="toast.id"
           class="game-toast"
           :class="['is-' + toast.type, 'side-' + toast.player]"
+          :role="toast.cardObj ? 'button' : null"
+          @click="toast.cardObj && (logCardView = toast.cardObj)"
         >
           <img
             v-if="toast.image"
@@ -2443,6 +2445,14 @@ function toastFor(item) {
   }
   const card = getCard(item.cardId);
   if (!card) return null;
+  if (item.type === "card") {
+    return {
+      text: formatLog({ key: item.key, params: item.params || {} }),
+      image: card.image,
+      card: card.name,
+      cardObj: card,
+    };
+  }
   return {
     text: t("fxDiscard").replace("{player}", who).replace("{card}", card.name),
     image: card.image,
@@ -2466,9 +2476,12 @@ watch(
       };
       toasts.value = [...toasts.value, entry].slice(-5);
       toastTimers.push(
-        setTimeout(() => {
-          toasts.value = toasts.value.filter((x) => x.id !== entry.id);
-        }, 3200),
+        setTimeout(
+          () => {
+            toasts.value = toasts.value.filter((x) => x.id !== entry.id);
+          },
+          item.type === "card" ? 8000 : 3200,
+        ),
       );
     }
   },
@@ -5521,11 +5534,11 @@ function onResultAction() {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 1200;
+  z-index: 2100;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: min(320px, calc(100vw - 32px));
+  max-width: min(340px, calc(100vw - 32px));
   pointer-events: none;
 }
 
@@ -5562,6 +5575,15 @@ function onResultAction() {
 .game-toast-card {
   width: 44px;
   border-radius: 4px;
+}
+
+.game-toast.is-card {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.game-toast.is-card .game-toast-card {
+  width: 64px;
 }
 
 .toast-enter-active,

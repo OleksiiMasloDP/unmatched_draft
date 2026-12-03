@@ -244,8 +244,26 @@ function shuffle(list) {
 let currentNote = null;
 let simulating = false;
 
+const CARD_FX_KEYS = new Set([
+  "logAddToHand",
+  "logReturnCard",
+  "logRevealTop",
+  "logRevealOwn",
+  "logRevealBottom",
+  "logToDeckTop",
+  "logShuffleCard",
+  "logSuitStore",
+]);
+
 function log(key, params = {}) {
   if (simulating) return;
+  if (CARD_FX_KEYS.has(key) && params.cardId) {
+    fx("card", params.player ?? null, {
+      cardId: params.cardId,
+      key,
+      params: { ...params },
+    });
+  }
   game.log.push({ key, params });
   if (game.log.length > 200) game.log.shift();
   if (currentNote && currentNote.open) currentNote.lines.push({ key, params });
