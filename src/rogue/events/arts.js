@@ -149,4 +149,7 @@ export const eventArts = {
   washington_lantern: "GeorgeWashington/gather_information",
   washington_allies: "GeorgeWashington/allies_everywhere",
   washington_fuse: "GeorgeWashington/sabotage",
+  baba_hut: "BabaYaga/foul_journey",
+  baba_bones: "BabaYaga/read_the_bones",
+  baba_egg: "BabaYaga/deathless",
 };

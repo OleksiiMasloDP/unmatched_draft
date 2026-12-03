@@ -1520,6 +1520,19 @@ export function useBot(options = {}) {
     ) {
       return options.slice(0, 4).map((card) => card.id);
     }
+    if (title === "promptPactTime" || title === "promptReadBones") {
+      const best = [...options].sort(
+        (a, b) =>
+          (b.value ?? 0) + (b.boost ?? 0) - ((a.value ?? 0) + (a.boost ?? 0)),
+      );
+      return title === "promptReadBones"
+        ? best.slice(0, 1).map((card) => card.id)
+        : best.slice(0, 2).map((card) => card.id);
+    }
+    if (title === "promptSecrecyKeep") {
+      const best = [...options].sort((a, b) => spare(b) - spare(a));
+      return best.slice(0, 2).map((card) => card.id);
+    }
     if (title === "promptInventiveBottom") {
       const spares = [...options].sort((a, b) => spare(a) - spare(b));
       return spares.length ? [spares[0].id] : [];
@@ -1622,6 +1635,14 @@ export function useBot(options = {}) {
         return hand >= 4;
       case "promptInventiveDraw":
         return true;
+      case "promptKoscheiTake": {
+        const me = game.players[bot];
+        const kid = (me.sidekicks || []).find((item) => !item.down);
+        const n = prompt.params?.n ?? 1;
+        return Boolean(kid && (kid.hp > n || me.hp <= n + 4));
+      }
+      case "promptPainfulDiscard":
+        return game.players[bot].hand.length >= 4;
       case "promptUseRuse": {
         const id = game.combat?.cardIds?.[bot];
         const key = getCard(id)?.key;
@@ -1706,6 +1727,10 @@ export function useBot(options = {}) {
         const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
         return best && has(best[0]) ? best[0] : values[0];
       }
+      case "promptSecrecyDraw":
+        return has("2") ? "2" : values[0];
+      case "promptMortalityWhose":
+        return has(bot) ? bot : values[0];
       case "promptNinjutsuDeck":
         return has(other(bot)) ? other(bot) : values[0];
       case "promptPerfectShot": {

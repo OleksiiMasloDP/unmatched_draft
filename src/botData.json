@@ -2555,6 +2555,102 @@
       "lean": 7,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "baba-yaga:pact-of-time": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "baba-yaga:pact-of-freedom": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "baba-yaga:pact-of-mortality": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "baba-yaga:pact-of-peace": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "baba-yaga:pact-of-secrecy": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "baba-yaga:bound-in-blood": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "baba-yaga:out-of-time": {
+      "importance": 5,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["defense", "attack"]
+    },
+    "baba-yaga:foul-journey": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "baba-yaga:read-the-bones": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "baba-yaga:deathless": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "baba-yaga:hasten-towards-death": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "baba-yaga:exploit": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "baba-yaga:remove-a-painful-memory": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "baba-yaga:iron-teeth": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "baba-yaga:the-time-for-deals-is-done": {
+      "importance": 7,
+      "lean": 7,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "baba-yaga:death-s-release": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2798,6 +2894,13 @@
     "buffy": {
       "heroFocus": 8,
       "aggro": 2,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "baba-yaga": {
+      "heroFocus": 7,
+      "aggro": 1,
       "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4

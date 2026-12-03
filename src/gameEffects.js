@@ -3357,6 +3357,324 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "pact-of-time": {
+    pact: true,
+    ongoing: true,
+    *scheme(c) {
+      for (const player of [c.me, c.foe]) {
+        const pile = c.g.discardOf(player);
+        if (!pile.length) continue;
+        const ids = yield c.g.askCards(player, "promptPactTime", pile, {
+          min: 0,
+          max: Math.min(2, pile.length),
+          skip: "gameSkip",
+        });
+        const picked = (ids || [])
+          .filter((id) => pile.includes(id))
+          .slice(0, 2);
+        if (picked.length) c.g.shuffleIntoDeck(player, picked);
+      }
+    },
+  },
+
+  "pact-of-freedom": {
+    pact: true,
+    ongoing: true,
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      const heroes = [c.me, c.foe].filter(
+        (player) => !c.g.fighterDefeated(player, "hero"),
+      );
+      if (!heroes.length) return;
+      const pickPrompt = c.g.askSpace(
+        c.me,
+        "promptFreedomHero",
+        heroes.map((player) => c.g.fighterSpace(player, "hero")),
+      );
+      pickPrompt.skip = "gameSkip";
+      const from = yield pickPrompt;
+      const owner = heroes.find(
+        (player) => c.g.fighterSpace(player, "hero") === from,
+      );
+      if (!owner) return;
+      const spaces = c.g.freeSpaces();
+      if (!spaces.length) return;
+      const prompt = c.g.askSpace(c.me, "promptFreedomPlace", spaces);
+      prompt.owner = owner;
+      prompt.fighter = "hero";
+      const space = yield prompt;
+      if (spaces.includes(space)) c.g.placeFighter(owner, "hero", space);
+    },
+  },
+
+  "pact-of-mortality": {
+    pact: true,
+    ongoing: true,
+    *scheme(c) {
+      const spaces = c.g.reviveSpaces(c.me);
+      if (!spaces.length) return;
+      const owners = [c.me, c.foe].filter(
+        (player) => c.g.fallenKids(player).length,
+      );
+      if (!owners.length) return;
+      let owner = owners[0];
+      if (owners.length > 1) {
+        owner =
+          (yield c.g.askChoice(c.me, "promptMortalityWhose", [
+            { value: c.me, label: "gameMortalityMine" },
+            { value: c.foe, label: "gameMortalityFoe" },
+          ])) || c.me;
+      }
+      const space = yield c.g.askSpace(c.me, "promptMortalitySpace", spaces);
+      c.g.resurrectKid(owner, spaces.includes(space) ? space : spaces[0], 3);
+    },
+  },
+
+  "pact-of-peace": {
+    pact: true,
+    ongoing: true,
+    *scheme(c) {
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const hits = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === "hero") continue;
+          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+            hits.push({ owner, fighter });
+          }
+        }
+      }
+      for (const item of hits) {
+        if (!c.g.fighterDefeated(item.owner, item.fighter)) {
+          c.g.damage(item.owner, 1, item.fighter);
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "pact-of-secrecy": {
+    pact: true,
+    ongoing: true,
+    *scheme(c) {
+      for (const player of [c.me, c.foe]) {
+        const n = Number(
+          (yield c.g.askChoice(player, "promptSecrecyDraw", [
+            { value: "2", label: "gameDraw2" },
+            { value: "1", label: "gameDraw1" },
+            { value: "0", label: "gameDraw0" },
+          ])) ?? 2,
+        );
+        if (n > 0) c.g.draw(player, n);
+        const hand = c.g.handOf(player);
+        if (hand.length <= 2) continue;
+        const keep = yield c.g.askCards(player, "promptSecrecyKeep", hand, {
+          min: 2,
+          max: 2,
+        });
+        const kept = (keep || []).filter((id) => hand.includes(id)).slice(0, 2);
+        while (kept.length < 2) {
+          const extra = hand.find((id) => !kept.includes(id));
+          if (!extra) break;
+          kept.push(extra);
+        }
+        c.g.shuffleCardsIntoDeck(
+          player,
+          hand.filter((id) => !kept.includes(id)),
+        );
+      }
+    },
+  },
+
+  "bound-in-blood": {
+    *during(c) {
+      const kid = c.g.koscheiNear(c.me);
+      if (!kid || c.combat.fighters[c.me] !== "hero") return;
+      c.combat.damageTo = { ...(c.combat.damageTo || {}), [c.me]: kid.id };
+    },
+  },
+
+  "out-of-time": {
+    canBoost: () => true,
+    endsTurn: true,
+    *after(c) {
+      c.g.endTurnNow();
+    },
+  },
+
+  "foul-journey": {
+    *after(c) {
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        const fighter = c.combat.fighters[owner];
+        if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+          options.push({ owner, fighter });
+        }
+      }
+      if (options.length) {
+        const from = yield c.g.askSpace(
+          c.me,
+          "promptFoulJourneyWho",
+          options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        const pick =
+          options.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === from,
+          ) || options[0];
+        const spaces = c.g.freeSpaces();
+        if (spaces.length) {
+          const prompt = c.g.askSpace(c.me, "promptFoulJourneyWhere", spaces);
+          prompt.owner = pick.owner;
+          prompt.fighter = pick.fighter;
+          const space = yield prompt;
+          if (spaces.includes(space)) {
+            c.g.placeFighter(pick.owner, pick.fighter, space);
+          }
+        }
+      }
+      if (c.g.hasOngoing(c.me) && !c.g.fighterDefeated(c.me, "hero")) {
+        c.g.heal(c.me, 1, "hero");
+      }
+    },
+  },
+
+  "read-the-bones": {
+    *after(c) {
+      const top = c.g.deckTop(c.me, 5);
+      if (!top.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptReadBones", top, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromTop(c.me, top.includes(id) ? id : top[0], top.length);
+    },
+  },
+
+  deathless: {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const alive = c.g.fightersOf(c.me).find((fighter) => fighter !== "hero");
+      if (alive) {
+        c.g.setKidHealth(c.me, alive, 3);
+        return;
+      }
+      if (!c.g.fallenKids(c.me).length) return;
+      const spaces = c.g.nearestFreeSpaces(c.me, "hero");
+      if (!spaces.length) return;
+      const space =
+        spaces.length > 1
+          ? yield c.g.askSpace(c.me, "promptSummonKoschei", spaces)
+          : spaces[0];
+      c.g.resurrectKid(c.me, spaces.includes(space) ? space : spaces[0], 3);
+    },
+  },
+
+  "hasten-towards-death": {
+    *after(c) {
+      const attacker = c.combat.attacker;
+      const fighter = c.combat.fighters[attacker];
+      if (fighter && !c.g.fighterDefeated(attacker, fighter)) {
+        c.g.damage(attacker, 1, fighter);
+      }
+      if (c.g.isTurnOf(attacker)) c.g.gainAction(1);
+    },
+  },
+
+  "remove-a-painful-memory": {
+    *after(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      if (!c.g.hasOngoing(c.me)) return;
+      const [pick] = yield c.g.askCards(c.me, "promptStolenPick", hand, {
+        min: 1,
+        max: 1,
+      });
+      const id = hand.includes(pick) ? pick : hand[0];
+      const prompt = c.g.askConfirm(c.foe, "promptPainfulDiscard");
+      prompt.params = { card: c.g.cardName(id) };
+      if (yield prompt) {
+        c.g.discardChosen(c.foe, id);
+        return;
+      }
+      const target = c.combat.fighters[c.foe];
+      if (target && !c.g.fighterDefeated(c.foe, target)) {
+        c.g.damage(c.foe, 2, target);
+      }
+    },
+  },
+
+  "iron-teeth": {
+    *after(c) {
+      if (!c.g.fighterDefeated(c.me, "hero")) {
+        const links = c.g.linksOf(c.me, "hero");
+        const near = [];
+        for (const owner of [c.foe, c.me]) {
+          for (const fighter of c.g.fightersOf(owner)) {
+            if (links.includes(c.g.fighterSpace(owner, fighter))) {
+              near.push({ owner, fighter });
+            }
+          }
+        }
+        if (near.length) {
+          let pick = near[0];
+          if (near.length > 1) {
+            const space = yield c.g.askSpace(
+              c.me,
+              "promptDamageTarget",
+              near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+            );
+            pick =
+              near.find(
+                (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+              ) || pick;
+          }
+          c.g.damage(pick.owner, 1, pick.fighter);
+        }
+      }
+      if (c.g.hasOngoing(c.me) && !c.g.fighterDefeated(c.me, "hero")) {
+        c.g.heal(c.me, 2, "hero");
+      }
+    },
+  },
+
+  "the-time-for-deals-is-done": {
+    *after(c) {
+      if (!c.g.hasOngoing(c.me) || c.g.fighterDefeated(c.me, "hero")) return;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const hits = [];
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === "hero") continue;
+          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+            hits.push({ owner, fighter });
+          }
+        }
+      }
+      for (const item of hits) {
+        if (!c.g.fighterDefeated(item.owner, item.fighter)) {
+          c.g.damage(item.owner, 2, item.fighter);
+        }
+      }
+      c.g.discardOngoing(c.me);
+    },
+  },
+
+  "death-s-release": {
+    *after(c) {
+      const kid = c.combat.fighters[c.me];
+      if (!kid || kid === "hero" || c.g.fighterDefeated(c.me, kid)) return;
+      c.g.heal(c.me, 2, kid);
+      const spaces = c.g.freeSpaces();
+      if (!spaces.length) return;
+      const prompt = c.g.askSpace(c.me, "promptDeathsRelease", spaces);
+      prompt.skip = "gameSkip";
+      prompt.fighter = kid;
+      const space = yield prompt;
+      if (spaces.includes(space)) c.g.placeFighter(c.me, kid, space);
+    },
+  },
+
   "gather-information": {
     *scheme(c) {
       c.g.draw(c.me, 3);

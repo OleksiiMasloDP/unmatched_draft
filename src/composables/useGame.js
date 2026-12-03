@@ -113,6 +113,7 @@ const turnFlags = {
   taken: { p1: 0, p2: 0 },
   wish4: { p1: false, p2: false },
   noGain: { p1: false, p2: false },
+  heroAttacked: { p1: false, p2: false },
   bonusSrc: { p1: [], p2: [] },
 };
 
@@ -131,6 +132,7 @@ function resetTurnFlags() {
   turnFlags.maneuvered = { p1: false, p2: false };
   turnFlags.taken = { p1: 0, p2: 0 };
   turnFlags.noGain = { p1: false, p2: false };
+  turnFlags.heroAttacked = { p1: false, p2: false };
   turnFlags.wish4 = { p1: false, p2: false };
   turnFlags.bonusSrc = { p1: [], p2: [] };
 }
@@ -452,6 +454,26 @@ function griefOf(player) {
 const source = () => activeCard || damageSrc;
 
 let noShield = false;
+let noBump = false;
+
+function pactActive(key) {
+  return ["p1", "p2"].some(
+    (player) => getCard(pl(player)?.ongoing)?.key === key,
+  );
+}
+
+function koscheiNear(player) {
+  if (hero(player)?.id !== "baba-yaga" || pl(player).hp <= 0) return null;
+  const home = active.spaceById.get(pl(player).space);
+  if (!home) return null;
+  return (
+    pl(player).sidekicks.find((kid) => {
+      if (kid.down || kid.hp <= 0 || !kid.space) return false;
+      const zones = active.spaceById.get(kid.space)?.zones || [];
+      return zones.some((zone) => home.zones.includes(zone));
+    }) || null
+  );
+}
 let effectOwner = null;
 let voluntaryDiscard = false;
 
@@ -487,6 +509,21 @@ function shieldArchers(player) {
 function* resolveShield() {
   while (game.shield?.length && game.phase === "play") {
     const item = game.shield.shift();
+    if (item.kind === "koschei") {
+      const kid = koscheiNear(item.player);
+      const prompt = askConfirm(item.player, "promptKoscheiTake");
+      prompt.params = { n: item.amount };
+      const swap = kid ? yield prompt : false;
+      const savedSrc = damageSrc;
+      damageSrc = item.src;
+      noBump = true;
+      noShield = true;
+      damage(item.player, item.amount, swap && kid ? kid.id : "hero");
+      noShield = false;
+      noBump = false;
+      damageSrc = savedSrc;
+      continue;
+    }
     let left = item.amount;
     for (const kid of shieldArchers(item.player)) {
       if (left <= 0 || game.phase !== "play") break;
@@ -505,7 +542,9 @@ function* resolveShield() {
       const savedHit = combatHit;
       damageSrc = item.src;
       combatHit = item.hit;
+      noBump = true;
       damage(item.player, n, kid.id);
+      noBump = false;
       damageSrc = savedSrc;
       combatHit = savedHit;
       left -= n;
@@ -587,9 +626,23 @@ function damage(player, amount, fighter = cur[player]) {
   }
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
   if (!combatHit && !noShield && hexBlocks(player)) return;
+  if (!combatHit && !noShield && !noBump && pactActive("pact-of-mortality")) {
+    amount += 1;
+  }
   if (fighter === "hero" && !noShield && shieldArchers(player).length) {
     if (!game.shield) game.shield = [];
     game.shield.push({ player, amount, src: source(), hit: combatHit });
+    return;
+  }
+  if (fighter === "hero" && !combatHit && !noShield && koscheiNear(player)) {
+    if (!game.shield) game.shield = [];
+    game.shield.push({
+      player,
+      amount,
+      src: source(),
+      hit: false,
+      kind: "koschei",
+    });
     return;
   }
   if (fighter !== "hero") {
@@ -633,6 +686,15 @@ function damage(player, amount, fighter = cur[player]) {
   });
   fx("damage", player, { n: amount, src: activeCard, fighter: "hero" });
   if (hero(player).id === "beowulf" && target.hp > 0) gainRage(player, 1);
+  if (
+    combatHit &&
+    amount >= 2 &&
+    hero(player).id === "baba-yaga" &&
+    pl(player).ongoing &&
+    cardEffects[getCard(pl(player).ongoing)?.key]?.pact
+  ) {
+    discardOngoing(player);
+  }
   if (target.hp === 0 && defeatDeferred(player, "hero")) {
     game.combat.pending[player] = true;
     return;
@@ -1188,6 +1250,10 @@ function* offerTrap(player, title = "promptPlaceTrap") {
 }
 
 function gainAction(count) {
+  if (count > 0 && pactActive("pact-of-time")) {
+    log("logPactTime");
+    return;
+  }
   if (count > 0 && turnFlags.noGain[game.turn]) {
     log("logNoGain", { player: game.turn });
     return;
@@ -1292,6 +1358,10 @@ function gainHeat(player, amount) {
 }
 
 function gainAttackAction(target = null) {
+  if (pactActive("pact-of-time")) {
+    log("logPactTime");
+    return;
+  }
   game.actions += 1;
   game.freeAttacks.push(target);
   log("logAttackAction");
@@ -2353,6 +2423,57 @@ const api = {
     fightersOf(player).find(
       (fighter) => fighterName(player, fighter) === name,
     ) || null,
+  pactActive,
+  shuffleCardsIntoDeck: (player, ids) => {
+    const target = pl(player);
+    const moving = ids.filter((id) => target.hand.includes(id));
+    if (!moving.length) return;
+    target.hand = target.hand.filter((id) => !moving.includes(id));
+    target.deck = shuffle([...target.deck, ...moving]);
+    log("logShuffleHand", { player, n: moving.length });
+  },
+  setKidHealth: (player, fighter, hp) => {
+    const kid = kidOf(player, fighter);
+    if (!kid || kid.down) return;
+    const before = kid.hp;
+    kid.hp = Math.min(kid.maxHp, hp);
+    if (kid.hp > before)
+      log("logHealSk", { who: kid.name, n: kid.hp - before });
+  },
+  hasOngoing: (player) => Boolean(pl(player).ongoing),
+  discardOngoing,
+  koscheiNear,
+  nearestFreeSpaces: (player, fighter) => {
+    const start = fighterSpace(player, fighter);
+    const busy = occupied();
+    const seen = new Set([start]);
+    let layer = [start];
+    while (layer.length) {
+      const next = [];
+      for (const id of layer) {
+        for (const link of active.spaceById.get(id).links) {
+          if (seen.has(link)) continue;
+          seen.add(link);
+          next.push(link);
+        }
+      }
+      const free = next.filter((id) => !busy.includes(id));
+      if (free.length) return free;
+      layer = next;
+    }
+    return [];
+  },
+  deckTop: (player, n) => pl(player).deck.slice(0, n),
+  takeFromTop: (player, id, n) => {
+    const state = pl(player);
+    const top = state.deck.slice(0, n);
+    if (!top.includes(id)) return false;
+    state.deck = state.deck.slice(n);
+    state.hand.push(id);
+    state.deck.push(...shuffle(top.filter((card) => card !== id)));
+    log("logAddToHand", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
   regainRuse: (player) => {
     const state = pl(player);
     if (hero(player)?.id !== "george-washington") return false;
@@ -2889,6 +3010,16 @@ function* conveyor() {
 
 function* endTurn() {
   const me = game.turn;
+  if (pactActive("pact-of-peace") && game.phase === "play") {
+    for (const player of ["p1", "p2"]) {
+      if (!turnFlags.heroAttacked?.[player] || pl(player).hp <= 0) continue;
+      activeCard = "Pact of Peace";
+      damage(player, 1, "hero");
+      activeCard = null;
+      if (game.shield?.length) yield* resolveShield();
+      if (game.phase !== "play") return;
+    }
+  }
   changeIdentity(me);
   if (hero(me).id === "nikola-tesla" && pl(me).hp > 0) chargeCoils(me, 1);
   if (hero(me).id === "deadman-danny" && pl(me).heat >= 3) {
@@ -2940,7 +3071,11 @@ function* endTurn() {
       activeCard = null;
     }
   }
-  const excess = pl(me).hand.length - handLimitOf(hero(me).id);
+  const excess =
+    pl(me).hand.length -
+    (pactActive("pact-of-secrecy")
+      ? Math.min(3, handLimitOf(hero(me).id))
+      : handLimitOf(hero(me).id));
   if (excess > 0) {
     const ids = yield askCards(me, "promptDiscardDown", [...pl(me).hand], {
       min: excess,
@@ -3541,6 +3676,7 @@ function* attack(me, forced = null) {
   } = picked;
   cur[me] = mine;
   cur[foe] = theirs;
+  if (mine === "hero") turnFlags.heroAttacked[me] = true;
   if (forced)
     log(
       forced.attackCard?.key === "bloody-reprise"
@@ -4216,7 +4352,7 @@ function* attack(me, forced = null) {
   if (dealt > 0) {
     damageSrc = combat.cards[me] ? combat.cards[me].name : null;
     combatHit = true;
-    damage(foe, dealt);
+    damage(foe, dealt, combat.damageTo?.[foe] || cur[foe]);
     combatHit = false;
     damageSrc = null;
     if (game.shield?.length) yield* resolveShield();
@@ -5508,7 +5644,11 @@ function availableActions(forBot = false) {
           fightersOf(me).some((fighter) => allowedFor(card, fighter, me)),
       ) ||
         tokenFighters(me, "scheme").length > 0),
-    attack: idle && game.actions > 0 && attackChoices(me).length > 0,
+    attack:
+      idle &&
+      game.actions > 0 &&
+      !(pactActive("pact-of-freedom") && !turnFlags.taken[me]) &&
+      attackChoices(me).length > 0,
   };
 }
 

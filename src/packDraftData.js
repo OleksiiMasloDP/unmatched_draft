@@ -50,6 +50,7 @@ import {
   abeSapienCards,
   donatelloCards,
   georgeWashingtonCards,
+  babaYagaCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1187,9 +1188,53 @@ export const packDraftHeroes = [
     },
     cards: georgeWashingtonCards,
   },
+  {
+    id: "baba-yaga",
+    name: "Baba Yaga",
+    hp: 13,
+    move: 2,
+    attack: "range",
+    image: "images/baba-yaga.webp",
+    passive: {
+      name: "Fateful Bargains",
+      text: {
+        en: "If Baba Yaga and Koschei share a zone and Baba Yaga would take effect damage, you may have Koschei take that damage instead.",
+        ua: "Якщо Baba Yaga і Koschei мають спільну зону і Baba Yaga мала б отримати шкоду від ефекту, можете зробити так, щоб цю шкоду натомість отримав Koschei.",
+      },
+    },
+    sidekick: {
+      name: "Koschei",
+      hp: 3,
+      attack: "melee",
+      image: "images/koschei.webp",
+      count: 1,
+    },
+    cards: babaYagaCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "baba-yaga": {
+    dir: "BabaYaga",
+    files: {
+      pact_of_time: "scheme",
+      pact_of_freedom: "scheme",
+      pact_of_mortality: "scheme",
+      pact_of_peace: "scheme",
+      pact_of_secrecy: "scheme",
+      bound_in_blood: "defense",
+      out_of_time: "versatile",
+      foul_journey: "versatile",
+      read_the_bones: "versatile",
+      deathless: "versatile",
+      hasten_towards_death: "versatile",
+      exploit: "versatile",
+      remove_a_painful_memory: "attack",
+      iron_teeth: "attack",
+      the_time_for_deals_is_done: "attack",
+      deaths_release: "attack",
+    },
+  },
   "george-washington": {
     dir: "GeorgeWashington",
     files: {

@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "baba-yaga": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["the-time-for-deals-is-done", "pact-of-peace"],
+    boostHand: 3,
+  },
   "george-washington": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["agent-711", "circumvent"],
