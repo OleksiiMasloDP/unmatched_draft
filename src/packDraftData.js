@@ -57,6 +57,7 @@ import {
   philippaCards,
   ancientLeshenCards,
   geraltCards,
+  ciriCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1338,9 +1339,47 @@ export const packDraftHeroes = [
     },
     cards: geraltCards,
   },
+  {
+    id: "ciri",
+    name: "Ciri",
+    hp: 15,
+    move: 2,
+    attack: "melee",
+    image: "images/ciri.webp",
+    sidekick: {
+      name: "Ihuarraquax",
+      hp: 7,
+      attack: "melee",
+      image: "images/ihuarraquax.webp",
+    },
+    passive: {
+      name: "Uncontainable Power",
+      text: {
+        en: "Source cards: count the Source cards in your discard pile and resolve the highest numbered effect equal to or less than that count. With 7 or more Source cards in your discard pile, effects on your cards cannot be canceled.",
+        ua: "Карти Джерела: порахуйте карти Джерела у своєму скиді й виконайте ефект із найбільшим числом, що не перевищує цю кількість. Якщо у скиді 7 або більше карт Джерела, ефекти ваших карт не можна скасувати.",
+      },
+    },
+    cards: ciriCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  ciri: {
+    dir: "Ciri",
+    files: {
+      unicorn_ally: "scheme",
+      child_of_the_elder_blood: "scheme",
+      parry: "defense",
+      the_lady_of_space_and_time: "versatile",
+      zireael: "versatile",
+      searching_strike: "versatile",
+      pushed_to_the_brink: "versatile",
+      blink: "versatile",
+      channel_the_source: "attack",
+      lion_cub_of_cintra: "attack",
+      bane_of_the_aen_elle: "attack",
+    },
+  },
   "geralt-of-rivia": {
     dir: "Geralt",
     files: {

@@ -1332,6 +1332,12 @@ const regularActions = () =>
 const ongoingIs = (player, key) =>
   Boolean(pl(player)?.ongoing) && getCard(pl(player).ongoing)?.key === key;
 const blizzardOn = (player) => ongoingIs(player, "gear-blizzard");
+const sourceCount = (player) =>
+  (pl(player)?.discard || []).filter(
+    (id) => cardEffects[getCard(id)?.key]?.source,
+  ).length;
+const ciriLocked = (player) =>
+  hero(player)?.id === "ciri" && sourceCount(player) >= 7;
 const owlOn = (player) => ongoingIs(player, "gear-tawny-owl");
 
 const polymorphed = (player) =>
@@ -2670,6 +2676,17 @@ const api = {
     return id;
   },
   topOfDeck: (player) => pl(player).deck[0] || null,
+  discardToTop: (player, id) => {
+    const state = pl(player);
+    const index = state.discard.indexOf(id);
+    if (index === -1) return false;
+    state.discard.splice(index, 1);
+    state.deck.unshift(id);
+    log("logToDeckTop", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
+  spaceDistance: (from, to) =>
+    from && to ? (active.distances.get(from)?.get(to) ?? 99) : 99,
   discardToBottom: (player, id) => {
     const state = pl(player);
     const index = state.discard.indexOf(id);
@@ -2725,6 +2742,8 @@ const api = {
   },
   isHeroFighter: (player, fighter) => isHeroFighter(player, fighter),
   maneuveredThisTurn: (player) => Boolean(turnFlags.maneuvered[player]),
+  sourceCount: (player) => sourceCount(player),
+  ciriLocked: (player) => ciriLocked(player),
   stanceOf: (player) => pl(player).stance || null,
   combatDealtThisTurn: (player) => turnFlags.combatDealt[player] || 0,
   sharesZoneWithFoe: (player, fighter, foeFighter) =>
@@ -3339,6 +3358,13 @@ function* endTurn() {
         withFighter(other(me), fighter, () => shared(me, other(me))),
       ),
     )
+  ) {
+    discardOngoing(me);
+  }
+  if (
+    game.phase === "play" &&
+    ongoingIs(me, "unicorn-ally") &&
+    pl(me).hand.length >= 5
   ) {
     discardOngoing(me);
   }
@@ -4376,6 +4402,7 @@ function* attack(me, forced = null) {
       if (
         targetCard &&
         hero(target).id !== "winter-soldier" &&
+        !ciriLocked(target) &&
         !holmesLocked(target, targetCard) &&
         !cardEffects[targetCard.key]?.uncancelable
       ) {
@@ -4889,6 +4916,14 @@ function* attack(me, forced = null) {
     log(pl(me).stance === "float" ? "logStanceFloat" : "logStanceSting", {
       player: me,
     });
+  }
+
+  for (const player of [me, foe]) {
+    if (game.phase === "play" && ongoingIs(player, "unicorn-ally")) {
+      activeCard = getCard(pl(player).ongoing).name;
+      draw(player, 1);
+      activeCard = null;
+    }
   }
 
   if (game.phase === "play" && hero(me).id === "angel" && !combat.won[me]) {
@@ -6257,6 +6292,7 @@ export function useGame() {
     pickKid,
     pickGear,
     gearOptions,
+    sourceCount,
     snapshot,
     restore,
     simulate,

@@ -847,6 +847,14 @@
               {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
             </span>
           </div>
+          <div v-else-if="heroOf(player).id === 'ciri'" class="game-sidekick">
+            <span class="game-sidekick-name">{{
+              t("gameSourceCount", { n: sourceCountOf(player) })
+            }}</span>
+            <span v-if="sourceCountOf(player) >= 7" class="game-sidekick-hp">{{
+              t("gameSourceLocked")
+            }}</span>
+          </div>
           <div
             v-else-if="heroOf(player).id === 'muhammad-ali'"
             class="game-sidekick"
@@ -2143,6 +2151,7 @@ const {
   pickKid,
   pickGear,
   gearOptions,
+  sourceCount,
   setBot,
 } = useGame();
 
@@ -2721,6 +2730,10 @@ const kidPickMine = computed(
     kidPickTurn.value !== null &&
     (!solo.value || kidPickTurn.value === meSeat.value),
 );
+
+function sourceCountOf(player) {
+  return sourceCount(player);
+}
 
 const gearPickTurn = computed(() =>
   game.phase === "gearpick" && game.gearPick

@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  ciri: {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["lion-cub-of-cintra", "bane-of-the-aen-elle"],
+    boostHand: 3,
+  },
   "geralt-of-rivia": {
     style: BOT_STYLES.PRESSURE,
     keep: ["damn-you-re-ugly", "gear-sword-of-steel", "gear-sword-of-silver"],

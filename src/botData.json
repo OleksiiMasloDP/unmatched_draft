@@ -3107,6 +3107,72 @@
       "lean": 8,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "ciri:unicorn-ally": {
+      "importance": 5,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "ciri:child-of-the-elder-blood": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "ciri:parry": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "ciri:the-lady-of-space-and-time": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "ciri:zireael": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "ciri:searching-strike": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "ciri:pushed-to-the-brink": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "ciri:blink": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "ciri:channel-the-source": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "ciri:lion-cub-of-cintra": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "ciri:bane-of-the-aen-elle": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 4,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3136,6 +3202,10 @@
     },
     "geralt-of-rivia": {
       "importance": 4,
+      "block": 5
+    },
+    "ciri": {
+      "importance": 5,
       "block": 5
     }
   },
@@ -3454,6 +3524,13 @@
       "heroFocus": 7,
       "aggro": 2,
       "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "ciri": {
+      "heroFocus": 7,
+      "aggro": 1.8,
+      "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4
     }

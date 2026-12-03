@@ -1631,6 +1631,23 @@ export function useBot(options = {}) {
         .slice(0, Math.max(0, options.length - keepTwo))
         .map((card) => card.id);
     }
+    if (title === "promptChannelSource") {
+      const spareCount = Math.max(0, handOf(bot).length - 2);
+      return [...options]
+        .sort((a, b) => spare(a) - spare(b))
+        .slice(0, spareCount)
+        .map((card) => card.id);
+    }
+    if (
+      title === "promptSearchSource" ||
+      title === "promptLadyTop" ||
+      title === "promptLadyHand"
+    ) {
+      return [...options]
+        .sort((a, b) => cardPower(b) - cardPower(a))
+        .slice(0, 1)
+        .map((card) => card.id);
+    }
     if (title === "promptOwlform") {
       const keep = handOf(bot).length <= 3 ? 1 : 2;
       return [...options]

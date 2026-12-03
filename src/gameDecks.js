@@ -539,6 +539,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-59",
+      name: "Ciri Deck",
+      heroId: "ciri",
+      cardIds: allCards
+        .filter((card) => card.heroId === "ciri")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

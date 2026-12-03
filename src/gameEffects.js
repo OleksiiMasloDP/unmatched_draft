@@ -202,6 +202,27 @@ function* moveCombatFighter(c, steps) {
   }
 }
 
+function sourceTier(c, levels) {
+  const count = c.g.sourceCount(c.me);
+  return [...levels].sort((a, b) => b - a).find((n) => count >= n) || 0;
+}
+
+function othersInZone(c) {
+  if (c.g.fighterDefeated(c.me, "hero")) return [];
+  const zones = c.g.zoneIdsOf(c.me, "hero");
+  const list = [];
+  for (const owner of [c.me, c.foe]) {
+    for (const fighter of c.g.fightersOf(owner)) {
+      if (owner === c.me && fighter === "hero") continue;
+      if (c.g.fighterDefeated(owner, fighter)) continue;
+      if (c.g.zoneIdsOf(owner, fighter).some((zone) => zones.includes(zone))) {
+        list.push({ owner, fighter });
+      }
+    }
+  }
+  return list;
+}
+
 function wolvesOf(c) {
   return c.g.friends(c.me).filter((fighter) => fighter !== "hero");
 }
@@ -317,6 +338,7 @@ function cancelOpponentCard(c) {
   if (!targetCard) return;
   if (
     c.g.hero(target).id === "winter-soldier" ||
+    c.g.ciriLocked(target) ||
     c.g.holmesLocked(target, targetCard) ||
     cardEffects[targetCard.key]?.uncancelable
   ) {
@@ -3461,6 +3483,184 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "unicorn-ally": {
+    ongoing: true,
+    *scheme(c) {
+      c.g.heal(c.me, 2, "hero");
+    },
+  },
+
+  "child-of-the-elder-blood": {
+    source: true,
+    *scheme(c) {
+      const tier = sourceTier(c, [4, 9]);
+      if (!tier) return;
+      const n = tier === 9 ? 3 : 1;
+      for (const target of othersInZone(c)) {
+        c.g.damage(target.owner, n, target.fighter);
+      }
+    },
+  },
+
+  parry: {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+  },
+
+  "the-lady-of-space-and-time": {
+    source: true,
+    *after(c) {
+      const tier = sourceTier(c, [3, 8]);
+      if (!tier) return;
+      const pile = c.g.discardOf(c.me);
+      if (pile.length) {
+        const [id] = yield c.g.askCards(
+          c.me,
+          tier === 8 ? "promptLadyHand" : "promptLadyTop",
+          pile,
+          { min: 1, max: 1 },
+        );
+        const pick = pile.includes(id) ? id : pile[0];
+        if (tier === 8) c.g.takeFromDiscard(c.me, pick);
+        else c.g.discardToTop(c.me, pick);
+      }
+      if (tier === 8) c.g.draw(c.me, 1);
+    },
+  },
+
+  zireael: {
+    source: true,
+    *during(c) {
+      if (sourceTier(c, [3, 5]) === 5 && c.g.handSize(c.foe)) {
+        c.g.discardRandom(c.foe, 1);
+      }
+    },
+    value: (c, value) => (sourceTier(c, [3, 5]) ? 4 : value),
+  },
+
+  "searching-strike": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const options = c.g
+        .deckOf(c.me)
+        .filter((id) => cardEffects[c.g.cardKey(id)]?.source);
+      if (!options.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptSearchSource", options, {
+        min: 0,
+        max: 1,
+        skip: "gameSkip",
+      });
+      if (id && options.includes(id)) c.g.searchDeck(c.me, id);
+    },
+  },
+
+  "pushed-to-the-brink": {
+    source: true,
+    *after(c) {
+      const tier = sourceTier(c, [2, 7]);
+      if (tier === 2) {
+        const theirs = c.combat.fighters[c.foe];
+        if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+          c.g.damage(c.foe, 1, theirs);
+        }
+      } else if (tier === 7 && !c.g.fighterDefeated(c.me, "hero")) {
+        const from = c.g.fighterSpace(c.me, "hero");
+        const targets = c.g
+          .fightersOf(c.foe)
+          .filter(
+            (fighter) =>
+              !c.g.fighterDefeated(c.foe, fighter) &&
+              c.g.spaceDistance(from, c.g.fighterSpace(c.foe, fighter)) <= 3,
+          );
+        if (!targets.length) return;
+        let target = targets[0];
+        if (targets.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptDamageTarget",
+            targets.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+          );
+          target =
+            targets.find(
+              (fighter) => c.g.fighterSpace(c.foe, fighter) === space,
+            ) || target;
+        }
+        c.g.damage(c.foe, 2, target);
+      }
+    },
+  },
+
+  blink: {
+    *after(c) {
+      yield* throughMove(c, "hero", 3);
+    },
+  },
+
+  "channel-the-source": {
+    *during(c) {
+      const options = c.g
+        .handOf(c.me)
+        .filter((id) => cardEffects[c.g.cardKey(id)]?.source);
+      if (!options.length) return;
+      const ids = yield c.g.askCards(c.me, "promptChannelSource", options, {
+        min: 0,
+        max: options.length,
+        skip: "gameSkip",
+      });
+      let n = 0;
+      for (const id of ids) {
+        if (!options.includes(id)) continue;
+        c.g.discardChosen(c.me, id);
+        n += 1;
+      }
+      c.combat.channel = { ...(c.combat.channel || {}), [c.me]: n };
+    },
+    value: (c, value) => value + 2 * (c.combat.channel?.[c.me] || 0),
+  },
+
+  "lion-cub-of-cintra": {
+    source: true,
+    value: (c, value) => {
+      const tier = sourceTier(c, [1, 5]);
+      return tier === 5 ? 7 : tier === 1 ? 4 : value;
+    },
+  },
+
+  "bane-of-the-aen-elle": {
+    *after(c) {
+      const kid = c.combat.fighters[c.me];
+      if (!kid || kid === "hero" || c.g.fighterDefeated(c.me, kid)) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, kid);
+      const trail = [];
+      yield* c.g.walk(c.me, c.me, 4, "promptMoveSidekick", {
+        through: true,
+        fighter: kid,
+        trail,
+      });
+      c.g.setFighter(c.me, previous);
+      const end = c.g.fighterSpace(c.me, kid);
+      const hit = c.g.fightersOf(c.foe).filter((foe) => {
+        if (c.g.fighterDefeated(c.foe, foe)) return false;
+        const space = c.g.fighterSpace(c.foe, foe);
+        return space !== end && trail.includes(space);
+      });
+      if (!hit.length) return;
+      let target = hit[0];
+      if (hit.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptDamageTarget",
+          hit.map((foe) => c.g.fighterSpace(c.foe, foe)),
+        );
+        target =
+          hit.find((foe) => c.g.fighterSpace(c.foe, foe) === space) || target;
+      }
+      c.g.damage(c.foe, 1, target);
+    },
   },
 
   "gear-tawny-owl": {

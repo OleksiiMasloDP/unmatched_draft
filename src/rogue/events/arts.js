@@ -170,4 +170,7 @@ export const eventArts = {
   geralt_ghouls: "Geralt/gear_blizzard",
   geralt_eyes: "Geralt/witcher_senses",
   geralt_bard: "Geralt/annoying_tune",
+  ciri_unicorn: "Ciri/unicorn_ally",
+  ciri_goblet: "Ciri/the_lady_of_space_and_time",
+  ciri_sword: "Ciri/zireael",
 };
