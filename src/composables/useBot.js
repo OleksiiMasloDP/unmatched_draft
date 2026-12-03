@@ -1529,6 +1529,27 @@ export function useBot(options = {}) {
         ? best.slice(0, 1).map((card) => card.id)
         : best.slice(0, 2).map((card) => card.id);
     }
+    if (title === "promptPyrotechnics") {
+      const fire = options.filter(
+        (card) =>
+          /^burning\.|^палаюча\./i.test(textOf(card)) ||
+          /burning/i.test(card.text?.en || ""),
+      );
+      return fire.slice(0, 2).map((card) => card.id);
+    }
+    if (title === "promptIncinerate") {
+      const me = game.players[bot];
+      if (me.hand.length < 3 && me.hp > 7) return [];
+      const spares = [...options].sort((a, b) => spare(a) - spare(b));
+      return spares.slice(0, 2).map((card) => card.id);
+    }
+    if (title === "promptRekindle") {
+      const best = [...options].sort(
+        (a, b) =>
+          (b.value ?? 0) + (b.boost ?? 0) - ((a.value ?? 0) + (a.boost ?? 0)),
+      );
+      return best.slice(0, 3).map((card) => card.id);
+    }
     if (title === "promptSecrecyKeep") {
       const best = [...options].sort((a, b) => spare(b) - spare(a));
       return best.slice(0, 2).map((card) => card.id);

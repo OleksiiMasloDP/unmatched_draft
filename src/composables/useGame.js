@@ -1057,7 +1057,23 @@ function discardFromHand(player, cardId) {
   ) {
     draw(player, 1);
   }
+  wildfire(player, cardId);
   return discarded;
+}
+
+function isBurning(id) {
+  return Boolean(cardEffects[getCard(id)?.key]?.burning);
+}
+
+function wildfire(player, id) {
+  if (hero(player)?.id !== "liz-sherman" || !isBurning(id)) return false;
+  const state = pl(player);
+  const index = state.discard.lastIndexOf(id);
+  if (index === -1) return false;
+  state.discard.splice(index, 1);
+  state.hand.push(id);
+  log("logWildfire", { player, card: getCard(id).name, cardId: id });
+  return true;
 }
 
 function discardRandom(player, count) {
@@ -2498,6 +2514,7 @@ const api = {
     const id = state.deck.pop();
     state.discard.push(id);
     log("logDiscard", { player, card: getCard(id).name, cardId: id });
+    wildfire(player, id);
     return id;
   },
   topOfDeck: (player) => pl(player).deck[0] || null,
@@ -2825,6 +2842,56 @@ function* startTurn() {
   }
   if (hero(me).id === "ms-marvel") {
     yield* walk(me, me, 1, "promptStretchy");
+  }
+  if (
+    hero(me).id === "liz-sherman" &&
+    pl(me).deck.length &&
+    pl(me).hp > 0 &&
+    game.phase === "play"
+  ) {
+    activeCard = hero(me).passive.name;
+    const id = pl(me).deck.pop();
+    pl(me).discard.push(id);
+    log("logDiscard", { player: me, card: getCard(id).name, cardId: id });
+    const burning = isBurning(id);
+    wildfire(me, id);
+    if (burning) {
+      const zones = active.spaceById.get(fighterSpace(me, "hero")).zones;
+      const targets = [];
+      for (const owner of [other(me), me]) {
+        for (const fighter of fightersOf(owner)) {
+          if (owner === me && fighter === "hero") continue;
+          const space = fighterSpace(owner, fighter);
+          if (
+            active.spaceById
+              .get(space)
+              .zones.some((zone) => zones.includes(zone))
+          ) {
+            targets.push({ owner, fighter, space });
+          }
+        }
+      }
+      if (targets.length) {
+        let pick = targets[0];
+        if (targets.length > 1) {
+          const space = yield askSpace(
+            me,
+            "promptWildfireTarget",
+            targets.map((item) => item.space),
+          );
+          pick = targets.find((item) => item.space === space) || pick;
+        }
+        damage(pick.owner, 1, pick.fighter);
+        if (game.shield?.length) yield* resolveShield();
+      }
+    } else {
+      const saved = cur[me];
+      cur[me] = "hero";
+      yield* walk(me, me, 2, "promptWildfireMove", { fighter: "hero" });
+      cur[me] = saved;
+    }
+    activeCard = null;
+    if (game.phase !== "play") return;
   }
   if (hero(me).id === "bloody-mary" && pl(me).hand.length === 3) {
     activeCard = hero(me).passive.name;
@@ -4025,6 +4092,12 @@ function* attack(me, forced = null) {
       locked[other(player)] = true;
     }
     if (
+      effect?.ignoreSelfValue &&
+      effect.ignoreSelfValue(context(player, card, combat))
+    ) {
+      ignored[player] = true;
+    }
+    if (
       effect?.ignoreFoeValue &&
       !combat.canceled[player] &&
       effect.ignoreFoeValue(context(player, card, combat))
@@ -4238,6 +4311,18 @@ function* attack(me, forced = null) {
   if (grenade && combat.cards[me] && !ignored[me] && !wished(me)) {
     combat.values[me] += 1;
     extras[me].push({ cardId: grenade, n: 1 });
+  }
+  for (const side of [me, foe]) {
+    const rush = pl(side).ongoing;
+    if (
+      rush &&
+      getCard(rush)?.key === "fight-or-flight" &&
+      combat.cards[side] &&
+      !ignored[side]
+    ) {
+      combat.values[side] += 1;
+      extras[side].push({ cardId: rush, n: 1 });
+    }
   }
   const grid = inventionOf(foe, "self-defense-grid");
   if (grid && combat.cards[foe] && !ignored[foe]) {

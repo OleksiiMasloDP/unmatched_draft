@@ -152,4 +152,7 @@ export const eventArts = {
   baba_hut: "BabaYaga/foul_journey",
   baba_bones: "BabaYaga/read_the_bones",
   baba_egg: "BabaYaga/deathless",
+  liz_campfire: "LizSherman/rekindle",
+  liz_hourglass: "LizSherman/fleeting_moments",
+  liz_wings: "LizSherman/fight_or_flight",
 };

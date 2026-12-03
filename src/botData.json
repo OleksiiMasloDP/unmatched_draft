@@ -2651,6 +2651,78 @@
       "lean": 6,
       "boostWill": 1,
       "uses": ["attack"]
+    },
+    "liz-sherman:fight-or-flight": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "liz-sherman:searing-clarity": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 0,
+      "uses": ["scheme"]
+    },
+    "liz-sherman:evade": {
+      "importance": 4,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "liz-sherman:rekindle": {
+      "importance": 4,
+      "lean": 3,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "liz-sherman:burning-barrier": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 0,
+      "uses": ["attack", "defense"]
+    },
+    "liz-sherman:feint": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "liz-sherman:b-p-r-d-training": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "liz-sherman:pyrotechnics": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 0,
+      "uses": ["attack", "defense"]
+    },
+    "liz-sherman:flame-lash": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 0,
+      "uses": ["attack"]
+    },
+    "liz-sherman:fleeting-moments": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "liz-sherman:fireball": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 0,
+      "uses": ["attack"]
+    },
+    "liz-sherman:incinerate": {
+      "importance": 8,
+      "lean": 9,
+      "boostWill": 0,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2895,6 +2967,13 @@
       "heroFocus": 8,
       "aggro": 2,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "liz-sherman": {
+      "heroFocus": 7,
+      "aggro": 2,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     },

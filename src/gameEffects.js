@@ -3357,6 +3357,146 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "fight-or-flight": {
+    ongoing: true,
+    ongoingEnd: "turnStart",
+    *scheme(c) {
+      c.g.draw(c.me, 1);
+      yield* throughMove(c, "hero", 5);
+    },
+  },
+
+  "searing-clarity": {
+    burning: true,
+    *scheme(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardType(id) !== "scheme");
+      if (pile.length) {
+        const [id] = yield c.g.askCards(c.me, "promptSearingClarity", pile, {
+          min: 1,
+          max: 1,
+        });
+        c.g.shuffleIntoDeck(c.me, [pile.includes(id) ? id : pile[0]]);
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  rekindle: {
+    *after(c) {
+      const pile = c.g.discardOf(c.me);
+      if (!pile.length) return;
+      const ids = yield c.g.askCards(c.me, "promptRekindle", pile, {
+        min: 0,
+        max: Math.min(3, pile.length),
+        skip: "gameSkip",
+      });
+      const picked = (ids || []).filter((id) => pile.includes(id)).slice(0, 3);
+      if (picked.length) c.g.shuffleIntoDeck(c.me, picked);
+    },
+  },
+
+  "burning-barrier": {
+    burning: true,
+    *immediate(c) {
+      const target = c.combat.fighters[c.foe];
+      if (target) c.g.pin(c.foe, target);
+    },
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const zone = c.g.zoneSpaceIds(c.me, "hero");
+      const hit = c.g
+        .fightersOf(c.foe)
+        .filter((fighter) => zone.includes(c.g.fighterSpace(c.foe, fighter)));
+      for (const fighter of hit) {
+        if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
+      }
+    },
+  },
+
+  pyrotechnics: {
+    burning: true,
+    *after(c) {
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const ids = yield c.g.askCards(c.me, "promptPyrotechnics", hand, {
+        min: 0,
+        max: Math.min(2, hand.length),
+        skip: "gameSkip",
+      });
+      for (const id of (ids || [])
+        .filter((item) => hand.includes(item))
+        .slice(0, 2)) {
+        c.g.putOnDeckBottom(c.me, id);
+      }
+    },
+  },
+
+  "flame-lash": {
+    burning: true,
+    *during(c) {
+      const id = c.g.discardBottom(c.me);
+      c.combat.lash = {
+        ...(c.combat.lash || {}),
+        [c.me]: id ? c.g.cardBoost(id) || 0 : 0,
+      };
+    },
+    value: (c, value) => value + (c.combat.lash?.[c.me] || 0),
+    *after(c) {
+      if (c.g.isTurnOf(c.me)) c.g.gainAction(1);
+    },
+  },
+
+  "fleeting-moments": {
+    *after(c) {
+      c.g.discardRandom(c.me, 1);
+      c.g.discardRandom(c.foe, 1);
+      c.g.draw(c.me, 1);
+      c.g.draw(c.foe, 1);
+    },
+  },
+
+  fireball: {
+    burning: true,
+    *immediate(c) {
+      const defender = c.combat.defender;
+      const target = c.combat.fighters[defender];
+      if (!target || defender !== c.foe) return;
+      const links = c.g.linksOf(c.foe, target);
+      const hit = c.g
+        .fightersOf(c.foe)
+        .filter(
+          (fighter) =>
+            fighter !== target &&
+            links.includes(c.g.fighterSpace(c.foe, fighter)),
+        );
+      for (const fighter of hit) {
+        if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
+      }
+    },
+  },
+
+  incinerate: {
+    burning: true,
+    uncancelable: true,
+    *during(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length < 2) return;
+      const ids = yield c.g.askCards(c.foe, "promptIncinerate", hand, {
+        min: 0,
+        max: 2,
+        skip: "gameSkip",
+      });
+      const picked = (ids || []).filter((id) => hand.includes(id));
+      if (picked.length !== 2) return;
+      for (const id of picked) c.g.discardChosen(c.foe, id);
+      c.combat.doused = { ...(c.combat.doused || {}), [c.me]: true };
+      c.g.log("logIncinerateDoused", { player: c.foe });
+    },
+    ignoreSelfValue: (c) => Boolean(c.combat.doused?.[c.me]),
+  },
+
   "pact-of-time": {
     pact: true,
     ongoing: true,

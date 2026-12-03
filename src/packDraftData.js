@@ -51,6 +51,7 @@ import {
   donatelloCards,
   georgeWashingtonCards,
   babaYagaCards,
+  lizShermanCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1211,9 +1212,43 @@ export const packDraftHeroes = [
     },
     cards: babaYagaCards,
   },
+  {
+    id: "liz-sherman",
+    name: "Liz Sherman",
+    hp: 16,
+    move: 3,
+    attack: "range",
+    image: "images/liz-sherman.webp",
+    sidekick: null,
+    passive: {
+      name: "Wildfire",
+      text: {
+        en: "Whenever you discard a burning card from your hand or deck, put it into your hand. At the start of your turn, discard the bottom card of your deck. If it's a burning card, deal 1 damage to another fighter in Liz's zone. Otherwise, move Liz up to 2 spaces.",
+        ua: "Щоразу, коли ви скидаєте палаючу карту з руки чи колоди, покладіть її в руку. На початку ходу скиньте нижню карту колоди. Якщо вона палаюча, завдайте 1 шкоди іншому бійцеві в зоні Liz. Інакше перемістіть Liz на до 2 клітинок.",
+      },
+    },
+    cards: lizShermanCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "liz-sherman": {
+    dir: "LizSherman",
+    files: {
+      fight_or_flight: "scheme",
+      searing_clarity: "scheme",
+      evade: "defense",
+      rekindle: "versatile",
+      burning_barrier: "versatile",
+      feint: "versatile",
+      bprd_training: "versatile",
+      pyrotechnics: "versatile",
+      flame_lash: "attack",
+      fleeting_moments: "attack",
+      fireball: "attack",
+      incinerate: "attack",
+    },
+  },
   "baba-yaga": {
     dir: "BabaYaga",
     files: {
