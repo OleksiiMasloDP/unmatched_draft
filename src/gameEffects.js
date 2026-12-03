@@ -4581,7 +4581,14 @@ export const cardEffects = {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
       if (!(yield* lookAtFoeHand(c))) return;
-      if (!c.g.hasOngoing(c.me)) return;
+      if (!c.g.hasOngoing(c.me)) {
+        yield c.g.askCards(c.me, "promptLookHand", hand, {
+          min: 0,
+          max: 0,
+          skip: "gameLookDone",
+        });
+        return;
+      }
       const [pick] = yield c.g.askCards(c.me, "promptStolenPick", hand, {
         min: 1,
         max: 1,
