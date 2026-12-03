@@ -29,7 +29,7 @@
               :class="{ 'is-on': type === tp.key }"
               @click="type = tp.key"
             >
-              {{ tp.icon }} {{ L.types[tp.key] }}
+              <AppIcon :name="tp.icon" /> {{ L.types[tp.key] }}
             </button>
           </div>
 
@@ -130,6 +130,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useDraftState } from "../composables/useDraftState";
@@ -227,9 +228,9 @@ const dict = {
 const L = computed(() => dict[lang.value] || dict.en);
 
 const types = [
-  { key: "bug", icon: "🐞" },
-  { key: "idea", icon: "💡" },
-  { key: "other", icon: "💬" },
+  { key: "bug", icon: "ladybug" },
+  { key: "idea", icon: "light-bulb" },
+  { key: "other", icon: "talk" },
 ];
 const sections = [
   "home",

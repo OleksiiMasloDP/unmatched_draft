@@ -12,10 +12,10 @@
           :href="SUPPORT.monobank"
           target="_blank"
           rel="noopener"
-          >🐱 {{ T.jar }}</a
+          ><AppIcon name="cat" /> {{ T.jar }}</a
         >
         <button type="button" class="sb-btn" @click="openSupport()">
-          ❤ {{ T.more }}
+          <AppIcon name="hearts" /> {{ T.more }}
         </button>
       </div>
     </div>
@@ -23,6 +23,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useSupport } from "../composables/useSupport";

@@ -26,17 +26,21 @@
         </div>
         <div class="rpick-body">
           <div class="rpick-stats">
-            <span class="rpick-chip is-hp">❤ {{ hero.hp }}</span>
+            <span class="rpick-chip is-hp"
+              ><AppIcon name="hearts" /> {{ hero.hp }}</span
+            >
             <span class="rpick-chip"
               ><RogueIcon name="foot" metal="bronze" size="1.1em" />
               {{ hero.move }}</span
             >
             <span class="rpick-chip">
-              {{ hero.attack === "melee" ? "⚔️" : "🏹" }}
+              <AppIcon
+                :name="hero.attack === 'melee' ? 'crossed-swords' : 'bow-arrow'"
+              />
               {{ t("packAttack" + capitalized(hero.attack)) }}
             </span>
             <span v-if="hero.sidekick" class="rpick-chip">
-              🛡 {{ hero.sidekick.name }}
+              <AppIcon name="shield" /> {{ hero.sidekick.name }}
             </span>
           </div>
           <div class="rpick-passive">
@@ -53,6 +57,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { reactive } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import RogueIcon from "./RogueIcon.vue";

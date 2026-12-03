@@ -9,7 +9,9 @@
         <div class="bt-bar">
           <i :style="{ width: progress + '%' }"></i>
         </div>
-        <span class="bt-count"> {{ answeredCount }} · 🔥 {{ streak }} </span>
+        <span class="bt-count">
+          {{ answeredCount }} · <AppIcon name="flame" /> {{ streak }}
+        </span>
       </div>
 
       <div class="bt-filters">
@@ -48,7 +50,9 @@
           <span class="bt-tag">{{ L["kind_" + current.kind] }}</span>
           <span v-if="current.blunder" class="bt-flag">{{ L.blunder }}</span>
 
-          <div v-if="current.kind === 'tactic'" class="bt-art">🧠</div>
+          <div v-if="current.kind === 'tactic'" class="bt-art">
+            <AppIcon name="brain" size="1em" />
+          </div>
           <div
             v-else-if="current.kind === 'hero' || current.kind === 'plan'"
             class="bt-hero"
@@ -72,8 +76,10 @@
                 :class="{ me: side === current.pos.seat }"
               >
                 <b>{{ heroName(current.pos.players[side].heroId) }}</b>
-                ❤ {{ current.pos.players[side].hp }} · 🂠
-                {{ current.pos.players[side].handCount }} · 📚
+                <AppIcon name="hearts" /> {{ current.pos.players[side].hp }} ·
+                <AppIcon name="poker-hand" />
+                {{ current.pos.players[side].handCount }} ·
+                <AppIcon name="book-pile" />
                 {{ current.pos.players[side].deckCount }}
               </span>
             </div>
@@ -201,6 +207,7 @@
 </template>
 
 <script setup>
+import AppIcon from "../AppIcon.vue";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { everyHero } from "../../packDraftData";

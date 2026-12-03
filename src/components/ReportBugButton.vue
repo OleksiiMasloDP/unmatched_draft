@@ -1,11 +1,12 @@
 <template>
   <button type="button" class="report-bug" @click="openFeedback({ section })">
-    <span class="report-bug-icon">🐞</span>
+    <span class="report-bug-icon"><AppIcon name="ladybug" /></span>
     <span>{{ lang === "ua" ? "Повідомити про баг" : "Report a bug" }}</span>
   </button>
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useFeedback } from "../composables/useFeedback";
 

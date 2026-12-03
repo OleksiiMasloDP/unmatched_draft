@@ -29,7 +29,9 @@
     <section v-if="streak" class="sf-card">
       <h3 class="sf-h">{{ L.winStreak }}</h3>
       <div class="sf-body">
-        <div class="sf-icon" :class="{ off: !streak.cur }">🔥</div>
+        <div class="sf-icon" :class="{ off: !streak.cur }">
+          <AppIcon name="flame" size="34px" />
+        </div>
         <div class="sf-text">
           <b class="sf-big">{{ streak.cur }}</b>
           <span class="sf-sub">{{ L.streakWins }}</span>
@@ -44,6 +46,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 defineProps({
   sign: { type: Object, default: null },
   streak: { type: Object, default: null },

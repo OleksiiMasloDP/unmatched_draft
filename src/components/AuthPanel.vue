@@ -30,7 +30,7 @@
         </div>
         <ul class="pn-rows">
           <li v-for="row in C.rows" :key="row[1]">
-            <span class="pn-ico">{{ row[0] }}</span>
+            <span class="pn-ico"><AppIcon :name="row[0]" /></span>
             <span
               ><strong>{{ row[1] }}</strong
               ><small>{{ row[2] }}</small></span
@@ -55,7 +55,7 @@
       <template v-else-if="variant === 3">
         <ol class="pn3">
           <li v-for="step in C.steps" :key="step[1]">
-            <span class="pn3-dot">{{ step[0] }}</span>
+            <span class="pn3-dot"><AppIcon :name="step[0]" /></span>
             <span
               ><strong>{{ step[1] }}</strong
               ><small>{{ step[2] }}</small></span
@@ -154,7 +154,7 @@
       <template v-else>
         <div class="pn10">
           <div v-for="slot in C.slots" :key="slot[1]" class="pn10-slot">
-            <span>{{ slot[0] }}</span>
+            <span><AppIcon :name="slot[0]" /></span>
             <strong>{{ slot[1] }}</strong>
           </div>
         </div>
@@ -172,6 +172,7 @@
 <script setup>
 import { computed } from "vue";
 import RogueIcon from "./RogueIcon.vue";
+import AppIcon from "./AppIcon.vue";
 import { useDraftState } from "../composables/useDraftState";
 import { cardUrls, portraitUrls } from "./authAssets";
 
@@ -212,12 +213,16 @@ const dict = {
       lead: "Один безкоштовний акаунт зберігає прогрес і синхронізує його між телефоном і комп'ютером.",
       rows: [
         [
-          "☁️",
+          "cloud-upload",
           "Хмарна синхронізація",
           "Драфти, формати й колоди на будь-якому пристрої",
         ],
-        ["🗡", "Забіги Роуглайку", "Продовжуйте забіг з того ж місця"],
-        ["🔒", "Приватно", "Ваші дані бачите лише ви"],
+        [
+          "plain-dagger",
+          "Забіги Роуглайку",
+          "Продовжуйте забіг з того ж місця",
+        ],
+        ["padlock", "Приватно", "Ваші дані бачите лише ви"],
       ],
     },
     2: {
@@ -241,16 +246,16 @@ const dict = {
       lead: "Ви починаєте на одному пристрої й спокійно закінчуєте на іншому.",
       steps: [
         [
-          "🏠",
+          "house",
           "Вдома, за комп'ютером",
           "Збираєте власний формат і починаєте драфт",
         ],
         [
-          "🚌",
+          "bus",
           "У дорозі, з телефона",
           "Відкриваєте той самий драфт і продовжуєте",
         ],
-        ["🌙", "Увечері", "Добираєте забіг Роуглайку з місця, де зупинилися"],
+        ["moon", "Увечері", "Добираєте забіг Роуглайку з місця, де зупинилися"],
       ],
     },
     4: {
@@ -326,12 +331,12 @@ const dict = {
       title: "Ваш інвентар у хмарі",
       lead: "Створіть акаунт, і ці слоти будуть із вами всюди.",
       slots: [
-        ["🗂", "Драфти"],
-        ["⚙️", "Формати"],
-        ["🃏", "Колоди"],
-        ["🗡", "Забіги"],
-        ["📜", "Історія"],
-        ["🌐", "Будь-який пристрій"],
+        ["files", "Драфти"],
+        ["cog", "Формати"],
+        ["card-pickup", "Колоди"],
+        ["plain-dagger", "Забіги"],
+        ["scroll-unfurled", "Історія"],
+        ["world", "Будь-який пристрій"],
       ],
       caption: "Безкоштовно, займає десять секунд.",
     },
@@ -361,9 +366,13 @@ const dict = {
       title: "Your drafts, everywhere",
       lead: "One free account keeps your progress safe and in sync between phone and computer.",
       rows: [
-        ["☁️", "Cloud sync", "Drafts, formats and decks on any device"],
-        ["🗡", "Roguelike runs", "Continue a run where you stopped"],
-        ["🔒", "Private", "Only you can see your data"],
+        [
+          "cloud-upload",
+          "Cloud sync",
+          "Drafts, formats and decks on any device",
+        ],
+        ["plain-dagger", "Roguelike runs", "Continue a run where you stopped"],
+        ["padlock", "Private", "Only you can see your data"],
       ],
     },
     2: {
@@ -387,13 +396,13 @@ const dict = {
       lead: "Start on one device, calmly finish on another.",
       steps: [
         [
-          "🏠",
+          "house",
           "At home, on the computer",
           "Build a custom format and start a draft",
         ],
-        ["🚌", "On the go, on the phone", "Open the same draft and carry on"],
+        ["bus", "On the go, on the phone", "Open the same draft and carry on"],
         [
-          "🌙",
+          "moon",
           "In the evening",
           "Pick up a roguelike run exactly where you left it",
         ],
@@ -472,12 +481,12 @@ const dict = {
       title: "Your inventory in the cloud",
       lead: "Create an account and these slots follow you everywhere.",
       slots: [
-        ["🗂", "Drafts"],
-        ["⚙️", "Formats"],
-        ["🃏", "Decks"],
-        ["🗡", "Runs"],
-        ["📜", "History"],
-        ["🌐", "Any device"],
+        ["files", "Drafts"],
+        ["cog", "Formats"],
+        ["card-pickup", "Decks"],
+        ["plain-dagger", "Runs"],
+        ["scroll-unfurled", "History"],
+        ["world", "Any device"],
       ],
       caption: "Free, takes ten seconds.",
     },

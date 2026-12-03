@@ -3,7 +3,7 @@
     <div class="disclaimer-content">
       <div class="d-flex">
         <div class="disclaimer-header">
-          <span class="disclaimer-icon">💡</span>
+          <span class="disclaimer-icon"><AppIcon name="light-bulb" /></span>
           <h4>{{ t(titleKey) }}</h4>
         </div>
         <button class="disclaimer-close-btn" @click="dismissBanner">
@@ -18,6 +18,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { ref, onMounted } from "vue";
 import { useDraftState } from "../composables/useDraftState.js";
 

@@ -23,7 +23,7 @@
       </p>
 
       <div v-if="showInfoPopover" class="custom-info-popover engine-inner-mb">
-        💡 {{ t("infoBanner") }}
+        <AppIcon name="light-bulb" /> {{ t("infoBanner") }}
       </div>
 
       <div v-if="banRecommendation" class="rec-box">
@@ -97,7 +97,7 @@
         </div>
 
         <div v-if="getThreatData(char).isThreat" class="threat-badge">
-          ⚠️ {{ t("ghostThreat") || "Загроза" }}
+          <AppIcon name="hazard-sign" /> {{ t("ghostThreat") || "Загроза" }}
         </div>
 
         <div class="char-name">
@@ -140,7 +140,7 @@
       </p>
 
       <div v-if="showInfoPopover" class="custom-info-popover engine-inner-mb">
-        💡 {{ t("infoBanner") }}
+        <AppIcon name="light-bulb" /> {{ t("infoBanner") }}
       </div>
 
       <div v-if="banRecommendation" class="rec-box">
@@ -195,6 +195,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { useDraftState } from "../composables/useDraftState";
 import { trackProceedToMaps } from "@/utils/gaAnalytics";
 import MatchupList from "./MatchupList.vue";

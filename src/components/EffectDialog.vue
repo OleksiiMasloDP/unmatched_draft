@@ -8,7 +8,7 @@
         :aria-label="t('combatHide')"
         @click="emit('close')"
       >
-        {{ blocking ? "👁" : "✕" }}
+        <AppIcon v-if="blocking" name="eyeball" /><template v-else>✕</template>
       </button>
 
       <CombatPopup
@@ -113,6 +113,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { getCard } from "../gameDecks";

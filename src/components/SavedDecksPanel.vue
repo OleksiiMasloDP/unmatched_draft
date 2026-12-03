@@ -67,7 +67,9 @@
               :title="t('packDeckDelete')"
               @click="onDelete(deck.id)"
             >
-              {{ pendingId === deck.id ? t("formatsDeleteConfirm") : "🗑" }}
+              <template v-if="pendingId === deck.id">{{
+                t("formatsDeleteConfirm")
+              }}</template><AppIcon v-else name="trash-can" />
             </button>
           </template>
         </div>
@@ -77,6 +79,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useSavedDecks } from "../composables/useSavedDecks";

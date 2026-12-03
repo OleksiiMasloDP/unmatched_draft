@@ -238,7 +238,7 @@
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title fw-bold text-white">
-              ⚠️ {{ t("formatLeaveTitle") }}
+              <AppIcon name="hazard-sign" /> {{ t("formatLeaveTitle") }}
             </h5>
           </div>
           <div class="modal-body">
@@ -267,6 +267,7 @@
 </template>
 
 <script setup>
+import AppIcon from "../AppIcon.vue";
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useRouter, onBeforeRouteLeave } from "vue-router";
 import { useDraftState } from "../../composables/useDraftState.js";

@@ -20,7 +20,7 @@
       <p class="engine-sub-desc engine-inner-mb">{{ t("engineDesc") }}</p>
 
       <div v-if="showInfo" class="custom-info-popover engine-inner-mb">
-        💡 {{ t("ladderStrategyDesc") }}
+        <AppIcon name="light-bulb" /> {{ t("ladderStrategyDesc") }}
       </div>
 
       <section class="strategy-section is-recommended">
@@ -121,6 +121,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 

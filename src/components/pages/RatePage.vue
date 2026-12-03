@@ -10,7 +10,9 @@
         <span
           >{{ L.left }}: <b>{{ pool.length }}</b></span
         >
-        <span v-if="locked" class="rt-lockinfo"> 🔒 {{ locked.name }} </span>
+        <span v-if="locked" class="rt-lockinfo">
+          <AppIcon name="padlock" /> {{ locked.name }}
+        </span>
       </div>
 
       <div v-if="pair" class="rt-stage">
@@ -23,7 +25,7 @@
               :title="L.lock"
               @click="toggleLock(pair[0])"
             >
-              {{ isLocked(pair[0]) ? "🔒" : "🔓" }}
+              <AppIcon :name="isLocked(pair[0]) ? 'padlock' : 'padlock-open'" />
             </button>
             <img :src="pair[0].image" :alt="pair[0].name" />
             <b>{{ pair[0].name }}</b>
@@ -37,7 +39,7 @@
               :title="L.lock"
               @click="toggleLock(pair[1])"
             >
-              {{ isLocked(pair[1]) ? "🔒" : "🔓" }}
+              <AppIcon :name="isLocked(pair[1]) ? 'padlock' : 'padlock-open'" />
             </button>
             <img :src="pair[1].image" :alt="pair[1].name" />
             <b>{{ pair[1].name }}</b>
@@ -97,6 +99,7 @@
 </template>
 
 <script setup>
+import AppIcon from "../AppIcon.vue";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import {

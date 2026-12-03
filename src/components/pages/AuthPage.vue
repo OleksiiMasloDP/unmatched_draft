@@ -200,16 +200,16 @@ const dict = {
     lead: "One free account keeps your progress safe and in sync between phone and computer.",
     perks: [
       {
-        icon: "☁️",
+        icon: "cloud-upload",
         title: "Cloud sync",
         text: "Drafts, formats and decks on any device",
       },
       {
-        icon: "🗡",
+        icon: "plain-dagger",
         title: "Roguelike runs",
         text: "Continue a run where you stopped",
       },
-      { icon: "🔒", title: "Private", text: "Only you can see your data" },
+      { icon: "padlock", title: "Private", text: "Only you can see your data" },
     ],
     tabSignin: "Sign in",
     tabSignup: "Sign up",
@@ -255,16 +255,16 @@ const dict = {
     lead: "Один безкоштовний акаунт зберігає прогрес і синхронізує його між телефоном і комп'ютером.",
     perks: [
       {
-        icon: "☁️",
+        icon: "cloud-upload",
         title: "Хмарна синхронізація",
         text: "Драфти, формати й колоди на будь-якому пристрої",
       },
       {
-        icon: "🗡",
+        icon: "plain-dagger",
         title: "Забіги Роуглайку",
         text: "Продовжуйте забіг з того ж місця",
       },
-      { icon: "🔒", title: "Приватно", text: "Ваші дані бачите лише ви" },
+      { icon: "padlock", title: "Приватно", text: "Ваші дані бачите лише ви" },
     ],
     tabSignin: "Вхід",
     tabSignup: "Реєстрація",

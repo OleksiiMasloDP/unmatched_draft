@@ -6,7 +6,7 @@
     <div class="generator-panel">
       <div class="generator-actions">
         <button class="btn-generate" @click="generateBalancedMatchup">
-          🎲 {{ t("matchupGenerateBtn") }}
+          <AppIcon name="rolling-dices" /> {{ t("matchupGenerateBtn") }}
         </button>
         <button class="btn-collection-toggle" @click="collectionToggle">
           {{
@@ -250,6 +250,7 @@
 </template>
 
 <script setup>
+import AppIcon from "../AppIcon.vue";
 import { ref, computed } from "vue";
 import { useDraftState } from "../../composables/useDraftState.js";
 import Disclaimer from "../Disclaimer.vue";

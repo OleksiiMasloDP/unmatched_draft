@@ -21,7 +21,9 @@
 
     <div v-if="open" class="combat">
       <div class="combat-head">
-        <span class="combat-title">⚔ {{ t("gameReveal") }}</span>
+        <span class="combat-title"
+          ><AppIcon name="crossed-swords" /> {{ t("gameReveal") }}</span
+        >
         <span class="combat-stage">{{ stageText }}</span>
         <button
           type="button"
@@ -62,7 +64,7 @@
               </div>
               <div class="combat-hero">{{ side.fighter.name }}</div>
               <div class="combat-hp">
-                <span class="combat-heart">❤</span>
+                <span class="combat-heart"><AppIcon name="hearts" /></span>
                 {{ side.fighter.hp }}
                 <span v-if="side.fighter.maxHp > 1" class="combat-hp-max"
                   >/ {{ side.fighter.maxHp }}</span
@@ -100,7 +102,9 @@
               class="combat-spidey-badge"
               :title="t('combatSpidey').replace('{n}', combat.announcedValue)"
             >
-              <span class="combat-spidey-icon">🕷</span>
+              <span class="combat-spidey-icon"
+                ><AppIcon name="spider-alt"
+              /></span>
               <span class="combat-spidey-num">{{ combat.announcedValue }}</span>
             </div>
           </div>
@@ -126,13 +130,14 @@
               {{ t("combatTerrain") }}
             </span>
             <span v-if="combat.boost[side.player]" class="combat-tag is-boost">
-              ⚡ {{ t("combatBoosted") }}
+              <AppIcon name="power-lightning" /> {{ t("combatBoosted") }}
             </span>
             <span
               v-if="combat.token && combat.token[side.player]"
               class="combat-tag is-boost"
             >
-              🎯 {{ t("token_" + combat.token[side.player]) }} +{{
+              <AppIcon name="target-arrows" />
+              {{ t("token_" + combat.token[side.player]) }} +{{
                 TOKENS[combat.token[side.player]].value
               }}
             </span>
@@ -166,7 +171,7 @@
       </div>
 
       <p v-if="combat.announcedValue != null" class="combat-spidey">
-        <span class="combat-spidey-icon">🕷</span>
+        <span class="combat-spidey-icon"><AppIcon name="spider-alt" /></span>
         <span>{{
           t("combatSpidey").replace("{n}", combat.announcedValue)
         }}</span>
@@ -176,6 +181,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { getCard, getHero } from "../gameDecks";

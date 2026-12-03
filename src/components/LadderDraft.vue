@@ -35,7 +35,7 @@
           </div>
 
           <div v-if="threatById.get(row.char.id).isThreat" class="threat-badge">
-            ⚠️ {{ t("ghostThreat") }}
+            <AppIcon name="hazard-sign" /> {{ t("ghostThreat") }}
           </div>
 
           <div class="char-name">
@@ -62,6 +62,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import MatchupList from "./MatchupList.vue";

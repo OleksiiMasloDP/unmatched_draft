@@ -44,9 +44,10 @@
         </div>
         <div class="br-ava" :class="{ won: !row.win }">
           <img v-if="foePic" class="br-face" :src="foePic" alt="" />
-          <span v-else class="br-face br-ph">{{
-            row.foeId ? initial(foeNick) : "🤖"
-          }}</span>
+          <span v-else class="br-face br-ph">
+            <template v-if="row.foeId">{{ initial(foeNick) }}</template>
+            <AppIcon v-else name="robot-golem" />
+          </span>
           <img
             v-if="theirs.image"
             class="br-hero"
@@ -60,11 +61,17 @@
     <div class="br-foot">
       <span class="br-res">{{ row.win ? L.win : L.loss }}</span>
       <span v-if="hasHp" class="br-hp">
-        <span v-if="row.win" class="br-cup">🏆</span>
-        <span :class="{ dead: !row.hpLeft }">{{ hp(row.hpLeft) }}</span>
+        <AppIcon v-if="row.win" class="br-cup" name="trophy" />
+        <span :class="{ dead: !row.hpLeft }"
+          ><AppIcon :name="row.hpLeft ? 'hearts' : 'skull-crossed-bones'" />
+          {{ row.hpLeft || 0 }}</span
+        >
         <i>v</i>
-        <span :class="{ dead: !row.foeHpLeft }">{{ hp(row.foeHpLeft) }}</span>
-        <span v-if="!row.win" class="br-cup">🏆</span>
+        <span :class="{ dead: !row.foeHpLeft }"
+          ><AppIcon :name="row.foeHpLeft ? 'hearts' : 'skull-crossed-bones'" />
+          {{ row.foeHpLeft || 0 }}</span
+        >
+        <AppIcon v-if="!row.win" class="br-cup" name="trophy" />
       </span>
       <span v-if="moveText" class="br-move">{{ moveText }}</span>
     </div>
@@ -72,6 +79,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { getMap } from "../gameMaps";
 import { resolveHero } from "../profile/heroLookup";
@@ -110,7 +118,6 @@ const moveText = computed(() => {
   if (props.row.first === null || props.row.first === undefined) return "";
   return props.row.first ? props.L.firstShort : props.L.secondShort;
 });
-const hp = (n) => (n ? `❤ ${n}` : "☠ 0");
 const initial = (text) =>
   String(text || "?")
     .charAt(0)

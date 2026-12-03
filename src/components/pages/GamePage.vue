@@ -121,7 +121,7 @@
                 :title="t('gameRandom')"
                 @click.stop="randomDeck(player)"
               >
-                🎲
+                <AppIcon name="rolling-dices" />
               </button>
             </div>
           </template>
@@ -147,7 +147,7 @@
               class="gs-random"
               @click="randomDeck(pickFor)"
             >
-              <span>🎲</span> {{ t("gameRandom") }}
+              <AppIcon name="rolling-dices" /> {{ t("gameRandom") }}
             </button>
             <input
               v-model="deckSearch[pickFor]"
@@ -202,14 +202,6 @@
         </div>
 
         <div class="gs-foot">
-          <button
-            v-if="canGoBack"
-            type="button"
-            class="gs-back"
-            @click="backToFormat"
-          >
-            ← <span class="gs-txt">{{ t("gameBackFormat") }}</span>
-          </button>
           <template v-if="online">
             <button
               class="btn btn-primary btn-sm action-btn"
@@ -228,7 +220,7 @@
               :disabled="!game.lobby.p1 || !game.lobby.p2"
               @click="startOnlineGame"
             >
-              {{ t("tossRoll") }}
+              {{ t("gameNextMap") }} →
             </button>
             <span v-else class="game-prompt-line">{{
               t("onlineWaitHost")
@@ -239,7 +231,7 @@
             class="btn btn-success action-btn gs-go"
             @click="onStart"
           >
-            🎲 {{ t("tossRoll") }}
+            {{ t("gameNextMap") }} →
           </button>
         </div>
       </div>
@@ -261,7 +253,7 @@
                 :src="pickedMap.image"
                 :alt="pickedMap.name"
               />
-              <span v-else class="ms-wait">🗺️</span>
+              <AppIcon v-else class="ms-wait" name="treasure-map" size="48px" />
             </div>
             <div class="ms-info">
               <b>{{ pickedMap ? pickedMap.name : t("gameMapLabel") }}</b>
@@ -303,7 +295,7 @@
                   :title="t('gameRandom')"
                   @click="randomMap"
                 >
-                  <span>🎲</span>
+                  <AppIcon name="rolling-dices" />
                   <span class="gs-txt">{{ t("gameRandom") }}</span>
                 </button>
                 <button
@@ -546,7 +538,7 @@
           :aria-label="t('combatHide')"
           @click="floatHidden = true"
         >
-          👁
+          <AppIcon name="eyeball" />
         </button>
       </p>
       <p
@@ -559,6 +551,10 @@
           class="game-hint"
           :class="{ 'is-spidey': handPrompt.hint.key === 'promptSpideySense' }"
         >
+          <AppIcon
+            v-if="handPrompt.hint.key === 'promptSpideySense'"
+            name="spider-alt"
+          />
           {{ t(handPrompt.hint.key).replace("{n}", handPrompt.hint.n) }}
         </span>
         <button
@@ -578,7 +574,7 @@
           :aria-label="t('combatHide')"
           @click="floatHidden = true"
         >
-          👁
+          <AppIcon name="eyeball" />
         </button>
       </p>
       <button
@@ -587,7 +583,7 @@
         class="modal-peek"
         @click="floatHidden = false"
       >
-        👁 {{ t("gameShowPopup") }}
+        <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
 
       <div class="game-layout">
@@ -614,7 +610,7 @@
           <div class="game-player-name">{{ playerTag(player) }}</div>
           <div class="game-player-hero">{{ heroOf(player).name }}</div>
           <div class="game-player-hp">
-            <span class="game-hp-icon">❤</span>
+            <span class="game-hp-icon"><AppIcon name="hearts" /></span>
             <span class="game-hp-value">{{ game.players[player].hp }}</span>
             <span class="game-hp-max">/ {{ game.players[player].maxHp }}</span>
           </div>
@@ -668,14 +664,15 @@
               :key="kid.id"
               class="game-sidekick-hp"
             >
-              ❤ {{ kid.hp
+              <AppIcon name="hearts" /> {{ kid.hp
               }}<template v-if="kid.maxHp > 1">/{{ kid.maxHp }}</template>
             </span>
             <span
               v-if="!game.players[player].sidekicks.length"
               class="game-sidekick-hp is-down"
             >
-              {{ heroOf(player).sidekick.summon ? "—" : "✝" }}
+              <template v-if="heroOf(player).sidekick.summon">—</template>
+              <AppIcon v-else name="tombstone" />
             </span>
           </div>
           <div
@@ -706,7 +703,8 @@
             @keydown.enter="logCardView = getCard(game.players[player].ongoing)"
           >
             <span class="game-sidekick-name">
-              ♾ {{ getCard(game.players[player].ongoing).name }}
+              <AppIcon name="infinity" />
+              {{ getCard(game.players[player].ongoing).name }}
             </span>
             <span class="game-sidekick-hp">{{ t("gameOngoing") }}</span>
           </div>
@@ -781,7 +779,7 @@
             @keydown.enter="abilityView = 'hero'"
           >
             <span class="game-sidekick-name">
-              🔥 {{ game.players[player].heat }} / 3
+              <AppIcon name="flame" /> {{ game.players[player].heat }} / 3
             </span>
             <span class="game-sidekick-hp">{{ t("gameHeat") }}</span>
           </div>
@@ -934,7 +932,10 @@
             v-else-if="heroOf(player).id === 'little-red'"
             class="game-sidekick"
           >
-            <span class="game-sidekick-name">{{ t(basketLabel(player)) }}</span>
+            <span class="game-sidekick-name">
+              <AppIcon v-if="basketIcon(player)" :name="basketIcon(player)" />
+              {{ t(basketLabel(player)) }}
+            </span>
             <span class="game-sidekick-hp">{{ t("gameBasket") }}</span>
           </div>
           <div
@@ -1009,14 +1010,16 @@
             class="game-sidekick"
           >
             <span class="game-sidekick-name">
-              🪙 {{ game.players[player].coins }}
+              <AppIcon name="two-coins" /> {{ game.players[player].coins }}
             </span>
           </div>
           <div
             v-else-if="heroOf(opponentOf(player))?.id === 'blackbeard'"
             class="game-sidekick"
           >
-            <span class="game-sidekick-name"> 🪙 {{ game.treasury }} </span>
+            <span class="game-sidekick-name">
+              <AppIcon name="two-coins" /> {{ game.treasury }}
+            </span>
             <span class="game-sidekick-hp">{{ t("gameTreasury") }}</span>
           </div>
           <button
@@ -1025,7 +1028,7 @@
             class="game-suit"
             @click="suitView = player"
           >
-            <span class="game-suit-icon">🛡</span>
+            <span class="game-suit-icon"><AppIcon name="shield" /></span>
             <span class="game-suit-title">{{ t("gameSuit") }}</span>
             <span class="game-suit-count">
               {{ (game.players[player].suit || []).length }}
@@ -1033,7 +1036,7 @@
           </button>
           <div class="game-counters">
             <div class="game-counter" :title="t('gameHand')">
-              <span class="game-counter-icon">🖐</span>
+              <span class="game-counter-icon"><AppIcon name="hand" /></span>
               <span class="game-counter-value">
                 {{ game.players[player].hand.length }}
               </span>
@@ -1045,11 +1048,16 @@
               :title="t('gameViewDeck')"
               @click="deckView = player"
             >
-              <span class="game-counter-icon">📚</span>
+              <span class="game-counter-icon"
+                ><AppIcon name="book-pile"
+              /></span>
               <span class="game-counter-value">
                 {{ game.players[player].deck.length }}
               </span>
-              <span class="game-counter-label">{{ t("gameDeck") }} 🔍</span>
+              <span class="game-counter-label"
+                >{{ t("gameDeck") }}
+                <AppIcon name="magnifying-glass" size="0.9em"
+              /></span>
             </button>
             <button
               type="button"
@@ -1057,12 +1065,15 @@
               :title="t('gameViewDiscard')"
               @click="discardView = player"
             >
-              <span class="game-counter-icon">🗑</span>
+              <span class="game-counter-icon"
+                ><AppIcon name="trash-can"
+              /></span>
               <span class="game-counter-value">
                 {{ game.players[player].discard.length }}
               </span>
               <span class="game-counter-label">
-                {{ t("gameDiscard") }} 🔍
+                {{ t("gameDiscard") }}
+                <AppIcon name="magnifying-glass" size="0.9em" />
               </span>
             </button>
           </div>
@@ -1112,7 +1123,9 @@
             class="game-log-btn"
             @click="historyOpen = true"
           >
-            <span class="game-log-btn-icon">📜</span>
+            <span class="game-log-btn-icon"
+              ><AppIcon name="scroll-unfurled"
+            /></span>
             {{ t("gameLog") }}
             <span class="game-log-btn-count">{{ game.log.length }}</span>
           </button>
@@ -1755,7 +1768,7 @@
         class="modal-peek"
         @click="modalHidden = false"
       >
-        👁 {{ t("gameShowPopup") }}
+        <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
       <button
         v-else-if="effectHidden && effectEntry && !needsPass"
@@ -1763,7 +1776,7 @@
         class="modal-peek"
         @click="effectHidden = false"
       >
-        👁 {{ t("gameShowPopup") }}
+        <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
       <EffectDialog
         v-if="effectVisible"
@@ -1889,7 +1902,7 @@
                   <div class="kidpick-info">
                     <span class="kidpick-name">{{ option.name }}</span>
                     <span class="kidpick-stats">
-                      ❤ {{ option.hp }} ·
+                      <AppIcon name="hearts" /> {{ option.hp }} ·
                       {{
                         t(
                           option.attack === "melee"
@@ -1942,11 +1955,12 @@
         </div>
       </div>
     </template>
-    <GameChat v-if="(online || fakeData) && !game.bot" />
+    <GameChat v-if="online && game.phase !== 'setup'" />
   </div>
 </template>
 
 <script setup>
+import AppIcon from "../AppIcon.vue";
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
 import GameHistory from "../GameHistory.vue";
 import GameChat from "../GameChat.vue";
@@ -2025,6 +2039,12 @@ const basketLabel = (player) => {
         knife: "gameBasketKnife",
       }[item]
     : "gameBasketNone";
+};
+
+const basketIcon = (player) => {
+  const pile = game.players[player]?.discard || [];
+  const item = pile.length ? getCard(pile[pile.length - 1])?.emblem : null;
+  return { wolf: "wolf-head", rose: "rose", knife: "plain-dagger" }[item] || "";
 };
 
 const moveBonus = (player) =>
@@ -5330,10 +5350,6 @@ function onResultAction() {
   .game-hint.is-spidey {
     font-size: 12.5px;
   }
-}
-
-.game-hint.is-spidey::before {
-  content: "🕷 ";
 }
 
 /* ---------- кнопки в рядку підказки ---------- */

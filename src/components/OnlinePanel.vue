@@ -14,7 +14,7 @@
         :class="{ 'is-selected': mode === 'online' }"
         @click="chooseMode('online')"
       >
-        <span class="mode-icon">🌐</span>
+        <span class="mode-icon"><AppIcon name="world" /></span>
         <span class="mode-name">{{ t("modeOnlineTitle") }}</span>
         <span class="mode-desc">{{ t("modeOnlineDesc") }}</span>
       </button>
@@ -24,7 +24,7 @@
         :class="{ 'is-selected': mode === 'local' }"
         @click="chooseMode('local')"
       >
-        <span class="mode-icon">🖥</span>
+        <span class="mode-icon"><AppIcon name="pc" /></span>
         <span class="mode-name">{{ t("modeLocalTitle") }}</span>
         <span class="mode-desc">{{ t("modeLocalDesc") }}</span>
       </button>
@@ -34,7 +34,7 @@
         :class="{ 'is-selected': mode === 'bot' }"
         @click="chooseMode('bot')"
       >
-        <span class="mode-icon">🤖</span>
+        <span class="mode-icon"><AppIcon name="robot-golem" /></span>
         <span class="mode-name">{{ t("modeBotTitle") }}</span>
         <span class="mode-desc">{{ t("modeBotDesc") }}</span>
       </button>
@@ -94,6 +94,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useDraftState } from "../composables/useDraftState";

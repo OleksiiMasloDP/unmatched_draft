@@ -23,12 +23,12 @@
                 target="_blank"
                 rel="noopener"
               >
-                <span class="sp-icon">{{ item.icon }}</span>
+                <span class="sp-icon"><AppIcon :name="item.icon" /></span>
                 <span class="sp-name">{{ L.methods[item.key] }}</span>
                 <span class="sp-go">→</span>
               </a>
               <button v-else type="button" class="sp-item" @click="copy(item)">
-                <span class="sp-icon">{{ item.icon }}</span>
+                <span class="sp-icon"><AppIcon :name="item.icon" /></span>
                 <span class="sp-name">
                   {{ L.methods[item.key] }}
                   <small>{{ item.value }}</small>
@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useSupport } from "../composables/useSupport";
@@ -93,11 +94,11 @@ const TEXT = {
 const L = computed(() => TEXT[lang.value] || TEXT.en);
 
 const KINDS = [
-  { key: "monobank", type: "link", icon: "🐱" },
-  { key: "card", type: "copy", icon: "💳" },
-  { key: "paypal", type: "link", icon: "🅿️" },
-  { key: "kofi", type: "link", icon: "☕" },
-  { key: "usdt", type: "copy", icon: "🪙" },
+  { key: "monobank", type: "link", icon: "cat" },
+  { key: "card", type: "copy", icon: "wallet" },
+  { key: "paypal", type: "link", icon: "pay-money" },
+  { key: "kofi", type: "link", icon: "coffee-cup" },
+  { key: "usdt", type: "copy", icon: "two-coins" },
 ];
 
 const items = computed(() =>

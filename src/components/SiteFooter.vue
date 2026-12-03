@@ -21,7 +21,7 @@
           >{{ l.label }}</router-link
         >
         <button type="button" class="fc-support" @click="openSupport()">
-          ❤ {{ T.support }}
+          <AppIcon name="hearts" /> {{ T.support }}
         </button>
         <button type="button" @click="openFeedback()">{{ T.report }}</button>
       </nav>
@@ -34,6 +34,7 @@
 </template>
 
 <script setup>
+import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useFeedback } from "../composables/useFeedback";

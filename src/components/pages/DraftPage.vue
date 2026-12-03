@@ -262,7 +262,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title fw-bold text-white">
-            ⚠️ {{ t("modalTitle") }}
+            <AppIcon name="hazard-sign" /> {{ t("modalTitle") }}
           </h5>
           <button
             type="button"
@@ -296,6 +296,7 @@
 </template>
 
 <script setup>
+import AppIcon from "../AppIcon.vue";
 import { computed, ref, onMounted, nextTick } from "vue";
 import { useDraftState } from "../../composables/useDraftState.js";
 import CharacterDraft from "../CharacterDraft.vue";
