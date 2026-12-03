@@ -479,6 +479,7 @@ function koscheiNear(player) {
 }
 let effectOwner = null;
 let voluntaryDiscard = false;
+let noWildfire = false;
 
 const hexed = (player) =>
   Boolean(
@@ -1069,7 +1070,8 @@ function isBurning(id) {
 }
 
 function wildfire(player, id) {
-  if (hero(player)?.id !== "liz-sherman" || !isBurning(id)) return false;
+  if (noWildfire || hero(player)?.id !== "liz-sherman" || !isBurning(id))
+    return false;
   const state = pl(player);
   const index = state.discard.lastIndexOf(id);
   if (index === -1) return false;
@@ -3237,7 +3239,9 @@ function* endTurn() {
       min: excess,
       max: excess,
     });
+    noWildfire = true;
     for (const id of ids) discardFromHand(me, id);
+    noWildfire = false;
   }
   game.redRoomIgnored[me] = false;
   yield* conveyor();
