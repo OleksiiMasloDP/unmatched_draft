@@ -1293,6 +1293,10 @@ function gainAction(count) {
 const regularActions = () =>
   Math.max(0, game.actions - game.freeAttacks.length);
 
+const polymorphed = (player) =>
+  Boolean(pl(player)?.ongoing) &&
+  getCard(pl(player).ongoing)?.key === "polymorphy";
+
 function discardOngoing(player) {
   const id = pl(player).ongoing;
   if (!id) return;
@@ -2460,6 +2464,9 @@ const api = {
     }
   },
   actionsLeft: regularActions,
+  zoneIdsOf: (player, fighter) => [
+    ...active.spaceById.get(fighterSpace(player, fighter)).zones,
+  ],
   zonesOf: (player, fighter) =>
     active.spaceById.get(fighterSpace(player, fighter)).zones.length,
   swapFighters: (player, a, b) => {
@@ -2659,6 +2666,12 @@ const api = {
     pl(player).hand.splice(index, 1);
     shuffleIntoDeck(player, [id]);
   },
+  setHeroHealth: (player, hp) => {
+    pl(player).hp = hp;
+    log("logSetHealth", { player, n: hp });
+  },
+  isHeroFighter: (player, fighter) => isHeroFighter(player, fighter),
+  maneuveredThisTurn: (player) => Boolean(turnFlags.maneuvered[player]),
   stanceOf: (player) => pl(player).stance || null,
   combatDealtThisTurn: (player) => turnFlags.combatDealt[player] || 0,
   sharesZoneWithFoe: (player, fighter, foeFighter) =>
@@ -3250,6 +3263,28 @@ function* endTurn() {
       activeCard = null;
     }
   }
+  if (
+    game.phase === "play" &&
+    polymorphed(me) &&
+    !withFighter(me, "hero", () =>
+      fightersOf(other(me)).some((fighter) =>
+        withFighter(other(me), fighter, () => shared(me, other(me))),
+      ),
+    )
+  ) {
+    discardOngoing(me);
+  }
+  if (
+    game.phase === "play" &&
+    hero(me).id === "philippa" &&
+    pl(me).hand.length < 4 &&
+    pl(me).deck.length > 0 &&
+    (yield askConfirm(me, "promptTwoSteps"))
+  ) {
+    activeCard = hero(me).passive.name;
+    draw(me, Math.min(4 - pl(me).hand.length, pl(me).deck.length));
+    activeCard = null;
+  }
   const excess =
     pl(me).hand.length -
     (pactActive("pact-of-secrecy")
@@ -3354,7 +3389,10 @@ function* maneuverMoves(me, resume = null) {
   }
   const cycling = (fighter) => cycle && fighter === "hero";
   const limitOf = (fighter) =>
-    cycling(fighter) ? 4 : hero(me).move + boostSteps;
+    cycling(fighter)
+      ? 4
+      : (fighter === "hero" && polymorphed(me) ? 5 : hero(me).move) +
+        boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
     stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size > 0;

@@ -38,6 +38,7 @@ import { babaYagaEvents } from "./heroes/babaYaga.js";
 import { lizShermanEvents } from "./heroes/lizSherman.js";
 import { johnHenryEvents } from "./heroes/johnHenry.js";
 import { muhammadAliEvents } from "./heroes/muhammadAli.js";
+import { philippaEvents } from "./heroes/philippa.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -82,4 +83,5 @@ export const heroEvents = [
   ...lizShermanEvents,
   ...johnHenryEvents,
   ...muhammadAliEvents,
+  ...philippaEvents,
 ];

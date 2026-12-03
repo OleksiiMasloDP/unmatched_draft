@@ -154,6 +154,19 @@ function* heroMove(c, steps) {
   c.g.setFighter(c.me, previous);
 }
 
+function* foeMayDiscard(c, title) {
+  const hand = c.g.handOf(c.foe);
+  if (!hand.length) return false;
+  const [id] = yield c.g.askCards(c.foe, title, hand, {
+    min: 0,
+    max: 1,
+    skip: "gameSkip",
+  });
+  if (!id) return false;
+  c.g.discardChosen(c.foe, id);
+  return true;
+}
+
 function* moveCombatFighter(c, steps) {
   const options = [];
   for (const owner of [c.me, c.foe]) {
@@ -3390,6 +3403,182 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  polymorphy: {
+    ongoing: true,
+    *scheme(c) {
+      const options = c.g.freeSpaces();
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+      c.g.placeFighter(
+        c.me,
+        "hero",
+        options.includes(space) ? space : options[0],
+      );
+    },
+  },
+
+  "backup-plan": {
+    *scheme(c) {
+      const pick = yield c.g.askChoice(c.me, "promptBackupPlan", [
+        { value: "health", label: "gameBackupHealth" },
+        { value: "draw", label: "gameBackupDraw" },
+      ]);
+      if (pick === "health") c.g.setHeroHealth(c.me, 5);
+      else c.g.draw(c.me, 3);
+    },
+  },
+
+  "spymaster-s-ruse": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length) {
+        let shown = hand;
+        if (hand.length > 4) {
+          const ids = yield c.g.askCards(c.foe, "promptSpyReveal", hand, {
+            min: 4,
+            max: 4,
+          });
+          shown = ids.length === 4 ? ids : hand.slice(0, 4);
+        }
+        for (const id of shown) c.g.logRevealOwn(c.foe, id);
+        const count = Math.min(2, shown.length);
+        const picked = yield c.g.askCards(c.me, "promptSpyDiscard", shown, {
+          min: count,
+          max: count,
+        });
+        const chosen = picked.length === count ? picked : shown.slice(0, count);
+        for (const id of chosen) c.g.discardFromHand(c.foe, id);
+      }
+      c.g.draw(c.foe, 2);
+    },
+  },
+
+  "blinding-dust": {
+    *after(c) {
+      const hand = c.g.handOf(c.me);
+      const theirs = c.combat.fighters[c.foe];
+      if (!hand.length || c.g.fighterDefeated(c.foe, theirs)) return;
+      const [id] = yield c.g.askCards(c.me, "promptBlindingDust", hand, {
+        min: 0,
+        max: 1,
+        skip: "gameSkip",
+      });
+      if (!id) return;
+      const boost = c.g.cardBoost(id);
+      c.g.discardChosen(c.me, id);
+      if (boost > 0) c.g.damage(c.foe, boost, theirs);
+    },
+  },
+
+  "paralyzing-fetters": {
+    lockFoeValue: () => true,
+  },
+
+  "redanian-plot": {
+    *immediate(c) {
+      if (yield* foeMayDiscard(c, "promptRedanianPlot")) return;
+      c.combat.plot = { ...(c.combat.plot || {}), [c.me]: true };
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.plot?.[c.me]),
+  },
+
+  spellbreaker: {
+    endsTurn: true,
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *after(c) {
+      c.g.endTurnNow();
+    },
+  },
+
+  cunning: {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      if (yield* foeMayDiscard(c, "promptCunning")) return;
+      c.g.damage(c.foe, 2, theirs);
+    },
+  },
+
+  "chain-lightning": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const zones = c.g.zoneIdsOf(c.me, "hero");
+      const hitIn = (zone) =>
+        c.g
+          .fightersOf(c.foe)
+          .filter(
+            (fighter) =>
+              !c.g.fighterDefeated(c.foe, fighter) &&
+              c.g.zoneIdsOf(c.foe, fighter).includes(zone),
+          );
+      let zone = zones[0];
+      const useful = zones.filter((item) => hitIn(item).length);
+      if (useful.length > 1) {
+        const spaces = c.g
+          .fightersOf(c.foe)
+          .filter((fighter) =>
+            useful.some((item) => hitIn(item).includes(fighter)),
+          );
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptChainZone",
+          spaces.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+        );
+        const target = spaces.find(
+          (fighter) => c.g.fighterSpace(c.foe, fighter) === space,
+        );
+        zone =
+          useful.find((item) => target && hitIn(item).includes(target)) ||
+          useful[0];
+        if (target) {
+          const best = useful
+            .filter((item) => hitIn(item).includes(target))
+            .sort((a, b) => hitIn(b).length - hitIn(a).length)[0];
+          if (best) zone = best;
+        }
+      } else if (useful.length) zone = useful[0];
+      for (const fighter of hitIn(zone)) c.g.damage(c.foe, 1, fighter);
+    },
+  },
+
+  "lightning-bolt": {
+    *after(c) {
+      if (c.g.maneuveredThisTurn(c.me)) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const zones = c.g.zoneIdsOf(c.me, "hero");
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        if (
+          c.g.zoneIdsOf(c.foe, fighter).some((zone) => zones.includes(zone))
+        ) {
+          c.g.damage(c.foe, 1, fighter);
+        }
+      }
+    },
+  },
+
+  owlform: {
+    *during(c) {
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const ids = yield c.g.askCards(c.me, "promptOwlform", hand, {
+        min: 0,
+        max: hand.length,
+        skip: "gameSkip",
+      });
+      for (const id of ids) c.g.discardChosen(c.me, id);
+      c.combat.owl = { ...(c.combat.owl || {}), [c.me]: ids.length };
+    },
+    value: (c, value) => value + (c.combat.owl?.[c.me] || 0),
+  },
+
+  regicide: {
+    value: (c, value) =>
+      c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe]) ? 6 : value,
   },
 
   "louisville-lip": {

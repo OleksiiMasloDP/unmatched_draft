@@ -54,6 +54,7 @@ import {
   lizShermanCards,
   johnHenryCards,
   muhammadAliCards,
+  philippaCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1265,9 +1266,49 @@ export const packDraftHeroes = [
     },
     cards: muhammadAliCards,
   },
+  {
+    id: "philippa",
+    name: "Philippa",
+    hp: 12,
+    move: 2,
+    attack: "range",
+    image: "images/philippa.webp",
+    sidekick: {
+      name: "Dijkstra",
+      hp: 6,
+      attack: "melee",
+      image: "images/dijkstra.webp",
+    },
+    passive: {
+      name: "Two Steps Ahead",
+      text: {
+        en: "At the end of your turn, you may draw until you have a hand of 4 cards.",
+        ua: "Наприкінці свого ходу можете добирати карти, доки в руці не буде 4 карти.",
+      },
+    },
+    cards: philippaCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  philippa: {
+    dir: "Philippa",
+    files: {
+      polymorphy: "scheme",
+      backup_plan: "scheme",
+      spymasters_ruse: "scheme",
+      blinding_dust: "defense",
+      paralyzing_fetters: "defense",
+      do_my_bidding: "defense",
+      redanian_plot: "versatile",
+      spellbreaker: "versatile",
+      cunning: "versatile",
+      chain_lightning: "attack",
+      lightning_bolt: "attack",
+      owlform: "attack",
+      regicide: "attack",
+    },
+  },
   "muhammad-ali": {
     dir: "MuhammadAli",
     files: {

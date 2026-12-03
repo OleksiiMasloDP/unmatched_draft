@@ -161,4 +161,7 @@ export const eventArts = {
   ali_bell: "MuhammadAli/answer_the_bell",
   ali_press: "MuhammadAli/louisville_lip",
   ali_belt: "MuhammadAli/champion_of_the_world",
+  philippa_owl: "Philippa/polymorphy",
+  philippa_spy: "Philippa/spymasters_ruse",
+  philippa_storm: "Philippa/chain_lightning",
 };

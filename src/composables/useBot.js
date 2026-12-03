@@ -1590,6 +1590,31 @@ export function useBot(options = {}) {
         .slice(0, Math.max(0, options.length - keepTwo))
         .map((card) => card.id);
     }
+    if (title === "promptOwlform") {
+      const keep = handOf(bot).length <= 3 ? 1 : 2;
+      return [...options]
+        .sort((a, b) => spare(a) - spare(b))
+        .slice(0, Math.max(0, options.length - keep))
+        .map((card) => card.id);
+    }
+    if (title === "promptBlindingDust") {
+      const best = [...options].sort(
+        (a, b) => (b.boost ?? 0) - (a.boost ?? 0) || spare(a) - spare(b),
+      )[0];
+      return best && (best.boost ?? 0) >= 2 && handOf(bot).length >= 2
+        ? [best.id]
+        : [];
+    }
+    if (title === "promptRedanianPlot" || title === "promptCunning") {
+      return handOf(bot).length >= 3 || myHp(bot) <= 2 ? worst(1) : [];
+    }
+    if (title === "promptSpyReveal") return worst(4);
+    if (title === "promptSpyDiscard") {
+      return [...options]
+        .sort((a, b) => cardPower(b) - cardPower(a))
+        .slice(0, prompt.min ?? 2)
+        .map((card) => card.id);
+    }
     if (title === "promptSultansPick") {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
@@ -1661,6 +1686,7 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptTwoSteps":
       case "promptInventiveDraw":
         return true;
       case "promptKoscheiTake": {
@@ -1732,6 +1758,8 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptBackupPlan":
+        return myHp(bot) <= 4 && has("health") ? "health" : "draw";
       case "promptElementary":
       case "promptNameValue": {
         const foeState = game.players[other(bot)];

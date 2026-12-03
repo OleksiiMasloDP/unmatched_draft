@@ -2873,6 +2873,84 @@
       "lean": 8,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "philippa:polymorphy": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "philippa:backup-plan": {
+      "importance": 6,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "philippa:blinding-dust": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "philippa:paralyzing-fetters": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "philippa:do-my-bidding": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "philippa:redanian-plot": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "philippa:spellbreaker": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "philippa:cunning": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "philippa:chain-lightning": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "philippa:lightning-bolt": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "philippa:owlform": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "philippa:regicide": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "philippa:spymaster-s-ruse": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -2891,6 +2969,10 @@
     "raptors": {
       "importance": 0,
       "block": 0
+    },
+    "philippa": {
+      "importance": 5,
+      "block": 5
     }
   },
   "heroes": {
@@ -3187,6 +3269,13 @@
       "heroFocus": 7,
       "aggro": 2,
       "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "philippa": {
+      "heroFocus": 7,
+      "aggro": 1.4,
+      "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4
     }
