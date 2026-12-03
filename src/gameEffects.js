@@ -220,6 +220,13 @@ function* moveWolves(c, steps) {
 
 function* summonWolf(c) {
   if (!c.g.friends(c.me).includes("hero")) return;
+  if (c.g.hasDefeatedKid(c.me)) {
+    const free = c.g.reviveSpaces(c.me);
+    if (!free.length) return;
+    const space = yield c.g.askSpace(c.me, "promptSummonWolf", free);
+    c.g.reviveKid(c.me, free.includes(space) ? space : free[0]);
+    return;
+  }
   const options = c.g.summonSpaces(c.me, true);
   if (options.length) {
     const space = yield c.g.askSpace(c.me, "promptSummonWolf", options);
