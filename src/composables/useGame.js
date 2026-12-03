@@ -4379,40 +4379,58 @@ function* attack(me, forced = null) {
     const effect = cardEffects[card.key];
     const otherCard = combat.cards[other(player)];
     const otherEffect = otherCard && cardEffects[otherCard.key];
+    const steps = [];
+    const step = (source, next) => {
+      if (next !== value) {
+        steps.push(
+          source.id
+            ? { cardId: source.id, n: next - value }
+            : { name: source.name, n: next - value },
+        );
+      }
+      value = next;
+    };
     if (otherEffect?.foeBase && !combat.canceled[other(player)]) {
       const base = otherEffect.foeBase(
         context(other(player), otherCard, combat),
         card,
       );
-      if (base !== null && base !== undefined) value = base;
+      if (base !== null && base !== undefined) step(otherCard, base);
     }
     if (effect?.value && !combat.canceled[player]) {
-      value = effect.value(context(player, card, combat), value);
+      step(card, effect.value(context(player, card, combat), value));
     }
     if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
-      value = otherEffect.foeValue(
-        context(other(player), otherCard, combat),
-        card,
-        value,
+      step(
+        otherCard,
+        otherEffect.foeValue(
+          context(other(player), otherCard, combat),
+          card,
+          value,
+        ),
       );
     }
     if (locked[player]) value = lockedTo(player, card);
     if (ignored[player]) value = 0;
     baseValues[player] = value;
     if (value !== card.value) {
-      extras[player].push({
-        name: ignored[player]
-          ? combat.cards[other(player)]?.name || card.name
-          : card.name,
-        n: value - card.value,
-      });
+      if (locked[player] || ignored[player]) {
+        extras[player].push({
+          name: ignored[player]
+            ? combat.cards[other(player)]?.name || card.name
+            : card.name,
+          n: value - card.value,
+        });
+      } else {
+        extras[player].push(...steps);
+      }
     }
     let total = value + boosts[player];
     if (effect?.finalValue && !combat.canceled[player]) {
       const before = total;
       total = effect.finalValue(context(player, card, combat), total);
       if (!locked[player] && total !== before) {
-        extras[player].push({ name: card.name, n: total - before });
+        extras[player].push({ cardId: card.id, n: total - before });
       }
     }
     if (locked[player]) total = ignored[player] ? 0 : lockedTo(player, card);

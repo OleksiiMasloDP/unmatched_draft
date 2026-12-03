@@ -1,7 +1,11 @@
 <template>
-  <div class="fx-wrap" :class="{ 'is-blocking': blocking }">
+  <div
+    class="fx-wrap"
+    :class="{ 'is-blocking': blocking && !embedded, 'is-embedded': embedded }"
+  >
     <div class="fx-dialog" :class="'side-' + entry.player">
       <button
+        v-if="!embedded || !blocking"
         type="button"
         class="fx-close"
         :title="t('combatHide')"
@@ -12,7 +16,7 @@
       </button>
 
       <CombatPopup
-        v-if="blocking && combat && players"
+        v-if="blocking && !embedded && combat && players"
         class="fx-combat"
         :combat="combat"
         :players="players"
@@ -130,6 +134,7 @@ const props = defineProps({
   mine: { type: Boolean, default: false },
   blocking: { type: Boolean, default: false },
   playerLabel: { type: String, default: "" },
+  embedded: { type: Boolean, default: false },
   combat: { type: Object, default: null },
   players: { type: Object, default: null },
   viewer: { type: String, default: "p1" },
@@ -174,6 +179,19 @@ const waitText = computed(() =>
   z-index: 1400;
   width: min(430px, calc(100vw - 24px));
   animation: fx-in 0.3s ease;
+}
+
+.fx-wrap.is-embedded {
+  position: static;
+  width: 100%;
+  animation: none;
+}
+
+.fx-wrap.is-embedded .fx-dialog {
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  box-shadow: none;
 }
 
 .fx-wrap.is-blocking {
@@ -229,14 +247,14 @@ const waitText = computed(() =>
 }
 
 @media (max-width: 700px) {
-  .fx-wrap:not(.is-blocking) {
+  .fx-wrap:not(.is-blocking):not(.is-embedded) {
     top: 60px;
     right: 8px;
     left: 8px;
     width: auto;
   }
 
-  .fx-wrap:not(.is-blocking) .fx-dialog {
+  .fx-wrap:not(.is-blocking):not(.is-embedded) .fx-dialog {
     max-height: 42dvh;
     padding: 10px 12px 12px;
   }

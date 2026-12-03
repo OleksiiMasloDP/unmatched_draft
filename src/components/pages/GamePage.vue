@@ -545,7 +545,7 @@
         </button>
       </p>
       <p
-        v-else-if="handPrompt && !floatHidden && !defenseSkip"
+        v-else-if="handPrompt && !floatHidden && !defenseSkip && !hubShown"
         class="game-prompt-line is-float"
       >
         {{ promptTitle(handPrompt) }}
@@ -581,7 +581,11 @@
         </button>
       </p>
       <button
-        v-if="floatHidden && (spacePrompt || (handPrompt && !defenseSkip))"
+        v-if="
+          floatHidden &&
+          !hubShown &&
+          (spacePrompt || (handPrompt && !defenseSkip))
+        "
         type="button"
         class="modal-peek"
         @click="floatHidden = false"
@@ -1093,7 +1097,7 @@
 
         <div class="game-center">
           <CombatPopup
-            v-if="showCombat"
+            v-if="showCombat && !hubShown"
             :combat="game.combat"
             :players="game.players"
             :viewer="viewer"
@@ -1229,144 +1233,209 @@
       </div>
 
       <div
-        v-if="modalPrompt && !needsPass && !effectBlocking && !modalHidden"
+        v-if="
+          hubShown ||
+          (modalPrompt && !needsPass && !effectBlocking && !modalHidden)
+        "
         class="game-modal"
       >
         <div
           class="game-modal-box"
-          :class="{
-            'is-versus':
-              blockingPrompt.kind === 'info' && blockingPrompt.combat,
-          }"
+          :class="{ 'is-versus': hubShown, 'is-hub': hubShown }"
         >
           <button
-            v-if="blockingPrompt.kind !== 'info'"
+            v-if="hubShown ? !hubInfo : blockingPrompt.kind !== 'info'"
             type="button"
             class="game-modal-close"
             :title="t('combatHide')"
             :aria-label="t('combatHide')"
-            @click="modalHidden = true"
+            @click="hubShown ? (hubHidden = true) : (modalHidden = true)"
           >
-            ✕
+            <AppIcon v-if="hubShown" name="eyeball" />
+            <template v-else>✕</template>
           </button>
-          <CombatPopup
-            v-if="game.combat && blockingPrompt.kind !== 'info'"
-            class="game-modal-combat"
-            :combat="game.combat"
-            :players="game.players"
-            :viewer="viewer"
-            :preview="blockPreview"
-          />
-          <h3
-            v-if="
-              blockingPrompt.kind !== 'info' ||
-              blockingPrompt.mists ||
-              blockingPrompt.combat?.preview
-            "
-            class="game-modal-title"
-          >
-            {{ promptTitle(blockingPrompt) }}
-          </h3>
 
-          <template v-if="blockingPrompt.kind === 'cards'">
-            <div class="row g-2">
-              <div
-                v-for="card in promptCards"
-                :key="card.id"
-                class="col-6 col-md-3"
-              >
+          <div class="hub-ask">
+            <EffectDialog
+              v-if="hubShown && effectVisible"
+              embedded
+              :entry="effectEntry"
+              :lines="effectLines"
+              :picks="effectPicks"
+              :prompt="effectDialogPrompt"
+              :cards="effectCards"
+              :selection="selection"
+              :mine="effectMine"
+              :blocking="effectBlocking"
+              :player-label="playerLabel(effectEntry.player)"
+              @answer="answerPrompt"
+              @toggle="toggleSelection"
+              @confirm="confirmCards"
+              @close="onEffectClose"
+            />
+            <template v-if="hubShown && handPrompt && !effectBlocking">
+              <h3 class="game-modal-title">{{ promptTitle(handPrompt) }}</h3>
+              <p v-if="handPrompt.hint" class="game-hint hub-hint">
+                <AppIcon
+                  v-if="handPrompt.hint.key === 'promptSpideySense'"
+                  name="spider-alt"
+                />
+                {{ t(handPrompt.hint.key).replace("{n}", handPrompt.hint.n) }}
+              </p>
+              <div class="hub-hand">
                 <PackCard
+                  v-for="card in promptCards"
+                  :key="card.id"
+                  class="hub-hand-card"
                   :card="card"
                   :selected="selection.includes(card.id)"
                   clickable
                   @select="toggleSelection"
                 />
               </div>
-            </div>
-            <div class="game-modal-actions">
-              <button
-                class="btn btn-success btn-sm action-btn"
-                :disabled="selection.length < blockingPrompt.min"
-                @click="confirmCards"
-              >
-                {{
-                  selection.length ? t("gameConfirm") : t(blockingPrompt.skip)
-                }}
-                <template v-if="blockingPrompt.max > 1">
-                  ({{ selection.length }}/{{ blockingPrompt.max }})
-                </template>
-              </button>
-            </div>
-          </template>
-
-          <div
-            v-else-if="blockingPrompt.kind === 'confirm'"
-            class="game-modal-actions"
-          >
-            <button
-              class="btn btn-success btn-sm action-btn"
-              @click="answerPrompt(true)"
+              <div class="game-modal-actions">
+                <button
+                  class="btn btn-success btn-sm action-btn"
+                  :disabled="selection.length < handPrompt.min"
+                  @click="confirmCards"
+                >
+                  {{ selection.length ? t("gameConfirm") : t(handPrompt.skip) }}
+                  <template v-if="handPrompt.max > 1">
+                    ({{ selection.length }}/{{ handPrompt.max }})
+                  </template>
+                </button>
+              </div>
+            </template>
+            <template
+              v-else-if="modalPrompt && !effectBlocking && !modalPrompt.combat"
             >
-              {{ t("gameYes") }}
-            </button>
-            <button
-              class="btn btn-danger btn-sm action-btn"
-              @click="answerPrompt(false)"
-            >
-              {{ t("gameNo") }}
-            </button>
-          </div>
+              <h3 class="game-modal-title">
+                {{ promptTitle(blockingPrompt) }}
+              </h3>
+              <template v-if="blockingPrompt.kind === 'cards'">
+                <div class="row g-2">
+                  <div
+                    v-for="card in promptCards"
+                    :key="card.id"
+                    class="col-6 col-md-3"
+                  >
+                    <PackCard
+                      :card="card"
+                      :selected="selection.includes(card.id)"
+                      clickable
+                      @select="toggleSelection"
+                    />
+                  </div>
+                </div>
+                <div class="game-modal-actions">
+                  <button
+                    class="btn btn-success btn-sm action-btn"
+                    :disabled="selection.length < blockingPrompt.min"
+                    @click="confirmCards"
+                  >
+                    {{
+                      selection.length
+                        ? t("gameConfirm")
+                        : t(blockingPrompt.skip)
+                    }}
+                    <template v-if="blockingPrompt.max > 1">
+                      ({{ selection.length }}/{{ blockingPrompt.max }})
+                    </template>
+                  </button>
+                </div>
+              </template>
 
-          <div
-            v-else-if="blockingPrompt.kind === 'choice'"
-            class="game-modal-actions"
-          >
-            <button
-              v-for="choice in blockingPrompt.choices"
-              :key="choice.value"
-              class="btn btn-primary btn-sm action-btn"
-              @click="answerPrompt(choice.value)"
-            >
-              {{ t(choice.label) }}
-            </button>
-          </div>
-
-          <template v-else-if="blockingPrompt.mists">
-            <p class="game-hint-empty">
-              {{ replacePlayer("gameMistsText", blockingPrompt.mists.owner) }}
-            </p>
-            <div v-if="mistsRejected.length" class="row g-2">
               <div
-                v-for="card in mistsRejected"
-                :key="card.id"
-                class="col-4 col-md-3"
+                v-else-if="blockingPrompt.kind === 'confirm'"
+                class="game-modal-actions"
               >
-                <PackCard :card="card" />
+                <button
+                  class="btn btn-success btn-sm action-btn"
+                  @click="answerPrompt(true)"
+                >
+                  {{ t("gameYes") }}
+                </button>
+                <button
+                  class="btn btn-danger btn-sm action-btn"
+                  @click="answerPrompt(false)"
+                >
+                  {{ t("gameNo") }}
+                </button>
               </div>
-            </div>
-            <p v-if="mistsFound" class="game-hint-empty">
-              {{ t("gameMistsFound") }}
-            </p>
-            <div v-if="mistsFound" class="row g-2 justify-content-center">
-              <div class="col-6 col-md-4">
-                <PackCard :card="mistsFound" />
-              </div>
-            </div>
-            <p v-else class="game-hint-empty">{{ t("gameMistsKept") }}</p>
-            <div class="game-modal-actions">
-              <button
-                class="btn btn-success btn-sm action-btn"
-                @click="answerPrompt()"
-              >
-                {{ t("gameConfirm") }}
-              </button>
-            </div>
-          </template>
 
-          <template v-else-if="blockingPrompt.kind === 'info'">
+              <div
+                v-else-if="blockingPrompt.kind === 'choice'"
+                class="game-modal-actions"
+              >
+                <button
+                  v-for="choice in blockingPrompt.choices"
+                  :key="choice.value"
+                  class="btn btn-primary btn-sm action-btn"
+                  @click="answerPrompt(choice.value)"
+                >
+                  {{ t(choice.label) }}
+                </button>
+              </div>
+
+              <template v-else-if="blockingPrompt.mists">
+                <p class="game-hint-empty">
+                  {{
+                    replacePlayer("gameMistsText", blockingPrompt.mists.owner)
+                  }}
+                </p>
+                <div v-if="mistsRejected.length" class="row g-2">
+                  <div
+                    v-for="card in mistsRejected"
+                    :key="card.id"
+                    class="col-4 col-md-3"
+                  >
+                    <PackCard :card="card" />
+                  </div>
+                </div>
+                <p v-if="mistsFound" class="game-hint-empty">
+                  {{ t("gameMistsFound") }}
+                </p>
+                <div v-if="mistsFound" class="row g-2 justify-content-center">
+                  <div class="col-6 col-md-4">
+                    <PackCard :card="mistsFound" />
+                  </div>
+                </div>
+                <p v-else class="game-hint-empty">{{ t("gameMistsKept") }}</p>
+                <div class="game-modal-actions">
+                  <button
+                    class="btn btn-success btn-sm action-btn"
+                    @click="answerPrompt()"
+                  >
+                    {{ t("gameConfirm") }}
+                  </button>
+                </div>
+              </template>
+            </template>
+            <template v-else-if="hubInfo">
+              <h3 v-if="hubInfo.preview" class="game-modal-title">
+                {{ promptTitle(blockingPrompt) }}
+              </h3>
+              <div class="game-modal-actions">
+                <button
+                  class="btn btn-success btn-sm action-btn hub-go"
+                  @click="answerPrompt()"
+                >
+                  {{ t(hubInfo.preview ? "gameNextStep" : "gameConfirm") }}
+                </button>
+              </div>
+            </template>
+            <p
+              v-else-if="hubShown && !effectVisible && hubWait"
+              class="hub-wait"
+            >
+              {{ hubWait }}
+            </p>
+          </div>
+
+          <div v-if="hubShown && viewCombat" class="hub-view">
             <div class="vs-grid">
               <div
-                v-for="side in revealSides"
+                v-for="side in hubSides"
                 :key="side.player"
                 class="vs-side"
                 :class="'is-' + side.player"
@@ -1386,15 +1455,16 @@
                 <PackCard
                   v-if="side.card"
                   class="reveal-card"
+                  :class="{ 'is-preview': side.preview }"
                   :card="side.card"
                 />
-                <div v-else class="reveal-empty">{{ t("gameNoCard") }}</div>
-                <div v-if="side.preview" class="vs-calc">
-                  <span v-if="side.card">
-                    {{ t("gameCardValue").replace("{n}", side.base) }}
-                  </span>
+                <div v-else-if="side.cover" class="reveal-cover">
+                  <img :src="side.cover" alt="" />
                 </div>
-                <div v-else class="vs-calc">
+                <div v-else class="reveal-empty">
+                  {{ side.choosing ? t("combatChoosing") : t("gameNoCard") }}
+                </div>
+                <div v-if="side.known" class="vs-calc">
                   <span v-if="side.card">
                     {{ t("gameCardValue").replace("{n}", side.base) }}
                   </span>
@@ -1442,19 +1512,18 @@
               </div>
               <div class="vs-center">
                 <div class="vs-mark">VS</div>
-                <div v-if="!blockingPrompt.combat.preview" class="vs-score">
-                  {{ revealSides[0].total }} – {{ revealSides[1].total }}
-                </div>
-                <div v-if="!blockingPrompt.combat.preview" class="vs-damage">
-                  {{
-                    blockingPrompt.combat.dealt
-                      ? t("gameDamageDealt").replace(
-                          "{n}",
-                          blockingPrompt.combat.dealt,
-                        )
-                      : t("logNoDamage")
-                  }}
-                </div>
+                <template v-if="hubSides[0].known">
+                  <div class="vs-score">
+                    {{ hubSides[0].total }} – {{ hubSides[1].total }}
+                  </div>
+                  <div class="vs-damage">
+                    {{
+                      viewCombat.dealt
+                        ? t("gameDamageDealt").replace("{n}", viewCombat.dealt)
+                        : t("logNoDamage")
+                    }}
+                  </div>
+                </template>
               </div>
             </div>
             <div v-if="revealedCards.length" class="vs-reveals">
@@ -1470,21 +1539,7 @@
                 </div>
               </div>
             </div>
-            <div class="game-modal-actions">
-              <button
-                class="btn btn-success btn-sm action-btn"
-                @click="answerPrompt()"
-              >
-                {{
-                  t(
-                    blockingPrompt.combat?.preview
-                      ? "gameNextStep"
-                      : "gameConfirm",
-                  )
-                }}
-              </button>
-            </div>
-          </template>
+          </div>
         </div>
       </div>
 
@@ -1766,7 +1821,21 @@
       </div>
 
       <button
-        v-if="modalHidden && modalPrompt && !needsPass && !effectBlocking"
+        v-if="hubOpen && hubHidden"
+        type="button"
+        class="modal-peek"
+        @click="hubHidden = false"
+      >
+        <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
+      </button>
+      <button
+        v-else-if="
+          modalHidden &&
+          modalPrompt &&
+          !needsPass &&
+          !effectBlocking &&
+          !hubOpen
+        "
         type="button"
         class="modal-peek"
         @click="modalHidden = false"
@@ -1774,7 +1843,7 @@
         <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
       <button
-        v-else-if="effectHidden && effectEntry && !needsPass"
+        v-else-if="effectHidden && effectEntry && !needsPass && !hubOpen"
         type="button"
         class="modal-peek"
         @click="effectHidden = false"
@@ -1782,7 +1851,7 @@
         <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
       <EffectDialog
-        v-if="effectVisible"
+        v-if="effectVisible && !hubShown"
         :entry="effectEntry"
         :lines="effectLines"
         :picks="effectPicks"
@@ -2018,6 +2087,7 @@ import { useDraftState } from "../../composables/useDraftState";
 import { useGame } from "../../composables/useGame";
 import { useSavedDecks } from "../../composables/useSavedDecks";
 import { customDecks, getCard, getHero, testDecks } from "../../gameDecks";
+import { coverImage } from "../../packDraftData";
 import RogueIcon from "../RogueIcon.vue";
 import ActionIcon from "../ActionIcon.vue";
 import CombatPopup from "../CombatPopup.vue";
@@ -3141,18 +3211,76 @@ const mistsFound = computed(() =>
     : null,
 );
 
-const revealSides = computed(() => {
+const hubInfo = computed(() => {
   const prompt = blockingPrompt.value;
-  if (!prompt || prompt.kind !== "info") return [];
-  const combat = prompt.combat;
+  return prompt && prompt.kind === "info" && prompt.combat
+    ? prompt.combat
+    : null;
+});
+
+const lastReveal = ref(null);
+watch(hubInfo, (combat) => {
+  if (combat && !combat.preview) lastReveal.value = combat;
+});
+watch(
+  () => game.combat,
+  (combat) => {
+    if (!combat) lastReveal.value = null;
+  },
+);
+
+const viewCombat = computed(
+  () =>
+    hubInfo.value || (game.combat && lastReveal.value) || game.combat || null,
+);
+
+const hubHidden = ref(false);
+watch([blockingPrompt, () => game.announce?.id], () => {
+  hubHidden.value = false;
+});
+
+const hubOpen = computed(
+  () =>
+    game.phase === "play" &&
+    Boolean(viewCombat.value) &&
+    !needsPass.value &&
+    !spacePrompt.value &&
+    !placingKid.value,
+);
+
+const hubShown = computed(() => hubOpen.value && !hubHidden.value);
+
+const hubSides = computed(() => {
+  const combat = viewCombat.value;
+  if (!combat) return [];
   const seat = viewer.value;
+  const known = Boolean(combat.values) && !combat.preview;
+  const live = combat === game.combat;
   return [seat, opponentOf(seat)].map((player) => {
-    const cardId = combat.cardIds[player];
-    const boostIds =
-      combat.boostCardLists?.[player] ||
-      (combat.boostCardIds?.[player] ? [combat.boostCardIds[player]] : []);
+    const preview =
+      live &&
+      player === seat &&
+      player === combat.defender &&
+      combat.defense === "pending"
+        ? blockPreview.value
+        : null;
+    const cardId = live
+      ? combat.revealed?.[player] ||
+        combat.shown?.[player] ||
+        (player === seat ? combat.cardIds?.[player] : null) ||
+        preview
+      : combat.cardIds?.[player];
+    const hidden =
+      live &&
+      !cardId &&
+      (player === combat.attacker || Boolean(combat.cardIds?.[player]));
+    const boostIds = known
+      ? combat.boostCardLists?.[player] ||
+        (combat.boostCardIds?.[player] ? [combat.boostCardIds[player]] : [])
+      : [];
     const fighter = combat.fighters?.[player];
     const kid = game.players[player]?.sidekicks?.find((k) => k.id === fighter);
+    const extras = known ? (combat.extras?.[player] ?? []) : [];
     return {
       player,
       label: solo.value
@@ -3160,6 +3288,13 @@ const revealSides = computed(() => {
         : playerLabel(player),
       roleKey: combat.attacker === player ? "gameAttacker" : "gameDefender",
       card: cardId ? getCard(cardId) : null,
+      preview: Boolean(preview && !combat.cardIds?.[player]),
+      cover: hidden
+        ? coverImage(combat.covers?.[player] || game.players[player].heroId)
+        : null,
+      choosing:
+        player === combat.defender && combat.defense === "pending" && live,
+      known,
       boostCards: boostIds.map(getCard).filter(Boolean),
       fighterName:
         fighter && fighter !== "hero"
@@ -3174,21 +3309,38 @@ const revealSides = computed(() => {
       base: combat.base?.[player] ?? 0,
       boost: combat.boosts?.[player] ?? 0,
       tokenName: combat.tokenBoost?.[player] ?? null,
-      extras: combat.extras?.[player] ?? [],
+      extras,
       bonusCards: [
         ...new Set(
-          (combat.extras?.[player] ?? [])
+          extras
             .map((extra) => extra.cardId)
-            .filter(Boolean),
+            .filter((id) => id && id !== combat.cardIds?.[player]),
         ),
       ]
         .map(getCard)
         .filter(Boolean),
       terrain: combat.attacker === player ? (combat.terrain ?? 0) : 0,
-      total: combat.values[player],
-      preview: Boolean(combat.preview),
+      total: combat.values?.[player] ?? 0,
     };
   });
+});
+
+const hubWait = computed(() => {
+  const combat = game.combat;
+  if (!combat) return "";
+  if (combat.stage === "defense") {
+    return t("combatStageDefense").replace(
+      "{player}",
+      playerLabel(combat.defender),
+    );
+  }
+  const keys = {
+    immediate: "combatStageImmediate",
+    boost: "combatStageBoost",
+    reveal: "combatStageReveal",
+    after: "combatStageAfter",
+  };
+  return keys[combat.stage] ? t(keys[combat.stage]) : "";
 });
 
 function extraLabel(extra) {
@@ -3198,7 +3350,7 @@ function extraLabel(extra) {
 }
 
 const revealedCards = computed(() =>
-  (blockingPrompt.value?.combat?.reveals || [])
+  (viewCombat.value?.reveals || [])
     .map((item) => ({
       card: getCard(item.cardId),
       label:
@@ -5513,6 +5665,84 @@ function onResultAction() {
   background: linear-gradient(180deg, #1e293b, #0f172a);
 }
 
+.game-modal-box.is-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hub-view {
+  order: 1;
+}
+
+.hub-ask {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hub-ask:empty {
+  display: none;
+}
+
+.hub-ask .game-modal-title {
+  margin: 0;
+  padding: 0 34px;
+  text-align: center;
+}
+
+.hub-hint {
+  margin: 0;
+  text-align: center;
+}
+
+.hub-hand {
+  display: flex;
+  gap: 8px;
+  padding: 2px 2px 6px;
+  overflow-x: auto;
+  justify-content: safe center;
+}
+
+.hub-hand-card {
+  flex: none;
+  width: 120px;
+}
+
+.hub-wait {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hub-go {
+  min-width: 180px;
+}
+
+.reveal-cover {
+  width: 160px;
+  aspect-ratio: 63 / 88;
+  overflow: hidden;
+  border: 2px solid var(--border-medium);
+  border-radius: 10px;
+  background: #0f172a;
+}
+
+.reveal-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vs-grid .reveal-card.is-preview {
+  opacity: 0.7;
+  outline: 2px dashed var(--color-proceed);
+  outline-offset: 2px;
+}
+
 .vs-grid {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -5732,6 +5962,18 @@ function onResultAction() {
 
   .vs-grid .reveal-card {
     width: 120px;
+  }
+
+  .reveal-cover {
+    width: 120px;
+  }
+
+  .hub-ask {
+    order: 0;
+  }
+
+  .hub-hand-card {
+    width: 96px;
   }
 }
 
