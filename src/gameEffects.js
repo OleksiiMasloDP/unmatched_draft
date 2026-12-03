@@ -202,6 +202,57 @@ function* moveCombatFighter(c, steps) {
   }
 }
 
+function wolvesOf(c) {
+  return c.g.friends(c.me).filter((fighter) => fighter !== "hero");
+}
+
+function* moveWolves(c, steps) {
+  for (const wolf of wolvesOf(c)) {
+    if (c.g.fighterDefeated(c.me, wolf)) continue;
+    const previous = c.g.fighterNow(c.me);
+    c.g.setFighter(c.me, wolf);
+    yield* c.g.walk(c.me, c.me, steps, "promptMoveSidekick", {
+      fighter: wolf,
+    });
+    c.g.setFighter(c.me, previous);
+  }
+}
+
+function* summonWolf(c) {
+  if (!c.g.friends(c.me).includes("hero")) return;
+  const options = c.g.summonSpaces(c.me, true);
+  if (options.length) {
+    const space = yield c.g.askSpace(c.me, "promptSummonWolf", options);
+    c.g.summon(c.me, options.includes(space) ? space : options[0]);
+    return;
+  }
+  const wolves = wolvesOf(c);
+  const spaces = c.g.reviveSpaces(c.me);
+  if (!wolves.length || !spaces.length) return;
+  let wolf = wolves[0];
+  if (wolves.length > 1) {
+    const picked = yield c.g.askSpace(
+      c.me,
+      "promptWolfPick",
+      wolves.map((item) => c.g.fighterSpace(c.me, item)),
+    );
+    wolf =
+      wolves.find((item) => c.g.fighterSpace(c.me, item) === picked) || wolf;
+  }
+  const space = yield c.g.askSpace(c.me, "promptSummonWolf", spaces);
+  c.g.placeFighter(c.me, wolf, spaces.includes(space) ? space : spaces[0]);
+}
+
+function foesNearCombat(c) {
+  const theirs = c.combat.fighters[c.foe];
+  if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return 0;
+  const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+  return c.g
+    .friends(c.me)
+    .filter((fighter) => links.includes(c.g.fighterSpace(c.me, fighter)))
+    .length;
+}
+
 function* throughMove(c, fighter, steps) {
   if (!fighter || c.g.fighterDefeated(c.me, fighter)) return;
   const previous = c.g.fighterNow(c.me);
@@ -289,7 +340,7 @@ function* pickFoeFighter(c, targets, title = "promptAttackTarget") {
 function* summonOrRevive(c, zoneOnly) {
   const options = c.g.summonSpaces(c.me, zoneOnly);
   if (options.length) {
-    const space = yield c.g.askSpace(c.me, "promptSummon", options);
+    const space = yield c.g.askSpace(c.me, "promptSummonWolf", options);
     if (space) c.g.summon(c.me, space);
     return;
   }
@@ -3403,6 +3454,115 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "vanish-into-murder": {
+    *scheme(c) {
+      if (!c.g.friends(c.me).includes("hero")) return;
+      const zones = c.g.zoneIdsOf(c.me, "hero");
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        if (
+          c.g.zoneIdsOf(c.foe, fighter).some((zone) => zones.includes(zone))
+        ) {
+          c.g.damage(c.foe, 1, fighter);
+        }
+      }
+      if (c.g.heroHp(c.me) > 0) c.g.vanishLeshen(c.me);
+    },
+  },
+
+  "strength-of-the-pack": {
+    ongoing: true,
+    *scheme(c) {
+      yield* summonWolf(c);
+    },
+  },
+
+  "primeval-guardian": {
+    *during(c) {
+      const top = c.g.discardTopId(c.foe);
+      if (top) {
+        c.combat.guardian = {
+          ...(c.combat.guardian || {}),
+          [c.me]: c.g.cardBoost(top) || 0,
+        };
+      }
+    },
+    foeValue: (c, card, value) => value + (c.combat.guardian?.[c.me] || 0),
+    *after(c) {
+      yield* moveWolves(c, 3);
+    },
+  },
+
+  "harrying-strike": {
+    value: (c, value) => value + 2 * foesNearCombat(c),
+  },
+
+  "wily-fighting": {
+    *after(c) {
+      const near = adjacentTargets(c, true);
+      for (const target of near) c.g.damage(target.owner, 1, target.fighter);
+    },
+  },
+
+  "planted-feet": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      if (!c.g.movedThisTurn(c.me, mine)) c.g.draw(c.me, 1);
+    },
+  },
+
+  "disturbing-howls": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+        yield* c.g.walk(c.me, c.foe, 2, "promptMoveFoe", { fighter: theirs });
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "nature-abounds": {
+    *after(c) {
+      const n = foesNearCombat(c);
+      if (n) c.g.draw(c.me, n);
+    },
+  },
+
+  "command-the-forest": {
+    *after(c) {
+      if (!c.combat.won[c.me] || !c.g.handSize(c.foe)) return;
+      const [id] = yield c.g.askCards(
+        c.foe,
+        "promptDiscardOne",
+        c.g.handOf(c.foe),
+        { min: 1, max: 1 },
+      );
+      c.g.discardFromHand(c.foe, id || c.g.handOf(c.foe)[0]);
+    },
+  },
+
+  "primeval-slam": {
+    *after(c) {
+      yield* summonWolf(c);
+      yield* moveWolves(c, 3);
+    },
+  },
+
+  "flock-of-birds": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const options = c.g.freeSpaces();
+      if (!options.length) return;
+      const prompt = c.g.askSpace(c.me, "promptFlockPlace", options);
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      if (space && options.includes(space)) {
+        c.g.placeFighter(c.me, "hero", space);
+      }
+    },
   },
 
   polymorphy: {

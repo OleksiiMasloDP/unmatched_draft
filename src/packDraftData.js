@@ -55,6 +55,7 @@ import {
   johnHenryCards,
   muhammadAliCards,
   philippaCards,
+  ancientLeshenCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1288,9 +1289,51 @@ export const packDraftHeroes = [
     },
     cards: philippaCards,
   },
+  {
+    id: "ancient-leshen",
+    name: "Ancient Leshen",
+    hp: 13,
+    move: 1,
+    attack: "range",
+    image: "images/leshen.webp",
+    sidekick: {
+      name: "Wolf",
+      hp: 1,
+      move: 3,
+      attack: "melee",
+      image: "images/wolf.webp",
+      summon: true,
+      count: 2,
+      start: 2,
+    },
+    passive: {
+      name: "Heart of the Forest",
+      text: {
+        en: "Add +3 to the value of the Leshen's attacks if it already attacked this turn. Your Wolves have a move value of 3.",
+        ua: "Додайте +3 до значення атак Leshen, якщо він уже атакував цього ходу. Значення руху ваших Вовків дорівнює 3.",
+      },
+    },
+    cards: ancientLeshenCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "ancient-leshen": {
+    dir: "AncientLeshen",
+    files: {
+      vanish_into_murder: "scheme",
+      strength_of_the_pack: "scheme",
+      primeval_guardian: "defense",
+      harrying_strike: "versatile",
+      wily_fighting: "versatile",
+      planted_feet: "versatile",
+      disturbing_howls: "attack",
+      nature_abounds: "attack",
+      command_the_forest: "attack",
+      primeval_slam: "attack",
+      flock_of_birds: "attack",
+    },
+  },
   philippa: {
     dir: "Philippa",
     files: {

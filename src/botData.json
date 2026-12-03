@@ -2951,6 +2951,72 @@
       "lean": 4,
       "boostWill": 2,
       "uses": ["scheme"]
+    },
+    "ancient-leshen:vanish-into-murder": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "ancient-leshen:strength-of-the-pack": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "ancient-leshen:primeval-guardian": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "ancient-leshen:harrying-strike": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "ancient-leshen:wily-fighting": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "ancient-leshen:planted-feet": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "ancient-leshen:disturbing-howls": {
+      "importance": 5,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "ancient-leshen:nature-abounds": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "ancient-leshen:command-the-forest": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "ancient-leshen:primeval-slam": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "ancient-leshen:flock-of-birds": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -2972,6 +3038,10 @@
     },
     "philippa": {
       "importance": 5,
+      "block": 5
+    },
+    "ancient-leshen": {
+      "importance": 3,
       "block": 5
     }
   },
@@ -3276,6 +3346,13 @@
       "heroFocus": 7,
       "aggro": 1.4,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "ancient-leshen": {
+      "heroFocus": 7,
+      "aggro": 1.4,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     }

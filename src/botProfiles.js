@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "ancient-leshen": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["flock-of-birds", "primeval-slam"],
+    boostHand: 3,
+  },
   philippa: {
     style: BOT_STYLES.NEUTRAL,
     keep: ["regicide", "cunning", "polymorphy"],

@@ -164,4 +164,7 @@ export const eventArts = {
   philippa_owl: "Philippa/polymorphy",
   philippa_spy: "Philippa/spymasters_ruse",
   philippa_storm: "Philippa/chain_lightning",
+  leshen_skull: "AncientLeshen/vanish_into_murder",
+  leshen_guardian: "AncientLeshen/primeval_guardian",
+  leshen_glade: "AncientLeshen/nature_abounds",
 };

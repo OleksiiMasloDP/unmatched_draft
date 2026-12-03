@@ -361,7 +361,7 @@ export function useBot(options = {}) {
     if (!state) return [];
     const data = getHero(state.heroId);
     const list = [];
-    if (state.hp > 0) {
+    if (state.hp > 0 && !state.hidden) {
       list.push({
         id: "hero",
         isHero: true,
@@ -388,7 +388,7 @@ export function useBot(options = {}) {
           hp: kid.hp,
           max: kid.maxHp || kid.hp,
           attack: kid.attack || data.sidekick?.attack,
-          move: data.move ?? 3,
+          move: data.sidekick?.move ?? data.move ?? 3,
         });
       }
     }
@@ -964,6 +964,9 @@ export function useBot(options = {}) {
       );
     }
     if (title === "promptPlaceShadow") {
+      return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
+    if (title === "promptSummonWolf") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
     if (title === "promptPlaceTrap") {

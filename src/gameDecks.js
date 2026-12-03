@@ -521,6 +521,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-57",
+      name: "Ancient Leshen Deck",
+      heroId: "ancient-leshen",
+      cardIds: allCards
+        .filter((card) => card.heroId === "ancient-leshen")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 
