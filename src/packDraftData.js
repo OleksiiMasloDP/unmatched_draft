@@ -53,6 +53,7 @@ import {
   babaYagaCards,
   lizShermanCards,
   johnHenryCards,
+  muhammadAliCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1247,9 +1248,44 @@ export const packDraftHeroes = [
     },
     cards: johnHenryCards,
   },
+  {
+    id: "muhammad-ali",
+    name: "Muhammad Ali",
+    hp: 16,
+    move: 3,
+    attack: "melee",
+    image: "images/ali.webp",
+    sidekick: null,
+    passive: {
+      name: "Float Like a Butterfly, Sting Like a Bee",
+      text: {
+        en: "Begin the game with your stance on Float Like a Butterfly. After you attack, if you won the combat, change stances. Float Like a Butterfly: you can attack from 2 spaces away. Sting Like a Bee: add +2 to your attacks.",
+        ua: "Почніть гру в стійці «Літай як метелик». Після вашої атаки, якщо ви перемогли в бою, змініть стійку. Літай як метелик: ви можете атакувати з відстані 2 клітинок. Жаль як бджола: +2 до ваших атак.",
+      },
+    },
+    cards: muhammadAliCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "muhammad-ali": {
+    dir: "MuhammadAli",
+    files: {
+      louisville_lip: "scheme",
+      answer_the_bell: "scheme",
+      rope_a_dope: "defense",
+      hard_to_be_humble: "defense",
+      fancy_footwork: "versatile",
+      stick_and_move: "versatile",
+      momentous_shift: "versatile",
+      close_and_clinch: "versatile",
+      champion_of_the_world: "versatile",
+      jab: "attack",
+      ali_shuffle: "attack",
+      stronger_than_the_skill: "attack",
+      the_greatest: "attack",
+    },
+  },
   "john-henry": {
     dir: "JohnHenry",
     files: {

@@ -154,6 +154,41 @@ function* heroMove(c, steps) {
   c.g.setFighter(c.me, previous);
 }
 
+function* moveCombatFighter(c, steps) {
+  const options = [];
+  for (const owner of [c.me, c.foe]) {
+    const fighter = c.combat.fighters[owner];
+    if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+      options.push({ owner, fighter });
+    }
+  }
+  if (!options.length) return;
+  let pick = options[0];
+  if (options.length > 1) {
+    const space = yield c.g.askSpace(
+      c.me,
+      "promptSkirmishPick",
+      options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+    );
+    pick =
+      options.find(
+        (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+      ) || pick;
+  }
+  if (pick.owner === c.me) {
+    const previous = c.g.fighterNow(c.me);
+    c.g.setFighter(c.me, pick.fighter);
+    yield* c.g.walk(c.me, c.me, steps, "promptMoveSpace", {
+      fighter: pick.fighter,
+    });
+    c.g.setFighter(c.me, previous);
+  } else {
+    yield* c.g.walk(c.me, c.foe, steps, "promptMoveFoe", {
+      fighter: pick.fighter,
+    });
+  }
+}
+
 function* throughMove(c, fighter, steps) {
   if (!fighter || c.g.fighterDefeated(c.me, fighter)) return;
   const previous = c.g.fighterNow(c.me);
@@ -3355,6 +3390,159 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "louisville-lip": {
+    *scheme(c) {
+      c.g.heal(c.me, 1, "hero");
+      c.g.draw(c.me, 2);
+      if (c.g.wonCombatThisTurn(c.me) && c.g.handSize(c.foe)) {
+        c.g.discardRandom(c.foe, 1);
+      }
+    },
+  },
+
+  "answer-the-bell": {
+    *scheme(c) {
+      yield* heroMove(c, 3);
+      c.g.heal(c.me, 2, "hero");
+      c.g.gainAction(1);
+    },
+  },
+
+  "rope-a-dope": {
+    *after(c) {
+      if (c.g.stanceOf(c.me) !== "float" || c.combat.won[c.me]) return;
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 3, "hero");
+    },
+  },
+
+  "hard-to-be-humble": {
+    *during(c) {
+      if (c.g.stanceOf(c.me) !== "float" || !c.g.handSize(c.foe)) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      yield c.g.askCards(c.me, "promptLookHand", c.g.handOf(c.foe), {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
+    },
+    *after(c) {
+      yield* heroMove(c, 2);
+    },
+  },
+
+  "fancy-footwork": {
+    *immediate(c) {
+      yield* heroMove(c, 1);
+    },
+    ignoreFoeValue: (c) =>
+      !c.g.fighterDefeated(c.me, c.combat.fighters[c.me]) &&
+      !c.g.sharesZoneWithFoe(
+        c.me,
+        c.combat.fighters[c.me],
+        c.combat.fighters[c.foe],
+      ),
+  },
+
+  "stick-and-move": {
+    lockFoeValue: (c) => c.g.stanceOf(c.me) === "float",
+    *after(c) {
+      const target = yield* pickAdjacent(c, false, false);
+      if (target) c.g.damage(target.owner, 1, target.fighter);
+    },
+  },
+
+  "close-and-clinch": {
+    *immediate(c) {
+      const mine = c.combat.fighters[c.me];
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      const previous = c.g.fighterNow(c.me);
+      const foePrevious = c.g.fighterNow(c.foe);
+      c.g.setFighter(c.me, mine);
+      c.g.setFighter(c.foe, theirs);
+      const home = c.g.fighterSpace(c.me, mine);
+      const near = c.g.freeSpacesNearFoe(c.me);
+      const options = c.g
+        .spaceLinks(c.g.fighterSpace(c.foe, theirs))
+        .includes(home)
+        ? [home, ...near.filter((id) => id !== home)]
+        : near;
+      if (options.length) {
+        const space =
+          options.length === 1
+            ? options[0]
+            : yield c.g.askSpace(c.me, "promptClinchPlace", options);
+        const target = options.includes(space) ? space : options[0];
+        if (target !== home) c.g.placeFighter(c.me, mine, target);
+      }
+      c.g.setFighter(c.me, previous);
+      c.g.setFighter(c.foe, foePrevious);
+      c.g.pin(c.me, mine);
+      c.g.pin(c.foe, theirs);
+    },
+  },
+
+  "champion-of-the-world": {
+    *after(c) {
+      const float = c.g.stanceOf(c.me) === "float";
+      yield* moveCombatFighter(c, 2);
+      if (float) c.g.draw(c.me, 1);
+    },
+  },
+
+  jab: {
+    *after(c) {
+      const float = c.g.stanceOf(c.me) === "float";
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+      if (float) yield* heroMove(c, 2);
+    },
+  },
+
+  "ali-shuffle": {
+    canBoost: (c) => c.g.stanceOf(c.me) === "float",
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardType(id) !== "scheme");
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptAliShuffle", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.shuffleIntoDeck(c.me, [pile.includes(id) ? id : pile[0]]);
+    },
+  },
+
+  "stronger-than-the-skill": {
+    *after(c) {
+      if (!c.g.handSize(c.foe)) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const hand = c.g.handOf(c.foe);
+      if (!c.combat.won[c.me]) {
+        yield c.g.askCards(c.me, "promptLookHand", hand, {
+          min: 0,
+          max: 0,
+          skip: "gameLookDone",
+        });
+        return;
+      }
+      const [id] = yield c.g.askCards(c.me, "promptStrongerShuffle", hand, {
+        min: 1,
+        max: 1,
+      });
+      const pick = hand.includes(id) ? id : hand[0];
+      c.g.shuffleHandCardIntoDeck(c.foe, pick);
+    },
+  },
+
+  "the-greatest": {
+    *after(c) {
+      if (c.g.combatDealtThisTurn(c.me) >= 6) c.g.gainAction(2);
+    },
   },
 
   "striking-fire": {

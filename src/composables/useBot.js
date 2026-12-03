@@ -1520,6 +1520,13 @@ export function useBot(options = {}) {
     ) {
       return options.slice(0, 4).map((card) => card.id);
     }
+    if (title === "promptAliShuffle" || title === "promptStrongerShuffle") {
+      const best = [...options].sort(
+        (a, b) =>
+          (b.value ?? 0) + (b.boost ?? 0) - ((a.value ?? 0) + (a.boost ?? 0)),
+      );
+      return best.slice(0, 1).map((card) => card.id);
+    }
     if (title === "promptPactTime" || title === "promptReadBones") {
       const best = [...options].sort(
         (a, b) =>

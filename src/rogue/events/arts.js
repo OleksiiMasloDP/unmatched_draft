@@ -158,4 +158,7 @@ export const eventArts = {
   henry_tunnel: "JohnHenry/bring_down_the_mountain",
   henry_water: "JohnHenry/cool_drink_of_water",
   henry_hammer: "JohnHenry/hear_that_cold_steel_ring",
+  ali_bell: "MuhammadAli/answer_the_bell",
+  ali_press: "MuhammadAli/louisville_lip",
+  ali_belt: "MuhammadAli/champion_of_the_world",
 };

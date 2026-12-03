@@ -503,6 +503,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-55",
+      name: "Muhammad Ali Deck",
+      heroId: "muhammad-ali",
+      cardIds: allCards
+        .filter((card) => card.heroId === "muhammad-ali")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

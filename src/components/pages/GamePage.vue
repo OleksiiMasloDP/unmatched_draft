@@ -843,6 +843,36 @@
             </span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'muhammad-ali'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-willow-form"
+                :src="
+                  game.players[player].stance === 'sting'
+                    ? 'images/tokens/bee_stance.webp'
+                    : 'images/tokens/butterfly_stance.webp'
+                "
+                alt=""
+              />
+              {{
+                t(
+                  game.players[player].stance === "sting"
+                    ? "gameStanceSting"
+                    : "gameStanceFloat",
+                )
+              }}
+            </span>
+            <span class="game-sidekick-hp">{{
+              t(
+                game.players[player].stance === "sting"
+                  ? "gameStanceStingHint"
+                  : "gameStanceFloatHint",
+              )
+            }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'george-washington'"
             class="game-sidekick"
           >

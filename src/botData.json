@@ -2795,6 +2795,84 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "muhammad-ali:louisville-lip": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "muhammad-ali:answer-the-bell": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "muhammad-ali:rope-a-dope": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "muhammad-ali:hard-to-be-humble": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "muhammad-ali:fancy-footwork": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "muhammad-ali:stick-and-move": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "muhammad-ali:momentous-shift": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "muhammad-ali:close-and-clinch": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "muhammad-ali:champion-of-the-world": {
+      "importance": 7,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "muhammad-ali:jab": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "muhammad-ali:ali-shuffle": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "muhammad-ali:stronger-than-the-skill": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "muhammad-ali:the-greatest": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3100,6 +3178,13 @@
     },
     "achilles": {
       "heroFocus": 9,
+      "aggro": 2,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "muhammad-ali": {
+      "heroFocus": 7,
       "aggro": 2,
       "kidFear": 0.2,
       "boostHand": 3,

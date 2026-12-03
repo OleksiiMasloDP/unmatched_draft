@@ -117,6 +117,7 @@ const turnFlags = {
   heroAttacked: { p1: false, p2: false },
   paths: { p1: [], p2: [] },
   bonusSrc: { p1: [], p2: [] },
+  combatDealt: { p1: 0, p2: 0 },
 };
 
 function resetTurnFlags() {
@@ -138,6 +139,7 @@ function resetTurnFlags() {
   turnFlags.paths = { p1: [], p2: [] };
   turnFlags.wish4 = { p1: false, p2: false };
   turnFlags.bonusSrc = { p1: [], p2: [] };
+  turnFlags.combatDealt = { p1: 0, p2: 0 };
 }
 
 let activeCard = null;
@@ -354,7 +356,12 @@ function inRange(player, mine = "hero", theirs = "hero") {
         attack: kid ? kid.attack : hero(player).attack,
       };
       const reachDistance =
-        mine === "hero" ? (data.id === "ms-marvel" ? 2 : data.reach || 1) : 1;
+        mine === "hero"
+          ? data.id === "ms-marvel" ||
+            (data.id === "muhammad-ali" && pl(player).stance === "float")
+            ? 2
+            : data.reach || 1
+          : 1;
       if (data.attack === "range") {
         return shared(player, foe) || distance(player, foe) <= reachDistance;
       }
@@ -2646,6 +2653,20 @@ const api = {
   blockGain: (player) => {
     turnFlags.noGain[player] = true;
   },
+  shuffleHandCardIntoDeck: (player, id) => {
+    const index = pl(player).hand.indexOf(id);
+    if (index === -1) return;
+    pl(player).hand.splice(index, 1);
+    shuffleIntoDeck(player, [id]);
+  },
+  stanceOf: (player) => pl(player).stance || null,
+  combatDealtThisTurn: (player) => turnFlags.combatDealt[player] || 0,
+  sharesZoneWithFoe: (player, fighter, foeFighter) =>
+    withFighter(player, fighter, () =>
+      withFighter(other(player), foeFighter, () =>
+        shared(player, other(player)),
+      ),
+    ),
   pathsUsed: (player) => (turnFlags.paths?.[player] || []).length,
   trackSpaces: () => trackSpaces(),
   takeOverAttack: (player, combat, target) => {
@@ -4352,6 +4373,12 @@ function* attack(me, forced = null) {
           : 0)
       : 0;
   const wrath = patroclusDown(me) && combat.fighters[me] === "hero" ? 2 : 0;
+  const sting =
+    hero(me).id === "muhammad-ali" &&
+    combat.fighters[me] === "hero" &&
+    pl(me).stance === "sting"
+      ? 2
+      : 0;
   const firstHero =
     hero(me).id === "golden-bat" &&
     combat.fighters[me] === "hero" &&
@@ -4388,7 +4415,7 @@ function* attack(me, forced = null) {
       srcs.filter((src) => src.hero),
     );
   }
-  for (const n of [pack, question, pearls, heated, firstHero, wrath]) {
+  for (const n of [pack, question, pearls, heated, firstHero, wrath, sting]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
   combat.values[me] +=
@@ -4401,7 +4428,8 @@ function* attack(me, forced = null) {
     pearls +
     heated +
     firstHero +
-    wrath;
+    wrath +
+    sting;
   if (ignored[me]) combat.values[me] = 0;
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
@@ -4534,6 +4562,7 @@ function* attack(me, forced = null) {
     log("logIntuitionGain", { player: me, n: pl(me).intuition });
   }
   if (dealt > 0) {
+    turnFlags.combatDealt[me] += dealt;
     damageSrc = combat.cards[me] ? combat.cards[me].name : null;
     combatHit = true;
     damage(foe, dealt, combat.damageTo?.[foe] || cur[foe]);
@@ -4673,6 +4702,18 @@ function* attack(me, forced = null) {
       draw(player, 1);
       activeCard = null;
     }
+  }
+
+  if (
+    game.phase === "play" &&
+    hero(me).id === "muhammad-ali" &&
+    combat.fighters[me] === "hero" &&
+    combat.won[me]
+  ) {
+    pl(me).stance = pl(me).stance === "float" ? "sting" : "float";
+    log(pl(me).stance === "float" ? "logStanceFloat" : "logStanceSting", {
+      player: me,
+    });
   }
 
   if (game.phase === "play" && hero(me).id === "angel" && !combat.won[me]) {
@@ -4927,6 +4968,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       removed: [],
       intuition: 0,
       ruse: deck.heroId === "george-washington" ? 4 : 0,
+      stance: deck.heroId === "muhammad-ali" ? "float" : null,
       nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
@@ -5442,6 +5484,7 @@ function restoreSnapshot(snap) {
   turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };
   turnFlags.wish4 = snap.flags.wish4 || { p1: false, p2: false };
   turnFlags.bonusSrc = snap.flags.bonusSrc || { p1: [], p2: [] };
+  turnFlags.combatDealt = snap.flags.combatDealt || { p1: 0, p2: 0 };
   cur[game.turn] = "hero";
   game.prompt = null;
 }
