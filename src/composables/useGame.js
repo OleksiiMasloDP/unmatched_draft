@@ -5817,29 +5817,61 @@ function send(command) {
 
 const HUMAN_KEY = "humanMoves_v1";
 let lastHuman = null;
+let humanDb = null;
 
-function readHuman() {
+function openHumanDb() {
+  if (humanDb) return humanDb;
+  humanDb = new Promise((resolve) => {
+    try {
+      const request = indexedDB.open("unmatchedHumanMoves", 1);
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore("moves", { keyPath: "at" });
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+  return humanDb.then(async (db) => {
+    if (db) await moveLegacy(db);
+    return db;
+  });
+}
+
+async function moveLegacy(db) {
+  let old = [];
   try {
-    return JSON.parse(localStorage.getItem(HUMAN_KEY)) || [];
+    old = JSON.parse(localStorage.getItem(HUMAN_KEY)) || [];
   } catch {
-    return [];
+    old = [];
+  }
+  if (!old.length) return;
+  await new Promise((resolve) => {
+    const tx = db.transaction("moves", "readwrite");
+    for (const item of old) tx.objectStore("moves").put(item);
+    tx.oncomplete = resolve;
+    tx.onerror = resolve;
+  });
+  try {
+    localStorage.removeItem(HUMAN_KEY);
+  } catch {
+    return;
   }
 }
 
-function writeHuman(list) {
-  let keep = list.slice(-150);
-  while (keep.length) {
-    try {
-      localStorage.setItem(HUMAN_KEY, JSON.stringify(keep));
-      return;
-    } catch {
-      keep = keep.slice(Math.ceil(keep.length / 4));
-    }
+async function saveHuman(item) {
+  const db = await openHumanDb();
+  if (!db) return;
+  try {
+    db.transaction("moves", "readwrite").objectStore("moves").put(item);
+  } catch {
+    return;
   }
 }
 
 function noteHuman(type) {
   if (simulating || net.online.value || game.phase !== "play") return;
+  if (typeof indexedDB === "undefined") return;
   const seat = game.turn;
   if (!seat || (game.bot && seat === game.bot)) return;
   const snap = snapshot();
@@ -5855,7 +5887,7 @@ function noteHuman(type) {
     vsBot: Boolean(game.bot),
     snapshot: snap,
   };
-  writeHuman([...readHuman(), lastHuman]);
+  saveHuman(lastHuman);
 }
 
 function noteHumanCard(answer) {
@@ -5867,24 +5899,41 @@ function noteHumanCard(answer) {
   if (lastHuman.turn !== game.turnNo || lastHuman.action !== "attack") return;
   const card = getCard(Array.isArray(answer) ? answer[0] : null);
   if (!card) return;
-  lastHuman.card = card.key;
-  const list = readHuman();
-  const index = list.findIndex((item) => item.at === lastHuman.at);
-  if (index >= 0) list[index] = lastHuman;
-  writeHuman(list);
+  lastHuman = { ...lastHuman, card: card.key };
+  saveHuman(lastHuman);
 }
 
-export function humanMoves() {
-  return readHuman();
+export async function humanMoves() {
+  const db = await openHumanDb();
+  if (!db) return [];
+  return new Promise((resolve) => {
+    try {
+      const request = db
+        .transaction("moves", "readonly")
+        .objectStore("moves")
+        .getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
+  });
 }
 
-export function clearHumanMoves() {
+export async function clearHumanMoves() {
   lastHuman = null;
-  try {
-    localStorage.removeItem(HUMAN_KEY);
-  } catch {
-    return;
-  }
+  const db = await openHumanDb();
+  if (!db) return;
+  await new Promise((resolve) => {
+    try {
+      const tx = db.transaction("moves", "readwrite");
+      tx.objectStore("moves").clear();
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+    } catch {
+      resolve();
+    }
+  });
 }
 
 function answerPrompt(answer) {

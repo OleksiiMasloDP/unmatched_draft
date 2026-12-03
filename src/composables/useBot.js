@@ -844,6 +844,44 @@ export function useBot(options = {}) {
       return Boolean(theirs && theirs.hp <= theirs.max / 2 && gapTo(bot) >= 4);
     },
     "captain-s-orders": (bot) => (heroOf(other(bot))?.hp ?? 99) > 3,
+    "vanish-into-murder": (bot) => {
+      const mine = heroOf(bot);
+      const theirs = heroOf(other(bot));
+      if (!mine || !theirs) return false;
+      const kids = fightersOf(other(bot)).filter((item) => !item.isHero);
+      const swept =
+        kids.length >= 2 &&
+        kids.every(
+          (item) => item.hp <= 1 && sharesZone(item.space, mine.space),
+        );
+      const guards = handOf(bot).filter(fitDefense).length;
+      const pressed =
+        gapTo(bot) <= 4 && (mine.hp <= mine.max / 2 || guards < 2);
+      const chase = gapTo(bot) >= 5 && theirs.hp <= theirs.max * 0.6;
+      return swept || pressed || chase;
+    },
+    "smoke-bomb": (bot) => {
+      const state = game.players[bot];
+      const grenade = (state.inventions || []).some(
+        (id) => getCard(id)?.key === "electro-grenade",
+      );
+      const spent = (state.discard || []).filter(
+        (id) => getCard(id)?.type === "scheme",
+      ).length;
+      return grenade && spent >= 2 && handOf(bot).filter(fitAttack).length >= 2;
+    },
+    "donatello-does-machines": (bot) =>
+      (game.players[bot].discard || []).some((id) =>
+        ["attack", "versatile", "defense"].includes(getCard(id)?.type),
+      ),
+    "master-of-disguise": (bot) => {
+      const mine = heroOf(bot);
+      if (!mine) return false;
+      const guards = handOf(bot).filter(fitDefense).length;
+      const pressed =
+        gapTo(bot) <= 3 && (mine.hp <= mine.max / 2 || guards < 2);
+      return pressed || handOf(bot).length >= 6;
+    },
     nunchaku: (bot) =>
       handOf(bot).filter((card) => /^jeet-kune-do/.test(card.key)).length >= 2,
     "one-inch-punch": (bot) => {

@@ -1027,6 +1027,7 @@ export function positionQuestions(positions = []) {
     if (cards.length >= 2 && !(`poscard:${pos.id}` in done)) {
       list.push({
         id: `poscard:${pos.id}`,
+        why: true,
         kind: "position",
         heroes: pos.heroes,
         hero,

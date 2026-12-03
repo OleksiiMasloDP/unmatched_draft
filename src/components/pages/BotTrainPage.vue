@@ -111,7 +111,24 @@
           <p v-if="questionNote" class="bt-note-line">{{ questionNote }}</p>
         </div>
 
-        <div class="bt-opts">
+        <div v-if="whyFor" class="bt-why">
+          <p class="bt-why-q">{{ L.whyQ }}</p>
+          <div class="bt-why-chips">
+            <button
+              v-for="item in whyList"
+              :key="item.value"
+              type="button"
+              class="bt-chip"
+              @click="giveWhy(item.value)"
+            >
+              {{ item[lang] }}
+            </button>
+          </div>
+          <button type="button" class="bt-ghost" @click="giveWhy(null)">
+            {{ L.whySkip }}
+          </button>
+        </div>
+        <div v-else class="bt-opts">
           <button
             v-for="(item, index) in current.options"
             :key="String(item.value)"
@@ -242,6 +259,8 @@ const dict = {
     kind_matchup: "Matchups",
     kind_position: "Positions",
     kind_plan: "Game plans",
+    whyQ: "Why this card?",
+    whySkip: "Skip",
     movesInfo:
       "Your own moves in local games (vs the bot or hot-seat) are saved in this browser. Download the file and send it over: the bot learns from what you actually did. Downloading clears the saved moves.",
     moves: "Saved moves",
@@ -277,6 +296,8 @@ const dict = {
     kind_matchup: "Матчапи",
     kind_position: "Позиції",
     kind_plan: "Плани на гру",
+    whyQ: "Чому саме ця карта?",
+    whySkip: "Пропустити",
     movesInfo:
       "Ваші ходи в локальних іграх (проти бота чи вдвох за одним пристроєм) зберігаються в цьому браузері. Завантажте файл і надішліть: бот вчиться на тому, що ви справді зробили. Після завантаження збережені ходи очищаються.",
     moves: "Збережено ходів",
@@ -313,9 +334,14 @@ const bank = computed(() => [
 const cardOf = (id) => getCard(id) || { id, name: id };
 const verdict = ref(null);
 const zoom = ref(null);
-const moveCount = ref(humanMoves().length);
-const downloadMoves = () => {
-  const blob = new Blob([JSON.stringify(humanMoves())], {
+const moveCount = ref(0);
+const refreshMoves = async () => {
+  moveCount.value = (await humanMoves()).length;
+};
+const downloadMoves = async () => {
+  const list = await humanMoves();
+  if (!list.length) return;
+  const blob = new Blob([JSON.stringify(list)], {
     type: "application/json",
   });
   const link = document.createElement("a");
@@ -323,13 +349,13 @@ const downloadMoves = () => {
   link.download = `unmatched-moves-${Date.now()}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  clearHumanMoves();
+  await clearHumanMoves();
   moveCount.value = 0;
   showFlash(L.value.downloaded);
 };
-const dropMoves = () => {
+const dropMoves = async () => {
   if (!window.confirm(L.value.confirmClear)) return;
-  clearHumanMoves();
+  await clearHumanMoves();
   moveCount.value = 0;
 };
 let verdictTimer = null;
@@ -457,6 +483,10 @@ const pick = (value) => {
   history.value.push(current.value);
   if (history.value.length > 30) history.value.shift();
   streak.value = value === "skip" ? streak.value : streak.value + 1;
+  if (current.value.why && value !== "skip") {
+    whyFor.value = { id: current.value.id, value };
+    return;
+  }
   const index = current.value.options.findIndex((item) => item.value === value);
   animate(
     value === "skip"
@@ -467,6 +497,27 @@ const pick = (value) => {
           ? "fly-left"
           : "fly-up",
   );
+};
+
+const whyFor = ref(null);
+const whyList = [
+  { value: "damage", en: "More damage", ua: "Більше урону" },
+  { value: "effect", en: "Its effect", ua: "Ефект карти" },
+  { value: "draw", en: "Draws cards", ua: "Добір карт" },
+  { value: "kill", en: "Finish a fighter", ua: "Добити бійця" },
+  { value: "cancel", en: "Fear of a cancel", ua: "Боюся відміни" },
+  { value: "save", en: "Saving a better card", ua: "Бережу кращу карту" },
+  { value: "guard", en: "Keeping defenses", ua: "Бережу захист" },
+  { value: "other", en: "Other", ua: "Інше" },
+];
+const giveWhy = (reason) => {
+  const done = whyFor.value;
+  whyFor.value = null;
+  if (done && reason) answer(`why:${done.id}`, reason);
+  const index = current.value.options.findIndex(
+    (item) => item.value === done?.value,
+  );
+  animate(index === 0 ? "fly-right" : "fly-up");
 };
 
 const later = () => {
@@ -535,7 +586,7 @@ const dragCancel = () => {
 
 const onKey = (event) => {
   if (event.target.closest?.("textarea, input, select")) return;
-  if (!current.value) return;
+  if (!current.value || whyFor.value) return;
   const number = Number(event.key);
   if (number >= 1 && number <= current.value.options.length) {
     pick(current.value.options[number - 1].value);
@@ -568,6 +619,7 @@ const resetAll = () => {
 
 onMounted(async () => {
   next();
+  refreshMoves();
   try {
     positions.value = (await import("../../botPositions.json")).default;
   } catch {
@@ -857,6 +909,22 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   font-weight: 900;
   color: #ef4444;
   font-size: 22px;
+}
+.bt-why {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.bt-why-q {
+  margin: 0;
+  font-weight: 600;
+}
+.bt-why-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
 }
 .bt-note-line {
   margin: 8px 0 0;
