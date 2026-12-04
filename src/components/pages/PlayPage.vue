@@ -39,7 +39,43 @@
           class="pl-mode"
           :style="{ '--accent': mode.accent }"
         >
-          <img :src="mode.art" alt="" class="pl-mode-art" loading="lazy" />
+          <div v-if="mode.key === 'pack'" class="pl-mode-art pl-art-pack">
+            <img
+              v-for="(card, i) in packCards"
+              :key="card"
+              :src="card"
+              alt=""
+              class="pl-fan"
+              :style="{ '--i': i - (packCards.length - 1) / 2 }"
+              loading="lazy"
+            />
+          </div>
+          <div v-else class="pl-mode-art pl-art-rogue">
+            <svg viewBox="0 0 100 50" preserveAspectRatio="none">
+              <path
+                v-for="(link, i) in rogueLinks"
+                :key="i"
+                :d="`M${rogueNodes[link[0]].x} ${rogueNodes[link[0]].y} L${rogueNodes[link[1]].x} ${rogueNodes[link[1]].y}`"
+              />
+            </svg>
+            <span
+              v-for="(node, i) in rogueNodes"
+              :key="i"
+              class="pl-node"
+              :class="{ 'is-boss': node.type === 'boss' }"
+              :style="{
+                left: node.x + '%',
+                top: node.y * 2 + '%',
+                '--node': nodeTypes[node.type].color,
+              }"
+            >
+              <RogueIcon
+                :name="nodeTypes[node.type].icon"
+                :metal="nodeTypes[node.type].metal"
+                :size="node.type === 'boss' ? '30px' : '20px'"
+              />
+            </span>
+          </div>
           <div class="pl-mode-body">
             <span class="pl-mode-icon">
               <RogueIcon :name="mode.icon" :metal="mode.metal" size="26px" />
@@ -68,6 +104,7 @@
 import { computed } from "vue";
 import RogueIcon from "../RogueIcon.vue";
 import { useDraftState } from "../../composables/useDraftState";
+import { nodeTypes } from "../../rogueNodeTypes";
 
 const { lang } = useDraftState();
 
@@ -122,6 +159,35 @@ const TEXT = {
 
 const L = computed(() => TEXT[lang.value === "ua" ? "ua" : "en"]);
 
+const packCards = [
+  "images/cards/Sinbad/voyage_home.webp",
+  "images/cards/Ciri/zireael.webp",
+  "images/cards/Hellboy/pancakes.webp",
+  "images/cards/Little Red/into_the_woods.webp",
+  "images/cards/Black Panther/wakanda_forever.webp",
+];
+
+const rogueNodes = [
+  { type: "fight", x: 8, y: 25 },
+  { type: "mystery", x: 27, y: 12 },
+  { type: "fight", x: 27, y: 38 },
+  { type: "shop", x: 47, y: 12 },
+  { type: "elite", x: 47, y: 38 },
+  { type: "rest", x: 67, y: 25 },
+  { type: "boss", x: 89, y: 25 },
+];
+
+const rogueLinks = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [2, 4],
+  [1, 4],
+  [3, 5],
+  [4, 5],
+  [5, 6],
+];
+
 const duel = ["images/bruce_lee.webp", "images/ali.webp"];
 
 function savedPhase(key, ok) {
@@ -140,7 +206,6 @@ const modes = computed(() => [
     icon: "cardPlay",
     metal: "gold",
     accent: "#e0a83a",
-    art: "maps/azuchi_castle.webp",
     saved: savedPhase(
       "unmatched_pack_draft_v1",
       (s) => s.phase && s.phase !== "heroes",
@@ -152,7 +217,6 @@ const modes = computed(() => [
     icon: "swordman",
     metal: "bronze",
     accent: "#c0453a",
-    art: "maps/kaer_morhen.webp",
     saved: savedPhase(
       "unmatched-rogue-run-v2",
       (s) => s.heroId && s.phase && s.phase !== "over" && s.phase !== "hero",
@@ -346,10 +410,84 @@ const modes = computed(() => [
 }
 
 .pl-mode-art {
+  position: relative;
   width: 100%;
-  height: 150px;
-  object-fit: cover;
-  mask-image: linear-gradient(#000 55%, transparent);
+  height: 170px;
+  overflow: hidden;
+}
+
+.pl-art-pack {
+  background:
+    radial-gradient(
+      circle at 50% 110%,
+      color-mix(in srgb, var(--accent) 45%, transparent),
+      transparent 70%
+    ),
+    #0d1220;
+}
+
+.pl-fan {
+  position: absolute;
+  left: 50%;
+  bottom: -64px;
+  width: 104px;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 190%;
+  transform: translateX(-50%) rotate(calc(var(--i) * 11deg));
+  transition: transform 0.25s;
+}
+
+.pl-mode:hover .pl-fan {
+  transform: translateX(-50%) rotate(calc(var(--i) * 14deg)) translateY(-6px);
+}
+
+.pl-art-rogue {
+  background:
+    radial-gradient(
+      circle at 88% 50%,
+      color-mix(in srgb, var(--accent) 40%, transparent),
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 0 6px,
+      transparent 6px 12px
+    ),
+    #0d1220;
+}
+
+.pl-art-rogue svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pl-art-rogue path {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.pl-node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--node);
+  border-radius: 50%;
+  background: #141b2e;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--node) 40%, transparent);
+  transform: translate(-50%, -50%);
+}
+
+.pl-node.is-boss {
+  width: 54px;
+  height: 54px;
 }
 
 .pl-mode-body {
@@ -358,7 +496,9 @@ const modes = computed(() => [
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  margin-top: -34px;
+  position: relative;
+  z-index: 1;
+  margin-top: -24px;
   padding: 0 20px 20px;
 }
 
