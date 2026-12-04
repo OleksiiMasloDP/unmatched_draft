@@ -1496,12 +1496,18 @@ function railsFor(player, chooser = player) {
   );
 }
 
-function stepOptions(player, through = false, left = 1, rails = false) {
+function stepOptions(
+  player,
+  through = false,
+  left = 1,
+  rails = false,
+  origin = null,
+) {
   through = through || dannyThrough(player);
   const hops = new Map();
   if (isPinned(player)) return hops;
   const traps = enemyTraps(player);
-  const start = spaceOf(player);
+  const start = origin || spaceOf(player);
   const foes = through ? [] : occupiedBy(other(player));
   const busy = occupied();
   const free = rails ? new Set(trackSpaces()) : null;
@@ -1642,6 +1648,31 @@ function burnPath(player, from, to) {
   return path;
 }
 
+function throughWaypoints(player, left, from) {
+  const foes = occupiedBy(other(player));
+  const found = new Map();
+  if (!foes.length) return found;
+  const seen = new Map([[from, 0]]);
+  const queue = [from];
+  while (queue.length) {
+    const current = queue.shift();
+    const depth = seen.get(current);
+    if (depth >= left - 1) continue;
+    for (const next of stepsFor(player, current)) {
+      const cost = depth + 1;
+      if (seen.has(next) && seen.get(next) <= cost) continue;
+      seen.set(next, cost);
+      if (foes.includes(next)) {
+        const beyond = stepOptions(player, true, left - cost, false, next);
+        beyond.delete(spaceOf(player));
+        if (beyond.size && !found.has(next)) found.set(next, cost);
+      }
+      queue.push(next);
+    }
+  }
+  return found;
+}
+
 function* walk(
   chooser,
   player,
@@ -1655,22 +1686,41 @@ function* walk(
   trapStopped = false;
   const onRails = rails || railsFor(player, chooser);
   const visited = new Set([spaceOf(player)]);
+  const passing = Boolean(through && trail && !onRails);
+  let at = spaceOf(player);
+  let midway = false;
   while (left > 0 && game.phase === "play") {
-    const hops = stepOptions(player, through, left, onRails);
+    const hops = stepOptions(player, through, left, onRails, at);
     if (onRails) for (const id of visited) hops.delete(id);
-    if (!hops.size) break;
-    const prompt = askSpace(chooser, title, [...hops.keys()]);
+    if (midway) hops.delete(spaceOf(player));
+    const ways = passing ? throughWaypoints(player, left, at) : new Map();
+    for (const id of ways.keys()) hops.delete(id);
+    if (!hops.size && !ways.size) break;
+    const prompt = askSpace(chooser, title, [...hops.keys(), ...ways.keys()]);
     prompt.left = left;
+    if (midway) prompt.required = true;
     if (fighter) prompt.fighter = fighter;
-    const space = yield prompt;
+    let space = yield prompt;
+    if (!space && midway) space = [...hops.keys()][0] || null;
     if (!space) break;
-    if (trail)
-      trail.push(...pathBetween(player, spaceOf(player), space, through));
+    if (ways.has(space)) {
+      if (trail) {
+        trail.push(...pathBetween(player, at, space, through), space);
+      }
+      left -= ways.get(space);
+      at = space;
+      midway = true;
+      continue;
+    }
+    if (!hops.has(space)) break;
+    if (trail) trail.push(...pathBetween(player, at, space, through));
     const fromSpace = spaceOf(player);
     place(player, space);
     if (chooser === player) notePaths(player, fromSpace, space, through);
     visited.add(space);
     left -= hops.get(space);
+    at = space;
+    midway = false;
     if (trapStopped) {
       trapStopped = false;
       break;
