@@ -1431,7 +1431,7 @@
               @answer="answerPrompt"
               @toggle="toggleSelection"
               @confirm="confirmCards"
-              @close="onEffectClose"
+              @close="effectBlocking ? (hubHidden = true) : onEffectClose()"
             />
             <template v-if="hubShown && handPrompt && !effectBlocking">
               <h3 class="game-modal-title">{{ promptTitle(handPrompt) }}</h3>
@@ -2070,7 +2070,7 @@
         <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
       <EffectDialog
-        v-if="effectVisible && !hubShown"
+        v-if="effectVisible && !hubOpen"
         :entry="effectEntry"
         :lines="effectLines"
         :picks="effectPicks"
@@ -3717,6 +3717,10 @@ const hubOpen = computed(
 );
 
 const hubShown = computed(() => hubOpen.value && !hubHidden.value);
+
+watch(hubShown, (shown) => {
+  if (shown) effectHidden.value = false;
+});
 
 const hubSides = computed(() => {
   const combat = viewCombat.value;
