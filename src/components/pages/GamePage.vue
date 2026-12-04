@@ -1296,12 +1296,13 @@
               </p>
               <div class="hub-hand">
                 <PackCard
-                  v-for="card in promptCards"
-                  :key="card.id"
+                  v-for="item in hubHandCards"
+                  :key="item.card.id"
                   class="hub-hand-card"
-                  :card="card"
-                  :selected="selection.includes(card.id)"
-                  clickable
+                  :class="{ 'is-off': !item.active }"
+                  :card="item.card"
+                  :selected="selection.includes(item.card.id)"
+                  :clickable="item.active"
                   @select="toggleSelection"
                 />
               </div>
@@ -2855,6 +2856,16 @@ const promptCards = computed(() =>
     ? blockingPrompt.value.options.map(getCard)
     : [],
 );
+
+const hubHandCards = computed(() => {
+  const prompt = handPrompt.value;
+  if (!prompt) return [];
+  const options = prompt.options || [];
+  const hand = game.players[prompt.player]?.hand || [];
+  return [...new Set([...hand, ...options])]
+    .map((id) => ({ card: getCard(id), active: options.includes(id) }))
+    .filter((item) => item.card);
+});
 
 const showCombat = computed(
   () =>
@@ -5797,6 +5808,12 @@ function onResultAction() {
 .hub-hand-card {
   flex: none;
   width: 120px;
+}
+
+.hub-hand-card.is-off {
+  filter: grayscale(0.85);
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .hub-wait {
