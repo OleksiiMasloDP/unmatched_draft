@@ -4168,6 +4168,22 @@ function onResultAction() {
     margin: 0;
   }
 
+  .gs-foot > *,
+  .ms-bar > * {
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 0;
+  }
+
+  .ms-bar .ms-go {
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+
   .ms-bar .gs-random {
     flex: none;
     padding: 10px 12px;
