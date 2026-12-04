@@ -897,12 +897,12 @@
               }}
             </span>
             <span class="game-sidekick-hp">{{
-              t("gameDestinyCount", { n: destinyCount(player) })
+              t("gameDestinyCount").replace("{n}", destinyCount(player))
             }}</span>
           </div>
           <div v-else-if="heroOf(player).id === 'ciri'" class="game-sidekick">
             <span class="game-sidekick-name">{{
-              t("gameSourceCount", { n: sourceCountOf(player) })
+              t("gameSourceCount").replace("{n}", sourceCountOf(player))
             }}</span>
             <span v-if="sourceCountOf(player) >= 7" class="game-sidekick-hp">{{
               t("gameSourceLocked")

@@ -1560,7 +1560,8 @@ function stepOptions(
   const traps = enemyTraps(player);
   const start = origin || spaceOf(player);
   const foes = through ? [] : occupiedBy(other(player));
-  const busy = occupied();
+  const self = spaceOf(player);
+  const busy = occupied().filter((id) => id !== self);
   const free = rails ? new Set(trackSpaces()) : null;
   const seen = new Map([[start, 0]]);
   const queue = [start];
@@ -1779,7 +1780,6 @@ function* walk(
   while (left > 0 && game.phase === "play") {
     const hops = stepOptions(player, through, left, onRails, at);
     if (onRails) for (const id of visited) hops.delete(id);
-    if (midway) hops.delete(spaceOf(player));
     const ways = passing ? throughWaypoints(player, left, at) : new Map();
     for (const id of ways.keys()) hops.delete(id);
     if (!hops.size && !ways.size) break;
