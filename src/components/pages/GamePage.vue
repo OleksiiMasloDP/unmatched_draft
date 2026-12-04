@@ -1256,7 +1256,7 @@
           :class="{ 'is-versus': hubShown, 'is-hub': hubShown }"
         >
           <button
-            v-if="hubShown ? !hubInfo : blockingPrompt.kind !== 'info'"
+            v-if="hubShown || blockingPrompt.kind !== 'info'"
             type="button"
             class="game-modal-close"
             :title="t('combatHide')"

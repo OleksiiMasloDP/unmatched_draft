@@ -4465,6 +4465,7 @@ function* attack(me, forced = null) {
             ? combat.cards[other(player)]?.name || card.name
             : card.name,
           n: value - card.value,
+          lock: true,
         });
       } else {
         extras[player].push(...steps);
@@ -4657,6 +4658,13 @@ function* attack(me, forced = null) {
   if (grid && combat.cards[foe] && !ignored[foe]) {
     combat.values[foe] += 1;
     extras[foe].push({ cardId: grid, n: 1 });
+  }
+
+  for (const side of [me, foe]) {
+    if (locked[side] && combat.cards[side] && !ignored[side]) {
+      combat.values[side] = lockedTo(side, combat.cards[side]);
+      extras[side] = extras[side].filter((extra) => extra.lock);
+    }
   }
 
   const raw = Math.max(0, combat.values[me] - combat.values[foe]);
