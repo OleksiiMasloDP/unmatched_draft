@@ -66,6 +66,7 @@ import {
   blackWidowCards,
   deadpoolCards,
   elektraCards,
+  pandoraCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1560,9 +1561,53 @@ export const packDraftHeroes = [
     },
     cards: elektraCards,
   },
+  {
+    id: "pandora",
+    name: "Pandora",
+    hp: 14,
+    move: 2,
+    attack: "melee",
+    image: "images/pandora.webp",
+    sidekick: {
+      name: "Kakodaemon",
+      hp: 1,
+      attack: "melee",
+      image: "images/kakodaemon.webp",
+      images: ["images/kakodaemon.webp", "images/kakodaemon.webp"],
+      summon: true,
+      count: 2,
+      start: 0,
+    },
+    passive: {
+      name: "Pandora's Box",
+      text: {
+        en: "Do not start with any Kakodaemons on the board. At the start of your turn, open Pandora's Box (a deck of 7 MISERIES): reveal the top card and resolve it. You may keep revealing one at a time until you choose to stop. If there are 3 or more feathers on revealed cards, you must stop, then Pandora takes 1 damage for each revealed MISERY. At the end of your turn, shuffle the revealed MISERIES back into the box.",
+        ua: "Почніть гру без Какодемонів на полі. На початку вашого ходу відкрийте Скриньку Пандори (колоду з 7 НЕЩАСТЬ): відкрийте верхню карту й виконайте її. Можете відкривати далі по одній, доки не зупинитеся. Якщо на відкритих картах 3 або більше пір'їн, ви мусите зупинитися, і Pandora отримує 1 шкоди за кожне відкрите НЕЩАСТЯ. У кінці ходу замішайте відкриті НЕЩАСТЯ назад у скриньку.",
+      },
+    },
+    cards: pandoraCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  pandora: {
+    dir: "Pandora",
+    cover: false,
+    files: {
+      zeuss_mischief: "scheme",
+      forged_by_hephaestus: "scheme",
+      celestial_raiments: "defense",
+      offering_to_the_gods: "defense",
+      guided_by_the_fates: "versatile",
+      malice: "versatile",
+      feint: "versatile",
+      divine_intervention: "versatile",
+      aphrodites_beauty: "attack",
+      hindsight: "attack",
+      spite: "attack",
+      heras_curiosity: "attack",
+    },
+  },
   elektra: {
     dir: "Elektra",
     files: {

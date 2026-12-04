@@ -3912,6 +3912,155 @@ export const cardEffects = {
     },
   },
 
+  "zeus-s-mischief": {
+    *scheme(c) {
+      const n = c.g.revealedMiseries(c.me);
+      if (n) c.g.draw(c.me, n);
+      const foes = c.g
+        .fightersOf(c.foe)
+        .filter((fighter) => !c.g.fighterDefeated(c.foe, fighter));
+      if (foes.length) {
+        let who = foes[0];
+        if (foes.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptZeusPick",
+            foes.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+          );
+          who =
+            foes.find(
+              (fighter) => c.g.fighterSpace(c.foe, fighter) === space,
+            ) || who;
+        }
+        yield* c.g.walk(c.me, c.foe, 1, "promptMoveFoe", { fighter: who });
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "forged-by-hephaestus": {
+    *scheme(c) {
+      const who = yield* c.g.actor(c);
+      const options = c.g.freeSpaces();
+      if (options.length) {
+        const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+        if (space && options.includes(space))
+          c.g.placeFighter(c.me, who, space);
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "celestial-raiments": {
+    ignoreFoeValue: () => true,
+  },
+
+  "offering-to-the-gods": {
+    canBoost: () => true,
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
+      c.g.damage(c.foe, 2, theirs);
+    },
+  },
+
+  "guided-by-the-fates": {
+    *during(c) {
+      const id = c.g.topOfDeck(c.me);
+      if (!id) return;
+      c.g.discardTopCards(c.me, 1);
+      c.g.noteDiscard(c.me, id);
+      c.combat.fates = {
+        ...(c.combat.fates || {}),
+        [c.me]: c.g.cardBoost(id) || 0,
+      };
+    },
+    value: (c, value) => value + (c.combat.fates?.[c.me] || 0),
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      c.g.heal(c.me, 2, "hero");
+    },
+  },
+
+  malice: {
+    *after(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const [id] = yield c.g.askCards(c.foe, "promptDiscardOne", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+    },
+  },
+
+  "divine-intervention": {
+    *after(c) {
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      yield* c.g.walk(c.me, c.me, 5, "promptMoveSpace", { fighter: "hero" });
+    },
+  },
+
+  "aphrodite-s-beauty": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *after(c) {
+      const n = c.g.revealedMiseries(c.me);
+      if (!n || c.g.fighterDefeated(c.me, "hero")) return;
+      c.g.heal(c.me, n, "hero");
+    },
+  },
+
+  hindsight: {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const pile = c.g.discardOf(c.me);
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptHindsight", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardToTop(c.me, pile.includes(id) ? id : pile[0]);
+    },
+  },
+
+  spite: {
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, who));
+      const hits = [];
+      for (const owner of [c.foe, c.me]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === who) continue;
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (links.includes(c.g.fighterSpace(owner, fighter))) {
+            hits.push([owner, fighter]);
+          }
+        }
+      }
+      for (const [owner, fighter] of hits) c.g.damage(owner, 1, fighter);
+    },
+  },
+
+  "hera-s-curiosity": {
+    value: (c, value) => value + c.g.revealedMiseries(c.me),
+    *after(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length || !(yield* lookAtFoeHand(c))) return;
+      yield c.g.askCards(c.me, "promptLookHand", hand, {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
+    },
+  },
+
   "holy-mackerel": {
     *scheme(c) {
       const roster = c.g.rosterOf(c.foe);

@@ -874,6 +874,32 @@
             }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'pandora'"
+            class="game-rage pandora-panel"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{ t("gameBoxTitle") }}</span>
+            <span class="game-rage-sub">{{
+              game.players[player].revealed?.length
+                ? t("gameBoxFeathers", {
+                    n: boxFeathers(game.players[player].revealed),
+                  })
+                : t("gameBoxEmpty")
+            }}</span>
+            <span
+              v-if="game.players[player].revealed?.length"
+              class="pandora-panel-row"
+            >
+              <img
+                v-for="id in game.players[player].revealed"
+                :key="id"
+                :src="miseryImage(id)"
+                :alt="id"
+                class="pandora-mini"
+              />
+            </span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'elektra'"
             class="game-rage"
             :class="{ 'is-on': game.players[player].resurrected }"
@@ -1502,6 +1528,27 @@
               <h3 class="game-modal-title">
                 {{ promptTitle(blockingPrompt) }}
               </h3>
+              <div v-if="blockingPrompt.box" class="pandora-box">
+                <div class="pandora-box-row">
+                  <img
+                    v-for="id in blockingPrompt.box.revealed"
+                    :key="id"
+                    :src="miseryImage(id)"
+                    :alt="id"
+                    class="pandora-misery"
+                  />
+                  <img
+                    v-if="blockingPrompt.box.next"
+                    :src="miseryImage(blockingPrompt.box.next)"
+                    :alt="blockingPrompt.box.next"
+                    class="pandora-misery is-next"
+                    :title="t('gameBoxNext')"
+                  />
+                </div>
+                <p class="game-hint">
+                  {{ t("gameBoxFeathers", { n: blockingPrompt.box.feathers }) }}
+                </p>
+              </div>
               <template v-if="blockingPrompt.kind === 'cards'">
                 <p v-if="blockingPrompt.ordered" class="game-hint">
                   {{ t(orderHintKey(blockingPrompt)) }}
@@ -2418,6 +2465,7 @@ import { useGame } from "../../composables/useGame";
 import { useSavedDecks } from "../../composables/useSavedDecks";
 import { customDecks, getCard, getHero, testDecks } from "../../gameDecks";
 import { coverImage } from "../../packDraftData";
+import { pandoraMiseries } from "../../packDraftCards.js";
 import RogueIcon from "../RogueIcon.vue";
 import ActionIcon from "../ActionIcon.vue";
 import CombatPopup from "../CombatPopup.vue";
@@ -2503,6 +2551,17 @@ const basketIcon = (player) => {
   const item = pile.length ? getCard(pile[pile.length - 1])?.emblem : null;
   return { wolf: "wolf-head", rose: "rose", knife: "plain-dagger" }[item] || "";
 };
+
+const miseryKey = (id) => String(id).replace(/-\d+$/, "");
+const miseryImage = (id) => `images/cards/Pandora/misery_${miseryKey(id)}.webp`;
+const boxFeathers = (ids) =>
+  ids.reduce(
+    (sum, id) =>
+      sum +
+      (pandoraMiseries.find((item) => item.key === miseryKey(id))?.feathers ||
+        0),
+    0,
+  );
 
 const ridersLeft = (player) =>
   (game.players[player]?.sidekicks || []).filter((kid) => !kid.down).length;
@@ -5103,6 +5162,31 @@ function onResultAction() {
   white-space: nowrap;
 }
 
+.pandora-box-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.pandora-misery {
+  width: 140px;
+  max-width: 30%;
+  border-radius: 6px;
+}
+.pandora-misery.is-next {
+  outline: 2px dashed #e9c46a;
+  outline-offset: 2px;
+}
+.pandora-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+.pandora-mini {
+  width: 34px;
+  border-radius: 3px;
+}
 .game-player.is-enraged {
   border-color: #dc2626;
   box-shadow:

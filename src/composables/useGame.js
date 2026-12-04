@@ -4,6 +4,7 @@ import { getCard, getHero } from "../gameDecks.js";
 import { cardEffects } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
+import { pandoraMiseries } from "../packDraftCards.js";
 
 const HAND_LIMIT = 7;
 const START_HAND = 5;
@@ -590,6 +591,141 @@ function* resurrectElektra(player) {
       game.turnStarts[player][fighter] = fighterSpace(player, fighter);
     }
   }
+}
+
+const MISERY_IDS = pandoraMiseries.flatMap((item) =>
+  Array.from({ length: item.count }, (_, i) =>
+    item.count > 1 ? `${item.key}-${i + 1}` : item.key,
+  ),
+);
+const miseryOf = (id) =>
+  pandoraMiseries.find(
+    (item) => id === item.key || id.startsWith(item.key + "-"),
+  );
+const featherCount = (ids) =>
+  ids.reduce((sum, id) => sum + (miseryOf(id)?.feathers || 0), 0);
+
+function boxPrompt(player, title, hope) {
+  const state = pl(player);
+  const left = state.box.length;
+  const need = 3 - featherCount(state.revealed);
+  const risky = state.box.filter((id) => (miseryOf(id)?.feathers || 0) >= need);
+  const next = hope ? state.box[0] : null;
+  const prompt = askConfirm(player, title);
+  prompt.box = {
+    revealed: [...state.revealed],
+    next,
+    feathers: featherCount(state.revealed),
+  };
+  prompt.bust = next
+    ? miseryOf(next).feathers >= need
+      ? 1
+      : 0
+    : left
+      ? risky.length / left
+      : 1;
+  prompt.params = { name: next ? miseryOf(next).name : "" };
+  prompt.undo = false;
+  return prompt;
+}
+
+function* summonKakodaemon(player) {
+  if (!fightersOf(player).includes("hero")) return;
+  const target = pl(player);
+  const dead =
+    (target.fallen || []).length || target.sidekicks.some((kid) => kid.down);
+  const options = dead
+    ? (() => {
+        const zones = active.spaceById.get(target.space).zones;
+        const busy = occupied();
+        return active.map.spaces
+          .filter(
+            (space) =>
+              !busy.includes(space.id) &&
+              space.zones.some((zone) => zones.includes(zone)),
+          )
+          .map((space) => space.id);
+      })()
+    : summonSpaces(player, true);
+  if (!options.length) return;
+  const prompt = askSpace(player, "promptSummonKako", options);
+  prompt.undo = false;
+  const picked = yield prompt;
+  const space = options.includes(picked) ? picked : options[0];
+  if (!dead) {
+    summon(player, space);
+    return;
+  }
+  let kid = target.sidekicks.find((item) => item.down);
+  if (!kid) {
+    kid = target.fallen.shift();
+    target.sidekicks.push(kid);
+  }
+  kid.down = false;
+  kid.unplaced = false;
+  kid.hp = kid.maxHp;
+  kid.space = space;
+  log("logSummon", { who: kid.name, space });
+}
+
+function* openPandoraBox(me) {
+  const state = pl(me);
+  if (!state.box || game.phase !== "play" || state.hp <= 0) return;
+  let hope = false;
+  cur[me] = "hero";
+  while (game.phase === "play" && state.box.length) {
+    if (state.revealed.length) {
+      const more = yield boxPrompt(
+        me,
+        hope ? "promptBoxHope" : "promptBoxMore",
+        hope,
+      );
+      if (!more) {
+        log("logBoxStop", { player: me, n: state.revealed.length });
+        break;
+      }
+    }
+    const id = state.box.shift();
+    state.revealed.push(id);
+    const misery = miseryOf(id);
+    activeCard = misery.name;
+    log("logMisery", { player: me, name: misery.name });
+    if (misery.key === "confusion") {
+      yield* walk(me, me, 1, "promptMoveSpace", { fighter: "hero" });
+    } else if (misery.key === "toil") {
+      turnFlags.heroBonus[me] += 1;
+    } else if (misery.key === "woe") {
+      yield* summonKakodaemon(me);
+    } else if (misery.key === "pain" && fightersOf(me).includes("hero")) {
+      const links = active.spaceById.get(state.space).links;
+      for (const fighter of fightersOf(other(me))) {
+        if (links.includes(fighterSpace(other(me), fighter))) {
+          damage(other(me), 1, fighter);
+        }
+      }
+      if (game.shield?.length) yield* resolveShield();
+    } else if (misery.key === "hope") {
+      hope = true;
+    }
+    activeCard = null;
+    if (game.phase !== "play") return;
+    if (featherCount(state.revealed) >= 3) {
+      log("logBoxBurst", { player: me, n: state.revealed.length });
+      activeCard = hero(me).passive.name;
+      damage(me, state.revealed.length, "hero");
+      activeCard = null;
+      if (game.shield?.length) yield* resolveShield();
+      break;
+    }
+  }
+  cur[me] = "hero";
+}
+
+function closePandoraBox(player) {
+  const state = pl(player);
+  if (!state.box || !state.revealed.length) return;
+  state.box = shuffle([...state.box, ...state.revealed]);
+  state.revealed = [];
 }
 
 function fallHero(player) {
@@ -3134,6 +3270,7 @@ const api = {
   },
   hurtThisTurn: (player) => Boolean(turnFlags.hurt?.[player]),
   resurrected: (player) => Boolean(pl(player).resurrected),
+  revealedMiseries: (player) => (pl(player).revealed || []).length,
   startSpaceOf: (player) => active.map.starts[player],
   reviveKidAt: (player, id, spaceId, hp) => {
     const target = pl(player);
@@ -3473,6 +3610,7 @@ function* startTurn() {
   cur[me] = "hero";
   if (pl(me).dormant) yield* resurrectElektra(me);
   yield* returnHero(me);
+  if (pl(me).box) yield* openPandoraBox(me);
   if (pl(me).vanishDraw && !pl(me).hidden && game.phase === "play") {
     pl(me).vanishDraw = false;
     draw(me, 1);
@@ -3740,6 +3878,7 @@ function* conveyor() {
 
 function* endTurn() {
   const me = game.turn;
+  closePandoraBox(me);
   if (pactActive("pact-of-peace") && game.phase === "play") {
     for (const player of ["p1", "p2"]) {
       if (!turnFlags.heroAttacked?.[player] || pl(player).hp <= 0) continue;
@@ -5796,6 +5935,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       discard: [],
       suit: [],
       hidden: false,
+      box: data.id === "pandora" ? shuffle([...MISERY_IDS]) : null,
+      revealed: [],
     };
   };
 

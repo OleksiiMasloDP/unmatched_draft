@@ -3827,6 +3827,78 @@
       "lean": 8,
       "boostWill": 1,
       "uses": ["attack"]
+    },
+    "pandora:zeus-s-mischief": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "pandora:forged-by-hephaestus": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "pandora:celestial-raiments": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "pandora:offering-to-the-gods": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "pandora:guided-by-the-fates": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "pandora:malice": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "pandora:feint": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "pandora:divine-intervention": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "pandora:aphrodite-s-beauty": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "pandora:hindsight": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "pandora:spite": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "pandora:hera-s-curiosity": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 4,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3885,6 +3957,10 @@
     "elektra": {
       "importance": 2,
       "block": 6
+    },
+    "pandora": {
+      "importance": 2,
+      "block": 5
     }
   },
   "heroes": {
@@ -4265,6 +4341,13 @@
     "elektra": {
       "heroFocus": 8,
       "aggro": 1.6,
+      "kidFear": 0,
+      "boostHand": 3,
+      "refill": 3
+    },
+    "pandora": {
+      "heroFocus": 8,
+      "aggro": 1.4,
       "kidFear": 0,
       "boostHand": 3,
       "refill": 3

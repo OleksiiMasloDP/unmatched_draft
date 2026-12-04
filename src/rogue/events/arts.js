@@ -228,4 +228,7 @@ export const eventArts = {
   el_eye: "Elektra/mesmerize",
   el_clan: "Elektra/snakeroot_clan",
   el_shadow: "Elektra/cloaked_in_shadow",
+  pan_statue: "Pandora/zeuss_mischief",
+  pan_offering: "Pandora/offering_to_the_gods",
+  pan_fates: "Pandora/guided_by_the_fates",
 };

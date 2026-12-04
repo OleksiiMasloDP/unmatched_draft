@@ -1059,7 +1059,8 @@ export function useBot(options = {}) {
     if (
       title === "promptElektraRise" ||
       title === "promptHandRise" ||
-      title === "promptHandsOfRed"
+      title === "promptHandsOfRed" ||
+      title === "promptSummonKako"
     ) {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1812,6 +1813,11 @@ export function useBot(options = {}) {
         .slice(0, prompt.min ?? 2)
         .map((card) => card.id);
     }
+    if (title === "promptHindsight") {
+      return [
+        options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
+      ];
+    }
     if (title === "promptSultansPick" || title === "promptMesmerize") {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
@@ -1885,6 +1891,14 @@ export function useBot(options = {}) {
         return hand >= 4;
       case "promptDoubleIdentity":
         return false;
+      case "promptBoxMore":
+      case "promptBoxHope": {
+        const shown = prompt.box?.revealed?.length || 0;
+        const hp = game.players[bot].hp;
+        if (prompt.bust >= 1) return false;
+        if (hp <= shown + 3) return prompt.bust === 0;
+        return prompt.bust < 0.34 && shown < 5;
+      }
       case "promptIntercept":
       case "promptTheFist":
         return true;
