@@ -1,4 +1,4 @@
-import { both, out, nothing, leave } from "../helpers.js";
+import { both, out, nothing } from "../helpers.js";
 
 export const michelangeloEvents = [
   {
@@ -68,10 +68,6 @@ export const michelangeloEvents = [
           ),
         ],
       },
-      leave(
-        "You close the box carefully and put it back. The manhole cover drops with a soft, disappointed thunk.",
-        "Ти обережно закриваєш коробку й повертаєш її. Люк із тихим розчарованим стуком опускається.",
-      ),
     ],
   },
   {
@@ -147,10 +143,6 @@ export const michelangeloEvents = [
           ),
         ],
       },
-      leave(
-        "'Cowabunga, dude!' calls the orange one from the dark as you climb back up.",
-        "«Кавабанґа, друже!» гукає оранжевий із темряви, поки ти видираєшся вгору.",
-      ),
     ],
   },
   {
@@ -223,10 +215,6 @@ export const michelangeloEvents = [
           ),
         ],
       },
-      leave(
-        "You slip away before the confetti cannon goes off. You still get covered, but you are far away.",
-        "Ти тихо йдеш, поки не вистрілила конфетті-гармата. Конфетті все одно тебе накриває, але ти вже далеко.",
-      ),
     ],
   },
 ];

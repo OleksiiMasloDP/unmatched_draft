@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const hellboyEvents = [
   {
@@ -49,10 +49,6 @@ export const hellboyEvents = [
           ),
         ],
       },
-      leave(
-        "Some rules are worth following.",
-        "Деяких правил варто дотримуватися.",
-      ),
     ],
   },
   {
@@ -100,7 +96,6 @@ export const hellboyEvents = [
           }),
         ],
       },
-      leave("You turn away from the flames.", "Ти відвертаєшся від полум'я."),
     ],
   },
   {
@@ -151,10 +146,6 @@ export const hellboyEvents = [
           ),
         ],
       },
-      leave(
-        "Some doors should stay shut.",
-        "Деякі двері мають лишатися зачиненими.",
-      ),
     ],
   },
 ];

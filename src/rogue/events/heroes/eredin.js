@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const eredinEvents = [
   {
@@ -49,10 +49,6 @@ export const eredinEvents = [
           ),
         ],
       },
-      leave(
-        "You back away down the hill without looking up.",
-        "Ти задкуєш униз пагорбом, не підводячи очей.",
-      ),
     ],
   },
   {
@@ -100,10 +96,6 @@ export const eredinEvents = [
           }),
         ],
       },
-      leave(
-        "You leave before the frost reaches your heart.",
-        "Ти йдеш, поки іній не дістався серця.",
-      ),
     ],
   },
   {
@@ -151,10 +143,6 @@ export const eredinEvents = [
           }),
         ],
       },
-      leave(
-        "You run, and you do not stop until morning.",
-        "Ти біжиш і не зупиняєшся до ранку.",
-      ),
     ],
   },
 ];

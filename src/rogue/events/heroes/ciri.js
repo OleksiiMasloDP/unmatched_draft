@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const ciriEvents = [
   {
@@ -49,10 +49,6 @@ export const ciriEvents = [
           ),
         ],
       },
-      leave(
-        "You bow and leave it in peace.",
-        "Ти вклоняєшся й лишаєш його в спокої.",
-      ),
     ],
   },
   {
@@ -103,10 +99,6 @@ export const ciriEvents = [
           ),
         ],
       },
-      leave(
-        "Some cups are better left full.",
-        "Деякі келихи краще лишити повними.",
-      ),
     ],
   },
   {
@@ -157,10 +149,6 @@ export const ciriEvents = [
           ),
         ],
       },
-      leave(
-        "You keep your distance from the lightning.",
-        "Ти тримаєшся подалі від блискавок.",
-      ),
     ],
   },
 ];

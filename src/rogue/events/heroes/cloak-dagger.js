@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const cloak_daggerEvents = [
   {
@@ -62,10 +62,6 @@ export const cloak_daggerEvents = [
           "Темрява ковтає її цілком. Ти зовсім за нею не сумуєш.",
         ),
       },
-      leave(
-        "You walk the other way. Your shadow takes a moment to follow.",
-        "Ти йдеш в інший бік. Твоя тінь іде за тобою не одразу.",
-      ),
     ],
   },
   {
@@ -135,10 +131,6 @@ export const cloak_daggerEvents = [
           ),
         ],
       },
-      leave(
-        "You shield your eyes and leave. The glow lingers on your skin for an hour.",
-        "Ти прикриваєш очі й ідеш. Сяйво ще годину лишається на твоїй шкірі.",
-      ),
     ],
   },
   {
@@ -207,10 +199,6 @@ export const cloak_daggerEvents = [
           ),
         ],
       },
-      leave(
-        "You turn away. The black wall ripples once, as if disappointed.",
-        "Ти відвертаєшся. Чорна стіна один раз брижиться, ніби розчарована.",
-      ),
     ],
   },
 ];

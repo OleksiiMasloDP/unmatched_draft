@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const jekyll_hydeEvents = [
   {
@@ -71,10 +71,6 @@ export const jekyll_hydeEvents = [
           ),
         ],
       },
-      leave(
-        "You thank him and leave. As the door closes, you hear glass break.",
-        "Ти дякуєш і йдеш. Коли двері зачиняються, ти чуєш, як б'ється скло.",
-      ),
     ],
   },
   {
@@ -138,10 +134,6 @@ export const jekyll_hydeEvents = [
           "Твоє відображення забирає одну з твоїх поганих звичок і залишає собі. Схоже, воно не проти.",
         ),
       },
-      leave(
-        "You cover the mirror with a sheet and walk out. The smile stays with you for a while.",
-        "Ти накриваєш дзеркало простирадлом і виходиш. Та усмішка ще якийсь час лишається з тобою.",
-      ),
     ],
   },
   {
@@ -210,10 +202,6 @@ export const jekyll_hydeEvents = [
           ),
         ],
       },
-      leave(
-        "You back away into the fog. His laughter follows you down the street.",
-        "Ти відступаєш у туман. Його сміх іде за тобою вулицею.",
-      ),
     ],
   },
 ];

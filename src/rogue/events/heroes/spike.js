@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const spikeEvents = [
   {
@@ -50,10 +50,27 @@ export const spikeEvents = [
           ),
         ],
       },
-      leave(
-        "You leave him to his boredom. He calls you a coward on the way out.",
-        "Ти залишаєш його нудьгувати. На прощання він називає тебе боягузом.",
-      ),
+      {
+        icon: "robberHand",
+        label: both(
+          "Steal his lighter and run",
+          "Поцупити його запальничку й тікати",
+        ),
+        outcomes: [
+          out(
+            3,
+            "An antique lighter. A pawnbroker pays well and asks no questions.",
+            "Старовинна запальничка. Лихвар добре платить і нічого не питає.",
+            { gold: 30 },
+          ),
+          out(
+            2,
+            "He catches you at the door and teaches you a lesson about dirty fighting.",
+            "Він ловить тебе біля дверей і дає урок брудної бійки.",
+            { health: -4, card: "own" },
+          ),
+        ],
+      },
     ],
   },
   {
@@ -96,10 +113,24 @@ export const spikeEvents = [
           "Вона зриває з твоєї голови одну погану звичку, мов квітку, і йде, наспівуючи.",
         ),
       },
-      leave(
-        "You back away. She waves goodbye to someone standing behind you.",
-        "Ти відступаєш. Вона махає на прощання комусь, хто стоїть за тобою.",
-      ),
+      {
+        icon: "sun",
+        label: both("Dance with her", "Потанцювати з нею"),
+        outcomes: [
+          out(
+            3,
+            "Her strange waltz is oddly calming. Your wounds stop aching.",
+            "Її дивний вальс якось заспокоює. Рани перестають нити.",
+            { health: 6 },
+          ),
+          out(
+            2,
+            "The dance turns into her nightmare, and you are in it. She leaves you a jewel as an apology.",
+            "Танець перетворюється на її кошмар, і ти в ньому. На вибачення вона лишає тобі коштовність.",
+            { health: -4, gold: 25 },
+          ),
+        ],
+      },
     ],
   },
   {
@@ -150,10 +181,6 @@ export const spikeEvents = [
           ),
         ],
       },
-      leave(
-        "You cross the street. Behind you, someone laughs and a bottle shatters.",
-        "Ти переходиш на інший бік вулиці. Позаду хтось сміється, і б'ється пляшка.",
-      ),
     ],
   },
 ];

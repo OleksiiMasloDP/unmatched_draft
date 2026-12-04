@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const bigfootEvents = [
   {
@@ -67,10 +67,6 @@ export const bigfootEvents = [
           ),
         ],
       },
-      leave(
-        "You turn back the way you came. The crashing fades into the distance.",
-        "Ти повертаєш тією ж дорогою. Тріск поступово стихає вдалині.",
-      ),
     ],
   },
   {
@@ -131,10 +127,6 @@ export const bigfootEvents = [
           "Він вихоплює щось непотрібне тобі й зникає в чагарнику.",
         ),
       },
-      leave(
-        "You back away slowly. It does not blink.",
-        "Ти повільно відступаєш. Він не кліпає.",
-      ),
     ],
   },
   {
@@ -206,10 +198,6 @@ export const bigfootEvents = [
           ),
         ],
       },
-      leave(
-        "You wish them luck and walk on into the dark woods.",
-        "Ти бажаєш їм успіху й ідеш далі в темний ліс.",
-      ),
     ],
   },
 ];

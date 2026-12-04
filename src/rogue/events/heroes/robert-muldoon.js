@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const robert_muldoonEvents = [
   {
@@ -67,10 +67,6 @@ export const robert_muldoonEvents = [
           ),
         ],
       },
-      leave(
-        "You slip away through the grass. Behind you, something hisses.",
-        "Ти вислизаєш крізь траву. Позаду щось сичить.",
-      ),
     ],
   },
   {
@@ -139,10 +135,6 @@ export const robert_muldoonEvents = [
           ),
         ],
       },
-      leave(
-        "You switch off the radio and drive on alone.",
-        "Ти вимикаєш рацію й їдеш далі сам.",
-      ),
     ],
   },
   {
@@ -207,10 +199,6 @@ export const robert_muldoonEvents = [
           "Він повільно киває. Необережні тут довго не живуть, каже він.",
         ),
       },
-      leave(
-        "You leave him to his fire and his memories.",
-        "Ти залишаєш його з його вогнем і спогадами.",
-      ),
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const deadpoolEvents = [
   {
@@ -46,10 +46,6 @@ export const deadpoolEvents = [
           }),
         ],
       },
-      leave(
-        "You are not that hungry. Probably.",
-        "Ти не настільки голодний. Мабуть.",
-      ),
     ],
   },
   {
@@ -100,7 +96,6 @@ export const deadpoolEvents = [
           ),
         ],
       },
-      leave("You pretend you never saw it.", "Ти вдаєш, що нічого не бачив."),
     ],
   },
   {
@@ -148,10 +143,6 @@ export const deadpoolEvents = [
           }),
         ],
       },
-      leave(
-        "Some buttons are not meant to be pushed.",
-        "Деякі кнопки не для того, щоб їх натискати.",
-      ),
     ],
   },
 ];

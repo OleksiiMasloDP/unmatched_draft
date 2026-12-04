@@ -1,4 +1,4 @@
-import { both, out, nothing, leave } from "../helpers.js";
+import { both, out, nothing } from "../helpers.js";
 
 export const moon_knightEvents = [
   {
@@ -77,10 +77,6 @@ export const moon_knightEvents = [
           ),
         ],
       },
-      leave(
-        "You back out of the room. Three voices say 'goodnight' at the same time, one of them a little late.",
-        "Ти задкуєш із кімнати. Три голоси одночасно кажуть «на добраніч», один із них трохи запізнюється.",
-      ),
     ],
   },
   {
@@ -155,10 +151,6 @@ export const moon_knightEvents = [
           ),
         ],
       },
-      leave(
-        "You stay on the street. The cape passes overhead and for a moment the moon looks a little less lonely.",
-        "Ти лишаєшся на вулиці. Плащ пролітає над головою, і на мить місяць виглядає менш самотнім.",
-      ),
     ],
   },
   {
@@ -231,10 +223,6 @@ export const moon_knightEvents = [
           ),
         ],
       },
-      leave(
-        "You back toward the door. 'Come back when you remember,' says the figure.",
-        "Ти задкуєш до дверей. «Повертайся, коли згадаєш», — каже постать.",
-      ),
     ],
   },
 ];

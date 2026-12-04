@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const geraltEvents = [
   {
@@ -46,7 +46,6 @@ export const geraltEvents = [
           }),
         ],
       },
-      leave("You leave the dead to the dead.", "Ти лишаєш мертвих мертвим."),
     ],
   },
   {
@@ -97,10 +96,6 @@ export const geraltEvents = [
           ),
         ],
       },
-      leave(
-        "You trust your own eyes and move on.",
-        "Ти довіряєш власним очам і йдеш далі.",
-      ),
     ],
   },
   {
@@ -154,10 +149,6 @@ export const geraltEvents = [
           ),
         ],
       },
-      leave(
-        "You pull your hood lower and slip away.",
-        "Ти насуваєш каптур нижче й вислизаєш.",
-      ),
     ],
   },
 ];

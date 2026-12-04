@@ -1,4 +1,4 @@
-import { both, out, nothing, leave } from "./helpers.js";
+import { both, out, nothing } from "./helpers.js";
 
 export const events = [
   {
@@ -3028,10 +3028,6 @@ export const events = [
           ),
         ],
       },
-      leave(
-        "The sailor shrugs and returns to his knots.",
-        "Моряк знизує плечима й повертається до своїх вузлів.",
-      ),
     ],
   },
   {
@@ -3119,10 +3115,6 @@ export const events = [
           ),
         ],
       },
-      leave(
-        "The shadow passes. You hope it did not notice you.",
-        "Тінь минає. Ти сподіваєшся, що вона тебе не помітила.",
-      ),
     ],
   },
   {
@@ -3204,10 +3196,6 @@ export const events = [
           ),
         ],
       },
-      leave(
-        "The merchant is already shouting at someone else.",
-        "Купець уже кричить на когось іншого.",
-      ),
     ],
   },
   {
@@ -3301,7 +3289,6 @@ export const events = [
           ),
         ],
       },
-      leave("The statues keep their silence.", "Статуї зберігають мовчання."),
     ],
   },
   {
@@ -3391,7 +3378,6 @@ export const events = [
           ),
         ],
       },
-      leave("The flock wheels away, screeching.", "Зграя з вереском відлітає."),
     ],
   },
   {
@@ -3482,10 +3468,6 @@ export const events = [
           ),
         ],
       },
-      leave(
-        "The mirror goes dark, and so does the room.",
-        "Дзеркало темніє, а разом з ним і кімната.",
-      ),
     ],
   },
   {

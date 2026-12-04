@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const ancientLeshenEvents = [
   {
@@ -49,10 +49,6 @@ export const ancientLeshenEvents = [
           ),
         ],
       },
-      leave(
-        "You find another path, far from the trees.",
-        "Ти шукаєш іншу стежку, подалі від дерев.",
-      ),
     ],
   },
   {
@@ -103,10 +99,6 @@ export const ancientLeshenEvents = [
           ),
         ],
       },
-      leave(
-        "Some doors are better left closed.",
-        "Деякі двері краще не відчиняти.",
-      ),
     ],
   },
   {
@@ -157,10 +149,6 @@ export const ancientLeshenEvents = [
           ),
         ],
       },
-      leave(
-        "You turn around and do not look back.",
-        "Ти розвертаєшся й не озираєшся.",
-      ),
     ],
   },
 ];

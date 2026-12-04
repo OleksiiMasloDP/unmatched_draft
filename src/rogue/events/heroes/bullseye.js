@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const bullseyeEvents = [
   {
@@ -68,10 +68,6 @@ export const bullseyeEvents = [
           ),
         ],
       },
-      leave(
-        "You finish your drink and leave. A dart thuds into the doorframe beside your head.",
-        "Ти допиваєш і йдеш. Дротик із глухим стуком встромляється в одвірок біля твоєї голови.",
-      ),
     ],
   },
   {
@@ -132,10 +128,6 @@ export const bullseyeEvents = [
           "Ти віддаєш одну зі своїх слабших звичок. Він схвально киває: кожен добрий гравець знає, коли розмінюватися.",
         ),
       },
-      leave(
-        "You decline politely. He shrugs and moves a knight. Somewhere below, a siren starts.",
-        "Ти чемно відмовляєшся. Він знизує плечима й ходить конем. Десь унизу вмикається сирена.",
-      ),
     ],
   },
   {
@@ -204,10 +196,6 @@ export const bullseyeEvents = [
           ),
         ],
       },
-      leave(
-        "You slip out through a side door. The target on the wall has a new hole in the center.",
-        "Ти вислизаєш через бічні двері. На мішені на стіні з'являється нова дірка в центрі.",
-      ),
     ],
   },
 ];

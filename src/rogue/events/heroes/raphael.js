@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const raphaelEvents = [
   {
@@ -50,10 +50,24 @@ export const raphaelEvents = [
           ),
         ],
       },
-      leave(
-        "You leave quietly. The punching continues behind you.",
-        "Ти тихо йдеш. Позаду удари не стихають.",
-      ),
+      {
+        icon: "footsteps",
+        label: both("Mock him and run", "Покепкувати й тікати"),
+        outcomes: [
+          out(
+            3,
+            "The chase across the rooftops teaches you to move faster than ever.",
+            "Погоня дахами вчить тебе рухатися швидше, ніж будь-коли.",
+            { card: "own" },
+          ),
+          out(
+            2,
+            "He catches you. After the beating he admits it was a good run and buys you dinner money.",
+            "Він тебе наздоганяє. Після прочухана визнає, що бігав ти непогано, і дає на вечерю.",
+            { health: -5, gold: 20 },
+          ),
+        ],
+      },
     ],
   },
   {
@@ -104,10 +118,6 @@ export const raphaelEvents = [
           ),
         ],
       },
-      leave(
-        "You let them sort it out and walk away.",
-        "Ти залишаєш їм розбиратися самим і йдеш.",
-      ),
     ],
   },
   {
@@ -150,10 +160,24 @@ export const raphaelEvents = [
           "Ти глибоко вдихаєш. Одна погана звичка залишається тут разом із розбитою цеглою.",
         ),
       },
-      leave(
-        "You climb back up to the street.",
-        "Ти вибираєшся назад на вулицю.",
-      ),
+      {
+        icon: "punch",
+        label: both("Train on the dummies", "Тренуватися на опудалах"),
+        outcomes: [
+          out(
+            3,
+            "Hours on the dummies leave you with a combo you can trust.",
+            "Години з опудалами дають тобі зв'язку, на яку можна покластися.",
+            { card: "ally" },
+          ),
+          out(
+            2,
+            "One dummy hits back. Inside its torn belly you find a stash of coins.",
+            "Одне опудало б'є у відповідь. У його розірваному череві ти знаходиш монети.",
+            { health: -4, gold: 20 },
+          ),
+        ],
+      },
     ],
   },
 ];

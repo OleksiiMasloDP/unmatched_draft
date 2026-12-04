@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const lizShermanEvents = [
   {
@@ -49,10 +49,6 @@ export const lizShermanEvents = [
           ),
         ],
       },
-      leave(
-        "You respect her wish and leave quietly.",
-        "Ти поважаєш її прохання й тихо йдеш.",
-      ),
     ],
   },
   {
@@ -103,10 +99,6 @@ export const lizShermanEvents = [
           ),
         ],
       },
-      leave(
-        "You leave before the sand runs out.",
-        "Ти йдеш, поки пісок ще не скінчився.",
-      ),
     ],
   },
   {
@@ -157,10 +149,6 @@ export const lizShermanEvents = [
           ),
         ],
       },
-      leave(
-        "You step back around the corner and wait for the glow to fade.",
-        "Ти відступаєш за ріг і чекаєш, поки згасне заграва.",
-      ),
     ],
   },
 ];

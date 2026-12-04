@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const achillesEvents = [
   {
@@ -49,10 +49,6 @@ export const achillesEvents = [
           ),
         ],
       },
-      leave(
-        "You leave them to their contest. It is still going when you look back.",
-        "Ти залишаєш їх змагатися. Коли озираєшся, суперечка ще триває.",
-      ),
     ],
   },
   {
@@ -104,10 +100,27 @@ export const achillesEvents = [
           ),
         ],
       },
-      leave(
-        "You bow to the bust and walk on.",
-        "Ти вклоняєшся погруддю й ідеш далі.",
-      ),
+      {
+        icon: "footsteps",
+        label: both(
+          "Race the wind to the next town",
+          "Наввипередки з вітром до міста",
+        ),
+        outcomes: [
+          out(
+            3,
+            "You arrive before the market closes and sell your spare gear.",
+            "Ти встигаєш до закриття ринку й продаєш зайве спорядження.",
+            { gold: 35 },
+          ),
+          out(
+            2,
+            "You fall hard on the road, but learn to roll with the blow.",
+            "Ти боляче падаєш на дорозі, але вчишся перекочуватися від удару.",
+            { health: -4, card: "own" },
+          ),
+        ],
+      },
     ],
   },
   {
@@ -158,10 +171,6 @@ export const achillesEvents = [
           ),
         ],
       },
-      leave(
-        "You leave him to the gods. They have plans for him anyway.",
-        "Ти залишаєш його богам. У них на нього однаково свої плани.",
-      ),
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const little_redEvents = [
   {
@@ -49,10 +49,6 @@ export const little_redEvents = [
           ),
         ],
       },
-      leave(
-        "You let her go on alone. She does not look back.",
-        "Ти відпускаєш її саму. Вона не озирається.",
-      ),
     ],
   },
   {
@@ -113,10 +109,6 @@ export const little_redEvents = [
           "Ти пильно дивишся вовкові в очі. Щось боягузливе в тобі залишається тут.",
         ),
       },
-      leave(
-        "You back out of the cottage slowly. The door creaks shut behind you.",
-        "Ти повільно задкуєш із хатинки. Двері рипнувши зачиняються позаду.",
-      ),
     ],
   },
   {
@@ -168,10 +160,24 @@ export const little_redEvents = [
           ),
         ],
       },
-      leave(
-        "You wish him luck and go your own way.",
-        "Ти бажаєш йому успіху й ідеш своєю дорогою.",
-      ),
+      {
+        icon: "footsteps",
+        label: both("Track the beast alone", "Вистежити звіра самому"),
+        outcomes: [
+          out(
+            3,
+            "You find its den first. It is full of things it stole from travellers.",
+            "Ти першим знаходиш лігво. Воно повне речей, украдених у мандрівців.",
+            { gold: 40 },
+          ),
+          out(
+            2,
+            "The beast finds you before you find it.",
+            "Звір знаходить тебе раніше, ніж ти його.",
+            { health: -6 },
+          ),
+        ],
+      },
     ],
   },
 ];

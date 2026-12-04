@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const ghost_riderEvents = [
   {
@@ -67,10 +67,6 @@ export const ghost_riderEvents = [
           ),
         ],
       },
-      leave(
-        "You shake your head. The rider revs the engine and vanishes in a trail of fire.",
-        "Ти хитаєш головою. Вершник газує й зникає у вогняному сліді.",
-      ),
     ],
   },
   {
@@ -131,10 +127,6 @@ export const ghost_riderEvents = [
           "Ти називаєш стару помилку й кидаєш її у вогонь. Вона згоряє дотла.",
         ),
       },
-      leave(
-        "You step back into the night. Behind you, the dancing never stops.",
-        "Ти відступаєш у ніч. Позаду танець не припиняється.",
-      ),
     ],
   },
   {
@@ -204,10 +196,6 @@ export const ghost_riderEvents = [
           ),
         ],
       },
-      leave(
-        "You tear your eyes away and run. The stare follows you for a long time.",
-        "Ти відриваєш погляд і тікаєш. Цей погляд ще довго йде за тобою.",
-      ),
     ],
   },
 ];

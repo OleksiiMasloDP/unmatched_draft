@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const nikola_teslaEvents = [
   {
@@ -68,10 +68,6 @@ export const nikola_teslaEvents = [
           ),
         ],
       },
-      leave(
-        "You back out slowly. Behind you, something goes bang, and somebody says 'fascinating'.",
-        "Ти повільно задкуєш. Позаду щось гримить, і хтось каже «захопливо».",
-      ),
     ],
   },
   {
@@ -143,10 +139,6 @@ export const nikola_teslaEvents = [
           ),
         ],
       },
-      leave(
-        "You head down the hill. The thunder follows you for a while, like an echo.",
-        "Ти спускаєшся з пагорба. Грім ще якийсь час іде за тобою, мов відлуння.",
-      ),
     ],
   },
   {
@@ -210,10 +202,6 @@ export const nikola_teslaEvents = [
           "Ти замикаєш одну зі своїх найгірших звичок у сховищі поруч із гарматою. Винахідник киває: вона в доброму товаристві.",
         ),
       },
-      leave(
-        "You leave the key on the table and walk out before anyone can change their mind.",
-        "Ти залишаєш ключ на столі й виходиш, поки ніхто не передумав.",
-      ),
     ],
   },
 ];

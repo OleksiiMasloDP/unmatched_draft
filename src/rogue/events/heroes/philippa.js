@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const philippaEvents = [
   {
@@ -49,10 +49,6 @@ export const philippaEvents = [
           ),
         ],
       },
-      leave(
-        "You nod politely and keep walking. The owl watches you go.",
-        "Ти чемно киваєш і йдеш далі. Сова проводжає тебе поглядом.",
-      ),
     ],
   },
   {
@@ -103,10 +99,6 @@ export const philippaEvents = [
           ),
         ],
       },
-      leave(
-        "You say nothing and leave before the door closes behind you.",
-        "Ти мовчиш і йдеш, перш ніж двері зачиняться за тобою.",
-      ),
     ],
   },
   {
@@ -160,10 +152,6 @@ export const philippaEvents = [
           ),
         ],
       },
-      leave(
-        "Some storms are not yours. You slip back into the rain.",
-        "Деякі грози не твої. Ти вислизаєш назад під дощ.",
-      ),
     ],
   },
 ];

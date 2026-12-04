@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const golden_batEvents = [
   {
@@ -73,10 +73,6 @@ export const golden_batEvents = [
           ),
         ],
       },
-      leave(
-        "You turn back down the mountain. The bats follow you halfway, then lose interest.",
-        "Ти повертаєш униз з гори. Кажани проводжають тебе до середини шляху, а потім втрачають інтерес.",
-      ),
     ],
   },
   {
@@ -148,10 +144,6 @@ export const golden_batEvents = [
           ),
         ],
       },
-      leave(
-        "You slip away into the trees and leave the battle to the light.",
-        "Ти зникаєш між деревами й залишаєш бій сяйву.",
-      ),
     ],
   },
   {
@@ -213,10 +205,6 @@ export const golden_batEvents = [
           "Ти кладеш стару звичку на сходи. Туман забирає її, і ти йдеш легше.",
         ),
       },
-      leave(
-        "The mist closes behind you. When you look back, there are no towers at all.",
-        "Туман змикається позаду. Коли ти озираєшся, жодних веж уже немає.",
-      ),
     ],
   },
 ];

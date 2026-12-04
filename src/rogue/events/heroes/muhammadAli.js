@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const muhammadAliEvents = [
   {
@@ -49,10 +49,6 @@ export const muhammadAliEvents = [
           ),
         ],
       },
-      leave(
-        "You duck under the ropes and walk on.",
-        "Ти пірнаєш під канати й ідеш далі.",
-      ),
     ],
   },
   {
@@ -103,10 +99,6 @@ export const muhammadAliEvents = [
           ),
         ],
       },
-      leave(
-        "No comment. You push through the crowd.",
-        "Без коментарів. Ти проштовхуєшся крізь натовп.",
-      ),
     ],
   },
   {
@@ -157,10 +149,6 @@ export const muhammadAliEvents = [
           ),
         ],
       },
-      leave(
-        "Some titles are not yours to take.",
-        "Деякі титули не тобі брати.",
-      ),
     ],
   },
 ];

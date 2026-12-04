@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const blackWidowEvents = [
   {
@@ -46,10 +46,6 @@ export const blackWidowEvents = [
           }),
         ],
       },
-      leave(
-        "You leave the folder where it lies.",
-        "Ти лишаєш теку там, де вона лежить.",
-      ),
     ],
   },
   {
@@ -97,7 +93,6 @@ export const blackWidowEvents = [
           ),
         ],
       },
-      leave("Not tonight.", "Не сьогодні."),
     ],
   },
   {
@@ -148,10 +143,6 @@ export const blackWidowEvents = [
           ),
         ],
       },
-      leave(
-        "You decline and walk off the airfield.",
-        "Ти відмовляєшся й ідеш з аеродрому.",
-      ),
     ],
   },
 ];

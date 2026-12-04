@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const bloodyMaryEvents = [
   {
@@ -49,10 +49,6 @@ export const bloodyMaryEvents = [
           ),
         ],
       },
-      leave(
-        "You turn the mirror face down and leave quickly.",
-        "Ти перевертаєш дзеркальце склом донизу й швидко йдеш.",
-      ),
     ],
   },
   {
@@ -100,10 +96,6 @@ export const bloodyMaryEvents = [
           ),
         ],
       },
-      leave(
-        "You close the door and do not open it again.",
-        "Ти зачиняєш двері й більше їх не відчиняєш.",
-      ),
     ],
   },
   {
@@ -154,10 +146,6 @@ export const bloodyMaryEvents = [
           ),
         ],
       },
-      leave(
-        "You step around the shards without looking down.",
-        "Ти обходиш скалки, не дивлячись униз.",
-      ),
     ],
   },
 ];

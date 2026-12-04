@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const the_genieEvents = [
   {
@@ -62,10 +62,6 @@ export const the_genieEvents = [
           "Виконано, трохи самовдоволено каже лампа. Одна з твоїх звичок просто перестає існувати.",
         ),
       },
-      leave(
-        "You back out of the tent. The lamp snores.",
-        "Ти задкуєш із намету. Лампа хропе.",
-      ),
     ],
   },
   {
@@ -137,10 +133,6 @@ export const the_genieEvents = [
           ),
         ],
       },
-      leave(
-        "You wish it luck and walk on. Behind you, the sky glows for hours.",
-        "Ти бажаєш їй успіху й ідеш далі. Позаду небо світиться ще кілька годин.",
-      ),
     ],
   },
   {
@@ -210,10 +202,6 @@ export const the_genieEvents = [
           ),
         ],
       },
-      leave(
-        "You decline. The spirit shrugs and goes back to polishing its lamps.",
-        "Ти відмовляєшся. Дух знизує плечима й повертається до полірування ламп.",
-      ),
     ],
   },
 ];

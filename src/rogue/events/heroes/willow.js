@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const willowEvents = [
   {
@@ -52,10 +52,6 @@ export const willowEvents = [
           ),
         ],
       },
-      leave(
-        "You leave her to her books. The lights flicker as you go.",
-        "Ти залишаєш її з книжками. Коли ти йдеш, світло блимає.",
-      ),
     ],
   },
   {
@@ -111,10 +107,6 @@ export const willowEvents = [
           "Вона жадібно його забирає. Тобі легшає. Їй — гіршає.",
         ),
       },
-      leave(
-        "You hide until the sky clears.",
-        "Ти ховаєшся, доки небо не проясніє.",
-      ),
     ],
   },
   {
@@ -166,7 +158,24 @@ export const willowEvents = [
           ),
         ],
       },
-      leave("You thank them and leave quietly.", "Ти дякуєш їм і тихо йдеш."),
+      {
+        icon: "scrollUnfurled",
+        label: both("Ask for a spell scroll", "Попросити сувій із закляттям"),
+        outcomes: [
+          out(
+            3,
+            "The scroll holds a spell you can actually use in a fight.",
+            "У сувої закляття, яке справді знадобиться в бою.",
+            { card: "own" },
+          ),
+          out(
+            2,
+            "The spell misfires and singes your eyebrows. They pay you for being a good sport.",
+            "Закляття спрацьовує не так і обпікає тобі брови. Відьми платять за твою витримку.",
+            { health: -4, gold: 20 },
+          ),
+        ],
+      },
     ],
   },
 ];

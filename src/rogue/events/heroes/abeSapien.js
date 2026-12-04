@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const abeSapienEvents = [
   {
@@ -49,10 +49,6 @@ export const abeSapienEvents = [
           ),
         ],
       },
-      leave(
-        "You duck under the tape the other way and keep walking.",
-        "Ти пірнаєш під стрічку в інший бік і йдеш далі.",
-      ),
     ],
   },
   {
@@ -100,10 +96,6 @@ export const abeSapienEvents = [
           }),
         ],
       },
-      leave(
-        "You leave the doorway exactly as you found it.",
-        "Ти залишаєш двері точнісінько такими, якими їх знайшов.",
-      ),
     ],
   },
   {
@@ -154,10 +146,6 @@ export const abeSapienEvents = [
           ),
         ],
       },
-      leave(
-        "You thank the voice politely and leave.",
-        "Ти ввічливо дякуєш голосу й ідеш.",
-      ),
     ],
   },
 ];

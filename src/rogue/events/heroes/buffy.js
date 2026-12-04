@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const buffyEvents = [
   {
@@ -49,10 +49,6 @@ export const buffyEvents = [
           ),
         ],
       },
-      leave(
-        "You back away slowly. Behind you, something hisses and goes quiet.",
-        "Ти повільно відступаєш. Позаду щось сичить і стихає.",
-      ),
     ],
   },
   {
@@ -100,10 +96,6 @@ export const buffyEvents = [
           ),
         ],
       },
-      leave(
-        "You leave them to it. Someone mutters about a hellmouth.",
-        "Ти залишаєш їх займатися своїм. Хтось бурмоче про пащу пекла.",
-      ),
     ],
   },
   {
@@ -154,10 +146,6 @@ export const buffyEvents = [
           ),
         ],
       },
-      leave(
-        "You assure her you are just passing through.",
-        "Ти запевняєш її, що просто проходиш повз.",
-      ),
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const babaYagaEvents = [
   {
@@ -49,10 +49,6 @@ export const babaYagaEvents = [
           ),
         ],
       },
-      leave(
-        "You back away into the trees. The hut watches you go.",
-        "Ти задкуєш у хащі. Хатинка проводжає тебе поглядом.",
-      ),
     ],
   },
   {
@@ -104,10 +100,24 @@ export const babaYagaEvents = [
           ),
         ],
       },
-      leave(
-        "You decide you would rather not know.",
-        "Ти вирішуєш, що краще не знати.",
-      ),
+      {
+        icon: "robberHand",
+        label: both("Steal a knucklebone", "Поцупити кісточку"),
+        outcomes: [
+          out(
+            3,
+            "The bone is carved gold underneath the dirt.",
+            "Під брудом кісточка виявляється різьбленим золотом.",
+            { gold: 40 },
+          ),
+          out(
+            2,
+            "The bone screams. So do you, once the curse kicks in.",
+            "Кісточка кричить. І ти теж, коли діє прокляття.",
+            { health: -6 },
+          ),
+        ],
+      },
     ],
   },
   {
@@ -155,10 +165,6 @@ export const babaYagaEvents = [
           ),
         ],
       },
-      leave(
-        "Some secrets are best left in their eggs.",
-        "Деякі таємниці краще залишити в яйцях.",
-      ),
     ],
   },
 ];

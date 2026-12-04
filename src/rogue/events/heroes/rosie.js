@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const rosieEvents = [
   {
@@ -49,7 +49,6 @@ export const rosieEvents = [
           ),
         ],
       },
-      leave("You leave them to their work.", "Ти лишаєш їх працювати."),
     ],
   },
   {
@@ -100,10 +99,6 @@ export const rosieEvents = [
           ),
         ],
       },
-      leave(
-        "You clap with the others and move on.",
-        "Ти аплодуєш разом з усіма й ідеш далі.",
-      ),
     ],
   },
   {
@@ -154,10 +149,6 @@ export const rosieEvents = [
           ),
         ],
       },
-      leave(
-        "You finish your drink and say nothing.",
-        "Ти допиваєш і нічого не кажеш.",
-      ),
     ],
   },
 ];

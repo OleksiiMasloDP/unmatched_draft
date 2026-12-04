@@ -1,4 +1,4 @@
-import { both, out, nothing, leave } from "../helpers.js";
+import { both, out, nothing } from "../helpers.js";
 
 export const king_arthurEvents = [
   {
@@ -83,10 +83,6 @@ export const king_arthurEvents = [
           ),
         ],
       },
-      leave(
-        "The old man waves you off. 'Wrong season,' he says.",
-        "Старий відмахується від тебе. «Не той сезон», — каже він.",
-      ),
     ],
   },
   {
@@ -165,10 +161,6 @@ export const king_arthurEvents = [
           ),
         ],
       },
-      leave(
-        "You bow and back out of the hall. The empty chair does not move.",
-        "Ти вклоняєшся й задкуєш із зали. Порожній стілець не рухається.",
-      ),
     ],
   },
   {
@@ -259,10 +251,6 @@ export const king_arthurEvents = [
           ),
         ],
       },
-      leave(
-        "'Come back when it matters,' says the old man, and the cave goes dark.",
-        "«Повертайся, коли це матиме значення», — каже старий, і печера темніє.",
-      ),
     ],
   },
 ];

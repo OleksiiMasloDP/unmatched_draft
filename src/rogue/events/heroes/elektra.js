@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const elektraEvents = [
   {
@@ -49,7 +49,6 @@ export const elektraEvents = [
           ),
         ],
       },
-      leave("You turn away from the wall.", "Ти відвертаєшся від стіни."),
     ],
   },
   {
@@ -97,10 +96,6 @@ export const elektraEvents = [
           }),
         ],
       },
-      leave(
-        "You step back and let the mist swallow the mask.",
-        "Ти відступаєш, і туман ковтає маску.",
-      ),
     ],
   },
   {
@@ -151,7 +146,6 @@ export const elektraEvents = [
           ),
         ],
       },
-      leave("You leave the shrine in silence.", "Ти мовчки йдеш зі святилища."),
     ],
   },
 ];

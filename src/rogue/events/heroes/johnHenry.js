@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const johnHenryEvents = [
   {
@@ -49,10 +49,6 @@ export const johnHenryEvents = [
           ),
         ],
       },
-      leave(
-        "You follow the rails back the way they came.",
-        "Ти йдеш уздовж рейок назад.",
-      ),
     ],
   },
   {
@@ -103,7 +99,6 @@ export const johnHenryEvents = [
           ),
         ],
       },
-      leave("You thank him and move on.", "Ти дякуєш і йдеш далі."),
     ],
   },
   {
@@ -154,7 +149,6 @@ export const johnHenryEvents = [
           ),
         ],
       },
-      leave("Some bets are not worth taking.", "Деякі парі не варті ризику."),
     ],
   },
 ];

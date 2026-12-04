@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const yenneferTrissEvents = [
   {
@@ -49,7 +49,6 @@ export const yenneferTrissEvents = [
           ),
         ],
       },
-      leave("You bow and leave the hall.", "Ти вклоняєшся й виходиш із зали."),
     ],
   },
   {
@@ -100,10 +99,6 @@ export const yenneferTrissEvents = [
           ),
         ],
       },
-      leave(
-        "You close the door quietly behind you.",
-        "Ти тихо зачиняєш за собою двері.",
-      ),
     ],
   },
   {
@@ -157,10 +152,6 @@ export const yenneferTrissEvents = [
           ),
         ],
       },
-      leave(
-        "Some doors are better left alone.",
-        "Деякі двері краще не чіпати.",
-      ),
     ],
   },
 ];

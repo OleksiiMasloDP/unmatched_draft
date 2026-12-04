@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const daredevilEvents = [
   {
@@ -44,10 +44,6 @@ export const daredevilEvents = [
           ),
         ],
       },
-      leave(
-        "You take the stairs like everyone else.",
-        "Ти спускаєшся сходами, як усі.",
-      ),
     ],
   },
   {
@@ -95,7 +91,6 @@ export const daredevilEvents = [
           }),
         ],
       },
-      leave("You leave him to his work.", "Ти лишаєш його працювати."),
     ],
   },
   {
@@ -143,10 +138,6 @@ export const daredevilEvents = [
           ),
         ],
       },
-      leave(
-        "You nod to him and step back into the night.",
-        "Ти киваєш йому й повертаєшся в ніч.",
-      ),
     ],
   },
 ];

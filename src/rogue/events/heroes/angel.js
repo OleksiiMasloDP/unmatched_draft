@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const angelEvents = [
   {
@@ -60,10 +60,6 @@ export const angelEvents = [
           "Він киває без осуду. Сказати це вголос виявляється достатньо, щоб відпустити.",
         ),
       },
-      leave(
-        "You leave him to his cup. He does not look up.",
-        "Ти залишаєш його з його чашкою. Він не підводить погляду.",
-      ),
     ],
   },
   {
@@ -132,10 +128,6 @@ export const angelEvents = [
           ),
         ],
       },
-      leave(
-        "You let her go in alone. The screams that follow are not hers.",
-        "Ти відпускаєш її саму. Крики, що лунають потім, — не її.",
-      ),
     ],
   },
   {
@@ -208,10 +200,6 @@ export const angelEvents = [
           ),
         ],
       },
-      leave(
-        "You turn away from the hill. The stake keeps humming behind you.",
-        "Ти відвертаєшся від пагорба. Кілок і далі гуде позаду.",
-      ),
     ],
   },
 ];

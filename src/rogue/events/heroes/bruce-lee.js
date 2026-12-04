@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const bruce_leeEvents = [
   {
@@ -59,10 +59,6 @@ export const bruce_leeEvents = [
           "Відкинь непотрібне, каже він. Ти залишаєш одну стару звичку на маті.",
         ),
       },
-      leave(
-        "You bow and leave. Behind you, the class shouts in unison.",
-        "Ти вклоняєшся й ідеш. Позаду клас дружно вигукує.",
-      ),
     ],
   },
   {
@@ -111,10 +107,6 @@ export const bruce_leeEvents = [
           }),
         ],
       },
-      leave(
-        "You find the exit by feel and step out into daylight.",
-        "Ти навпомацки знаходиш вихід і виходиш на денне світло.",
-      ),
     ],
   },
   {
@@ -167,10 +159,24 @@ export const bruce_leeEvents = [
           ),
         ],
       },
-      leave(
-        "You leave on the last boat. The crowd's roar follows you across the water.",
-        "Ти відпливаєш останнім човном. Рев натовпу лине за тобою над водою.",
-      ),
+      {
+        icon: "crossedSwords",
+        label: both("Spar with him backstage", "Спаринг з ним за лаштунками"),
+        outcomes: [
+          out(
+            3,
+            "He shows you a step you have never seen. Your ribs pay for it.",
+            "Він показує крок, якого ти ще не бачив. Платять за це твої ребра.",
+            { card: "own", health: -3 },
+          ),
+          out(
+            2,
+            "A punch from one inch away sends you across the room. He pays for the doctor.",
+            "Удар з відстані дюйма відкидає тебе через усю кімнату. Лікаря оплачує він.",
+            { health: -6, gold: 20 },
+          ),
+        ],
+      },
     ],
   },
 ];

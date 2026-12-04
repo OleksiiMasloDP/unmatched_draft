@@ -1,4 +1,4 @@
-import { both, out, nothing, leave } from "../helpers.js";
+import { both, out, nothing } from "../helpers.js";
 
 export const aliceEvents = [
   {
@@ -71,10 +71,6 @@ export const aliceEvents = [
           ),
         ],
       },
-      leave(
-        "You back away. The man in the hat waves goodbye with the teapot, still pouring.",
-        "Ти задкуєш. Чоловік у циліндрі махає на прощання чайником, не переставши наливати.",
-      ),
     ],
   },
   {
@@ -152,10 +148,6 @@ export const aliceEvents = [
           ),
         ],
       },
-      leave(
-        "You turn your back on the glass. Behind you, the reflection waves politely.",
-        "Ти повертаєшся до дзеркала спиною. Позаду відображення ввічливо махає рукою.",
-      ),
     ],
   },
   {
@@ -231,10 +223,6 @@ export const aliceEvents = [
           ),
         ],
       },
-      leave(
-        "'Another time,' says the girl, without looking up from her blade.",
-        "«Іншим разом», — каже дівчинка, не відриваючись від меча.",
-      ),
     ],
   },
 ];

@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const leonardoEvents = [
   {
@@ -67,10 +67,6 @@ export const leonardoEvents = [
           ),
         ],
       },
-      leave(
-        "You climb down the fire escape. When you look up, the roof is empty.",
-        "Ти спускаєшся пожежною драбиною. Коли озираєшся, дах уже порожній.",
-      ),
     ],
   },
   {
@@ -131,10 +127,6 @@ export const leonardoEvents = [
           "Він слухає, один раз киває, і звичка просто зникає, як задута свічка.",
         ),
       },
-      leave(
-        "You bow and leave. He does not open his eyes, but he bows back.",
-        "Ти вклоняєшся й ідеш. Він не розплющує очей, але вклоняється у відповідь.",
-      ),
     ],
   },
   {
@@ -204,10 +196,6 @@ export const leonardoEvents = [
           ),
         ],
       },
-      leave(
-        "You wish him luck with step four and walk away.",
-        "Ти бажаєш йому успіху з четвертим кроком і йдеш далі.",
-      ),
     ],
   },
 ];

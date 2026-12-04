@@ -7,9 +7,3 @@ export const out = (w, en, ua, extra = {}) => ({
 });
 
 export const nothing = (en, ua) => out(1, en, ua);
-
-export const leave = (en, ua) => ({
-  icon: "footsteps",
-  label: both("Leave", "Піти"),
-  outcomes: [out(1, en, ua, { health: 2 })],
-});

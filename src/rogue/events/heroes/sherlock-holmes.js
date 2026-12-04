@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const sherlock_holmesEvents = [
   {
@@ -77,10 +77,6 @@ export const sherlock_holmesEvents = [
           ),
         ],
       },
-      leave(
-        "You leave him to his violin. It sounds like he has already solved something.",
-        "Ти залишаєш його зі скрипкою. Здається, він уже щось розгадав.",
-      ),
     ],
   },
   {
@@ -148,10 +144,6 @@ export const sherlock_holmesEvents = [
           "Він називає твою найгіршу звичку одним реченням. Почувши це, ти вже не можеш цього не бачити.",
         ),
       },
-      leave(
-        "You walk around him. He calls after you, telling you exactly where you are going.",
-        "Ти обходиш його. Він гукає тобі вслід, точно називаючи, куди ти йдеш.",
-      ),
     ],
   },
   {
@@ -223,10 +215,6 @@ export const sherlock_holmesEvents = [
           ),
         ],
       },
-      leave(
-        "You raise your hands and back away into the fog.",
-        "Ти піднімаєш руки й задкуєш у туман.",
-      ),
     ],
   },
 ];

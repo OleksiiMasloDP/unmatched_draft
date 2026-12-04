@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const donatelloEvents = [
   {
@@ -50,10 +50,24 @@ export const donatelloEvents = [
           ),
         ],
       },
-      leave(
-        "You wave him on. The van backfires and disappears around the corner.",
-        "Ти махаєш йому їхати далі. Фургон чхає вихлопом і зникає за рогом.",
-      ),
+      {
+        icon: "crowbar",
+        label: both("Help him fix the engine", "Допомогти полагодити двигун"),
+        outcomes: [
+          out(
+            3,
+            "He pays you in spare parts that sell for good money.",
+            "Він розраховується запчастинами, які добре продаються.",
+            { gold: 35 },
+          ),
+          out(
+            2,
+            "The engine explodes. To make up for it, he hands you one of his gadgets.",
+            "Двигун вибухає. На відшкодування він дає тобі один зі своїх пристроїв.",
+            { health: -4, card: "ally" },
+          ),
+        ],
+      },
     ],
   },
   {
@@ -99,10 +113,6 @@ export const donatelloEvents = [
           ),
         ],
       },
-      leave(
-        "You leave everything exactly where it was.",
-        "Ти залишаєш усе саме там, де було.",
-      ),
     ],
   },
   {
@@ -153,10 +163,6 @@ export const donatelloEvents = [
           ),
         ],
       },
-      leave(
-        "You back away. The robot beeps a goodbye.",
-        "Ти відступаєш. Робот прощально пищить.",
-      ),
     ],
   },
 ];

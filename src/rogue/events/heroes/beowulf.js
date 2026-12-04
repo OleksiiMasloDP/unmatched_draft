@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const beowulfEvents = [
   {
@@ -70,10 +70,6 @@ export const beowulfEvents = [
           ),
         ],
       },
-      leave(
-        "You slip out into the cold night. The singing goes on until dawn.",
-        "Ти вислизаєш у холодну ніч. Співи не вщухають до світанку.",
-      ),
     ],
   },
   {
@@ -142,10 +138,6 @@ export const beowulfEvents = [
           ),
         ],
       },
-      leave(
-        "You leave before nightfall. Something in the marsh howls.",
-        "Ти йдеш до заходу сонця. У болоті щось виє.",
-      ),
     ],
   },
   {
@@ -213,10 +205,6 @@ export const beowulfEvents = [
           "Він важким штрихом закреслює один рядок. Наче цього й не було.",
         ),
       },
-      leave(
-        "You thank him and walk on. Behind you, the quill keeps scratching.",
-        "Ти дякуєш і йдеш далі. Позаду перо й далі шкребе.",
-      ),
     ],
   },
 ];

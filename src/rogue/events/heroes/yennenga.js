@@ -1,4 +1,4 @@
-import { both, out, leave } from "../helpers.js";
+import { both, out } from "../helpers.js";
 
 export const yennengaEvents = [
   {
@@ -49,10 +49,6 @@ export const yennengaEvents = [
           ),
         ],
       },
-      leave(
-        "You step aside. The stallion looks at you a moment longer, then runs on.",
-        "Ти відступаєш. Жеребець ще мить дивиться на тебе, а тоді біжить далі.",
-      ),
     ],
   },
   {
@@ -103,10 +99,6 @@ export const yennengaEvents = [
           ),
         ],
       },
-      leave(
-        "You watch them vanish into the grass.",
-        "Ти дивишся, як вони зникають у траві.",
-      ),
     ],
   },
   {
@@ -157,10 +149,6 @@ export const yennengaEvents = [
           ),
         ],
       },
-      leave(
-        "You back away from the river before anyone notices you.",
-        "Ти відступаєш від річки, поки тебе ніхто не помітив.",
-      ),
     ],
   },
 ];
