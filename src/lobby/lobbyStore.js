@@ -28,17 +28,18 @@ const demoEnabled = () => {
 const demoTables = () => {
   const now = Date.now();
   return [
-    ["Evening duels", "Mira", false, "open", 2],
-    ["Newbies welcome", "Oleh", false, "open", 5],
-    ["Roguelike warmup", "Kate", true, "open", 9],
-    ["Ranked practice", "Dmytro", true, "playing", 14],
-    ["Sinbad vs everyone", "Anton", false, "open", 1],
-    ["Late night draft", "Sofia", true, "open", 22],
-  ].map(([name, hostName, hasPassword, status, minutes], index) => ({
+    ["Evening duels", "Mira", false, "open", 2, "medusa"],
+    ["Newbies welcome", "Oleh", false, "open", 5, "arthur"],
+    ["Roguelike warmup", "Kate", true, "open", 9, "black_panther"],
+    ["Ranked practice", "Dmytro", true, "playing", 14, "loki"],
+    ["Sinbad vs everyone", "Anton", false, "open", 1, "sinbad"],
+    ["Late night draft", "Sofia", true, "open", 22, "dracula"],
+  ].map(([name, hostName, hasPassword, status, minutes, avatar], index) => ({
     id: `demo-${index}`,
     code: "DEMO",
     name,
     hostName,
+    hostAvatar: avatar,
     hasPassword,
     passHash: "",
     status,
@@ -147,6 +148,7 @@ export const createTable = async ({ name, password, kind }) => {
     name: clean,
     kind: kind || "game",
     hostName: playerName.value,
+    hostAvatar: profile.avatar || "",
     hasPassword: Boolean(pass),
     passHash: pass ? await hash(pass, id) : "",
     status: "open",

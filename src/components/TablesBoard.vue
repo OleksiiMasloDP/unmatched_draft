@@ -25,39 +25,52 @@
 
     <ul v-if="shown.length" class="tb-list">
       <li v-for="item in shown" :key="item.id" class="tb-row">
-        <span class="tb-lock" :class="{ on: item.hasPassword }">
-          <svg viewBox="0 0 24 24">
-            <rect x="5" y="11" width="14" height="9" rx="2" />
-            <path
-              :d="
-                item.hasPassword
-                  ? 'M8 11V8a4 4 0 0 1 8 0v3'
-                  : 'M8 11V8a4 4 0 0 1 7.500-2'
-              "
-            />
-          </svg>
-        </span>
-        <div class="tb-main">
-          <b class="tb-name">
-            {{ item.name }}
-            <em v-if="item.demo" class="tb-demo">{{ L.demo }}</em>
-          </b>
-          <span class="tb-dim">
-            {{ L.by }} {{ item.hostName }} · {{ ago(item.createdAt) }}
+        <div class="tb-top">
+          <img
+            v-if="avatarOf(item)"
+            :src="avatarOf(item)"
+            alt=""
+            class="tb-avatar"
+          />
+          <span v-else class="tb-avatar tb-initial">{{
+            (item.hostName || "?").slice(0, 1).toUpperCase()
+          }}</span>
+          <div class="tb-main">
+            <b class="tb-name">
+              {{ item.name }}
+              <em v-if="item.demo" class="tb-demo">{{ L.demo }}</em>
+            </b>
+            <span class="tb-dim">
+              {{ L.by }} {{ item.hostName }} · {{ ago(item.createdAt) }}
+            </span>
+          </div>
+          <span class="tb-lock" :class="{ on: item.hasPassword }">
+            <svg viewBox="0 0 24 24">
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path
+                :d="
+                  item.hasPassword
+                    ? 'M8 11V8a4 4 0 0 1 8 0v3'
+                    : 'M8 11V8a4 4 0 0 1 7.500-2'
+                "
+              />
+            </svg>
           </span>
         </div>
-        <span class="tb-seats">{{ item.status === "open" ? 1 : 2 }}/2</span>
-        <span class="tb-state" :class="item.status">
-          {{ item.status === "open" ? L.open : L.playing }}
-        </span>
-        <button
-          type="button"
-          class="tb-btn"
-          :disabled="item.status !== 'open'"
-          @click="tryJoin(item)"
-        >
-          {{ item.status === "open" ? L.join : L.full }}
-        </button>
+        <div class="tb-bottom">
+          <span class="tb-state" :class="item.status">
+            {{ item.status === "open" ? L.open : L.playing }}
+          </span>
+          <span class="tb-seats">{{ item.status === "open" ? 1 : 2 }}/2</span>
+          <button
+            type="button"
+            class="tb-btn"
+            :disabled="item.status !== 'open'"
+            @click="tryJoin(item)"
+          >
+            {{ item.status === "open" ? L.join : L.full }}
+          </button>
+        </div>
       </li>
     </ul>
     <p v-else class="tb-empty">{{ query ? L.noMatch : L.empty }}</p>
@@ -106,6 +119,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { lobbyDict } from "../lobby/lobbyDict";
+import { heroImage, heroKeys } from "../profile/profileStore";
 import {
   createTable,
   joinTable,
@@ -117,6 +131,9 @@ import {
 const props = defineProps({ kind: { type: String, default: "game" } });
 const { lang } = useDraftState();
 const L = computed(() => lobbyDict[lang.value === "ua" ? "ua" : "en"]);
+
+const avatarOf = (item) =>
+  heroKeys.includes(item.hostAvatar) ? heroImage(item.hostAvatar) : "";
 
 const query = ref("");
 const filter = ref("all");
@@ -318,6 +335,7 @@ onMounted(refresh);
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-wrap: wrap;
   padding: 12px 16px;
   border-radius: 14px;
   background: rgba(20, 28, 48, 0.78);
@@ -497,16 +515,49 @@ onMounted(refresh);
   margin-top: 18px;
 }
 
+.tb-top,
+.tb-bottom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tb-top {
+  flex: 1;
+}
+
+.tb-avatar {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+.tb-initial {
+  display: grid;
+  place-items: center;
+  background: #2a3550;
+  color: #cbd5e1;
+  font-weight: 900;
+}
+
 @media (max-width: 640px) {
   .tb-row {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
   }
-  .tb-seats,
-  .tb-state {
-    order: 3;
+  .tb-bottom {
+    width: 100%;
   }
   .tb-btn {
-    margin-left: auto;
+    flex: 1;
+    order: 3;
+    padding: 11px 18px;
+    font-size: 14px;
   }
 }
 </style>
