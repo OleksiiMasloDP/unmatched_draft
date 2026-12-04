@@ -3587,6 +3587,186 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "deadpool:underrated-super-heroes": {
+      "importance": 7,
+      "lean": 9,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "deadpool:invoice-45672": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "deadpool:rob-s-pouch-shoe-emporium": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "deadpool:klunkin-heads": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "deadpool:faculty-id": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "deadpool:three-of-hearts": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "deadpool:deadpool-007": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "deadpool:wanna-bet": {
+      "importance": 3,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "deadpool:gaze-of-stone": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "deadpool:property-of-gambit": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "deadpool:american-x-press": {
+      "importance": 4,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "deadpool:super-feint": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:nope-mine": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:gimme-gimme-chimichanga": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:i-always-get-the-last-word": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:call-me": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:and-for-my-next-move": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:chimichanga-break": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:feint": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:i-m-not-wearing-pants": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:push-to-teleport": {
+      "importance": 4,
+      "lean": 4,
+      "boostWill": 6,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:time-out": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:passwords": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "deadpool:hellfire-club": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "deadpool:transit-card": {
+      "importance": 4,
+      "lean": 1,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "deadpool:eat-me": {
+      "importance": 3,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "deadpool:sweeet": {
+      "importance": 3,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "deadpool:dumpster-divin-deadpool": {
+      "importance": 4,
+      "lean": 3,
+      "boostWill": 1,
+      "uses": ["scheme"]
+    },
+    "deadpool:faint": {
+      "importance": 5,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "deadpool:holy-mackerel": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -4008,6 +4188,13 @@
       "heroFocus": 7,
       "aggro": 1.4,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "deadpool": {
+      "heroFocus": 7,
+      "aggro": 2,
+      "kidFear": 0,
       "boostHand": 3,
       "refill": 4
     }

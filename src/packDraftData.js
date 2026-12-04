@@ -64,6 +64,7 @@ import {
   yenneferTrissCards,
   daredevilCards,
   blackWidowCards,
+  deadpoolCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1517,9 +1518,61 @@ export const packDraftHeroes = [
     },
     cards: blackWidowCards,
   },
+  {
+    id: "deadpool",
+    name: "Deadpool",
+    hp: 10,
+    move: 2,
+    attack: "melee",
+    image: "images/deadpool.webp",
+    sidekick: null,
+    passive: {
+      name: "Merc with a Mouth",
+      text: {
+        en: "After you attack, Deadpool recovers 1 health. Also, if your opponent's real name is Logan, all your attacks are +5.",
+        ua: "Після вашої атаки Deadpool відновлює 1 здоров'я. Також, якщо справжнє ім'я суперника Logan, усі ваші атаки +5.",
+      },
+    },
+    cards: deadpoolCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  deadpool: {
+    dir: "Deadpool",
+    files: {
+      underrated_super_heroes: "attack",
+      invoice_45672: "attack",
+      robs_pouch_shoe_emporium: "attack",
+      klunkin_heads: "attack",
+      faculty_id: "attack",
+      three_of_hearts: "attack",
+      deadpool_007: "attack",
+      wanna_bet: "attack",
+      gaze_of_stone: "attack",
+      property_of_gambit: "attack",
+      american_x_press: "attack",
+      super_feint: "versatile",
+      nope_mine: "versatile",
+      gimme_gimme_chimichanga: "versatile",
+      i_always_get_the_last_word: "versatile",
+      call_me: "versatile",
+      and_for_my_next_move: "versatile",
+      chimichanga_break: "versatile",
+      feint: "versatile",
+      im_not_wearing_pants: "versatile",
+      push_to_teleport: "versatile",
+      time_out: "versatile",
+      passwords: "defense",
+      hellfire_club: "defense",
+      transit_card: "defense",
+      eat_me: "defense",
+      sweeet: "scheme",
+      dumpster_divin_deadpool: "scheme",
+      faint: "scheme",
+      holy_mackerel: "scheme",
+    },
+  },
   "black-widow": {
     dir: "BlackWidow",
     files: {

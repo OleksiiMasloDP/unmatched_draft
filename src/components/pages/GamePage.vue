@@ -848,6 +848,18 @@
               {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
             </span>
           </div>
+          <button
+            v-else-if="heroOf(player).id === 'deadpool'"
+            type="button"
+            class="game-rage game-callme-btn"
+            :class="{ 'is-ready': callMeSignedBy(player) }"
+            @click="callMeView = player"
+          >
+            <span class="game-rage-label">{{ t("gameCallMeTitle") }}</span>
+            <span class="game-rage-sub">{{
+              t("gameCallMeCount", { n: callMeNames(player).length })
+            }}</span>
+          </button>
           <div
             v-else-if="heroOf(player).id === 'daredevil'"
             class="game-rage"
@@ -1305,12 +1317,48 @@
         @close="seatModal = null"
       />
 
+      <Transition name="flash-pop">
+        <div v-if="flashShown" :key="flashShown.id" class="comic-flash">
+          <span>{{ t("gameGoFish") }}</span>
+        </div>
+      </Transition>
+
+      <div v-if="callMeView" class="game-modal" @click.self="callMeView = null">
+        <div class="game-modal-box is-callme">
+          <h3 class="game-modal-title">{{ t("gameCallMeTitle") }}</h3>
+          <p class="mulligan-note">{{ t("gameCallMeNote") }}</p>
+          <div class="callme-card">
+            <img :src="callMeImage" alt="" />
+            <ul class="callme-names">
+              <li
+                v-for="name in callMeNames(callMeView)"
+                :key="name"
+                :class="{ 'is-foe': name === foeNickOf(callMeView) }"
+              >
+                {{ name }}
+              </li>
+              <li v-if="!callMeNames(callMeView).length" class="is-empty">
+                {{ t("gameCallMeEmpty") }}
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary action-btn"
+            @click="callMeView = null"
+          >
+            {{ t("gameClose") }}
+          </button>
+        </div>
+      </div>
+
       <GameResult
         v-if="game.phase === 'over' && resultOpen"
         :mode="resultMode"
         :title="resultTitle"
         :kicker="resultKicker"
         :subtitle="resultSubtitle"
+        :note="betNote"
         :hero-name="heroOf(game.winner).name"
         :image="heroOf(game.winner).image"
         :action-label="resultActionLabel"
@@ -1448,6 +1496,20 @@
                     />
                   </div>
                 </div>
+                <template v-if="blockingPrompt.gone?.length">
+                  <p class="game-hint mackerel-gone-label">
+                    {{ t("gameMackerelGone") }}
+                  </p>
+                  <div class="row g-2 mackerel-gone">
+                    <div
+                      v-for="id in blockingPrompt.gone"
+                      :key="id"
+                      class="col-4 col-md-2"
+                    >
+                      <PackCard :card="getCard(id)" />
+                    </div>
+                  </div>
+                </template>
                 <div class="game-modal-actions">
                   <button
                     class="btn btn-success btn-sm action-btn"
@@ -2319,6 +2381,7 @@ import {
   plainSeatCard,
   rowSeatCard,
 } from "../../profile/seatCards";
+import { profile as myProfile } from "../../profile/profileStore";
 
 const { t, lang } = useDraftState();
 const {
@@ -2351,6 +2414,7 @@ const {
   sourceCount,
   destinyCount,
   enraged,
+  setSeatInfo,
   setBot,
 } = useGame();
 
@@ -2942,6 +3006,94 @@ const kidPickMine = computed(
 );
 
 const upgradeView = ref(null);
+
+const callMeView = ref(null);
+const callMeImage = "images/cards/Deadpool/call_me.webp";
+const callMeNames = (player) => game.seatInfo?.[player]?.callMe || [];
+const foeNickOf = (player) =>
+  game.seatInfo?.[player === "p1" ? "p2" : "p1"]?.nick || "";
+const callMeSignedBy = (player) =>
+  Boolean(foeNickOf(player)) && callMeNames(player).includes(foeNickOf(player));
+
+const flashShown = ref(null);
+let flashTimer = null;
+watch(
+  () => game.flash?.id,
+  (id) => {
+    if (!id) return;
+    flashShown.value = { ...game.flash };
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      flashShown.value = null;
+    }, 2200);
+  },
+);
+
+const seatNick = (seat) => {
+  if (game.bot === seat) return t("gameBotLabel");
+  if (seat === meSeat.value && user.value && myProfile.nick) {
+    return myProfile.nick;
+  }
+  if (online.value && seat !== mySeat.value && netState.foe?.nick) {
+    return netState.foe.nick;
+  }
+  return playerLabel(seat);
+};
+
+function publishSeats() {
+  if (!game.players.p1 || !game.players.p2) return;
+  const own = {
+    nick: seatNick(meSeat.value),
+    callMe: user.value ? [...(myProfile.callMe || [])] : [],
+  };
+  if (online.value) {
+    setSeatInfo(own, mySeat.value);
+    return;
+  }
+  setSeatInfo(own, meSeat.value);
+  const rest = meSeat.value === "p1" ? "p2" : "p1";
+  setSeatInfo({ nick: seatNick(rest), callMe: [] }, rest);
+}
+
+watch(
+  () => [game.phase, game.players.p1?.heroId, game.players.p2?.heroId],
+  ([phase]) => {
+    if (phase === "setup" || phase === "over") return;
+    const seat = online.value ? mySeat.value : meSeat.value;
+    if (!game.seatInfo?.[seat]) publishSeats();
+  },
+);
+
+watch(
+  () => game.seatInfo?.[online.value ? mySeat.value : meSeat.value]?.callMe,
+  (names) => {
+    if (!names || !user.value) return;
+    const seat = online.value ? mySeat.value : meSeat.value;
+    if (heroOf(seat)?.id !== "deadpool") return;
+    const saved = myProfile.callMe || [];
+    const fresh = names.filter((name) => !saved.includes(name));
+    if (fresh.length) myProfile.callMe = [...saved, ...fresh];
+  },
+  { deep: true },
+);
+
+const betNote = computed(() => {
+  if (game.phase !== "over" || !game.winner) return "";
+  for (const seat of ["p1", "p2"]) {
+    const state = game.players[seat];
+    if (!state || heroOf(seat)?.id !== "deadpool") continue;
+    const played = [...(state.discard || []), ...(state.removed || [])].some(
+      (id) => getCard(id)?.key === "wanna-bet",
+    );
+    if (!played) continue;
+    const loser = game.winner === "p1" ? "p2" : "p1";
+    return t("gameWannaBet", {
+      who: seatNick(loser),
+      whom: seatNick(game.winner),
+    });
+  }
+  return "";
+});
 
 function upgradeCountOf(player) {
   return (game.players[player]?.upgrades || []).filter((item) => item.active)
@@ -4949,6 +5101,128 @@ function onResultAction() {
   }
   50% {
     box-shadow: 0 0 16px rgba(248, 113, 113, 0.9);
+  }
+}
+
+.game-callme-btn {
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mackerel-gone-label {
+  margin-top: 12px;
+}
+
+.mackerel-gone {
+  opacity: 0.4;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+.comic-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.comic-flash span {
+  padding: 18px 42px;
+  border: 6px solid #111;
+  border-radius: 18px;
+  background: radial-gradient(circle, #fde047 0%, #f59e0b 100%);
+  color: #dc2626;
+  font-family: "Bangers", "Impact", "Arial Black", sans-serif;
+  font-size: clamp(56px, 12vw, 140px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow:
+    4px 4px 0 #111,
+    -2px -2px 0 #fff;
+  transform: rotate(-8deg);
+  box-shadow: 10px 10px 0 #111;
+}
+
+.flash-pop-enter-active {
+  animation: flash-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.flash-pop-leave-active {
+  transition: opacity 0.3s;
+}
+
+.flash-pop-leave-to {
+  opacity: 0;
+}
+
+@keyframes flash-pop {
+  0% {
+    transform: scale(0.2) rotate(-30deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+.game-modal-box.is-callme {
+  max-width: 520px;
+}
+
+.callme-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 10px 0 16px;
+}
+
+.callme-card img {
+  width: 160px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.callme-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.callme-names li {
+  padding: 4px 10px;
+  border: 1px dashed var(--border-medium);
+  border-radius: 8px;
+  font-family: "Comic Sans MS", "Comic Neue", cursive;
+  font-size: 15px;
+  transform: rotate(-2deg);
+}
+
+.callme-names li.is-foe {
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.callme-names li.is-empty {
+  opacity: 0.6;
+  border-style: none;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .callme-card {
+    flex-direction: column;
+    align-items: center;
   }
 }
 

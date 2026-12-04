@@ -1716,6 +1716,22 @@ export function useBot(options = {}) {
         .slice(0, Math.max(0, options.length - keepTwo))
         .map((card) => card.id);
     }
+    if (
+      title === "promptTimeOut" ||
+      title === "promptPasswords" ||
+      title === "promptDumpster"
+    ) {
+      const n = prompt.min || 1;
+      return [...options]
+        .sort((a, b) => cardPower(b) - cardPower(a))
+        .slice(0, n)
+        .map((card) => card.id);
+    }
+    if (title === "promptHolyMackerel") {
+      const held = handOf(other(bot)).map((card) => card.key);
+      const hit = options.find((card) => held.includes(card.key));
+      return [(hit || options[0]).id];
+    }
     if (title === "promptAcquireMission" || title === "promptDirectorScheme") {
       return options.slice(0, 1).map((card) => card.id);
     }
@@ -1859,6 +1875,10 @@ export function useBot(options = {}) {
         return hand >= 4;
       case "promptDoubleIdentity":
         return false;
+      case "promptDeadpoolSet":
+      case "promptGambitNoise":
+      case "promptFoodOnTable":
+      case "promptNotSleeved":
       case "promptMagnetronDraw":
       case "promptDetectiveDraw":
       case "promptTwoSteps":
@@ -1937,6 +1957,8 @@ export function useBot(options = {}) {
         return defenseBoostPointless(bot)
           ? "0"
           : String(Math.max(...values.map(Number)));
+      case "promptNextMove":
+        return has("hit") ? "hit" : prompt.choices[0].value;
       case "promptUpgradeToggle":
         return has("on") ? "on" : prompt.choices[0].value;
       case "promptArcWelding":

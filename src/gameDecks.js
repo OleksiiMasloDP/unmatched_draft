@@ -602,6 +602,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-66",
+      name: "Deadpool Deck",
+      heroId: "deadpool",
+      cardIds: allCards
+        .filter((card) => card.heroId === "deadpool")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

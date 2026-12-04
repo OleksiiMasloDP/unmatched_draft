@@ -3521,6 +3521,322 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "invoice-45672": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
+      if (yield c.g.askConfirm(c.me, "promptDeadpoolSet")) {
+        c.g.damage(c.foe, 1, theirs);
+      }
+    },
+  },
+
+  "rob-s-pouch-shoe-emporium": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
+      const free = c.g.freeSpaces();
+      const options = c.g
+        .spaceLinks(c.g.fighterSpace(c.foe, theirs))
+        .filter((id) => free.includes(id));
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPouchMove", options);
+      c.g.placeFighter(
+        c.foe,
+        theirs,
+        options.includes(space) ? space : options[0],
+      );
+    },
+  },
+
+  "klunkin-heads": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (fighter === theirs || c.g.fighterDefeated(c.foe, fighter)) continue;
+        if (links.includes(c.g.fighterSpace(c.foe, fighter))) {
+          c.g.damage(c.foe, 3, fighter);
+        }
+      }
+    },
+  },
+
+  "three-of-hearts": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "deadpool-007": {
+    *after(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const n = Math.min(c.combat.won[c.me] ? 2 : 1, hand.length);
+      const ids = yield c.g.askCards(c.foe, "promptHailDiscard", hand, {
+        min: n,
+        max: n,
+      });
+      const chosen = ids.length === n ? ids : hand.slice(0, n);
+      for (const id of chosen) c.g.discardFromHand(c.foe, id);
+    },
+  },
+
+  "property-of-gambit": {
+    *during(c) {
+      if (yield c.g.askConfirm(c.me, "promptGambitNoise")) {
+        c.combat.gambit = { ...(c.combat.gambit || {}), [c.me]: true };
+      }
+    },
+    value: (c, value) => (c.combat.gambit?.[c.me] ? 4 : value),
+  },
+
+  "american-x-press": {
+    canBoost: () => true,
+  },
+
+  "super-feint": {
+    uncancelable: true,
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "nope-mine": {
+    *after(c) {
+      if (c.g.handSize(c.foe) && (yield* lookAtFoeHand(c))) {
+        yield c.g.askCards(c.me, "promptLookHand", c.g.handOf(c.foe), {
+          min: 0,
+          max: 0,
+          skip: "gameLookDone",
+        });
+      }
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 1, "hero");
+    },
+  },
+
+  "gimme-gimme-chimichanga": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 1, "hero");
+    },
+  },
+
+  "i-always-get-the-last-word": {
+    *after(c) {
+      if (c.combat.attacker !== c.me) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+        c.g.damage(c.foe, 1, theirs);
+      }
+    },
+  },
+
+  "call-me": {
+    value: (c, value) => (c.g.callMeSigned(c.me) ? 4 : value),
+    *after(c) {
+      c.g.signCallMe(c.me);
+    },
+  },
+
+  "and-for-my-next-move": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      const canHit = theirs && !c.g.fighterDefeated(c.foe, theirs);
+      const pick = canHit
+        ? yield c.g.askChoice(c.me, "promptNextMove", [
+            { value: "hit", label: "gameNextHit" },
+            { value: "move", label: "gameNextMove" },
+          ])
+        : "move";
+      if (pick === "hit") c.g.damage(c.foe, 2, theirs);
+      else yield* heroMove(c, 3);
+    },
+  },
+
+  "chimichanga-break": {
+    *during(c) {
+      if (yield c.g.askConfirm(c.me, "promptFoodOnTable")) {
+        c.combat.food = { ...(c.combat.food || {}), [c.me]: true };
+      }
+    },
+    value: (c, value) => (c.combat.food?.[c.me] ? 5 : value),
+  },
+
+  "i-m-not-wearing-pants": {
+    *during(c) {
+      if (yield c.g.askConfirm(c.me, "promptNotSleeved")) {
+        c.combat.pants = { ...(c.combat.pants || {}), [c.me]: true };
+      }
+    },
+    value: (c, value) => (c.combat.pants?.[c.me] ? 5 : value),
+  },
+
+  "push-to-teleport": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "time-out": {
+    *immediate(c) {
+      const options = c.g.timeOutCandidates(c.me, c.combat);
+      if (!options.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptTimeOut", options, {
+        min: 1,
+        max: 1,
+      });
+      yield* c.g.playFromDeckInstead(
+        c.me,
+        c.combat,
+        options.includes(id) ? id : options[0],
+      );
+    },
+  },
+
+  passwords: {
+    *after(c) {
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const [id] = yield c.g.askCards(c.foe, "promptPasswords", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardChosen(c.me, hand.includes(id) ? id : hand[0]);
+    },
+  },
+
+  "hellfire-club": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      c.g.heal(c.me, 2, "hero");
+      if (c.g.heroHp(c.me) >= c.g.heroMaxHp(c.me)) c.g.damage(c.me, 2, "hero");
+    },
+  },
+
+  "transit-card": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || c.g.fighterDefeated(c.me, mine)) return;
+      const zones = c.g.zoneIdsOf(c.me, mine);
+      const options = c.g
+        .freeSpaces()
+        .filter((id) =>
+          c.g.spaceZones(id).some((zone) => zones.includes(zone)),
+        );
+      if (!options.length) return;
+      const prompt = c.g.askSpace(c.me, "promptQuickPlace", options);
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      if (space && options.includes(space)) c.g.placeFighter(c.me, mine, space);
+    },
+  },
+
+  sweeet: {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const yellow = (exclude) =>
+        c.g
+          .freeSpaces()
+          .filter(
+            (id) => id !== exclude && c.g.spaceZones(id).includes("yellow"),
+          );
+      let first = yellow(null);
+      if (!first.length) return;
+      const a = yield c.g.askSpace(c.me, "promptSweeet", first);
+      const one = first.includes(a) ? a : first[0];
+      c.g.placeFighter(c.me, "hero", one);
+      const second = yellow(one);
+      if (!second.length) return;
+      const b = yield c.g.askSpace(c.me, "promptSweeetAgain", second);
+      c.g.placeFighter(c.me, "hero", second.includes(b) ? b : second[0]);
+    },
+  },
+
+  "dumpster-divin-deadpool": {
+    *scheme(c) {
+      const pile = c.g.discardOf(c.me);
+      if (pile.length) {
+        const n = Math.min(5, pile.length);
+        const ids = yield c.g.askCards(c.me, "promptDumpster", pile, {
+          min: n,
+          max: n,
+        });
+        c.g.shuffleDiscardIntoDeck(
+          c.me,
+          ids.length === n ? ids : pile.slice(-n),
+        );
+      }
+      c.g.heal(c.me, 1, "hero");
+    },
+  },
+
+  faint: {
+    *scheme(c) {
+      c.g.heal(c.me, 2, "hero");
+    },
+  },
+
+  "holy-mackerel": {
+    *scheme(c) {
+      const roster = c.g.rosterOf(c.foe);
+      const gone = c.g.discardOf(c.foe);
+      const used = new Map();
+      for (const id of gone) {
+        const key = c.g.cardKey(id);
+        used.set(key, (used.get(key) || 0) + 1);
+      }
+      const options = [];
+      const seen = new Set();
+      const total = new Map();
+      for (const id of roster) {
+        const key = c.g.cardKey(id);
+        total.set(key, (total.get(key) || 0) + 1);
+      }
+      for (const id of roster) {
+        const key = c.g.cardKey(id);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if ((total.get(key) || 0) > (used.get(key) || 0)) options.push(id);
+      }
+      const goneShown = [];
+      const goneKeys = new Set();
+      for (const id of gone) {
+        const key = c.g.cardKey(id);
+        if (goneKeys.has(key)) continue;
+        goneKeys.add(key);
+        goneShown.push(id);
+      }
+      if (!options.length) return;
+      const prompt = c.g.askCards(c.me, "promptHolyMackerel", options, {
+        min: 1,
+        max: 1,
+      });
+      prompt.gone = goneShown;
+      const [id] = yield prompt;
+      const key = c.g.cardKey(options.includes(id) ? id : options[0]);
+      c.g.log("logMackerelGuess", {
+        player: c.me,
+        card: c.g.cardName(id || options[0]),
+      });
+      const hits = c.g
+        .handOf(c.foe)
+        .filter((item) => c.g.cardKey(item) === key);
+      if (hits.length) {
+        for (const item of hits) c.g.discardFromHand(c.foe, item);
+        return;
+      }
+      c.g.log("logGoFish", { player: c.foe });
+      c.g.flash("goFish");
+      c.g.draw(c.me, 1);
+    },
+  },
+
   "the-madripoor-sanction": {
     mission: true,
     canScheme: (c) => {

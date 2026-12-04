@@ -222,4 +222,7 @@ export const eventArts = {
   widow_dossier: "BlackWidow/the_moscow_protocol",
   widow_web: "BlackWidow/caught_in_a_web",
   widow_shield: "BlackWidow/acting_director_of_shield",
+  dp_chimichanga: "Deadpool/gimme_gimme_chimichanga",
+  dp_invoice: "Deadpool/invoice_45672",
+  dp_teleport: "Deadpool/push_to_teleport",
 };

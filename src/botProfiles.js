@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  deadpool: {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["gaze-of-stone", "underrated-super-heroes", "super-feint"],
+    boostHand: 3,
+  },
   "black-widow": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["the-moscow-protocol", "the-budapest-gambit", "widow-s-sting"],

@@ -17,6 +17,7 @@
         <div class="gr-kicker">{{ kicker }}</div>
         <h2 class="gr-title">{{ title }}</h2>
         <div class="gr-sub">{{ subtitle }}</div>
+        <div v-if="note" class="gr-note">{{ note }}</div>
         <div class="gr-actions">
           <button
             v-if="actionLabel"
@@ -46,6 +47,7 @@ const props = defineProps({
   title: { type: String, required: true },
   kicker: { type: String, default: "" },
   subtitle: { type: String, default: "" },
+  note: { type: String, default: "" },
   heroName: { type: String, default: "" },
   image: { type: String, default: "" },
   actionLabel: { type: String, default: "" },
@@ -316,5 +318,15 @@ const confetti = computed(() =>
   .gr-rays {
     animation: none !important;
   }
+}
+
+.gr-note {
+  margin-top: 10px;
+  padding: 6px 14px;
+  border: 2px dashed currentColor;
+  border-radius: 10px;
+  font-family: "Comic Sans MS", "Comic Neue", cursive;
+  font-size: 16px;
+  transform: rotate(-2deg);
 }
 </style>

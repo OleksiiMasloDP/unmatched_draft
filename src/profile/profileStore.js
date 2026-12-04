@@ -138,6 +138,7 @@ const defaults = (account) => ({
   bannerImg: "",
   cardImg: "",
   cardFrame: "art-filigree",
+  callMe: [],
   cardEffect: "shine",
   cardMotion: true,
   showStats: true,

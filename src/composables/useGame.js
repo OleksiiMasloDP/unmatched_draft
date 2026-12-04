@@ -104,6 +104,8 @@ const game = reactive({
   startPick: null,
   kidPick: null,
   gearPick: null,
+  seatInfo: { p1: null, p2: null },
+  flash: null,
   shield: [],
   bot: null,
 });
@@ -420,11 +422,30 @@ const foulReach = (player, mine) =>
   enraged(player) &&
   pl(player).hand.some((id) => getCard(id)?.key === "foul-purpose");
 
+const rangedReach = (player, mine, theirs) =>
+  withFighter(player, mine, () =>
+    withFighter(
+      other(player),
+      theirs,
+      () =>
+        shared(player, other(player)) || distance(player, other(player)) <= 1,
+    ),
+  );
+
+const facultyReach = (player, mine, theirs) =>
+  mine === "hero" &&
+  pl(player).hand.some((id) => getCard(id)?.key === "faculty-id") &&
+  rangedReach(player, mine, theirs);
+
 function attackPairs(player) {
   const pairs = [];
   for (const mine of fightersOf(player)) {
     for (const theirs of fightersOf(other(player))) {
-      if (inRange(player, mine, theirs) || foulReach(player, mine)) {
+      if (
+        inRange(player, mine, theirs) ||
+        foulReach(player, mine) ||
+        facultyReach(player, mine, theirs)
+      ) {
         pairs.push({ mine, theirs });
       }
     }
@@ -2936,6 +2957,62 @@ const api = {
   destinyCount: (player) => destinyCount(player),
   upgradeCount: (player) => upgradeCount(player),
   enraged: (player) => enraged(player),
+  rosterOf: (player) => [...(pl(player).roster || [])],
+  heroMaxHp: (player) => pl(player).maxHp || hero(player).hp,
+  seatNick: (player) => game.seatInfo?.[player]?.nick || "",
+  callMeSigned: (player) =>
+    Boolean(
+      game.seatInfo?.[other(player)]?.nick &&
+      (game.seatInfo?.[player]?.callMe || []).includes(
+        game.seatInfo[other(player)].nick,
+      ),
+    ),
+  signCallMe: (player) => {
+    const nick = game.seatInfo?.[other(player)]?.nick;
+    const info = game.seatInfo?.[player];
+    if (!nick || !info || info.callMe.includes(nick)) return false;
+    game.seatInfo = {
+      ...game.seatInfo,
+      [player]: { ...info, callMe: [...info.callMe, nick] },
+    };
+    log("logCallMeSign", { player: other(player), nick });
+    return true;
+  },
+  flash: (kind) => {
+    game.flash = { kind, id: (game.flash?.id || 0) + 1 };
+  },
+  timeOutCandidates: (player, combat) => {
+    const attacking = combat.attacker === player;
+    const fighter = combat.fighters[player];
+    return pl(player).deck.filter((id) => {
+      const card = getCard(id);
+      return attacking
+        ? attackPlayable(player, card, fighter)
+        : canDefendWith(card, player) && allowedFor(card, fighter, player);
+    });
+  },
+  playFromDeckInstead: function* (player, combat, id) {
+    const old = combat.cards[player];
+    const index = pl(player).deck.indexOf(id);
+    if (!old || index === -1) return;
+    pl(player).deck.splice(index, 1);
+    pl(player).deck = shuffle(pl(player).deck);
+    pl(player).discard.push(old.id);
+    const card = getCard(id);
+    combat.cards[player] = card;
+    combat.canceled[player] = false;
+    game.combat.cardIds[player] = card.id;
+    game.combat.covers[player] = card.heroId;
+    game.combat.shown[player] = card.id;
+    log("logTimeOut", {
+      player,
+      card: old.name,
+      cardId: old.id,
+      next: card.name,
+      nextId: card.id,
+    });
+    yield* runEffect(player, card, "immediate", combat);
+  },
   hurtThisTurn: (player) => Boolean(turnFlags.hurt?.[player]),
   startSpaceOf: (player) => active.map.starts[player],
   reviveKidAt: (player, id, spaceId, hp) => {
@@ -4257,7 +4334,9 @@ function* chooseAttack(me) {
   const options = inRange(me, mine, theirs)
     ? attackCardsFor(me, mine)
     : attackCardsFor(me, mine).filter(
-        (id) => getCard(id)?.key === "foul-purpose",
+        (id) =>
+          (getCard(id)?.key === "foul-purpose" && foulReach(me, mine)) ||
+          (getCard(id)?.key === "faculty-id" && facultyReach(me, mine, theirs)),
       );
   const attackIds = yield askCards(me, "promptAttackCard", options, {
     min: 0,
@@ -4907,6 +4986,11 @@ function* attack(me, forced = null) {
   const wrath = patroclusDown(me) && combat.fighters[me] === "hero" ? 2 : 0;
   const fist = combat.fighters[me] === "hero" && upgradeOn(me, "fist") ? 1 : 0;
   const rage = enraged(me) ? 1 : 0;
+  const logan =
+    hero(me).id === "deadpool" &&
+    /logan/i.test(game.seatInfo?.[foe]?.nick || "")
+      ? 5
+      : 0;
   const crown =
     hero(me).id === "hellboy" && combat.fighters[me] === "hero" && anungOn(me)
       ? 2
@@ -4971,6 +5055,7 @@ function* attack(me, forced = null) {
     crown,
     fist,
     rage,
+    logan,
   ]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
@@ -4989,7 +5074,8 @@ function* attack(me, forced = null) {
     heart +
     crown +
     fist +
-    rage;
+    rage +
+    logan;
   if (ignored[me]) combat.values[me] = 0;
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
@@ -5269,6 +5355,17 @@ function* attack(me, forced = null) {
       draw(player, 1);
       activeCard = null;
     }
+  }
+
+  if (
+    game.phase === "play" &&
+    hero(me).id === "deadpool" &&
+    combat.fighters[me] === "hero" &&
+    pl(me).hp > 0
+  ) {
+    activeCard = hero(me).passive.name;
+    heal(me, 1, "hero");
+    activeCard = null;
   }
 
   if (
@@ -5615,6 +5712,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   game.startPick = null;
   game.kidPick = null;
   game.gearPick = null;
+  game.seatInfo = { p1: null, p2: null };
+  game.flash = null;
   game.shield = [];
   if (game.tokens.length) {
     game.startPick = { order: [chooser], index: 0, taken: [] };
@@ -5900,6 +5999,8 @@ function resetGame(clearNotice = true) {
   game.startPick = null;
   game.kidPick = null;
   game.gearPick = null;
+  game.seatInfo = { p1: null, p2: null };
+  game.flash = null;
   game.shield = [];
   game.lobby = { p1: null, p2: null };
   game.toss = null;
@@ -6188,6 +6289,8 @@ const SIM_SKIP = [
   "startPick",
   "kidPick",
   "gearPick",
+  "seatInfo",
+  "flash",
   "shield",
   "viewer",
   "bot",
@@ -6408,6 +6511,23 @@ function answerPrompt(answer) {
 function pickStart(spaceId, player) {
   if (net.isGuest.value) send({ type: "startPick", spaceId });
   else applyStartPick(net.isHost.value ? "p1" : player, spaceId);
+}
+
+function applySeatInfo(player, info) {
+  if (!info || (player !== "p1" && player !== "p2")) return;
+  const callMe = Array.isArray(info.callMe)
+    ? [...new Set(info.callMe.map((name) => String(name).slice(0, 40)))]
+    : [];
+  game.seatInfo = {
+    ...(game.seatInfo || {}),
+    [player]: { nick: String(info.nick || "").slice(0, 40), callMe },
+  };
+  syncOut();
+}
+
+function setSeatInfo(info, player) {
+  if (net.isGuest.value) send({ type: "seatInfo", info });
+  else applySeatInfo(net.isHost.value ? "p1" : player, info);
 }
 
 function pickGear(keys, player) {
@@ -6642,6 +6762,7 @@ net.on("game:cmd", (message) => {
   else if (message.type === "startPick") applyStartPick("p2", message.spaceId);
   else if (message.type === "kidPick") applyKidPick("p2", message.name);
   else if (message.type === "gearPick") applyGearPick("p2", message.keys);
+  else if (message.type === "seatInfo") applySeatInfo("p2", message.info);
   else if (message.type === "mulligan") applyMulligan("p2", message.redraw);
   else if (message.type === "mulliganContinue") applyMulliganContinue();
   else if (message.type === "map") applyMap("p2", message.id);
@@ -6700,6 +6821,7 @@ export function useGame() {
     pickStart,
     pickKid,
     pickGear,
+    setSeatInfo,
     gearOptions,
     schemePlayable: (player, id) => {
       const card = getCard(id);
