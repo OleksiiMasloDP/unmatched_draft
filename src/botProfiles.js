@@ -94,6 +94,12 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "yennefer-triss": {
+    style: BOT_STYLES.NEUTRAL,
+    kid: "Yennefer",
+    keep: ["incinerate", "merigold-s-hailstorm"],
+    boostHand: 3,
+  },
   eredin: {
     style: BOT_STYLES.PRESSURE,
     keep: ["brutal-strike", "backhand", "foul-purpose"],

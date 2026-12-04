@@ -1361,6 +1361,11 @@ const sourceCount = (player) =>
   (pl(player)?.discard || []).filter(
     (id) => cardEffects[getCard(id)?.key]?.source,
   ).length;
+const leadIs = (player, name) =>
+  hero(player)?.id === "yennefer-triss" && pl(player)?.lead === name;
+const boostOf = (player, card) =>
+  (card?.boost || 0) + (ongoingIs(player, "advisor-to-the-king") ? 1 : 0);
+
 const enraged = (player) =>
   hero(player)?.id === "eredin" &&
   !(pl(player)?.sidekicks || []).some((kid) => !kid.down);
@@ -1885,7 +1890,7 @@ function* offerBoost(player, combat) {
   });
   if (!ids.length) return;
   const boostCard = spendBoostCard(player, ids[0]);
-  combat.boosts[player] += boostCard.boost;
+  combat.boosts[player] += boostOf(player, boostCard);
   combat.boostCardIds[player] = boostCard.id;
   combat.boostLists[player].push(boostCard.id);
   game.combat.boost[player] = true;
@@ -2906,6 +2911,19 @@ const api = {
   destinyCount: (player) => destinyCount(player),
   upgradeCount: (player) => upgradeCount(player),
   enraged: (player) => enraged(player),
+  boostOf: (player, id) => boostOf(player, getCard(id)),
+  spaceZones: (id) => [...(active.spaceById.get(id)?.zones || [])],
+  discardTopCards: (player, n) => {
+    const state = pl(player);
+    let done = 0;
+    while (done < n && state.deck.length) {
+      const id = state.deck.shift();
+      state.discard.push(id);
+      log("logMillCard", { player, card: getCard(id).name, cardId: id });
+      done += 1;
+    }
+    return done;
+  },
   livingKids: (player) =>
     pl(player)
       .sidekicks.filter((kid) => !kid.down)
@@ -3555,7 +3573,8 @@ function* endTurn() {
   }
   if (
     game.phase === "play" &&
-    ongoingIs(me, "might-of-the-aen-elle") &&
+    (ongoingIs(me, "might-of-the-aen-elle") ||
+      ongoingIs(me, "advisor-to-the-king")) &&
     !turnFlags.attackedAny[me]
   ) {
     discardOngoing(me);
@@ -3694,7 +3713,7 @@ function* maneuverMoves(me, resume = null) {
   };
   const applyBoost = function* (cardId) {
     const boostCard = spendBoostCard(me, cardId);
-    boostSteps += boostCard.boost;
+    boostSteps += boostOf(me, boostCard);
     afterBoost(me);
     boosted = true;
     yield* boostedWith(me, boostCard);
@@ -4074,8 +4093,45 @@ function* scheme(me) {
     gainAction(1);
     activeCard = null;
   }
+  if (
+    game.phase === "play" &&
+    leadIs(me, "Triss") &&
+    fightersOf(me).includes("hero") &&
+    allowedFor(card, "hero", me)
+  ) {
+    yield* trissBlast(me);
+  }
   pizzaParty(me);
   return true;
+}
+
+function* trissBlast(me) {
+  const links = active.spaceById.get(fighterSpace(me, "hero")).links;
+  const targets = [];
+  for (const owner of [me, other(me)]) {
+    for (const fighter of fightersOf(owner)) {
+      if (owner === me && fighter === "hero") continue;
+      if (links.includes(fighterSpace(owner, fighter))) {
+        targets.push({ owner, fighter });
+      }
+    }
+  }
+  if (!targets.length) return;
+  let target = targets[0];
+  if (targets.length > 1) {
+    const space = yield askSpace(
+      me,
+      "promptTrissBlast",
+      targets.map((item) => fighterSpace(item.owner, item.fighter)),
+    );
+    target =
+      targets.find(
+        (item) => fighterSpace(item.owner, item.fighter) === space,
+      ) || target;
+  }
+  activeCard = "Merigold the Fearless";
+  damage(target.owner, 2, target.fighter);
+  activeCard = null;
 }
 
 let schemeBack = false;
@@ -4456,6 +4512,12 @@ function* attack(me, forced = null) {
     combat.immediateDone[player] = true;
   }
   if (game.phase !== "play" || !game.combat) return true;
+  if (leadIs(me, "Yennefer") && mine === "hero" && boostPool(me).length) {
+    activeCard = "Sorceress of Vengerberg";
+    yield* offerBoost(me, combat);
+    activeCard = null;
+  }
+  if (game.phase !== "play" || !game.combat) return true;
 
   game.combat.stage = "boost";
   for (const player of players) {
@@ -4510,7 +4572,7 @@ function* attack(me, forced = null) {
         });
         if (!ids.length) break;
         const boostCard = spendBoostCard(player, ids[0]);
-        boosts[player] += boostCard.boost;
+        boosts[player] += boostOf(player, boostCard);
         game.combat.boostTotal[player] = boosts[player];
         boostCardIds[player] = boostCard.id;
         boostLists[player].push(boostCard.id);
@@ -5507,7 +5569,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
 
 function enterKidPick() {
   const order = [game.turn, other(game.turn)].filter(
-    (player) => hero(player).sidekick?.choices?.length,
+    (player) =>
+      hero(player).sidekick?.choices?.length || hero(player).leads?.length,
   );
   if (!order.length) {
     game.kidPick = null;
@@ -5588,6 +5651,26 @@ function applyKidPick(player, name) {
   const pick = game.kidPick;
   if (game.phase !== "kidpick" || !pick) return;
   if (pick.order[pick.index] !== player) return;
+  if (hero(player).leads?.length) {
+    const lead = hero(player).leads.find((item) => item.name === name);
+    if (!lead) return;
+    const state = pl(player);
+    state.lead = lead.name;
+    state.skin = lead.image;
+    for (const kid of state.sidekicks) {
+      kid.name = lead.kid.name;
+      kid.image = lead.kid.image;
+    }
+    pick.chosen[player] = lead.name;
+    log("logLeadPick", { player, name: lead.name });
+    pick.index += 1;
+    if (pick.index >= pick.order.length) {
+      game.kidPick = null;
+      enterGearPick();
+    }
+    syncOut();
+    return;
+  }
   const choices = hero(player).sidekick?.choices || [];
   const choice = choices.find((item) => item.name === name);
   if (!choice) return;

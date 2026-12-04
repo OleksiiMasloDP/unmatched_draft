@@ -47,6 +47,7 @@ import { pairEvents } from "./pairs.js";
 import { companionEvents } from "./companions.js";
 import { rosieEvents } from "./heroes/rosie.js";
 import { eredinEvents } from "./heroes/eredin.js";
+import { yenneferTrissEvents } from "./heroes/yenneferTriss.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -100,4 +101,5 @@ export const heroEvents = [
   ...companionEvents,
   ...rosieEvents,
   ...eredinEvents,
+  ...yenneferTrissEvents,
 ];

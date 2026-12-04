@@ -213,4 +213,7 @@ export const eventArts = {
   eredin_skulls: "Eredin/might_of_the_aen_elle",
   eredin_ice: "Eredin/icy_guile",
   eredin_hunt: "Eredin/wild_hunt",
+  yen_court: "YenneferTriss/advisor_to_the_king",
+  yen_lodge: "YenneferTriss/lodge_of_sorceresses",
+  yen_portal: "YenneferTriss/portal_to_anywhere",
 };

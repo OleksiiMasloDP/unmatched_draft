@@ -2037,6 +2037,13 @@
             <h3 class="game-modal-title">
               {{ t("mulliganTitle") }} · {{ playerTag(mulliganTurn) }}
             </h3>
+            <p v-if="leadLines.length" class="leadpick-summary">
+              <span v-for="line in leadLines" :key="line.player">
+                <img :src="line.image" alt="" />
+                {{ playerTag(line.player) }}
+                {{ t("leadPickChosen", { name: line.name }) }}
+              </span>
+            </p>
             <p class="mulligan-note">{{ t("mulliganNote") }}</p>
             <div class="mulligan-hand">
               <PackCard v-for="card in handCards" :key="card.id" :card="card" />
@@ -2066,7 +2073,38 @@
 
       <div v-if="game.phase === 'kidpick' && game.kidPick" class="game-modal">
         <div class="game-modal-box is-kidpick">
-          <template v-if="kidPickMine">
+          <template v-if="kidPickMine && leadOptions.length">
+            <h3 class="game-modal-title">
+              {{ t("leadPickTitle") }} · {{ playerTag(kidPickTurn) }}
+            </h3>
+            <p class="mulligan-note">{{ t("leadPickNote") }}</p>
+            <div class="leadpick-options">
+              <button
+                v-for="option in leadOptions"
+                :key="option.name"
+                type="button"
+                class="leadpick-option"
+                @click="pickKid(option.name, kidPickTurn)"
+              >
+                <img class="leadpick-card" :src="option.card" alt="" />
+                <span class="leadpick-roles">
+                  <span
+                    ><img :src="option.image" alt="" /> {{ t("leadPickHero") }}:
+                    <b>{{ option.name }}</b></span
+                  >
+                  <span
+                    ><img :src="option.kid.image" alt="" />
+                    {{ t("leadPickSidekick") }}:
+                    <b>{{ option.kid.name }}</b></span
+                  >
+                </span>
+                <span class="btn btn-success btn-sm action-btn">
+                  {{ t("kidPickChoose") }}
+                </span>
+              </button>
+            </div>
+          </template>
+          <template v-else-if="kidPickMine">
             <h3 class="game-modal-title">
               {{ t("kidPickTitle") }} · {{ playerTag(kidPickTurn) }}
             </h3>
@@ -2948,6 +2986,24 @@ function confirmGear() {
   for (const key of Object.keys(gearChoice)) delete gearChoice[key];
   pickGear(keys, gearPickTurn.value);
 }
+
+const leadOptions = computed(() => {
+  const seat = kidPickTurn.value;
+  const state = seat ? game.players[seat] : null;
+  if (!state) return [];
+  return getHero(state.heroId)?.leads || [];
+});
+
+const leadLines = computed(() =>
+  ["p1", "p2"]
+    .map((player) => {
+      const state = game.players[player];
+      const data = state ? getHero(state.heroId) : null;
+      const lead = data?.leads?.find((item) => item.name === state.lead);
+      return lead ? { player, name: lead.name, image: lead.image } : null;
+    })
+    .filter(Boolean),
+);
 
 const kidPickOptions = computed(() => {
   const seat = kidPickTurn.value;
@@ -5585,6 +5641,74 @@ function onResultAction() {
 
 .gearpick-confirm {
   margin-top: 6px;
+}
+
+.leadpick-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.leadpick-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--border-medium);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.leadpick-option:hover {
+  border-color: #22c55e;
+}
+
+.leadpick-card {
+  width: 100%;
+  max-width: 300px;
+  border-radius: 10px;
+}
+
+.leadpick-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.leadpick-roles span,
+.leadpick-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leadpick-roles img,
+.leadpick-summary img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.leadpick-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .leadpick-options {
+    grid-template-columns: 1fr;
+  }
 }
 
 .kidpick-options {

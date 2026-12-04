@@ -575,6 +575,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-63",
+      name: "Yennefer & Triss Deck",
+      heroId: "yennefer-triss",
+      cardIds: allCards
+        .filter((card) => card.heroId === "yennefer-triss")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

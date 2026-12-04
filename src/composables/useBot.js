@@ -1047,6 +1047,12 @@ export function useBot(options = {}) {
     if (title === "promptPlaceShadow") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
+    if (title === "promptTrissBlast") {
+      const foes = options.filter((id) =>
+        fightersOf(other(bot)).some((item) => item.space === id),
+      );
+      return foes[0] ?? options[0];
+    }
     if (title === "promptHordesReturn") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1707,6 +1713,18 @@ export function useBot(options = {}) {
         .slice(0, Math.max(0, options.length - keepTwo))
         .map((card) => card.id);
     }
+    if (title === "promptLodgeReveal") {
+      return [...options]
+        .sort((a, b) => (a.boost ?? 0) - (b.boost ?? 0))
+        .slice(0, 1)
+        .map((card) => card.id);
+    }
+    if (title === "promptHailDiscard") return worst(2);
+    if (title === "promptIncinerate" || title === "promptTelepathy") {
+      return handOf(bot).length >= 4
+        ? worst(title === "promptIncinerate" ? 2 : 1)
+        : [];
+    }
     if (title === "promptAnungDiscard") {
       return [...options]
         .sort((a, b) => spare(a) - spare(b))
@@ -1915,6 +1933,12 @@ export function useBot(options = {}) {
         return has("on") ? "on" : prompt.choices[0].value;
       case "promptArcWelding":
         return has("on") ? "on" : prompt.choices[0].value;
+      case "promptHailstorm":
+        if (handOf(bot).length >= 4 && has("discard")) return "discard";
+        if (game.players[bot].deck.length > 8 && has("mill")) return "mill";
+        return has("damage") && myHp(bot) > 6
+          ? "damage"
+          : prompt.choices[0].value;
       case "promptPancakes":
       case "promptPancakesSecond":
         if (myHp(bot) <= 10 && has("heal")) return "heal";
@@ -2705,7 +2729,10 @@ export function useBot(options = {}) {
     if (game.phase === "kidpick" && game.kidPick) {
       const { order, index } = game.kidPick;
       if (order[index] === bot) {
-        const choices = getHero(game.players[bot].heroId)?.sidekick?.choices;
+        const data = getHero(game.players[bot].heroId);
+        const choices = data?.leads?.length
+          ? data.leads
+          : data?.sidekick?.choices;
         if (choices?.length) {
           const pick =
             profile.kid ||

@@ -61,6 +61,7 @@ import {
   hellboyCards,
   rosieCards,
   eredinCards,
+  yenneferTrissCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1437,9 +1438,63 @@ export const packDraftHeroes = [
     },
     cards: eredinCards,
   },
+  {
+    id: "yennefer-triss",
+    name: "Yennefer & Triss",
+    hp: 14,
+    move: 2,
+    attack: "range",
+    image: "images/yennefer_triss.webp",
+    leads: [
+      {
+        name: "Yennefer",
+        image: "images/yennefer-token.webp",
+        card: "images/lead-yennefer-card.webp",
+        ability: "Sorceress of Vengerberg",
+        kid: { name: "Triss", image: "images/triss-token.webp" },
+      },
+      {
+        name: "Triss",
+        image: "images/triss-token.webp",
+        card: "images/lead-triss-card.webp",
+        ability: "Merigold the Fearless",
+        kid: { name: "Yennefer", image: "images/yennefer-token.webp" },
+      },
+    ],
+    sidekick: {
+      name: "Triss",
+      hp: 6,
+      attack: "range",
+      image: "images/triss-token.webp",
+    },
+    passive: {
+      name: "Sorceress of Vengerberg / Merigold the Fearless",
+      text: {
+        en: "At the beginning of the game, choose Yennefer or Triss to be your hero. Yennefer: IMMEDIATELY: if Yennefer is attacking, you may BOOST her attack (cannot be canceled). Triss: after Triss plays a scheme, deal 2 damage to a fighter adjacent to Triss.",
+        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете зробити БУСТ її атаки (не скасовується). Triss: після того як Triss зіграє схему, завдайте 2 шкоди бійцю поруч із Triss.",
+      },
+    },
+    cards: yenneferTrissCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "yennefer-triss": {
+    dir: "YenneferTriss",
+    files: {
+      advisor_to_the_king: "scheme",
+      paralyzing_fetters: "defense",
+      lodge_of_sorceresses: "scheme",
+      quick_and_ready: "versatile",
+      magical_barrier: "defense",
+      ball_lightning: "versatile",
+      telepathy: "versatile",
+      echoing_blast: "attack",
+      portal_to_anywhere: "attack",
+      merigolds_hailstorm: "attack",
+      incinerate: "attack",
+    },
+  },
   eredin: {
     dir: "Eredin",
     files: {

@@ -3383,6 +3383,72 @@
       "lean": 8,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "yennefer-triss:advisor-to-the-king": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "yennefer-triss:paralyzing-fetters": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "yennefer-triss:lodge-of-sorceresses": {
+      "importance": 4,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "yennefer-triss:quick-and-ready": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "yennefer-triss:magical-barrier": {
+      "importance": 6,
+      "lean": 1,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "yennefer-triss:ball-lightning": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "yennefer-triss:telepathy": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "yennefer-triss:echoing-blast": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "yennefer-triss:portal-to-anywhere": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "yennefer-triss:merigold-s-hailstorm": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "yennefer-triss:incinerate": {
+      "importance": 8,
+      "lean": 9,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3429,6 +3495,10 @@
     "eredin": {
       "importance": 2,
       "block": 4
+    },
+    "yennefer-triss": {
+      "importance": 5,
+      "block": 5
     }
   },
   "heroes": {
@@ -3775,6 +3845,13 @@
       "heroFocus": 7,
       "aggro": 2,
       "kidFear": 0.1,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "yennefer-triss": {
+      "heroFocus": 7,
+      "aggro": 1.6,
+      "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4
     }

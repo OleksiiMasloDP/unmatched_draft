@@ -54,6 +54,7 @@ import { ciriText } from "./heroes/ciri.js";
 import { hellboyText } from "./heroes/hellboy.js";
 import { rosieText } from "./heroes/rosie.js";
 import { eredinText } from "./heroes/eredin.js";
+import { yenneferTrissText } from "./heroes/yenneferTriss.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -122,6 +123,7 @@ const parts = [
   hellboyText,
   rosieText,
   eredinText,
+  yenneferTrissText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

@@ -3503,6 +3503,180 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "advisor-to-the-king": {
+    ongoing: true,
+    *scheme(c) {
+      for (const fighter of c.g.friends(c.me)) {
+        if (!c.g.fighterDefeated(c.me, fighter)) c.g.heal(c.me, 1, fighter);
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "lodge-of-sorceresses": {
+    *scheme(c) {
+      const shown = {};
+      for (const player of [c.me, c.foe]) {
+        const hand = c.g.handOf(player);
+        if (!hand.length) continue;
+        const [id] = yield c.g.askCards(player, "promptLodgeReveal", hand, {
+          min: 1,
+          max: 1,
+        });
+        shown[player] = hand.includes(id) ? id : hand[0];
+      }
+      const drawn = {};
+      for (const player of [c.me, c.foe]) {
+        if (!shown[player]) {
+          drawn[player] = 0;
+          continue;
+        }
+        c.g.logRevealOwn(player, shown[player]);
+        drawn[player] = c.g.boostOf(player, shown[player]);
+      }
+      for (const player of [c.me, c.foe]) {
+        if (drawn[player]) c.g.draw(player, drawn[player]);
+      }
+      const most = Math.max(drawn[c.me] || 0, drawn[c.foe] || 0);
+      if (!most) return;
+      for (const player of [c.me, c.foe]) {
+        if ((drawn[player] || 0) === most) c.g.damage(player, most, "hero");
+      }
+    },
+  },
+
+  "quick-and-ready": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (mine && !c.g.fighterDefeated(c.me, mine)) {
+        const zones = c.g.zoneIdsOf(c.me, mine);
+        const options = c.g
+          .freeSpaces()
+          .filter((id) =>
+            c.g.spaceZones(id).some((zone) => zones.includes(zone)),
+          );
+        if (options.length) {
+          const space = yield c.g.askSpace(c.me, "promptQuickPlace", options);
+          if (options.includes(space)) c.g.placeFighter(c.me, mine, space);
+        }
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "magical-barrier": {
+    *immediate(c) {
+      const mine = c.combat.fighters[c.me];
+      if (mine && !c.g.fighterDefeated(c.me, mine)) c.g.heal(c.me, 1, mine);
+    },
+  },
+
+  "ball-lightning": {
+    *after(c) {
+      const players = c.combat.won[c.me] ? [c.foe] : [c.me, c.foe];
+      for (const player of players) {
+        const hand = c.g.handOf(player);
+        if (!hand.length) continue;
+        const [id] = yield c.g.askCards(player, "promptDiscardOne", hand, {
+          min: 1,
+          max: 1,
+        });
+        const pick = hand.includes(id) ? id : hand[0];
+        if (player === c.me) c.g.discardChosen(player, pick);
+        else c.g.discardFromHand(player, pick);
+      }
+    },
+  },
+
+  telepathy: {
+    *immediate(c) {
+      if (yield* foeMayDiscard(c, "promptTelepathy")) return;
+      cancelOpponentCard(c);
+    },
+  },
+
+  "echoing-blast": {
+    *after(c) {
+      if (c.combat.won[c.me]) c.combat.returnToHand[c.me] = true;
+    },
+  },
+
+  "portal-to-anywhere": {
+    *after(c) {
+      const options = [];
+      for (const owner of [c.me, c.foe]) {
+        const fighter = c.combat.fighters[owner];
+        if (fighter && !c.g.fighterDefeated(owner, fighter)) {
+          options.push({ owner, fighter });
+        }
+      }
+      if (options.length) {
+        let pick = options[0];
+        if (options.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptPortalPick",
+            options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+          );
+          pick =
+            options.find(
+              (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+            ) || pick;
+        }
+        const free = c.g.freeSpaces();
+        if (free.length) {
+          const space = yield c.g.askSpace(c.me, "promptPortalPlace", free);
+          if (free.includes(space)) {
+            c.g.placeFighter(pick.owner, pick.fighter, space);
+          }
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "merigold-s-hailstorm": {
+    *after(c) {
+      const pick = yield c.g.askChoice(c.foe, "promptHailstorm", [
+        { value: "discard", label: "gameHailDiscard" },
+        { value: "damage", label: "gameHailDamage" },
+        { value: "mill", label: "gameHailMill" },
+      ]);
+      if (pick === "damage") {
+        c.g.damage(c.foe, 3, "hero");
+      } else if (pick === "mill") {
+        c.g.discardTopCards(c.foe, 4);
+      } else {
+        const hand = c.g.handOf(c.foe);
+        if (!hand.length) return;
+        const n = Math.min(2, hand.length);
+        const ids = yield c.g.askCards(c.foe, "promptHailDiscard", hand, {
+          min: n,
+          max: n,
+        });
+        const chosen = ids.length === n ? ids : hand.slice(0, n);
+        for (const id of chosen) c.g.discardChosen(c.foe, id);
+      }
+    },
+  },
+
+  incinerate: {
+    uncancelable: true,
+    *during(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length < 2) return;
+      const ids = yield c.g.askCards(c.foe, "promptIncinerate", hand, {
+        min: 0,
+        max: 2,
+        skip: "gameSkip",
+      });
+      if (ids.length < 2) return;
+      for (const id of ids) c.g.discardChosen(c.foe, id);
+      c.combat.incinerated = { ...(c.combat.incinerated || {}), [c.me]: true };
+    },
+    ignoreSelfValue: (c) => Boolean(c.combat.incinerated?.[c.me]),
+  },
+
   "might-of-the-aen-elle": {
     ongoing: true,
     *scheme(c) {
