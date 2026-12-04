@@ -65,6 +65,7 @@ import {
   daredevilCards,
   blackWidowCards,
   deadpoolCards,
+  elektraCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1535,9 +1536,48 @@ export const packDraftHeroes = [
     },
     cards: deadpoolCards,
   },
+  {
+    id: "elektra",
+    name: "Elektra",
+    hp: 7,
+    resurrectHp: 9,
+    move: 2,
+    attack: "melee",
+    image: "images/elektra.webp",
+    sidekick: {
+      name: "The Hand",
+      hp: 1,
+      attack: "melee",
+      image: "images/the-hand.webp",
+      count: 4,
+    },
+    passive: {
+      name: "Resurrection",
+      text: {
+        en: "The first time Elektra would be defeated, remove her and all Hand from the board. She is not defeated. At the start of your next turn, Resurrect her: set her health to 9, shuffle your discard pile into your deck, and place Elektra and all Hand back onto the board, each fighter in a different zone. Effects marked Resurrected work only after that.",
+        ua: "Коли Elektra вперше мала б загинути, приберіть її та всі Руки з поля. Вона не знищена. На початку вашого наступного ходу вона воскресає: її здоров'я стає 9, замішайте скид у колоду й поставте Elektra та всі Руки назад на поле, кожного бійця в іншій зоні. Ефекти з позначкою «Воскресла» діють лише після цього.",
+      },
+    },
+    cards: elektraCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  elektra: {
+    dir: "Elektra",
+    files: {
+      mesmerize: "scheme",
+      snakeroot_clan: "defense",
+      intercept: "defense",
+      whirlwind: "versatile",
+      cloaked_in_shadow: "versatile",
+      ninjitsu: "versatile",
+      sai: "versatile",
+      the_fist: "attack",
+      hands_of_red: "attack",
+      mystic_assassin: "attack",
+    },
+  },
   deadpool: {
     dir: "Deadpool",
     files: {

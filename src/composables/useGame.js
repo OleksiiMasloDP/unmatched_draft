@@ -505,9 +505,89 @@ const defeatDeferred = (player, fighter) =>
     game.combat?.rescue?.[player] && game.combat.fighters[player] === fighter,
   );
 
+const elektraFirst = (player) =>
+  hero(player)?.id === "elektra" &&
+  !pl(player).resurrected &&
+  !pl(player).dormant;
+
+function elektraFall(player) {
+  const target = pl(player);
+  if (target.dormant) return;
+  target.dormant = true;
+  target.fallPending = false;
+  target.hidden = true;
+  target.hp = 0;
+  target.space = null;
+  const kids = target.sidekicks.filter((kid) => !kid.down);
+  for (const kid of kids) kid.space = null;
+  target.away = kids;
+  target.sidekicks = target.sidekicks.filter((kid) => kid.down);
+  cur[player] = "hero";
+  log("logElektraFall", { player });
+  if (game.turn === player) game.actions = 0;
+}
+
+function* resurrectElektra(player) {
+  const target = pl(player);
+  if (!target.dormant) return;
+  target.dormant = false;
+  target.resurrected = true;
+  target.maxHp = hero(player).resurrectHp || target.maxHp;
+  target.hp = target.maxHp;
+  log("logElektraRise", { player, n: target.hp });
+  const ids = [...target.discard];
+  target.discard = [];
+  target.deck = shuffle([...target.deck, ...ids]);
+  if (ids.length) log("logElektraShuffle", { player, n: ids.length });
+  const kids = target.away || [];
+  target.away = [];
+  const used = new Set();
+  for (const item of ["hero", ...kids]) {
+    const busy = occupied();
+    const free = active.map.spaces
+      .map((space) => space.id)
+      .filter((id) => !busy.includes(id));
+    const fresh = free.filter(
+      (id) => !active.spaceById.get(id).zones.some((zone) => used.has(zone)),
+    );
+    const options = fresh.length ? fresh : free;
+    if (!options.length) continue;
+    const prompt = askSpace(
+      player,
+      item === "hero" ? "promptElektraRise" : "promptHandRise",
+      options,
+    );
+    prompt.undo = false;
+    const picked = yield prompt;
+    const chosen = options.includes(picked) ? picked : options[0];
+    if (item === "hero") {
+      target.space = chosen;
+      target.hidden = false;
+    } else {
+      item.space = chosen;
+      item.unplaced = false;
+      target.sidekicks.push(item);
+    }
+    for (const zone of active.spaceById.get(chosen).zones) used.add(zone);
+  }
+  if (target.hidden) {
+    target.hidden = false;
+    target.space = active.map.starts[player];
+  }
+  if (game.turnStarts?.[player]) {
+    for (const fighter of fightersOf(player)) {
+      game.turnStarts[player][fighter] = fighterSpace(player, fighter);
+    }
+  }
+}
+
 function fallHero(player) {
   const target = pl(player);
-  if (game.phase !== "play" || target.hp > 0) return;
+  if (game.phase !== "play" || target.hp > 0 || target.dormant) return;
+  if (elektraFirst(player)) {
+    elektraFall(player);
+    return;
+  }
   const kid = hero(player).team
     ? target.sidekicks.find((item) => !item.down)
     : null;
@@ -778,6 +858,7 @@ function damage(player, amount, fighter = cur[player]) {
     return;
   }
   const target = pl(player);
+  if (target.dormant) return;
   if (turnFlags.lastStand[player]) {
     amount = Math.min(amount, Math.max(0, target.hp - 1));
     if (amount <= 0) return;
@@ -802,6 +883,11 @@ function damage(player, amount, fighter = cur[player]) {
     cardEffects[getCard(pl(player).ongoing)?.key]?.pact
   ) {
     discardOngoing(player);
+  }
+  if (target.hp === 0 && elektraFirst(player)) {
+    if (exhausting) target.fallPending = true;
+    else elektraFall(player);
+    return;
   }
   if (target.hp === 0 && defeatDeferred(player, "hero")) {
     game.combat.pending[player] = true;
@@ -864,7 +950,9 @@ function adjacentSidekicks(player) {
 }
 
 const actorGone = (player) =>
-  cur[player] !== "hero" && Boolean(kidOf(player, cur[player])?.down);
+  cur[player] === "hero"
+    ? Boolean(pl(player).dormant)
+    : Boolean(kidOf(player, cur[player])?.down);
 
 function adjacentToFoe(player) {
   if (actorGone(player)) return false;
@@ -1849,6 +1937,7 @@ function* walk(
 ) {
   let left = steps;
   if (actorGone(player) && (!fighter || fighter === cur[player])) return;
+  if (!active.spaceById.get(spaceOf(player))) return;
   if (chooser !== player && hexBlocks(player)) return;
   trapStopped = false;
   const onRails = rails || railsFor(player, chooser);
@@ -3033,6 +3122,7 @@ const api = {
     yield* runEffect(player, card, "immediate", combat);
   },
   hurtThisTurn: (player) => Boolean(turnFlags.hurt?.[player]),
+  resurrected: (player) => Boolean(pl(player).resurrected),
   startSpaceOf: (player) => active.map.starts[player],
   reviveKidAt: (player, id, spaceId, hp) => {
     const target = pl(player);
@@ -3370,6 +3460,7 @@ function* startTurn() {
   game.turnNo += 1;
   log("logTurn", { player: me, n: game.turnNo, hero: hero(me).name });
   cur[me] = "hero";
+  if (pl(me).dormant) yield* resurrectElektra(me);
   yield* returnHero(me);
   if (pl(me).vanishDraw && !pl(me).hidden && game.phase === "play") {
     pl(me).vanishDraw = false;
@@ -5274,6 +5365,7 @@ function* attack(me, forced = null) {
     const card = combat.cards[player];
     if (turnEnded || !card || combat.canceled[player]) continue;
     if (combat.noAfter?.[player]) continue;
+    if (pl(player).dormant) continue;
     if (combat.silly?.[other(player)] && combat.won[other(player)]) continue;
     if (game.phase !== "play") continue;
     yield* runEffect(player, card, "after", combat);
@@ -5568,6 +5660,11 @@ function advance(answer) {
       maneuverBase = null;
       maneuverState = null;
       pruneFreeAttacks();
+      for (const player of ["p1", "p2"]) {
+        if (pl(player)?.fallPending && game.phase === "play") {
+          elektraFall(player);
+        }
+      }
       if (game.phase === "play" && game.actions <= 0) run(endTurn());
       return;
     }

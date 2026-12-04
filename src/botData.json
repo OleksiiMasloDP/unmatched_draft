@@ -3767,6 +3767,66 @@
       "lean": 1,
       "boostWill": 2,
       "uses": ["defense"]
+    },
+    "elektra:mesmerize": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "elektra:snakeroot-clan": {
+      "importance": 4,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "elektra:intercept": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 4,
+      "uses": ["defense"]
+    },
+    "elektra:whirlwind": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "elektra:cloaked-in-shadow": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "elektra:ninjitsu": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "elektra:sai": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "elektra:the-fist": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "elektra:hands-of-red": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "elektra:mystic-assassin": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3821,6 +3881,10 @@
     "black-widow": {
       "importance": 5,
       "block": 5
+    },
+    "elektra": {
+      "importance": 2,
+      "block": 6
     }
   },
   "heroes": {
@@ -4197,6 +4261,13 @@
       "kidFear": 0,
       "boostHand": 3,
       "refill": 4
+    },
+    "elektra": {
+      "heroFocus": 8,
+      "aggro": 1.6,
+      "kidFear": 0,
+      "boostHand": 3,
+      "refill": 3
     }
   }
 }

@@ -1056,6 +1056,16 @@ export function useBot(options = {}) {
       );
       return foes[0] ?? options[0];
     }
+    if (
+      title === "promptElektraRise" ||
+      title === "promptHandRise" ||
+      title === "promptHandsOfRed"
+    ) {
+      return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
+    if (title === "promptSnakeroot") {
+      return game.players[bot].hp <= 4 ? options[0] : null;
+    }
     if (title === "promptHordesReturn") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1802,7 +1812,7 @@ export function useBot(options = {}) {
         .slice(0, prompt.min ?? 2)
         .map((card) => card.id);
     }
-    if (title === "promptSultansPick") {
+    if (title === "promptSultansPick" || title === "promptMesmerize") {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
       ];
@@ -1875,6 +1885,9 @@ export function useBot(options = {}) {
         return hand >= 4;
       case "promptDoubleIdentity":
         return false;
+      case "promptIntercept":
+      case "promptTheFist":
+        return true;
       case "promptDeadpoolSet":
       case "promptGambitNoise":
       case "promptFoodOnTable":

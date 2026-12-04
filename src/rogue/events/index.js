@@ -51,6 +51,7 @@ import { yenneferTrissEvents } from "./heroes/yenneferTriss.js";
 import { daredevilEvents } from "./heroes/daredevil.js";
 import { blackWidowEvents } from "./heroes/blackWidow.js";
 import { deadpoolEvents } from "./heroes/deadpool.js";
+import { elektraEvents } from "./heroes/elektra.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -108,4 +109,5 @@ export const heroEvents = [
   ...daredevilEvents,
   ...blackWidowEvents,
   ...deadpoolEvents,
+  ...elektraEvents,
 ];

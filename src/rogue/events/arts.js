@@ -225,4 +225,7 @@ export const eventArts = {
   dp_chimichanga: "Deadpool/gimme_gimme_chimichanga",
   dp_invoice: "Deadpool/deadpool_merc_for_hire_llc",
   dp_teleport: "Deadpool/push_to_teleport",
+  el_eye: "Elektra/mesmerize",
+  el_clan: "Elektra/snakeroot_clan",
+  el_shadow: "Elektra/cloaked_in_shadow",
 };

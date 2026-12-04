@@ -874,6 +874,31 @@
             }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'elektra'"
+            class="game-rage"
+            :class="{ 'is-on': game.players[player].resurrected }"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{
+              t(
+                game.players[player].dormant
+                  ? "gameDormant"
+                  : game.players[player].resurrected
+                    ? "gameResurrected"
+                    : "gameFirstLife",
+              )
+            }}</span>
+            <span class="game-rage-sub">{{
+              t(
+                game.players[player].dormant
+                  ? "gameDormantSub"
+                  : game.players[player].resurrected
+                    ? "gameResurrectedSub"
+                    : "gameFirstLifeSub",
+              )
+            }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'eredin'"
             class="game-rage"
             :class="{ 'is-on': enraged(player) }"

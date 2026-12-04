@@ -3782,6 +3782,136 @@ export const cardEffects = {
     },
   },
 
+  mesmerize: {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length && (yield* lookAtFoeHand(c))) {
+        if (c.g.resurrected(c.me)) {
+          const [id] = yield c.g.askCards(c.me, "promptMesmerize", hand, {
+            min: 1,
+            max: 1,
+          });
+          c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+        } else {
+          yield c.g.askCards(c.me, "promptLookHand", hand, {
+            min: 0,
+            max: 0,
+            skip: "gameLookDone",
+          });
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "snakeroot-clan": {
+    *immediate(c) {
+      if (c.combat.fighters[c.me] !== "hero") return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const hands = c.g
+        .friends(c.me)
+        .filter(
+          (fighter) =>
+            fighter !== "hero" && !c.g.fighterDefeated(c.me, fighter),
+        );
+      if (!hands.length) return;
+      const prompt = c.g.askSpace(
+        c.me,
+        "promptSnakeroot",
+        hands.map((fighter) => c.g.fighterSpace(c.me, fighter)),
+      );
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      const pick = hands.find(
+        (fighter) => c.g.fighterSpace(c.me, fighter) === space,
+      );
+      if (pick) c.g.swapDefender(c.me, c.combat, pick);
+    },
+  },
+
+  intercept: {
+    *during(c) {
+      if (!c.g.resurrected(c.me)) return;
+      const sai = c.g.handOf(c.me).find((id) => c.g.cardKey(id) === "sai");
+      if (!sai) return;
+      if (!(yield c.g.askConfirm(c.me, "promptIntercept"))) return;
+      c.g.logRevealHand(c.me, sai);
+      c.combat.intercept = { ...(c.combat.intercept || {}), [c.me]: true };
+    },
+    value: (c, value) => (c.combat.intercept?.[c.me] ? 5 : value),
+  },
+
+  whirlwind: {
+    *after(c) {
+      if (!c.g.resurrected(c.me)) return;
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        if (links.includes(c.g.fighterSpace(c.foe, fighter))) {
+          c.g.damage(c.foe, 1, fighter);
+        }
+      }
+    },
+  },
+
+  "cloaked-in-shadow": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *after(c) {
+      if (!c.g.resurrected(c.me)) return;
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", { fighter: "hero" });
+    },
+  },
+
+  ninjitsu: {
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      const options = [c.g.fighterSpace(c.me, who), ...c.g.freeSpaces()];
+      const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+      if (space && options.includes(space)) c.g.placeFighter(c.me, who, space);
+    },
+  },
+
+  "the-fist": {
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || who === "hero" || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      if (!(yield c.g.askConfirm(c.me, "promptTheFist"))) return;
+      c.g.damage(c.me, 1, who);
+      c.combat.returnToHand[c.me] = true;
+      c.g.gainAction(1);
+    },
+  },
+
+  "hands-of-red": {
+    *after(c) {
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (!c.g.fallenKids(c.me).length) return;
+      const options = c.g.reviveSpaces(c.me);
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptHandsOfRed", options);
+      c.g.resurrectKid(c.me, options.includes(space) ? space : options[0], 1);
+    },
+  },
+
+  "mystic-assassin": {
+    *after(c) {
+      if (c.g.resurrected(c.me)) return;
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      c.g.damage(c.me, 3, "hero");
+    },
+  },
+
   "holy-mackerel": {
     *scheme(c) {
       const roster = c.g.rosterOf(c.foe);

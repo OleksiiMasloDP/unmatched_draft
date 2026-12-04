@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  elektra: {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["cloaked-in-shadow", "sai"],
+    boostHand: 3,
+  },
   deadpool: {
     style: BOT_STYLES.PRESSURE,
     keep: ["gaze-of-stone", "underrated-super-heroes", "super-feint"],
