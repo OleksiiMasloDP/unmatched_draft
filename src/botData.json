@@ -3317,6 +3317,72 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "eredin:might-of-the-aen-elle": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "eredin:close-for-the-kill": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "eredin:implacable": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 3,
+      "uses": ["defense"]
+    },
+    "eredin:portal-defense": {
+      "importance": 4,
+      "lean": 1,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "eredin:icy-guile": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "eredin:wild-hunt": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "eredin:skirmish": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "eredin:unyielding-hordes": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "eredin:brutal-strike": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "eredin:foul-purpose": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "eredin:backhand": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3359,6 +3425,10 @@
     "rosie-the-riveter": {
       "importance": 4,
       "block": 5
+    },
+    "eredin": {
+      "importance": 2,
+      "block": 4
     }
   },
   "heroes": {
@@ -3697,6 +3767,13 @@
       "heroFocus": 7,
       "aggro": 2,
       "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "eredin": {
+      "heroFocus": 7,
+      "aggro": 2,
+      "kidFear": 0.1,
       "boostHand": 3,
       "refill": 4
     }

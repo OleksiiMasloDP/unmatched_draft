@@ -380,6 +380,10 @@ export function useBot(options = {}) {
           (data.move ?? 3) +
           (state.upgrades?.some((item) => item.id === "merlin" && item.active)
             ? 1
+            : 0) +
+          (data.id === "eredin" &&
+          !(state.sidekicks || []).some((kid) => !kid.down)
+            ? 1
             : 0),
       });
     }
@@ -1040,6 +1044,12 @@ export function useBot(options = {}) {
     }
     if (title === "promptPlaceShadow") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
+    if (title === "promptHordesReturn") {
+      return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
+    if (title === "promptIcyGuile" || title === "promptFoulReturn") {
+      return options[0] ?? null;
     }
     if (title === "promptSummonWolf") {
       return bestBy(options, (id) => -nearestFoe(id, bot));

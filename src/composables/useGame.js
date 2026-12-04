@@ -399,11 +399,18 @@ function inRange(player, mine = "hero", theirs = "hero") {
   );
 }
 
+const foulReach = (player, mine) =>
+  mine === "hero" &&
+  enraged(player) &&
+  pl(player).hand.some((id) => getCard(id)?.key === "foul-purpose");
+
 function attackPairs(player) {
   const pairs = [];
   for (const mine of fightersOf(player)) {
     for (const theirs of fightersOf(other(player))) {
-      if (inRange(player, mine, theirs)) pairs.push({ mine, theirs });
+      if (inRange(player, mine, theirs) || foulReach(player, mine)) {
+        pairs.push({ mine, theirs });
+      }
     }
   }
   return pairs;
@@ -666,6 +673,15 @@ function damage(player, amount, fighter = cur[player]) {
   }
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
   if (!combatHit && turnFlags.reckless?.[player]) return;
+  if (
+    fighter === "hero" &&
+    !combatHit &&
+    !exhausting &&
+    ongoingIs(player, "might-of-the-aen-elle")
+  ) {
+    log("logMightBlock", { player });
+    return;
+  }
   if (!combatHit && !noShield && hexBlocks(player)) return;
   if (!combatHit && !noShield && !noBump && pactActive("pact-of-mortality")) {
     amount += 1;
@@ -1054,7 +1070,9 @@ function draw(player, count) {
     } else {
       log("logExhaust", { player, n: EXHAUSTION_DAMAGE });
       noShield = true;
+      exhausting = true;
       damage(player, EXHAUSTION_DAMAGE, "hero");
+      exhausting = false;
       noShield = false;
       for (const kid of [...target.sidekicks]) {
         damage(player, EXHAUSTION_DAMAGE, kid.id);
@@ -1343,6 +1361,11 @@ const sourceCount = (player) =>
   (pl(player)?.discard || []).filter(
     (id) => cardEffects[getCard(id)?.key]?.source,
   ).length;
+const enraged = (player) =>
+  hero(player)?.id === "eredin" &&
+  !(pl(player)?.sidekicks || []).some((kid) => !kid.down);
+let exhausting = false;
+
 const upgradeOn = (player, id) =>
   Boolean(pl(player)?.upgrades?.some((item) => item.id === id && item.active));
 const upgradeCount = (player) =>
@@ -2882,6 +2905,23 @@ const api = {
   sourceCount: (player) => sourceCount(player),
   destinyCount: (player) => destinyCount(player),
   upgradeCount: (player) => upgradeCount(player),
+  enraged: (player) => enraged(player),
+  livingKids: (player) =>
+    pl(player)
+      .sidekicks.filter((kid) => !kid.down)
+      .map((kid) => kid.id),
+  defeatOwnKid: (player, id) => {
+    const kid = kidOf(player, id);
+    if (!kid || kid.down) return false;
+    noShield = true;
+    damage(player, kid.hp, id);
+    noShield = false;
+    return true;
+  },
+  randomHandCard: (player) => {
+    const hand = pl(player).hand;
+    return hand.length ? hand[Math.floor(Math.random() * hand.length)] : null;
+  },
   allUpgradesActive: (player) =>
     Boolean(pl(player)?.upgrades) &&
     upgradeCount(player) === pl(player).upgrades.length,
@@ -2942,7 +2982,7 @@ const api = {
 const isScheme = (card) => card.value === null;
 const canAttackWith = (card) => !isScheme(card) && card.type !== "defense";
 const attackPlayable = (player, card, fighter = cur[player]) =>
-  canAttackWith(card) &&
+  (canAttackWith(card) || (card.key === "implacable" && enraged(player))) &&
   allowedFor(card, fighter, player) &&
   withFighter(
     player,
@@ -3515,6 +3555,13 @@ function* endTurn() {
   }
   if (
     game.phase === "play" &&
+    ongoingIs(me, "might-of-the-aen-elle") &&
+    !turnFlags.attackedAny[me]
+  ) {
+    discardOngoing(me);
+  }
+  if (
+    game.phase === "play" &&
     pl(me).upgrades &&
     upgradeCount(me) === pl(me).upgrades.length
   ) {
@@ -3674,6 +3721,7 @@ function* maneuverMoves(me, resume = null) {
             ? 3
             : hero(me).move) +
         (fighter === "hero" && upgradeOn(me, "merlin") ? 1 : 0) +
+        (fighter === "hero" && enraged(me) ? 1 : 0) +
         boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
@@ -4105,7 +4153,11 @@ function* chooseAttack(me) {
   cur[me] = mine;
   cur[foe] = theirs;
 
-  const options = attackCardsFor(me, mine);
+  const options = inRange(me, mine, theirs)
+    ? attackCardsFor(me, mine)
+    : attackCardsFor(me, mine).filter(
+        (id) => getCard(id)?.key === "foul-purpose",
+      );
   const attackIds = yield askCards(me, "promptAttackCard", options, {
     min: 0,
     max: 1,
@@ -4735,6 +4787,7 @@ function* attack(me, forced = null) {
       : 0;
   const wrath = patroclusDown(me) && combat.fighters[me] === "hero" ? 2 : 0;
   const fist = combat.fighters[me] === "hero" && upgradeOn(me, "fist") ? 1 : 0;
+  const rage = enraged(me) ? 1 : 0;
   const crown =
     hero(me).id === "hellboy" && combat.fighters[me] === "hero" && anungOn(me)
       ? 2
@@ -4798,6 +4851,7 @@ function* attack(me, forced = null) {
     heart,
     crown,
     fist,
+    rage,
   ]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
@@ -4815,7 +4869,8 @@ function* attack(me, forced = null) {
     sting +
     heart +
     crown +
-    fist;
+    fist +
+    rage;
   if (ignored[me]) combat.values[me] = 0;
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
@@ -6506,6 +6561,7 @@ export function useGame() {
     gearOptions,
     sourceCount,
     destinyCount,
+    enraged,
     snapshot,
     restore,
     simulate,

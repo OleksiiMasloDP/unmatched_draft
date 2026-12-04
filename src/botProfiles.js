@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  eredin: {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["brutal-strike", "backhand", "foul-purpose"],
+    boostHand: 3,
+  },
   "rosie-the-riveter": {
     style: BOT_STYLES.PRESSURE,
     keep: ["we-can-do-it", "d-day"],

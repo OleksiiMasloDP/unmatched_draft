@@ -649,10 +649,13 @@ watch([lang, sortMode, currentStep, selectedMapId], () => {
 });
 
 export function useDraftState() {
-  function t(key) {
-    return (
+  function t(key, params) {
+    const text =
       key.split(".").reduce((obj, i) => obj?.[i], translations[lang.value]) ||
-      key
+      key;
+    if (!params || typeof text !== "string") return text;
+    return text.replace(/\{(\w+)\}/g, (match, name) =>
+      params[name] !== undefined ? params[name] : match,
     );
   }
 

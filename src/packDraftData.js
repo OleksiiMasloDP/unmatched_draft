@@ -60,6 +60,7 @@ import {
   ciriCards,
   hellboyCards,
   rosieCards,
+  eredinCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1407,9 +1408,54 @@ export const packDraftHeroes = [
     },
     cards: rosieCards,
   },
+  {
+    id: "eredin",
+    name: "Eredin",
+    hp: 14,
+    move: 2,
+    attack: "melee",
+    image: "images/eredin.webp",
+    sidekick: {
+      name: "Red Rider",
+      hp: 1,
+      attack: "melee",
+      image: "images/red-rider-1.webp",
+      images: [
+        "images/red-rider-1.webp",
+        "images/red-rider-2.webp",
+        "images/red-rider-3.webp",
+        "images/red-rider-4.webp",
+      ],
+      count: 4,
+    },
+    passive: {
+      name: "King of the Wild Hunt",
+      text: {
+        en: "While all of your Red Riders are defeated, Eredin is ENRAGED. If Eredin is ENRAGED, add +1 to the value of your combat cards, and your move value is 3.",
+        ua: "Поки всі ваші Червоні вершники знищені, Eredin ЛЮТУЄ. Якщо Eredin ЛЮТУЄ, додайте +1 до значення ваших бойових карт, а ваше значення руху дорівнює 3.",
+      },
+    },
+    cards: eredinCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  eredin: {
+    dir: "Eredin",
+    files: {
+      might_of_the_aen_elle: "scheme",
+      close_for_the_kill: "scheme",
+      implacable: "defense",
+      portal_defense: "defense",
+      icy_guile: "versatile",
+      wild_hunt: "versatile",
+      skirmish: "versatile",
+      unyielding_hordes: "attack",
+      brutal_strike: "attack",
+      foul_purpose: "attack",
+      backhand: "attack",
+    },
+  },
   "rosie-the-riveter": {
     dir: "Rosie",
     files: {

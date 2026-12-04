@@ -604,6 +604,7 @@
             {
               'is-active': game.phase !== 'over' && game.turn === player,
               'is-idle': game.phase !== 'over' && game.turn !== player,
+              'is-enraged': enraged(player),
             },
           ]"
         >
@@ -846,6 +847,21 @@
             <span class="game-sidekick-hp">
               {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
             </span>
+          </div>
+          <div
+            v-else-if="heroOf(player).id === 'eredin'"
+            class="game-rage"
+            :class="{ 'is-on': enraged(player) }"
+            :title="t('gameRageHint')"
+          >
+            <span class="game-rage-label">{{
+              t(enraged(player) ? "gameRageOn" : "gameRageOff")
+            }}</span>
+            <span class="game-rage-sub">{{
+              enraged(player)
+                ? t("gameRageBonus")
+                : t("gameRageRiders", { n: ridersLeft(player) })
+            }}</span>
           </div>
           <button
             v-else-if="heroOf(player).id === 'rosie-the-riveter'"
@@ -2276,6 +2292,7 @@ const {
   gearOptions,
   sourceCount,
   destinyCount,
+  enraged,
   setBot,
 } = useGame();
 
@@ -2304,12 +2321,17 @@ const basketIcon = (player) => {
   return { wolf: "wolf-head", rose: "rose", knife: "plain-dagger" }[item] || "";
 };
 
+const ridersLeft = (player) =>
+  (game.players[player]?.sidekicks || []).filter((kid) => !kid.down).length;
+
 const moveBonus = (player) =>
-  heroOf(player).id === "sinbad"
-    ? game.players[player].discard.filter((id) =>
-        getCard(id).key.startsWith("voyage"),
-      ).length
-    : 0;
+  enraged(player)
+    ? 1
+    : heroOf(player).id === "sinbad"
+      ? game.players[player].discard.filter((id) =>
+          getCard(id).key.startsWith("voyage"),
+        ).length
+      : 0;
 const { savedDecks } = useSavedDecks();
 const {
   net: netState,
@@ -4785,6 +4807,63 @@ function onResultAction() {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.game-player.is-enraged {
+  border-color: #dc2626;
+  box-shadow:
+    0 0 0 1px #dc2626,
+    0 0 22px rgba(220, 38, 38, 0.55);
+}
+
+.game-player.is-enraged .game-player-avatar {
+  box-shadow: 0 0 0 3px #dc2626;
+}
+
+.game-rage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.game-rage-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.game-rage-sub {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.game-rage.is-on {
+  border-color: #dc2626;
+  background: linear-gradient(180deg, #7f1d1d, #450a0a);
+  color: #fecaca;
+  animation: rage-pulse 1.6s ease-in-out infinite;
+}
+
+.game-rage.is-on .game-rage-label {
+  opacity: 1;
+  color: #fff;
+}
+
+@keyframes rage-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(220, 38, 38, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(248, 113, 113, 0.9);
+  }
 }
 
 .game-upgrades {

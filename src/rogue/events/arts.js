@@ -210,4 +210,7 @@ export const eventArts = {
   rosie_factory: "Rosie/rapid_development",
   rosie_flag: "Rosie/e_award",
   rosie_hush: "Rosie/loose_lips_sink_ships",
+  eredin_skulls: "Eredin/might_of_the_aen_elle",
+  eredin_ice: "Eredin/icy_guile",
+  eredin_hunt: "Eredin/wild_hunt",
 };

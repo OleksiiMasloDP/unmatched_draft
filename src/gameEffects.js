@@ -202,6 +202,20 @@ function* moveCombatFighter(c, steps) {
   }
 }
 
+function* pickRider(c, title, optional) {
+  const riders = c.g.livingKids(c.me);
+  if (!riders.length) return null;
+  const prompt = c.g.askSpace(
+    c.me,
+    title,
+    riders.map((id) => c.g.fighterSpace(c.me, id)),
+  );
+  if (optional) prompt.skip = "gameSkip";
+  const space = yield prompt;
+  if (!space) return null;
+  return riders.find((id) => c.g.fighterSpace(c.me, id) === space) || null;
+}
+
 function* toggleUpgrade(c) {
   const count = c.g.upgradeCount(c.me);
   const canOn = !c.g.allUpgradesActive(c.me);
@@ -3487,6 +3501,133 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "might-of-the-aen-elle": {
+    ongoing: true,
+    *scheme(c) {
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+    },
+  },
+
+  "close-for-the-kill": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      for (const fighter of c.g.friends(c.me)) {
+        yield* throughMove(c, fighter, 3);
+      }
+    },
+  },
+
+  implacable: {
+    canBoost: () => true,
+  },
+
+  "portal-defense": {
+    *immediate(c) {
+      if (c.combat.fighters[c.me] !== "hero") return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      const near = c.g
+        .livingKids(c.me)
+        .filter((id) => links.includes(c.g.fighterSpace(c.me, id)));
+      if (!near.length) return;
+      let kid = near[0];
+      if (near.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptPortalSwap",
+          near.map((id) => c.g.fighterSpace(c.me, id)),
+        );
+        kid = near.find((id) => c.g.fighterSpace(c.me, id) === space) || kid;
+      }
+      c.g.swapDefender(c.me, c.combat, kid);
+    },
+    *after(c) {
+      if (c.g.enraged(c.me)) c.g.draw(c.me, 2);
+    },
+  },
+
+  "icy-guile": {
+    *immediate(c) {
+      if (c.g.enraged(c.me)) cancelOpponentCard(c);
+    },
+    *during(c) {
+      const rider = yield* pickRider(c, "promptIcyGuile", true);
+      if (!rider) return;
+      c.g.defeatOwnKid(c.me, rider);
+      c.combat.icy = { ...(c.combat.icy || {}), [c.me]: true };
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.icy?.[c.me]),
+  },
+
+  "wild-hunt": {
+    *after(c) {
+      const n = c.g.enraged(c.me) ? 2 : 1;
+      const mine = c.g
+        .friends(c.me)
+        .filter((fighter) => !c.g.fighterDefeated(c.me, fighter))
+        .map((fighter) => c.g.fighterSpace(c.me, fighter));
+      for (const foe of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, foe)) continue;
+        const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, foe));
+        if (mine.some((space) => links.includes(space))) {
+          c.g.damage(c.foe, n, foe);
+        }
+      }
+    },
+  },
+
+  "unyielding-hordes": {
+    *immediate(c) {
+      if (!c.g.hasDefeatedKid(c.me)) return;
+      const free = c.g.freeSpaces();
+      if (!free.length) return;
+      const space = yield c.g.askSpace(c.me, "promptHordesReturn", free);
+      c.g.reviveKid(c.me, free.includes(space) ? space : free[0]);
+    },
+    value: (c, value) => {
+      const mine = c.combat.fighters[c.me];
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return value;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      const n = c.g
+        .friends(c.me)
+        .filter(
+          (fighter) =>
+            fighter !== mine &&
+            !c.g.fighterDefeated(c.me, fighter) &&
+            links.includes(c.g.fighterSpace(c.me, fighter)),
+        ).length;
+      return value + n;
+    },
+  },
+
+  "brutal-strike": {
+    uncancelable: true,
+    ignoreFoeValue: (c) => {
+      const card = c.combat.cards[c.foe];
+      return Boolean(card && cardEffects[card.key]?.immediate);
+    },
+  },
+
+  "foul-purpose": {
+    *after(c) {
+      const rider = yield* pickRider(c, "promptFoulReturn", true);
+      if (!rider) return;
+      c.g.defeatOwnKid(c.me, rider);
+      c.combat.returnToHand[c.me] = true;
+    },
+  },
+
+  backhand: {
+    *after(c) {
+      const id = c.g.randomHandCard(c.foe);
+      if (!id) return;
+      if (c.g.enraged(c.me)) c.g.discardFromHand(c.foe, id);
+      else c.g.handToDeckTop(c.foe, id);
+    },
   },
 
   "rapid-development": {
