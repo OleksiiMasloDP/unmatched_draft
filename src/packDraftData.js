@@ -1396,7 +1396,7 @@ export const packDraftHeroes = [
       name: "Wendy the Welder",
       hp: 7,
       attack: "melee",
-      image: "images/wendy.webp",
+      image: "images/wendy-the-welder.webp",
     },
     passive: {
       name: "Freedom XK-II Mech Suit",
