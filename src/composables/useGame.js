@@ -4282,6 +4282,7 @@ function* attack(me, forced = null) {
   }
   const faceUp =
     Boolean(cardEffects[attackCard.key]?.faceUp) ||
+    (attackCard.key === "foul-purpose" && !inRange(me, mine, theirs)) ||
     attackPredict !== null ||
     sensed;
   game.combat = {
