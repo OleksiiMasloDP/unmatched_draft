@@ -412,7 +412,7 @@
           {{ t("gameConfirm") }}
         </button>
         <button
-          v-else
+          v-else-if="!spacePrompt.required"
           class="btn btn-sm btn-outline-light action-btn"
           @click="answerPrompt(null)"
         >
