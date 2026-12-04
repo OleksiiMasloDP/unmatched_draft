@@ -422,13 +422,44 @@ const waitText = computed(() =>
 }
 
 @media (max-width: 575px) {
-  .fx-body {
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 10px;
+  .fx-body,
+  .fx-wrap:not(.is-blocking) .fx-body {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 8px 10px;
+    align-items: center;
   }
 
-  .fx-card {
-    width: 120px;
+  .fx-card,
+  .fx-wrap:not(.is-blocking) .fx-card {
+    width: 72px;
+  }
+
+  .fx-info {
+    display: contents;
+  }
+
+  .fx-name {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .fx-lines,
+  .fx-prompt,
+  .fx-empty {
+    grid-column: 1 / -1;
+  }
+
+  .fx-prompt {
+    margin-top: 4px;
+  }
+
+  .fx-lines li {
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+
+  .fx-thumb {
+    width: 28px;
   }
 
   .fx-wrap:not(.is-blocking) {

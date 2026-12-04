@@ -2479,6 +2479,7 @@ watch(
     const fresh = game.fx.filter((item) => item.id > lastFx);
     lastFx = Math.max(lastFx, ...game.fx.map((item) => item.id));
     for (const item of fresh) {
+      if (item.type === "card" && item.player === viewer.value) continue;
       const toast = toastFor(item);
       if (!toast) continue;
       const entry = {
@@ -2487,7 +2488,7 @@ watch(
         player: item.player,
         ...toast,
       };
-      toasts.value = [...toasts.value, entry].slice(-5);
+      toasts.value = [...toasts.value, entry].slice(-3);
       toastTimers.push(
         setTimeout(
           () => {
@@ -5637,7 +5638,19 @@ function onResultAction() {
 }
 
 .game-toast.is-card .game-toast-card {
-  width: 64px;
+  width: 56px;
+}
+
+@media (max-width: 575px) {
+  .game-toast {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .game-toast-card,
+  .game-toast.is-card .game-toast-card {
+    width: 36px;
+  }
 }
 
 .toast-enter-active,
