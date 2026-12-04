@@ -1,4 +1,4 @@
-import { both, out, nothing, leave } from "../helpers.js";
+import { both, out, nothing } from "../helpers.js";
 
 export const oda_nobunagaEvents = [
   {
