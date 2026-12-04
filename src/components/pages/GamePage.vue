@@ -857,27 +857,31 @@
           </div>
           <div
             v-else-if="heroOf(player).id === 'muhammad-ali'"
-            class="game-sidekick"
+            class="game-sidekick game-stance"
           >
-            <span class="game-sidekick-name game-hellfire-row">
-              <img
-                class="game-willow-form"
-                :src="
-                  game.players[player].stance === 'sting'
-                    ? 'images/tokens/bee_stance.webp'
-                    : 'images/tokens/butterfly_stance.webp'
-                "
-                alt=""
-              />
-              {{
+            <img
+              class="game-stance-icon"
+              :src="
+                game.players[player].stance === 'sting'
+                  ? 'images/tokens/bee_stance.webp'
+                  : 'images/tokens/butterfly_stance.webp'
+              "
+              :alt="
                 t(
-                  game.players[player].stance === "sting"
-                    ? "gameStanceSting"
-                    : "gameStanceFloat",
+                  game.players[player].stance === 'sting'
+                    ? 'gameStanceSting'
+                    : 'gameStanceFloat',
                 )
-              }}
-            </span>
-            <span class="game-sidekick-hp">{{
+              "
+              :title="
+                t(
+                  game.players[player].stance === 'sting'
+                    ? 'gameStanceSting'
+                    : 'gameStanceFloat',
+                )
+              "
+            />
+            <span class="game-stance-hint">{{
               t(
                 game.players[player].stance === "sting"
                   ? "gameStanceStingHint"
@@ -4739,6 +4743,27 @@ function onResultAction() {
   width: 15px;
   height: 18px;
   object-fit: contain;
+}
+
+.game-sidekick.game-stance {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.game-stance-icon {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+.game-stance-hint {
+  color: var(--color-danger, #f87171);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
 .game-willow-form {
