@@ -9,8 +9,8 @@ export const seoPages = [
     changefreq: "weekly",
     priority: "1.0",
     title: {
-      en: "Unmatched Draftsim: draft tool, hero matchups and map guide",
-      ua: "Unmatched Draftsim: драфт, матчапи героїв і гайд по мапах",
+      en: "Unmatched Draft Tool & Tier List: heroes, matchups, maps",
+      ua: "Драфт і тір-лист Unmatched: герої, матчапи, мапи",
     },
     description: {
       en: "Free online draft tool for the Unmatched board game: pick and ban heroes, choose maps, explore hero matchups and read character guides.",
@@ -27,8 +27,8 @@ export const seoPages = [
     changefreq: "monthly",
     priority: "0.9",
     title: {
-      en: "Unmatched Draft Simulator: pick, ban and choose maps",
-      ua: "Симулятор драфту Unmatched: піки, бани та вибір мап",
+      en: "Unmatched Draft Simulator & Randomizer: pick, ban, maps",
+      ua: "Симулятор драфту Unmatched: рандомайзер, піки, бани, мапи",
     },
     description: {
       en: "Run an Unmatched draft online: ban and pick heroes in turns or in ladder mode, get ban recommendations and win rates, then choose the best map.",
@@ -45,8 +45,8 @@ export const seoPages = [
     changefreq: "monthly",
     priority: "0.8",
     title: {
-      en: "Unmatched Hero Matchups: head-to-head win rates",
-      ua: "Матчапи героїв Unmatched: вінрейти у дуелях",
+      en: "Unmatched Matchup Chart: hero vs hero win rates",
+      ua: "Таблиця матчапів Unmatched: вінрейти героїв у дуелях",
     },
     description: {
       en: "Analyze head-to-head win rates between Unmatched heroes, find the best maps for the duel, or generate a balanced matchup from your own collection.",
@@ -63,8 +63,8 @@ export const seoPages = [
     changefreq: "monthly",
     priority: "0.8",
     title: {
-      en: "Unmatched Map Guide: best maps for every hero",
-      ua: "Гайд по мапах Unmatched: найкращі мапи для кожного героя",
+      en: "Best Unmatched Maps for Every Hero: map guide",
+      ua: "Найкращі мапи Unmatched для кожного героя: гайд",
     },
     description: {
       en: "Hero map guide for Unmatched: see which maps favor or disfavor each hero and pick the right battlefield for your fighter.",
@@ -81,8 +81,8 @@ export const seoPages = [
     changefreq: "monthly",
     priority: "0.8",
     title: {
-      en: "Unmatched Character Guides: tips and matchups",
-      ua: "Гайди на персонажів Unmatched: поради та матчапи",
+      en: "Unmatched Hero Guides: strategy, tips and matchups",
+      ua: "Гайди на героїв Unmatched: стратегія, поради, матчапи",
     },
     description: {
       en: "Character guides for Unmatched: meta insights, tactical tips and strategic matchup breakdowns for your favorite fighters.",
@@ -99,16 +99,16 @@ export const seoPages = [
     changefreq: "weekly",
     priority: "0.8",
     title: {
-      en: "All Unmatched Heroes: ratings, maps and matchups",
-      ua: "Усі герої Unmatched: рейтинги, мапи та матчапи",
+      en: "Unmatched Tier List: all heroes ranked by Elo",
+      ua: "Тір-лист Unmatched: усі герої за рейтингом Elo",
     },
     description: {
-      en: "Browse Unmatched heroes with Elo ratings, best maps, matchups and character guides.",
-      ua: "Перегляньте героїв Unmatched з рейтингами Elo, найкращими мапами, матчапами та гайдами.",
+      en: "Unmatched tier list: every hero ranked by Elo rating, with best maps, matchups and character guides.",
+      ua: "Тір-лист Unmatched: усі герої за рейтингом Elo, найкращі мапи, матчапи та гайди на персонажів.",
     },
     h1: {
-      en: "All Unmatched Heroes",
-      ua: "Усі герої Unmatched",
+      en: "Unmatched Tier List: All Heroes",
+      ua: "Тір-лист Unmatched: усі герої",
     },
   },
   {
@@ -117,8 +117,8 @@ export const seoPages = [
     changefreq: "weekly",
     priority: "0.7",
     title: {
-      en: "All Unmatched Maps: favored and disfavored heroes",
-      ua: "Усі мапи Unmatched: вигідні й невигідні герої",
+      en: "All Unmatched Maps: best and worst heroes per map",
+      ua: "Усі мапи Unmatched: найкращі й найгірші герої",
     },
     description: {
       en: "Browse Unmatched maps and see which heroes are favored or disfavored on each of them.",
@@ -149,8 +149,22 @@ export const seoPages = [
   },
 ];
 
-export const pageUrl = (path) =>
-  path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}/`;
+export const LANG_PREFIX = { en: "", ua: "/ua" };
+export const HREFLANG = { en: "en", ua: "uk" };
+
+export const pageUrl = (path, lang = "en") => {
+  const prefix = LANG_PREFIX[lang] ?? "";
+  if (path === "/") return `${SITE_URL}${prefix}/`;
+  return `${SITE_URL}${prefix}${path}/`;
+};
+
+export const alternateLinks = (path) => [
+  ...Object.keys(LANG_PREFIX).map((lang) => ({
+    hreflang: HREFLANG[lang],
+    href: pageUrl(path, lang),
+  })),
+  { hreflang: "x-default", href: pageUrl(path, "en") },
+];
 
 export const findSeoPage = (routeName) =>
   seoPages.find((page) => page.names.includes(routeName)) || null;
@@ -165,12 +179,17 @@ const esc = (text) =>
 export function renderHead(page, lang = "en") {
   const title = esc(page.title[lang]);
   const description = esc(page.description[lang]);
-  const url = pageUrl(page.path);
+  const url = pageUrl(page.path, lang);
   const lines = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large" />`,
     `<link rel="canonical" href="${url}" />`,
+    ...alternateLinks(page.path).map(
+      (alt) =>
+        `<link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
+    ),
+    `<meta property="og:locale" content="${lang === "ua" ? "uk_UA" : "en_US"}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:title" content="${title}" />`,
@@ -192,7 +211,7 @@ export function renderHead(page, lang = "en") {
       url,
       applicationCategory: "GameApplication",
       operatingSystem: "Any",
-      description: page.description.en,
+      description: page.description[lang],
       inLanguage: ["en", "uk"],
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     };
@@ -204,12 +223,16 @@ export function renderHead(page, lang = "en") {
 }
 
 export function renderBody(page, lang = "en") {
-  if (page.bodyHtml) {
-    return `<main class="seo-fallback seo-entity">${page.bodyHtml}</main>`;
+  const html = page.bodyHtml?.[lang] ?? page.bodyHtml?.en;
+  if (html) {
+    return `<main class="seo-fallback seo-entity">${html}</main>`;
   }
   const links = seoPages
     .filter((item) => item.path !== "/")
-    .map((item) => `<a href="${pageUrl(item.path)}">${esc(item.h1[lang])}</a>`)
+    .map(
+      (item) =>
+        `<a href="${pageUrl(item.path, lang)}">${esc(item.h1[lang])}</a>`,
+    )
     .join(" · ");
   return `<main class="seo-fallback"><h1>${esc(page.h1[lang])}</h1><p>${esc(
     page.description[lang],
@@ -217,11 +240,20 @@ export function renderBody(page, lang = "en") {
 }
 
 export function renderSitemap(date, pages = seoPages) {
+  const alternates = (page) =>
+    alternateLinks(page.path)
+      .map(
+        (alt) =>
+          `<xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
+      )
+      .join("");
   const urls = pages
-    .map(
-      (page) =>
-        `  <url><loc>${pageUrl(page.path)}</loc><lastmod>${date}</lastmod><changefreq>${page.changefreq}</changefreq><priority>${page.priority}</priority></url>`,
+    .flatMap((page) =>
+      Object.keys(LANG_PREFIX).map(
+        (lang) =>
+          `  <url><loc>${pageUrl(page.path, lang)}</loc>${alternates(page)}<lastmod>${date}</lastmod><changefreq>${page.changefreq}</changefreq><priority>${page.priority}</priority></url>`,
+      ),
     )
     .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
 }
