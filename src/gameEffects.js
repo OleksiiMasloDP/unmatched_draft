@@ -3521,7 +3521,7 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
-  "invoice-45672": {
+  "deadpool-merc-for-hire-llc": {
     *after(c) {
       const theirs = c.combat.fighters[c.foe];
       if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
@@ -3570,7 +3570,7 @@ export const cardEffects = {
     },
   },
 
-  "deadpool-007": {
+  "excuse-me-while-i-grow-some-limbs": {
     *after(c) {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
@@ -3584,7 +3584,7 @@ export const cardEffects = {
     },
   },
 
-  "property-of-gambit": {
+  "exploding-card": {
     *during(c) {
       if (yield c.g.askConfirm(c.me, "promptGambitNoise")) {
         c.combat.gambit = { ...(c.combat.gambit || {}), [c.me]: true };
@@ -3593,7 +3593,7 @@ export const cardEffects = {
     value: (c, value) => (c.combat.gambit?.[c.me] ? 4 : value),
   },
 
-  "american-x-press": {
+  "cha-ching": {
     canBoost: () => true,
   },
 
@@ -3607,7 +3607,7 @@ export const cardEffects = {
     },
   },
 
-  "nope-mine": {
+  "non-retinal-scan-access-to-danger": {
     *after(c) {
       if (c.g.handSize(c.foe) && (yield* lookAtFoeHand(c))) {
         yield c.g.askCards(c.me, "promptLookHand", c.g.handOf(c.foe), {
@@ -3683,7 +3683,7 @@ export const cardEffects = {
     },
   },
 
-  "time-out": {
+  "time-out-time-out-time-out": {
     *immediate(c) {
       const options = c.g.timeOutCandidates(c.me, c.combat);
       if (!options.length) return;
@@ -3711,7 +3711,7 @@ export const cardEffects = {
     },
   },
 
-  "hellfire-club": {
+  "they-have-an-amazing-buffet": {
     *after(c) {
       if (c.g.fighterDefeated(c.me, "hero")) return;
       c.g.heal(c.me, 2, "hero");

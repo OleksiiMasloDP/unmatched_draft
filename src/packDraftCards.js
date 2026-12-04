@@ -7988,7 +7988,7 @@ export const deadpoolCards = [
   [1, "Underrated super heroes", 6, 2, "", "", "hero", "attack"],
   [
     1,
-    "Invoice #45672",
+    "Deadpool™ merc for hire, LLC",
     5,
     1,
     "After combat: Deal 1 damage to the opposing fighter if you own the Deadpool Unmatched set.",
@@ -8018,7 +8018,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "Faculty ID",
+    "Xavier institute faculty",
     3,
     2,
     "You may play this card as a ranged attack.",
@@ -8038,7 +8038,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "Deadpool 007",
+    "Excuse me while I grow some limbs.",
     3,
     1,
     "After combat: Your opponent discards a card. If you won the combat, they discard two instead.",
@@ -8068,7 +8068,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "Property of Gambit",
+    "Exploding card!",
     1,
     4,
     "During combat: If you made an exploding noise when you revealed this card, the value of this card is 4.",
@@ -8078,7 +8078,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "American X-Press",
+    "Cha-ching!",
     1,
     3,
     "During combat: You may BOOST this card.",
@@ -8098,7 +8098,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "Nope, mine!",
+    "Non-retinal scan access to danger",
     3,
     4,
     "After combat: Look at your opponent's hand. Recover 1 health.",
@@ -8188,7 +8188,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "Time out",
+    "Time out time out time out!",
     0,
     3,
     "Immediately: Call time out. Look through your deck and pick a card you could play. Discard this card and play that one instead.",
@@ -8208,7 +8208,7 @@ export const deadpoolCards = [
   ],
   [
     1,
-    "Hellfire club",
+    "They have an amazing buffet",
     3,
     2,
     "After combat: Recover 2 health. Then, if you are at full health, take 2 damage.",

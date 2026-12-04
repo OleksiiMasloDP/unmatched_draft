@@ -434,7 +434,9 @@ const rangedReach = (player, mine, theirs) =>
 
 const facultyReach = (player, mine, theirs) =>
   mine === "hero" &&
-  pl(player).hand.some((id) => getCard(id)?.key === "faculty-id") &&
+  pl(player).hand.some(
+    (id) => getCard(id)?.key === "xavier-institute-faculty",
+  ) &&
   rangedReach(player, mine, theirs);
 
 function attackPairs(player) {
@@ -4336,7 +4338,8 @@ function* chooseAttack(me) {
     : attackCardsFor(me, mine).filter(
         (id) =>
           (getCard(id)?.key === "foul-purpose" && foulReach(me, mine)) ||
-          (getCard(id)?.key === "faculty-id" && facultyReach(me, mine, theirs)),
+          (getCard(id)?.key === "xavier-institute-faculty" &&
+            facultyReach(me, mine, theirs)),
       );
   const attackIds = yield askCards(me, "promptAttackCard", options, {
     min: 0,

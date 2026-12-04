@@ -3594,12 +3594,6 @@
       "boostWill": 2,
       "uses": ["attack"]
     },
-    "deadpool:invoice-45672": {
-      "importance": 6,
-      "lean": 8,
-      "boostWill": 1,
-      "uses": ["attack"]
-    },
     "deadpool:rob-s-pouch-shoe-emporium": {
       "importance": 5,
       "lean": 7,
@@ -3612,22 +3606,10 @@
       "boostWill": 2,
       "uses": ["attack"]
     },
-    "deadpool:faculty-id": {
-      "importance": 5,
-      "lean": 7,
-      "boostWill": 2,
-      "uses": ["attack"]
-    },
     "deadpool:three-of-hearts": {
       "importance": 5,
       "lean": 6,
       "boostWill": 4,
-      "uses": ["attack"]
-    },
-    "deadpool:deadpool-007": {
-      "importance": 6,
-      "lean": 7,
-      "boostWill": 1,
       "uses": ["attack"]
     },
     "deadpool:wanna-bet": {
@@ -3642,28 +3624,10 @@
       "boostWill": 4,
       "uses": ["attack"]
     },
-    "deadpool:property-of-gambit": {
-      "importance": 5,
-      "lean": 6,
-      "boostWill": 4,
-      "uses": ["attack"]
-    },
-    "deadpool:american-x-press": {
-      "importance": 4,
-      "lean": 6,
-      "boostWill": 3,
-      "uses": ["attack"]
-    },
     "deadpool:super-feint": {
       "importance": 7,
       "lean": 5,
       "boostWill": 2,
-      "uses": ["attack", "defense"]
-    },
-    "deadpool:nope-mine": {
-      "importance": 5,
-      "lean": 5,
-      "boostWill": 4,
       "uses": ["attack", "defense"]
     },
     "deadpool:gimme-gimme-chimichanga": {
@@ -3714,22 +3678,10 @@
       "boostWill": 6,
       "uses": ["attack", "defense"]
     },
-    "deadpool:time-out": {
-      "importance": 5,
-      "lean": 4,
-      "boostWill": 3,
-      "uses": ["attack", "defense"]
-    },
     "deadpool:passwords": {
       "importance": 5,
       "lean": 1,
       "boostWill": 1,
-      "uses": ["defense"]
-    },
-    "deadpool:hellfire-club": {
-      "importance": 5,
-      "lean": 1,
-      "boostWill": 2,
       "uses": ["defense"]
     },
     "deadpool:transit-card": {
@@ -3767,6 +3719,54 @@
       "lean": 4,
       "boostWill": 2,
       "uses": ["scheme"]
+    },
+    "deadpool:deadpool-merc-for-hire-llc": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "deadpool:xavier-institute-faculty": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "deadpool:excuse-me-while-i-grow-some-limbs": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "deadpool:exploding-card": {
+      "importance": 5,
+      "lean": 6,
+      "boostWill": 4,
+      "uses": ["attack"]
+    },
+    "deadpool:cha-ching": {
+      "importance": 4,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "deadpool:non-retinal-scan-access-to-danger": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:time-out-time-out-time-out": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "deadpool:they-have-an-amazing-buffet": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
     }
   },
   "sidekicks": {
