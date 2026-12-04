@@ -339,11 +339,6 @@ const nav = computed(() => {
           icon: "matchups",
           label: props.t("matchupsTitle"),
         },
-        {
-          name: "leaderboard",
-          icon: "heart",
-          label: ua ? "Таблиці лідерів" : "Leaderboards",
-        },
       ],
     },
     {
@@ -352,7 +347,7 @@ const nav = computed(() => {
       name: "play",
       icon: "play",
       label: ua ? "Грати" : "Play",
-      also: ["game", "pack-draft", "rogue"],
+      also: ["game", "pack-draft", "rogue", "leaderboard"],
     },
   ];
 });
