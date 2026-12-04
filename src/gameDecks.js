@@ -593,6 +593,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-65",
+      name: "Black Widow Deck",
+      heroId: "black-widow",
+      cardIds: allCards
+        .filter((card) => card.heroId === "black-widow")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

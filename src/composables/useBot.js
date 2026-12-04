@@ -946,6 +946,9 @@ export function useBot(options = {}) {
   };
   const schemeOk = (card, bot) =>
     usesAllowed(card, "scheme") &&
+    (!card.id ||
+      !engine.schemePlayable ||
+      engine.schemePlayable(bot, card.id)) &&
     (weightsOf(bot).schemeGates === false ||
       !SCHEME_GATES[card.key] ||
       SCHEME_GATES[card.key](bot));
@@ -1713,6 +1716,9 @@ export function useBot(options = {}) {
         .slice(0, Math.max(0, options.length - keepTwo))
         .map((card) => card.id);
     }
+    if (title === "promptAcquireMission" || title === "promptDirectorScheme") {
+      return options.slice(0, 1).map((card) => card.id);
+    }
     if (title === "promptLodgeReveal") {
       return [...options]
         .sort((a, b) => (a.boost ?? 0) - (b.boost ?? 0))
@@ -1851,6 +1857,8 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptDoubleIdentity":
+        return false;
       case "promptMagnetronDraw":
       case "promptDetectiveDraw":
       case "promptTwoSteps":

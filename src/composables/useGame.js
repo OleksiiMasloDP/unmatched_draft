@@ -8,6 +8,20 @@ import { useOnline } from "./useOnline.js";
 const HAND_LIMIT = 7;
 const START_HAND = 5;
 const startHandOf = (heroId) => (heroId === "michelangelo" ? 3 : START_HAND);
+
+function dealStart(heroId, cards) {
+  const size = startHandOf(heroId);
+  if (heroId === "black-widow") {
+    const first = cards.find(
+      (id) => getCard(id)?.key === "the-moscow-protocol",
+    );
+    if (first) {
+      const rest = cards.filter((id) => id !== first);
+      return { hand: [first, ...rest.slice(0, size)], deck: rest.slice(size) };
+    }
+  }
+  return { hand: cards.slice(0, size), deck: cards.slice(size) };
+}
 const handLimitOf = (heroId) => (heroId === "michelangelo" ? 3 : HAND_LIMIT);
 const ACTIONS_PER_TURN = 2;
 const HELLFIRE_MAX = 5;
@@ -122,6 +136,7 @@ const turnFlags = {
   heroAttacks: { p1: 0, p2: 0 },
   attackedAny: { p1: false, p2: false },
   reckless: { p1: false, p2: false },
+  hurt: { p1: false, p2: false },
 };
 
 function resetTurnFlags() {
@@ -147,6 +162,7 @@ function resetTurnFlags() {
   turnFlags.heroAttacks = { p1: 0, p2: 0 };
   turnFlags.attackedAny = { p1: false, p2: false };
   turnFlags.reckless = { p1: false, p2: false };
+  turnFlags.hurt = { p1: false, p2: false };
 }
 
 let activeCard = null;
@@ -422,6 +438,7 @@ const freshTally = () => ({
 });
 
 function tallyDamage(victim, amount) {
+  if (amount > 0 && turnFlags.hurt) turnFlags.hurt[victim] = true;
   if (!game.tally || amount <= 0) return;
   game.tally[other(victim)].dealt += amount;
 }
@@ -2919,6 +2936,24 @@ const api = {
   destinyCount: (player) => destinyCount(player),
   upgradeCount: (player) => upgradeCount(player),
   enraged: (player) => enraged(player),
+  hurtThisTurn: (player) => Boolean(turnFlags.hurt?.[player]),
+  startSpaceOf: (player) => active.map.starts[player],
+  reviveKidAt: (player, id, spaceId, hp) => {
+    const target = pl(player);
+    let kid = target.sidekicks.find((item) => item.id === id);
+    if (!kid) {
+      const index = (target.fallen || []).findIndex((item) => item.id === id);
+      if (index === -1) return false;
+      kid = target.fallen.splice(index, 1)[0];
+      target.sidekicks.push(kid);
+    }
+    kid.down = false;
+    kid.unplaced = false;
+    kid.hp = Math.min(hp, kid.maxHp);
+    kid.space = spaceId;
+    log("logReturnKid", { who: kid.name, n: kid.hp });
+    return true;
+  },
   boostOf: (player, id) => boostOf(player, getCard(id)),
   spaceZones: (id) => [...(active.spaceById.get(id)?.zones || [])],
   discardTopCards: (player, n) => {
@@ -4031,7 +4066,9 @@ function* scheme(me) {
   const options = pl(me).hand.filter((id) => {
     const card = getCard(id);
     return (
-      isScheme(card) && alive.some((fighter) => allowedFor(card, fighter, me))
+      isScheme(card) &&
+      alive.some((fighter) => allowedFor(card, fighter, me)) &&
+      (cardEffects[card.key]?.canScheme?.(context(me, card)) ?? true)
     );
   });
   const carriers = tokenFighters(me, "scheme");
@@ -5529,8 +5566,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
-      deck: shuffled.slice(startHandOf(deck.heroId)),
-      hand: shuffled.slice(0, startHandOf(deck.heroId)),
+      deck: dealStart(deck.heroId, shuffled).deck,
+      hand: dealStart(deck.heroId, shuffled).hand,
       discard: [],
       suit: [],
       hidden: false,
@@ -5646,9 +5683,9 @@ function applyGearPick(player, keys) {
   const keep = (id) => !drop.includes(getCard(id)?.key);
   state.roster = state.roster.filter(keep);
   const pile = shuffle([...state.hand, ...state.deck].filter(keep));
-  const size = startHandOf(state.heroId);
-  state.hand = pile.slice(0, size);
-  state.deck = pile.slice(size);
+  const dealt = dealStart(state.heroId, pile);
+  state.hand = dealt.hand;
+  state.deck = dealt.deck;
   pick.chosen[player] = chosen;
   log("logGearPick", {
     player,
@@ -5711,9 +5748,9 @@ function applyKidPick(player, name) {
   };
   state.roster = state.roster.filter(keep);
   const pile = shuffle([...state.hand, ...state.deck].filter(keep));
-  const size = startHandOf(state.heroId);
-  state.hand = pile.slice(0, size);
-  state.deck = pile.slice(size);
+  const dealt = dealStart(state.heroId, pile);
+  state.hand = dealt.hand;
+  state.deck = dealt.deck;
   pick.chosen[player] = choice.name;
   log("logKidPick", { player, name: choice.name });
   pick.index += 1;
@@ -5819,9 +5856,9 @@ function revealMulligan() {
     if (mulliganChoices[player]) {
       const state = pl(player);
       const pile = shuffle([...state.hand, ...state.deck]);
-      const size = startHandOf(state.heroId);
-      state.hand = pile.slice(0, size);
-      state.deck = pile.slice(size);
+      const dealt = dealStart(state.heroId, pile);
+      state.hand = dealt.hand;
+      state.deck = dealt.deck;
       reveal[player] = "mulligan";
       log("logMulligan", { player });
     } else {
@@ -6134,6 +6171,7 @@ function restoreSnapshot(snap) {
   turnFlags.heroAttacks = snap.flags.heroAttacks || { p1: 0, p2: 0 };
   turnFlags.attackedAny = snap.flags.attackedAny || { p1: false, p2: false };
   turnFlags.reckless = snap.flags.reckless || { p1: false, p2: false };
+  turnFlags.hurt = snap.flags.hurt || { p1: false, p2: false };
   cur[game.turn] = "hero";
   game.prompt = null;
 }
@@ -6578,7 +6616,8 @@ function availableActions(forBot = false) {
       (hand.some(
         (card) =>
           isScheme(card) &&
-          fightersOf(me).some((fighter) => allowedFor(card, fighter, me)),
+          fightersOf(me).some((fighter) => allowedFor(card, fighter, me)) &&
+          (cardEffects[card.key]?.canScheme?.(context(me, card)) ?? true),
       ) ||
         tokenFighters(me, "scheme").length > 0),
     attack:
@@ -6662,6 +6701,13 @@ export function useGame() {
     pickKid,
     pickGear,
     gearOptions,
+    schemePlayable: (player, id) => {
+      const card = getCard(id);
+      return Boolean(
+        card &&
+        (cardEffects[card.key]?.canScheme?.(context(player, card)) ?? true),
+      );
+    },
     sourceCount,
     destinyCount,
     enraged,

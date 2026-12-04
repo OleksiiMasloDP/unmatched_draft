@@ -219,4 +219,7 @@ export const eventArts = {
   dd_rooftop: "Daredevil/through_adversity",
   dd_ring: "Daredevil/son_of_a_boxer",
   dd_church: "Daredevil/take_a_knee",
+  widow_dossier: "BlackWidow/the_moscow_protocol",
+  widow_web: "BlackWidow/caught_in_a_web",
+  widow_shield: "BlackWidow/acting_director_of_shield",
 };

@@ -3497,6 +3497,96 @@
       "lean": 8,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "black-widow:the-madripoor-sanction": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "black-widow:the-kinshasa-directive": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "black-widow:the-firenze-agenda": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "black-widow:the-moscow-protocol": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "black-widow:the-budapest-gambit": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "black-widow:life-model-decoy": {
+      "importance": 4,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "black-widow:double-identity": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "black-widow:feint": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "black-widow:caught-in-a-web": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "black-widow:widow-s-line": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "black-widow:widow-s-kiss": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "black-widow:acting-director-of-s-h-i-e-l-d": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "black-widow:fake-out": {
+      "importance": 4,
+      "lean": 6,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "black-widow:widow-s-bite": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "black-widow:widow-s-sting": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3545,6 +3635,10 @@
       "block": 4
     },
     "yennefer-triss": {
+      "importance": 5,
+      "block": 5
+    },
+    "black-widow": {
       "importance": 5,
       "block": 5
     }
@@ -3909,6 +4003,13 @@
       "kidFear": 0,
       "boostHand": 2,
       "refill": 3
+    },
+    "black-widow": {
+      "heroFocus": 7,
+      "aggro": 1.4,
+      "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
     }
   }
 }

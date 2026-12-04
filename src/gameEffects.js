@@ -202,6 +202,24 @@ function* moveCombatFighter(c, steps) {
   }
 }
 
+function* acquireMission(c) {
+  const options = c.g
+    .deckOf(c.me)
+    .filter((id) => cardEffects[c.g.cardKey(id)]?.mission);
+  if (!options.length) return;
+  const [id] = yield c.g.askCards(c.me, "promptAcquireMission", options, {
+    min: 1,
+    max: 1,
+  });
+  c.g.searchDeck(c.me, options.includes(id) ? id : options[0]);
+}
+
+function widowSpace(c) {
+  if (c.g.fighterDefeated(c.me, "hero")) return null;
+  if (!c.g.friends(c.me).includes("hero")) return null;
+  return c.g.fighterSpace(c.me, "hero");
+}
+
 function* pickRider(c, title, optional) {
   const riders = c.g.livingKids(c.me);
   if (!riders.length) return null;
@@ -3501,6 +3519,185 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "the-madripoor-sanction": {
+    mission: true,
+    canScheme: (c) => {
+      const space = widowSpace(c);
+      return Boolean(space) && space === c.g.startSpaceOf(c.foe);
+    },
+    *scheme(c) {
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 2, fighter);
+      }
+      yield* acquireMission(c);
+    },
+  },
+
+  "the-kinshasa-directive": {
+    mission: true,
+    canScheme: (c) => {
+      const space = widowSpace(c);
+      return Boolean(space) && space === c.g.startSpaceOf(c.me);
+    },
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length) {
+        const n = Math.min(2, hand.length);
+        const ids = yield c.g.askCards(c.foe, "promptHailDiscard", hand, {
+          min: n,
+          max: n,
+        });
+        const chosen = ids.length === n ? ids : hand.slice(0, n);
+        for (const id of chosen) c.g.discardFromHand(c.foe, id);
+      }
+      yield* acquireMission(c);
+    },
+  },
+
+  "the-firenze-agenda": {
+    mission: true,
+    canScheme: (c) => {
+      const space = widowSpace(c);
+      if (!space || !c.g.friends(c.foe).includes("hero")) return false;
+      if (c.g.fighterDefeated(c.foe, "hero")) return false;
+      return c.g.spaceLinks(space).includes(c.g.fighterSpace(c.foe, "hero"));
+    },
+    *scheme(c) {
+      const zones = c.g.zoneIdsOf(c.me, "hero");
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        if (
+          c.g.zoneIdsOf(c.foe, fighter).some((zone) => zones.includes(zone))
+        ) {
+          c.g.damage(c.foe, 2, fighter);
+        }
+      }
+      yield* acquireMission(c);
+    },
+  },
+
+  "the-moscow-protocol": {
+    mission: true,
+    canScheme: (c) => c.g.hurtThisTurn(c.foe),
+    *scheme(c) {
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+      yield* acquireMission(c);
+    },
+  },
+
+  "the-budapest-gambit": {
+    mission: true,
+    canScheme: (c) =>
+      c.g.handOf(c.me).filter((id) => id !== c.card.id).length <= 2,
+    *scheme(c) {
+      c.g.draw(c.me, 5);
+      if (c.g.handSize(c.foe)) c.g.discardRandom(c.foe, 1);
+      yield* acquireMission(c);
+    },
+  },
+
+  "life-model-decoy": {
+    *after(c) {
+      const kid = c.combat.fighters[c.me];
+      if (!kid || kid === "hero" || !c.g.fighterDefeated(c.me, kid)) return;
+      const home = widowSpace(c);
+      if (!home) return;
+      const options = c.g
+        .spaceLinks(home)
+        .filter((id) => c.g.freeSpaces().includes(id));
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptDecoyPlace", options);
+      c.g.reviveKidAt(
+        c.me,
+        kid,
+        options.includes(space) ? space : options[0],
+        3,
+      );
+    },
+  },
+
+  "double-identity": {
+    *immediate(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || c.g.fighterDefeated(c.me, mine)) return;
+      const other = c.g
+        .friends(c.me)
+        .find(
+          (fighter) => fighter !== mine && !c.g.fighterDefeated(c.me, fighter),
+        );
+      if (!other) return;
+      if (!(yield c.g.askConfirm(c.me, "promptDoubleIdentity"))) return;
+      c.g.swapDefender(c.me, c.combat, other);
+    },
+  },
+
+  "caught-in-a-web": {
+    *during(c) {
+      c.combat.noAfter = { ...(c.combat.noAfter || {}), [c.foe]: true };
+    },
+  },
+
+  "widow-s-line": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
+      yield* c.g.walk(c.me, c.foe, 2, "promptMoveFoe", { fighter: theirs });
+    },
+  },
+
+  "widow-s-kiss": {
+    *immediate(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs) c.g.pin(c.foe, theirs);
+    },
+  },
+
+  "acting-director-of-s-h-i-e-l-d": {
+    *after(c) {
+      for (const fighter of c.g.friends(c.me)) {
+        yield* throughMove(c, fighter, 3);
+      }
+      const schemes = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardType(id) === "scheme");
+      if (!schemes.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptDirectorScheme", schemes, {
+        min: 1,
+        max: 1,
+      });
+      c.g.shuffleDiscardIntoDeck(c.me, [
+        schemes.includes(id) ? id : schemes[0],
+      ]);
+    },
+  },
+
+  "fake-out": {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+    },
+  },
+
+  "widow-s-bite": {
+    *after(c) {
+      if (!c.combat.won[c.me] || !c.g.handSize(c.foe)) return;
+      const hand = c.g.handOf(c.foe);
+      const [id] = yield c.g.askCards(c.foe, "promptDiscardOne", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+    },
+  },
+
+  "widow-s-sting": {
+    *after(c) {
+      yield* heroMove(c, 3);
+    },
   },
 
   "through-adversity": {

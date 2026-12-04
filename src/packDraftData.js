@@ -63,6 +63,7 @@ import {
   eredinCards,
   yenneferTrissCards,
   daredevilCards,
+  blackWidowCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1494,9 +1495,51 @@ export const packDraftHeroes = [
     },
     cards: daredevilCards,
   },
+  {
+    id: "black-widow",
+    name: "Black Widow",
+    hp: 13,
+    move: 2,
+    attack: "range",
+    image: "images/black_widow.webp",
+    sidekick: {
+      name: "Maria Hill",
+      hp: 6,
+      attack: "range",
+      image: "images/maria-hill.webp",
+    },
+    passive: {
+      name: "Mission Ready",
+      text: {
+        en: "Before drawing your starting hand, add THE MOSCOW PROTOCOL to your hand. Then shuffle your deck and draw 5 cards (your starting hand is 6 cards). Missions can be played only if their requirement is met. Acquire a new mission: search your deck for a mission and add it to your hand.",
+        ua: "Перед тим як набрати стартову руку, додайте в руку THE MOSCOW PROTOCOL. Потім перемішайте колоду й візьміть 5 карт (стартова рука — 6 карт). Місію можна зіграти, лише якщо її умову виконано. Отримати нову місію: знайдіть у колоді місію й додайте її в руку.",
+      },
+    },
+    cards: blackWidowCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "black-widow": {
+    dir: "BlackWidow",
+    files: {
+      the_madripoor_sanction: "scheme",
+      the_kinshasa_directive: "scheme",
+      the_firenze_agenda: "scheme",
+      the_moscow_protocol: "scheme",
+      the_budapest_gambit: "scheme",
+      life_model_decoy: "defense",
+      double_identity: "defense",
+      feint: "versatile",
+      caught_in_a_web: "versatile",
+      widows_line: "versatile",
+      widows_kiss: "versatile",
+      acting_director_of_shield: "versatile",
+      fake_out: "attack",
+      widows_bite: "attack",
+      widows_sting: "attack",
+    },
+  },
   daredevil: {
     dir: "Daredevil",
     files: {
