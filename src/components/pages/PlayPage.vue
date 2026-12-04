@@ -412,7 +412,7 @@ const modes = computed(() => [
 .pl-mode-art {
   position: relative;
   width: 100%;
-  height: 200px;
+  height: 220px;
   overflow: hidden;
 }
 
@@ -429,17 +429,17 @@ const modes = computed(() => [
 .pl-fan {
   position: absolute;
   left: 50%;
-  bottom: -8px;
-  width: 124px;
+  bottom: -6px;
+  width: clamp(110px, 27%, 150px);
   border-radius: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-  transform-origin: 50% 190%;
-  transform: translateX(-50%) rotate(calc(var(--i) * 11deg));
+  transform-origin: 50% 170%;
+  transform: translateX(-50%) rotate(calc(var(--i) * 15deg));
   transition: transform 0.25s;
 }
 
 .pl-mode:hover .pl-fan {
-  transform: translateX(-50%) rotate(calc(var(--i) * 14deg)) translateY(-6px);
+  transform: translateX(-50%) rotate(calc(var(--i) * 18deg)) translateY(-6px);
 }
 
 .pl-art-rogue {
