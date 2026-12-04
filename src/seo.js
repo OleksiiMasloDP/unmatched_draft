@@ -1,9 +1,26 @@
 import {
   OG_IMAGE,
   SITE_NAME,
+  alternateLinks,
   findSeoPage,
   pageUrl,
 } from "./seoRoutes.js";
+
+function setAlternates(path) {
+  for (const el of document.head.querySelectorAll(
+    'link[rel="alternate"][hreflang]',
+  )) {
+    el.remove();
+  }
+  if (!path) return;
+  for (const alt of alternateLinks(path)) {
+    const el = document.createElement("link");
+    el.rel = "alternate";
+    el.hreflang = alt.hreflang;
+    el.href = alt.href;
+    document.head.appendChild(el);
+  }
+}
 
 function setMeta(selector, create, attr, value) {
   let el = document.head.querySelector(selector);
@@ -44,9 +61,11 @@ export function applySeoContent(content, lang = "en") {
   if (!content) {
     document.title = SITE_NAME;
     metaByName("robots", "noindex, nofollow");
+    setAlternates(null);
     return;
   }
-  const url = pageUrl(content.path);
+  const url = pageUrl(content.path, key);
+  setAlternates(content.path);
   document.title = content.title;
   metaByName("description", content.description);
   metaByName("robots", "index, follow, max-image-preview:large");
@@ -74,12 +93,14 @@ export function applySeo(routeName, lang) {
   if (!page) {
     document.title = SITE_NAME;
     metaByName("robots", "noindex, nofollow");
+    setAlternates(null);
     return;
   }
 
   const title = page.title[key];
   const description = page.description[key];
-  const url = pageUrl(page.path);
+  const url = pageUrl(page.path, key);
+  setAlternates(page.path);
 
   document.title = title;
   metaByName("description", description);

@@ -1,3 +1,4 @@
+import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
 import { onBeforeUnmount, onMounted, toRaw } from "vue";
 import { getMap } from "../gameMaps.js";
@@ -100,7 +101,7 @@ const LEVEL_WEIGHTS = {
   hard: { budget: 1600, samples: 5 },
 };
 
-export const botDiag = { error: "", stall: "", trace: [] };
+export { botDiag };
 
 export function useBot(options = {}) {
   const engine = useGame();

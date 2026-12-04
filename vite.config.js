@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import {
+  LANG_PREFIX,
   SITE_URL,
   renderBody,
   renderHead,
@@ -64,7 +65,10 @@ function entityPages(root) {
     title: { en: en.title, ua: ua.title },
     description: { en: en.description, ua: ua.description },
     h1: { en: en.h1, ua: ua.h1 },
-    bodyHtml: contentToHtml(en, SITE_URL),
+    bodyHtml: {
+      en: contentToHtml(en, SITE_URL),
+      ua: contentToHtml(ua, SITE_URL, `${SITE_URL}${LANG_PREFIX.ua}`),
+    },
     ...extra,
   });
 
@@ -74,7 +78,14 @@ function entityPages(root) {
       const build = hub.names.includes("heroes") ? heroesHubContent : mapsHubContent;
       return {
         ...hub,
-        bodyHtml: contentToHtml(build(model, "en"), SITE_URL),
+        bodyHtml: {
+          en: contentToHtml(build(model, "en"), SITE_URL),
+          ua: contentToHtml(
+            build(model, "ua"),
+            SITE_URL,
+            `${SITE_URL}${LANG_PREFIX.ua}`,
+          ),
+        },
       };
     });
 
@@ -101,9 +112,10 @@ function entityPages(root) {
 function seoPrerender() {
   let outDir = "dist";
   let root = process.cwd();
-  const head = (page) =>
-    `<!--seo:start-->${renderHead(page)}\n    <!--seo:end-->`;
-  const body = (page) => `<!--seo-body:start-->${renderBody(page)}<!--seo-body:end-->`;
+  const head = (page, lang = "en") =>
+    `<!--seo:start-->${renderHead(page, lang)}\n    <!--seo:end-->`;
+  const body = (page, lang = "en") =>
+    `<!--seo-body:start-->${renderBody(page, lang)}<!--seo-body:end-->`;
   return {
     name: "seo-prerender",
     configResolved(config) {
@@ -119,16 +131,22 @@ function seoPrerender() {
     closeBundle() {
       const template = readFileSync(resolve(outDir, "index.html"), "utf8");
       const pages = [...seoPages.slice(1), ...entityPages(root)];
-      for (const page of pages) {
-        const html = template
-          .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, () => head(page))
+      const render = (page, lang) =>
+        template
+          .replace(/<html lang="[^"]*"/, `<html lang="${lang === "ua" ? "uk" : "en"}"`)
+          .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, () => head(page, lang))
           .replace(
             /<!--seo-body:start-->[\s\S]*?<!--seo-body:end-->/,
-            () => body(page),
+            () => body(page, lang),
           );
-        const dir = resolve(outDir, page.path.slice(1));
-        mkdirSync(dir, { recursive: true });
-        writeFileSync(resolve(dir, "index.html"), html);
+      for (const lang of Object.keys(LANG_PREFIX)) {
+        const list = lang === "en" ? pages : [seoPages[0], ...pages];
+        for (const page of list) {
+          const rel = `${LANG_PREFIX[lang].slice(1)}${page.path}`.replace(/^\//, "");
+          const dir = resolve(outDir, rel);
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(resolve(dir, "index.html"), render(page, lang));
+        }
       }
       const today = new Date().toISOString().slice(0, 10);
       writeFileSync(

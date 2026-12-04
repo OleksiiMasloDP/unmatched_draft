@@ -20,7 +20,8 @@
 
 <script setup>
 import { onMounted, ref, nextTick, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
+import { isLocalized } from "./router";
 import { applySeo } from "./seo.js";
 import { useDraftState } from "./composables/useDraftState";
 import Header from "./components/Header.vue";
@@ -35,6 +36,47 @@ const { lang, t, loadChars, loadMaps, loadFromStorage, resetAll } =
   useDraftState();
 
 const currentRoute = useRoute();
+
+const appRouter = useRouter();
+const onUaPath = (path) => path === "/ua" || path.startsWith("/ua/");
+const withUa = (path) => (path === "/" ? "/ua" : `/ua${path}`);
+const withoutUa = (path) => path.replace(/^\/ua/, "") || "/";
+
+watch(
+  () => currentRoute.fullPath,
+  () => {
+    if (!isLocalized(currentRoute.name)) return;
+    const path = currentRoute.path;
+    if (onUaPath(path)) {
+      if (lang.value !== "ua") lang.value = "ua";
+    } else if (lang.value === "ua") {
+      appRouter.replace({
+        path: withUa(path),
+        query: currentRoute.query,
+        hash: currentRoute.hash,
+      });
+    }
+  },
+  { immediate: true },
+);
+
+watch(lang, (value) => {
+  if (!isLocalized(currentRoute.name)) return;
+  const path = currentRoute.path;
+  if (value === "ua" && !onUaPath(path)) {
+    appRouter.replace({
+      path: withUa(path),
+      query: currentRoute.query,
+      hash: currentRoute.hash,
+    });
+  } else if (value !== "ua" && onUaPath(path)) {
+    appRouter.replace({
+      path: withoutUa(path),
+      query: currentRoute.query,
+      hash: currentRoute.hash,
+    });
+  }
+});
 
 // title/description/canonical/robots під поточну сторінку й мову
 watch(

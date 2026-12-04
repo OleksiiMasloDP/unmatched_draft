@@ -13,7 +13,13 @@ import {
   persistCustomFormats,
 } from "../draftFormats.js";
 
-const lang = ref("en");
+const uaInUrl = () => {
+  if (typeof window === "undefined" || !window.location) return false;
+  const base = import.meta.env?.BASE_URL || "/";
+  const path = window.location.pathname || "";
+  return path === `${base}ua` || path.startsWith(`${base}ua/`);
+};
+const lang = ref(uaInUrl() ? "ua" : "en");
 const search = ref("");
 const sortMode = ref("elo");
 const firstPicker = ref("player");
@@ -691,7 +697,7 @@ export function useDraftState() {
     if (!saved) return;
     try {
       const state = JSON.parse(saved);
-      lang.value = state.lang || "en";
+      lang.value = uaInUrl() ? "ua" : state.lang || "en";
       sortMode.value = state.sortMode || "elo";
       firstPicker.value = state.firstPicker || "player";
       currentFormat.value = availableFormats.value[state.currentFormat]

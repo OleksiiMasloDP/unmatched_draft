@@ -3,7 +3,7 @@
 // збірка (vite.config.js створює з нього статичні HTML-сторінки та sitemap).
 const LABELS = {
   en: {
-    heroTitle: "{name}: Unmatched hero guide, maps and matchups",
+    heroTitle: "{name} Unmatched Guide: tips, best maps, matchups",
     heroIntro:
       "{name} is an Unmatched hero from {set}. Elo rating {elo}, ranked #{rank} of {total} heroes.",
     style: "Playstyle: {style}.",
@@ -23,7 +23,7 @@ const LABELS = {
     heroDescMaps: ", best maps ({list})",
     heroDescMatchups: ", strongest and toughest matchups",
     heroDescGuide: ", tips and key cards",
-    mapTitle: "{name} map in Unmatched: best and worst heroes",
+    mapTitle: "Unmatched {name} Map: best and worst heroes",
     mapIntro:
       "{name} is an Unmatched map from {set}. {f} heroes are favored here, {n} are neutral and {d} are disfavored.",
     favored: "Heroes favored on {name}",
@@ -33,12 +33,12 @@ const LABELS = {
     mapDesc:
       "Unmatched {name} map: heroes that thrive here{good} and heroes that struggle{bad}.",
     mapDescList: " ({list})",
-    heroesTitle: "All Unmatched Heroes: ratings, maps and matchups",
+    heroesTitle: "Unmatched Tier List: all heroes ranked by Elo",
     heroesDesc:
-      "Browse {n} Unmatched heroes with Elo ratings, best maps, matchups and character guides.",
-    heroesH1: "All Unmatched Heroes",
+      "Unmatched tier list: {n} heroes ranked by Elo rating, with best maps, matchups and character guides.",
+    heroesH1: "Unmatched Tier List: All Heroes",
     heroesIntro: "{n} heroes with ratings, favored maps and matchup data.",
-    mapsTitle: "All Unmatched Maps: favored and disfavored heroes",
+    mapsTitle: "All Unmatched Maps: best and worst heroes per map",
     mapsDesc:
       "Browse {n} Unmatched maps and see which heroes are favored or disfavored on each of them.",
     mapsH1: "All Unmatched Maps",
@@ -49,7 +49,7 @@ const LABELS = {
     mapAlt: "{name} map, Unmatched",
   },
   ua: {
-    heroTitle: "{name}: гайд на героя Unmatched, мапи та матчапи",
+    heroTitle: "{name}: гайд Unmatched, поради, мапи, матчапи",
     heroIntro:
       "{name} - герой Unmatched із набору {set}. Рейтинг Elo {elo}, місце #{rank} із {total} героїв.",
     style: "Стиль гри: {style}.",
@@ -79,12 +79,12 @@ const LABELS = {
     mapDesc:
       "Мапа {name} в Unmatched: герої, яким вона підходить{good}, і герої, яким вона заважає{bad}.",
     mapDescList: " ({list})",
-    heroesTitle: "Усі герої Unmatched: рейтинги, мапи та матчапи",
+    heroesTitle: "Тір-лист Unmatched: усі герої за рейтингом Elo",
     heroesDesc:
-      "Перегляньте {n} героїв Unmatched з рейтингами Elo, найкращими мапами, матчапами та гайдами.",
-    heroesH1: "Усі герої Unmatched",
+      "Тір-лист Unmatched: {n} героїв за рейтингом Elo, найкращі мапи, матчапи та гайди.",
+    heroesH1: "Тір-лист Unmatched: усі герої",
     heroesIntro: "{n} героїв із рейтингами, вигідними мапами та матчапами.",
-    mapsTitle: "Усі мапи Unmatched: вигідні й невигідні герої",
+    mapsTitle: "Усі мапи Unmatched: найкращі й найгірші герої",
     mapsDesc:
       "Перегляньте {n} мап Unmatched і дізнайтесь, яким героям кожна з них вигідна чи невигідна.",
     mapsH1: "Усі мапи Unmatched",
@@ -380,10 +380,10 @@ const esc = (text) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-export function contentToHtml(content, siteUrl) {
+export function contentToHtml(content, siteUrl, linkBase = siteUrl) {
   const link = (item) =>
     item.path
-      ? `<a href="${siteUrl}${item.path}/">${esc(item.text)}</a>`
+      ? `<a href="${linkBase}${item.path}/">${esc(item.text)}</a>`
       : esc(item.text);
   const parts = [`<h1>${esc(content.h1)}</h1>`];
   if (content.image) {

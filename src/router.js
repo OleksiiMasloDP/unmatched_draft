@@ -1,24 +1,24 @@
 import { createRouter, createWebHistory } from "vue-router";
-import DraftPage from "./components/pages/DraftPage.vue";
-import HeroMapGuide from "./components/pages/HeroMapGuide.vue";
-import MatchupExplorer from "./components/pages/MatchupExplorer.vue";
-import CharacterGuide from "./components/pages/CharacterGuide.vue";
-import FormatsPage from "./components/pages/FormatsPage.vue";
-import FormatEditor from "./components/pages/FormatEditor.vue";
-import PackDraftPage from "./components/pages/PackDraftPage.vue";
-import GamePage from "./components/pages/GamePage.vue";
-import RoguePage from "./components/pages/RoguePage.vue";
-import MapEditor from "./components/pages/MapEditor.vue";
-import HomePage from "./components/pages/HomePage.vue";
-import BotTrainPage from "./components/pages/BotTrainPage.vue";
-import SeoEntityPage from "./components/pages/SeoEntityPage.vue";
-import AuthPage from "./components/pages/AuthPage.vue";
-import PlayerPage from "./components/pages/PlayerPage.vue";
-import LeaderboardPage from "./components/pages/LeaderboardPage.vue";
-import ProfilePage from "./components/pages/ProfilePage.vue";
-import RatePage from "./components/pages/RatePage.vue";
-import MapRatePage from "./components/pages/MapRatePage.vue";
-import AuthStyles from "./components/pages/AuthStyles.vue";
+const DraftPage = () => import("./components/pages/DraftPage.vue");
+const HeroMapGuide = () => import("./components/pages/HeroMapGuide.vue");
+const MatchupExplorer = () => import("./components/pages/MatchupExplorer.vue");
+const CharacterGuide = () => import("./components/pages/CharacterGuide.vue");
+const FormatsPage = () => import("./components/pages/FormatsPage.vue");
+const FormatEditor = () => import("./components/pages/FormatEditor.vue");
+const PackDraftPage = () => import("./components/pages/PackDraftPage.vue");
+const GamePage = () => import("./components/pages/GamePage.vue");
+const RoguePage = () => import("./components/pages/RoguePage.vue");
+const MapEditor = () => import("./components/pages/MapEditor.vue");
+const HomePage = () => import("./components/pages/HomePage.vue");
+const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
+const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
+const AuthPage = () => import("./components/pages/AuthPage.vue");
+const PlayerPage = () => import("./components/pages/PlayerPage.vue");
+const LeaderboardPage = () => import("./components/pages/LeaderboardPage.vue");
+const ProfilePage = () => import("./components/pages/ProfilePage.vue");
+const RatePage = () => import("./components/pages/RatePage.vue");
+const MapRatePage = () => import("./components/pages/MapRatePage.vue");
+const AuthStyles = () => import("./components/pages/AuthStyles.vue");
 
 export const routes = [
   { path: "/", name: "home", component: HomePage },
@@ -76,6 +76,27 @@ export const routes = [
   { path: "/bot-train", name: "bot-train", component: BotTrainPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
 ];
+
+const LOCALIZED = new Set([
+  "home",
+  "main",
+  "maps",
+  "matchups",
+  "guide",
+  "formats",
+  "heroes",
+  "hero",
+  "map-list",
+  "map-detail",
+]);
+
+for (const route of routes) {
+  if (LOCALIZED.has(route.name)) {
+    route.path = route.path === "/" ? "/:lng(ua)?" : `/:lng(ua)?${route.path}`;
+  }
+}
+
+export const isLocalized = (name) => LOCALIZED.has(name);
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

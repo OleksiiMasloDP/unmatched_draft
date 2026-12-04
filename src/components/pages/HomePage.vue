@@ -604,7 +604,7 @@ import {
 import { useDraftState } from "../../composables/useDraftState";
 import { banPresets } from "../../draftFormats.js";
 import { buildAllCards } from "../../packDraftData.js";
-import { nodeTypes } from "../../rogueData.js";
+import { nodeTypes } from "../../rogueNodeTypes.js";
 import PackCard from "../PackCard.vue";
 import RogueIcon from "../RogueIcon.vue";
 import SiteFooter from "../SiteFooter.vue";
@@ -1601,22 +1601,29 @@ onBeforeUnmount(() => {
 }
 .home-orb {
   position: absolute;
-  width: 420px;
-  height: 420px;
+  width: 600px;
+  height: 600px;
   border-radius: 50%;
-  filter: blur(90px);
   opacity: 0.3;
   pointer-events: none;
 }
 .home-orb-blue {
-  top: -140px;
-  left: -140px;
-  background: var(--color-player, #4f7cff);
+  top: -230px;
+  left: -230px;
+  background: radial-gradient(
+    circle,
+    var(--color-player, #4f7cff) 0%,
+    transparent 65%
+  );
 }
 .home-orb-red {
-  top: -60px;
-  right: -140px;
-  background: var(--color-opponent, #ff4f6d);
+  top: -150px;
+  right: -230px;
+  background: radial-gradient(
+    circle,
+    var(--color-opponent, #ff4f6d) 0%,
+    transparent 65%
+  );
 }
 .home-hero-inner {
   position: relative;
@@ -3134,6 +3141,15 @@ onBeforeUnmount(() => {
   .home-portrait {
     width: 72px;
     height: 72px;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-slide {
+    animation: none;
+  }
+  .home-slide:first-child {
+    opacity: 0.5;
   }
 }
 

@@ -1,5 +1,5 @@
 import { FEEDBACK } from "./feedbackConfig";
-import { botDiag } from "./composables/useBot.js";
+import { botDiag } from "./botDiag.js";
 
 const MAX_TRAIL = 40;
 const DAY = 24 * 60 * 60 * 1000;
