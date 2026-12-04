@@ -1674,6 +1674,19 @@ export function useBot(options = {}) {
         .slice(0, Math.max(0, options.length - keepTwo))
         .map((card) => card.id);
     }
+    if (title === "promptAnungDiscard") {
+      return [...options]
+        .sort((a, b) => spare(a) - spare(b))
+        .slice(0, 1)
+        .map((card) => card.id);
+    }
+    if (title === "promptGlimpseShuffle") return worst(1);
+    if (title === "promptPancakeBottom") {
+      return [...options]
+        .sort((a, b) => cardPower(b) - cardPower(a))
+        .slice(0, 2)
+        .map((card) => card.id);
+    }
     if (title === "promptChannelSource") {
       const spareCount = Math.max(0, handOf(bot).length - 2);
       return [...options]
@@ -1787,6 +1800,7 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptDetectiveDraw":
       case "promptTwoSteps":
       case "promptInventiveDraw":
         return true;
@@ -1863,6 +1877,12 @@ export function useBot(options = {}) {
         return defenseBoostPointless(bot)
           ? "0"
           : String(Math.max(...values.map(Number)));
+      case "promptPancakes":
+      case "promptPancakesSecond":
+        if (myHp(bot) <= 10 && has("heal")) return "heal";
+        return has("draw") ? "draw" : prompt.choices[0].value;
+      case "promptPosthumous":
+        return has("hit") ? "hit" : prompt.choices[0].value;
       case "promptBackupPlan":
         return myHp(bot) <= 4 && has("health") ? "health" : "draw";
       case "promptElementary":

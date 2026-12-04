@@ -3173,6 +3173,84 @@
       "lean": 8,
       "boostWill": 4,
       "uses": ["attack"]
+    },
+    "hellboy:and-upon-his-brow-is-set-a-crown-of-flame": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "hellboy:pancakes": {
+      "importance": 5,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "hellboy:on-earth-as-it-is-in-hell": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "hellboy:glimpse-of-hell": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "hellboy:posthumous-power": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "hellboy:b-p-r-d-training": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "hellboy:confront-any-demon-or-god": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "hellboy:planned-recklessness": {
+      "importance": 6,
+      "lean": 3,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "hellboy:second-shot": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "hellboy:horseshoes-and-hand-grenades": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "hellboy:right-hand-of-doom": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "hellboy:service-pistol": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "hellboy:excalibur": {
+      "importance": 8,
+      "lean": 9,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3206,6 +3284,10 @@
     },
     "ciri": {
       "importance": 5,
+      "block": 5
+    },
+    "hellboy": {
+      "importance": 4,
       "block": 5
     }
   },
@@ -3531,6 +3613,13 @@
       "heroFocus": 7,
       "aggro": 1.8,
       "kidFear": 0.3,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "hellboy": {
+      "heroFocus": 7,
+      "aggro": 2,
+      "kidFear": 0.2,
       "boostHand": 3,
       "refill": 4
     }

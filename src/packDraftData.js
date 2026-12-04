@@ -58,6 +58,7 @@ import {
   ancientLeshenCards,
   geraltCards,
   ciriCards,
+  hellboyCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1361,9 +1362,49 @@ export const packDraftHeroes = [
     },
     cards: ciriCards,
   },
+  {
+    id: "hellboy",
+    name: "Hellboy",
+    hp: 18,
+    move: 2,
+    attack: "melee",
+    image: "images/hellboy.webp",
+    sidekick: {
+      name: "Lobster Johnson",
+      hp: 6,
+      attack: "range",
+      image: "images/lobster-johnson.webp",
+    },
+    passive: {
+      name: "Ahh Crap!",
+      text: {
+        en: "Occult Detective: at the start of your turn, if Hellboy is in an opponent's starting space, you may draw 2 cards. With 6 or more destiny cards in your discard pile, switch to Anung Un Rama. Anung Un Rama: at the start of your turn, discard 1 card and move Hellboy up to its BOOST value. Add +2 to Hellboy's attacks. With 5 or fewer destiny cards in your discard pile, switch back to Occult Detective.",
+        ua: "Окультний детектив: на початку вашого ходу, якщо Hellboy на стартовій клітинці суперника, можете взяти 2 карти. Якщо у скиді 6 або більше карт долі, перейдіть до Anung Un Rama. Anung Un Rama: на початку вашого ходу скиньте 1 карту й перемістіть Hellboy на кількість клітинок до її БУСТУ. +2 до атак Hellboy. Якщо у скиді 5 або менше карт долі, поверніться до Окультного детектива.",
+      },
+    },
+    cards: hellboyCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  hellboy: {
+    dir: "Hellboy",
+    files: {
+      and_upon_his_brow_is_set_a_crown_of_flame: "scheme",
+      pancakes: "scheme",
+      on_earth_as_it_is_in_hell: "defense",
+      glimpse_of_hell: "versatile",
+      posthumous_power: "versatile",
+      bprd_training: "versatile",
+      confront_any_demon_or_god: "versatile",
+      planned_recklessness: "versatile",
+      second_shot: "attack",
+      horseshoes_and_hand_grenades: "attack",
+      right_hand_of_doom: "attack",
+      service_pistol: "attack",
+      excalibur: "attack",
+    },
+  },
   ciri: {
     dir: "Ciri",
     files: {

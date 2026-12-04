@@ -121,6 +121,7 @@ const turnFlags = {
   combatDealt: { p1: 0, p2: 0 },
   heroAttacks: { p1: 0, p2: 0 },
   attackedAny: { p1: false, p2: false },
+  reckless: { p1: false, p2: false },
 };
 
 function resetTurnFlags() {
@@ -145,6 +146,7 @@ function resetTurnFlags() {
   turnFlags.combatDealt = { p1: 0, p2: 0 };
   turnFlags.heroAttacks = { p1: 0, p2: 0 };
   turnFlags.attackedAny = { p1: false, p2: false };
+  turnFlags.reckless = { p1: false, p2: false };
 }
 
 let activeCard = null;
@@ -659,6 +661,7 @@ function damage(player, amount, fighter = cur[player]) {
     return;
   }
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
+  if (!combatHit && turnFlags.reckless?.[player]) return;
   if (!combatHit && !noShield && hexBlocks(player)) return;
   if (!combatHit && !noShield && !noBump && pactActive("pact-of-mortality")) {
     amount += 1;
@@ -1336,6 +1339,12 @@ const sourceCount = (player) =>
   (pl(player)?.discard || []).filter(
     (id) => cardEffects[getCard(id)?.key]?.source,
   ).length;
+const destinyCount = (player) =>
+  (pl(player)?.discard || []).filter(
+    (id) => cardEffects[getCard(id)?.key]?.destiny,
+  ).length;
+const anungOn = (player) =>
+  hero(player)?.id === "hellboy" && destinyCount(player) >= 6;
 const ciriLocked = (player) =>
   hero(player)?.id === "ciri" && sourceCount(player) >= 7;
 const owlOn = (player) => ongoingIs(player, "gear-tawny-owl");
@@ -1553,6 +1562,42 @@ function trackTargets(player) {
         space.zones.some((zone) => home.zones.includes(zone)),
     )
     .map((space) => space.id);
+}
+
+function* hellboyStart(me) {
+  const anung = anungOn(me);
+  if (pl(me).form !== (anung ? "anung" : "detective")) {
+    pl(me).form = anung ? "anung" : "detective";
+    log(anung ? "logFormAnung" : "logFormDetective", { player: me });
+  }
+  if (anung) {
+    if (!pl(me).hand.length) return;
+    activeCard = "Anung Un Rama";
+    const [id] = yield askCards(me, "promptAnungDiscard", pl(me).hand, {
+      min: 1,
+      max: 1,
+    });
+    const pick = pl(me).hand.includes(id) ? id : pl(me).hand[0];
+    const steps = getCard(pick)?.boost || 0;
+    voluntaryDiscard = true;
+    discardFromHand(me, pick);
+    voluntaryDiscard = false;
+    activeCard = null;
+    if (steps > 0) {
+      cur[me] = "hero";
+      yield* walk(me, me, steps, "promptMoveSpace", { fighter: "hero" });
+    }
+    return;
+  }
+  if (
+    pl(me).space === active.map.starts[other(me)] &&
+    pl(me).deck.length > 0 &&
+    (yield askConfirm(me, "promptDetectiveDraw"))
+  ) {
+    activeCard = "Occult Detective";
+    draw(me, 2);
+    activeCard = null;
+  }
 }
 
 function* summonTrack(player) {
@@ -2799,6 +2844,11 @@ const api = {
   isHeroFighter: (player, fighter) => isHeroFighter(player, fighter),
   maneuveredThisTurn: (player) => Boolean(turnFlags.maneuvered[player]),
   sourceCount: (player) => sourceCount(player),
+  destinyCount: (player) => destinyCount(player),
+  hellboyForm: (player) => (anungOn(player) ? "anung" : "detective"),
+  setReckless: (player) => {
+    turnFlags.reckless[player] = true;
+  },
   ciriLocked: (player) => ciriLocked(player),
   stanceOf: (player) => pl(player).stance || null,
   combatDealtThisTurn: (player) => turnFlags.combatDealt[player] || 0,
@@ -3096,6 +3146,9 @@ function* startTurn() {
     activeCard = getCard(pl(me).ongoing).name;
     heal(me, 1, "hero");
     activeCard = null;
+  }
+  if (hero(me).id === "hellboy" && pl(me).hp > 0 && game.phase === "play") {
+    yield* hellboyStart(me);
   }
   pl(me).paths = 0;
   if (hero(me).id === "john-henry" && pl(me).hp > 0 && game.phase === "play") {
@@ -4628,6 +4681,10 @@ function* attack(me, forced = null) {
           : 0)
       : 0;
   const wrath = patroclusDown(me) && combat.fighters[me] === "hero" ? 2 : 0;
+  const crown =
+    hero(me).id === "hellboy" && combat.fighters[me] === "hero" && anungOn(me)
+      ? 2
+      : 0;
   const heart =
     hero(me).id === "ancient-leshen" &&
     combat.fighters[me] === "hero" &&
@@ -4685,6 +4742,7 @@ function* attack(me, forced = null) {
     wrath,
     sting,
     heart,
+    crown,
   ]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
@@ -4700,7 +4758,8 @@ function* attack(me, forced = null) {
     firstHero +
     wrath +
     sting +
-    heart;
+    heart +
+    crown;
   if (ignored[me]) combat.values[me] = 0;
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
@@ -5841,6 +5900,7 @@ function restoreSnapshot(snap) {
   turnFlags.combatDealt = snap.flags.combatDealt || { p1: 0, p2: 0 };
   turnFlags.heroAttacks = snap.flags.heroAttacks || { p1: 0, p2: 0 };
   turnFlags.attackedAny = snap.flags.attackedAny || { p1: false, p2: false };
+  turnFlags.reckless = snap.flags.reckless || { p1: false, p2: false };
   cur[game.turn] = "hero";
   game.prompt = null;
 }
@@ -6370,6 +6430,7 @@ export function useGame() {
     pickGear,
     gearOptions,
     sourceCount,
+    destinyCount,
     snapshot,
     restore,
     simulate,

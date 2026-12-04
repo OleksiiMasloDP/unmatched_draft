@@ -116,13 +116,13 @@ function adjacentTargets(c, foesOnly) {
   );
 }
 
-function* pickAdjacent(c, foesOnly, optional) {
+function* pickAdjacent(c, foesOnly, optional, title = "promptDamageTarget") {
   const near = adjacentTargets(c, foesOnly);
   if (!near.length) return null;
   if (near.length === 1 && !optional) return near[0];
   const space = yield c.g.askSpace(
     c.me,
-    "promptDamageTarget",
+    title,
     near.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
   );
   if (!space) return optional ? null : near[0];
@@ -3471,6 +3471,216 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "and-upon-his-brow-is-set-a-crown-of-flame": {
+    destiny: true,
+    *scheme(c) {
+      for (const id of [...c.g.handOf(c.me)]) c.g.discardChosen(c.me, id);
+      c.g.draw(c.me, 2);
+      c.g.gainAction(2);
+    },
+  },
+
+  pancakes: {
+    *scheme(c) {
+      const all = [
+        { value: "heal", label: "gamePancakeHeal" },
+        { value: "bottom", label: "gamePancakeBottom" },
+        { value: "draw", label: "gamePancakeDraw" },
+      ];
+      const first = yield c.g.askChoice(c.me, "promptPancakes", all);
+      const rest = all.filter((item) => item.value !== first);
+      const second = yield c.g.askChoice(c.me, "promptPancakesSecond", rest);
+      for (const pick of [first, second]) {
+        if (pick === "heal") c.g.heal(c.me, 2, "hero");
+        else if (pick === "draw") c.g.draw(c.me, 2);
+        else if (pick === "bottom") {
+          const pile = c.g
+            .discardOf(c.me)
+            .filter((id) => c.g.cardType(id) !== "scheme");
+          if (!pile.length) continue;
+          const ids = yield c.g.askCards(c.me, "promptPancakeBottom", pile, {
+            min: 0,
+            max: Math.min(2, pile.length),
+            skip: "gameSkip",
+          });
+          for (const id of ids) {
+            if (pile.includes(id)) c.g.discardToBottom(c.me, id);
+          }
+        }
+      }
+    },
+  },
+
+  "on-earth-as-it-is-in-hell": {
+    destiny: true,
+    value: (c) => c.g.destinyCount(c.me),
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 2, "hero");
+    },
+  },
+
+  "glimpse-of-hell": {
+    *after(c) {
+      c.g.draw(c.me, 2);
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptGlimpseShuffle", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.shuffleHandCardIntoDeck(c.me, hand.includes(id) ? id : hand[0]);
+    },
+  },
+
+  "posthumous-power": {
+    *after(c) {
+      const pick = yield c.g.askChoice(c.me, "promptPosthumous", [
+        { value: "heal", label: "gamePosthumousHeal" },
+        { value: "hit", label: "gamePosthumousHit" },
+        { value: "move", label: "gamePosthumousMove" },
+      ]);
+      if (pick === "heal") {
+        for (const fighter of c.g.friends(c.me)) {
+          if (!c.g.fighterDefeated(c.me, fighter)) c.g.heal(c.me, 1, fighter);
+        }
+      } else if (pick === "hit") {
+        yield* c.g.damageAny(c.me, 1);
+      } else {
+        const targets = [];
+        for (const owner of [c.me, c.foe]) {
+          for (const fighter of c.g.fightersOf(owner)) {
+            if (c.g.fighterDefeated(owner, fighter)) continue;
+            targets.push({ owner, fighter });
+          }
+        }
+        if (!targets.length) return;
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptMoveAnyFighter",
+          targets.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+        );
+        const target =
+          targets.find(
+            (item) => c.g.fighterSpace(item.owner, item.fighter) === space,
+          ) || targets[0];
+        if (target.owner === c.me) {
+          const previous = c.g.fighterNow(c.me);
+          c.g.setFighter(c.me, target.fighter);
+          yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", {
+            fighter: target.fighter,
+          });
+          c.g.setFighter(c.me, previous);
+        } else {
+          yield* c.g.walk(c.me, c.foe, 3, "promptMoveFoe", {
+            fighter: target.fighter,
+          });
+        }
+      }
+    },
+  },
+
+  "b-p-r-d-training": {
+    *after(c) {
+      c.g.draw(c.me, 1);
+      for (const fighter of c.g.friends(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, fighter);
+        yield* c.g.walk(
+          c.me,
+          c.me,
+          2,
+          fighter === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+          { fighter },
+        );
+        c.g.setFighter(c.me, previous);
+      }
+    },
+  },
+
+  "confront-any-demon-or-god": {
+    destiny: true,
+    *after(c) {
+      c.g.draw(c.me, 1);
+      if (c.combat.won[c.me] || !c.g.handSize(c.foe)) return;
+      if (!(yield* lookAtFoeHand(c))) return;
+      const hand = c.g.handOf(c.foe);
+      const [id] = yield c.g.askCards(c.me, "promptPlotTwist", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.discardFromHand(c.foe, hand.includes(id) ? id : hand[0]);
+    },
+  },
+
+  "planned-recklessness": {
+    *immediate(c) {
+      c.g.setReckless(c.me);
+      if (
+        c.g.hellboyForm(c.me) === "detective" &&
+        c.g.hero(c.me).id === "hellboy"
+      ) {
+        cancelOpponentCard(c);
+      }
+    },
+  },
+
+  "second-shot": {
+    canBoost: () => true,
+  },
+
+  "horseshoes-and-hand-grenades": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || c.g.fighterDefeated(c.me, mine)) return;
+      const zones = c.g.zoneIdsOf(c.me, mine);
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === mine) continue;
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (
+            c.g.zoneIdsOf(owner, fighter).some((zone) => zones.includes(zone))
+          ) {
+            c.g.damage(owner, 1, fighter);
+          }
+        }
+      }
+    },
+  },
+
+  "right-hand-of-doom": {
+    destiny: true,
+    *after(c) {
+      const detective = c.g.hellboyForm(c.me) === "detective";
+      const target = yield* pickAdjacent(
+        c,
+        false,
+        false,
+        "promptMoveAnyFighter",
+      );
+      if (target) {
+        if (target.owner === c.me) {
+          const previous = c.g.fighterNow(c.me);
+          c.g.setFighter(c.me, target.fighter);
+          yield* c.g.walk(c.me, c.me, 1, "promptMoveSidekick", {
+            fighter: target.fighter,
+          });
+          c.g.setFighter(c.me, previous);
+        } else {
+          yield* c.g.walk(c.me, c.foe, 1, "promptMoveFoe", {
+            fighter: target.fighter,
+          });
+        }
+      }
+      if (detective) yield* heroMove(c, 1);
+    },
+  },
+
+  excalibur: {
+    destiny: true,
   },
 
   "unicorn-ally": {

@@ -847,6 +847,32 @@
               {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
             </span>
           </div>
+          <div
+            v-else-if="heroOf(player).id === 'hellboy'"
+            class="game-sidekick"
+          >
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-willow-form"
+                :src="
+                  destinyCount(player) >= 6
+                    ? 'images/tokens/hellboy_anung.webp'
+                    : 'images/tokens/hellboy_detective.webp'
+                "
+                alt=""
+              />
+              {{
+                t(
+                  destinyCount(player) >= 6
+                    ? "gameFormAnung"
+                    : "gameFormDetective",
+                )
+              }}
+            </span>
+            <span class="game-sidekick-hp">{{
+              t("gameDestinyCount", { n: destinyCount(player) })
+            }}</span>
+          </div>
           <div v-else-if="heroOf(player).id === 'ciri'" class="game-sidekick">
             <span class="game-sidekick-name">{{
               t("gameSourceCount", { n: sourceCountOf(player) })
@@ -2176,6 +2202,7 @@ const {
   pickGear,
   gearOptions,
   sourceCount,
+  destinyCount,
   setBot,
 } = useGame();
 

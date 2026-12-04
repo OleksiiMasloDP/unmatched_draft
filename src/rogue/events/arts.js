@@ -173,4 +173,7 @@ export const eventArts = {
   ciri_unicorn: "Ciri/unicorn_ally",
   ciri_goblet: "Ciri/the_lady_of_space_and_time",
   ciri_sword: "Ciri/zireael",
+  hellboy_pancakes: "Hellboy/pancakes",
+  hellboy_skull: "Hellboy/glimpse_of_hell",
+  hellboy_fist: "Hellboy/right_hand_of_doom",
 };
