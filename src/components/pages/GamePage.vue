@@ -947,16 +947,25 @@
             </span>
             <span class="game-sidekick-hp">{{ t("gameForm") }}</span>
           </div>
-          <div
+          <button
             v-else-if="heroOf(player).id === 'little-red'"
-            class="game-sidekick"
+            type="button"
+            class="game-sidekick game-basket"
+            :disabled="!basketCard(player)"
+            @click="logCardView = basketCard(player)"
           >
+            <img
+              v-if="basketCard(player)"
+              class="game-basket-card"
+              :src="basketCard(player).image"
+              :alt="basketCard(player).name"
+            />
             <span class="game-sidekick-name">
               <AppIcon v-if="basketIcon(player)" :name="basketIcon(player)" />
               {{ t(basketLabel(player)) }}
             </span>
             <span class="game-sidekick-hp">{{ t("gameBasket") }}</span>
-          </div>
+          </button>
           <div
             v-else-if="heroOf(player).id === 'jekyll-hyde'"
             class="game-sidekick"
@@ -2172,6 +2181,11 @@ const basketLabel = (player) => {
         knife: "gameBasketKnife",
       }[item]
     : "gameBasketNone";
+};
+
+const basketCard = (player) => {
+  const pile = game.players[player]?.discard || [];
+  return pile.length ? getCard(pile[pile.length - 1]) || null : null;
 };
 
 const basketIcon = (player) => {
@@ -4755,6 +4769,28 @@ function onResultAction() {
   width: 15px;
   height: 18px;
   object-fit: contain;
+}
+
+.game-sidekick.game-basket {
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-sidekick.game-basket:hover:not(:disabled) {
+  border-color: var(--color-info);
+}
+
+.game-sidekick.game-basket:disabled {
+  cursor: default;
+}
+
+.game-basket-card {
+  flex: none;
+  width: 30px;
+  border-radius: 3px;
 }
 
 .game-sidekick.game-stance {
