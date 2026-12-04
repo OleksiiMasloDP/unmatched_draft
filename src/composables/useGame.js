@@ -1962,7 +1962,7 @@ function* startTurn() {
     }
   }
   if (hero(me).id === "dracula") {
-    const targets = adjacentFightersOf(me);
+    const targets = adjacentFightersOf(me).filter((item) => item.owner !== me);
     if (targets.length) {
       const ok = yield askConfirm(me, "promptBite");
       if (ok) {
