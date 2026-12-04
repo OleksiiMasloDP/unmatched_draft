@@ -917,11 +917,18 @@
             }}</span>
           </div>
           <div v-else-if="heroOf(player).id === 'ciri'" class="game-sidekick">
-            <span class="game-sidekick-name">{{
-              t("gameSourceCount").replace("{n}", sourceCountOf(player))
-            }}</span>
-            <span v-if="sourceCountOf(player) >= 7" class="game-sidekick-hp">{{
-              t("gameSourceLocked")
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                class="game-source-token"
+                :src="'images/tokens/ciri_source.webp'"
+                alt=""
+              />
+              {{ t("gameSourceCount") }}
+            </span>
+            <span class="game-sidekick-hp">{{
+              sourceCountOf(player) >= 7
+                ? `${sourceCountOf(player)} · ${t("gameSourceLocked")}`
+                : sourceCountOf(player)
             }}</span>
           </div>
           <div
@@ -5080,6 +5087,12 @@ function onResultAction() {
   width: 34px;
   height: auto;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.game-source-token {
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
 }
 
 .game-rage-token {
