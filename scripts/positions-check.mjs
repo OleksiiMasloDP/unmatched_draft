@@ -36,6 +36,8 @@ const table = {};
 let same = 0;
 let total = 0;
 const misses = [];
+const reasons = {};
+const whyMisses = [];
 for (const pos of positions) {
   const human = trained.answers[`pos:${pos.id}`];
   if (!human || human === "skip") continue;
@@ -56,7 +58,18 @@ for (const pos of positions) {
   else misses.push(`${pos.id} human=${human} bot=${pick}`);
   const key = `${human}->${pick}`;
   table[key] = (table[key] || 0) + 1;
+  const why = trained.answers[`why:pos:${pos.id}`];
+  if (why) {
+    reasons[why] = reasons[why] || { n: 0, same: 0, bot: {} };
+    reasons[why].n += 1;
+    if (pick === human) reasons[why].same += 1;
+    else {
+      reasons[why].bot[pick] = (reasons[why].bot[pick] || 0) + 1;
+      whyMisses.push(`${pos.id} why=${why} human=${human} bot=${pick}`);
+    }
+  }
 }
+console.log(JSON.stringify(reasons));
 console.log(
   JSON.stringify({ total, same, rate: Number((same / total).toFixed(3)) }),
 );
@@ -99,4 +112,5 @@ console.log(
 if (args.verbose) console.log(cardMisses.join("\n"));
 console.log(JSON.stringify(table));
 if (args.verbose) console.log(misses.join("\n"));
+if (args.why) console.log(whyMisses.join("\n"));
 process.exit(0);

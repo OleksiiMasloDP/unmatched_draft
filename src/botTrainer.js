@@ -8,9 +8,16 @@ const KEY = "botTrainer_v1";
 const read = () => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY)) || {};
-    return { answers: raw.answers || {}, notes: raw.notes || {} };
+    const baked = trained.answers || {};
+    const answers = {};
+    const sent = { ...(raw.sent || {}) };
+    for (const [id, value] of Object.entries(raw.answers || {})) {
+      if (id in baked) sent[id] = value;
+      else answers[id] = value;
+    }
+    return { answers, notes: raw.notes || {}, sent };
   } catch {
-    return { answers: {}, notes: {} };
+    return { answers: {}, notes: {}, sent: {} };
   }
 };
 
@@ -921,10 +928,18 @@ export const setNote = (id, text) => {
 export const resetTrainer = () => {
   trainer.answers = {};
   trainer.notes = {};
+  trainer.sent = {};
   save();
 };
 
-export function trainerData(answers = trainer.answers) {
+export const markSent = () => {
+  trainer.sent = { ...trainer.sent, ...trainer.answers };
+  trainer.answers = {};
+  trainer.notes = {};
+  save();
+};
+
+export function trainerData(answers = { ...trainer.sent, ...trainer.answers }) {
   const out = { cards: {}, heroes: {}, sidekicks: {}, matchups: {} };
   const patch = (group, key, values) => {
     out[group][key] = { ...(out[group][key] || {}), ...values };
@@ -967,7 +982,7 @@ export function trainerData(answers = trainer.answers) {
 export const exportTrainer = () => ({
   answers: trainer.answers,
   notes: trainer.notes,
-  data: trainerData(),
+  data: trainerData(trainer.answers),
 });
 
 const ACTION_TONE = { attack: "hot", scheme: "mid", maneuver: "cold" };

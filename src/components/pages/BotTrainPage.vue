@@ -182,7 +182,13 @@
       <p v-else class="bt-done">{{ L.done }}</p>
 
       <div class="bt-export">
-        <button type="button" class="bt-ok" @click="copyAll">
+        <span class="bt-count">{{ L.fresh }}: {{ newCount }}</span>
+        <button
+          type="button"
+          class="bt-ok"
+          :disabled="!newCount"
+          @click="downloadAnswers"
+        >
           {{ L.copy }}
         </button>
         <button type="button" class="bt-ghost" @click="resetAll">
@@ -236,6 +242,7 @@ import { clearHumanMoves, humanMoves } from "../../composables/useGame";
 import {
   answer,
   exportTrainer,
+  markSent,
   positionQuestions,
   questionBank,
   resetTrainer,
@@ -280,8 +287,9 @@ const dict = {
     undo: "Undo",
     keys: "Keys 1–4 answer, S later, Z undo. Swipe right for the first answer, left for the last.",
     done: "No questions left here. Try another filter.",
-    copy: "Copy answers",
-    copied: "Copied",
+    copy: "Download answers",
+    copied: "Downloaded. Answers cleared, send the file",
+    fresh: "New answers",
     reset: "Reset",
     confirmReset: "Delete all your answers?",
   },
@@ -317,8 +325,9 @@ const dict = {
     undo: "Скасувати",
     keys: "Клавіші 1–4 — відповідь, S — пізніше, Z — скасувати. Свайп праворуч — перша відповідь, ліворуч — остання.",
     done: "Тут питань більше немає. Спробуйте інший фільтр.",
-    copy: "Копіювати відповіді",
-    copied: "Скопійовано",
+    copy: "Завантажити відповіді",
+    copied: "Завантажено. Відповіді очищено, надішліть файл",
+    fresh: "Нові відповіді",
     reset: "Скинути",
     confirmReset: "Видалити всі ваші відповіді?",
   },
@@ -373,7 +382,8 @@ const flash = ref("");
 const noteOpen = ref(false);
 const noteText = ref("");
 
-const open = (item) => !(item.id in trainer.answers) && !item.known;
+const open = (item) =>
+  !(item.id in trainer.answers) && !(item.id in trainer.sent) && !item.known;
 const fits = (item, wanted) =>
   (wanted === "all" || item.kind === wanted) &&
   (!heroId.value || item.heroes.includes(heroId.value));
@@ -383,7 +393,9 @@ const leftOf = (wanted) =>
 
 const answeredCount = computed(
   () =>
-    Object.values(trainer.answers).filter((value) => value !== "skip").length,
+    Object.values({ ...trainer.sent, ...trainer.answers }).filter(
+      (value) => value !== "skip",
+    ).length,
 );
 const level = computed(() => Math.floor(answeredCount.value / 15) + 1);
 const progress = computed(() => ((answeredCount.value % 15) / 15) * 100);
@@ -656,14 +668,20 @@ const showFlash = (text) => {
   setTimeout(() => (flash.value = ""), 2500);
 };
 
-const copyAll = async () => {
-  const json = JSON.stringify(exportTrainer(), null, 1);
-  try {
-    await navigator.clipboard.writeText(json);
-    showFlash(L.value.copied);
-  } catch {
-    window.prompt("", json);
-  }
+const newCount = computed(() => Object.keys(trainer.answers).length);
+const downloadAnswers = () => {
+  if (!newCount.value) return;
+  const blob = new Blob([JSON.stringify(exportTrainer(), null, 1)], {
+    type: "application/json",
+  });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `unmatched-answers-${Date.now()}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  markSent();
+  history.value = [];
+  showFlash(L.value.copied);
 };
 
 const resetAll = () => {

@@ -248,6 +248,8 @@ export function createSearch(api) {
       try {
         engine.restore(saved);
         const base = evaluate(bot);
+        const before = game.actions;
+        const spare = api.weightsOf(bot).actionValue ?? 2.5;
         engine.doScheme();
         const first = game.prompt;
         const ids =
@@ -260,7 +262,9 @@ export function createSearch(api) {
           if (game.prompt?.title !== "promptSchemeCard") continue;
           engine.answerPrompt([id]);
           drive({ bot, overrides: new Map(), index: 0 }, false);
-          out.set(id, evaluate(bot) - base);
+          const extra =
+            game.turn === bot ? Math.max(0, game.actions - before + 1) : 0;
+          out.set(id, evaluate(bot) - base + extra * spare);
         }
       } finally {
         engine.restore(saved);
@@ -307,7 +311,9 @@ export function createSearch(api) {
           if (!prompt || !prompt.options.includes(id)) continue;
           engine.answerPrompt([id]);
           drive({ bot, overrides: new Map(), index: 0 }, false);
-          out.set(id, evaluate(bot) - base);
+          const extra =
+            game.turn === bot ? Math.max(0, game.actions - before + 1) : 0;
+          out.set(id, evaluate(bot) - base + extra * spare);
         }
       } finally {
         engine.restore(saved);
