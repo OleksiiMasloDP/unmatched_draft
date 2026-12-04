@@ -4117,7 +4117,7 @@ export const cardEffects = {
           drawn[player] = 0;
           continue;
         }
-        c.g.logRevealOwn(player, shown[player]);
+        c.g.logRevealHand(player, shown[player]);
         drawn[player] = c.g.boostOf(player, shown[player]);
       }
       for (const player of [c.me, c.foe]) {
@@ -5220,7 +5220,6 @@ export const cardEffects = {
           });
           shown = ids.length === 4 ? ids : hand.slice(0, 4);
         }
-        for (const id of shown) c.g.logRevealOwn(c.foe, id);
         const count = Math.min(2, shown.length);
         const picked = yield c.g.askCards(c.me, "promptSpyDiscard", shown, {
           min: count,

@@ -1851,9 +1851,45 @@
             {{ replacePlayer("gameDiscardOf", discardView) }}
             ({{ discardCount }})
           </h3>
+          <div
+            v-if="heroOf(discardView).id === 'daredevil' && discardCount"
+            class="discard-modes"
+          >
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="discardOrdered ? 'btn-outline-secondary' : 'btn-primary'"
+              @click="discardOrdered = false"
+            >
+              {{ t("gameDiscardGrouped") }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :class="discardOrdered ? 'btn-primary' : 'btn-outline-secondary'"
+              @click="discardOrdered = true"
+            >
+              {{ t("gameDiscardOrdered") }}
+            </button>
+          </div>
           <p v-if="!discardGroups.length" class="game-hint-empty">
             {{ t("gameDiscardEmpty") }}
           </p>
+          <div
+            v-else-if="discardOrdered && heroOf(discardView).id === 'daredevil'"
+            class="discard-order"
+          >
+            <div
+              v-for="(card, index) in discardCards"
+              :key="card.id"
+              class="discard-order-item"
+            >
+              <span class="discard-order-pos">{{
+                index === 0 ? t("gameDiscardTop") : index + 1
+              }}</span>
+              <PackCard :card="card" />
+            </div>
+          </div>
           <div v-else class="discard-grid">
             <div
               v-for="group in discardGroups"
@@ -3496,6 +3532,7 @@ onBeforeUnmount(() => {
 
 // Перегляд скиду (свого і суперника): скид відкритий для обох.
 const discardView = ref(null);
+const discardOrdered = ref(false);
 const discardCards = computed(() =>
   discardView.value
     ? [...game.players[discardView.value].discard]
@@ -6006,6 +6043,37 @@ function onResultAction() {
   .leadpick-options {
     grid-template-columns: 1fr;
   }
+}
+
+.discard-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.discard-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.discard-order-item {
+  position: relative;
+}
+
+.discard-order-pos {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 2;
+  min-width: 26px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f97316;
+  color: #111;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
 }
 
 .kidpick-options {

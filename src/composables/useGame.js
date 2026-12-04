@@ -269,14 +269,25 @@ const CARD_FX_KEYS = new Set([
   "logReturnCard",
   "logRevealTop",
   "logRevealOwn",
+  "logRevealHand",
   "logRevealBottom",
   "logToDeckTop",
   "logShuffleCard",
   "logSuitStore",
 ]);
 
+const FX_KIND = {
+  logAddToHand: "hand",
+  logReturnCard: "hand",
+  logToDeckTop: "top",
+  logShuffleCard: "shuffle",
+};
+
 function log(key, params = {}) {
   if (simulating) return;
+  if (params.cardId && FX_KIND[key]) {
+    noteReveal(params.player ?? null, params.cardId, FX_KIND[key]);
+  }
   if (CARD_FX_KEYS.has(key) && params.cardId) {
     fx("card", params.player ?? null, {
       cardId: params.cardId,
@@ -2375,6 +2386,10 @@ const api = {
   },
   discardOf: (player) => [...pl(player).discard],
   noteDiscard: (player, id) => noteReveal(player, id, "discard"),
+  logRevealHand: (player, id) => {
+    noteReveal(player, id);
+    log("logRevealHand", { player, card: getCard(id).name, cardId: id });
+  },
   logRevealOwn: (player, id) => {
     noteReveal(player, id);
     log("logRevealOwn", { player, card: getCard(id).name, cardId: id });
@@ -2765,7 +2780,9 @@ const api = {
     if (!moving.length) return;
     target.discard = target.discard.filter((id) => !moving.includes(id));
     target.deck = shuffle([...target.deck, ...moving]);
-    log("logShuffleDiscard", { player, n: moving.length });
+    for (const id of moving) {
+      log("logShuffleCard", { player, card: getCard(id).name, cardId: id });
+    }
   },
   recycleCombatCard: (player, combat) => {
     const card = combat.cards[player];

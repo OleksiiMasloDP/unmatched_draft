@@ -165,6 +165,15 @@
               <template v-if="item.kind === 'discard'">
                 · {{ t("combatDiscarded") }}
               </template>
+              <template v-else-if="item.kind === 'shuffle'">
+                · {{ t("combatShuffled") }}
+              </template>
+              <template v-else-if="item.kind === 'hand'">
+                · {{ t("combatToHand") }}
+              </template>
+              <template v-else-if="item.kind === 'top'">
+                · {{ t("combatToTop") }}
+              </template>
             </div>
           </div>
         </div>
