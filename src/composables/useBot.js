@@ -1165,6 +1165,12 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptBlindBoostTimes":
+        return defenseBoostPointless(bot)
+          ? "0"
+          : String(
+              Math.max(...prompt.choices.map((item) => Number(item.value))),
+            );
       case "promptKisoChoice":
         return missing >= 2 ? "heal" : "action";
       case "promptUtilityBelt":
