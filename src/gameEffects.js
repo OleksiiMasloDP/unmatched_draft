@@ -6218,24 +6218,38 @@ export const cardEffects = {
   "the-winds-of-watoomb": {
     *after(c) {
       const busy = () => c.g.occupiedSpaces();
-      const mine = c.g.spaceOf(c.me);
-      const theirs = c.g.spaceOf(c.foe);
-      const first = c.g
-        .startSpaces()
-        .filter((id) => !busy().includes(id) || id === mine);
-      if (first.length) {
-        const space = yield c.g.askSpace(c.foe, "promptWindsStrange", first);
-        if (space) c.g.place(c.me, space);
+      const mineFighter = "hero";
+      const theirFighter = c.combat.fighters[c.foe] || "hero";
+      if (!c.g.fighterDefeated(c.me, mineFighter)) {
+        const mine = c.g.fighterSpace(c.me, mineFighter);
+        const first = c.g
+          .startSpaces()
+          .filter((id) => !busy().includes(id) || id === mine);
+        if (first.length) {
+          const space = yield {
+            ...c.g.askSpace(c.foe, "promptWindsStrange", first),
+            required: true,
+          };
+          c.g.placeFighter(c.me, mineFighter, space || first[0]);
+        }
       }
-      const second = c.g
-        .startSpaces()
-        .filter(
-          (id) =>
-            id !== c.g.spaceOf(c.me) && (!busy().includes(id) || id === theirs),
-        );
-      if (second.length) {
-        const space = yield c.g.askSpace(c.me, "promptWindsFoe", second);
-        if (space) c.g.place(c.foe, space);
+      if (!c.g.fighterDefeated(c.foe, theirFighter)) {
+        const theirs = c.g.fighterSpace(c.foe, theirFighter);
+        const taken = c.g.fighterDefeated(c.me, mineFighter)
+          ? null
+          : c.g.fighterSpace(c.me, mineFighter);
+        const second = c.g
+          .startSpaces()
+          .filter(
+            (id) => id !== taken && (!busy().includes(id) || id === theirs),
+          );
+        if (second.length) {
+          const space = yield {
+            ...c.g.askSpace(c.me, "promptWindsFoe", second),
+            required: true,
+          };
+          c.g.placeFighter(c.foe, theirFighter, space || second[0]);
+        }
       }
       c.g.shuffleDeck(c.me);
       c.g.shuffleDeck(c.foe);
