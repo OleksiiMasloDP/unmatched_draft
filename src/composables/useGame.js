@@ -2719,6 +2719,14 @@ const api = {
     return true;
   },
   lostCombatThisTurn: (player) => turnFlags.lostCombat[player],
+  shuffleDiscardIntoDeck: (player, ids) => {
+    const target = pl(player);
+    const moving = ids.filter((id) => target.discard.includes(id));
+    if (!moving.length) return;
+    target.discard = target.discard.filter((id) => !moving.includes(id));
+    target.deck = shuffle([...target.deck, ...moving]);
+    log("logShuffleDiscard", { player, n: moving.length });
+  },
   recycleCombatCard: (player, combat) => {
     const card = combat.cards[player];
     if (!card) return;
@@ -4582,10 +4590,21 @@ function* attack(me, forced = null) {
         yield* boostedWith(player, boostCard, combat);
       }
     }
-    const blind = effect?.blindBoost?.(context(player, card, combat)) || 0;
+    const radar =
+      card &&
+      hero(player).id === "daredevil" &&
+      combat.fighters[player] === "hero" &&
+      pl(player).hand.length <= 2 &&
+      pl(player).deck.length > 0
+        ? 1
+        : 0;
+    const blind =
+      (combat.canceled[player]
+        ? 0
+        : effect?.blindBoost?.(context(player, card, combat)) || 0) + radar;
     const most = Math.min(blind, pl(player).deck.length);
     let times = 0;
-    if (card && !combat.canceled[player] && most > 1) {
+    if (card && (!combat.canceled[player] || radar) && most > 1) {
       const pick = yield askChoice(player, "promptBlindBoostTimes", [
         { value: "0", label: "gameBlindNone" },
         ...Array.from({ length: most }, (_, index) => ({
@@ -4594,7 +4613,7 @@ function* attack(me, forced = null) {
         })),
       ]);
       times = Math.max(0, Math.min(most, Number(pick) || 0));
-    } else if (card && !combat.canceled[player] && most === 1) {
+    } else if (card && (!combat.canceled[player] || radar) && most === 1) {
       times = (yield askConfirm(player, "promptBlindBoost")) ? 1 : 0;
     }
     for (let i = 0; i < times; i++) {

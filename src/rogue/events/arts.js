@@ -216,4 +216,7 @@ export const eventArts = {
   yen_court: "YenneferTriss/advisor_to_the_king",
   yen_lodge: "YenneferTriss/lodge_of_sorceresses",
   yen_portal: "YenneferTriss/portal_to_anywhere",
+  dd_rooftop: "Daredevil/through_adversity",
+  dd_ring: "Daredevil/son_of_a_boxer",
+  dd_church: "Daredevil/take_a_knee",
 };

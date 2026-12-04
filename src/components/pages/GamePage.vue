@@ -849,6 +849,19 @@
             </span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'daredevil'"
+            class="game-rage"
+            :class="{ 'is-ready': game.players[player].hand.length <= 2 }"
+          >
+            <span class="game-rage-label">{{
+              t(
+                game.players[player].hand.length <= 2
+                  ? "gameRadarOn"
+                  : "gameRadarOff",
+              )
+            }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'eredin'"
             class="game-rage"
             :class="{ 'is-on': enraged(player) }"
@@ -4905,6 +4918,16 @@ function onResultAction() {
 .game-rage-sub {
   font-size: 11px;
   opacity: 0.8;
+}
+
+.game-rage.is-ready {
+  border-color: #f97316;
+  background: linear-gradient(180deg, #7c2d12, #431407);
+}
+
+.game-rage.is-ready .game-rage-label {
+  opacity: 1;
+  color: #fed7aa;
 }
 
 .game-rage.is-on {

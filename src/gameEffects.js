@@ -3503,6 +3503,79 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
   },
 
+  "through-adversity": {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      const trail = [];
+      yield* c.g.walk(c.me, c.me, 4, "promptMoveSpace", {
+        through: true,
+        fighter: "hero",
+        trail,
+      });
+      c.g.setFighter(c.me, previous);
+      const end = c.g.fighterSpace(c.me, "hero");
+      for (const foe of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, foe)) continue;
+        const space = c.g.fighterSpace(c.foe, foe);
+        if (space !== end && trail.includes(space)) c.g.damage(c.foe, 1, foe);
+      }
+    },
+  },
+
+  breather: {
+    *scheme(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardType(id) !== "scheme");
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptBreather", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromDiscard(c.me, pile.includes(id) ? id : pile[0]);
+    },
+  },
+
+  "son-of-a-boxer": {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const target = yield* pickAdjacent(c, false, false);
+      if (target) c.g.damage(target.owner, 2, target.fighter);
+    },
+  },
+
+  "grappling-hook": {
+    *after(c) {
+      yield* heroMove(c, 2);
+    },
+  },
+
+  "take-a-knee": {
+    *after(c) {
+      const top = c.g.peekTop(c.me);
+      if (!top) return;
+      c.g.burnTopCard(c.me);
+      const n = c.g.cardBoost(top) || 0;
+      if (n && !c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, n, "hero");
+    },
+  },
+
+  "man-without-fear": {
+    blindBoost: () => 1,
+  },
+
+  "devil-of-hell-s-kitchen": {
+    finalValue: (c, total) => (c.g.deckOf(c.me).length ? total : 8),
+    *after(c) {
+      const top = c.g.discardOf(c.me).slice(-4);
+      c.g.recycleCombatCard(c.me, c.combat);
+      c.g.shuffleDiscardIntoDeck(c.me, top);
+    },
+  },
+
   "advisor-to-the-king": {
     ongoing: true,
     *scheme(c) {

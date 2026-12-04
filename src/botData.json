@@ -3449,6 +3449,54 @@
       "lean": 9,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "daredevil:through-adversity": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "daredevil:breather": {
+      "importance": 5,
+      "lean": 3,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "daredevil:son-of-a-boxer": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "daredevil:feint": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "daredevil:grappling-hook": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "daredevil:take-a-knee": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "daredevil:man-without-fear": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "daredevil:devil-of-hell-s-kitchen": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3854,6 +3902,13 @@
       "kidFear": 0.3,
       "boostHand": 3,
       "refill": 4
+    },
+    "daredevil": {
+      "heroFocus": 7,
+      "aggro": 1.8,
+      "kidFear": 0,
+      "boostHand": 2,
+      "refill": 3
     }
   }
 }

@@ -62,6 +62,7 @@ import {
   rosieCards,
   eredinCards,
   yenneferTrissCards,
+  daredevilCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1476,9 +1477,39 @@ export const packDraftHeroes = [
     },
     cards: yenneferTrissCards,
   },
+  {
+    id: "daredevil",
+    name: "Daredevil",
+    hp: 17,
+    move: 3,
+    attack: "melee",
+    image: "images/daredevil.webp",
+    sidekick: null,
+    passive: {
+      name: "Radar Sense",
+      text: {
+        en: "During combat: if you have 2 or fewer cards in your hand, you may BLIND BOOST your attack or defense.",
+        ua: "Під час бою: якщо у вас у руці 2 або менше карт, можете зробити СЛІПИЙ БУСТ своєї атаки чи захисту.",
+      },
+    },
+    cards: daredevilCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  daredevil: {
+    dir: "Daredevil",
+    files: {
+      through_adversity: "scheme",
+      breather: "scheme",
+      son_of_a_boxer: "defense",
+      feint: "versatile",
+      grappling_hook: "versatile",
+      take_a_knee: "versatile",
+      man_without_fear: "attack",
+      devil_of_hells_kitchen: "attack",
+    },
+  },
   "yennefer-triss": {
     dir: "YenneferTriss",
     files: {
