@@ -940,7 +940,7 @@ export const packDraftHeroes = [
       },
     },
     emblems: {
-      "into-the-woods": "wolf",
+      "into-the-woods": ["wolf", "rose", "knife"],
       "a-grimm-tale": "rose",
       "never-leave-the-path": "wolf",
       "what-a-terrible-big-mouth-you-have": "knife",
@@ -2799,16 +2799,28 @@ function expandDeck(hero) {
         kind,
         sidekick: kind === "sidekick" ? hero.sidekick.name : null,
         member: member || null,
-        emblem: hero.emblems?.[slug(name)] || null,
+        emblem: emblemOf(hero.emblems?.[slug(name)], index),
         name,
         type: value === null ? "scheme" : art?.type || cardType || null,
         value,
         boost,
         text: { en, ua },
-        image: art?.image || null,
+        image: variantImage(art?.image, hero.emblems?.[slug(name)], index),
       }));
     },
   );
+}
+
+function emblemOf(emblem, index) {
+  if (Array.isArray(emblem)) return emblem[index % emblem.length];
+  return emblem || null;
+}
+
+function variantImage(image, emblem, index) {
+  if (!image || !Array.isArray(emblem) || index % emblem.length === 0) {
+    return image || null;
+  }
+  return image.replace(/\.webp$/, `_${emblem[index % emblem.length]}.webp`);
 }
 
 export const virtualCards = [
