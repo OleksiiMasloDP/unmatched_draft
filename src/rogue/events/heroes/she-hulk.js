@@ -44,8 +44,9 @@ export const she_hulkEvents = [
           ),
           out(
             1,
-            "She pockets the money and recommends a better lawyer next time.",
-            "Вона ховає гроші й радить наступного разу взяти кращого адвоката.",
+            "She pockets the money, recommends a better lawyer next time and hands you her card. It has a useful note on the back.",
+            "Вона ховає гроші, радить наступного разу взяти кращого адвоката й дає візитку. На звороті корисна порада.",
+            { card: "ally" },
           ),
         ],
       },

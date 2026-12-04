@@ -598,11 +598,17 @@ export function useRogue() {
     );
   };
 
+  function eventFits(item) {
+    if (item.hero && item.hero === run.heroId) return false;
+    if (item.meet && item.meet !== run.heroId) return false;
+    const hasKid = Boolean(getHero(run.heroId)?.sidekick);
+    if (item.sidekick === true && !hasKid) return false;
+    if (item.sidekick === false && hasKid) return false;
+    return true;
+  }
+
   function startEvent() {
-    const all = [
-      ...events,
-      ...heroEvents.filter((item) => item.hero !== run.heroId),
-    ];
+    const all = [...events, ...heroEvents].filter(eventFits);
     const seen = run.seenEvents || [];
     const fresh = all.filter((item) => !seen.includes(item.id));
     const list = fresh.length ? fresh : all;
@@ -628,11 +634,22 @@ export function useRogue() {
     const fresh = uniqueByKey(freshPool()).filter(
       (card) => !keys.has(card.key),
     );
-    const own = fresh.filter((card) => card.heroId === run.heroId);
-    const ally = fresh.filter((card) => card.heroId === run.event.hero);
-    const pool = kind === "own" ? own : kind === "ally" ? ally : fresh;
+    const pool = eventPool(fresh, kind);
     const [card] = pickMany(pool.length ? pool : fresh, 1);
     return card || null;
+  }
+
+  function eventPool(fresh, kind) {
+    const own = fresh.filter((card) => card.heroId === run.heroId);
+    if (kind === "own") return own;
+    if (kind === "ally") {
+      return fresh.filter((card) => card.heroId === run.event.hero);
+    }
+    if (kind === "sidekick") {
+      const kid = own.filter((card) => card.kind === "sidekick");
+      return kid.length ? kid : own;
+    }
+    return fresh;
   }
 
   function applyOutcome(outcome) {
@@ -677,17 +694,18 @@ export function useRogue() {
         choice.outcomes.find((item) => (roll -= item.w) < 0) ||
         choice.outcomes[0];
       applyOutcome(outcome);
-    } else if (choice.pick || choice.pickAlly) {
-      const kind = choice.pickAlly ? "ally" : "any";
-      const count = choice.pick || choice.pickAlly;
+    } else if (choice.pick || choice.pickAlly || choice.pickSidekick) {
+      const kind = choice.pickAlly
+        ? "ally"
+        : choice.pickSidekick
+          ? "sidekick"
+          : "any";
+      const count = choice.pick || choice.pickAlly || choice.pickSidekick;
       const keys = ownedKeys();
       const fresh = uniqueByKey(freshPool()).filter(
         (card) => !keys.has(card.key),
       );
-      const pool =
-        kind === "ally"
-          ? fresh.filter((card) => card.heroId === run.event.hero)
-          : fresh;
+      const pool = eventPool(fresh, kind);
       run.event.options = pickMany(pool.length ? pool : fresh, count).map(
         (card) => card.id,
       );

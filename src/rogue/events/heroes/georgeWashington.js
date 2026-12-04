@@ -97,9 +97,9 @@ export const georgeWashingtonEvents = [
           ),
           out(
             2,
-            "Nothing happens. You never learn what you missed.",
-            "Нічого не стається. Ти так і не дізнаєшся, що пропустив.",
-            {},
+            "You never learn what you missed, but your caution keeps you out of an ambush.",
+            "Ти так і не дізнаєшся, що пропустив, але обережність вберігає тебе від засідки.",
+            { health: 3 },
           ),
         ],
       },

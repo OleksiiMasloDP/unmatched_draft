@@ -98,9 +98,9 @@ export const babaYagaEvents = [
           ),
           out(
             2,
-            "She keeps the gold and laughs at you.",
-            "Вона забирає золото й сміється з тебе.",
-            {},
+            "She keeps the gold and laughs at you, then throws a bitter herb your way. It works.",
+            "Вона забирає золото й сміється з тебе, а потім кидає тобі гірку траву. Вона допомагає.",
+            { health: 3 },
           ),
         ],
       },

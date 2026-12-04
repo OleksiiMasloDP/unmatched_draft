@@ -724,7 +724,7 @@ function choiceTip(choice) {
     if (run.gold < choice.cost) lines.push(t("rogueEventTipPoor"));
   }
   if (choice.remove) lines.push(t("rogueEventTipRemove"));
-  const count = choice.pick || choice.pickAlly;
+  const count = choice.pick || choice.pickAlly || choice.pickSidekick;
   if (count) lines.push(t("rogueEventTipPick").replace("{n}", count));
   return lines;
 }

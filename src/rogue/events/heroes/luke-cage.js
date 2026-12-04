@@ -62,8 +62,9 @@ export const luke_cageEvents = [
           ),
           out(
             1,
-            'He shrugs. "Pay first, talk later." You are lighter and none the wiser.',
-            "Він знизує плечима. «Спершу плати, потім говори». Ти легший на гаманець і не мудрішій.",
+            'He shrugs. "Pay first, talk later." Then he talks, and his advice saves you a beating later.',
+            "Він знизує плечима. «Спершу плати, потім говори». А потім говорить, і його порада згодом рятує тебе від побоїв.",
+            { health: 4 },
           ),
         ],
       },

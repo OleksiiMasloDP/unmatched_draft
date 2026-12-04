@@ -26,8 +26,9 @@ export const annie_christmasEvents = [
           ),
           out(
             2,
-            "The fourth card is a trap. She wins the hand and keeps the pearl she took from your sleeve.",
-            "Четверта карта була пасткою. Вона виграє роздачу й залишає собі перлину, яку витягла з твого рукава.",
+            "The fourth card is a trap. She wins the hand and keeps the pearl she took from your sleeve, but she tips her hat and leaves you some change.",
+            "Четверта карта була пасткою. Вона виграє роздачу й залишає собі перлину з твого рукава, але торкається капелюха й залишає трохи дрібних.",
+            { gold: 10 },
           ),
         ],
       },
