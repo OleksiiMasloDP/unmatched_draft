@@ -336,6 +336,7 @@ onMounted(refresh);
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
+  min-width: 0;
   padding: 12px 16px;
   border-radius: 14px;
   background: rgba(20, 28, 48, 0.78);
@@ -550,11 +551,17 @@ onMounted(refresh);
     align-items: stretch;
     gap: 12px;
   }
+  .tb-top,
   .tb-bottom {
     width: 100%;
+    flex: none;
+  }
+  .tb-main {
+    overflow: hidden;
   }
   .tb-btn {
     flex: 1;
+    min-width: 0;
     order: 3;
     padding: 11px 18px;
     font-size: 14px;
