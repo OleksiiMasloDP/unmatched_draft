@@ -207,4 +207,7 @@ export const eventArts = {
   solo_road: "Sinbad/voyage_home",
   solo_recruit: "Achilles/battle_hardened",
   solo_meditate: "Leonardo/eat_sleep_and_breathe_ninjutsu",
+  rosie_factory: "Rosie/rapid_development",
+  rosie_flag: "Rosie/e_award",
+  rosie_hush: "Rosie/loose_lips_sink_ships",
 };

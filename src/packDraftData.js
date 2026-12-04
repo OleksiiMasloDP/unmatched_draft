@@ -59,6 +59,7 @@ import {
   geraltCards,
   ciriCards,
   hellboyCards,
+  rosieCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1384,9 +1385,47 @@ export const packDraftHeroes = [
     },
     cards: hellboyCards,
   },
+  {
+    id: "rosie-the-riveter",
+    name: "Rosie the Riveter",
+    hp: 15,
+    move: 2,
+    attack: "melee",
+    image: "images/rosie.webp",
+    sidekick: {
+      name: "Wendy the Welder",
+      hp: 7,
+      attack: "melee",
+      image: "images/wendy.webp",
+    },
+    passive: {
+      name: "Freedom XK-II Mech Suit",
+      text: {
+        en: "You have 4 upgrade tokens. Start the game with all 4 inactive. At the start of your turn, activate an upgrade. At the end of your turn, if all 4 upgrades are active, deactivate all of them. Activate: flip the leftmost inactive upgrade. Deactivate: flip the leftmost active upgrade and move it to the right end. Upgrades apply only to Rosie and cannot be canceled.",
+        ua: "У вас 4 жетони покращень, на початку гри всі неактивні. На початку вашого ходу активуйте покращення. Наприкінці ходу, якщо всі 4 активні, деактивуйте їх усі. Активація: переверніть крайнє ліве неактивне покращення. Деактивація: переверніть крайнє ліве активне й перемістіть його в кінець ряду праворуч. Покращення діють лише на Rosie і не скасовуються.",
+      },
+    },
+    cards: rosieCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "rosie-the-riveter": {
+    dir: "Rosie",
+    files: {
+      rapid_development: "scheme",
+      e_award: "scheme",
+      hasty_repairs: "defense",
+      full_metal: "versatile",
+      loose_lips_sink_ships: "versatile",
+      momentous_shift: "versatile",
+      technological_superiority: "versatile",
+      arc_welding: "versatile",
+      d_day: "attack",
+      overrun: "attack",
+      we_can_do_it: "attack",
+    },
+  },
   hellboy: {
     dir: "Hellboy",
     files: {

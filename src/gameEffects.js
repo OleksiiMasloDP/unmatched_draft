@@ -202,6 +202,22 @@ function* moveCombatFighter(c, steps) {
   }
 }
 
+function* toggleUpgrade(c) {
+  const count = c.g.upgradeCount(c.me);
+  const canOn = !c.g.allUpgradesActive(c.me);
+  const canOff = count > 0;
+  if (!canOn && !canOff) return;
+  let pick = canOn ? "on" : "off";
+  if (canOn && canOff) {
+    pick = yield c.g.askChoice(c.me, "promptUpgradeToggle", [
+      { value: "on", label: "gameUpgradeOn" },
+      { value: "off", label: "gameUpgradeOff" },
+    ]);
+  }
+  if (pick === "off") c.g.deactivateUpgrade(c.me);
+  else c.g.activateUpgrade(c.me);
+}
+
 function sourceTier(c, levels) {
   const count = c.g.sourceCount(c.me);
   return [...levels].sort((a, b) => b - a).find((n) => count >= n) || 0;
@@ -3471,6 +3487,122 @@ export const cardEffects = {
       if (darkOn(c)) yield* blindBoostSelf(c);
     },
     value: (c, value) => value + (c.combat.blind?.[c.me] || 0),
+  },
+
+  "rapid-development": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      yield* toggleUpgrade(c);
+      c.g.gainAttackAction();
+    },
+  },
+
+  "e-award": {
+    *scheme(c) {
+      yield* toggleUpgrade(c);
+      for (const fighter of c.g.friends(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, fighter);
+        yield* c.g.walk(
+          c.me,
+          c.me,
+          3,
+          fighter === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+          { fighter },
+        );
+        c.g.setFighter(c.me, previous);
+      }
+    },
+  },
+
+  "hasty-repairs": {
+    *after(c) {
+      if (!c.g.upgradeCount(c.me)) return;
+      c.g.deactivateUpgrade(c.me);
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 3, "hero");
+    },
+  },
+
+  "full-metal": {
+    value: (c, value) => value + c.g.upgradeCount(c.me),
+  },
+
+  "loose-lips-sink-ships": {
+    *during(c) {
+      const top = c.g.topOfDeck(c.foe);
+      if (!top) return;
+      c.g.logRevealOwn(c.foe, top);
+      c.combat.lips = {
+        ...(c.combat.lips || {}),
+        [c.me]: c.g.cardBoost(top) || 0,
+      };
+    },
+    foeValue: (c, card, value) =>
+      Math.max(0, value - (c.combat.lips?.[c.me] || 0)),
+  },
+
+  "technological-superiority": {
+    *immediate(c) {
+      if (c.g.upgradeCount(c.me) >= 3) cancelOpponentCard(c);
+    },
+  },
+
+  "arc-welding": {
+    *after(c) {
+      const near = adjacentTargets(c, true);
+      let pick = "on";
+      if (near.length && !c.g.allUpgradesActive(c.me)) {
+        pick = yield c.g.askChoice(c.me, "promptArcWelding", [
+          { value: "on", label: "gameUpgradeOn" },
+          { value: "hit", label: "gameArcHit" },
+        ]);
+      } else if (near.length) pick = "hit";
+      if (pick === "hit") {
+        for (const target of near) c.g.damage(target.owner, 1, target.fighter);
+      } else c.g.activateUpgrade(c.me);
+    },
+  },
+
+  "d-day": {
+    *after(c) {
+      c.g.gainAttackAction();
+      const already = c.g.allUpgradesActive(c.me);
+      while (c.g.activateUpgrade(c.me));
+      if (!already) return;
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+        c.g.damage(c.foe, 1, theirs);
+      }
+      if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 1, "hero");
+    },
+  },
+
+  overrun: {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      const trail = [];
+      yield* c.g.walk(c.me, c.me, 3, "promptMoveSpace", {
+        through: true,
+        fighter: "hero",
+        trail,
+      });
+      c.g.setFighter(c.me, previous);
+      const end = c.g.fighterSpace(c.me, "hero");
+      for (const foe of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, foe)) continue;
+        const space = c.g.fighterSpace(c.foe, foe);
+        if (space !== end && trail.includes(space)) c.g.damage(c.foe, 1, foe);
+      }
+    },
+  },
+
+  "we-can-do-it": {
+    *immediate(c) {
+      c.g.activateUpgrade(c.me);
+    },
   },
 
   "and-upon-his-brow-is-set-a-crown-of-flame": {

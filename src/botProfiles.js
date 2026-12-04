@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "rosie-the-riveter": {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["we-can-do-it", "d-day"],
+    boostHand: 3,
+  },
   hellboy: {
     style: BOT_STYLES.PRESSURE,
     keep: ["excalibur", "service-pistol", "right-hand-of-doom"],

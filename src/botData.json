@@ -3251,6 +3251,72 @@
       "lean": 9,
       "boostWill": 3,
       "uses": ["attack"]
+    },
+    "rosie-the-riveter:rapid-development": {
+      "importance": 6,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "rosie-the-riveter:e-award": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["scheme"]
+    },
+    "rosie-the-riveter:hasty-repairs": {
+      "importance": 5,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "rosie-the-riveter:full-metal": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "rosie-the-riveter:loose-lips-sink-ships": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "rosie-the-riveter:momentous-shift": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "rosie-the-riveter:technological-superiority": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "rosie-the-riveter:arc-welding": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "rosie-the-riveter:d-day": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "rosie-the-riveter:overrun": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "rosie-the-riveter:we-can-do-it": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -3287,6 +3353,10 @@
       "block": 5
     },
     "hellboy": {
+      "importance": 4,
+      "block": 5
+    },
+    "rosie-the-riveter": {
       "importance": 4,
       "block": 5
     }
@@ -3617,6 +3687,13 @@
       "refill": 4
     },
     "hellboy": {
+      "heroFocus": 7,
+      "aggro": 2,
+      "kidFear": 0.2,
+      "boostHand": 3,
+      "refill": 4
+    },
+    "rosie-the-riveter": {
       "heroFocus": 7,
       "aggro": 2,
       "kidFear": 0.2,

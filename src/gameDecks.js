@@ -557,6 +557,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-61",
+      name: "Rosie the Riveter Deck",
+      heroId: "rosie-the-riveter",
+      cardIds: allCards
+        .filter((card) => card.heroId === "rosie-the-riveter")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

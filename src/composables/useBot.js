@@ -370,9 +370,17 @@ export function useBot(options = {}) {
         space: state.space,
         hp: state.hp,
         max: state.maxHp || state.hp,
-        attack: data.attack,
+        attack: state.upgrades?.some(
+          (item) => item.id === "whizbang" && item.active,
+        )
+          ? "range"
+          : data.attack,
         reach: data.reach || 0,
-        move: data.move ?? 3,
+        move:
+          (data.move ?? 3) +
+          (state.upgrades?.some((item) => item.id === "merlin" && item.active)
+            ? 1
+            : 0),
       });
     }
     for (const kid of state.sidekicks || []) {
@@ -1800,6 +1808,7 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
+      case "promptMagnetronDraw":
       case "promptDetectiveDraw":
       case "promptTwoSteps":
       case "promptInventiveDraw":
@@ -1877,6 +1886,10 @@ export function useBot(options = {}) {
         return defenseBoostPointless(bot)
           ? "0"
           : String(Math.max(...values.map(Number)));
+      case "promptUpgradeToggle":
+        return has("on") ? "on" : prompt.choices[0].value;
+      case "promptArcWelding":
+        return has("on") ? "on" : prompt.choices[0].value;
       case "promptPancakes":
       case "promptPancakesSecond":
         if (myHp(bot) <= 10 && has("heal")) return "heal";

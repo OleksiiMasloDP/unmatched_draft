@@ -378,7 +378,11 @@ function inRange(player, mine = "hero", theirs = "hero") {
       const kid = kidOf(player, mine);
       const data = {
         ...hero(player),
-        attack: kid ? kid.attack : hero(player).attack,
+        attack: kid
+          ? kid.attack
+          : upgradeOn(player, "whizbang")
+            ? "range"
+            : hero(player).attack,
       };
       const reachDistance =
         mine === "hero"
@@ -1339,6 +1343,38 @@ const sourceCount = (player) =>
   (pl(player)?.discard || []).filter(
     (id) => cardEffects[getCard(id)?.key]?.source,
   ).length;
+const upgradeOn = (player, id) =>
+  Boolean(pl(player)?.upgrades?.some((item) => item.id === id && item.active));
+const upgradeCount = (player) =>
+  (pl(player)?.upgrades || []).filter((item) => item.active).length;
+
+function activateUpgrade(player) {
+  const row = pl(player)?.upgrades;
+  const item = row?.find((entry) => !entry.active);
+  if (!item) return false;
+  item.active = true;
+  log("logUpgradeOn", { player, upgrade: UPGRADE_NAMES[item.id] });
+  return true;
+}
+
+function deactivateUpgrade(player, quiet = false) {
+  const row = pl(player)?.upgrades;
+  const index = row ? row.findIndex((entry) => entry.active) : -1;
+  if (index === -1) return false;
+  const [item] = row.splice(index, 1);
+  item.active = false;
+  row.push(item);
+  if (!quiet) log("logUpgradeOff", { player, upgrade: UPGRADE_NAMES[item.id] });
+  return true;
+}
+
+const UPGRADE_NAMES = {
+  merlin: "Merlin Engine",
+  magnetron: "Cavity Magnetron",
+  fist: "Sedgley Fist Gun",
+  whizbang: "Whizbang",
+};
+
 const destinyCount = (player) =>
   (pl(player)?.discard || []).filter(
     (id) => cardEffects[getCard(id)?.key]?.destiny,
@@ -2845,6 +2881,12 @@ const api = {
   maneuveredThisTurn: (player) => Boolean(turnFlags.maneuvered[player]),
   sourceCount: (player) => sourceCount(player),
   destinyCount: (player) => destinyCount(player),
+  upgradeCount: (player) => upgradeCount(player),
+  allUpgradesActive: (player) =>
+    Boolean(pl(player)?.upgrades) &&
+    upgradeCount(player) === pl(player).upgrades.length,
+  activateUpgrade: (player) => activateUpgrade(player),
+  deactivateUpgrade: (player) => deactivateUpgrade(player),
   hellboyForm: (player) => (anungOn(player) ? "anung" : "detective"),
   setReckless: (player) => {
     turnFlags.reckless[player] = true;
@@ -3150,6 +3192,7 @@ function* startTurn() {
   if (hero(me).id === "hellboy" && pl(me).hp > 0 && game.phase === "play") {
     yield* hellboyStart(me);
   }
+  if (pl(me).upgrades && game.phase === "play") activateUpgrade(me);
   pl(me).paths = 0;
   if (hero(me).id === "john-henry" && pl(me).hp > 0 && game.phase === "play") {
     yield* summonTrack(me);
@@ -3472,6 +3515,14 @@ function* endTurn() {
   }
   if (
     game.phase === "play" &&
+    pl(me).upgrades &&
+    upgradeCount(me) === pl(me).upgrades.length
+  ) {
+    while (deactivateUpgrade(me, true));
+    log("logUpgradesReset", { player: me });
+  }
+  if (
+    game.phase === "play" &&
     ongoingIs(me, "unicorn-ally") &&
     pl(me).hand.length >= 5
   ) {
@@ -3621,7 +3672,9 @@ function* maneuverMoves(me, resume = null) {
           ? 5
           : fighter !== "hero" && hero(me).id === "ancient-leshen"
             ? 3
-            : hero(me).move) + boostSteps;
+            : hero(me).move) +
+        (fighter === "hero" && upgradeOn(me, "merlin") ? 1 : 0) +
+        boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
     stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size > 0;
@@ -4681,6 +4734,7 @@ function* attack(me, forced = null) {
           : 0)
       : 0;
   const wrath = patroclusDown(me) && combat.fighters[me] === "hero" ? 2 : 0;
+  const fist = combat.fighters[me] === "hero" && upgradeOn(me, "fist") ? 1 : 0;
   const crown =
     hero(me).id === "hellboy" && combat.fighters[me] === "hero" && anungOn(me)
       ? 2
@@ -4743,6 +4797,7 @@ function* attack(me, forced = null) {
     sting,
     heart,
     crown,
+    fist,
   ]) {
     if (n) extras[me].push({ name: heroPassiveName(me), n });
   }
@@ -4759,7 +4814,8 @@ function* attack(me, forced = null) {
     wrath +
     sting +
     heart +
-    crown;
+    crown +
+    fist;
   if (ignored[me]) combat.values[me] = 0;
   if (wished(me) && combat.cards[me]) {
     combat.values[me] = ignored[me] ? 0 : 4;
@@ -5053,6 +5109,18 @@ function* attack(me, forced = null) {
     });
   }
 
+  if (
+    game.phase === "play" &&
+    combat.fighters[me] === "hero" &&
+    upgradeOn(me, "magnetron") &&
+    pl(me).deck.length > 0 &&
+    (yield askConfirm(me, "promptMagnetronDraw"))
+  ) {
+    activeCard = "Cavity Magnetron";
+    draw(me, 1);
+    activeCard = null;
+  }
+
   for (const player of [me, foe]) {
     if (game.phase === "play" && ongoingIs(player, "unicorn-ally")) {
       activeCard = getCard(pl(player).ongoing).name;
@@ -5314,6 +5382,13 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       intuition: 0,
       ruse: deck.heroId === "george-washington" ? 4 : 0,
       stance: deck.heroId === "muhammad-ali" ? "float" : null,
+      upgrades:
+        deck.heroId === "rosie-the-riveter"
+          ? ["merlin", "magnetron", "fist", "whizbang"].map((id) => ({
+              id,
+              active: false,
+            }))
+          : null,
       nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),

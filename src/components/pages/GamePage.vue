@@ -847,6 +847,33 @@
               {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
             </span>
           </div>
+          <button
+            v-else-if="heroOf(player).id === 'rosie-the-riveter'"
+            type="button"
+            class="game-upgrades"
+            :title="t('gameUpgradesTitle')"
+            @click="upgradeView = player"
+          >
+            <span class="game-upgrades-head">
+              {{ t("gameUpgradesTitle") }}
+              <b>{{ upgradeCountOf(player) }}/4</b>
+            </span>
+            <span class="game-upgrades-row">
+              <img
+                v-for="item in game.players[player].upgrades || []"
+                :key="item.id"
+                class="game-upgrade"
+                :class="{ 'is-active': item.active }"
+                :src="
+                  'images/tokens/rosie_' +
+                  item.id +
+                  (item.active ? '_on' : '_off') +
+                  '.webp'
+                "
+                :alt="t('gameUpgrade_' + item.id)"
+              />
+            </span>
+          </button>
           <div
             v-else-if="heroOf(player).id === 'hellboy'"
             class="game-sidekick"
@@ -2075,6 +2102,52 @@
         </div>
       </div>
 
+      <div
+        v-if="upgradeView && game.players[upgradeView]?.upgrades"
+        class="game-modal"
+        @click.self="upgradeView = null"
+      >
+        <div class="game-modal-box is-upgrades">
+          <h3 class="game-modal-title">
+            {{ t("gameUpgradesTitle") }} · {{ playerTag(upgradeView) }}
+          </h3>
+          <p class="mulligan-note">{{ t("gameUpgradesNote") }}</p>
+          <div class="upgrades-big">
+            <div
+              v-for="(item, index) in game.players[upgradeView].upgrades"
+              :key="item.id"
+              class="upgrades-big-item"
+              :class="{ 'is-active': item.active }"
+            >
+              <span class="upgrades-big-pos">{{ index + 1 }}</span>
+              <img
+                :src="
+                  'images/tokens/rosie_' +
+                  item.id +
+                  (item.active ? '_on' : '_off') +
+                  '.webp'
+                "
+                :alt="t('gameUpgrade_' + item.id)"
+              />
+              <strong>{{ t("gameUpgrade_" + item.id) }}</strong>
+              <span class="upgrades-big-state">{{
+                t(item.active ? "gameUpgradeActive" : "gameUpgradeInactive")
+              }}</span>
+              <span class="upgrades-big-text">{{
+                t("gameUpgradeText_" + item.id)
+              }}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary action-btn"
+            @click="upgradeView = null"
+          >
+            {{ t("gameClose") }}
+          </button>
+        </div>
+      </div>
+
       <div v-if="game.phase === 'gearpick' && game.gearPick" class="game-modal">
         <div class="game-modal-box is-kidpick">
           <template v-if="gearPickMine">
@@ -2787,6 +2860,13 @@ const kidPickMine = computed(
     kidPickTurn.value !== null &&
     (!solo.value || kidPickTurn.value === meSeat.value),
 );
+
+const upgradeView = ref(null);
+
+function upgradeCountOf(player) {
+  return (game.players[player]?.upgrades || []).filter((item) => item.active)
+    .length;
+}
 
 function sourceCountOf(player) {
   return sourceCount(player);
@@ -4705,6 +4785,119 @@ function onResultAction() {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.game-upgrades {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.game-upgrades:hover {
+  border-color: #38bdf8;
+}
+
+.game-upgrades-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.game-upgrades-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.game-upgrade {
+  display: block;
+  width: 100%;
+  max-width: 64px;
+  margin: 0 auto;
+  aspect-ratio: 786 / 1024;
+  object-fit: contain;
+  opacity: 0.5;
+  filter: grayscale(0.6);
+}
+
+.game-upgrade.is-active {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+}
+
+.game-modal-box.is-upgrades {
+  max-width: 760px;
+}
+
+.upgrades-big {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.upgrades-big-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.upgrades-big-item.is-active {
+  opacity: 1;
+}
+
+.upgrades-big-item img {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 786 / 1024;
+  object-fit: contain;
+}
+
+.upgrades-big-pos {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.upgrades-big-state {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.upgrades-big-item.is-active .upgrades-big-state {
+  color: #38bdf8;
+}
+
+.upgrades-big-text {
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+
+@media (max-width: 640px) {
+  .upgrades-big {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .game-sidekick {

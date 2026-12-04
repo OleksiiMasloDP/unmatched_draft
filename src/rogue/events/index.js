@@ -45,6 +45,7 @@ import { ciriEvents } from "./heroes/ciri.js";
 import { hellboyEvents } from "./heroes/hellboy.js";
 import { pairEvents } from "./pairs.js";
 import { companionEvents } from "./companions.js";
+import { rosieEvents } from "./heroes/rosie.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -96,4 +97,5 @@ export const heroEvents = [
   ...hellboyEvents,
   ...pairEvents,
   ...companionEvents,
+  ...rosieEvents,
 ];
