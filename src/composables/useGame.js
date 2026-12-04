@@ -539,8 +539,19 @@ function* resurrectElektra(player) {
   target.discard = [];
   target.deck = shuffle([...target.deck, ...ids]);
   if (ids.length) log("logElektraShuffle", { player, n: ids.length });
-  const kids = target.away || [];
+  const kids = [
+    ...(target.away || []),
+    ...(target.fallen || []),
+    ...target.sidekicks.filter((kid) => kid.down),
+  ];
   target.away = [];
+  target.fallen = [];
+  target.sidekicks = target.sidekicks.filter((kid) => !kid.down);
+  for (const kid of kids) {
+    kid.down = false;
+    kid.hp = kid.maxHp;
+    kid.space = null;
+  }
   const used = new Set();
   for (const item of ["hero", ...kids]) {
     const busy = occupied();
