@@ -412,7 +412,7 @@ const modes = computed(() => [
 .pl-mode-art {
   position: relative;
   width: 100%;
-  height: 170px;
+  height: 200px;
   overflow: hidden;
 }
 
@@ -429,8 +429,8 @@ const modes = computed(() => [
 .pl-fan {
   position: absolute;
   left: 50%;
-  bottom: -64px;
-  width: 104px;
+  bottom: -8px;
+  width: 124px;
   border-radius: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
   transform-origin: 50% 190%;
