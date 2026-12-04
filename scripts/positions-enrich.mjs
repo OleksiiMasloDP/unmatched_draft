@@ -32,7 +32,7 @@ const load = (pos) => {
 };
 
 for (const pos of positions) {
-  if (pos.available) continue;
+  if (pos.available && pos.attacker !== undefined) continue;
   load(pos);
   const available = engine.availableActions(true);
   pos.available = ["attack", "scheme", "maneuver"].filter(
@@ -40,6 +40,7 @@ for (const pos of positions) {
   );
   pos.attackCards = [];
   pos.botCard = null;
+  pos.attacker = null;
   if (!available.attack) continue;
   engine.doAttack();
   let guard = 0;
@@ -48,6 +49,7 @@ for (const pos of positions) {
     if (prompt.player !== pos.seat) break;
     const reply = bots[pos.seat].preview(pos.seat)?.reply;
     if (prompt.title === "promptAttackCard") {
+      pos.attacker = engine.attackingFighter(pos.seat);
       const seen = new Set();
       pos.attackCards = prompt.options.filter((id) => {
         const key = getCard(id)?.key;

@@ -1026,6 +1026,13 @@ export function positionQuestions(positions = []) {
       .map((id) => cardById.get(id))
       .filter(Boolean);
     if (cards.length >= 2 && !(`poscard:${pos.id}` in done)) {
+      const attackerName =
+        (pos.attacker &&
+          pos.attacker !== "hero" &&
+          pos.players[pos.seat].sidekicks?.find(
+            (item) => item.id === pos.attacker,
+          )?.name) ||
+        hero?.name;
       list.push({
         id: `poscard:${pos.id}`,
         why: "card",
@@ -1034,8 +1041,8 @@ export function positionQuestions(positions = []) {
         hero,
         pos,
         bot: pos.botCard,
-        en: `${hero?.name} attacks. Which card?`,
-        ua: `${hero?.name} атакує. Якою картою?`,
+        en: `${attackerName} attacks. Which card?`,
+        ua: `${attackerName} атакує. Якою картою?`,
         options: cards.map((card) =>
           opt(card.key, card.name, card.name, "mid"),
         ),
