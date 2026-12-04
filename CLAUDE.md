@@ -17,7 +17,7 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 
 ## Preview-only features (not on prod)
 
-Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page, map rate page (/map-rate, link only, not in menu).
+Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page (/rate, link only, not in menu), map rate page (/map-rate, link only, not in menu).
 
 ## Tools
 

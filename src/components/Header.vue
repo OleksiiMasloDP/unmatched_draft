@@ -340,11 +340,6 @@ const nav = computed(() => {
           label: props.t("matchupsTitle"),
         },
         {
-          name: "rate",
-          icon: "matchups",
-          label: ua ? "Оцінка матчапів" : "Rate matchups",
-        },
-        {
           name: "leaderboard",
           icon: "heart",
           label: ua ? "Таблиці лідерів" : "Leaderboards",
