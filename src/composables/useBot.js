@@ -148,6 +148,8 @@ export function useBot(options = {}) {
     }
     const foeKey = game.players[other(seat)]?.heroId;
     const foeData = getHero(foeKey);
+    const foeNotes = store.heroes?.[foeKey] || {};
+    if (foeNotes.pressMe) result.aggro = (result.aggro ?? 1) * foeNotes.pressMe;
     if (foeData) {
       const side =
         foeData.attack === "range" ? edited.vsRanged : edited.vsMelee;
@@ -1513,6 +1515,7 @@ export function useBot(options = {}) {
       const combat = game.combat;
       const played = combat?.cardIds?.[bot] && getCard(combat.cardIds[bot]);
       const known = knowledge(bot);
+      let strike = null;
       if (played) {
         const value = Math.max(played.value ?? 0, combat.values?.[bot] ?? 0);
         const gain = options.reduce(
@@ -1535,6 +1538,7 @@ export function useBot(options = {}) {
           );
           if (target && value - guard >= target.hp) return [];
           if (foeCard && value + gain <= guard) return [];
+          if (foeCard && target) strike = { value, guard, target };
         }
       }
       const low = game.players[bot].hp <= 8;
@@ -1552,9 +1556,20 @@ export function useBot(options = {}) {
       if (!pool.length || hand < Math.min(need, profile.boostHand ?? need)) {
         return [];
       }
-      return [
-        pool.reduce((a, b) => (boostWorth(b) > boostWorth(a) ? b : a)).id,
-      ];
+      const pick = pool.reduce((a, b) =>
+        boostWorth(b) > boostWorth(a) ? b : a,
+      );
+      if (strike && weightsOf(bot).thinBoost !== false) {
+        const hurt = (total) =>
+          Math.min(Math.max(0, total - strike.guard), strike.target.hp);
+        const extra =
+          hurt(strike.value + (pick.boost ?? 0)) - hurt(strike.value);
+        const kills =
+          strike.value + (pick.boost ?? 0) - strike.guard >= strike.target.hp;
+        const precious = rate(pick).importance >= 5 || cardPower(pick) >= 3;
+        if (!kills && extra <= 1 && precious) return [];
+      }
+      return [pick.id];
     }
     if (title === "promptSchemeCard") {
       if (!options.length) return [];
@@ -2404,7 +2419,25 @@ export function useBot(options = {}) {
       const reachKill =
         foeHero &&
         attackers.some((card) => (card.value ?? 0) + 1 >= foeHero.hp);
-      if (left < 2 && !refill && guardShare >= 0.35 && !reachKill) {
+      const mineHero = fightersOf(bot).find((item) => item.isHero);
+      const smart = weightsOf(bot).guardSmart !== false;
+      const threatened =
+        !smart ||
+        !mineHero ||
+        fightersOf(other(bot)).some((foe) =>
+          [...reachSet(foe.space, foe.move)].some((spot) =>
+            canHit(foe, spot, mineHero.space),
+          ),
+        );
+      const foeShort = smart && handOf(other(bot)).length <= 3;
+      if (
+        left < 2 &&
+        !refill &&
+        guardShare >= 0.35 &&
+        !reachKill &&
+        threatened &&
+        !foeShort
+      ) {
         available.attack = false;
       }
     }
