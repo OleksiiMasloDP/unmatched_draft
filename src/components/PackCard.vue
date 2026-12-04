@@ -11,7 +11,8 @@
     }"
     @click="clickable && emit('select', card.id)"
   >
-    <div v-if="selected" class="pack-card-flag is-selected">✔</div>
+    <div v-if="order" class="pack-card-order">{{ order }}</div>
+    <div v-else-if="selected" class="pack-card-flag is-selected">✔</div>
     <div v-if="mark === 'keep'" class="pack-card-flag is-keep">
       {{ t("packMarkKeep") }}
     </div>
@@ -76,6 +77,10 @@ const props = defineProps({
   clickable: {
     type: Boolean,
     default: false,
+  },
+  order: {
+    type: Number,
+    default: 0,
   },
   mark: {
     type: String,
@@ -158,6 +163,25 @@ const text = computed(
 .pack-card.is-discard .pack-card-image img,
 .pack-card.is-discard .pack-card-body {
   filter: grayscale(0.8) brightness(0.55);
+}
+
+.pack-card-order {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
 }
 
 .pack-card-flag {

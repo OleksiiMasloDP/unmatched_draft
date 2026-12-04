@@ -70,6 +70,12 @@ export const gameLogText = {
     promptSwapFoeHero: "Choose which hero to swap spaces with",
     promptBlindBoost: "Blind boost: discard the top card of your deck?",
     promptBlindBoostTimes: "Blind boost: how many times?",
+    promptOrderTop: "Put these cards back on top of the deck",
+    promptOrderBottom: "Put these cards on the bottom of the deck",
+    gameOrderTopHint:
+      "Tap the cards in order: 1 becomes the top card of the deck. Tap again to undo.",
+    gameOrderBottomHint:
+      "Tap the cards in order: 1 becomes the very bottom card. Tap again to undo.",
     gameBlindNone: "Don't boost",
     gameBlindOnce: "Once",
     gameBlindTwice: "Twice",
@@ -271,6 +277,12 @@ export const gameLogText = {
     promptSwapFoeHero: "Оберіть, з яким героєм помінятися місцями",
     promptBlindBoost: "Сліпий буст: скинути верхню карту колоди?",
     promptBlindBoostTimes: "Сліпий буст: скільки разів?",
+    promptOrderTop: "Покладіть ці карти назад на верх колоди",
+    promptOrderBottom: "Покладіть ці карти під низ колоди",
+    gameOrderTopHint:
+      "Торкайтесь карт по черзі: 1 стане верхньою картою колоди. Повторний дотик скасовує.",
+    gameOrderBottomHint:
+      "Торкайтесь карт по черзі: 1 стане найнижчою картою колоди. Повторний дотик скасовує.",
     gameBlindNone: "Не бустити",
     gameBlindOnce: "Один раз",
     gameBlindTwice: "Двічі",

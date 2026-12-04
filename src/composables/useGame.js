@@ -1464,7 +1464,12 @@ const askSpace = (player, title, options) => ({
   options,
   boostOptions: [],
 });
-const askCards = (player, title, options, { min = 1, max = 1, skip } = {}) => ({
+const askCards = (
+  player,
+  title,
+  options,
+  { min = 1, max = 1, skip, ordered } = {},
+) => ({
   kind: "cards",
   player,
   title,
@@ -1472,6 +1477,7 @@ const askCards = (player, title, options, { min = 1, max = 1, skip } = {}) => ({
   min,
   max,
   skip: skip || "gameSkip",
+  ...(ordered ? { ordered } : {}),
 });
 const askChoice = (player, title, choices) => ({
   kind: "choice",

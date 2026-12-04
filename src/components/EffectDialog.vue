@@ -49,6 +49,15 @@
 
           <div v-if="prompt" class="fx-prompt">
             <div class="fx-prompt-title">{{ prompt.title }}</div>
+            <div v-if="prompt.ordered" class="fx-prompt-hint">
+              {{
+                t(
+                  prompt.ordered === "bottom"
+                    ? "gameOrderBottomHint"
+                    : "gameOrderTopHint",
+                )
+              }}
+            </div>
 
             <template v-if="prompt.kind === 'cards'">
               <div v-if="cards.length" class="fx-cards">
@@ -57,6 +66,7 @@
                   :key="option.id"
                   :card="option"
                   :selected="selection.includes(option.id)"
+                  :order="prompt.ordered ? selection.indexOf(option.id) + 1 : 0"
                   :clickable="mine"
                   @select="emit('toggle', $event)"
                 />
@@ -345,6 +355,13 @@ const waitText = computed(() =>
   border: 1px solid rgba(var(--color-info-rgb), 0.5);
   border-radius: 12px;
   background: rgba(var(--color-info-rgb), 0.08);
+}
+
+.fx-prompt-hint {
+  margin: -2px 0 8px;
+  color: var(--color-warning);
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
 .fx-prompt-title {

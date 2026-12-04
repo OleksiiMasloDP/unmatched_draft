@@ -1174,6 +1174,7 @@
             :card="card"
             :clickable="Boolean(handMode) && pickable(card.id)"
             :selected="selection.includes(card.id)"
+            :order="orderOf(card.id)"
             @select="onHandSelect"
           />
         </div>
@@ -1192,6 +1193,7 @@
               :card="card"
               :clickable="Boolean(handMode) && pickable(card.id)"
               :selected="selection.includes(card.id)"
+              :order="orderOf(card.id)"
               @select="onHandSelect"
             />
           </div>
@@ -1303,6 +1305,9 @@
                 />
                 {{ t(handPrompt.hint.key).replace("{n}", handPrompt.hint.n) }}
               </p>
+              <p v-if="handPrompt.ordered" class="game-hint hub-hint">
+                {{ t(orderHintKey(handPrompt)) }}
+              </p>
               <div class="hub-hand">
                 <PackCard
                   v-for="item in hubHandCards"
@@ -1311,6 +1316,7 @@
                   :class="{ 'is-off': !item.active }"
                   :card="item.card"
                   :selected="selection.includes(item.card.id)"
+                  :order="orderOf(item.card.id)"
                   :clickable="item.active"
                   @select="toggleSelection"
                 />
@@ -1335,6 +1341,9 @@
                 {{ promptTitle(blockingPrompt) }}
               </h3>
               <template v-if="blockingPrompt.kind === 'cards'">
+                <p v-if="blockingPrompt.ordered" class="game-hint">
+                  {{ t(orderHintKey(blockingPrompt)) }}
+                </p>
                 <div class="row g-2">
                   <div
                     v-for="card in promptCards"
@@ -1344,6 +1353,7 @@
                     <PackCard
                       :card="card"
                       :selected="selection.includes(card.id)"
+                      :order="orderOf(card.id)"
                       clickable
                       @select="toggleSelection"
                     />
@@ -3251,6 +3261,14 @@ function toggleSelection(cardId) {
   } else if (selection.value.length < prompt.max) {
     selection.value.push(cardId);
   }
+}
+
+const orderHintKey = (prompt) =>
+  prompt.ordered === "bottom" ? "gameOrderBottomHint" : "gameOrderTopHint";
+
+function orderOf(cardId) {
+  if (!blockingPrompt.value?.ordered) return 0;
+  return selection.value.indexOf(cardId) + 1;
 }
 
 function confirmCards() {

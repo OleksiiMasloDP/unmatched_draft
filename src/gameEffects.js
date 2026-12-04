@@ -356,6 +356,21 @@ function* placeInZone(c) {
   if (space) c.g.place(c.me, space);
 }
 
+function* arrangeCards(c, ids, where = "top") {
+  if (ids.length <= 1) return [...ids];
+  const picked = yield c.g.askCards(
+    c.me,
+    where === "top" ? "promptOrderTop" : "promptOrderBottom",
+    ids,
+    { min: ids.length, max: ids.length, ordered: where },
+  );
+  const valid =
+    Array.isArray(picked) &&
+    picked.length === ids.length &&
+    ids.every((id) => picked.includes(id));
+  return valid ? [...picked] : [...ids];
+}
+
 function* pickFoeFighter(c, targets, title = "promptAttackTarget") {
   if (!targets.length) return null;
   if (targets.length === 1) return targets[0];
@@ -1157,16 +1172,7 @@ export const cardEffects = {
       );
       c.g.discardDeckCard(c.foe, dropped);
       const rest = top.filter((id) => id !== dropped);
-      const order = [];
-      while (rest.length > 1) {
-        const [first] = yield c.g.askCards(c.me, "promptDeductionTop", rest, {
-          min: 1,
-          max: 1,
-        });
-        order.push(first);
-        rest.splice(rest.indexOf(first), 1);
-      }
-      order.push(...rest);
+      const order = yield* arrangeCards(c, rest, "top");
       c.g.reorderTop(c.foe, order.length, null, order);
     },
   },
@@ -1331,16 +1337,7 @@ export const cardEffects = {
       if (!top.length) return;
       for (const id of top) c.g.logRevealTop(c.me, id);
       const rest = [...top];
-      const order = [];
-      while (rest.length > 1) {
-        const [first] = yield c.g.askCards(c.me, "promptDeductionTop", rest, {
-          min: 1,
-          max: 1,
-        });
-        order.push(first);
-        rest.splice(rest.indexOf(first), 1);
-      }
-      order.push(...rest);
+      const order = yield* arrangeCards(c, rest, "top");
       c.g.reorderTop(c.foe, top.length, null, order);
     },
   },
@@ -2060,17 +2057,8 @@ export const cardEffects = {
         max: 1,
       });
       const rest = top.filter((id) => id !== keep);
-      const order = [];
-      while (rest.length > 1) {
-        const [next] = yield c.g.askCards(c.me, "promptResearchBottom", rest, {
-          min: 1,
-          max: 1,
-        });
-        order.push(next || rest[0]);
-        rest.splice(rest.indexOf(next || rest[0]), 1);
-      }
-      order.push(...rest);
-      c.g.arrangeTop(c.me, n, keep || top[0], order);
+      const order = yield* arrangeCards(c, rest, "bottom");
+      c.g.arrangeTop(c.me, n, keep || top[0], [...order].reverse());
     },
   },
 
@@ -4480,12 +4468,12 @@ export const cardEffects = {
         min: 0,
         max: Math.min(2, hand.length),
         skip: "gameSkip",
+        ordered: "bottom",
       });
-      for (const id of (ids || [])
+      const chosen = (ids || [])
         .filter((item) => hand.includes(item))
-        .slice(0, 2)) {
-        c.g.putOnDeckBottom(c.me, id);
-      }
+        .slice(0, 2);
+      for (const id of [...chosen].reverse()) c.g.putOnDeckBottom(c.me, id);
     },
   },
 
@@ -6911,16 +6899,7 @@ export const cardEffects = {
         max: 1,
       });
       const rest = top.filter((id) => id !== bottom);
-      const order = [];
-      while (rest.length > 1) {
-        const [first] = yield c.g.askCards(c.me, "promptDeductionTop", rest, {
-          min: 1,
-          max: 1,
-        });
-        order.push(first);
-        rest.splice(rest.indexOf(first), 1);
-      }
-      order.push(...rest);
+      const order = yield* arrangeCards(c, rest, "top");
       c.g.reorderTop(c.foe, top.length, bottom, order);
     },
   },
@@ -7083,8 +7062,9 @@ export const cardEffects = {
         min: count,
         max: count,
         skip: "gameSkip",
+        ordered: "top",
       });
-      for (const id of [...ids].reverse()) c.g.putOnDeckTop(c.me, id);
+      for (const id of [...(ids || [])].reverse()) c.g.putOnDeckTop(c.me, id);
     },
   },
 
@@ -8287,16 +8267,7 @@ export const cardEffects = {
         max: take,
       });
       const rest = top.filter((id) => !picked.includes(id));
-      const order = [];
-      while (rest.length > 1) {
-        const [first] = yield c.g.askCards(c.me, "promptProphecyOrder", rest, {
-          min: 1,
-          max: 1,
-        });
-        order.push(first);
-        rest.splice(rest.indexOf(first), 1);
-      }
-      order.push(...rest);
+      const order = yield* arrangeCards(c, rest, "top");
       c.g.prophecyTake(c.me, picked, order);
     },
   },
