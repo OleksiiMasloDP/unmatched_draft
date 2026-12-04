@@ -682,6 +682,34 @@ export function useBot(options = {}) {
     return bonus;
   };
 
+  const attackerName = (bot) => {
+    const state = toRaw(game).players[bot];
+    if (!state) return "";
+    const data = getHero(state.heroId);
+    const id = engine.attackingFighter?.(bot) ?? "hero";
+    if (id === "hero")
+      return (data?.name || "").split("&")[0].trim().toLowerCase();
+    const kid = (state.sidekicks || []).find((item) => item.id === id);
+    return (kid?.name || data?.sidekick?.name || "").toLowerCase();
+  };
+
+  const effectFire = (card, bot, guard, boost) => {
+    const text = textOf(card);
+    if (!/:/.test(text)) return 0;
+    let fire = 0.3 + effectBonus(card, bot);
+    const who = /if ([a-z .&'-]+?) played this card/.exec(text);
+    if (who) {
+      const name = attackerName(bot);
+      const key = who[1].trim().split(" ").pop();
+      if (name && !name.includes(key)) return -0.5;
+    }
+    const needsWin = /if you won|if you win|won the combat|if you dealt/.test(
+      text,
+    );
+    if (needsWin && (card.value ?? 0) + boost <= guard) fire *= 0.2;
+    return fire * (1 - 0.7 * foeCancel(bot));
+  };
+
   const bestMoveGain = (bot, steps) => {
     const turtle = plan(bot).turtle;
     let total = 0;
@@ -1332,6 +1360,19 @@ export function useBot(options = {}) {
       }
       const spareVersatile = weightsOf(bot).keepVersatile ?? 0;
       const keepWeight = weightsOf(bot).keepImportant ?? 0.2;
+      const fireOn = weightsOf(bot).effectFire !== false;
+      const knownGuard = knowledge(bot);
+      const guardNow = knownGuard.size
+        ? knownGuard.defense + knownGuard.boost * 0.5
+        : 0;
+      const spareBoost = handOf(bot).reduce(
+        (top, card) => Math.max(top, card.boost ?? 0),
+        0,
+      );
+      const effectScore = (card) =>
+        fireOn
+          ? effectFire(card, bot, guardNow, spareBoost) * 0.8
+          : effectBonus(card, bot) * 0.5;
       const versatileCost = (card) =>
         card.type === "versatile" ? spareVersatile : 0;
       const sorted = [...options].sort(
@@ -1339,11 +1380,11 @@ export function useBot(options = {}) {
           versatileCost(a) -
           versatileCost(b) +
           attackPower(b) +
-          effectBonus(b, bot) * 0.5 -
+          effectScore(b) -
           (rate(b).importance - 5) * keepWeight +
           playBias(b, bot) -
           (attackPower(a) +
-            effectBonus(a, bot) * 0.5 -
+            effectScore(a) -
             (rate(a).importance - 5) * keepWeight +
             playBias(a, bot)),
       );
@@ -1359,6 +1400,7 @@ export function useBot(options = {}) {
           return [sorted[sorted.length - 1].id];
         }
         const loss = (card) =>
+          (fireOn ? -effectFire(card, bot, guard, spareBoost) * 0.8 : 0) +
           cardPower(card) * 0.3 +
           Math.max(0, rate(card).importance - 5) * 0.5 +
           (card.type === "versatile" ? 3 : 0) +

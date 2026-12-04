@@ -6271,6 +6271,7 @@ export function useGame() {
     forceEndTurn,
     importBattle,
     previewValue,
+    attackingFighter: (player) => cur[player],
     startRogueBattle,
     chooseDeck,
     resetGame,
