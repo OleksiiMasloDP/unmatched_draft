@@ -8,6 +8,7 @@ const FormatEditor = () => import("./components/pages/FormatEditor.vue");
 const PackDraftPage = () => import("./components/pages/PackDraftPage.vue");
 const GamePage = () => import("./components/pages/GamePage.vue");
 const RoguePage = () => import("./components/pages/RoguePage.vue");
+const PlayPage = () => import("./components/pages/PlayPage.vue");
 const MapEditor = () => import("./components/pages/MapEditor.vue");
 const HomePage = () => import("./components/pages/HomePage.vue");
 const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
@@ -44,6 +45,7 @@ export const routes = [
     name: "pack-draft",
     component: PackDraftPage,
   },
+  { path: "/play", name: "play", component: PlayPage },
   { path: "/game", name: "game", component: GamePage },
   { path: "/roguelike", name: "rogue", component: RoguePage },
   {

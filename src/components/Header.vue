@@ -35,6 +35,7 @@
             v-if="entry.type === 'link'"
             :to="{ name: entry.name }"
             class="desk-link"
+            :class="{ 'is-current': entry.also?.includes(route.name) }"
             @click="closeAll"
           >
             <svg
@@ -186,7 +187,10 @@
               <router-link
                 :to="{ name: item.name }"
                 class="menu-item"
-                :class="{ 'is-nested': entry.type === 'menu' }"
+                :class="{
+                  'is-nested': entry.type === 'menu',
+                  'is-current': item.also?.includes(route.name),
+                }"
                 @click="isMenuOpen = false"
               >
                 <svg
@@ -340,35 +344,20 @@ const nav = computed(() => {
           icon: "matchups",
           label: ua ? "Оцінка матчапів" : "Rate matchups",
         },
-      ],
-    },
-    {
-      type: "menu",
-      id: "play",
-      icon: "play",
-      label: ua ? "Грати" : "Play",
-      items: [
-        {
-          name: "pack-draft",
-          icon: "pack",
-          label: props.t("packDraftTitle"),
-        },
-        {
-          name: "game",
-          icon: "game",
-          label: props.t("gameTitle"),
-        },
-        {
-          name: "rogue",
-          icon: "game",
-          label: props.t("rogueTitle"),
-        },
         {
           name: "leaderboard",
           icon: "heart",
           label: ua ? "Таблиці лідерів" : "Leaderboards",
         },
       ],
+    },
+    {
+      type: "link",
+      id: "play",
+      name: "play",
+      icon: "play",
+      label: ua ? "Грати" : "Play",
+      also: ["game", "pack-draft", "rogue"],
     },
   ];
 });
@@ -607,7 +596,8 @@ onBeforeUnmount(() => {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.menu-item.router-link-active {
+.menu-item.router-link-active,
+.menu-item.is-current {
   color: #4f7cff;
 }
 
@@ -778,6 +768,7 @@ onBeforeUnmount(() => {
     color: #f1f5f9;
   }
   .desk-link.router-link-active,
+  .desk-link.is-current,
   .desk-menu.is-current > .desk-trigger {
     color: #4f7cff;
     background: rgba(79, 124, 255, 0.12);
