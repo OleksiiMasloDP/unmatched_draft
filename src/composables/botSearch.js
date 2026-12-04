@@ -45,6 +45,8 @@ export const DEFAULT_WEIGHTS = {
   taught: true,
   handPlan: 6,
   dig: 2,
+  schemeStrict: true,
+  schemeMin: 2,
   rounds: 1,
 };
 
