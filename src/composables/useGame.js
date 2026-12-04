@@ -4356,10 +4356,22 @@ function* attack(me, forced = null) {
       }
     }
     const blind = effect?.blindBoost?.(context(player, card, combat)) || 0;
-    for (let i = 0; card && !combat.canceled[player] && i < blind; i++) {
+    const most = Math.min(blind, pl(player).deck.length);
+    let times = 0;
+    if (card && !combat.canceled[player] && most > 1) {
+      const pick = yield askChoice(player, "promptBlindBoostTimes", [
+        { value: "0", label: "gameBlindNone" },
+        ...Array.from({ length: most }, (_, index) => ({
+          value: String(index + 1),
+          label: index ? "gameBlindTwice" : "gameBlindOnce",
+        })),
+      ]);
+      times = Math.max(0, Math.min(most, Number(pick) || 0));
+    } else if (card && !combat.canceled[player] && most === 1) {
+      times = (yield askConfirm(player, "promptBlindBoost")) ? 1 : 0;
+    }
+    for (let i = 0; i < times; i++) {
       if (!pl(player).deck.length) break;
-      const ok = yield askConfirm(player, "promptBlindBoost");
-      if (!ok) break;
       const id = pl(player).deck.shift();
       pl(player).discard.push(id);
       const boostCard = getCard(id);

@@ -1858,6 +1858,10 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptBlindBoostTimes":
+        return defenseBoostPointless(bot)
+          ? "0"
+          : String(Math.max(...values.map(Number)));
       case "promptBackupPlan":
         return myHp(bot) <= 4 && has("health") ? "health" : "draw";
       case "promptElementary":
