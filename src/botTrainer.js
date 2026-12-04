@@ -996,6 +996,7 @@ export function positionQuestions(positions = []) {
       const blocked = schemeInHand && !actions.includes("scheme");
       list.push({
         id: `pos:${pos.id}`,
+        why: "action",
         noteEn: blocked
           ? "The schemes in hand can't be played right now: they belong to another fighter (another form, or a defeated sidekick)."
           : "",
@@ -1027,7 +1028,7 @@ export function positionQuestions(positions = []) {
     if (cards.length >= 2 && !(`poscard:${pos.id}` in done)) {
       list.push({
         id: `poscard:${pos.id}`,
-        why: true,
+        why: "card",
         kind: "position",
         heroes: pos.heroes,
         hero,

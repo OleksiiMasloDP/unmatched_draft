@@ -115,7 +115,7 @@
           <p class="bt-why-q">{{ L.whyQ }}</p>
           <div class="bt-why-chips">
             <button
-              v-for="item in whyList"
+              v-for="item in whyOptions"
               :key="item.value"
               type="button"
               class="bt-chip"
@@ -259,7 +259,7 @@ const dict = {
     kind_matchup: "Matchups",
     kind_position: "Positions",
     kind_plan: "Game plans",
-    whyQ: "Why this card?",
+    whyQ: "Why this choice?",
     whySkip: "Skip",
     movesInfo:
       "Your own moves in local games (vs the bot or hot-seat) are saved in this browser. Download the file and send it over: the bot learns from what you actually did. Downloading clears the saved moves.",
@@ -296,7 +296,7 @@ const dict = {
     kind_matchup: "Матчапи",
     kind_position: "Позиції",
     kind_plan: "Плани на гру",
-    whyQ: "Чому саме ця карта?",
+    whyQ: "Чому саме так?",
     whySkip: "Пропустити",
     movesInfo:
       "Ваші ходи в локальних іграх (проти бота чи вдвох за одним пристроєм) зберігаються в цьому браузері. Завантажте файл і надішліть: бот вчиться на тому, що ви справді зробили. Після завантаження збережені ходи очищаються.",
@@ -484,7 +484,7 @@ const pick = (value) => {
   if (history.value.length > 30) history.value.shift();
   streak.value = value === "skip" ? streak.value : streak.value + 1;
   if (current.value.why && value !== "skip") {
-    whyFor.value = { id: current.value.id, value };
+    whyFor.value = { id: current.value.id, value, kind: current.value.why };
     return;
   }
   const index = current.value.options.findIndex((item) => item.value === value);
@@ -500,6 +500,63 @@ const pick = (value) => {
 };
 
 const whyFor = ref(null);
+const ACTION_WHY = {
+  attack: [
+    { value: "hit", en: "Deal damage", ua: "Нанести урон" },
+    { value: "kill", en: "Finish a fighter", ua: "Добити бійця" },
+    {
+      value: "drain",
+      en: "Make them spend defense",
+      ua: "Змусити витратити захист",
+    },
+    {
+      value: "effect",
+      en: "The attack card's effect",
+      ua: "Ефект карти атаки",
+    },
+    { value: "first", en: "Strike before they do", ua: "Вдарити першим" },
+  ],
+  scheme: [
+    { value: "effect", en: "Strong scheme effect", ua: "Сильний ефект схеми" },
+    { value: "draw", en: "Draws cards", ua: "Добір карт" },
+    { value: "action", en: "Extra action", ua: "Додаткова дія" },
+    { value: "move", en: "Movement", ua: "Переміщення" },
+    { value: "damage", en: "Damage or healing", ua: "Урон чи лікування" },
+    {
+      value: "combo",
+      en: "Combo with other cards",
+      ua: "Комбо з іншими картами",
+    },
+  ],
+  maneuver: [
+    { value: "draw", en: "Need cards", ua: "Потрібні карти" },
+    { value: "close", en: "Get closer", ua: "Підійти ближче" },
+    { value: "escape", en: "Get out of reach", ua: "Відійти з-під удару" },
+    {
+      value: "setup",
+      en: "Position for next turn",
+      ua: "Позиція на наступний хід",
+    },
+    {
+      value: "keep",
+      en: "Keep my hand, don't spend",
+      ua: "Бережу руку, не витрачаю",
+    },
+    {
+      value: "nothing",
+      en: "Nothing better to do",
+      ua: "Нічого кращого немає",
+    },
+  ],
+};
+const whyOptions = computed(() => {
+  if (!whyFor.value) return [];
+  const other = { value: "other", en: "Other", ua: "Інше" };
+  if (whyFor.value.kind === "action") {
+    return [...(ACTION_WHY[whyFor.value.value] || []), other];
+  }
+  return whyList;
+});
 const whyList = [
   { value: "damage", en: "More damage", ua: "Більше урону" },
   { value: "effect", en: "Its effect", ua: "Ефект карти" },
