@@ -145,7 +145,9 @@ export function buildSeoModel({ characters, matchups, maps }) {
   const heroByNorm = new Map(heroes.map((hero) => [normName(hero.name), hero]));
   const heroRef = (name) => {
     const hero = heroByNorm.get(normName(name));
-    return hero ? { name: hero.name, slug: hero.slug } : { name, slug: null };
+    return hero
+      ? { name: hero.name, slug: hero.slug, image: hero.image, elo: hero.elo }
+      : { name, slug: null };
   };
 
   for (const hero of heroes) {
@@ -166,7 +168,8 @@ export function buildSeoModel({ characters, matchups, maps }) {
   for (const entry of matchups) {
     const a = heroByNorm.get(normName(entry.a));
     const b = heroByNorm.get(normName(entry.b));
-    if (a && b) {
+    if (a && b && a !== b) {
+      if (a.matchups.some((m) => m.slug === b.slug)) continue;
       a.matchups.push({ name: b.name, slug: b.slug, winrate: entry.winrate_a });
       b.matchups.push({
         name: a.name,
@@ -191,14 +194,20 @@ export function heroContent(model, hero, guide, lang = "en") {
   const vars = { name: hero.name, set: hero.set, elo: hero.elo };
   const blocks = [];
   const intro = [
-    tt(key, "heroIntro", { ...vars, rank: hero.rank, total: model.heroes.length }),
+    tt(key, "heroIntro", {
+      ...vars,
+      rank: hero.rank,
+      total: model.heroes.length,
+    }),
   ];
-  if (guide?.style?.[key]) intro.push(tt(key, "style", { style: guide.style[key] }));
+  if (guide?.style?.[key])
+    intro.push(tt(key, "style", { style: guide.style[key] }));
   if (guide?.complexity) {
     intro.push(tt(key, "complexity", { n: guide.complexity }));
   }
 
-  const list = (h2, items) => items.length && blocks.push({ kind: "list", h2, items });
+  const list = (h2, items) =>
+    items.length && blocks.push({ kind: "list", h2, items });
   const paras = (h2, items) =>
     items?.length && blocks.push({ kind: "paragraphs", h2, items });
 
@@ -211,31 +220,54 @@ export function heroContent(model, hero, guide, lang = "en") {
       h2: tt(key, "keyCards"),
       items: guide.keyCards.map((card) => ({
         src: `images/cards/${hero.name}/${card.image}`,
-        alt: tt(key, "cardsAlt", { card: humanize(card.image), name: hero.name }),
+        alt: tt(key, "cardsAlt", {
+          card: humanize(card.image),
+          name: hero.name,
+        }),
         text: humanize(card.image),
       })),
     });
   }
 
+  const tiles = (h2, items, tile, tone) =>
+    items.length && blocks.push({ kind: "list", h2, items, tile, tone });
   const mapItems = (maps) =>
-    maps.map((map) => ({ text: map.name, path: `/maps/${map.slug}` }));
-  list(tt(key, "bestMaps", vars), mapItems(hero.maps.favored));
-  list(tt(key, "worstMaps", vars), mapItems(hero.maps.disfavored));
+    maps.map((map) => ({
+      text: map.name,
+      path: `/maps/${map.slug}`,
+      image: model.mapBySlug.get(map.slug)?.image || null,
+    }));
+  tiles(tt(key, "bestMaps", vars), mapItems(hero.maps.favored), "map", "good");
+  tiles(
+    tt(key, "worstMaps", vars),
+    mapItems(hero.maps.disfavored),
+    "map",
+    "bad",
+  );
 
   const ranked = [...hero.matchups].sort((x, y) => y.winrate - x.winrate);
   const matchItem = (m) => ({
     text: m.name,
     path: m.slug ? `/heroes/${m.slug}` : null,
     note: tt(key, "winrate", { n: m.winrate }),
+    image: model.heroBySlug.get(m.slug)?.image || null,
+    value: m.winrate,
   });
-  list(tt(key, "bestMatchups"), ranked.slice(0, 6).map(matchItem));
-  list(
+  tiles(
+    tt(key, "bestMatchups"),
+    ranked.slice(0, 6).map(matchItem),
+    "matchup",
+    "good",
+  );
+  tiles(
     tt(key, "worstMatchups"),
     ranked
       .slice(-6)
       .reverse()
       .filter((m) => m.winrate < 50)
       .map(matchItem),
+    "matchup",
+    "bad",
   );
 
   const tips = guide?.matchups ? Object.entries(guide.matchups) : [];
@@ -245,19 +277,30 @@ export function heroContent(model, hero, guide, lang = "en") {
       h2: tt(key, "matchupTips"),
       items: tips.flatMap(([opponent, data]) => {
         const lines = data?.tips?.[key] || [];
-        return lines.map((line, index) => (index === 0 ? `${opponent}: ${line}` : line));
+        return lines.map((line, index) =>
+          index === 0 ? `${opponent}: ${line}` : line,
+        );
       }),
     });
   }
 
-  list(
+  tiles(
     tt(key, "sameSet", vars),
     model.heroes
       .filter((other) => other.set === hero.set && other.slug !== hero.slug)
-      .map((other) => ({ text: other.name, path: `/heroes/${other.slug}` })),
+      .map((other) => ({
+        text: other.name,
+        path: `/heroes/${other.slug}`,
+        image: other.image,
+        note: tt(key, "elo", { n: other.elo }),
+      })),
+    "hero",
   );
 
-  const mapNames = hero.maps.favored.slice(0, 2).map((m) => m.name).join(", ");
+  const mapNames = hero.maps.favored
+    .slice(0, 2)
+    .map((m) => m.name)
+    .join(", ");
   return {
     path: `/heroes/${hero.slug}`,
     title: clip(tt(key, "heroTitle", vars), 70),
@@ -268,9 +311,20 @@ export function heroContent(model, hero, guide, lang = "en") {
         (guide ? tt(key, "heroDescGuide") : "") +
         ".",
     ),
-    h1: key === "ua" ? `${hero.name}: гайд на героя Unmatched` : `${hero.name}: Unmatched hero guide`,
+    h1:
+      key === "ua"
+        ? `${hero.name}: гайд на героя Unmatched`
+        : `${hero.name}: Unmatched hero guide`,
     intro: intro.join(" "),
     image: { src: hero.image, alt: tt(key, "heroAlt", vars) },
+    meta: {
+      set: hero.set,
+      elo: hero.elo,
+      rank: hero.rank,
+      total: model.heroes.length,
+      style: guide?.style?.[key] || "",
+      complexity: guide?.complexity || 0,
+    },
     blocks,
   };
 }
@@ -282,37 +336,56 @@ export function mapContent(model, map, lang = "en") {
   const heroItems = (names) =>
     (names || []).map((name) => {
       const ref = model.heroRef(name);
-      return { text: ref.name, path: ref.slug ? `/heroes/${ref.slug}` : null };
+      return {
+        text: ref.name,
+        path: ref.slug ? `/heroes/${ref.slug}` : null,
+        image: ref.image || null,
+        note: ref.elo ? tt(key, "elo", { n: ref.elo }) : "",
+      };
     });
   const favored = heroItems(map.favoredBy);
   const neutral = heroItems(map.neutralTo);
   const disfavored = heroItems(map.disfavoredBy);
   const blocks = [];
-  const list = (h2, items) => items.length && blocks.push({ kind: "list", h2, items });
-  list(tt(key, "favored", vars), favored);
-  list(tt(key, "neutral", vars), neutral);
-  list(tt(key, "disfavored", vars), disfavored);
-  list(
+  const tiles = (h2, items, tile, tone) =>
+    items.length && blocks.push({ kind: "list", h2, items, tile, tone });
+  tiles(tt(key, "favored", vars), favored, "hero", "good");
+  tiles(tt(key, "neutral", vars), neutral, "hero");
+  tiles(tt(key, "disfavored", vars), disfavored, "hero", "bad");
+  tiles(
     tt(key, "sameSetMaps", vars),
     model.maps
       .filter((other) => other.set === map.set && other.slug !== map.slug)
-      .map((other) => ({ text: other.name, path: `/maps/${other.slug}` })),
+      .map((other) => ({
+        text: other.name,
+        path: `/maps/${other.slug}`,
+        image: other.image,
+      })),
+    "map",
   );
   const names = (items) =>
-    items.slice(0, 3).map((item) => item.text).join(", ");
+    items
+      .slice(0, 3)
+      .map((item) => item.text)
+      .join(", ");
   return {
     path: `/maps/${map.slug}`,
     title: clip(tt(key, "mapTitle", vars), 70),
     description: clip(
       tt(key, "mapDesc", {
         ...vars,
-        good: favored.length ? tt(key, "mapDescList", { list: names(favored) }) : "",
+        good: favored.length
+          ? tt(key, "mapDescList", { list: names(favored) })
+          : "",
         bad: disfavored.length
           ? tt(key, "mapDescList", { list: names(disfavored) })
           : "",
       }),
     ),
-    h1: key === "ua" ? `Мапа ${map.name} в Unmatched` : `${map.name} map in Unmatched`,
+    h1:
+      key === "ua"
+        ? `Мапа ${map.name} в Unmatched`
+        : `${map.name} map in Unmatched`,
     intro: tt(key, "mapIntro", {
       ...vars,
       f: favored.length,
@@ -320,6 +393,12 @@ export function mapContent(model, map, lang = "en") {
       d: disfavored.length,
     }),
     image: { src: map.image, alt: tt(key, "mapAlt", vars) },
+    meta: {
+      set: map.set,
+      favored: favored.length,
+      neutral: neutral.length,
+      disfavored: disfavored.length,
+    },
     blocks,
   };
 }
@@ -346,10 +425,13 @@ export function heroesHubContent(model, lang = "en") {
     blocks: groupedBySet(sorted).map(([set, heroes]) => ({
       kind: "list",
       h2: set,
+      tile: "hero",
       items: heroes.map((hero) => ({
         text: hero.name,
         path: `/heroes/${hero.slug}`,
         note: tt(key, "elo", { n: hero.elo }),
+        image: hero.image,
+        value: hero.elo,
       })),
     })),
   };
@@ -367,7 +449,14 @@ export function mapsHubContent(model, lang = "en") {
     blocks: groupedBySet(sorted).map(([set, maps]) => ({
       kind: "list",
       h2: set,
-      items: maps.map((map) => ({ text: map.name, path: `/maps/${map.slug}` })),
+      tile: "map",
+      items: maps.map((map) => ({
+        text: map.name,
+        path: `/maps/${map.slug}`,
+        image: map.image,
+        good: (map.favoredBy || []).length,
+        bad: (map.disfavoredBy || []).length,
+      })),
     })),
   };
 }
@@ -408,7 +497,10 @@ export function contentToHtml(content, siteUrl, linkBase = siteUrl) {
     } else {
       parts.push(
         `<ul>${block.items
-          .map((item) => `<li>${link(item)}${item.note ? ` - ${esc(item.note)}` : ""}</li>`)
+          .map(
+            (item) =>
+              `<li>${link(item)}${item.note ? ` - ${esc(item.note)}` : ""}</li>`,
+          )
           .join("")}</ul>`,
       );
     }
