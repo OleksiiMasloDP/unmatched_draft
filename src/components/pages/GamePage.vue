@@ -5279,8 +5279,10 @@ function onResultAction() {
   margin: 12px 0 16px;
 }
 .lookpick-token {
-  width: 96px;
-  height: 96px;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
@@ -5303,6 +5305,7 @@ function onResultAction() {
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   border-radius: 50%;
   backface-visibility: hidden;
 }
