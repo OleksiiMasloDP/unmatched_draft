@@ -1574,7 +1574,7 @@ export const packDraftHeroes = [
       hp: 1,
       attack: "melee",
       image: "images/kakodaemon.webp",
-      images: ["images/kakodaemon.webp", "images/kakodaemon.webp"],
+      images: ["images/kakodaemon.webp", "images/kakodaemon_2.webp"],
       summon: true,
       count: 2,
       start: 0,
@@ -1643,7 +1643,6 @@ const CARD_IMAGES = {
   },
   pandora: {
     dir: "Pandora",
-    cover: false,
     files: {
       zeuss_mischief: "scheme",
       forged_by_hephaestus: "scheme",
