@@ -32,12 +32,31 @@ const load = (pos) => {
 };
 
 for (const pos of positions) {
-  if (pos.available && pos.attacker !== undefined) continue;
+  if (pos.available && pos.schemeCards !== undefined) continue;
   load(pos);
   const available = engine.availableActions(true);
   pos.available = ["attack", "scheme", "maneuver"].filter(
     (name) => available[name],
   );
+  pos.schemeCards = [];
+  pos.botScheme = null;
+  if (available.scheme) {
+    engine.doScheme();
+    const prompt = game.prompt;
+    if (prompt?.title === "promptSchemeCard" && prompt.player === pos.seat) {
+      const seen = new Set();
+      pos.schemeCards = prompt.options.filter((id) => {
+        const key = getCard(id)?.key;
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      const reply = bots[pos.seat].preview(pos.seat)?.reply;
+      const pick = Array.isArray(reply) ? reply[0] : null;
+      pos.botScheme = pick ? getCard(pick)?.key : null;
+    }
+    load(pos);
+  }
   pos.attackCards = [];
   pos.botCard = null;
   pos.attacker = null;
@@ -73,5 +92,9 @@ writeFileSync(
   JSON.stringify(positions.map(({ snapshot, ...rest }) => rest)),
 );
 const withCards = positions.filter((pos) => pos.attackCards.length >= 2);
-console.log(positions.length, withCards.length);
+console.log(
+  positions.length,
+  withCards.length,
+  positions.filter((pos) => pos.schemeCards.length >= 2).length,
+);
 process.exit(0);

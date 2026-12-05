@@ -436,6 +436,19 @@ const next = () => {
     return;
   }
   const last = history.value[history.value.length - 1];
+  const chosen_ = last && trainer.answers[last.id];
+  const follow =
+    last?.id?.startsWith("pos:") &&
+    { attack: "poscard:", scheme: "posscheme:" }[chosen_];
+  const followUp =
+    follow &&
+    bank.value.find(
+      (item) => item.id === follow + last.id.slice(4) && open(item),
+    );
+  if (followUp) {
+    current.value = followUp;
+    return;
+  }
   const sameCard =
     last?.card &&
     source.find(
@@ -567,6 +580,7 @@ const whyOptions = computed(() => {
   if (whyFor.value.kind === "action") {
     return [...(ACTION_WHY[whyFor.value.value] || []), other];
   }
+  if (whyFor.value.kind === "scheme") return schemeWhy;
   return whyList;
 });
 const whyList = [
@@ -577,6 +591,15 @@ const whyList = [
   { value: "cancel", en: "Fear of a cancel", ua: "Боюся відміни" },
   { value: "save", en: "Saving a better card", ua: "Бережу кращу карту" },
   { value: "guard", en: "Keeping defenses", ua: "Бережу захист" },
+  { value: "other", en: "Other", ua: "Інше" },
+];
+const schemeWhy = [
+  { value: "effect", en: "Stronger effect", ua: "Сильніший ефект" },
+  { value: "draw", en: "Draws cards", ua: "Добір карт" },
+  { value: "move", en: "Movement", ua: "Переміщення" },
+  { value: "damage", en: "Damage or healing", ua: "Урон чи лікування" },
+  { value: "timing", en: "Right moment for it", ua: "Саме час для неї" },
+  { value: "save", en: "Saving the other one", ua: "Бережу іншу" },
   { value: "other", en: "Other", ua: "Інше" },
 ];
 const giveWhy = (reason) => {

@@ -1064,6 +1064,26 @@ export function positionQuestions(positions = []) {
         weight: 5,
       });
     }
+    const schemes = (pos.schemeCards || [])
+      .map((id) => cardById.get(id))
+      .filter(Boolean);
+    if (schemes.length >= 2 && !(`posscheme:${pos.id}` in done)) {
+      list.push({
+        id: `posscheme:${pos.id}`,
+        why: "scheme",
+        kind: "position",
+        heroes: pos.heroes,
+        hero,
+        pos,
+        bot: pos.botScheme,
+        en: `${hero?.name} plays a scheme. Which one?`,
+        ua: `${hero?.name} грає схему. Яку?`,
+        options: schemes.map((card) =>
+          opt(card.key, card.name, card.name, "mid"),
+        ),
+        weight: 5,
+      });
+    }
   }
   return list;
 }
