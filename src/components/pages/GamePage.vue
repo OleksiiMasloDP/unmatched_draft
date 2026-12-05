@@ -51,8 +51,9 @@
 
     <OnlinePanel
       v-if="
-        (game.phase === 'setup' && setupStep <= 2) ||
-        netState.status === 'closed'
+        !coach &&
+        ((game.phase === 'setup' && setupStep <= 2) ||
+          netState.status === 'closed')
       "
       @local="chooseLocal"
       @bot="chooseBot"
@@ -2749,7 +2750,14 @@ function chooseBot() {
   setBot("p2");
   localChosen.value = true;
 }
-if (props.coach && game.phase === "setup" && !online.value) chooseBot();
+if (props.coach) {
+  if (netState.role) leaveRoom();
+  if (game.phase === "over" || (game.phase !== "setup" && !game.bot)) {
+    resetGame();
+  }
+  setMode("bot");
+  if (game.phase === "setup") chooseBot();
+}
 
 const botControl = useBot();
 let waitTimer = null;
