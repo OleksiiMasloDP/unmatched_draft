@@ -6895,7 +6895,7 @@ function onResultAction() {
   position: absolute;
   top: 10px;
   right: 12px;
-  z-index: 10;
+  z-index: 2500;
   width: 36px;
   height: 36px;
   border: 1px solid var(--border-medium);
@@ -7375,6 +7375,9 @@ function onResultAction() {
   pointer-events: auto;
 }
 
+.game-modal-box :deep(.fx-wrap.is-embedded) {
+  padding-top: 40px;
+}
 .coach-dock {
   position: fixed;
   left: 8px;

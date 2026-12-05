@@ -22,7 +22,7 @@ export const botCoach = reactive({
   on: false,
   ask: null,
   reply: null,
-  all: false,
+  all: true,
 });
 const COACH_MINOR = ["promptBoost", "promptAttackWith"];
 const COACH_KEEP = [
@@ -1221,7 +1221,6 @@ export function useBot(options = {}) {
     if (title === "promptMoveSpace" || title === "promptMoveSidekick") {
       const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
       if (!me) return null;
-      const now = positionScore(me, me.space, bot, state.turtle);
       const left = prompt.left ?? me.move;
       if (handOf(bot).some(fitAttack)) {
         const foes = fightersOf(other(bot));
@@ -1245,16 +1244,42 @@ export function useBot(options = {}) {
           );
         }
       }
+      const lastMove =
+        me.isHero &&
+        game.turn === bot &&
+        game.actions <= 0 &&
+        (weightsOf(bot).safeMove ?? 0) > 0;
+      const foesNow = fightersOf(other(bot));
+      const blockers = new Set(
+        [...fightersOf(bot), ...foesNow]
+          .filter((item) => item.space !== me.space)
+          .map((item) => item.space),
+      );
+      const danger = (spot) =>
+        foesNow.filter((foe) =>
+          [...reachSet(foe.space, foe.move)].some(
+            (from) =>
+              (from === foe.space || !blockers.has(from)) &&
+              from !== spot &&
+              canHit(foe, from, spot),
+          ),
+        ).length;
+      const safeWeight = lastMove
+        ? weightsOf(bot).safeMove * (1 + 6 / Math.max(me.hp, 1))
+        : 0;
+      const spotScore = (spot) =>
+        positionScore(me, spot, bot, state.turtle) -
+        (safeWeight ? safeWeight * danger(spot) : 0);
       const ahead = (id) => {
-        let best = positionScore(me, id, bot, state.turtle);
+        let best = spotScore(id);
         for (const spot of reachSet(id, Math.max(left - 1, 1))) {
           if (spot === id) continue;
-          best = Math.max(best, positionScore(me, spot, bot, state.turtle));
+          best = Math.max(best, spotScore(spot));
         }
         return best;
       };
       const target = bestBy(options, ahead);
-      if (ahead(target) <= now + 0.2) return null;
+      if (ahead(target) <= spotScore(me.space) + 0.2) return null;
       return target;
     }
     if (foes.length) return bestTarget(foes, bot);
