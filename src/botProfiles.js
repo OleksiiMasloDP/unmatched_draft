@@ -59,6 +59,7 @@ export const botProfiles = {
       "reign-of-terror",
     ],
     boostHand: 3,
+    safeMove: 1.5,
   },
   hamlet: {
     style: BOT_STYLES.PRESSURE,
@@ -396,5 +397,11 @@ export const botProfiles = {
   "winter-soldier": { style: BOT_STYLES.PASS },
   "doctor-strange": { style: BOT_STYLES.PASS },
   "dr-jill-trent": { style: BOT_STYLES.PASS },
-  "black-panther": { style: BOT_STYLES.PASS },
+  "black-panther": {
+    style: BOT_STYLES.PASS,
+    aggro: 0.8,
+    kidFear: 2,
+    safeMove: 1,
+    keep: ["tactical-remote-scanning", "wakanda-forever", "analyze-and-adjust"],
+  },
 };

@@ -335,6 +335,8 @@ export function useBot(options = {}) {
       card.key === "demon-king-of-the-sixth-heaven"
     )
       return 2 * flankedFoes(bot).length;
+    if (hero === "black-panther" && card.key === "tactical-remote-scanning")
+      return 2.5;
     if (hero === "bruce-lee" && card.key === "hoo-whaaaaa")
       return jeetsOf(bot).length < 3 ? 1.5 : 0;
     if (hero === "annie-christmas" && card.key === "a-few-more-pearls")
@@ -1308,7 +1310,7 @@ export function useBot(options = {}) {
         me.isHero &&
         game.turn === bot &&
         game.actions <= 0 &&
-        (weightsOf(bot).safeMove ?? 0.3) > 0;
+        (profile.safeMove ?? weightsOf(bot).safeMove ?? 0.3) > 0;
       const foesNow = fightersOf(other(bot));
       const blockers = new Set(
         [...fightersOf(bot), ...foesNow]
@@ -1325,7 +1327,8 @@ export function useBot(options = {}) {
           ),
         ).length;
       const safeWeight = lastMove
-        ? (weightsOf(bot).safeMove ?? 0.3) * (1 + 6 / Math.max(me.hp, 1))
+        ? (profile.safeMove ?? weightsOf(bot).safeMove ?? 0.3) *
+          (1 + 6 / Math.max(me.hp, 1))
         : 0;
       const spotScore = (spot) =>
         positionScore(me, spot, bot, state.turtle) -
@@ -1502,6 +1505,14 @@ export function useBot(options = {}) {
         jeets[0]
       );
     }
+    if (hero === "black-panther") {
+      return (
+        byKey("analyze-and-adjust") ||
+        byKey("wakanda-forever") ||
+        byKey("ancestral-insight") ||
+        null
+      );
+    }
     if (hero === "invisible-man") {
       const pure = options.filter((card) => card.type === "attack");
       if (pure.length)
@@ -1539,11 +1550,19 @@ export function useBot(options = {}) {
       const allowed = options.filter((card) => usesAllowed(card, context));
       if (allowed.length || !prompt.min) options = allowed;
     }
+    if (
+      title === "promptDefenseCard" &&
+      game.players[bot].heroId === "black-panther"
+    ) {
+      options = options.filter((card) => card.key !== "wakanda-forever");
+    }
     if (title === "promptDefenseCard" || title === "promptAttackCard") {
       const attacking = title === "promptAttackCard";
+      const panther = game.players[bot].heroId === "black-panther";
       const fit = options.filter(
         (card) =>
-          card.key !== "wakanda-forever" || (attacking && wakandaFit(card)),
+          card.key !== "wakanda-forever" ||
+          (attacking && (panther || wakandaFit(card))),
       );
       if (fit.length) options = fit;
     }
@@ -1710,6 +1729,7 @@ export function useBot(options = {}) {
       const played = combat?.cardIds?.[bot] && getCard(combat.cardIds[bot]);
       const known = knowledge(bot);
       let strike = null;
+      let decisive = false;
       if (played) {
         const value = Math.max(played.value ?? 0, combat.values?.[bot] ?? 0);
         const gain = options.reduce(
@@ -1720,6 +1740,10 @@ export function useBot(options = {}) {
           const comingCard = foeCombatCard(bot);
           const base = comingCard?.value ?? foeAverageAttack(other(bot));
           if (value >= base || defenseBoostPointless(bot)) return [];
+          const guarded = fightersOf(bot).find(
+            (item) => item.id === combat.fighters?.[bot],
+          );
+          decisive = Boolean(guarded && base - value >= guarded.hp);
           if (known && value + gain < base && game.players[bot].hp > base) {
             return [];
           }
@@ -1733,6 +1757,7 @@ export function useBot(options = {}) {
           if (target && value - guard >= target.hp) return [];
           if (foeCard && value + gain <= guard) return [];
           if (foeCard && target) strike = { value, guard, target };
+          decisive = Boolean(target && value + gain - guard >= target.hp);
         }
       }
       const low = game.players[bot].hp <= 8;
@@ -1750,9 +1775,18 @@ export function useBot(options = {}) {
       if (!pool.length || hand < Math.min(need, profile.boostHand ?? need)) {
         return [];
       }
-      const pick = pool.reduce((a, b) =>
-        boostWorth(b) > boostWorth(a) ? b : a,
-      );
+      let pick = pool.reduce((a, b) => (boostWorth(b) > boostWorth(a) ? b : a));
+      if (
+        game.players[bot].heroId === "black-panther" &&
+        weightsOf(bot).heroRules !== false
+      ) {
+        if (!decisive) return [];
+        const cheap = pool.filter(
+          (card) => !(fitAttack(card) && (card.value ?? 0) >= 3),
+        );
+        if (!cheap.length) return [];
+        pick = cheap.reduce((a, b) => (boostWorth(b) > boostWorth(a) ? b : a));
+      }
       if (strike && weightsOf(bot).thinBoost !== false) {
         const hurt = (total) =>
           Math.min(Math.max(0, total - strike.guard), strike.target.hp);
@@ -2636,12 +2670,13 @@ export function useBot(options = {}) {
       if (!started && jeetsOf(bot).length < need) available.attack = false;
     }
     if (hero === "invisible-man") {
-      const hand = handOf(bot);
-      const pure = hand.some(
-        (card) => card.type === "attack" && fitAttack(card),
+      const big = handOf(bot).some(
+        (card) =>
+          card.type === "attack" &&
+          fitAttack(card) &&
+          (liveCard(card, bot).value ?? 0) >= 5,
       );
-      if (!pure && hand.filter(fitDefense).length <= 2)
-        available.attack = false;
+      if (game.actions <= 1 || !big) available.attack = false;
     }
   };
 
@@ -2649,6 +2684,15 @@ export function useBot(options = {}) {
     if (!inSim) planned = null;
     const available = { ...engine.availableActions(true) };
     heroGate(bot, available);
+    if (
+      !inSim &&
+      game.players[bot].heroId === "invisible-man" &&
+      handOf(bot).length >= 7 &&
+      available.maneuver &&
+      (available.scheme || available.attack)
+    ) {
+      available.maneuver = false;
+    }
     if (!inSim) {
       const now = `${game.turnNo}:${game.actions}`;
       if (tries.key !== now) tries = { key: now, count: {} };
