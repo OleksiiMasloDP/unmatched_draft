@@ -3754,8 +3754,16 @@ function* startTurn() {
   }
   if (hero(me).id === "dr-jill-trent") {
     const pick = yield askChoice(me, "promptGadget", [
-      { value: "hypnoray", label: "gadgetHypnoray" },
-      { value: "tonic", label: "gadgetTonic" },
+      {
+        value: "hypnoray",
+        label: "gadgetHypnoray",
+        image: "images/tokens/hypnoblaster.webp",
+      },
+      {
+        value: "tonic",
+        label: "gadgetTonic",
+        image: "images/tokens/tonic.webp",
+      },
     ]);
     game.gadget[me] = pick || "hypnoray";
     log("logGadget", { player: me, gadget: game.gadget[me] });

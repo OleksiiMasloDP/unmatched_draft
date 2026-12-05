@@ -1645,14 +1645,29 @@
               <div
                 v-else-if="blockingPrompt.kind === 'choice'"
                 class="game-modal-actions"
+                :class="{
+                  'has-tiles': blockingPrompt.choices.some(
+                    (choice) => choice.image,
+                  ),
+                }"
               >
                 <button
                   v-for="choice in blockingPrompt.choices"
                   :key="choice.value"
-                  class="btn btn-primary btn-sm action-btn"
+                  :class="
+                    choice.image
+                      ? 'choice-tile'
+                      : 'btn btn-primary btn-sm action-btn'
+                  "
                   @click="answerPrompt(choice.value)"
                 >
-                  {{ t(choice.label) }}
+                  <img
+                    v-if="choice.image"
+                    :src="choice.image"
+                    :alt="t(choice.label)"
+                    class="choice-tile-img"
+                  />
+                  <span>{{ t(choice.label) }}</span>
                 </button>
               </div>
 
@@ -5267,6 +5282,38 @@ function onResultAction() {
   width: 30px;
   border-radius: 3px;
   cursor: pointer;
+}
+.game-modal-actions.has-tiles {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.choice-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.choice-tile:hover {
+  border-color: #3ddc97;
+  transform: translateY(-2px);
+}
+.choice-tile-img {
+  width: 180px;
+  max-width: 38vw;
+  border-radius: 8px;
 }
 .lookpick-confirm {
   display: block;

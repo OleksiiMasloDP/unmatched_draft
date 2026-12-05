@@ -111,10 +111,17 @@
                 :key="choice.value"
                 type="button"
                 class="fx-btn is-primary"
+                :class="{ 'is-tile': choice.image }"
                 :disabled="!mine"
                 @click="emit('answer', choice.value)"
               >
-                {{ t(choice.label) }}
+                <img
+                  v-if="choice.image"
+                  :src="choice.image"
+                  :alt="t(choice.label)"
+                  class="fx-tile-img"
+                />
+                <span>{{ t(choice.label) }}</span>
               </button>
             </div>
 
@@ -489,5 +496,17 @@ const waitText = computed(() =>
 }
 .fx-wrap .fx-body.no-card {
   grid-template-columns: minmax(0, 1fr);
+}
+.fx-btn.is-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+}
+.fx-tile-img {
+  width: 160px;
+  max-width: 36vw;
+  border-radius: 8px;
 }
 </style>
