@@ -554,9 +554,18 @@ const ACTION_WHY = {
     },
   ],
   maneuver: [
-    { value: "draw", en: "Need cards", ua: "Потрібні карти" },
+    { value: "draw", en: "Need more cards", ua: "Мало карт у руці" },
+    {
+      value: "defense",
+      en: "Need defense cards",
+      ua: "Потрібні карти захисту",
+    },
     { value: "close", en: "Get closer", ua: "Підійти ближче" },
-    { value: "escape", en: "Get out of reach", ua: "Відійти з-під удару" },
+    {
+      value: "escape",
+      en: "Get out of their reach",
+      ua: "Відійти, щоб не дістали",
+    },
     {
       value: "setup",
       en: "Position for next turn",
