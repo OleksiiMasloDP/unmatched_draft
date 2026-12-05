@@ -49,17 +49,30 @@
       </div>
       <div v-if="chosen" class="coach-why">
         <p class="coach-q">{{ L.why }}</p>
+        <p class="coach-hint">{{ L.many }}</p>
         <div class="coach-options">
           <button
             v-for="item in reasons"
             :key="item.value"
             type="button"
-            class="coach-opt"
-            @click="finish(item.value)"
+            class="coach-opt coach-reason"
+            :class="{ mine: picked.includes(item.value) }"
+            @click="toggleReason(item.value)"
           >
             {{ item[lang] }}
           </button>
-          <button type="button" class="coach-opt ghost" @click="finish(null)">
+        </div>
+        <textarea
+          v-model="note"
+          class="coach-note"
+          rows="2"
+          :placeholder="L.notePlaceholder"
+        />
+        <div class="coach-options">
+          <button type="button" class="coach-opt" @click="finish(true)">
+            {{ L.done }}
+          </button>
+          <button type="button" class="coach-opt ghost" @click="finish(false)">
             {{ L.skip }}
           </button>
         </div>
@@ -94,6 +107,9 @@ const dict = {
     pickCard: "Tap the card the bot should play",
     why: "Why not the bot's choice?",
     skip: "Skip",
+    done: "Done",
+    many: "You can pick several reasons and add your own",
+    notePlaceholder: "Your reason in your own words (optional)",
     none: "No card",
     unknown: "not sure",
     action: "Bot's action. What should it do?",
@@ -115,6 +131,9 @@ const dict = {
     pickCard: "Натисніть карту, яку має зіграти бот",
     why: "Чому не так, як бот?",
     skip: "Пропустити",
+    done: "Готово",
+    many: "Можна вибрати кілька причин і дописати свою",
+    notePlaceholder: "Своя причина своїми словами (необов'язково)",
     none: "Без карти",
     unknown: "не знає",
     action: "Дія бота. Що йому зробити?",
@@ -133,10 +152,16 @@ const L = computed(() => dict[lang.value]);
 
 const ACTION_WHY = [
   { value: "hit", en: "Deal damage", ua: "Нанести урон" },
+  { value: "kill", en: "Finish a fighter", ua: "Добити бійця" },
   {
     value: "drain",
     en: "Make them spend defense",
     ua: "Змусити витратити захист",
+  },
+  {
+    value: "bait",
+    en: "Bait out a defense or cancel",
+    ua: "Виманити захист чи відміну",
   },
   { value: "draw", en: "Need more cards", ua: "Мало карт у руці" },
   { value: "defense", en: "Need defense cards", ua: "Потрібні карти захисту" },
@@ -146,25 +171,72 @@ const ACTION_WHY = [
     ua: "Відійти, щоб не дістали",
   },
   { value: "close", en: "Get closer", ua: "Підійти ближче" },
+  { value: "position", en: "Better spot or zone", ua: "Краща позиція чи зона" },
+  {
+    value: "block",
+    en: "Block a path or protect",
+    ua: "Перекрити шлях чи прикрити",
+  },
+  { value: "setup", en: "Set up next turn", ua: "Підготувати наступний хід" },
+  { value: "combo", en: "Combo or extra action", ua: "Комбо чи додаткова дія" },
   { value: "effect", en: "Card effect", ua: "Ефект карти" },
+  { value: "heal", en: "Heal", ua: "Лікування" },
+  { value: "discard", en: "Make them discard", ua: "Змусити скинути карти" },
   { value: "keep", en: "Keep my hand", ua: "Бережу руку" },
+  { value: "limit", en: "Hand limit", ua: "Ліміт руки" },
+  { value: "fatigue", en: "Deck and fatigue", ua: "Колода і втома" },
+  { value: "wait", en: "Wait for their move", ua: "Чекаю на їхній хід" },
+  { value: "risk", en: "Too risky", ua: "Занадто ризиковано" },
+  { value: "nothing", en: "Nothing better", ua: "Нічого кращого" },
   { value: "other", en: "Other", ua: "Інше" },
 ];
 const CARD_WHY = [
   { value: "damage", en: "More damage", ua: "Більше урону" },
-  { value: "effect", en: "Its effect", ua: "Ефект карти" },
   { value: "kill", en: "Finish a fighter", ua: "Добити бійця" },
+  { value: "win", en: "Win the combat", ua: "Виграти бій" },
+  { value: "effect", en: "Its effect", ua: "Ефект карти" },
+  {
+    value: "after",
+    en: "Effect works even if I lose",
+    ua: "Ефект спрацює й при програші",
+  },
+  {
+    value: "bait",
+    en: "Bait, weaker card first",
+    ua: "Приманка, спершу слабша карта",
+  },
+  {
+    value: "cheap",
+    en: "Cheapest card is enough",
+    ua: "Вистачить найдешевшої",
+  },
   { value: "save", en: "Saving a better card", ua: "Бережу кращу карту" },
   { value: "guard", en: "Keeping defenses", ua: "Бережу захист" },
+  {
+    value: "versatile",
+    en: "Saving a versatile card",
+    ua: "Бережу універсальну",
+  },
+  { value: "boost", en: "Better used as a boost", ua: "Краще як буст" },
   { value: "nodef", en: "Not worth defending", ua: "Не варто захищатися" },
   { value: "cancel", en: "Fear of a cancel", ua: "Боюся відміни" },
+  { value: "theirs", en: "Counter their card", ua: "Проти їхньої карти" },
+  { value: "limit", en: "Hand limit", ua: "Ліміт руки" },
+  { value: "move", en: "Movement", ua: "Переміщення" },
+  { value: "draw", en: "Draws cards", ua: "Добір карт" },
+  { value: "heal", en: "Healing", ua: "Лікування" },
+  { value: "timing", en: "Right moment for it", ua: "Саме час для неї" },
   { value: "other", en: "Other", ua: "Інше" },
 ];
 const TARGET_WHY = [
   { value: "hero", en: "Go for the hero", ua: "Бити героя" },
   { value: "kill", en: "Finish a fighter", ua: "Добити бійця" },
   { value: "weak", en: "Weaker defense", ua: "Слабший захист" },
+  { value: "nocard", en: "They have few cards", ua: "У них мало карт" },
   { value: "danger", en: "Most dangerous one", ua: "Найнебезпечніший" },
+  { value: "block", en: "It blocks the way", ua: "Він заважає" },
+  { value: "safe", en: "No counterattack", ua: "Без відповіді" },
+  { value: "effect", en: "For my card effect", ua: "Для ефекту моєї карти" },
   { value: "other", en: "Other", ua: "Інше" },
 ];
 
@@ -174,10 +246,19 @@ const toggleAll = () => {
   botCoach.all = !botCoach.all;
 };
 const chosen = ref(null);
+const picked = ref([]);
+const note = ref("");
+const toggleReason = (value) => {
+  picked.value = picked.value.includes(value)
+    ? picked.value.filter((item) => item !== value)
+    : [...picked.value, value];
+};
 const zoom = ref(null);
 const cardOf = (id) => getCard(id) || { id, name: id };
 watch(ask, () => {
   chosen.value = null;
+  picked.value = [];
+  note.value = "";
   zoom.value = null;
 });
 
@@ -235,7 +316,7 @@ const reasons = computed(() => {
   return CARD_WHY;
 });
 
-const send = (item, why) => {
+const send = (item, why, text = "") => {
   const current = ask.value;
   if (!current) return;
   const value =
@@ -257,7 +338,8 @@ const send = (item, why) => {
     bot: keyOf(current.bot),
     human: keyOf(item.value),
     same: item.isBot,
-    why: why || null,
+    why: why?.length ? why : null,
+    note: text || null,
     snapshot: current.snapshot,
   });
   botCoach.reply = {
@@ -273,10 +355,14 @@ const pick = (item) => {
   chosen.value = item;
 };
 
-const finish = (why) => {
+const finish = (keep) => {
   const item = chosen.value;
+  const why = keep ? [...picked.value] : [];
+  const text = keep ? note.value.trim() : "";
   chosen.value = null;
-  if (item) send(item, why);
+  picked.value = [];
+  note.value = "";
+  if (item) send(item, why, text);
 };
 </script>
 
@@ -409,6 +495,28 @@ const finish = (why) => {
 .coach-opt.mine {
   border-color: #e8b04a;
   background: rgba(232, 176, 74, 0.18);
+}
+.coach-reason {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.coach-hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.coach-note {
+  width: 100%;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
 }
 .coach-opt.ghost {
   opacity: 0.6;
