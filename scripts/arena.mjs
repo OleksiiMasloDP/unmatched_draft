@@ -369,8 +369,8 @@ const score = { a: 0, b: 0, draw: 0, error: 0 };
 const started = Date.now();
 for (let i = 0; i < games; i++) {
   const pair = i % 2 === 0 ? null : score.last;
-  const heroA = pair ? pair.heroB : pick(heroPool);
-  let heroB = pair ? pair.heroA : pick(heroPool);
+  const heroA = args.heroA || (pair ? pair.heroB : pick(heroPool));
+  let heroB = args.heroA ? pick(heroPool) : pair ? pair.heroA : pick(heroPool);
   while (!pair && heroB === heroA) heroB = pick(heroPool);
   const mapId = pair ? pair.mapId : pick(mapPool);
   const seatOfA = i % 4 < 2 ? "p1" : "p2";

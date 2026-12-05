@@ -119,6 +119,15 @@ export function matchupInfo(heroId, foeId, data = loadBotData()) {
 
 export const cardId = (card) => `${card.heroId}:${card.key}`;
 
+const PRIMARY = {
+  attack: ["attack"],
+  defense: ["defense"],
+  versatile: ["attack", "defense"],
+};
+const withPrimary = (type, uses) => [
+  ...new Set([...(PRIMARY[type] || []), ...uses]),
+];
+
 export function cardInfo(card, data = loadBotData()) {
   const own = data.cards[cardId(card)] || {};
   const fallback = data.types[card.type] ?? typeDefaults[card.type] ?? 5;
@@ -129,7 +138,7 @@ export function cardInfo(card, data = loadBotData()) {
     cancelCare: own.cancelCare ?? cardDefaults.cancelCare,
     who: own.who ?? cardDefaults.who,
     boostWill: own.boostWill ?? cardDefaults.boostWill,
-    uses: Array.isArray(own.uses) ? own.uses : null,
+    uses: Array.isArray(own.uses) ? withPrimary(card.type, own.uses) : null,
     hold: (own.timing ?? cardDefaults.timing) <= 1,
     fodder: (own.boostWill ?? cardDefaults.boostWill) >= 8,
   };

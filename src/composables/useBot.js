@@ -25,6 +25,12 @@ export const botCoach = reactive({
   all: false,
 });
 const COACH_MINOR = ["promptBoost", "promptAttackWith"];
+const COACH_KEEP = [
+  "promptAttackCard",
+  "promptSchemeCard",
+  "promptAttackWith",
+  "promptAttackTarget",
+];
 const COACH_PROMPTS = [
   "promptAttackCard",
   "promptDefenseCard",
@@ -1500,9 +1506,11 @@ export function useBot(options = {}) {
       }
       const guards = handOf(bot).filter(fitDefense).length;
       const pure = sorted.filter((card) => card.type !== "versatile");
-      const spare = (guards <= 2 && pure.length ? pure : sorted).filter(
-        (card) => !profile.keep?.includes(card.key) && !rate(card).hold,
-      );
+      const close =
+        pure.length && (pure[0].value ?? 0) >= (sorted[0].value ?? 0) - 1;
+      const spare = (
+        (guards <= 2 || close) && pure.length ? pure : sorted
+      ).filter((card) => !profile.keep?.includes(card.key) && !rate(card).hold);
       return [(spare.length ? spare[0] : sorted[0]).id];
     }
     if (title === "promptDefenseCard") {
@@ -2911,6 +2919,17 @@ export function useBot(options = {}) {
             ? forced.value
             : answer(prompt, bot);
       }
+      if (coaching && COACH_KEEP.includes(prompt.title)) {
+        const empty =
+          reply === null ||
+          reply === undefined ||
+          (Array.isArray(reply) && !reply.length);
+        const options = prompt.options || [];
+        if (empty && options.length) {
+          reply = prompt.kind === "space" ? options[0] : [options[0]];
+          if (coachPrompt(prompt, bot, null, coachKey)) return;
+        }
+      }
       if (coaching && coachPrompt(prompt, bot, reply, coachKey)) return;
       trace(`prompt ${prompt.title} ${JSON.stringify(reply)?.slice(0, 80)}`);
       engine.answerPrompt(reply);
@@ -2971,7 +2990,7 @@ export function useBot(options = {}) {
           ? Object.fromEntries(options.map((id) => [id, spaceLabel(id)]))
           : {},
       none,
-      bot: prompt.kind === "space" ? reply : (reply || [])[0] || null,
+      bot: prompt.kind === "space" ? (reply ?? null) : (reply || [])[0] || null,
       seat: bot,
       hand: [...game.players[bot].hand],
       turn: game.turnNo,

@@ -85,7 +85,8 @@
     "winter-soldier:a-boy-named-bucky": {
       "importance": 0,
       "boostWill": 10,
-      "timing": 0
+      "timing": 0,
+      "uses": ["boostManeuver", "boostDefense"]
     },
     "winter-soldier:programmed-to-kill": {
       "importance": 0,
@@ -362,16 +363,14 @@
       "cancelCare": 0,
       "boostWill": 2,
       "timing": 6,
-      "who": 10,
-      "uses": ["defense", "scheme", "boostDefense", "boostManeuver"]
+      "who": 10
     },
     "chupacabra:ambush": {
       "importance": 10,
       "cancelCare": 9,
       "boostWill": 0,
       "timing": 10,
-      "who": 10,
-      "uses": ["defense", "scheme", "boostDefense", "boostManeuver"]
+      "who": 10
     },
     "chupacabra:the-more-they-struggle": {
       "importance": 8,
@@ -393,69 +392,38 @@
       "lean": 5,
       "timing": 0,
       "cancelCare": 3,
-      "who": 10,
-      "uses": [
-        "defense",
-        "scheme",
-        "boostAttack",
-        "boostDefense",
-        "boostManeuver"
-      ]
+      "who": 10
     },
     "chupacabra:ravenous-lunge": {
       "importance": 6,
       "boostWill": 4,
-      "cancelCare": 2,
-      "uses": ["scheme", "boostAttack", "boostDefense", "boostManeuver"]
+      "cancelCare": 2
     },
     "chupacabra:feint": {
       "lean": 2,
       "cancelCare": 0,
       "boostWill": 4,
       "importance": 5,
-      "who": 10,
-      "uses": [
-        "attack",
-        "scheme",
-        "boostAttack",
-        "boostDefense",
-        "boostManeuver"
-      ]
+      "who": 10
     },
     "chupacabra:tooth-and-tail": {
       "importance": 6,
       "boostWill": 5,
-      "who": 10,
-      "uses": ["scheme", "boostAttack", "boostDefense", "boostManeuver"]
+      "who": 10
     },
     "chupacabra:natural-toughness": {
       "importance": 7,
-      "boostWill": 3,
-      "uses": ["defense", "boostDefense"]
+      "boostWill": 3
     },
     "chupacabra:traveler-of-the-night": {
       "importance": 7,
       "boostWill": 2,
-      "who": 10,
-      "uses": [
-        "attack",
-        "defense",
-        "boostAttack",
-        "boostDefense",
-        "boostManeuver"
-      ]
+      "who": 10
     },
     "chupacabra:unsettle": {
       "importance": 7,
       "timing": 9,
-      "boostWill": 4,
-      "uses": [
-        "attack",
-        "defense",
-        "boostAttack",
-        "boostDefense",
-        "boostManeuver"
-      ]
+      "boostWill": 4
     },
     "king-arthur:excalibur": {
       "importance": 10,
