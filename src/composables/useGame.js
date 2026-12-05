@@ -7002,13 +7002,14 @@ function noteHumanCard(answer) {
 
 export function noteCoach(item) {
   if (typeof indexedDB === "undefined") return;
+  const plain = JSON.parse(JSON.stringify(item));
   saveHuman({
     at: Date.now(),
     coach: true,
     mapId: game.mapId,
     heroes: [game.players.p1?.heroId, game.players.p2?.heroId],
     vsBot: true,
-    ...item,
+    ...plain,
   });
 }
 

@@ -22,9 +22,11 @@ export const botCoach = reactive({
   on: false,
   ask: null,
   reply: null,
+  pick: null,
   all: true,
 });
 const COACH_MINOR = ["promptBoost", "promptAttackWith"];
+const COACH_BOARD = ["promptMoveSpace", "promptMoveSidekick", "promptMoveWith"];
 const COACH_KEEP = [
   "promptAttackCard",
   "promptSchemeCard",
@@ -3020,6 +3022,27 @@ export function useBot(options = {}) {
   };
 
   const coachPrompt = (prompt, bot, reply, key) => {
+    if (COACH_BOARD.includes(prompt.title)) {
+      if (!botCoach.all || reply?.boost) return false;
+      const options = prompt.options || [];
+      if (!options.length) return false;
+      if (options.length === 1 && prompt.required) return false;
+      botCoach.ask = {
+        key,
+        kind: "board",
+        title: prompt.title,
+        options,
+        labels: {},
+        none: !prompt.required,
+        bot: typeof reply === "string" ? reply : null,
+        seat: bot,
+        hand: [...game.players[bot].hand],
+        turn: game.turnNo,
+        actions: game.actions,
+        snapshot: engine.snapshot(),
+      };
+      return true;
+    }
     if (!COACH_PROMPTS.includes(prompt.title)) return false;
     if (!botCoach.all && COACH_MINOR.includes(prompt.title)) return false;
     const options = prompt.options || [];

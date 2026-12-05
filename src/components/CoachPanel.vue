@@ -35,7 +35,30 @@
           <PackCard :card="cardOf(id)" />
         </button>
       </div>
-      <div v-if="!chosen && ask.kind !== 'card'" class="coach-options">
+      <div v-if="!chosen && ask.kind === 'board'" class="coach-options">
+        <p class="coach-hint">{{ L.boardHint }}</p>
+        <button
+          v-if="ask.bot"
+          type="button"
+          class="coach-opt mine"
+          @click="pick({ key: ask.bot, value: ask.bot, isBot: true })"
+        >
+          {{ L.likeBot }}
+        </button>
+        <button
+          v-if="ask.none"
+          type="button"
+          class="coach-opt"
+          :class="{ mine: !ask.bot }"
+          @click="pick({ key: 'none', value: null, isBot: !ask.bot })"
+        >
+          {{ L.stay }}
+        </button>
+      </div>
+      <div
+        v-if="!chosen && ask.kind !== 'card' && ask.kind !== 'board'"
+        class="coach-options"
+      >
         <button
           v-for="item in options"
           :key="item.key"
@@ -107,6 +130,13 @@ const dict = {
     pickCard: "Tap the card the bot should play",
     why: "Why not the bot's choice?",
     skip: "Skip",
+    boardHint: "Tap a space on the board, or:",
+    likeBot: "Like the bot (marked on the board)",
+    stay: "Stay / stop here",
+    marked: "the marked space",
+    promptMoveSpace: "Where should the bot move?",
+    promptMoveSidekick: "Where should the sidekick move?",
+    promptMoveWith: "Which fighter should move?",
     done: "Done",
     many: "You can pick several reasons and add your own",
     notePlaceholder: "Your reason in your own words (optional)",
@@ -131,6 +161,13 @@ const dict = {
     pickCard: "Натисніть карту, яку має зіграти бот",
     why: "Чому не так, як бот?",
     skip: "Пропустити",
+    boardHint: "Натисніть клітинку на полі або:",
+    likeBot: "Як бот (позначено на полі)",
+    stay: "Залишитися / зупинитися тут",
+    marked: "позначена клітинка",
+    promptMoveSpace: "Куди боту рухатися?",
+    promptMoveSidekick: "Куди рухатися помічнику?",
+    promptMoveWith: "Яким бійцем рухатися?",
     done: "Готово",
     many: "Можна вибрати кілька причин і дописати свою",
     notePlaceholder: "Своя причина своїми словами (необов'язково)",
@@ -228,6 +265,41 @@ const CARD_WHY = [
   { value: "timing", en: "Right moment for it", ua: "Саме час для неї" },
   { value: "other", en: "Other", ua: "Інше" },
 ];
+const MOVE_WHY = [
+  {
+    value: "hero",
+    en: "Get closer to their hero",
+    ua: "Ближче до їхнього героя",
+  },
+  { value: "kid", en: "Get closer to a sidekick", ua: "Ближче до помічника" },
+  { value: "strike", en: "Attack this turn", ua: "Атакувати цього ходу" },
+  { value: "next", en: "Attack next turn", ua: "Атакувати наступного ходу" },
+  {
+    value: "escape",
+    en: "Get out of their reach",
+    ua: "Відійти, щоб не дістали",
+  },
+  { value: "away", en: "Keep distance", ua: "Тримати дистанцію" },
+  { value: "center", en: "Take the center", ua: "Зайняти центр мапи" },
+  {
+    value: "zone",
+    en: "Zone for ranged attacks",
+    ua: "Зона для атаки здалеку",
+  },
+  { value: "cover", en: "Hide from ranged", ua: "Сховатися від стрільця" },
+  { value: "block", en: "Block their path", ua: "Перекрити шлях" },
+  { value: "protect", en: "Protect my fighter", ua: "Прикрити свого бійця" },
+  { value: "together", en: "Stay with my fighters", ua: "Триматися разом" },
+  { value: "split", en: "Split their fighters", ua: "Розділити їхніх бійців" },
+  { value: "corner", en: "Don't get cornered", ua: "Не дати загнати в кут" },
+  {
+    value: "item",
+    en: "Token, item or terrain",
+    ua: "Жетон, предмет чи місцевість",
+  },
+  { value: "stay", en: "Better to stay", ua: "Краще лишитися" },
+  { value: "other", en: "Other", ua: "Інше" },
+];
 const TARGET_WHY = [
   { value: "hero", en: "Go for the hero", ua: "Бити героя" },
   { value: "kill", en: "Finish a fighter", ua: "Добити бійця" },
@@ -271,9 +343,11 @@ const labelOf = (value) => {
   const item = ask.value;
   if (!item) return "";
   if (value === null || value === undefined) {
+    if (item.kind === "board") return L.value.stay;
     return item.kind === "card" && item.none ? L.value.none : L.value.unknown;
   }
   if (item.kind === "action") return L.value[value] || value;
+  if (item.kind === "board") return L.value.marked;
   if (item.kind === "space") return item.labels[value] || value;
   const card = cardInfo(value);
   return card.value !== undefined && card.value !== null
@@ -313,6 +387,7 @@ const reasons = computed(() => {
   const kind = ask.value?.kind;
   if (kind === "action") return ACTION_WHY;
   if (kind === "space") return TARGET_WHY;
+  if (kind === "board") return MOVE_WHY;
   return CARD_WHY;
 });
 
@@ -349,6 +424,15 @@ const send = (item, why, text = "") => {
   };
   botCoach.ask = null;
 };
+
+watch(
+  () => botCoach.pick,
+  (space) => {
+    if (!space || ask.value?.kind !== "board") return;
+    botCoach.pick = null;
+    pick({ key: space, value: space, isBot: space === ask.value.bot });
+  },
+);
 
 const pick = (item) => {
   if (item.isBot) return send(item, null);

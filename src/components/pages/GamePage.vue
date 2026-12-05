@@ -503,7 +503,7 @@
         </button>
       </p>
       <p
-        v-else-if="spacePrompt && !floatHidden"
+        v-else-if="spacePrompt && !floatHidden && !coachBoard"
         class="game-prompt-line is-float"
       >
         {{ promptTitle(spacePrompt) }}
@@ -1342,8 +1342,8 @@
             :shadows="game.shadows || []"
             :fog="game.fog"
             :hide-heroes="game.phase === 'startpick'"
-            :ghost="kidGhost"
-            :pending="kidPending"
+            :ghost="coachGhost || kidGhost"
+            :pending="coachBoard ? coachBoard.bot : kidPending"
             @select="onBoardSelect"
           />
 
@@ -3104,11 +3104,40 @@ const mine = (prompt) =>
 const effectHold = ref(false);
 const livePrompt = computed(() => (effectHold.value ? null : game.prompt));
 
+const coachBoard = computed(() =>
+  props.coach &&
+  botCoach.ask?.kind === "board" &&
+  livePrompt.value?.kind === "space" &&
+  livePrompt.value.player === botCoach.ask.seat
+    ? botCoach.ask
+    : null,
+);
 const spacePrompt = computed(() =>
-  livePrompt.value?.kind === "space" && mine(livePrompt.value)
+  livePrompt.value?.kind === "space" &&
+  (mine(livePrompt.value) || coachBoard.value)
     ? livePrompt.value
     : null,
 );
+watch(coachBoard, (now, before) => {
+  if (!now || before) return;
+  nextTick(() =>
+    document
+      .querySelector(".game-center")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+  );
+});
+const coachGhost = computed(() => {
+  if (!coachBoard.value) return null;
+  const prompt = livePrompt.value;
+  const owner = game.players[prompt.owner || prompt.player];
+  const data = getHero(owner?.heroId);
+  const kid = (owner?.sidekicks || []).find(
+    (item) => item.id === prompt.fighter,
+  );
+  return {
+    image: kid ? kid.image || data?.sidekick?.image : data?.image || null,
+  };
+});
 
 const activeFighter = computed(() =>
   game.prompt?.kind === "space" && game.prompt.fighter
@@ -3256,6 +3285,10 @@ function skipSpace() {
 }
 
 function onBoardSelect(space) {
+  if (coachBoard.value) {
+    botCoach.pick = space;
+    return;
+  }
   if (game.phase === "startpick") pickStart(space, startPickTurn.value);
   else if (placingKid.value) kidPending.value = space;
   else answerPrompt(space);
