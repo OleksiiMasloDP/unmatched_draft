@@ -4859,6 +4859,7 @@ function* attack(me, forced = null) {
       .bonusTo.includes(fighterSpace(foe, theirs))
       ? 1
       : 0,
+    fxFrom: game.fxSeq,
     boost: { p1: false, p2: false },
     boostTotal: { p1: 0, p2: 0 },
     token: { p1: null, p2: null, [me]: attackToken },

@@ -1295,7 +1295,7 @@
 
         <div class="game-center">
           <CombatPopup
-            v-if="showCombat && !hubShown"
+            v-if="showCombat && !hubOpen"
             :combat="game.combat"
             :players="game.players"
             :viewer="viewer"
@@ -1826,6 +1826,36 @@
                     }}
                   </div>
                 </template>
+              </div>
+            </div>
+            <div v-if="combatSteps.length" class="vs-steps">
+              <div
+                v-for="step in combatSteps"
+                :key="step.phase"
+                class="vs-step"
+              >
+                <div class="vs-reveals-label">{{ t(step.title) }}</div>
+                <div
+                  v-for="item in step.items"
+                  :key="item.id"
+                  class="vs-step-item"
+                  :class="'is-' + item.player"
+                >
+                  <img
+                    v-if="item.card?.image"
+                    class="vs-step-thumb"
+                    :src="item.card.image"
+                    :alt="item.card.name"
+                    @click="logCardView = item.card"
+                  />
+                  <div class="vs-step-text">
+                    <b>{{ item.card?.name }}</b>
+                    <span class="vs-step-owner"> · {{ item.label }}</span>
+                    <div v-for="(line, index) in item.lines" :key="index">
+                      {{ line }}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div v-if="revealedCards.length" class="vs-reveals">
@@ -3956,6 +3986,49 @@ const viewCombat = computed(
   () =>
     hubInfo.value || (game.combat && lastReveal.value) || game.combat || null,
 );
+
+const combatFx = ref(null);
+watch(
+  () => game.combat?.fxFrom,
+  (value) => {
+    if (value !== undefined && value !== null) combatFx.value = value;
+  },
+  { immediate: true },
+);
+const STEP_PHASES = [
+  { phase: "immediate", title: "combatStepImmediate", kinds: ["immediate"] },
+  {
+    phase: "during",
+    title: "combatStepDuring",
+    kinds: ["during", "boosted"],
+  },
+  { phase: "after", title: "combatStepAfter", kinds: ["after"] },
+];
+const combatSteps = computed(() => {
+  const from = combatFx.value;
+  if (from === null) return [];
+  const entries = game.announces.filter((item) => item.id > from);
+  const end = entries.findIndex(
+    (item) => !STEP_PHASES.some((step) => step.kinds.includes(item.kind)),
+  );
+  const mine = end === -1 ? entries : entries.slice(0, end);
+  return STEP_PHASES.map((step) => ({
+    phase: step.phase,
+    title: step.title,
+    items: mine
+      .filter((item) => step.kinds.includes(item.kind))
+      .map((item) => ({
+        id: item.id,
+        player: item.player,
+        label: playerLabel(item.player),
+        card: getCard(item.cardId),
+        lines: [
+          ...(item.picks || []).map(pickText),
+          ...(item.lines || []).map(formatLog),
+        ],
+      })),
+  })).filter((step) => step.items.length);
+});
 
 const hubHidden = ref(false);
 watch([blockingPrompt, () => game.announce?.id], () => {
@@ -7257,6 +7330,38 @@ function onResultAction() {
   pointer-events: auto;
 }
 
+.vs-steps {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.vs-step-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid rgba(255, 255, 255, 0.2);
+  margin-top: 4px;
+  font-size: 13px;
+}
+.vs-step-item.is-p1 {
+  border-left-color: #4f7cff;
+}
+.vs-step-item.is-p2 {
+  border-left-color: #e0485a;
+}
+.vs-step-thumb {
+  width: 40px;
+  border-radius: 4px;
+  cursor: zoom-in;
+}
+.vs-step-owner {
+  opacity: 0.7;
+}
 .modal-peek {
   position: fixed;
   bottom: 24px;
