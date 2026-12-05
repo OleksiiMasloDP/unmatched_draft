@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "sun-wukong": {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["golden-chain-mail", "ox-form"],
+    boostHand: 3,
+  },
   shakespeare: {
     style: BOT_STYLES.NEUTRAL,
     keep: ["deceive", "et-tu-brute"],

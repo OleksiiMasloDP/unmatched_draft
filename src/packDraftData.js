@@ -68,6 +68,7 @@ import {
   elektraCards,
   pandoraCards,
   shakespeareCards,
+  sunWukongCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1621,9 +1622,53 @@ export const packDraftHeroes = [
     },
     cards: shakespeareCards,
   },
+  {
+    id: "sun-wukong",
+    name: "Sun Wukong",
+    hp: 17,
+    move: 2,
+    attack: "melee",
+    image: "images/sun_wukong.webp",
+    sidekick: {
+      name: "Clone",
+      hp: 1,
+      attack: "melee",
+      image: "images/clone.webp",
+      images: ["images/clone.webp", "images/clone.webp", "images/clone.webp"],
+      summon: true,
+      count: 3,
+      start: 0,
+    },
+    keys: { bewilderment: "wukong-bewilderment" },
+    passive: {
+      name: "Clones",
+      text: {
+        en: "Do not start with any Clones on the board. At the start of your turn, you may take 1 damage to summon a Clone in an empty space adjacent to Sun Wukong. If all your Clones are on the board, move one of them there instead.",
+        ua: "Почніть гру без Клонів на полі. На початку свого ходу можете отримати 1 шкоди, щоб призвати Клона на порожню клітинку поруч із Sun Wukong. Якщо всі Клони вже на полі, перемістіть туди одного з них.",
+      },
+    },
+    cards: sunWukongCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "sun-wukong": {
+    dir: "Sun Wukong",
+    files: {
+      phoenix_form: "scheme",
+      fiery_eyes_that_see: "scheme",
+      bewilderment: "defense",
+      golden_chain_mail: "defense",
+      tortoise_form: "defense",
+      sly_monkey: "versatile",
+      "72_transformations": "versatile",
+      wily_fighting: "versatile",
+      ruyi_jingu_bang: "attack",
+      infinite_strikes: "attack",
+      taunting_laughter: "attack",
+      ox_form: "attack",
+    },
+  },
   shakespeare: {
     dir: "Shakespeare",
     files: {
@@ -2929,7 +2974,7 @@ function expandDeck(hero) {
       const art = cardImage(hero, name);
       return Array.from({ length: quantity }, (_, index) => ({
         id: `${hero.id}-${slug(name)}-${index + 1}`,
-        key: slug(name),
+        key: hero.keys?.[slug(name)] || slug(name),
         heroId: hero.id,
         kind,
         sidekick: kind === "sidekick" ? hero.sidekick.name : null,
@@ -2983,6 +3028,25 @@ export const virtualCards = [
       ua: "Якщо супротивник зіграв карту проти Bloody Requiem, значення цієї атаки дорівнює надрукованому значенню тієї карти.",
     },
     image: encodeURI("images/cards/BloodyMary/bloody_requiem.webp"),
+  },
+  {
+    id: "sun-wukong-tricked-you",
+    key: "tricked-you",
+    heroId: "sun-wukong",
+    kind: "any",
+    sidekick: null,
+    member: null,
+    emblem: null,
+    name: "Tricked You",
+    type: "attack",
+    value: 4,
+    boost: 3,
+    virtual: true,
+    text: {
+      en: "Bonus attack against the same opposing fighter with value 4.",
+      ua: "Додаткова атака по тому самому ворожому бійцю зі значенням 4.",
+    },
+    image: encodeURI("images/cards/Sun Wukong/ruyi_jingu_bang.webp"),
   },
   {
     id: "achilles-relentless-assault",

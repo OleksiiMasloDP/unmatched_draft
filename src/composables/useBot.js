@@ -1061,8 +1061,15 @@ export function useBot(options = {}) {
       title === "promptHandRise" ||
       title === "promptHandsOfRed" ||
       title === "promptSummonKako" ||
-      title === "promptBreach"
+      title === "promptBreach" ||
+      title === "promptSlyMonkey"
     ) {
+      return bestBy(options, (id) => -nearestFoe(id, bot));
+    }
+    if (title === "promptWukongClone") {
+      const st = game.players[bot];
+      const alive = st.sidekicks.filter((kid) => !kid.down).length;
+      if (st.hp <= 6 || alive >= 3) return null;
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
     if (title === "promptSnakeroot") {
@@ -1814,12 +1821,20 @@ export function useBot(options = {}) {
         .slice(0, prompt.min ?? 2)
         .map((card) => card.id);
     }
-    if (title === "promptHindsight") {
+    if (title === "promptTaunt") {
+      const weak = options.filter((card) => cardPower(card) <= 3);
+      return weak.length ? [weak[0].id] : [];
+    }
+    if (title === "promptHindsight" || title === "promptTransformations") {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
       ];
     }
-    if (title === "promptSultansPick" || title === "promptMesmerize") {
+    if (
+      title === "promptSultansPick" ||
+      title === "promptMesmerize" ||
+      title === "promptFieryEyes"
+    ) {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
       ];

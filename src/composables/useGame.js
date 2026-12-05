@@ -742,6 +742,49 @@ function* checkLine(player, combat) {
   state.line = [];
 }
 
+function* summonClone(player, spaceId) {
+  const target = pl(player);
+  const alive = target.sidekicks.filter((kid) => !kid.down);
+  if (alive.length < (hero(player).sidekick?.count || 0)) {
+    summon(player, spaceId);
+    return;
+  }
+  const movable = alive.filter((kid) => kid.space !== spaceId);
+  if (!movable.length) return;
+  let kid = movable[0];
+  if (movable.length > 1) {
+    const prompt = askSpace(
+      player,
+      "promptCloneMove",
+      movable.map((item) => item.space),
+    );
+    prompt.undo = false;
+    const picked = yield prompt;
+    kid = movable.find((item) => item.space === picked) || kid;
+  }
+  kid.space = spaceId;
+  log("logSummon", { who: kid.name, space: spaceId });
+}
+
+function* wukongStart(me) {
+  if (!fightersOf(me).includes("hero") || pl(me).hp <= 0) return;
+  const busy = occupied();
+  const options = active.spaceById
+    .get(pl(me).space)
+    .links.filter((id) => !busy.includes(id));
+  if (!options.length) return;
+  const prompt = askSpace(me, "promptWukongClone", options);
+  prompt.skip = "gameSkip";
+  prompt.undo = false;
+  const picked = yield prompt;
+  if (!picked || !options.includes(picked)) return;
+  activeCard = hero(me).passive.name;
+  damage(me, 1, "hero");
+  activeCard = null;
+  if (game.phase !== "play" || pl(me).hp <= 0) return;
+  yield* summonClone(me, picked);
+}
+
 function closePandoraBox(player) {
   const state = pl(player);
   if (!state.box || !state.revealed.length) return;
@@ -3293,6 +3336,16 @@ const api = {
   resurrected: (player) => Boolean(pl(player).resurrected),
   revealedMiseries: (player) => (pl(player).revealed || []).length,
   lineOf: (player) => [...(pl(player).line || [])],
+  summonClone,
+  handToDeckBottom: (player, id) => {
+    const target = pl(player);
+    const index = target.hand.indexOf(id);
+    if (index < 0) return false;
+    target.hand.splice(index, 1);
+    target.deck.push(id);
+    log("logToDeckBottom", { player });
+    return true;
+  },
   takeFromLine: (player, id) => {
     const line = pl(player).line || [];
     const index = line.indexOf(id);
@@ -3642,6 +3695,7 @@ function* startTurn() {
   if (pl(me).dormant) yield* resurrectElektra(me);
   yield* returnHero(me);
   if (pl(me).box) yield* openPandoraBox(me);
+  if (hero(me).id === "sun-wukong") yield* wukongStart(me);
   if (pl(me).vanishDraw && !pl(me).hidden && game.phase === "play") {
     pl(me).vanishDraw = false;
     draw(me, 1);
@@ -4725,14 +4779,16 @@ function* attack(me, forced = null) {
     turnFlags.heroAttacked[me] = true;
     turnFlags.heroAttacks[me] = (turnFlags.heroAttacks[me] || 0) + 1;
   }
-  if (forced)
-    log(
-      forced.attackCard?.key === "bloody-reprise"
-        ? "logReprise"
-        : "logRelentless",
-      { player: me },
-    );
-  else turnFlags.played[me] += 1;
+  if (forced) {
+    if (forced.attackCard?.key !== "tricked-you") {
+      log(
+        forced.attackCard?.key === "bloody-reprise"
+          ? "logReprise"
+          : "logRelentless",
+        { player: me },
+      );
+    }
+  } else turnFlags.played[me] += 1;
   let attackPredict = null;
   if (!forced && cardEffects[attackCard.key]?.predictAttack) {
     const pick = yield askChoice(me, "promptPerfectShot", [
@@ -5518,7 +5574,16 @@ function* attack(me, forced = null) {
     turnFlags.combatDealt[me] += dealt;
     damageSrc = combat.cards[me] ? combat.cards[me].name : null;
     combatHit = true;
-    damage(foe, dealt, combat.damageTo?.[foe] || cur[foe]);
+    const mirror =
+      combat.cards[foe] &&
+      !combat.canceled[foe] &&
+      cardEffects[combat.cards[foe].key]?.reflectDamage;
+    if (mirror && fightersOf(me).includes(combat.fighters[me])) {
+      log("logReflect", { player: foe, n: dealt });
+      damage(me, dealt, combat.fighters[me]);
+    } else if (!mirror) {
+      damage(foe, dealt, combat.damageTo?.[foe] || cur[foe]);
+    }
     combatHit = false;
     damageSrc = null;
     if (game.shield?.length) yield* resolveShield();

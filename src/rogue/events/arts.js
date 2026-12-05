@@ -234,4 +234,7 @@ export const eventArts = {
   sh_horse: "Shakespeare/my_kingdom_for_a_horse",
   sh_balcony: "Shakespeare/such_sweet_sorrow",
   sh_ink: "Shakespeare/alas",
+  wk_phoenix: "Sun Wukong/phoenix_form",
+  wk_laughter: "Sun Wukong/taunting_laughter",
+  wk_tortoise: "Sun Wukong/tortoise_form",
 };

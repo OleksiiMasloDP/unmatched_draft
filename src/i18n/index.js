@@ -61,6 +61,7 @@ import { deadpoolText } from "./heroes/deadpool.js";
 import { elektraText } from "./heroes/elektra.js";
 import { pandoraText } from "./heroes/pandora.js";
 import { shakespeareText } from "./heroes/shakespeare.js";
+import { sunWukongText } from "./heroes/sunWukong.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -136,6 +137,7 @@ const parts = [
   elektraText,
   pandoraText,
   shakespeareText,
+  sunWukongText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

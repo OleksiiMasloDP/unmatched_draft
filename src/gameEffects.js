@@ -4286,6 +4286,161 @@ export const cardEffects = {
     },
   },
 
+  "phoenix-form": {
+    *scheme(c) {
+      const n = c.g
+        .friends(c.me)
+        .filter((fighter) => fighter !== "hero").length;
+      if (n && c.g.friends(c.me).includes("hero")) c.g.heal(c.me, n, "hero");
+    },
+  },
+
+  "fiery-eyes-that-see": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length && (yield* lookAtFoeHand(c))) {
+        const [id] = yield c.g.askCards(c.me, "promptFieryEyes", hand, {
+          min: 1,
+          max: 1,
+        });
+        c.g.handToDeckBottom(c.foe, hand.includes(id) ? id : hand[0]);
+      }
+      c.g.draw(c.me, 1);
+      c.g.draw(c.foe, 1);
+    },
+  },
+
+  "wukong-bewilderment": {
+    damageCap: () => 0,
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      const options = c.g.freeSpaces();
+      if (!options.length) return;
+      const prompt = c.g.askSpace(c.me, "promptPlaceAny", options);
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      if (space && options.includes(space)) c.g.placeFighter(c.me, who, space);
+    },
+  },
+
+  "golden-chain-mail": {
+    reflectDamage: true,
+  },
+
+  "tortoise-form": {
+    *during(c) {
+      if (c.combat.cards[c.foe]) yield* c.g.offerBoost(c.foe, c.combat);
+    },
+  },
+
+  "sly-monkey": {
+    *after(c) {
+      if (c.combat.fighters[c.me] !== "hero") return;
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const from = c.g.fighterSpace(c.me, "hero");
+      const zones = c.g.spaceZones(from);
+      const inZone = () =>
+        c.g
+          .freeSpaces()
+          .filter(
+            (space) =>
+              space !== from &&
+              c.g.spaceZones(space).some((zone) => zones.includes(zone)),
+          );
+      if (!inZone().length) return;
+      yield* c.g.summonClone(c.me, from);
+      const options = inZone();
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptSlyMonkey", options);
+      c.g.placeFighter(
+        c.me,
+        "hero",
+        options.includes(space) ? space : options[0],
+      );
+    },
+  },
+
+  "72-transformations": {
+    *after(c) {
+      const forms = ["ox-form", "tortoise-form", "phoenix-form"];
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => forms.includes(c.g.cardKey(id)));
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptTransformations", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromDiscard(c.me, pile.includes(id) ? id : pile[0]);
+    },
+  },
+
+  "ruyi-jingu-bang": {
+    *after(c) {
+      if (c.combat.attacker !== c.me) return;
+      const card = c.combat.cards[c.foe];
+      if (!card || card.type !== "defense") return;
+      c.combat.relentless = {
+        ...(c.combat.relentless || {}),
+        [c.me]: { cardId: "sun-wukong-tricked-you" },
+      };
+      c.g.log("logTrickedYou", { player: c.me });
+    },
+  },
+
+  "infinite-strikes": {
+    value: (c, value) => {
+      const theirs = c.combat?.fighters?.[c.foe];
+      const mine = c.combat?.fighters?.[c.me];
+      if (!theirs || !c.g.friends(c.foe).includes(theirs)) return value;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      return (
+        value +
+        c.g
+          .friends(c.me)
+          .filter(
+            (fighter) =>
+              fighter !== mine &&
+              !c.g.fighterDefeated(c.me, fighter) &&
+              links.includes(c.g.fighterSpace(c.me, fighter)),
+          ).length
+      );
+    },
+    *after(c) {
+      c.g.gainAction(1);
+    },
+  },
+
+  "taunting-laughter": {
+    *immediate(c) {
+      const hand = c.g.handOf(c.foe);
+      if (hand.length) {
+        const [id] = yield c.g.askCards(c.foe, "promptTaunt", hand, {
+          min: 0,
+          max: 1,
+          skip: "gameSkip",
+        });
+        if (id && hand.includes(id)) {
+          c.g.discardFromHand(c.foe, id);
+          return;
+        }
+      }
+      c.combat.taunt = { ...(c.combat.taunt || {}), [c.me]: true };
+      c.g.log("logTaunt", { player: c.foe });
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.taunt?.[c.me]),
+  },
+
+  "ox-form": {
+    uncancelable: true,
+    *during(c) {
+      if (c.combat.cards[c.foe]) yield* c.g.offerBoost(c.foe, c.combat);
+    },
+  },
+
   "holy-mackerel": {
     *scheme(c) {
       const roster = c.g.rosterOf(c.foe);
