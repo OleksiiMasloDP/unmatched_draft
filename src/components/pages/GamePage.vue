@@ -875,6 +875,19 @@
             }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'dr-sattler'"
+            class="game-rage"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{ t("gameInsight") }}</span>
+            <span class="game-rage-sub">{{
+              t("gameInsightLeft", {
+                n: game.players[player].insight?.length || 0,
+                s: 5 - (game.players[player].insight?.length || 0),
+              })
+            }}</span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'titania'"
             class="game-rage glamour-panel"
             :title="heroOf(player).passive?.text?.[lang] || ''"
@@ -1337,6 +1350,10 @@
             :fx="game.fx"
             :tokens="game.tokens"
             :traps="game.traps || []"
+            :insight="[
+              ...(game.players.p1?.insight || []),
+              ...(game.players.p2?.insight || []),
+            ]"
             :tracks="game.tracks || []"
             :danger="Boolean(spacePrompt?.danger)"
             :shadows="game.shadows || []"

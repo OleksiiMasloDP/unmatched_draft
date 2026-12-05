@@ -4083,6 +4083,90 @@
       "lean": 5,
       "boostWill": 2,
       "uses": ["scheme"]
+    },
+    "dr-sattler:the-future-ex-mrs-malcolm": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "dr-sattler:lock-the-doors": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "dr-sattler:the-concept-of-attraction": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "dr-sattler:i-think-we-re-back-in-business": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:sexism-in-survival-situations": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:regroup": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:woman-inherits-the-earth": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:life-finds-a-way": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:chaotician": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:feint": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:violently-if-necessary": {
+      "importance": 6,
+      "lean": 6,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:must-go-faster": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:hey-hey-hey": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "dr-sattler:you-never-had-control-that-s-the-illusion": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -4155,6 +4239,10 @@
       "block": 5
     },
     "titania": {
+      "importance": 6,
+      "block": 4
+    },
+    "dr-sattler": {
       "importance": 6,
       "block": 4
     }
@@ -4563,6 +4651,13 @@
       "refill": 3
     },
     "titania": {
+      "heroFocus": 7,
+      "aggro": 1.2,
+      "kidFear": 0.5,
+      "boostHand": 3,
+      "refill": 3
+    },
+    "dr-sattler": {
       "heroFocus": 7,
       "aggro": 1.2,
       "kidFear": 0.5,

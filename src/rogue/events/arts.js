@@ -240,4 +240,7 @@ export const eventArts = {
   ti_moon_dance: "Titania/met_by_moonlight",
   ti_donkey: "Titania/as_wise_as_beautiful",
   ti_pond: "Titania/the_moon_looks_down",
+  ds_eggs: "Dr. Sattler/life_finds_a_way",
+  ds_attraction: "Dr. Sattler/the_concept_of_attraction",
+  ds_faster: "Dr. Sattler/must_go_faster",
 };

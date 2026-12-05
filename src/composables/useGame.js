@@ -2212,7 +2212,38 @@ function throughWaypoints(player, left, from) {
   return found;
 }
 
-function* walk(
+function placeInsight(player, spaceId) {
+  const state = pl(player);
+  if (!state?.insight || !spaceId || game.phase !== "play") return false;
+  if (state.insight.length >= 5) return false;
+  state.insight.push(spaceId);
+  log("logInsight", { player, n: 5 - state.insight.length });
+  return true;
+}
+
+function clearInsight(player) {
+  const state = pl(player);
+  if (!state?.insight?.length) return 0;
+  const n = state.insight.length;
+  state.insight = [];
+  log("logInsightClear", { player, n });
+  return n;
+}
+
+function* walk(chooser, player, steps, title, options = {}) {
+  const startSpace = spaceOf(player);
+  const mover = options.fighter || cur[player];
+  yield* walkSteps(chooser, player, steps, title, options);
+  if (
+    pl(player)?.insight &&
+    fightersOf(player).includes(mover) &&
+    fighterSpace(player, mover) !== startSpace
+  ) {
+    placeInsight(player, fighterSpace(player, mover));
+  }
+}
+
+function* walkSteps(
   chooser,
   player,
   steps,
@@ -3409,6 +3440,9 @@ const api = {
   resurrected: (player) => Boolean(pl(player).resurrected),
   revealedMiseries: (player) => (pl(player).revealed || []).length,
   lineOf: (player) => [...(pl(player).line || [])],
+  insightSpaces: (player) => [...(pl(player).insight || [])],
+  placeInsight,
+  clearInsight,
   glamourOn,
   hasGlamour: (player) => Boolean(pl(player).glamour),
   discardGlamour,
@@ -4378,6 +4412,7 @@ function* maneuverMoves(me, resume = null) {
     remaining.splice(remaining.indexOf(fighter), 1);
     cur[me] = fighter;
     let moved = 0;
+    const moveStart = spaceOf(me);
     const railVisited = new Set([spaceOf(me)]);
     while (
       !escapeReady(me, boosted) &&
@@ -4439,6 +4474,13 @@ function* maneuverMoves(me, resume = null) {
         trapStopped = false;
         break;
       }
+    }
+    if (
+      pl(me).insight &&
+      fightersOf(me).includes(fighter) &&
+      fighterSpace(me, fighter) !== moveStart
+    ) {
+      placeInsight(me, fighterSpace(me, fighter));
     }
     if (
       escapeReady(me, boosted) &&
@@ -6180,6 +6222,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
           : null,
       glamour: null,
       glamourDiscard: [],
+      insight: data.id === "dr-sattler" ? [] : null,
       line: data.id === "shakespeare" ? [] : null,
       revealed: [],
     };

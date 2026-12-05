@@ -119,6 +119,27 @@
     </g>
 
     <g
+      v-for="mark in insightViews"
+      :key="'insight-' + mark.space"
+      class="board-insight"
+      :transform="`translate(${mark.x + 26} ${mark.y + 22})`"
+    >
+      <image
+        :href="'images/tokens/insight.webp'"
+        x="-17"
+        y="-17"
+        width="34"
+        height="34"
+      />
+      <g v-if="mark.count > 1" transform="translate(13 -13)">
+        <circle r="9" class="board-insight-badge" />
+        <text class="board-insight-count" text-anchor="middle" dy="4">
+          {{ mark.count }}
+        </text>
+      </g>
+    </g>
+
+    <g
       v-for="trap in trapViews"
       :key="'trap-' + trap.space"
       class="board-trap"
@@ -407,6 +428,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  insight: {
+    type: Array,
+    default: () => [],
+  },
   shadows: {
     type: Array,
     default: () => [],
@@ -517,6 +542,17 @@ const trackViews = computed(() =>
     })
     .filter(Boolean),
 );
+
+const insightViews = computed(() => {
+  const counts = new Map();
+  for (const id of props.insight) counts.set(id, (counts.get(id) || 0) + 1);
+  return [...counts]
+    .map(([id, count]) => {
+      const space = byId.value.get(id);
+      return space ? { space: id, x: space.x, y: space.y, count } : null;
+    })
+    .filter(Boolean);
+});
 
 const trapViews = computed(() =>
   props.traps
@@ -752,6 +788,23 @@ const initials = (heroId) =>
 .board-shadow {
   pointer-events: none;
   opacity: 0.85;
+}
+
+.board-insight {
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.board-insight-badge {
+  fill: #1f2a3a;
+  stroke: #f2c6a0;
+  stroke-width: 1.5;
+}
+
+.board-insight-count {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .board-trap {

@@ -4670,6 +4670,175 @@ export const cardEffects = {
     },
   },
 
+  "the-future-ex-mrs-malcolm": {
+    *scheme(c) {
+      c.g.draw(c.me, 2);
+      const who = c.g.friends(c.me).find((fighter) => fighter !== "hero");
+      if (who) c.g.placeInsight(c.me, c.g.fighterSpace(c.me, who));
+      c.g.gainAction(1);
+    },
+  },
+
+  "lock-the-doors": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (
+        theirs &&
+        c.g.friends(c.foe).includes(theirs) &&
+        !c.g.fighterDefeated(c.foe, theirs)
+      ) {
+        c.g.damage(c.foe, 2, theirs);
+      }
+      const who = c.combat.fighters[c.me];
+      if (!who || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      yield* c.g.walk(
+        c.me,
+        c.me,
+        2,
+        who === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+        { fighter: who },
+      );
+    },
+  },
+
+  "the-concept-of-attraction": {
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      const free = c.g.freeSpaces();
+      const options = [...new Set(c.g.insightSpaces(c.me))].filter((space) =>
+        free.includes(space),
+      );
+      if (!options.length) return;
+      const prompt = c.g.askSpace(c.me, "promptAttraction", options);
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      if (space && options.includes(space)) c.g.placeFighter(c.me, who, space);
+    },
+  },
+
+  "i-think-we-re-back-in-business": {
+    value: (c) => c.g.handOf(c.me).length,
+  },
+
+  "sexism-in-survival-situations": {
+    value: (c, value) =>
+      c.combat?.fighters?.[c.foe] &&
+      c.g.isHeroFighter(c.foe, c.combat.fighters[c.foe])
+        ? 4
+        : value,
+    *after(c) {
+      if (!c.g.friends(c.me).includes("hero")) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      yield* c.g.walk(c.me, c.me, 1, "promptMoveSpace", { fighter: "hero" });
+    },
+  },
+
+  "woman-inherits-the-earth": {
+    *immediate(c) {
+      c.g.draw(c.me, 1);
+      const n = c.g.insightSpaces(c.me).length;
+      if (n && !c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, n, "hero");
+      c.g.clearInsight(c.me);
+    },
+  },
+
+  "life-finds-a-way": {
+    *after(c) {
+      const id = c.g.topOfDeck(c.foe);
+      if (!id) return;
+      c.g.discardTopCards(c.foe, 1);
+      c.g.noteDiscard(c.foe, id);
+      const n = c.g.cardBoost(id) || 0;
+      if (!n) return;
+      for (const fighter of c.g.friends(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        c.g.heal(c.me, n, fighter);
+      }
+    },
+  },
+
+  chaotician: {
+    *after(c) {
+      const options = c.g.allSpaces();
+      const space = yield c.g.askSpace(c.me, "promptChaotician", options);
+      c.g.placeInsight(c.me, options.includes(space) ? space : options[0]);
+    },
+  },
+
+  "violently-if-necessary": {
+    *after(c) {
+      const marks = new Set(c.g.insightSpaces(c.me));
+      if (!marks.size) return;
+      const near = new Set(marks);
+      for (const space of marks) {
+        for (const link of c.g.spaceLinks(space)) near.add(link);
+      }
+      const hits = c.g
+        .fightersOf(c.foe)
+        .filter(
+          (fighter) =>
+            !c.g.fighterDefeated(c.foe, fighter) &&
+            near.has(c.g.fighterSpace(c.foe, fighter)),
+        );
+      for (const fighter of hits) c.g.damage(c.foe, 2, fighter);
+    },
+  },
+
+  "must-go-faster": {
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      for (const fighter of c.g.friends(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const options = c.g.freeSpaces();
+        if (!options.length) continue;
+        const prompt = c.g.askSpace(
+          c.me,
+          fighter === "hero" ? "promptFasterHero" : "promptFasterKid",
+          options,
+        );
+        prompt.skip = "gameSkip";
+        prompt.fighter = fighter;
+        const space = yield prompt;
+        if (space && options.includes(space)) {
+          c.g.placeFighter(c.me, fighter, space);
+        }
+      }
+    },
+  },
+
+  "hey-hey-hey": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      const other = c.g
+        .friends(c.me)
+        .find(
+          (fighter) => fighter !== mine && !c.g.fighterDefeated(c.me, fighter),
+        );
+      if (!other) return;
+      yield* c.g.walk(
+        c.me,
+        c.me,
+        4,
+        other === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+        { fighter: other },
+      );
+    },
+  },
+
+  "you-never-had-control-that-s-the-illusion": {
+    *during(c) {
+      c.combat.illusion = {
+        ...(c.combat.illusion || {}),
+        [c.me]: c.g.insightSpaces(c.me).length,
+      };
+      c.g.clearInsight(c.me);
+    },
+    value: (c, value) => value + (c.combat.illusion?.[c.me] || 0),
+  },
+
   "holy-mackerel": {
     *scheme(c) {
       const roster = c.g.rosterOf(c.foe);

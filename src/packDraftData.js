@@ -70,6 +70,7 @@ import {
   shakespeareCards,
   sunWukongCards,
   titaniaCards,
+  drSattlerCards,
   titaniaGlamours,
   pandoraMiseries,
 } from "./packDraftCards.js";
@@ -1674,9 +1675,50 @@ export const packDraftHeroes = [
     },
     cards: titaniaCards,
   },
+  {
+    id: "dr-sattler",
+    name: "Dr. Sattler",
+    hp: 13,
+    move: 2,
+    attack: "melee",
+    image: "images/dr_sattler.webp",
+    sidekick: {
+      name: "Dr. Malcolm",
+      hp: 7,
+      attack: "melee",
+      image: "images/dr_malcolm.webp",
+    },
+    passive: {
+      name: "Insight",
+      text: {
+        en: "You have 5 insight tokens. After Dr. Sattler or Dr. Malcolm move to a new space (for any reason), place an insight token in their new space. Tokens can stack and share spaces with fighters and other tokens. Being placed is not moving. If you have no tokens left in your supply, nothing happens.",
+        ua: "У вас 5 жетонів здогадки. Після того як Dr. Sattler чи Dr. Malcolm переміщується на нову клітинку (з будь-якої причини), покладіть на неї жетон здогадки. Жетони можна класти стосом і разом із бійцями та іншими жетонами. Якщо бійця ставлять, а не переміщують, жетон не кладеться. Якщо жетонів у запасі немає, нічого не відбувається.",
+      },
+    },
+    cards: drSattlerCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "dr-sattler": {
+    dir: "Dr. Sattler",
+    files: {
+      the_future_ex_mrs_malcolm: "scheme",
+      lock_the_doors: "defense",
+      the_concept_of_attraction: "defense",
+      i_think_were_back_in_business: "versatile",
+      sexism_in_survival_situations: "versatile",
+      regroup: "versatile",
+      woman_inherits_the_earth: "versatile",
+      life_finds_a_way: "versatile",
+      chaotician: "versatile",
+      feint: "versatile",
+      violently_if_necessary: "versatile",
+      must_go_faster: "versatile",
+      hey_hey_hey: "versatile",
+      you_never_had_control_thats_the_illusion: "attack",
+    },
+  },
   titania: {
     dir: "Titania",
     files: {

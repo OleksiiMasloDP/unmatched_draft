@@ -1086,7 +1086,9 @@ export function useBot(options = {}) {
       title === "promptSummonKako" ||
       title === "promptBreach" ||
       title === "promptSlyMonkey" ||
-      title === "promptMoonlight"
+      title === "promptMoonlight" ||
+      title === "promptAttraction" ||
+      title === "promptChaotician"
     ) {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
