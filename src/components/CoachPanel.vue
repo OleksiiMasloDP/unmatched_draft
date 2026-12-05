@@ -25,20 +25,37 @@
       <p class="coach-bot">
         {{ L.botWants }}: <b>{{ botLabel }}</b>
       </p>
-      <div class="coach-hand">
-        <span class="coach-hand-title">{{ L.hand }}:</span>
-        <span
-          v-for="(card, index) in handCards"
-          :key="index"
-          class="coach-chip"
-          :class="card.type"
-          >{{ card.name
-          }}<small v-if="card.value !== undefined">
-            {{ card.value }}</small
-          ></span
+      <p class="coach-hand-title">
+        {{ ask.kind === "card" ? L.pickCard : L.hand }}
+      </p>
+      <div v-if="ask.kind === 'card' && !chosen" class="coach-cards">
+        <button
+          v-for="item in options"
+          :key="item.key"
+          type="button"
+          class="coach-card"
+          :class="{ mine: item.isBot, empty: item.value === null }"
+          @click="pick(item)"
         >
+          <PackCard v-if="item.value !== null" :card="cardOf(item.value)" />
+          <span v-else>{{ L.none }}</span>
+        </button>
       </div>
-      <div v-if="!chosen" class="coach-options">
+      <p v-if="ask.kind === 'card'" class="coach-hand-title">
+        {{ L.hand }}
+      </p>
+      <div class="coach-cards small">
+        <button
+          v-for="(id, index) in ask.hand"
+          :key="index"
+          type="button"
+          class="coach-card"
+          @click="zoom = cardOf(id)"
+        >
+          <PackCard :card="cardOf(id)" />
+        </button>
+      </div>
+      <div v-if="!chosen && ask.kind !== 'card'" class="coach-options">
         <button
           v-for="item in options"
           :key="item.key"
@@ -50,7 +67,7 @@
           {{ item.label }}
         </button>
       </div>
-      <div v-else class="coach-why">
+      <div v-if="chosen" class="coach-why">
         <p class="coach-q">{{ L.why }}</p>
         <div class="coach-options">
           <button
@@ -68,6 +85,9 @@
         </div>
       </div>
     </div>
+    <div v-if="zoom" class="coach-zoom" @click="zoom = null">
+      <PackCard :card="zoom" />
+    </div>
   </div>
 </template>
 
@@ -77,6 +97,7 @@ import { botCoach } from "../composables/useBot.js";
 import { noteCoach } from "../composables/useGame.js";
 import { useDraftState } from "../composables/useDraftState";
 import { getCard } from "../gameDecks";
+import PackCard from "./PackCard.vue";
 
 const { lang: rawLang } = useDraftState();
 const lang = computed(() => (rawLang.value === "ua" ? "ua" : "en"));
@@ -90,7 +111,8 @@ const dict = {
     askKey: "Asks: only doubtful moves",
     askAll: "Asks: every decision",
     botWants: "Bot wants",
-    hand: "Bot hand",
+    hand: "Bot hand (tap to zoom)",
+    pickCard: "Tap the card the bot should play",
     why: "Why not the bot's choice?",
     skip: "Skip",
     none: "No card",
@@ -114,7 +136,8 @@ const dict = {
     askKey: "Питає: лише сумнівні ходи",
     askAll: "Питає: кожне рішення",
     botWants: "Бот хоче",
-    hand: "Рука бота",
+    hand: "Рука бота (натисніть, щоб збільшити)",
+    pickCard: "Натисніть карту, яку має зіграти бот",
     why: "Чому не так, як бот?",
     skip: "Пропустити",
     none: "Без карти",
@@ -176,15 +199,19 @@ const toggleAll = () => {
   botCoach.all = !botCoach.all;
 };
 const chosen = ref(null);
+const zoom = ref(null);
+const cardOf = (id) => getCard(id) || { id, name: id };
 const folded = ref(false);
 const saved = ref(0);
-watch(ask, () => (chosen.value = null));
+watch(ask, () => {
+  chosen.value = null;
+  zoom.value = null;
+});
 
 const cardInfo = (id) => {
   const card = getCard(id);
   return { name: card?.name || id, value: card?.value, type: card?.type };
 };
-const handCards = computed(() => (ask.value?.hand || []).map(cardInfo));
 
 const labelOf = (value) => {
   const item = ask.value;
@@ -195,7 +222,9 @@ const labelOf = (value) => {
   if (item.kind === "action") return L.value[value] || value;
   if (item.kind === "space") return item.labels[value] || value;
   const card = cardInfo(value);
-  return card.value !== undefined ? `${card.name} (${card.value})` : card.name;
+  return card.value !== undefined && card.value !== null
+    ? `${card.name} (${card.value})`
+    : card.name;
 };
 
 const options = computed(() => {
@@ -282,11 +311,12 @@ const finish = (why) => {
 <style scoped>
 .coach-bar {
   position: fixed;
-  left: 50%;
+  left: 8px;
+  right: 8px;
   bottom: 12px;
-  transform: translateX(-50%);
+  margin: 0 auto;
   z-index: 60;
-  width: min(640px, calc(100vw - 16px));
+  max-width: 640px;
   background: var(--surface, #1d1b22);
   color: var(--text, #f3eee6);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -330,6 +360,55 @@ const finish = (why) => {
 .coach-bot {
   margin: 0 0 6px;
   opacity: 0.85;
+}
+.coach-box {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.coach-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.coach-cards.small {
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 4px;
+}
+.coach-card {
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.coach-card :deep(.pack-card) {
+  pointer-events: none;
+}
+.coach-card.mine {
+  border-color: #e8b04a;
+}
+.coach-card.empty {
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  min-height: 60px;
+}
+.coach-card.empty.mine {
+  border: 2px solid #e8b04a;
+}
+.coach-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.coach-zoom :deep(.pack-card) {
+  width: min(320px, 80vw);
 }
 .coach-hand {
   display: flex;

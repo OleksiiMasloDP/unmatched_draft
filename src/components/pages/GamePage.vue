@@ -2749,6 +2749,7 @@ function chooseBot() {
   setBot("p2");
   localChosen.value = true;
 }
+if (props.coach && game.phase === "setup" && !online.value) chooseBot();
 
 const botControl = useBot();
 let waitTimer = null;
@@ -2811,7 +2812,7 @@ const setupStep = computed(() => {
   if (game.toss) return mapsOpen.value ? 4 : 3;
   return online.value || localChosen.value ? 2 : 1;
 });
-const canGoBack = computed(() => setupStep.value === 2);
+const canGoBack = computed(() => setupStep.value === 2 && !props.coach);
 const canBackToHeroes = computed(
   () => setupStep.value > 2 && !online.value && game.phase === "setup",
 );
@@ -2823,6 +2824,7 @@ function backToHeroes() {
 
 function backToFormat() {
   if (netState.role) leaveRoom();
+  if (props.coach) return chooseBot();
   setBot(null);
   localChosen.value = false;
 }

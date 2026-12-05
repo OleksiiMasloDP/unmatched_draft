@@ -2954,7 +2954,11 @@ export function useBot(options = {}) {
     if (!COACH_PROMPTS.includes(prompt.title)) return false;
     if (!botCoach.all && COACH_MINOR.includes(prompt.title)) return false;
     const options = prompt.options || [];
-    const none = prompt.kind === "cards" && prompt.min === 0;
+    const none =
+      prompt.kind === "cards" &&
+      prompt.min === 0 &&
+      prompt.title !== "promptSchemeCard" &&
+      prompt.title !== "promptAttackCard";
     if (options.length + (none ? 1 : 0) < 2) return false;
     if (prompt.kind === "cards" && (prompt.max ?? 1) > 1) return false;
     botCoach.ask = {
