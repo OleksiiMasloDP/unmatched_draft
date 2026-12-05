@@ -1248,7 +1248,7 @@ export function useBot(options = {}) {
         me.isHero &&
         game.turn === bot &&
         game.actions <= 0 &&
-        (weightsOf(bot).safeMove ?? 0) > 0;
+        (weightsOf(bot).safeMove ?? 0.3) > 0;
       const foesNow = fightersOf(other(bot));
       const blockers = new Set(
         [...fightersOf(bot), ...foesNow]
@@ -1265,7 +1265,7 @@ export function useBot(options = {}) {
           ),
         ).length;
       const safeWeight = lastMove
-        ? weightsOf(bot).safeMove * (1 + 6 / Math.max(me.hp, 1))
+        ? (weightsOf(bot).safeMove ?? 0.3) * (1 + 6 / Math.max(me.hp, 1))
         : 0;
       const spotScore = (spot) =>
         positionScore(me, spot, bot, state.turtle) -
