@@ -1494,7 +1494,7 @@
 
       <div
         v-if="
-          coachOpen ||
+          coachInModal ||
           hubShown ||
           (modalPrompt && !needsPass && !effectBlocking && !modalHidden)
         "
@@ -1505,18 +1505,18 @@
           :class="{ 'is-versus': hubShown, 'is-hub': hubShown }"
         >
           <button
-            v-if="coachOpen || hubShown || blockingPrompt?.kind !== 'info'"
+            v-if="coachInModal || hubShown || blockingPrompt?.kind !== 'info'"
             type="button"
             class="game-modal-close"
             :title="t('combatHide')"
             :aria-label="t('combatHide')"
             @click="hideModal"
           >
-            <AppIcon v-if="hubShown" name="eyeball" />
+            <AppIcon v-if="hubShown || coachInModal" name="eyeball" />
             <template v-else>✕</template>
           </button>
 
-          <CoachPanel v-if="coachOpen" />
+          <CoachPanel v-if="coachInModal" />
           <div class="hub-ask">
             <EffectDialog
               v-if="hubShown && effectVisible"
@@ -2212,6 +2212,18 @@
         </div>
       </div>
 
+      <div v-if="coachDocked" class="coach-dock">
+        <button
+          type="button"
+          class="game-modal-close"
+          :title="t('combatHide')"
+          :aria-label="t('combatHide')"
+          @click="coachHidden = true"
+        >
+          <AppIcon name="eyeball" />
+        </button>
+        <CoachPanel />
+      </div>
       <button
         v-if="botCoach.ask && coachHidden"
         type="button"
@@ -3629,6 +3641,8 @@ watch(
     coachHidden.value = false;
   },
 );
+const coachInModal = computed(() => coachOpen.value && hubShown.value);
+const coachDocked = computed(() => coachOpen.value && !hubShown.value);
 function hideModal() {
   if (coachOpen.value) coachHidden.value = true;
   if (hubShown.value) hubHidden.value = true;
@@ -7361,6 +7375,27 @@ function onResultAction() {
   pointer-events: auto;
 }
 
+.coach-dock {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  margin: 0 auto;
+  max-width: 640px;
+  max-height: 45vh;
+  overflow-y: auto;
+  z-index: 55;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface, #1d1b22);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.coach-dock :deep(.coach-embed) {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
 .vs-steps {
   margin-top: 12px;
   display: flex;

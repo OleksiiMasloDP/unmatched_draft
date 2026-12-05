@@ -403,14 +403,17 @@ const finish = (keep) => {
   opacity: 0.85;
 }
 .coach-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  display: flex;
   gap: 6px;
+  overflow-x: auto;
   margin-bottom: 8px;
+  padding-bottom: 2px;
 }
-.coach-cards.small {
-  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
-  gap: 4px;
+.coach-cards .coach-card {
+  flex: 0 0 84px;
+}
+.coach-cards.small .coach-card {
+  flex: 0 0 56px;
 }
 .coach-card {
   padding: 2px;
