@@ -310,6 +310,37 @@ export function useBot(options = {}) {
   };
   let lastTurn = -1;
   let turnManeuvers = 0;
+  let turnStart = { turn: null, space: null };
+  let chain = { turn: null, attacks: 0 };
+  const jeetsOf = (bot) =>
+    handOf(bot).filter((card) => /^jeet-kune-do/.test(card.key));
+  const adjacentTo = (space, seat) => {
+    const near = distances(space);
+    return fightersOf(seat).filter((item) => near.get(item.space) === 1);
+  };
+  const flankedFoes = (bot) =>
+    fightersOf(other(bot)).filter(
+      (foe) => adjacentTo(foe.space, bot).length >= 2,
+    );
+  const onFog = (space) => (game.fog || []).includes(space);
+  const schemeBias = (card, bot) => {
+    const hero = game.players[bot].heroId;
+    const mine = heroOf(bot);
+    if (hero === "invisible-man") {
+      if (card.key === "vanish") return mine && mine.hp < mine.max ? 2 : 1;
+      if (card.key === "rolling-fog") return 1.5;
+    }
+    if (
+      hero === "oda-nobunaga" &&
+      card.key === "demon-king-of-the-sixth-heaven"
+    )
+      return 2 * flankedFoes(bot).length;
+    if (hero === "bruce-lee" && card.key === "hoo-whaaaaa")
+      return jeetsOf(bot).length < 3 ? 1.5 : 0;
+    if (hero === "annie-christmas" && card.key === "a-few-more-pearls")
+      return 1.5;
+    return 0;
+  };
   let lastHp = -1;
 
   const mapIdNow = () => toRaw(game).mapId;
@@ -958,6 +989,22 @@ export function useBot(options = {}) {
         (foe) => near.get(foe.space) === 1 && foe.hp <= 2,
       );
     },
+    "a-few-more-pearls": (bot) => {
+      const mine = heroOf(bot);
+      if (!mine) return false;
+      const near = adjacentTo(mine.space, other(bot));
+      return near.length >= 2 || near.some((foe) => foe.hp <= 2);
+    },
+    "demon-king-of-the-sixth-heaven": (bot) => flankedFoes(bot).length > 0,
+    "step-lightly": (bot) => {
+      const mine = heroOf(bot);
+      if (!mine) return false;
+      const near = adjacentTo(mine.space, other(bot));
+      return (
+        near.length > 0 &&
+        (onFog(mine.space) || near.some((foe) => foe.hp <= 1))
+      );
+    },
     "lord-kiso-s-final-stand": (bot) => {
       const hero = fightersOf(bot).find((item) => item.isHero);
       const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
@@ -1151,8 +1198,17 @@ export function useBot(options = {}) {
         const lean = prefer.length
           ? prefer.reduce((sum, value) => sum + value, 0) / prefer.length
           : 0;
+        const odaKid =
+          game.players[bot].heroId === "oda-nobunaga" &&
+          !me.isHero &&
+          handOf(bot).some(
+            (card) => card.kind === "sidekick" && fitAttack(card),
+          )
+            ? 3
+            : 0;
         return (
           top +
+          odaKid +
           (me.isHero ? 0 : 0.5) +
           lean * (me.isHero ? 0.6 : -0.6) +
           me.hp * 0.01
@@ -1413,6 +1469,61 @@ export function useBot(options = {}) {
     return null;
   };
 
+  const heroAttackCard = (options, bot) => {
+    if (weightsOf(bot).heroRules === false) return null;
+    const hero = game.players[bot].heroId;
+    const byKey = (key) => options.find((card) => card.key === key);
+    const target = lastTarget;
+    if (hero === "bruce-lee") {
+      const jeets = options.filter((card) => /^jeet-kune-do/.test(card.key));
+      if (!jeets.length) return null;
+      const mine = heroOf(bot);
+      const pick = (key) => jeets.find((card) => card.key.endsWith(key));
+      const moved =
+        mine &&
+        turnStart.turn === game.turnNo &&
+        turnStart.space &&
+        turnStart.space !== mine.space;
+      const first = chain.turn !== game.turnNo || chain.attacks === 0;
+      if (target && target.hp <= 2 && pick("corkscrew-finger-jab"))
+        return pick("corkscrew-finger-jab");
+      if (first && pick("intercepting-fist")) return pick("intercepting-fist");
+      if (moved && pick("high-straight-lead"))
+        return pick("high-straight-lead");
+      if (handOf(bot).length <= 3 && pick("wrist-lock"))
+        return pick("wrist-lock");
+      if (target && target.hp <= 4 && pick("corkscrew-finger-jab"))
+        return pick("corkscrew-finger-jab");
+      return (
+        pick("downward-side-kick") ||
+        pick("short-lead-hook") ||
+        pick("wrist-lock") ||
+        pick("corkscrew-finger-jab") ||
+        jeets[0]
+      );
+    }
+    if (hero === "invisible-man") {
+      const pure = options.filter((card) => card.type === "attack");
+      if (pure.length)
+        return pure.reduce((a, b) => ((b.value ?? 0) > (a.value ?? 0) ? b : a));
+      return null;
+    }
+    if (hero === "oda-nobunaga" && target) {
+      const flanked = adjacentTo(target.space, bot).length >= 2;
+      if (flanked) {
+        const flank =
+          byKey("fire-and-flames") ||
+          byKey("lightning-and-thunder") ||
+          byKey("sun-and-moon");
+        if (flank) return flank;
+      }
+      const kid = options.filter((card) => card.kind === "sidekick");
+      if (kid.length)
+        return kid.reduce((a, b) => ((b.value ?? 0) > (a.value ?? 0) ? b : a));
+    }
+    return null;
+  };
+
   const cardAllowed = (prompt, id, bot) => {
     const context = promptContext(prompt, bot);
     if (!context) return true;
@@ -1445,6 +1556,8 @@ export function useBot(options = {}) {
         const grenade = options.find((card) => card.key === "electro-grenade");
         if (grenade) return [grenade.id];
       }
+      const heroPick = heroAttackCard(options, bot);
+      if (heroPick) return [heroPick.id];
       if (
         !inSim &&
         attackPick.key === `${game.turnNo}:${game.actions}` &&
@@ -1669,11 +1782,8 @@ export function useBot(options = {}) {
         const wish = options.find(isWish);
         if (wish) return [wish.id];
       }
-      return [
-        options.reduce((a, b) =>
-          schemeValue(b, bot) > schemeValue(a, bot) ? b : a,
-        ).id,
-      ];
+      const score = (card) => schemeValue(card, bot) + schemeBias(card, bot);
+      return [options.reduce((a, b) => (score(b) > score(a) ? b : a)).id];
     }
     if (title === "promptSearchDeck") {
       const guards = handOf(bot).filter(fitDefense).length;
@@ -2503,14 +2613,42 @@ export function useBot(options = {}) {
       return;
     }
     if (!inSim) tries.count[name] = (tries.count[name] || 0) + 1;
+    if (name === "attack" && !inSim) {
+      if (chain.turn !== game.turnNo) chain = { turn: game.turnNo, attacks: 0 };
+      chain.attacks += 1;
+    }
     if (name === "attack") return engine.doAttack();
     if (name === "scheme") return engine.doScheme();
     return engine.doManeuver();
   };
 
+  const heroGate = (bot, available) => {
+    if (inSim || weightsOf(bot).heroRules === false || !available.attack)
+      return;
+    const hero = game.players[bot].heroId;
+    const theirs = heroOf(other(bot));
+    const finishing = theirs && theirs.hp <= 3;
+    const alternative = available.maneuver || available.scheme;
+    if (!alternative || finishing) return;
+    if (hero === "bruce-lee" && weightsOf(bot).bruceGate !== false) {
+      const started = chain.turn === game.turnNo && chain.attacks > 0;
+      const need = weightsOf(bot).bruceJeets ?? 0;
+      if (!started && jeetsOf(bot).length < need) available.attack = false;
+    }
+    if (hero === "invisible-man") {
+      const hand = handOf(bot);
+      const pure = hand.some(
+        (card) => card.type === "attack" && fitAttack(card),
+      );
+      if (!pure && hand.filter(fitDefense).length <= 2)
+        available.attack = false;
+    }
+  };
+
   const act = (bot) => {
     if (!inSim) planned = null;
     const available = { ...engine.availableActions(true) };
+    heroGate(bot, available);
     if (!inSim) {
       const now = `${game.turnNo}:${game.actions}`;
       if (tries.key !== now) tries = { key: now, count: {} };
@@ -2648,8 +2786,9 @@ export function useBot(options = {}) {
       weightsOf(bot).schemeSim !== false
     ) {
       const gains = search.schemeGains(bot);
-      for (const [id, value] of gains) {
+      for (const [id, raw] of gains) {
         if (!schemeOk(getCard(id), bot)) continue;
+        const value = raw + schemeBias(getCard(id), bot);
         if (value > gain) {
           gain = value;
           found = { card: getCard(id), value: schemeValue(getCard(id), bot) };
@@ -3003,6 +3142,7 @@ export function useBot(options = {}) {
         );
         idle = total === lastHp ? idle + 1 : 0;
         lastHp = total;
+        if (!dry) turnStart = { turn: game.turnNo, space: heroOf(bot)?.space };
       }
       if (coaching) return coachAct(bot);
       act(bot);
