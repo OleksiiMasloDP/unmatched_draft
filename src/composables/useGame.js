@@ -3515,6 +3515,26 @@ function context(player, card, combat = null) {
   return { g: api, me: player, foe: other(player), card, combat };
 }
 
+let liveCombat = null;
+
+function liveValue(player, cardId) {
+  const combat = liveCombat;
+  const card = combat?.cards?.[player];
+  if (!card || card.id !== cardId || !game.combat) return null;
+  if (combat.canceled?.[player]) return combat.boosts[player] ?? 0;
+  const effect = cardEffects[card.key];
+  let value = card.value ?? 0;
+  if (effect?.value) {
+    try {
+      const next = effect.value(context(player, card, combat), value);
+      if (Number.isFinite(next)) value = next;
+    } catch {
+      value = card.value ?? 0;
+    }
+  }
+  return value + (combat.boosts?.[player] ?? 0);
+}
+
 function previewValue(player, cardId) {
   const card = getCard(cardId);
   if (!card) return 0;
@@ -4971,6 +4991,7 @@ function* attack(me, forced = null) {
     boostCardIds: { p1: null, p2: null },
     boostLists: { p1: [], p2: [] },
   };
+  liveCombat = combat;
 
   const committed = {
     p1: { ignored: false, locked: false },
@@ -7214,6 +7235,7 @@ export function useGame() {
     forceEndTurn,
     importBattle,
     previewValue,
+    liveValue,
     attackingFighter: (player) => cur[player],
     startRogueBattle,
     chooseDeck,

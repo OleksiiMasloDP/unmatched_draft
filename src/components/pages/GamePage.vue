@@ -1470,6 +1470,7 @@
 
       <div
         v-if="
+          coachOpen ||
           hubShown ||
           (modalPrompt && !needsPass && !effectBlocking && !modalHidden)
         "
@@ -1480,17 +1481,18 @@
           :class="{ 'is-versus': hubShown, 'is-hub': hubShown }"
         >
           <button
-            v-if="hubShown || blockingPrompt.kind !== 'info'"
+            v-if="coachOpen || hubShown || blockingPrompt?.kind !== 'info'"
             type="button"
             class="game-modal-close"
             :title="t('combatHide')"
             :aria-label="t('combatHide')"
-            @click="hubShown ? (hubHidden = true) : (modalHidden = true)"
+            @click="hideModal"
           >
             <AppIcon v-if="hubShown" name="eyeball" />
             <template v-else>✕</template>
           </button>
 
+          <CoachPanel v-if="coachOpen" />
           <div class="hub-ask">
             <EffectDialog
               v-if="hubShown && effectVisible"
@@ -1781,6 +1783,11 @@
                     {{ t("gameTerrainValue").replace("{n}", side.terrain) }}
                   </span>
                   <strong>{{ side.total }}</strong>
+                </div>
+                <div v-else-if="side.live !== null" class="vs-calc">
+                  <strong>{{
+                    t("gameNowValue").replace("{n}", side.live)
+                  }}</strong>
                 </div>
                 <div v-if="side.bonusCards.length" class="vs-boost is-bonus">
                   <span>{{ t("vsBonusFrom") }}</span>
@@ -2152,7 +2159,15 @@
       </div>
 
       <button
-        v-if="hubOpen && hubHidden"
+        v-if="botCoach.ask && coachHidden"
+        type="button"
+        class="modal-peek"
+        @click="showModal"
+      >
+        <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
+      </button>
+      <button
+        v-else-if="hubOpen && hubHidden"
         type="button"
         class="modal-peek"
         @click="hubHidden = false"
@@ -2523,7 +2538,6 @@
       </div>
     </template>
     <GameChat v-if="online && game.phase !== 'setup'" />
-    <CoachPanel v-if="coach" />
   </div>
 </template>
 
@@ -2612,6 +2626,7 @@ const {
   enraged,
   setSeatInfo,
   setBot,
+  liveValue,
 } = useGame();
 
 const basketLabel = (player) => {
@@ -3550,7 +3565,26 @@ watch(
 const effectShown = ref(null);
 const effectHidden = ref(false);
 const modalHidden = ref(false);
-
+const coachHidden = ref(false);
+const coachOpen = computed(
+  () => props.coach && Boolean(botCoach.ask) && !coachHidden.value,
+);
+watch(
+  () => botCoach.ask,
+  () => {
+    coachHidden.value = false;
+  },
+);
+function hideModal() {
+  if (coachOpen.value) coachHidden.value = true;
+  if (hubShown.value) hubHidden.value = true;
+  else modalHidden.value = true;
+}
+function showModal() {
+  coachHidden.value = false;
+  hubHidden.value = false;
+  modalHidden.value = false;
+}
 watch(blockingPrompt, () => {
   modalHidden.value = false;
 });
@@ -4014,6 +4048,8 @@ const hubSides = computed(() => {
         .filter(Boolean),
       terrain: combat.attacker === player ? (combat.terrain ?? 0) : 0,
       total: combat.values?.[player] ?? 0,
+      live:
+        !known && live && cardId && !preview ? liveValue(player, cardId) : null,
     };
   });
 });

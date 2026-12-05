@@ -1,27 +1,7 @@
 <template>
-  <div class="coach-bar">
-    <div v-if="!ask" class="coach-idle">
-      <span>{{ L.idle }}</span>
-      <span class="coach-count">{{ L.saved }}: {{ saved }}</span>
-      <button type="button" class="coach-mode" @click="toggleAll">
-        {{ coach.all ? L.askAll : L.askKey }}
-      </button>
-    </div>
-    <button
-      v-else-if="folded"
-      type="button"
-      class="coach-mode"
-      @click="folded = false"
-    >
-      {{ L.show }}
-    </button>
-    <div v-else class="coach-box">
-      <div class="coach-head">
-        <p class="coach-q">{{ question }}</p>
-        <button type="button" class="coach-mode" @click="folded = true">
-          {{ L.hide }}
-        </button>
-      </div>
+  <div class="coach-embed">
+    <div v-if="ask" class="coach-box">
+      <p class="coach-q">{{ question }}</p>
       <p class="coach-bot">
         {{ L.botWants }}: <b>{{ botLabel }}</b>
       </p>
@@ -88,6 +68,9 @@
     <div v-if="zoom" class="coach-zoom" @click="zoom = null">
       <PackCard :card="zoom" />
     </div>
+    <button type="button" class="coach-mode" @click="toggleAll">
+      {{ coach.all ? L.askAll : L.askKey }}
+    </button>
   </div>
 </template>
 
@@ -104,10 +87,6 @@ const lang = computed(() => (rawLang.value === "ua" ? "ua" : "en"));
 
 const dict = {
   en: {
-    idle: "Coach mode: the bot asks you before its decisions",
-    saved: "Answers this session",
-    hide: "Hide",
-    show: "Show the bot's question",
     askKey: "Asks: only doubtful moves",
     askAll: "Asks: every decision",
     botWants: "Bot wants",
@@ -129,10 +108,6 @@ const dict = {
     maneuver: "Maneuver",
   },
   ua: {
-    idle: "Режим тренера: бот питає вас перед своїми рішеннями",
-    saved: "Відповідей за сесію",
-    hide: "Сховати",
-    show: "Показати питання бота",
     askKey: "Питає: лише сумнівні ходи",
     askAll: "Питає: кожне рішення",
     botWants: "Бот хоче",
@@ -201,8 +176,6 @@ const toggleAll = () => {
 const chosen = ref(null);
 const zoom = ref(null);
 const cardOf = (id) => getCard(id) || { id, name: id };
-const folded = ref(false);
-const saved = ref(0);
 watch(ask, () => {
   chosen.value = null;
   zoom.value = null;
@@ -287,7 +260,6 @@ const send = (item, why) => {
     why: why || null,
     snapshot: current.snapshot,
   });
-  saved.value += 1;
   botCoach.reply = {
     key: current.key,
     value,
@@ -309,32 +281,15 @@ const finish = (why) => {
 </script>
 
 <style scoped>
-.coach-bar {
-  position: fixed;
-  left: 8px;
-  right: 8px;
-  bottom: 12px;
-  margin: 0 auto;
-  z-index: 60;
-  max-width: 640px;
-  background: var(--surface, #1d1b22);
-  color: var(--text, #f3eee6);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  padding: 10px 14px;
-  font-size: 14px;
-}
-.coach-idle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  opacity: 0.75;
-  font-size: 12px;
+.coach-embed {
+  text-align: left;
+  padding-right: 28px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 .coach-mode {
+  margin-top: 8px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: transparent;
   color: inherit;
@@ -361,10 +316,6 @@ const finish = (why) => {
   margin: 0 0 6px;
   opacity: 0.85;
 }
-.coach-box {
-  max-height: 70vh;
-  overflow-y: auto;
-}
 .coach-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
@@ -372,7 +323,7 @@ const finish = (why) => {
   margin-bottom: 8px;
 }
 .coach-cards.small {
-  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
   gap: 4px;
 }
 .coach-card {
