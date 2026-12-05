@@ -4,7 +4,7 @@ import { getCard, getHero } from "../gameDecks.js";
 import { cardEffects } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
-import { pandoraMiseries } from "../packDraftCards.js";
+import { pandoraMiseries, shakespeareSyllables } from "../packDraftCards.js";
 
 const HAND_LIMIT = 7;
 const START_HAND = 5;
@@ -719,6 +719,27 @@ function* openPandoraBox(me) {
     }
   }
   cur[me] = "hero";
+}
+
+const syllablesOf = (id) => shakespeareSyllables[getCard(id)?.key] || 0;
+const lineSyllables = (player) =>
+  (pl(player).line || []).reduce((sum, id) => sum + syllablesOf(id), 0);
+
+function* checkLine(player, combat) {
+  const state = pl(player);
+  if (!state.line?.length) return;
+  const total = lineSyllables(player);
+  const last = getCard(state.line[state.line.length - 1]);
+  log("logLineAdd", { player, card: last.name, cardId: last.id, n: total });
+  if (total < 10) return;
+  if (total === 10 && game.phase === "play") {
+    log("logLineDone", { player, card: last.name, cardId: last.id });
+    yield* runEffect(player, last, "complete", combat);
+  } else if (total > 10) {
+    log("logLineOver", { player, n: total });
+  }
+  state.discard.push(...state.line);
+  state.line = [];
 }
 
 function closePandoraBox(player) {
@@ -3271,6 +3292,16 @@ const api = {
   hurtThisTurn: (player) => Boolean(turnFlags.hurt?.[player]),
   resurrected: (player) => Boolean(pl(player).resurrected),
   revealedMiseries: (player) => (pl(player).revealed || []).length,
+  lineOf: (player) => [...(pl(player).line || [])],
+  takeFromLine: (player, id) => {
+    const line = pl(player).line || [];
+    const index = line.indexOf(id);
+    if (index < 0) return false;
+    line.splice(index, 1);
+    pl(player).hand.push(id);
+    log("logReturnCard", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
   startSpaceOf: (player) => active.map.starts[player],
   reviveKidAt: (player, id, spaceId, hp) => {
     const target = pl(player);
@@ -5746,10 +5777,14 @@ function* attack(me, forced = null) {
   fallHero(foe);
   fallHero(me);
 
+  const lined = [];
   const finish = (player, card) => {
     if (!card || card.virtual || combat.kept[player]) return;
     if (combat.returnToHand[player]) pl(player).hand.push(card.id);
-    else if (tuckInvention(player, card)) return;
+    else if (pl(player).line && !combat.unlined?.[player]) {
+      pl(player).line.push(card.id);
+      lined.push(player);
+    } else if (tuckInvention(player, card)) return;
     else if (cardEffects[card.key]?.ongoing && !combat.canceled[player]) {
       discardOngoing(player);
       pl(player).ongoing = card.id;
@@ -5760,6 +5795,10 @@ function* attack(me, forced = null) {
   finish(foe, combat.cards[foe]);
   for (const player of ["p1", "p2"]) buryKids(player);
   game.combat = null;
+  resetFighters();
+  for (const player of lined) {
+    if (game.phase === "play") yield* checkLine(player, combat);
+  }
   resetFighters();
   const chaser = combat.fighters[me];
   const prey = combat.fighters[foe];
@@ -5936,6 +5975,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       suit: [],
       hidden: false,
       box: data.id === "pandora" ? shuffle([...MISERY_IDS]) : null,
+      line: data.id === "shakespeare" ? [] : null,
       revealed: [],
     };
   };
@@ -5994,7 +6034,9 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
 function enterKidPick() {
   const order = [game.turn, other(game.turn)].filter(
     (player) =>
-      hero(player).sidekick?.choices?.length || hero(player).leads?.length,
+      hero(player).sidekick?.choices?.length ||
+      hero(player).sidekick?.looks?.length ||
+      hero(player).leads?.length,
   );
   if (!order.length) {
     game.kidPick = null;
@@ -6075,6 +6117,24 @@ function applyKidPick(player, name) {
   const pick = game.kidPick;
   if (game.phase !== "kidpick" || !pick) return;
   if (pick.order[pick.index] !== player) return;
+  const looks = hero(player).sidekick?.looks;
+  if (looks?.length) {
+    const keys = String(name || "").split(",");
+    const state = pl(player);
+    state.sidekicks.forEach((kid, i) => {
+      const look = looks.find((item) => item.key === keys[i]) || looks[0];
+      kid.image = look.image;
+      kid.look = look.key;
+    });
+    pick.chosen[player] = keys;
+    pick.index += 1;
+    if (pick.index >= pick.order.length) {
+      game.kidPick = null;
+      enterGearPick();
+    }
+    syncOut();
+    return;
+  }
   if (hero(player).leads?.length) {
     const lead = hero(player).leads.find((item) => item.name === name);
     if (!lead) return;

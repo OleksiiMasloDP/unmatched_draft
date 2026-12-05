@@ -874,6 +874,30 @@
             }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'shakespeare'"
+            class="game-rage line-panel"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{ t("gameLine") }}</span>
+            <span class="game-rage-sub">{{
+              t("gameLineSyll", { n: lineSyllables(game.players[player].line) })
+            }}</span>
+            <span
+              v-if="game.players[player].line?.length"
+              class="pandora-panel-row"
+            >
+              <img
+                v-for="id in game.players[player].line"
+                :key="id"
+                :src="getCard(id)?.image"
+                :alt="getCard(id)?.name"
+                :title="getCard(id)?.name"
+                class="line-mini"
+                @click="logCardView = getCard(id)"
+              />
+            </span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'pandora'"
             class="game-rage pandora-panel"
             :title="heroOf(player).passive?.text?.[lang] || ''"
@@ -2287,6 +2311,42 @@
               </button>
             </div>
           </template>
+          <template v-else-if="kidPickMine && lookOptions.length">
+            <h3 class="game-modal-title">
+              {{ t("lookPickTitle") }} · {{ playerTag(kidPickTurn) }}
+            </h3>
+            <p class="mulligan-note">{{ t("lookPickNote") }}</p>
+            <div class="lookpick-row">
+              <button
+                v-for="(look, index) in lookDraft"
+                :key="index"
+                type="button"
+                class="lookpick-token"
+                :class="{ 'is-flipped': look !== lookOptions[0].key }"
+                @click="flipLook(index)"
+              >
+                <span class="lookpick-inner">
+                  <img
+                    class="lookpick-face is-front"
+                    :src="lookOptions[0].image"
+                    alt=""
+                  />
+                  <img
+                    class="lookpick-face is-back"
+                    :src="lookOptions[1].image"
+                    alt=""
+                  />
+                </span>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="btn btn-success action-btn lookpick-confirm"
+              @click="pickKid(lookDraft.join(','), kidPickTurn)"
+            >
+              {{ t("lookPickConfirm") }}
+            </button>
+          </template>
           <template v-else-if="kidPickMine">
             <h3 class="game-modal-title">
               {{ t("kidPickTitle") }} · {{ playerTag(kidPickTurn) }}
@@ -2465,7 +2525,7 @@ import { useGame } from "../../composables/useGame";
 import { useSavedDecks } from "../../composables/useSavedDecks";
 import { customDecks, getCard, getHero, testDecks } from "../../gameDecks";
 import { coverImage } from "../../packDraftData";
-import { pandoraMiseries } from "../../packDraftCards.js";
+import { pandoraMiseries, shakespeareSyllables } from "../../packDraftCards.js";
 import RogueIcon from "../RogueIcon.vue";
 import ActionIcon from "../ActionIcon.vue";
 import CombatPopup from "../CombatPopup.vue";
@@ -2551,6 +2611,12 @@ const basketIcon = (player) => {
   const item = pile.length ? getCard(pile[pile.length - 1])?.emblem : null;
   return { wolf: "wolf-head", rose: "rose", knife: "plain-dagger" }[item] || "";
 };
+
+const lineSyllables = (line) =>
+  (line || []).reduce(
+    (sum, id) => sum + (shakespeareSyllables[getCard(id)?.key] || 0),
+    0,
+  );
 
 const miseryKey = (id) => String(id).replace(/-\d+$/, "");
 const miseryImage = (id) => `images/cards/Pandora/misery_${miseryKey(id)}.webp`;
@@ -3271,6 +3337,41 @@ function confirmGear() {
   for (const key of Object.keys(gearChoice)) delete gearChoice[key];
   pickGear(keys, gearPickTurn.value);
 }
+
+const lookOptions = computed(() => {
+  const seat = kidPickTurn.value;
+  const state = seat ? game.players[seat] : null;
+  if (!state) return [];
+  return getHero(state.heroId)?.sidekick?.looks || [];
+});
+
+const lookDraft = ref([]);
+
+watch(
+  () => [kidPickTurn.value, lookOptions.value.length],
+  () => {
+    const seat = kidPickTurn.value;
+    const options = lookOptions.value;
+    if (!seat || !options.length) {
+      lookDraft.value = [];
+      return;
+    }
+    lookDraft.value = (game.players[seat].sidekicks || []).map(
+      (kid) =>
+        options.find((item) => item.image === kid.image)?.key || options[0].key,
+    );
+  },
+  { immediate: true },
+);
+
+const flipLook = (index) => {
+  const options = lookOptions.value;
+  const next =
+    lookDraft.value[index] === options[0].key ? options[1] : options[0];
+  lookDraft.value = lookDraft.value.map((item, i) =>
+    i === index ? next.key : item,
+  );
+};
 
 const leadOptions = computed(() => {
   const seat = kidPickTurn.value;
@@ -5162,6 +5263,52 @@ function onResultAction() {
   white-space: nowrap;
 }
 
+.line-mini {
+  width: 30px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.lookpick-confirm {
+  display: block;
+  margin: 0 auto;
+}
+.lookpick-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 12px 0 16px;
+}
+.lookpick-token {
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 600px;
+  cursor: pointer;
+}
+.lookpick-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s;
+  transform-style: preserve-3d;
+}
+.lookpick-token.is-flipped .lookpick-inner {
+  transform: rotateY(180deg);
+}
+.lookpick-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  backface-visibility: hidden;
+}
+.lookpick-face.is-back {
+  transform: rotateY(180deg);
+}
 .pandora-box-row {
   display: flex;
   flex-wrap: wrap;

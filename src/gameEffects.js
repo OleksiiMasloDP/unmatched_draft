@@ -488,6 +488,18 @@ function shuffleRandomDiscard(c, count) {
   if (ids.length) c.g.shuffleIntoDeck(c.me, ids);
 }
 
+function* breachRevive(c, limit) {
+  let left = limit;
+  while (left > 0 && c.g.fallenKids(c.me).length) {
+    if (!c.g.friends(c.me).includes("hero")) return;
+    const options = c.g.reviveSpaces(c.me);
+    if (!options.length) return;
+    const space = yield c.g.askSpace(c.me, "promptBreach", options);
+    c.g.resurrectKid(c.me, options.includes(space) ? space : options[0], 1);
+    left -= 1;
+  }
+}
+
 export const cardEffects = {
   "analyze-and-adjust": {
     *after(c) {
@@ -4058,6 +4070,219 @@ export const cardEffects = {
         max: 0,
         skip: "gameLookDone",
       });
+    },
+  },
+
+  "my-kingdom-for-a-horse": {
+    *complete(c) {
+      c.g.gainAction(2);
+    },
+  },
+
+  horror: {
+    value: (c, value) =>
+      value +
+      c.g.lineOf(c.me).filter((id) => c.g.cardKey(id) === "horror").length,
+    *complete(c) {
+      const theirs = c.combat?.fighters?.[c.foe];
+      const n = c.g.lineOf(c.me).length - 1;
+      if (!theirs || n <= 0) return;
+      if (!c.g.friends(c.foe).includes(theirs)) return;
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      c.g.damage(c.foe, n, theirs);
+    },
+  },
+
+  "all-are-punished": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || !c.g.friends(c.me).includes(mine)) return;
+      const zones = c.g.zoneIdsOf(c.me, mine);
+      const hits = [];
+      for (const owner of [c.foe, c.me]) {
+        for (const fighter of c.g.fightersOf(owner)) {
+          if (owner === c.me && fighter === mine) continue;
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (
+            c.g.zoneIdsOf(owner, fighter).some((zone) => zones.includes(zone))
+          ) {
+            hits.push([owner, fighter]);
+          }
+        }
+      }
+      for (const [owner, fighter] of hits) c.g.damage(owner, 1, fighter);
+    },
+    *complete(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "places-places": {
+    *after(c) {
+      for (const actor of c.g.friends(c.me)) {
+        if (actor === "hero" || c.g.fighterDefeated(c.me, actor)) continue;
+        yield* c.g.walk(c.me, c.me, 3, "promptMoveSidekick", {
+          fighter: actor,
+        });
+      }
+    },
+    *complete(c) {
+      if (!c.g.friends(c.me).includes("hero")) return;
+      const actors = c.g.friends(c.me).filter((fighter) => fighter !== "hero");
+      const taken = new Set(
+        actors.flatMap((fighter) => c.g.zoneIdsOf(c.me, fighter)),
+      );
+      const options = c.g
+        .freeSpaces()
+        .filter(
+          (space) => !c.g.spaceZones(space).some((zone) => taken.has(zone)),
+        );
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPlacesPlaces", options);
+      c.g.placeFighter(
+        c.me,
+        "hero",
+        options.includes(space) ? space : options[0],
+      );
+    },
+  },
+
+  "such-sweet-sorrow": {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      if (!mine || !c.g.friends(c.me).includes(mine)) return;
+      if (c.g.fighterDefeated(c.me, mine)) return;
+      yield* c.g.walk(
+        c.me,
+        c.me,
+        2,
+        mine === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+        { fighter: mine },
+      );
+    },
+    *complete(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "once-more-unto-the-breach": {
+    *after(c) {
+      yield* breachRevive(c, 1);
+    },
+    *complete(c) {
+      yield* breachRevive(c, 9);
+    },
+  },
+
+  again: {
+    *after(c) {
+      const first = c.g.lineOf(c.me)[0];
+      if (!first) return;
+      if (!(yield c.g.askConfirm(c.me, "promptAgain"))) return;
+      c.g.takeFromLine(c.me, first);
+    },
+    *complete(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "et-tu-brute": {
+    value: (c, value) => {
+      const theirs = c.combat?.fighters?.[c.foe];
+      if (!theirs || !c.g.friends(c.foe).includes(theirs)) return value;
+      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      return (
+        value +
+        c.g
+          .friends(c.me)
+          .filter(
+            (fighter) =>
+              !c.g.fighterDefeated(c.me, fighter) &&
+              links.includes(c.g.fighterSpace(c.me, fighter)),
+          ).length
+      );
+    },
+    *complete(c) {
+      for (const fighter of c.g.friends(c.me)) {
+        if (c.g.fighterDefeated(c.me, fighter)) continue;
+        const options = [c.g.fighterSpace(c.me, fighter), ...c.g.freeSpaces()];
+        const prompt = c.g.askSpace(
+          c.me,
+          fighter === "hero" ? "promptEtTuHero" : "promptEtTuActor",
+          options,
+        );
+        prompt.fighter = fighter;
+        const space = yield prompt;
+        if (space && options.includes(space)) {
+          c.g.placeFighter(c.me, fighter, space);
+        }
+      }
+    },
+  },
+
+  deceive: {
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    *complete(c) {
+      c.g.takeFromLine(c.me, c.card.id);
+    },
+  },
+
+  alas: {
+    *after(c) {
+      if (c.combat.won[c.me]) return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      c.g.heal(c.me, 1, "hero");
+    },
+    *complete(c) {
+      c.g.draw(c.me, 2);
+      if (c.g.friends(c.me).includes("hero")) c.g.heal(c.me, 2, "hero");
+    },
+  },
+
+  revise: {
+    *after(c) {
+      c.g.draw(c.me, c.combat.won[c.me] ? 2 : 1);
+    },
+    *complete(c) {
+      for (const owner of [c.me, c.foe]) {
+        for (const fighter of c.g.friends(owner)) {
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          yield* c.g.walk(
+            c.me,
+            owner,
+            2,
+            owner === c.me
+              ? fighter === "hero"
+                ? "promptMoveSpace"
+                : "promptMoveSidekick"
+              : "promptMoveFoe",
+            { fighter },
+          );
+        }
+      }
+    },
+  },
+
+  "the-ides-of-march": {
+    *complete(c) {
+      const foes = c.g
+        .friends(c.foe)
+        .filter((fighter) => !c.g.fighterDefeated(c.foe, fighter));
+      if (!foes.length) return;
+      let who = foes[0];
+      if (foes.length > 1) {
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptIdesPick",
+          foes.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+        );
+        who =
+          foes.find((fighter) => c.g.fighterSpace(c.foe, fighter) === space) ||
+          who;
+      }
+      c.g.damage(c.foe, 2, who);
     },
   },
 

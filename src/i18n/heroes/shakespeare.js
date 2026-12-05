@@ -1,0 +1,38 @@
+export const shakespeareText = {
+  en: {
+    logLineAdd: "{player} adds {card} to the line ({n}/10 syllables)",
+    logLineDone: "{player} completes the line with {card}",
+    logLineOver: "{player}'s line has {n} syllables and is discarded",
+    effectHeadLine: "{player} · Line effect",
+    promptPlacesPlaces: "Place your hero in a zone with no Actors",
+    promptBreach: "Return a defeated Actor to a space in your hero's zone",
+    promptAgain: "Return the first card in your line to your hand?",
+    promptEtTuHero: "Place your hero in any space",
+    promptEtTuActor: "Place this Actor in any space",
+    promptIdesPick: "Choose an opposing fighter to deal 2 damage to",
+    lookPickTitle: "Choose your Actors",
+    lookPickNote:
+      "Click a token to flip it. This does not change how they play.",
+    lookPickConfirm: "Confirm",
+    gameLine: "Line",
+    gameLineSyll: "{n}/10 syllables",
+  },
+  ua: {
+    logLineAdd: "{player} додає {card} до рядка ({n}/10 складів)",
+    logLineDone: "{player} завершує рядок картою {card}",
+    logLineOver: "{player}: у рядку {n} складів, рядок скинуто",
+    effectHeadLine: "{player} · Ефект рядка",
+    promptPlacesPlaces: "Поставте героя в зону без Акторів",
+    promptBreach: "Поверніть знищеного Актора на клітинку в зоні героя",
+    promptAgain: "Повернути першу карту рядка в руку?",
+    promptEtTuHero: "Поставте героя на будь-яку клітинку",
+    promptEtTuActor: "Поставте цього Актора на будь-яку клітинку",
+    promptIdesPick: "Оберіть ворожого бійця, якому завдати 2 шкоди",
+    lookPickTitle: "Оберіть Акторів",
+    lookPickNote:
+      "Натисніть на жетон, щоб перевернути його. На гру це не впливає.",
+    lookPickConfirm: "Підтвердити",
+    gameLine: "Рядок",
+    gameLineSyll: "{n}/10 складів",
+  },
+};

@@ -94,6 +94,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  shakespeare: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["deceive", "et-tu-brute"],
+    boostHand: 3,
+  },
   pandora: {
     style: BOT_STYLES.NEUTRAL,
     keep: ["hera-s-curiosity", "aphrodite-s-beauty", "celestial-raiments"],

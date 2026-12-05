@@ -1060,7 +1060,8 @@ export function useBot(options = {}) {
       title === "promptElektraRise" ||
       title === "promptHandRise" ||
       title === "promptHandsOfRed" ||
-      title === "promptSummonKako"
+      title === "promptSummonKako" ||
+      title === "promptBreach"
     ) {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1899,6 +1900,8 @@ export function useBot(options = {}) {
         if (hp <= shown + 3) return prompt.bust === 0;
         return prompt.bust < 0.34 && shown < 5;
       }
+      case "promptAgain":
+        return true;
       case "promptIntercept":
       case "promptTheFist":
         return true;
@@ -2801,6 +2804,16 @@ export function useBot(options = {}) {
         const choices = data?.leads?.length
           ? data.leads
           : data?.sidekick?.choices;
+        const looks = data?.sidekick?.looks;
+        if (looks?.length) {
+          engine.pickKid(
+            game.players[bot].sidekicks
+              .map(() => looks[Math.floor(Math.random() * looks.length)].key)
+              .join(","),
+            bot,
+          );
+          return;
+        }
         if (choices?.length) {
           const pick =
             profile.kid ||

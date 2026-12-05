@@ -67,6 +67,7 @@ import {
   deadpoolCards,
   elektraCards,
   pandoraCards,
+  shakespeareCards,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1587,9 +1588,59 @@ export const packDraftHeroes = [
     },
     cards: pandoraCards,
   },
+  {
+    id: "shakespeare",
+    name: "Shakespeare",
+    hp: 13,
+    move: 2,
+    attack: "melee",
+    image: "images/shakespeare.webp",
+    sidekick: {
+      name: "Actor",
+      hp: 1,
+      attack: "melee",
+      image: "images/actor_male.webp",
+      images: [
+        "images/actor_male.webp",
+        "images/actor_female.webp",
+        "images/actor_male.webp",
+      ],
+      looks: [
+        { key: "male", image: "images/actor_male.webp" },
+        { key: "female", image: "images/actor_female.webp" },
+      ],
+      count: 3,
+    },
+    arts: { horror: 5 },
+    passive: {
+      name: "Iambic Pentameter",
+      text: {
+        en: "After you attack or defend, add your card to your line. When your line has 10 or more syllables, discard your line. If there are exactly 10 syllables, resolve the line effect on the last card.",
+        ua: "Після того як ви атакуєте чи захищаєтеся, додайте свою карту до рядка. Коли в рядку 10 або більше складів, скиньте рядок. Якщо складів рівно 10, виконайте ефект рядка на останній карті.",
+      },
+    },
+    cards: shakespeareCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  shakespeare: {
+    dir: "Shakespeare",
+    files: {
+      my_kingdom_for_a_horse: "attack",
+      horror: "attack",
+      all_are_punished: "attack",
+      places_places: "attack",
+      such_sweet_sorrow: "versatile",
+      once_more_unto_the_breach: "versatile",
+      again: "versatile",
+      et_tu_brute: "versatile",
+      deceive: "versatile",
+      alas: "versatile",
+      revise: "versatile",
+      the_ides_of_march: "versatile",
+    },
+  },
   pandora: {
     dir: "Pandora",
     cover: false,
@@ -2890,7 +2941,13 @@ function expandDeck(hero) {
         value,
         boost,
         text: { en, ua },
-        image: variantImage(art?.image, hero.emblems?.[slug(name)], index),
+        image:
+          hero.arts?.[slug(name)] && art?.image && index % hero.arts[slug(name)]
+            ? art.image.replace(
+                /\.webp$/,
+                `_${(index % hero.arts[slug(name)]) + 1}.webp`,
+              )
+            : variantImage(art?.image, hero.emblems?.[slug(name)], index),
       }));
     },
   );

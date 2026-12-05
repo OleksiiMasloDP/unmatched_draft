@@ -161,6 +161,7 @@ const head = computed(() => {
     immediate: "effectHeadImmediate",
     after: "effectHeadAfter",
     boosted: "effectHeadBoosted",
+    complete: "effectHeadLine",
   };
   return t(keys[props.entry.kind] || "effectHeadAfter").replace(
     "{player}",

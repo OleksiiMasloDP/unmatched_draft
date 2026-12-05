@@ -231,4 +231,7 @@ export const eventArts = {
   pan_statue: "Pandora/zeuss_mischief",
   pan_offering: "Pandora/offering_to_the_gods",
   pan_fates: "Pandora/guided_by_the_fates",
+  sh_horse: "Shakespeare/my_kingdom_for_a_horse",
+  sh_balcony: "Shakespeare/such_sweet_sorrow",
+  sh_ink: "Shakespeare/alas",
 };
