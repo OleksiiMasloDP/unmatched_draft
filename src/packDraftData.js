@@ -69,6 +69,9 @@ import {
   pandoraCards,
   shakespeareCards,
   sunWukongCards,
+  titaniaCards,
+  titaniaGlamours,
+  pandoraMiseries,
 } from "./packDraftCards.js";
 
 import { customHeroes } from "./customHeroes.js";
@@ -1649,9 +1652,48 @@ export const packDraftHeroes = [
     },
     cards: sunWukongCards,
   },
+  {
+    id: "titania",
+    name: "Titania",
+    hp: 12,
+    move: 2,
+    attack: "ranged",
+    image: "images/titania.webp",
+    sidekick: {
+      name: "Oberon",
+      hp: 6,
+      attack: "melee",
+      image: "images/oberon.webp",
+    },
+    passive: {
+      name: "Fairy Magic",
+      text: {
+        en: "Shuffle your 6 glamours into a glamour deck. At the start of your turn, if you do not have a face-up glamour, flip the top card of your glamour deck face up. Its effect is ongoing while it remains face up. Glamours can only be discarded by effects on your own action cards.",
+        ua: "Замішайте 6 чар у колоду чар. На початку свого ходу, якщо у вас немає відкритої чари, відкрийте верхню карту колоди чар. Її ефект діє, поки вона відкрита. Чари можна скинути лише ефектами ваших власних карт дій.",
+      },
+    },
+    cards: titaniaCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  titania: {
+    dir: "Titania",
+    files: {
+      met_by_moonlight: "attack",
+      queen_of_the_fairies: "attack",
+      whisked_away: "versatile",
+      the_moon_looks_down: "versatile",
+      fairy_song: "versatile",
+      as_wise_as_beautiful: "versatile",
+      parting_gift: "versatile",
+      protection_of_the_fairy_woods: "defense",
+      but_a_dream: "defense",
+      what_fools_these_mortals_be: "scheme",
+      a_momentary_glance: "scheme",
+      gift_of_the_fair_folk: "scheme",
+    },
+  },
   "sun-wukong": {
     dir: "Sun Wukong",
     files: {
@@ -3009,7 +3051,47 @@ function variantImage(image, emblem, index) {
   return image.replace(/\.webp$/, `_${emblem[index % emblem.length]}.webp`);
 }
 
+const sideCards = [
+  ...titaniaGlamours.map((item) => ({
+    id: `glamour-${item.key}`,
+    key: `glamour-${item.key}`,
+    heroId: "titania",
+    kind: "any",
+    sidekick: null,
+    member: null,
+    emblem: null,
+    name: item.name,
+    type: "glamour",
+    value: null,
+    boost: null,
+    virtual: true,
+    side: true,
+    text: { en: item.en, ua: item.ua },
+    image: `images/cards/Titania/glamour_${item.key}.webp`,
+  })),
+  ...pandoraMiseries.flatMap((item) =>
+    Array.from({ length: item.count }, (_, index) => ({
+      id: item.count > 1 ? `${item.key}-${index + 1}` : item.key,
+      key: `misery-${item.key}`,
+      heroId: "pandora",
+      kind: "any",
+      sidekick: null,
+      member: null,
+      emblem: null,
+      name: item.name,
+      type: "misery",
+      value: null,
+      boost: null,
+      virtual: true,
+      side: true,
+      text: { en: "", ua: "" },
+      image: `images/cards/Pandora/misery_${item.key}.webp`,
+    })),
+  ),
+];
+
 export const virtualCards = [
+  ...sideCards,
   {
     id: "bloody-mary-bloody-reprise",
     key: "bloody-reprise",

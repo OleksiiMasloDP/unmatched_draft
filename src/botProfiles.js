@@ -122,6 +122,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  titania: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["but-a-dream", "protection-of-the-fairy-woods"],
+    boostHand: 3,
+  },
   "sun-wukong": {
     style: BOT_STYLES.PRESSURE,
     keep: [

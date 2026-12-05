@@ -647,6 +647,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-71",
+      name: "Titania Deck",
+      heroId: "titania",
+      cardIds: allCards
+        .filter((card) => card.heroId === "titania")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

@@ -875,6 +875,30 @@
             }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'titania'"
+            class="game-rage glamour-panel"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{
+              game.players[player].glamour
+                ? getCard(game.players[player].glamour)?.name
+                : t("gameGlamourNone")
+            }}</span>
+            <span class="game-rage-sub">{{
+              t("gameGlamourLeft", {
+                n: game.players[player].glamours?.length || 0,
+                d: game.players[player].glamourDiscard?.length || 0,
+              })
+            }}</span>
+            <img
+              v-if="game.players[player].glamour"
+              :src="getCard(game.players[player].glamour)?.image"
+              :alt="getCard(game.players[player].glamour)?.name"
+              class="glamour-face"
+              @click="logCardView = getCard(game.players[player].glamour)"
+            />
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'shakespeare'"
             class="game-rage line-panel"
             :title="heroOf(player).passive?.text?.[lang] || ''"
@@ -5408,6 +5432,13 @@ function onResultAction() {
   white-space: nowrap;
 }
 
+.glamour-face {
+  width: 120px;
+  max-width: 100%;
+  margin-top: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
 .line-mini {
   width: 30px;
   border-radius: 3px;

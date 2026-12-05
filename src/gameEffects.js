@@ -4441,6 +4441,235 @@ export const cardEffects = {
     },
   },
 
+  "met-by-moonlight": {
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || who === "hero" || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      if (!c.g.friends(c.me).includes("hero")) return;
+      const free = c.g.freeSpaces();
+      const options = c.g
+        .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+        .filter((space) => free.includes(space));
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptMoonlight", options);
+      c.g.placeFighter(c.me, who, options.includes(space) ? space : options[0]);
+    },
+  },
+
+  "queen-of-the-fairies": {
+    value: (c, value) => value + c.g.glamourDiscardOf(c.me).length,
+  },
+
+  "whisked-away": {
+    *after(c) {
+      const who = c.combat.fighters[c.me];
+      if (!who || !c.g.friends(c.me).includes(who)) return;
+      if (c.g.fighterDefeated(c.me, who)) return;
+      yield* c.g.walk(
+        c.me,
+        c.me,
+        2,
+        who === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+        { fighter: who },
+      );
+      if (!c.g.hasGlamour(c.me)) return;
+      if (!(yield c.g.askConfirm(c.me, "promptWhiskedAway"))) return;
+      c.g.discardGlamour(c.me);
+      const options = c.g.freeSpaces();
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
+      if (space && options.includes(space)) c.g.placeFighter(c.me, who, space);
+    },
+  },
+
+  "the-moon-looks-down": {
+    *after(c) {
+      const pile = c.g.glamourDiscardOf(c.me);
+      if (!pile.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptMoonLooks", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.glamourToBottom(c.me, pile.includes(id) ? id : pile[0]);
+    },
+  },
+
+  "fairy-song": {
+    *during(c) {
+      if (!c.g.hasGlamour(c.me)) return;
+      if (!(yield c.g.askConfirm(c.me, "promptFairySong"))) return;
+      c.g.discardGlamour(c.me);
+      c.combat.fairySong = { ...(c.combat.fairySong || {}), [c.me]: true };
+    },
+    value: (c, value) => (c.combat.fairySong?.[c.me] ? 5 : value),
+  },
+
+  "as-wise-as-beautiful": {
+    *after(c) {
+      if (
+        c.g.hasGlamour(c.me) &&
+        (yield c.g.askConfirm(c.me, "promptWiseBeautiful"))
+      ) {
+        c.g.discardGlamour(c.me);
+        c.g.draw(c.me, 2);
+        return;
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "parting-gift": {
+    *after(c) {
+      const hits = [c.me, c.foe]
+        .map((owner) => [owner, c.combat.fighters[owner]])
+        .filter(
+          ([owner, fighter]) =>
+            fighter &&
+            c.g.friends(owner).includes(fighter) &&
+            !c.g.fighterDefeated(owner, fighter),
+        );
+      if (!hits.length) return;
+      if (!(yield c.g.askConfirm(c.me, "promptPartingGift"))) return;
+      for (const [owner, fighter] of hits) c.g.damage(owner, 2, fighter);
+    },
+  },
+
+  "protection-of-the-fairy-woods": {
+    *immediate(c) {
+      if (!c.g.hasGlamour(c.me)) return;
+      if (!(yield c.g.askConfirm(c.me, "promptFairyWoods"))) return;
+      c.g.discardGlamour(c.me);
+      cancelOpponentCard(c);
+    },
+  },
+
+  "but-a-dream": {
+    *immediate(c) {
+      cancelOpponentCard(c);
+      if (!c.combat.cards[c.foe]) return;
+      c.combat.dream = { ...(c.combat.dream || {}), [c.me]: true };
+      c.combat.returnToHand[c.foe] = true;
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.dream?.[c.me]),
+    *after(c) {
+      c.g.draw(c.me, 1);
+    },
+  },
+
+  "what-fools-these-mortals-be": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length || !(yield* lookAtFoeHand(c))) return;
+      const [id] = yield c.g.askCards(c.me, "promptWhatFools", hand, {
+        min: 1,
+        max: 1,
+      });
+      c.g.shuffleHandCardIntoDeck(c.foe, hand.includes(id) ? id : hand[0]);
+    },
+  },
+
+  "a-momentary-glance": {
+    *scheme(c) {
+      if (!c.g.friends(c.me).includes("hero")) return;
+      const zones = c.g.zoneIdsOf(c.me, "hero");
+      const targets = [];
+      for (const owner of [c.foe, c.me]) {
+        for (const fighter of c.g.friends(owner)) {
+          if (c.g.fighterDefeated(owner, fighter)) continue;
+          if (
+            c.g.zoneIdsOf(owner, fighter).some((zone) => zones.includes(zone))
+          ) {
+            targets.push([owner, fighter, c.g.fighterSpace(owner, fighter)]);
+          }
+        }
+      }
+      if (!targets.length) return;
+      const space = yield c.g.askSpace(
+        c.me,
+        "promptMomentaryGlance",
+        targets.map((target) => target[2]),
+      );
+      const pick = targets.find((target) => target[2] === space) || targets[0];
+      c.g.damage(pick[0], 2, pick[1]);
+    },
+  },
+
+  "gift-of-the-fair-folk": {
+    *scheme(c) {
+      const all = [
+        { value: "heal", label: "gameFairHeal" },
+        { value: "draw", label: "gameFairDraw" },
+        { value: "move", label: "gameFairMove" },
+      ];
+      const used = [];
+      for (let round = 0; round < 2; round += 1) {
+        const left = all.filter((item) => !used.includes(item.value));
+        const pick =
+          (yield c.g.askChoice(c.me, "promptFairFolk", left)) || left[0].value;
+        used.push(pick);
+        if (pick === "draw") c.g.draw(c.me, 2);
+        if (pick === "heal") {
+          const targets = [];
+          for (const owner of [c.me, c.foe]) {
+            for (const fighter of c.g.friends(owner)) {
+              if (c.g.fighterDefeated(owner, fighter)) continue;
+              targets.push([owner, fighter, c.g.fighterSpace(owner, fighter)]);
+            }
+          }
+          if (!targets.length) continue;
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptFairHeal",
+            targets.map((target) => target[2]),
+          );
+          const target =
+            targets.find((item) => item[2] === space) || targets[0];
+          c.g.heal(target[0], 2, target[1]);
+        }
+        if (pick === "move") {
+          const moved = [];
+          for (let n = 0; n < 2; n += 1) {
+            const targets = [];
+            for (const owner of [c.me, c.foe]) {
+              for (const fighter of c.g.friends(owner)) {
+                if (c.g.fighterDefeated(owner, fighter)) continue;
+                if (moved.includes(`${owner}:${fighter}`)) continue;
+                targets.push([
+                  owner,
+                  fighter,
+                  c.g.fighterSpace(owner, fighter),
+                ]);
+              }
+            }
+            if (!targets.length) break;
+            const prompt = c.g.askSpace(
+              c.me,
+              "promptFairMovePick",
+              targets.map((target) => target[2]),
+            );
+            prompt.skip = "gameSkip";
+            const space = yield prompt;
+            const target = targets.find((item) => item[2] === space);
+            if (!target) break;
+            moved.push(`${target[0]}:${target[1]}`);
+            yield* c.g.walk(
+              c.me,
+              target[0],
+              2,
+              target[0] === c.me
+                ? target[1] === "hero"
+                  ? "promptMoveSpace"
+                  : "promptMoveSidekick"
+                : "promptMoveFoe",
+              { fighter: target[1] },
+            );
+          }
+        }
+      }
+    },
+  },
+
   "holy-mackerel": {
     *scheme(c) {
       const roster = c.g.rosterOf(c.foe);
@@ -7172,23 +7401,40 @@ export const cardEffects = {
 
   "the-future-of-ninjutsu": {
     *scheme(c) {
-      const decks = [c.me, c.foe].filter((player) => c.g.topOfDeck(player));
-      if (decks.length) {
-        let owner = decks[0];
-        if (decks.length > 1) {
-          owner =
-            (yield c.g.askChoice(c.me, "promptNinjutsuDeck", [
-              { value: c.me, label: "gameNinjutsuMine" },
-              { value: c.foe, label: "gameNinjutsuFoe" },
-            ])) || c.me;
+      const decks = [];
+      for (const player of [c.me, c.foe]) {
+        const mine = player === c.me;
+        if (c.g.topOfDeck(player)) {
+          decks.push({
+            value: `${player}:main`,
+            label: mine ? "gameNinjutsuMine" : "gameNinjutsuFoe",
+          });
         }
-        const top = c.g.topOfDeck(owner);
+        for (const kind of c.g.sideDecks(player)) {
+          decks.push({
+            value: `${player}:${kind}`,
+            label: `gameDeck_${kind}_${mine ? "mine" : "foe"}`,
+          });
+        }
+      }
+      if (decks.length) {
+        let pick = decks[0].value;
+        if (decks.length > 1) {
+          pick =
+            (yield c.g.askChoice(c.me, "promptNinjutsuDeck", decks)) || pick;
+        }
+        const [owner, kind] = pick.split(":");
+        const top =
+          kind === "main" ? c.g.topOfDeck(owner) : c.g.sideTop(owner, kind);
         const ids = yield c.g.askCards(c.me, "promptNinjutsuBottom", [top], {
           min: 0,
           max: 1,
           skip: "gameNinjutsuKeep",
         });
-        if (ids?.length) c.g.topToBottom(owner);
+        if (ids?.length) {
+          if (kind === "main") c.g.topToBottom(owner);
+          else c.g.sideTopToBottom(owner, kind);
+        }
       }
       c.g.draw(c.me, 1);
       c.g.gainAction(1);

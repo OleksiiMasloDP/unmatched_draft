@@ -1083,7 +1083,8 @@ export function useBot(options = {}) {
       title === "promptHandsOfRed" ||
       title === "promptSummonKako" ||
       title === "promptBreach" ||
-      title === "promptSlyMonkey"
+      title === "promptSlyMonkey" ||
+      title === "promptMoonlight"
     ) {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1848,7 +1849,11 @@ export function useBot(options = {}) {
       const weak = options.filter((card) => cardPower(card) <= 3);
       return weak.length ? [weak[0].id] : [];
     }
-    if (title === "promptHindsight" || title === "promptTransformations") {
+    if (
+      title === "promptHindsight" ||
+      title === "promptTransformations" ||
+      title === "promptMoonLooks"
+    ) {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
       ];
@@ -1856,7 +1861,8 @@ export function useBot(options = {}) {
     if (
       title === "promptSultansPick" ||
       title === "promptMesmerize" ||
-      title === "promptFieryEyes"
+      title === "promptFieryEyes" ||
+      title === "promptWhatFools"
     ) {
       return [
         options.reduce((a, b) => (cardPower(b) > cardPower(a) ? b : a)).id,
@@ -1940,6 +1946,25 @@ export function useBot(options = {}) {
       }
       case "promptAgain":
         return true;
+      case "promptGlamourJealousy": {
+        const st = game.players[bot];
+        const mine = game.combat?.fighters?.[bot];
+        const kid = st.sidekicks.find((item) => !item.down);
+        if (!kid) return false;
+        return mine === "hero" ? st.hp <= 5 && kid.hp >= 4 : kid.hp <= 2;
+      }
+      case "promptGlamourGreed":
+      case "promptWiseBeautiful":
+        return true;
+      case "promptFairySong":
+      case "promptFairyWoods":
+        return true;
+      case "promptPartingGift": {
+        const mine = game.combat?.fighters?.[bot];
+        return mine !== "hero" || game.players[bot].hp > 6;
+      }
+      case "promptWhiskedAway":
+        return false;
       case "promptIntercept":
       case "promptTheFist":
         return true;

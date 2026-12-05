@@ -4011,6 +4011,78 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "titania:met-by-moonlight": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "titania:queen-of-the-fairies": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "titania:whisked-away": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "titania:the-moon-looks-down": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "titania:fairy-song": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "titania:as-wise-as-beautiful": {
+      "importance": 5,
+      "lean": 4,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "titania:parting-gift": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "titania:protection-of-the-fairy-woods": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 1,
+      "uses": ["defense"]
+    },
+    "titania:but-a-dream": {
+      "importance": 7,
+      "lean": 1,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "titania:what-fools-these-mortals-be": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "titania:a-momentary-glance": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 4,
+      "uses": ["scheme"]
+    },
+    "titania:gift-of-the-fair-folk": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
     }
   },
   "sidekicks": {
@@ -4081,6 +4153,10 @@
     "sun-wukong": {
       "importance": 2,
       "block": 5
+    },
+    "titania": {
+      "importance": 6,
+      "block": 4
     }
   },
   "heroes": {
@@ -4483,6 +4559,13 @@
       "heroFocus": 8,
       "aggro": 1.4,
       "kidFear": 0,
+      "boostHand": 3,
+      "refill": 3
+    },
+    "titania": {
+      "heroFocus": 7,
+      "aggro": 1.2,
+      "kidFear": 0.5,
       "boostHand": 3,
       "refill": 3
     }

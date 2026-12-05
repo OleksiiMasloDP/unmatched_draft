@@ -55,6 +55,7 @@ import { elektraEvents } from "./heroes/elektra.js";
 import { pandoraEvents } from "./heroes/pandora.js";
 import { shakespeareEvents } from "./heroes/shakespeare.js";
 import { sunWukongEvents } from "./heroes/sunWukong.js";
+import { titaniaEvents } from "./heroes/titania.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -116,4 +117,5 @@ export const heroEvents = [
   ...pandoraEvents,
   ...shakespeareEvents,
   ...sunWukongEvents,
+  ...titaniaEvents,
 ];

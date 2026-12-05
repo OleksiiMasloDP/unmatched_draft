@@ -237,4 +237,7 @@ export const eventArts = {
   wk_phoenix: "Sun Wukong/phoenix_form",
   wk_laughter: "Sun Wukong/taunting_laughter",
   wk_tortoise: "Sun Wukong/tortoise_form",
+  ti_moon_dance: "Titania/met_by_moonlight",
+  ti_donkey: "Titania/as_wise_as_beautiful",
+  ti_pond: "Titania/the_moon_looks_down",
 };

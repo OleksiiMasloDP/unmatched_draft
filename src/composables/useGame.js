@@ -4,7 +4,11 @@ import { getCard, getHero } from "../gameDecks.js";
 import { cardEffects } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
-import { pandoraMiseries, shakespeareSyllables } from "../packDraftCards.js";
+import {
+  pandoraMiseries,
+  shakespeareSyllables,
+  titaniaGlamours,
+} from "../packDraftCards.js";
 
 const HAND_LIMIT = 7;
 const START_HAND = 5;
@@ -785,6 +789,70 @@ function* wukongStart(me) {
   yield* summonClone(me, picked);
 }
 
+const glamourOn = (player, key) => pl(player)?.glamour === `glamour-${key}`;
+
+function flipGlamour(player) {
+  const state = pl(player);
+  if (!state.glamours || state.glamour || !state.glamours.length) return;
+  state.glamour = state.glamours.shift();
+  log("logGlamourFlip", {
+    player,
+    card: getCard(state.glamour).name,
+    cardId: state.glamour,
+  });
+}
+
+function discardGlamour(player) {
+  const state = pl(player);
+  if (!state.glamour) return false;
+  const id = state.glamour;
+  state.glamour = null;
+  state.glamourDiscard.push(id);
+  log("logGlamourDiscard", { player, card: getCard(id).name, cardId: id });
+  return true;
+}
+
+function* glamourLove(me) {
+  if (!glamourOn(me, "love")) return;
+  const foe = other(me);
+  const foes = fightersOf(foe);
+  if (!foes.length) return;
+  const prompt = askSpace(
+    me,
+    "promptGlamourLove",
+    foes.map((fighter) => fighterSpace(foe, fighter)),
+  );
+  prompt.skip = "gameSkip";
+  const picked = yield prompt;
+  const who = foes.find((fighter) => fighterSpace(foe, fighter) === picked);
+  if (!who) return;
+  activeCard = getCard(pl(me).glamour).name;
+  yield* walk(me, foe, 1, "promptMoveFoe", { fighter: who });
+  activeCard = null;
+  cur[foe] = "hero";
+}
+
+function* glamourJealousy(foe, theirs) {
+  if (!glamourOn(foe, "jealousy")) return theirs;
+  const partner = fightersOf(foe).find((fighter) => fighter !== theirs);
+  if (!partner) return theirs;
+  if (!(yield askConfirm(foe, "promptGlamourJealousy"))) return theirs;
+  const spaceA = fighterSpace(foe, theirs);
+  setSpace(foe, theirs, fighterSpace(foe, partner));
+  setSpace(foe, partner, spaceA);
+  cur[foe] = partner;
+  if (game.combat) game.combat.fighters[foe] = partner;
+  log("logGlamourJealousy", { player: foe });
+  return partner;
+}
+
+const sideDeckOf = (player, kind) =>
+  kind === "glamour"
+    ? pl(player).glamours
+    : kind === "box"
+      ? pl(player).box
+      : null;
+
 function closePandoraBox(player) {
   const state = pl(player);
   if (!state.box || !state.revealed.length) return;
@@ -1014,6 +1082,10 @@ function damage(player, amount, fighter = cur[player]) {
     return;
   }
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
+  if (!combatHit && glamourOn(player, "sleep")) {
+    log("logGlamourSleep", { player });
+    return;
+  }
   if (!combatHit && turnFlags.reckless?.[player]) return;
   if (
     fighter === "hero" &&
@@ -1910,8 +1982,9 @@ const askChoice = (player, title, choices) => ({
 });
 
 const dannyThrough = (player) =>
-  ["deadman-danny", "buffy"].includes(hero(player).id) &&
-  cur[player] === "hero";
+  glamourOn(player, "invisibility") ||
+  (["deadman-danny", "buffy"].includes(hero(player).id) &&
+    cur[player] === "hero");
 
 function trackSpaces() {
   return (game.tracks || []).map((track) => track.space);
@@ -3336,6 +3409,26 @@ const api = {
   resurrected: (player) => Boolean(pl(player).resurrected),
   revealedMiseries: (player) => (pl(player).revealed || []).length,
   lineOf: (player) => [...(pl(player).line || [])],
+  glamourOn,
+  hasGlamour: (player) => Boolean(pl(player).glamour),
+  discardGlamour,
+  glamourDiscardOf: (player) => [...(pl(player).glamourDiscard || [])],
+  glamourToBottom: (player, id) => {
+    const state = pl(player);
+    const index = state.glamourDiscard.indexOf(id);
+    if (index < 0) return false;
+    state.glamourDiscard.splice(index, 1);
+    state.glamours.push(id);
+    log("logGlamourBottom", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
+  sideDecks: (player) =>
+    ["glamour", "box"].filter((kind) => sideDeckOf(player, kind)?.length),
+  sideTop: (player, kind) => sideDeckOf(player, kind)?.[0] || null,
+  sideTopToBottom: (player, kind) => {
+    const deck = sideDeckOf(player, kind);
+    if (deck?.length > 1) deck.push(deck.shift());
+  },
   summonClone,
   handToDeckBottom: (player, id) => {
     const target = pl(player);
@@ -3714,6 +3807,7 @@ function* startTurn() {
   cur[me] = "hero";
   if (pl(me).dormant) yield* resurrectElektra(me);
   yield* returnHero(me);
+  if (pl(me).glamours) flipGlamour(me);
   if (pl(me).box) yield* openPandoraBox(me);
   if (hero(me).id === "sun-wukong") yield* wukongStart(me);
   if (pl(me).vanishDraw && !pl(me).hidden && game.phase === "play") {
@@ -3992,6 +4086,15 @@ function* conveyor() {
 function* endTurn() {
   const me = game.turn;
   closePandoraBox(me);
+  if (
+    game.phase === "play" &&
+    glamourOn(me, "greed") &&
+    (yield askConfirm(me, "promptGlamourGreed"))
+  ) {
+    activeCard = getCard(pl(me).glamour).name;
+    draw(me, 1);
+    activeCard = null;
+  }
   if (pactActive("pact-of-peace") && game.phase === "play") {
     for (const player of ["p1", "p2"]) {
       if (!turnFlags.heroAttacked?.[player] || pl(player).hp <= 0) continue;
@@ -4223,6 +4326,7 @@ function* maneuverMoves(me, resume = null) {
     const ok = yield askConfirm(me, "promptHellCycle");
     if (ok && spendHellfire(me, 1)) cycle = true;
   }
+  if (!resume) yield* glamourLove(me);
   const cycling = (fighter) => cycle && fighter === "hero";
   const limitOf = (fighter) =>
     cycling(fighter)
@@ -4596,6 +4700,11 @@ function* scheme(me) {
   ) {
     yield* trissBlast(me);
   }
+  if (game.phase === "play" && glamourOn(me, "rhyme")) {
+    activeCard = getCard(pl(me).glamour).name;
+    gainAction(1);
+    activeCard = null;
+  }
   pizzaParty(me);
   return true;
 }
@@ -4783,15 +4892,9 @@ function* attack(me, forced = null) {
   const foe = other(me);
   const picked = forced || (yield* chooseAttack(me));
   if (!picked) return false;
-  const {
-    mine,
-    theirs,
-    attackCard,
-    freeAttack,
-    attackToken,
-    overheat,
-    faceDownId,
-  } = picked;
+  const { mine, attackCard, freeAttack, attackToken, overheat, faceDownId } =
+    picked;
+  let { theirs } = picked;
   cur[me] = mine;
   cur[foe] = theirs;
   turnFlags.attackedAny[me] = true;
@@ -4894,6 +4997,7 @@ function* attack(me, forced = null) {
     }
   }
 
+  theirs = yield* glamourJealousy(foe, theirs);
   let defenseCard = null;
   const defenseOptions = pl(foe).hand.filter((id) => {
     const card = getCard(id);
@@ -6070,6 +6174,12 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       suit: [],
       hidden: false,
       box: data.id === "pandora" ? shuffle([...MISERY_IDS]) : null,
+      glamours:
+        data.id === "titania"
+          ? shuffle(titaniaGlamours.map((item) => `glamour-${item.key}`))
+          : null,
+      glamour: null,
+      glamourDiscard: [],
       line: data.id === "shakespeare" ? [] : null,
       revealed: [],
     };
