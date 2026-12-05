@@ -40,6 +40,7 @@ export const DEFAULT_WEIGHTS = {
   reach: 0.6,
   beatGuard: 0.4,
   position: 0.3,
+  threat: 1,
   prior: 3,
   honest: false,
   taught: true,
@@ -148,6 +149,14 @@ export function createSearch(api) {
       out.position = api.positionScore(hero, hero.space, bot);
     }
     return out;
+  };
+
+  const exposure = (bot) => {
+    if (!api.threatOn || !api.weightsOf(bot).threat) return 0;
+    const hero = api.fightersOf(bot).find((item) => item.isHero);
+    if (!hero) return 0;
+    const count = api.threatOn(bot);
+    return count ? -(1 + 4 / Math.max(1, hero.hp)) * count : 0;
   };
 
   const evaluate = (bot) => {
@@ -311,9 +320,7 @@ export function createSearch(api) {
           if (!prompt || !prompt.options.includes(id)) continue;
           engine.answerPrompt([id]);
           drive({ bot, overrides: new Map(), index: 0 }, false);
-          const extra =
-            game.turn === bot ? Math.max(0, game.actions - before + 1) : 0;
-          out.set(id, evaluate(bot) - base + extra * spare);
+          out.set(id, evaluate(bot) - base);
         }
       } finally {
         engine.restore(saved);
@@ -335,6 +342,7 @@ export function createSearch(api) {
     drive(ctx, true);
     let guard = 0;
     let away = false;
+    let danger = 0;
     let rounds = Math.max(1, api.weightsOf(bot).rounds ?? 1);
     while (game.phase === "play" && guard++ < DEPTH * 6 * rounds) {
       if (game.prompt) {
@@ -342,6 +350,7 @@ export function createSearch(api) {
         continue;
       }
       const seat = game.turn;
+      if (seat !== bot && !away) danger = exposure(bot);
       if (seat !== bot) away = true;
       else if (away) {
         rounds -= 1;
@@ -360,7 +369,8 @@ export function createSearch(api) {
       }
     }
     const score = evaluate(bot);
-    return score;
+    if (game.phase !== "play") return score;
+    return score + danger * (api.weightsOf(bot).threat ?? 0);
   };
 
   const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;

@@ -2713,9 +2713,20 @@ export function useBot(options = {}) {
     return go("maneuver");
   };
 
+  const threatOn = (bot) => {
+    const hero = fightersOf(bot).find((item) => item.isHero);
+    if (!hero || !handOf(other(bot)).length) return 0;
+    return fightersOf(other(bot)).filter((foe) =>
+      [...reachSet(foe.space, foe.move)].some((spot) =>
+        canHit(foe, spot, hero.space),
+      ),
+    ).length;
+  };
+
   const search = createSearch({
     engine,
     game,
+    threatOn,
     weightsOf,
     fightersOf,
     handOf,
