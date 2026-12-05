@@ -6868,6 +6868,18 @@ function noteHumanCard(answer) {
   saveHuman(lastHuman);
 }
 
+export function noteCoach(item) {
+  if (typeof indexedDB === "undefined") return;
+  saveHuman({
+    at: Date.now(),
+    coach: true,
+    mapId: game.mapId,
+    heroes: [game.players.p1?.heroId, game.players.p2?.heroId],
+    vsBot: true,
+    ...item,
+  });
+}
+
 export async function humanMoves() {
   const db = await openHumanDb();
   if (!db) return [];

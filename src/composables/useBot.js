@@ -1,6 +1,6 @@
 import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
-import { onBeforeUnmount, onMounted, toRaw } from "vue";
+import { onBeforeUnmount, onMounted, reactive, toRaw } from "vue";
 import { getMap } from "../gameMaps.js";
 import { getCard, getHero } from "../gameDecks.js";
 import { botProfiles } from "../botProfiles.js";
@@ -18,6 +18,21 @@ import { createSearch, validReply, DEFAULT_WEIGHTS } from "./botSearch.js";
 
 const TICK = 650;
 export const botPace = { hold: false };
+export const botCoach = reactive({
+  on: false,
+  ask: null,
+  reply: null,
+  all: false,
+});
+const COACH_MINOR = ["promptBoost", "promptAttackWith"];
+const COACH_PROMPTS = [
+  "promptAttackCard",
+  "promptDefenseCard",
+  "promptSchemeCard",
+  "promptBoost",
+  "promptAttackWith",
+  "promptAttackTarget",
+];
 const other = (seat) => (seat === "p1" ? "p2" : "p1");
 const isAttackCard = (card) =>
   card && card.type !== "defense" && card.type !== "scheme" && card.value;
@@ -2421,6 +2436,10 @@ export function useBot(options = {}) {
   };
 
   const go = (name) => {
+    if (dry && !inSim) {
+      pending = { seat: game.bot, key: "go", found: { action: name } };
+      return;
+    }
     if (!inSim) tries.count[name] = (tries.count[name] || 0) + 1;
     if (name === "attack") return engine.doAttack();
     if (name === "scheme") return engine.doScheme();
@@ -2856,8 +2875,22 @@ export function useBot(options = {}) {
     }
     if (game.phase !== "play") return;
     const prompt = game.prompt;
+    const coaching = botCoach.on && !dry && !inSim;
+    if (coaching && botCoach.ask) return;
     if (prompt) {
       if (prompt.player !== bot) return;
+      const coachKey = JSON.stringify([
+        prompt.title,
+        prompt.options,
+        game.turnNo,
+        game.actions,
+      ]);
+      if (coaching && botCoach.reply?.key === coachKey) {
+        const { value } = botCoach.reply;
+        botCoach.reply = null;
+        engine.answerPrompt(value);
+        return;
+      }
       const key = JSON.stringify([
         prompt.title,
         prompt.options,
@@ -2878,6 +2911,7 @@ export function useBot(options = {}) {
             ? forced.value
             : answer(prompt, bot);
       }
+      if (coaching && coachPrompt(prompt, bot, reply, coachKey)) return;
       trace(`prompt ${prompt.title} ${JSON.stringify(reply)?.slice(0, 80)}`);
       engine.answerPrompt(reply);
       return;
@@ -2897,8 +2931,90 @@ export function useBot(options = {}) {
         idle = total === lastHp ? idle + 1 : 0;
         lastHp = total;
       }
+      if (coaching) return coachAct(bot);
       act(bot);
     }
+  };
+
+  const spaceLabel = (space) => {
+    for (const seat of ["p1", "p2"]) {
+      const state = game.players[seat];
+      if (!state) continue;
+      const data = getHero(state.heroId);
+      if (state.space === space && state.hp > 0) return data?.name || space;
+      const kid = (state.sidekicks || []).find(
+        (item) => item.space === space && !item.down,
+      );
+      if (kid) return kid.name || data?.sidekick?.name || space;
+    }
+    return space;
+  };
+
+  const coachPrompt = (prompt, bot, reply, key) => {
+    if (!COACH_PROMPTS.includes(prompt.title)) return false;
+    if (!botCoach.all && COACH_MINOR.includes(prompt.title)) return false;
+    const options = prompt.options || [];
+    const none = prompt.kind === "cards" && prompt.min === 0;
+    if (options.length + (none ? 1 : 0) < 2) return false;
+    if (prompt.kind === "cards" && (prompt.max ?? 1) > 1) return false;
+    botCoach.ask = {
+      key,
+      kind: prompt.kind === "space" ? "space" : "card",
+      title: prompt.title,
+      options,
+      labels:
+        prompt.kind === "space"
+          ? Object.fromEntries(options.map((id) => [id, spaceLabel(id)]))
+          : {},
+      none,
+      bot: prompt.kind === "space" ? reply : (reply || [])[0] || null,
+      seat: bot,
+      hand: [...game.players[bot].hand],
+      turn: game.turnNo,
+      actions: game.actions,
+      snapshot: engine.snapshot(),
+    };
+    return true;
+  };
+
+  const coachAct = (bot) => {
+    const key = `${game.turnNo}:${game.actions}:${game.players[bot].hand.length}`;
+    const reply = botCoach.reply;
+    if (reply && reply.key === key) {
+      botCoach.reply = null;
+      if (reply.value === reply.bot) return act(bot);
+      planned = null;
+      pending = null;
+      if (reply.value === "maneuver") turnManeuvers += 1;
+      return go(reply.value);
+    }
+    const available = engine.availableActions(true);
+    const names = ["attack", "scheme", "maneuver"].filter(
+      (name) => available[name],
+    );
+    if (names.length < 2) return act(bot);
+    const found = propose(bot);
+    const scores = (found?.found?.scores || [])
+      .map(([, value]) => value)
+      .sort((a, b) => b - a);
+    const clear =
+      scores.length >= 2 &&
+      (scores[0] - scores[1] > 4 || Math.abs(scores[0]) >= 500);
+    if (!botCoach.all && clear) return act(bot);
+    botCoach.ask = {
+      key,
+      kind: "action",
+      title: "action",
+      options: names,
+      labels: {},
+      none: false,
+      bot: found?.found?.action || null,
+      seat: bot,
+      hand: [...game.players[bot].hand],
+      turn: game.turnNo,
+      actions: game.actions,
+      snapshot: engine.snapshot(),
+    };
   };
 
   const propose = (seat) => {
@@ -2979,6 +3095,10 @@ export function useBot(options = {}) {
       if (!bot || game.phase !== "play") {
         same = 0;
         level = 0;
+        return;
+      }
+      if (botCoach.ask) {
+        same = 0;
         return;
       }
       const mine = game.prompt ? game.prompt.player === bot : game.turn === bot;

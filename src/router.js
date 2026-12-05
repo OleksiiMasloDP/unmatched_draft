@@ -47,6 +47,12 @@ export const routes = [
   },
   { path: "/play", name: "play", component: PlayPage },
   { path: "/game", name: "game", component: GamePage },
+  {
+    path: "/bot-coach",
+    name: "bot-coach",
+    component: GamePage,
+    props: { coach: true },
+  },
   { path: "/roguelike", name: "rogue", component: RoguePage },
   {
     path: "/heroes",

@@ -10,7 +10,9 @@ globalThis.location = { search: "", hostname: "localhost", href: "" };
 const root = new URL("..", import.meta.url).pathname;
 const { writeFileSync, appendFileSync } = await import("node:fs");
 const { useGame } = await import(`${root}src/composables/useGame.js`);
-const { useBot, botDiag } = await import(`${root}src/composables/useBot.js`);
+const { useBot, botDiag, botCoach } = await import(
+  `${root}src/composables/useBot.js`
+);
 const { gameMaps } = await import(`${root}src/gameMaps.js`);
 const { botProfiles } = await import(`${root}src/botProfiles.js`);
 const { buildAllCards, buildCustomCards, everyHero } = await import(
@@ -45,6 +47,7 @@ const deckOf = (id, name) => ({
   cardIds: cards.filter((card) => card.heroId === id).map((card) => card.id),
 });
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const coached = {};
 const quiet = console.log;
 console.warn = () => {};
 
@@ -152,6 +155,22 @@ const play = (heroA, heroB, mapId, seatOfA) => {
     }
     const seat = game.prompt?.player || game.turn;
     game.bot = seat;
+    if (args.coach) {
+      botCoach.on = true;
+      const ask = botCoach.ask;
+      if (ask) {
+        const list = [...ask.options, ...(ask.none ? [null] : [])];
+        const value = pick(list);
+        coached[ask.title] = (coached[ask.title] || 0) + 1;
+        botCoach.reply = {
+          key: ask.key,
+          value: ask.kind === "card" ? (value ? [value] : []) : value,
+          bot: ask.kind === "action" ? ask.bot : null,
+        };
+        botCoach.ask = null;
+        continue;
+      }
+    }
     if (args.watch) {
       writeFileSync(
         args.watch,
@@ -377,6 +396,7 @@ quiet(
     rateA: Number(rate.toFixed(3)),
     se: Number(se.toFixed(3)),
     seconds: Math.round((Date.now() - started) / 1000),
+    ...(args.coach ? { coached } : {}),
   }),
 );
 process.exit(0);

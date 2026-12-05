@@ -25,7 +25,7 @@ git fetch -q origin gh-pages
 git reset -q --hard origin/gh-pages
 rm -rf preview/*
 cp -r /tmp/pv/* preview/
-for route in rate map-rate leaderboard profile bot-train; do
+for route in rate map-rate leaderboard profile bot-train bot-coach; do
   mkdir -p "preview/${route}"
   cp preview/index.html "preview/${route}/index.html"
 done

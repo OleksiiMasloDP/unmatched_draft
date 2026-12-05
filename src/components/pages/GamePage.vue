@@ -2522,6 +2522,7 @@
       </div>
     </template>
     <GameChat v-if="online && game.phase !== 'setup'" />
+    <CoachPanel v-if="coach" />
   </div>
 </template>
 
@@ -2533,6 +2534,15 @@ import GameChat from "../GameChat.vue";
 
 const props = defineProps({
   resultLabel: { type: String, default: "" },
+  coach: { type: Boolean, default: false },
+});
+botCoach.on = props.coach;
+botCoach.ask = null;
+botCoach.reply = null;
+onBeforeUnmount(() => {
+  botCoach.on = false;
+  botCoach.ask = null;
+  botCoach.reply = null;
 });
 const emit = defineEmits(["result-action"]);
 import { useDraftState } from "../../composables/useDraftState";
@@ -2545,7 +2555,8 @@ import RogueIcon from "../RogueIcon.vue";
 import ActionIcon from "../ActionIcon.vue";
 import CombatPopup from "../CombatPopup.vue";
 import DiceRoll from "../DiceRoll.vue";
-import { botPace, useBot } from "../../composables/useBot.js";
+import { botCoach, botPace, useBot } from "../../composables/useBot.js";
+import CoachPanel from "../CoachPanel.vue";
 import EffectDialog from "../EffectDialog.vue";
 import ReportBugButton from "../ReportBugButton.vue";
 import GameBoard from "../GameBoard.vue";
@@ -2751,7 +2762,7 @@ const armWait = () => {
   clearTimeout(waitTimer);
   waitTimer = setTimeout(() => {
     if (!game.bot || game.phase !== "play") return stopWait();
-    if (botPace.hold) return armWait();
+    if (botPace.hold || botCoach.ask) return armWait();
     waitLevel += 1;
     botControl.unstick(game.bot, waitLevel);
     armWait();
