@@ -4,7 +4,12 @@ export const botProfiles = {
   blackbeard: {
     aggro: 0.8,
     thrifty: true,
-    keep: ["fearsome-and-calculating", "plunder", "intimidating-visage"],
+    keep: [
+      "fearsome-and-calculating",
+      "plunder",
+      "intimidating-visage",
+      "avast-ye",
+    ],
     boostHand: 3,
   },
   "tomoe-gozen": {
@@ -12,26 +17,47 @@ export const botProfiles = {
     heroFocus: 5,
     bait: true,
     contain: true,
-    keep: ["witness-my-last-battle", "lord-kisos-final-stand"],
+    keep: [
+      "witness-my-last-battle",
+      "lord-kiso-s-final-stand",
+      "piercing-shot",
+    ],
     boostHand: 3,
   },
   "wyatt-earp": {
     aggro: 1.5,
-    keep: ["youre-a-daisy-if-you-do"],
-    keepInHand: ["youre-a-daisy-if-you-do"],
+    bait: true,
+    keep: [
+      "you-re-a-daisy-if-you-do",
+      "you-just-gonna-stand-there-and-bleed",
+      "a-marshal-and-an-outlaw",
+    ],
+    keepInHand: ["you-re-a-daisy-if-you-do"],
     boostHand: 2,
   },
   "harry-houdini": {
     style: BOT_STYLES.PRESSURE,
     aggro: 1.2,
     kidFear: 1,
-    keep: ["the-big-reveal", "misdirection", "set-the-stage"],
+    keep: [
+      "the-big-reveal",
+      "misdirection",
+      "set-the-stage",
+      "sleight-of-hand",
+    ],
     boostHand: 3,
   },
   raptors: { style: BOT_STYLES.PRESSURE },
   "invisible-man": {
-    style: BOT_STYLES.PRESSURE,
-    keep: ["vanish", "impossible-to-see"],
+    style: BOT_STYLES.PASS,
+    aggro: 0.7,
+    keep: [
+      "vanish",
+      "impossible-to-see",
+      "surprise-attack",
+      "step-lightly",
+      "reign-of-terror",
+    ],
     boostHand: 3,
   },
   hamlet: {
@@ -51,7 +77,9 @@ export const botProfiles = {
   },
   chupacabra: {
     style: BOT_STYLES.PRESSURE,
-    keep: ["traveler-of-the-night", "natural-toughness"],
+    aggro: 1.6,
+    kidFear: 0,
+    keep: ["traveler-of-the-night", "ambush", "feeding", "blood-in-the-air"],
     boostHand: 3,
   },
   "luke-cage": {
@@ -96,7 +124,12 @@ export const botProfiles = {
   },
   "sun-wukong": {
     style: BOT_STYLES.PRESSURE,
-    keep: ["golden-chain-mail", "ox-form"],
+    keep: [
+      "golden-chain-mail",
+      "ox-form",
+      "72-transformations",
+      "phoenix-form",
+    ],
     boostHand: 3,
   },
   shakespeare: {
@@ -106,7 +139,12 @@ export const botProfiles = {
   },
   pandora: {
     style: BOT_STYLES.NEUTRAL,
-    keep: ["hera-s-curiosity", "aphrodite-s-beauty", "celestial-raiments"],
+    keep: [
+      "hera-s-curiosity",
+      "aphrodite-s-beauty",
+      "celestial-raiments",
+      "forged-by-hephaestus",
+    ],
     boostHand: 3,
   },
   elektra: {
@@ -198,7 +236,14 @@ export const botProfiles = {
   },
   donatello: {
     style: BOT_STYLES.NEUTRAL,
-    keep: ["electro-grenade", "smoke-bomb", "self-defense-grid"],
+    keep: [
+      "electro-grenade",
+      "smoke-bomb",
+      "self-defense-grid",
+      "party-wagon",
+      "thinking-ahead",
+      "untested-enhancements",
+    ],
     boostHand: 3,
   },
   "abe-sapien": {
@@ -213,7 +258,12 @@ export const botProfiles = {
   },
   yennenga: {
     style: BOT_STYLES.NEUTRAL,
-    keep: ["master-of-the-hunt", "jaws-of-the-beast"],
+    keep: [
+      "master-of-the-hunt",
+      "jaws-of-the-beast",
+      "surprise-volley",
+      "shield-formation",
+    ],
     boostHand: 3,
   },
   achilles: {
@@ -278,7 +328,11 @@ export const botProfiles = {
   },
   "the-genie": {
     style: BOT_STYLES.NEUTRAL,
-    keep: ["three-wishes", "careful-what-you-wish-for"],
+    keep: [
+      "three-wishes",
+      "careful-what-you-wish-for",
+      "i-ve-made-sultans-out-of-less",
+    ],
     boostHand: 3,
   },
   "jekyll-hyde": {
