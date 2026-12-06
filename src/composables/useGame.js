@@ -3982,6 +3982,8 @@ function previewValue(player, cardId) {
 function* runEffect(player, card, phase, combat) {
   const effect = cardEffects[card.key];
   if (!effect) {
+    const text = card.text?.en ?? card.text ?? "";
+    if (!String(text).trim()) return;
     if (phase === (combat ? "after" : "scheme")) {
       beginAnnounce(player, card, phase);
       log("logNoAuto", { card: card.name });
