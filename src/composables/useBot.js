@@ -2686,6 +2686,17 @@ export function useBot(options = {}) {
     heroGate(bot, available);
     if (
       !inSim &&
+      weightsOf(bot).fatigueGuard !== false &&
+      game.players[bot].deck.length <= 4 &&
+      game.players[bot].deck.length < game.players[other(bot)].deck.length &&
+      handOf(bot).length >= 4 &&
+      available.maneuver &&
+      (available.scheme || available.attack)
+    ) {
+      available.maneuver = false;
+    }
+    if (
+      !inSim &&
       game.players[bot].heroId === "invisible-man" &&
       handOf(bot).length >= 7 &&
       available.maneuver &&
