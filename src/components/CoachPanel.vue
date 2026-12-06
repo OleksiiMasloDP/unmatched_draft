@@ -18,7 +18,7 @@
           @click="pick(item)"
         >
           <PackCard v-if="item.value !== null" :card="cardOf(item.value)" />
-          <span v-else>{{ L.none }}</span>
+          <span v-else>{{ noneLabel }}</span>
         </button>
       </div>
       <p v-if="ask.kind === 'card'" class="coach-hand-title">
@@ -141,12 +141,14 @@ const dict = {
     many: "You can pick several reasons and add your own",
     notePlaceholder: "Your reason in your own words (optional)",
     none: "No card",
+    noBoost: "No boost",
     unknown: "not sure",
     action: "Bot's action. What should it do?",
     promptAttackCard: "Which card should the bot attack with?",
     promptDefenseCard: "Which card should the bot defend with?",
     promptSchemeCard: "Which scheme should the bot play?",
     promptBoost: "Which card should the bot boost with?",
+    promptManeuverBoost: "Should the bot boost its move? With which card?",
     promptAttackWith: "Which fighter should attack?",
     promptAttackTarget: "Whom should the bot attack?",
     attack: "Attack",
@@ -172,12 +174,14 @@ const dict = {
     many: "Можна вибрати кілька причин і дописати свою",
     notePlaceholder: "Своя причина своїми словами (необов'язково)",
     none: "Без карти",
+    noBoost: "Без бусту",
     unknown: "не знає",
     action: "Дія бота. Що йому зробити?",
     promptAttackCard: "Якою картою боту атакувати?",
     promptDefenseCard: "Якою картою боту захищатися?",
     promptSchemeCard: "Яку схему боту зіграти?",
     promptBoost: "Якою картою боту підсилитися?",
+    promptManeuverBoost: "Чи бустити рух? Якою картою?",
     promptAttackWith: "Яким бійцем атакувати?",
     promptAttackTarget: "Кого боту атакувати?",
     attack: "Атака",
@@ -344,7 +348,9 @@ const labelOf = (value) => {
   if (!item) return "";
   if (value === null || value === undefined) {
     if (item.kind === "board") return L.value.stay;
-    return item.kind === "card" && item.none ? L.value.none : L.value.unknown;
+    return item.kind === "card" && item.none
+      ? noneLabel.value
+      : L.value.unknown;
   }
   if (item.kind === "action") return L.value[value] || value;
   if (item.kind === "board") return L.value.marked;
@@ -372,13 +378,16 @@ const options = computed(() => {
     list.push({
       key: "none",
       value: null,
-      label: L.value.none,
+      label: noneLabel.value,
       isBot: !item.bot,
     });
   }
   return list;
 });
 
+const noneLabel = computed(() =>
+  /Boost$/.test(ask.value?.title || "") ? L.value.noBoost : L.value.none,
+);
 const question = computed(() =>
   ask.value ? L.value[ask.value.title] || L.value.action : "",
 );

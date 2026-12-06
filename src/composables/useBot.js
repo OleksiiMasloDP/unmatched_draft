@@ -23,6 +23,7 @@ export const botCoach = reactive({
   ask: null,
   reply: null,
   pick: null,
+  boostDone: null,
   all: true,
 });
 const COACH_MINOR = ["promptBoost", "promptAttackWith"];
@@ -327,7 +328,12 @@ export function useBot(options = {}) {
     const hero = game.players[bot].heroId;
     const mine = heroOf(bot);
     if (hero === "invisible-man") {
-      if (card.key === "vanish") return mine && mine.hp < mine.max ? 2 : 1;
+      if (card.key === "vanish") {
+        const full = handOf(other(bot)).length;
+        if (full >= 7) return 5;
+        if (full >= 6) return 2.5;
+        return mine && mine.hp < mine.max ? 1 : 0;
+      }
       if (card.key === "rolling-fog") return 1.5;
     }
     if (
@@ -608,7 +614,21 @@ export function useBot(options = {}) {
     return covered.length / Math.max(spots.length, 1);
   };
 
-  const positionScore = (fighter, space, bot, turtle = false) => {
+  const runnerScore = (fighter, space, bot) => {
+    if (
+      !fighter.isHero ||
+      game.players[bot].heroId !== "invisible-man" ||
+      weightsOf(bot).heroRules === false
+    )
+      return 0;
+    return (onFog(space) ? 2 : 0) + 0.3 * Math.min(nearestFoe(space, bot), 6);
+  };
+
+  const positionScore = (fighter, space, bot, turtle = false) =>
+    basePosition(fighter, space, bot, turtle) +
+    runnerScore(fighter, space, bot);
+
+  const basePosition = (fighter, space, bot, turtle = false) => {
     const foes = fightersOf(other(bot));
     if (!foes.length) return 0;
     const occupied = new Set(
@@ -1216,6 +1236,35 @@ export function useBot(options = {}) {
           me.hp * 0.01
         );
       });
+    }
+    if (
+      game.players[bot].heroId === "invisible-man" &&
+      weightsOf(bot).heroRules !== false
+    ) {
+      const foesNow = fightersOf(other(bot));
+      const far = (id) =>
+        Math.min(6, ...foesNow.map((foe) => distances(id).get(foe.space) ?? 9));
+      const fogs = game.fog || [];
+      const spread = (id, skip) => {
+        const others = fogs.filter((spot) => spot !== skip && spot !== id);
+        if (!others.length) return 0;
+        return Math.min(
+          4,
+          ...others.map((spot) => distances(id).get(spot) ?? 9),
+        );
+      };
+      if (title === "promptVanishReturn") {
+        return bestBy(options, (id) => (fogs.includes(id) ? 3 : 0) + far(id));
+      }
+      if (title === "promptFogPick") {
+        const mine = heroOf(bot);
+        return bestBy(options, (id) =>
+          id === mine?.space ? -5 : -far(id) - spread(id, null),
+        );
+      }
+      if (title === "promptFogTo" || title === "promptFogPlace") {
+        return bestBy(options, (id) => spread(id, null) + 0.5 * far(id));
+      }
     }
     const foes = options.filter((id) => foeAt(id, bot));
     if (title === "promptAttackTarget" || foes.length === options.length) {
@@ -2698,6 +2747,25 @@ export function useBot(options = {}) {
     if (
       !inSim &&
       game.players[bot].heroId === "invisible-man" &&
+      weightsOf(bot).heroRules !== false &&
+      available.scheme &&
+      available.maneuver &&
+      handOf(bot).length <= 6
+    ) {
+      const mine = heroOf(bot);
+      const urgent = handOf(bot).some(
+        (card) =>
+          card.type === "scheme" &&
+          ((card.key === "vanish" && handOf(other(bot)).length >= 6) ||
+            card.key === "rolling-fog" ||
+            (card.key === "reign-of-terror" && mine && onFog(mine.space)) ||
+            (card.key === "step-lightly" && schemeOk(card, bot))),
+      );
+      if (!urgent) available.scheme = false;
+    }
+    if (
+      !inSim &&
+      game.players[bot].heroId === "invisible-man" &&
       handOf(bot).length >= 7 &&
       available.maneuver &&
       (available.scheme || available.attack)
@@ -3147,6 +3215,15 @@ export function useBot(options = {}) {
         engine.answerPrompt(value);
         return;
       }
+      if (coaching && botCoach.reply?.key === `${coachKey}#boost`) {
+        const { value } = botCoach.reply;
+        botCoach.reply = null;
+        botCoach.boostDone = coachKey;
+        if (value?.length) {
+          engine.answerPrompt({ boost: value[0] });
+          return;
+        }
+      }
       const key = JSON.stringify([
         prompt.title,
         prompt.options,
@@ -3220,7 +3297,26 @@ export function useBot(options = {}) {
 
   const coachPrompt = (prompt, bot, reply, key) => {
     if (COACH_BOARD.includes(prompt.title)) {
-      if (!botCoach.all || reply?.boost) return false;
+      if (!botCoach.all) return false;
+      const boosts = prompt.boostOptions || [];
+      if (boosts.length && botCoach.boostDone !== key) {
+        botCoach.ask = {
+          key: `${key}#boost`,
+          kind: "card",
+          title: "promptManeuverBoost",
+          options: boosts,
+          labels: {},
+          none: true,
+          bot: reply?.boost || null,
+          seat: bot,
+          hand: [...game.players[bot].hand],
+          turn: game.turnNo,
+          actions: game.actions,
+          snapshot: engine.snapshot(),
+        };
+        return true;
+      }
+      if (reply?.boost) reply = null;
       const options = prompt.options || [];
       if (!options.length) return false;
       if (options.length === 1 && prompt.required) return false;
