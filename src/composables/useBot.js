@@ -3296,6 +3296,30 @@ export function useBot(options = {}) {
   };
 
   const coachPrompt = (prompt, bot, reply, key) => {
+    const anySpace =
+      prompt.kind === "space" &&
+      !COACH_PROMPTS.includes(prompt.title) &&
+      !COACH_BOARD.includes(prompt.title);
+    if (anySpace) {
+      if (!botCoach.all) return false;
+      const options = prompt.options || [];
+      if (options.length + (prompt.required ? 0 : 1) < 2) return false;
+      botCoach.ask = {
+        key,
+        kind: "board",
+        title: prompt.title,
+        options,
+        labels: {},
+        none: !prompt.required,
+        bot: typeof reply === "string" ? reply : null,
+        seat: bot,
+        hand: [...game.players[bot].hand],
+        turn: game.turnNo,
+        actions: game.actions,
+        snapshot: engine.snapshot(),
+      };
+      return true;
+    }
     if (COACH_BOARD.includes(prompt.title)) {
       if (!botCoach.all) return false;
       const boosts = prompt.boostOptions || [];

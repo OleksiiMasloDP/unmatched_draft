@@ -3144,7 +3144,8 @@ watch(coachBoard, (now, before) => {
   );
 });
 const coachGhost = computed(() => {
-  if (!coachBoard.value) return null;
+  if (!coachBoard.value || !/^promptMove/.test(coachBoard.value.title))
+    return null;
   const prompt = livePrompt.value;
   const owner = game.players[prompt.owner || prompt.player];
   const data = getHero(owner?.heroId);

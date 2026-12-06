@@ -137,6 +137,11 @@ const dict = {
     promptMoveSpace: "Where should the bot move?",
     promptMoveSidekick: "Where should the sidekick move?",
     promptMoveWith: "Which fighter should move?",
+    pickSpace: "Which space should the bot choose?",
+    promptVanishReturn: "Where should Invisible Man reappear?",
+    promptFogTo: "Where should the fog token go?",
+    promptFogPick: "Which fog token to move?",
+    promptFogPlace: "Where to place the fog token?",
     done: "Done",
     many: "You can pick several reasons and add your own",
     notePlaceholder: "Your reason in your own words (optional)",
@@ -170,6 +175,11 @@ const dict = {
     promptMoveSpace: "Куди боту рухатися?",
     promptMoveSidekick: "Куди рухатися помічнику?",
     promptMoveWith: "Яким бійцем рухатися?",
+    pickSpace: "Яку клітинку обрати боту?",
+    promptVanishReturn: "Де Невидимці з'явитися?",
+    promptFogTo: "Куди поставити туман?",
+    promptFogPick: "Який туман рухати?",
+    promptFogPlace: "Де поставити туман?",
     done: "Готово",
     many: "Можна вибрати кілька причин і дописати свою",
     notePlaceholder: "Своя причина своїми словами (необов'язково)",
@@ -389,7 +399,10 @@ const noneLabel = computed(() =>
   /Boost$/.test(ask.value?.title || "") ? L.value.noBoost : L.value.none,
 );
 const question = computed(() =>
-  ask.value ? L.value[ask.value.title] || L.value.action : "",
+  ask.value
+    ? L.value[ask.value.title] ||
+      (ask.value.kind === "board" ? L.value.pickSpace : L.value.action)
+    : "",
 );
 const botLabel = computed(() => (ask.value ? labelOf(ask.value.bot) : ""));
 const reasons = computed(() => {
