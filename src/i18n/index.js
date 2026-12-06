@@ -52,6 +52,7 @@ import { ancientLeshenText } from "./heroes/ancientLeshen.js";
 import { geraltText } from "./heroes/geralt.js";
 import { ciriText } from "./heroes/ciri.js";
 import { hellboyText } from "./heroes/hellboy.js";
+import { shredderText } from "./heroes/shredder.js";
 import { rosieText } from "./heroes/rosie.js";
 import { eredinText } from "./heroes/eredin.js";
 import { yenneferTrissText } from "./heroes/yenneferTriss.js";
@@ -132,6 +133,7 @@ const parts = [
   geraltText,
   ciriText,
   hellboyText,
+  shredderText,
   rosieText,
   eredinText,
   yenneferTrissText,

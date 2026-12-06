@@ -91,6 +91,10 @@ export const draftText = {
     mapEditorHint:
       "Drag a circle to move it, arrow keys nudge the selected one (Shift = 5 px). Changes are saved in this browser.",
     mapEditorZones: "Zones",
+    mapEditorPaths: "Paths (Foot soldiers)",
+    mapEditorModePaths: "Paths",
+    mapEditorHintPaths:
+      "Every path has a Foot soldier spot. Drag a spot onto its black path line if it sits wrong; changed spots turn yellow and go to the export.",
     mapEditorModeMove: "Move spaces",
     mapEditorModeZones: "Edit zones",
     mapEditorHintZones:
@@ -194,6 +198,10 @@ export const draftText = {
     mapEditorHint:
       "Перетягуйте кружок, щоб перемістити; стрілки зсувають вибраний (Shift = 5 px). Зміни зберігаються в цьому браузері.",
     mapEditorZones: "Зони",
+    mapEditorPaths: "Шляхи (Foot soldiers)",
+    mapEditorModePaths: "Шляхи",
+    mapEditorHintPaths:
+      "На кожному шляху є місце для Foot soldier. Якщо воно стоїть не на чорній лінії шляху, перетягніть його; змінені стають жовтими й потрапляють в експорт.",
     mapEditorModeMove: "Рухати клітинки",
     mapEditorModeZones: "Правити зони",
     mapEditorHintZones:

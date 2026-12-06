@@ -25,6 +25,10 @@
         <input v-model="showZones" type="checkbox" />
         {{ t("mapEditorZones") }}
       </label>
+      <label class="map-editor-field">
+        <input v-model="showPaths" type="checkbox" />
+        {{ t("mapEditorPaths") }}
+      </label>
       <div class="btn-group btn-group-sm">
         <button
           class="btn"
@@ -40,13 +44,29 @@
         >
           {{ t("mapEditorModeZones") }}
         </button>
+        <button
+          class="btn"
+          :class="mode === 'paths' ? 'btn-primary' : 'btn-outline-light'"
+          @click="
+            mode = 'paths';
+            showPaths = true;
+          "
+        >
+          {{ t("mapEditorModePaths") }}
+        </button>
       </div>
       <button class="btn btn-sm btn-outline-light" @click="resetMap">
         {{ t("mapEditorReset") }}
       </button>
     </div>
     <p class="map-editor-hint">
-      {{ mode === "zones" ? t("mapEditorHintZones") : t("mapEditorHint") }}
+      {{
+        mode === "zones"
+          ? t("mapEditorHintZones")
+          : mode === "paths"
+            ? t("mapEditorHintPaths")
+            : t("mapEditorHint")
+      }}
     </p>
 
     <div class="map-editor-zones">
@@ -163,6 +183,23 @@
           {{ space.zones.join("+") }}
         </text>
       </g>
+      <g v-if="showPaths">
+        <g
+          v-for="path in pathList"
+          :key="path.id"
+          class="map-editor-path"
+          :class="{
+            changed: path.changed,
+            'is-selected': selected === path.id,
+          }"
+          @pointerdown.prevent="onPathDown($event, path.id)"
+        >
+          <circle :cx="path.x" :cy="path.y" r="13" />
+          <path
+            :d="`M ${path.x - 5} ${path.y + 5} L ${path.x - 1} ${path.y - 6} M ${path.x} ${path.y + 5} L ${path.x + 2} ${path.y - 6} M ${path.x + 5} ${path.y + 5} L ${path.x + 6} ${path.y - 5}`"
+          />
+        </g>
+      </g>
     </svg>
 
     <div class="map-editor-out">
@@ -220,6 +257,7 @@ const mapId = ref(gameMaps[0].id);
 const showLinks = ref(true);
 const showRing = ref(false);
 const showZones = ref(true);
+const showPaths = ref(false);
 const mode = ref("move");
 const focusZone = ref(null);
 const selected = ref(null);
@@ -383,6 +421,37 @@ function wedges(space) {
 
 const pos = (id) => spaces.value.find((space) => space.id === id);
 
+const pathList = computed(() =>
+  (map.value.paths || []).map((path) => {
+    const saved = edited.value[mapId.value]?.paths?.[path.id];
+    const baseA = map.value.spaces.find((space) => space.id === path.a);
+    const baseB = map.value.spaces.find((space) => space.id === path.b);
+    const custom =
+      path.x !== Math.round((baseA.x + baseB.x) / 2) ||
+      path.y !== Math.round((baseA.y + baseB.y) / 2);
+    const a = pos(path.a);
+    const b = pos(path.b);
+    const x = saved ? saved[0] : custom ? path.x : Math.round((a.x + b.x) / 2);
+    const y = saved ? saved[1] : custom ? path.y : Math.round((a.y + b.y) / 2);
+    return { ...path, x, y, changed: Boolean(saved), custom };
+  }),
+);
+
+function onPathDown(event, id) {
+  if (mode.value !== "paths") return;
+  selected.value = id;
+  const at = point(event);
+  const current = pathList.value.find((path) => path.id === id);
+  dragging = { id, path: true, dx: current.x - at.x, dy: current.y - at.y };
+}
+
+function setPathPos(id, x, y) {
+  const data = edit();
+  data.paths = data.paths || {};
+  data.paths[id] = [Math.round(x), Math.round(y)];
+  save();
+}
+
 function edit() {
   if (!edited.value[mapId.value]) {
     edited.value[mapId.value] = { radius: map.value.radius, spaces: {} };
@@ -423,6 +492,10 @@ function onDown(event, id) {
 function onMove(event) {
   if (!dragging) return;
   const at = point(event);
+  if (dragging.path) {
+    setPathPos(dragging.id, at.x + dragging.dx, at.y + dragging.dy);
+    return;
+  }
   setPos(dragging.id, at.x + dragging.dx, at.y + dragging.dy);
 }
 
@@ -434,9 +507,14 @@ function onKey(event) {
   if (!selected.value || !event.key.startsWith("Arrow")) return;
   event.preventDefault();
   const step = event.shiftKey ? 5 : 1;
-  const current = pos(selected.value);
   const dx = { ArrowLeft: -step, ArrowRight: step }[event.key] || 0;
   const dy = { ArrowUp: -step, ArrowDown: step }[event.key] || 0;
+  const path = pathList.value.find((item) => item.id === selected.value);
+  if (path) {
+    setPathPos(path.id, path.x + dx, path.y + dy);
+    return;
+  }
+  const current = pos(selected.value);
   setPos(selected.value, current.x + dx, current.y + dy);
 }
 
@@ -459,7 +537,16 @@ const exportFor = (id) => {
         : "";
     return `  ["${space.id}", ${x}, ${y}, [${zones.map((z) => `"${z}"`).join(", ")}]],${note}`;
   });
-  return `${source.id}\nradius: ${data?.radius ?? source.radius}\n${lines.join("\n")}`;
+  const moved = Object.entries(data?.paths || {});
+  const pathLines = moved.length
+    ? `\npathSlots: [\n${moved
+        .map(([key, [x, y]]) => {
+          const [a, b] = key.split("|");
+          return `  ["${a}", "${b}", ${x}, ${y}],`;
+        })
+        .join("\n")}\n]`
+    : "";
+  return `${source.id}\nradius: ${data?.radius ?? source.radius}\n${lines.join("\n")}${pathLines}`;
 };
 
 const nameOf = (id) => gameMaps.find((item) => item.id === id)?.name || id;
@@ -470,6 +557,7 @@ const editedIds = computed(() =>
       data &&
       (Object.keys(data.spaces || {}).length ||
         Object.keys(data.zones || {}).length ||
+        Object.keys(data.paths || {}).length ||
         data.radius !== gameMaps.find((item) => item.id === id)?.radius)
     );
   }),
@@ -513,6 +601,25 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   max-width: 260px;
 }
 
+.map-editor-path circle {
+  fill: #111;
+  stroke: #9b6bff;
+  stroke-width: 3;
+  cursor: grab;
+}
+.map-editor-path path {
+  stroke: #b9a0ff;
+  stroke-width: 2;
+  fill: none;
+  pointer-events: none;
+}
+.map-editor-path.changed circle {
+  stroke: #ffd400;
+}
+.map-editor-path.is-selected circle {
+  stroke: #fff;
+  stroke-width: 4;
+}
 .map-editor-field {
   display: flex;
   align-items: center;

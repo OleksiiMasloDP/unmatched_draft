@@ -429,6 +429,7 @@ export function useBot(options = {}) {
     if (state.hp > 0 && !state.hidden) {
       list.push({
         id: "hero",
+        seat,
         isHero: true,
         core: true,
         space: state.space,
@@ -455,6 +456,7 @@ export function useBot(options = {}) {
       if (!kid.down && kid.space) {
         list.push({
           id: kid.id,
+          seat,
           isHero: false,
           core:
             KID_HEROES.includes(state.heroId) ||
@@ -481,7 +483,14 @@ export function useBot(options = {}) {
     return best;
   };
 
+  const footHit = (seat, targetSpace) => {
+    const state = seat && toRaw(game).players[seat];
+    if (!state?.foot?.length || state.heroId !== "shredder") return false;
+    return state.foot.some((id) => id.split("|").includes(targetSpace));
+  };
+
   const canHit = (fighter, from, targetSpace) =>
+    footHit(fighter.seat, targetSpace) ||
     (fighter.reach > 0 &&
       (distances(from).get(targetSpace) ?? 99) <= fighter.reach) ||
     (fighter.attack === "range"
@@ -1236,6 +1245,41 @@ export function useBot(options = {}) {
           me.hp * 0.01
         );
       });
+    }
+    if (prompt.paths) {
+      const lookup = new Map(
+        (getMap(game.mapId).paths || []).map((path) => [path.id, path]),
+      );
+      const foesNow = fightersOf(other(bot));
+      const mineNow = fightersOf(bot);
+      const at = (path, list) =>
+        list.filter((item) => item.space === path.a || item.space === path.b);
+      const near = (path, list) =>
+        Math.min(
+          9,
+          ...list.flatMap((item) => [
+            distances(path.a).get(item.space) ?? 9,
+            distances(path.b).get(item.space) ?? 9,
+          ]),
+        );
+      const score = (id) => {
+        const path = lookup.get(id);
+        if (!path) return -99;
+        const foes = at(path, foesNow);
+        const mine = at(path, mineNow);
+        return (
+          foes.filter((item) => item.isHero).length * 4 +
+          foes.filter((item) => !item.isHero).length * 2 +
+          mine.filter((item) => item.isHero).length * 1.5 +
+          mine.filter((item) => !item.isHero).length * 0.5 -
+          near(
+            path,
+            foesNow.filter((item) => item.isHero),
+          ) *
+            0.3
+        );
+      };
+      return bestBy(options, score);
     }
     if (
       game.players[bot].heroId === "invisible-man" &&

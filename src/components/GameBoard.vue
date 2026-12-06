@@ -335,6 +335,33 @@
       </g>
     </g>
 
+    <g
+      v-for="item in footViews"
+      :key="'foot-' + item.id"
+      class="board-foot"
+      :transform="`translate(${item.x} ${item.y})`"
+    >
+      <image
+        :href="footImage"
+        :x="-footSize / 2"
+        :y="-footSize / 2"
+        :width="footSize"
+        :height="footSize"
+      />
+    </g>
+
+    <g
+      v-for="item in pathOptions"
+      :key="'path-' + item.id"
+      class="board-path-option"
+      :class="{ 'is-pending': pending === item.id }"
+      :transform="`translate(${item.x} ${item.y})`"
+      @click="emit('select', item.id)"
+    >
+      <circle class="path-hit" :r="footSize * 0.75" />
+      <circle class="path-ring" :r="footSize * 0.6" />
+    </g>
+
     <g v-if="ghostSpace" class="board-ghost">
       <circle :cx="ghostSpace.x" :cy="ghostSpace.y" r="30" />
       <image
@@ -534,6 +561,22 @@ const shadowViews = computed(() =>
     .filter(Boolean),
 );
 
+const pathById = computed(
+  () => new Map((props.map.paths || []).map((path) => [path.id, path])),
+);
+const footImage = "images/tokens/foot.webp";
+const footSize = computed(() => Math.round((props.map.radius || 60) * 0.72));
+const footViews = computed(() =>
+  ["p1", "p2"].flatMap((seat) =>
+    (props.players?.[seat]?.foot || [])
+      .map((id) => pathById.value.get(id))
+      .filter(Boolean),
+  ),
+);
+const pathOptions = computed(() =>
+  props.options.map((id) => pathById.value.get(id)).filter(Boolean),
+);
+
 const trackViews = computed(() =>
   props.tracks
     .map((track) => {
@@ -710,6 +753,31 @@ const initials = (heroId) =>
 
 .game-board.is-danger .option-ring {
   stroke: #e74c3c;
+}
+
+.board-foot {
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.board-path-option {
+  cursor: pointer;
+}
+
+.board-path-option .path-hit {
+  fill: rgba(var(--color-proceed-rgb), 0.25);
+}
+
+.board-path-option .path-ring {
+  fill: none;
+  stroke: var(--color-proceed);
+  stroke-width: 5;
+  stroke-dasharray: 8 5;
+}
+
+.board-path-option.is-pending .path-ring {
+  stroke: #e8b04a;
+  stroke-dasharray: none;
 }
 
 .board-track {

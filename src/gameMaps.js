@@ -81,6 +81,7 @@ export function makeMap({
   bonus = [],
   tokenSlots = [],
   oneWay = [],
+  pathSlots = [],
   starts,
 }) {
   const list = spaces.map(([spaceId, x, y, zones]) => ({
@@ -119,6 +120,24 @@ export function makeMap({
     x,
     y,
   }));
+  const pathKey = (a, b) => [a, b].sort().join("|");
+  const custom = new Map(
+    pathSlots.map(([a, b, x, y]) => [pathKey(a, b), [x, y]]),
+  );
+  const seen = new Set();
+  const paths = [];
+  for (const [a, b] of [...links, ...oneWay]) {
+    const key = pathKey(a, b);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const from = byId.get(a);
+    const to = byId.get(b);
+    const spot = custom.get(key) || [
+      Math.round((from.x + to.x) / 2),
+      Math.round((from.y + to.y) / 2),
+    ];
+    paths.push({ id: key, a, b, x: spot[0], y: spot[1] });
+  }
   return {
     id,
     name,
@@ -129,6 +148,7 @@ export function makeMap({
     spaces: list,
     starts,
     tokenSlots: tokens,
+    paths,
   };
 }
 

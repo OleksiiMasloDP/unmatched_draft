@@ -451,6 +451,10 @@ const rangedReach = (player, mine, theirs) =>
     ),
   );
 
+const footReach = (player, theirs) =>
+  isShredder(player) &&
+  footAround(fighterSpace(other(player), theirs), player) > 0;
+
 const facultyReach = (player, mine, theirs) =>
   mine === "hero" &&
   pl(player).hand.some(
@@ -464,6 +468,7 @@ function attackPairs(player) {
     for (const theirs of fightersOf(other(player))) {
       if (
         inRange(player, mine, theirs) ||
+        footReach(player, theirs) ||
         foulReach(player, mine) ||
         facultyReach(player, mine, theirs)
       ) {
@@ -2265,6 +2270,89 @@ function* hellboyStart(me) {
   }
 }
 
+const FOOT_SUPPLY = 24;
+const footOf = (player) => pl(player)?.foot || [];
+const isShredder = (player) => hero(player)?.id === "shredder";
+const pathById = (id) =>
+  (active.map.paths || []).find((path) => path.id === id);
+const pathKeyOf = (a, b) => [a, b].sort().join("|");
+
+function footAround(space, owner) {
+  return footOf(owner).filter((id) => {
+    const path = pathById(id);
+    return path && (path.a === space || path.b === space);
+  }).length;
+}
+
+function freePaths() {
+  const taken = new Set([...footOf("p1"), ...footOf("p2")]);
+  return (active.map.paths || [])
+    .filter((path) => !taken.has(path.id))
+    .map((path) => path.id);
+}
+
+function footSpotsNear(owner) {
+  const spaces = fightersOf(owner).map((fighter) =>
+    fighterSpace(owner, fighter),
+  );
+  return freePaths().filter((id) => {
+    const path = pathById(id);
+    return spaces.includes(path.a) || spaces.includes(path.b);
+  });
+}
+
+function* deployFoot(owner, count, anywhere) {
+  for (let index = 0; index < count; index += 1) {
+    if (footOf(owner).length >= FOOT_SUPPLY) return;
+    const options = anywhere ? freePaths() : footSpotsNear(owner);
+    if (!options.length) return;
+    const prompt = askSpace(owner, "promptFootDeploy", options);
+    prompt.paths = true;
+    prompt.required = true;
+    const pick = yield prompt;
+    const spot = options.includes(pick) ? pick : options[0];
+    pl(owner).foot = [...footOf(owner), spot];
+    log("logFootDeploy", {
+      player: owner,
+      n: FOOT_SUPPLY - footOf(owner).length,
+    });
+  }
+}
+
+function clearFoot(player, from, to, through) {
+  const foe = other(player);
+  if (!isShredder(foe) || !footOf(foe).length || cur[player] !== "hero") return;
+  if (!from || !to || from === to) return;
+  const route = [from, ...pathBetween(player, from, to, through), to];
+  const crossed = new Set();
+  for (let index = 1; index < route.length; index += 1) {
+    crossed.add(pathKeyOf(route[index - 1], route[index]));
+  }
+  const removed = footOf(foe).filter((id) => crossed.has(id));
+  if (!removed.length) return;
+  pl(foe).foot = footOf(foe).filter((id) => !crossed.has(id));
+  log("logFootRemove", { player, n: removed.length });
+}
+
+function* planDiscard(me) {
+  if (pl(me).planTurn !== game.turnNo) return;
+  pl(me).planTurn = null;
+  if (pl(me).schemedTurn === game.turnNo) return;
+  const hand = [...pl(me).hand];
+  const count = Math.min(2, hand.length);
+  if (!count) return;
+  activeCard = "All According to Plan";
+  const ids =
+    hand.length <= count
+      ? hand
+      : yield askCards(me, "promptPlanDiscard", hand, {
+          min: count,
+          max: count,
+        });
+  for (const id of ids.slice(0, count)) discardFromHand(me, id);
+  activeCard = null;
+}
+
 function* summonTrack(player) {
   const targets = trackTargets(player);
   if (!targets.length) return;
@@ -2830,6 +2918,46 @@ function sameZone(player, fighterA, fighterB) {
 }
 
 const api = {
+  footAround,
+  footDeployed: (owner) => footOf(owner).length,
+  deployFoot,
+  footSpaces: (owner) =>
+    footOf(owner).flatMap((id) => {
+      const path = pathById(id);
+      return path ? [path.a, path.b] : [];
+    }),
+  planDiscardNext: (player) => {
+    pl(player).planTurn = game.turnNo;
+  },
+  shredderKid: (player) => {
+    const state = pl(player);
+    return (
+      state.sidekicks.find((kid) => !isTokenKid(kid)) ||
+      (state.fallen || []).find((kid) => !isTokenKid(kid)) ||
+      null
+    );
+  },
+  spacesNearest: (player, from) => {
+    const busy = occupied();
+    const free = active.map.spaces
+      .map((space) => space.id)
+      .filter((id) => !busy.includes(id));
+    if (!free.length) return [];
+    const gap = (id) => active.distances.get(from).get(id) ?? 99;
+    const best = Math.min(...free.map(gap));
+    return free.filter((id) => gap(id) === best);
+  },
+  fightersNear: (space) => {
+    const out = [];
+    for (const owner of ["p1", "p2"]) {
+      for (const fighter of fightersOf(owner)) {
+        if (active.distances.get(space).get(fighterSpace(owner, fighter)) === 1)
+          out.push({ owner, fighter });
+      }
+    }
+    return out;
+  },
+  linked: (a, b) => active.distances.get(a).get(b) === 1,
   fightersInHeroZone,
   hasRegularAction: () => regularActions() > 0,
   spendRegularAction: () => {
@@ -4153,6 +4281,11 @@ function* startTurn() {
   if (hero(me).id === "hellboy" && pl(me).hp > 0 && game.phase === "play") {
     yield* hellboyStart(me);
   }
+  if (isShredder(me) && pl(me).hp > 0 && game.phase === "play") {
+    activeCard = hero(me).passive.name;
+    yield* deployFoot(me, 1, false);
+    activeCard = null;
+  }
   if (pl(me).upgrades && game.phase === "play") activateUpgrade(me);
   pl(me).paths = 0;
   if (hero(me).id === "john-henry" && pl(me).hp > 0 && game.phase === "play") {
@@ -4411,6 +4544,7 @@ function* conveyor() {
 function* endTurn() {
   const me = game.turn;
   closePandoraBox(me);
+  if (game.phase === "play") yield* planDiscard(me);
   if (
     game.phase === "play" &&
     glamourOn(me, "greed") &&
@@ -4762,6 +4896,7 @@ function* maneuverMoves(me, resume = null) {
       const fromSpace = spaceOf(me);
       place(me, answer);
       notePaths(me, fromSpace, answer, cycling(fighter));
+      if (boosted) clearFoot(me, fromSpace, answer, cycling(fighter));
       railVisited.add(answer);
       moved += hops.get(answer);
       started = true;
@@ -4982,6 +5117,7 @@ function* scheme(me) {
       if (!fighter) return false;
     }
     spendAction();
+    pl(me).schemedTurn = game.turnNo;
     yield* useSchemeToken(me, fighter);
     pizzaParty(me);
     return true;
@@ -4995,6 +5131,7 @@ function* scheme(me) {
 
   spendAction();
   turnFlags.played[me] += 1;
+  pl(me).schemedTurn = game.turnNo;
   const card = getCard(ids[0]);
   pl(me).hand.splice(pl(me).hand.indexOf(card.id), 1);
   log("logScheme", {

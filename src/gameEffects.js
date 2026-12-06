@@ -535,6 +535,113 @@ function* blindPick(c, owner) {
 }
 
 export const cardEffects = {
+  "back-to-work": {
+    *scheme(c) {
+      const kid = c.g.shredderKid(c.me);
+      if (!kid) return;
+      if (!kid.down && kid.hp > 0 && c.g.sidekicksOf(c.me).includes(kid.id)) {
+        c.g.heal(c.me, 3, kid.id);
+        return;
+      }
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const options = c.g.spacesNearest(c.me, c.g.fighterSpace(c.me, "hero"));
+      if (!options.length) return;
+      const space =
+        options.length > 1
+          ? yield c.g.askSpace(c.me, "promptBackToWork", options)
+          : options[0];
+      c.g.reviveKidAt(
+        c.me,
+        kid.id,
+        options.includes(space) ? space : options[0],
+        3,
+      );
+    },
+  },
+
+  "obedient-subjects": {
+    *scheme(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const count = c.g.footAround(c.g.fighterSpace(c.me, "hero"), c.me);
+      if (count) c.g.gainAction(count);
+    },
+  },
+
+  "masterful-defense": {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const count = c.g.footAround(c.g.fighterSpace(c.me, "hero"), c.me);
+      if (count) c.g.heal(c.me, count, "hero");
+    },
+  },
+
+  "all-according-to-plan": {
+    *after(c) {
+      c.g.gainAction(1);
+      c.g.planDiscardNext(c.foe);
+    },
+  },
+
+  "perplexing-tactics": {
+    immediateValue: true,
+    *immediate(c) {
+      cancelOpponentCard(c);
+    },
+    ignoreFoeValue: (c) => c.g.footDeployed(c.me) >= 10,
+  },
+
+  "master-of-the-foot": {
+    *after(c) {
+      const spots = new Set(c.g.footSpaces(c.me));
+      for (const fighter of c.g.fightersOf(c.foe)) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        if (spots.has(c.g.fighterSpace(c.foe, fighter)))
+          c.g.damage(c.foe, 1, fighter);
+      }
+    },
+  },
+
+  "think-hard": {
+    *after(c) {
+      const target = c.combat.fighters[c.foe];
+      if (c.g.fighterDefeated(c.foe, target)) return;
+      const count = c.g.footAround(c.g.fighterSpace(c.foe, target), c.me);
+      if (count) c.g.draw(c.me, count);
+    },
+  },
+
+  "disrupting-strike": {
+    immediateValue: true,
+    lockFoeValue: () => true,
+  },
+
+  "gang-up": {
+    value: (c, value) => {
+      const target = c.combat?.fighters?.[c.foe];
+      if (!target) return value;
+      return c.g.footAround(c.g.fighterSpace(c.foe, target), c.me) >= 2
+        ? 6
+        : value;
+    },
+  },
+
+  "gruff-escort": {
+    *after(c) {
+      yield* c.g.deployFoot(c.me, 2, true);
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const previous = c.g.fighterNow(c.me);
+      c.g.setFighter(c.me, "hero");
+      yield* c.g.walk(c.me, c.me, 2, "promptMoveSpace", { fighter: "hero" });
+      c.g.setFighter(c.me, previous);
+    },
+  },
+
+  "swarming-strike": {
+    value: (c, value) =>
+      c.g.fighterDefeated(c.me, "hero")
+        ? value
+        : value + c.g.footAround(c.g.fighterSpace(c.me, "hero"), c.me),
+  },
   "analyze-and-adjust": {
     *after(c) {
       c.g.storeInSuit(c.me, c.foe, 1);
