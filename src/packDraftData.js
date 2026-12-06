@@ -72,6 +72,7 @@ import {
   titaniaCards,
   drSattlerCards,
   lokiCards,
+  waywardCards,
   titaniaGlamours,
   pandoraMiseries,
 } from "./packDraftCards.js";
@@ -1714,9 +1715,52 @@ export const packDraftHeroes = [
     },
     cards: lokiCards,
   },
+  {
+    id: "wayward-sisters",
+    name: "The Wayward Sisters",
+    hp: 6,
+    move: 2,
+    attack: "melee",
+    team: true,
+    token: "images/wayward_1.webp",
+    image: "images/wayward_sisters.webp",
+    passive: {
+      name: "Bubbling Brew",
+      text: {
+        en: "Your cards go into your cauldron instead of your discard pile. After you attack, you may cast one spell that you have the ingredients for. If you do, discard all the cards in your cauldron. You lose only when all three Sisters are defeated.",
+        ua: "Ваші карти йдуть у казан замість скиду. Після атаки можете сотворити одне закляття, для якого є інгредієнти. Якщо так, скиньте всі карти з казана. Ви програєте лише тоді, коли переможено всіх трьох Сестер.",
+      },
+    },
+    sidekick: {
+      name: "Sister",
+      hp: 6,
+      attack: "melee",
+      image: "images/wayward_2.webp",
+      images: ["images/wayward_2.webp", "images/wayward_3.webp"],
+      count: 2,
+    },
+    cards: waywardCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "wayward-sisters": {
+    dir: "The Wayward Sisters",
+    files: {
+      prophecy: "scheme",
+      something_wicked_this_way_comes: "scheme",
+      unnatural_remedy: "defense",
+      toil_and_trouble: "defense",
+      pricking_of_my_thumbs: "defense",
+      the_stars_align: "versatile",
+      curious_familiar: "versatile",
+      ward: "versatile",
+      fire_burn_and_cauldron_bubble: "versatile",
+      hurly_burly: "attack",
+      double_double: "attack",
+      all_seeing_familiar: "attack",
+    },
+  },
   loki: {
     dir: "Loki",
     files: {

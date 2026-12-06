@@ -2279,6 +2279,15 @@ export function useBot(options = {}) {
     switch (prompt.title) {
       case "promptLokiReturn":
         return "hand";
+      case "promptSpell":
+      case "promptSpellAny":
+      case "promptSpellOther":
+        return (
+          ["haste", "curse", "brew", "stir"].find((key) => has(key)) ||
+          prompt.choices[0].value
+        );
+      case "promptAllSeeing":
+        return "hand";
       case "promptBlindPick":
         return prompt.choices[Math.floor(Math.random() * prompt.choices.length)]
           .value;

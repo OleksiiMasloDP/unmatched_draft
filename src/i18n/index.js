@@ -65,6 +65,7 @@ import { sunWukongText } from "./heroes/sunWukong.js";
 import { titaniaText } from "./heroes/titania.js";
 import { drSattlerText } from "./heroes/drSattler.js";
 import { lokiText } from "./heroes/loki.js";
+import { waywardText } from "./heroes/wayward.js";
 import { deadmanDannyText } from "./heroes/deadmanDanny.js";
 import { odaNobunagaText } from "./heroes/odaNobunaga.js";
 import { invisibleManText } from "./heroes/invisibleMan.js";
@@ -144,6 +145,7 @@ const parts = [
   titaniaText,
   drSattlerText,
   lokiText,
+  waywardText,
   deadmanDannyText,
   odaNobunagaText,
   houdiniText,

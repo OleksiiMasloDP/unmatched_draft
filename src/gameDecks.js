@@ -674,6 +674,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-74",
+      name: "The Wayward Sisters Deck",
+      heroId: "wayward-sisters",
+      cardIds: allCards
+        .filter((card) => card.heroId === "wayward-sisters")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

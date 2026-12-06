@@ -9,6 +9,8 @@ import {
   pandoraMiseries,
   shakespeareSyllables,
   titaniaGlamours,
+  waywardIngredients,
+  waywardSpells,
 } from "../packDraftCards.js";
 
 const HAND_LIMIT = 7;
@@ -853,6 +855,118 @@ const sideDeckOf = (player, kind) =>
     : kind === "box"
       ? pl(player).box
       : null;
+
+const ingredientOf = (id) => waywardIngredients[getCard(id)?.key] || null;
+const cauldronSet = (player) =>
+  new Set((pl(player).discard || []).map(ingredientOf).filter(Boolean));
+const spellsReady = (player) => {
+  const have = cauldronSet(player);
+  return waywardSpells
+    .filter((spell) => spell.needs.every((item) => have.has(item)))
+    .map((spell) => spell.key);
+};
+
+function* castSpell(me, key) {
+  const foe = other(me);
+  activeCard = hero(me).passive.name;
+  log(`logSpell_${key}`, { player: me });
+  if (key === "brew") {
+    draw(me, 1);
+    const mine = fightersOf(me);
+    if (mine.length) {
+      let who = mine[0];
+      if (mine.length > 1) {
+        const prompt = askSpace(
+          me,
+          "promptSpellHeal",
+          mine.map((fighter) => fighterSpace(me, fighter)),
+        );
+        prompt.undo = false;
+        const picked = yield prompt;
+        who =
+          mine.find((fighter) => fighterSpace(me, fighter) === picked) || who;
+      }
+      heal(me, 1, who);
+    }
+  } else if (key === "stir") {
+    const all = [];
+    for (const owner of [me, foe]) {
+      for (const fighter of fightersOf(owner)) {
+        all.push([owner, fighter, fighterSpace(owner, fighter)]);
+      }
+    }
+    if (all.length) {
+      const prompt = askSpace(
+        me,
+        "promptSpellMovePick",
+        all.map((item) => item[2]),
+      );
+      prompt.undo = false;
+      const picked = yield prompt;
+      const target = all.find((item) => item[2] === picked) || all[0];
+      yield* walk(
+        me,
+        target[0],
+        3,
+        target[0] === me ? "promptMoveSpace" : "promptMoveFoe",
+        { fighter: target[1] },
+      );
+      cur[target[0]] = "hero";
+    }
+  } else if (key === "curse") {
+    const zones = new Set(
+      fightersOf(me).flatMap(
+        (fighter) => active.spaceById.get(fighterSpace(me, fighter)).zones,
+      ),
+    );
+    const targets = [];
+    for (const owner of [foe, me]) {
+      for (const fighter of fightersOf(owner)) {
+        const space = fighterSpace(owner, fighter);
+        if (active.spaceById.get(space).zones.some((zone) => zones.has(zone))) {
+          targets.push([owner, fighter, space]);
+        }
+      }
+    }
+    if (targets.length) {
+      const prompt = askSpace(
+        me,
+        "promptSpellCurse",
+        targets.map((item) => item[2]),
+      );
+      prompt.undo = false;
+      const picked = yield prompt;
+      const target = targets.find((item) => item[2] === picked) || targets[0];
+      damage(target[0], 1, target[1]);
+      if (game.shield?.length) yield* resolveShield();
+    }
+  } else if (key === "haste") {
+    gainAction(1);
+  }
+  activeCard = null;
+}
+
+function* offerSpell(me) {
+  const ready = spellsReady(me);
+  if (!ready.length || game.phase !== "play") return;
+  const pick = yield askChoice(me, "promptSpell", [
+    ...ready.map((key) => ({
+      value: key,
+      label: `gameSpell_${key}`,
+      icons: waywardSpells
+        .find((spell) => spell.key === key)
+        .needs.map((item) => `images/tokens/ingredient_${item}.webp`),
+    })),
+    { value: "skip", label: "gameSpellSkip" },
+  ]);
+  if (!ready.includes(pick)) return;
+  yield* castSpell(me, pick);
+  const state = pl(me);
+  const n = state.discard.length;
+  state.spent = [...(state.spent || []), ...state.discard];
+  state.discard = [];
+  log("logCauldronEmpty", { player: me, n });
+}
 
 function closePandoraBox(player) {
   const state = pl(player);
@@ -3505,6 +3619,50 @@ const api = {
   lineOf: (player) => [...(pl(player).line || [])],
   insightSpaces: (player) => [...(pl(player).insight || [])],
   isTrick: (id) => isTrick(getCard(id)),
+  cardImage: (id) => getCard(id)?.image || null,
+  cauldronOf: (player) => [...(pl(player).discard || [])],
+  spentOf: (player) => [...(pl(player).spent || [])],
+  ingredientCount: (player) => cauldronSet(player).size,
+  castSpell,
+  cauldronToHand: (player, id) => {
+    const pile = pl(player).discard;
+    const index = pile.lastIndexOf(id);
+    if (index === -1) return false;
+    pile.splice(index, 1);
+    pl(player).hand.push(id);
+    log("logAddToHand", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
+  cauldronToSpent: (player, id) => {
+    const pile = pl(player).discard;
+    const index = pile.lastIndexOf(id);
+    if (index === -1) return false;
+    pile.splice(index, 1);
+    pl(player).spent = [...(pl(player).spent || []), id];
+    log("logToSpent", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
+  spentToCauldron: (player, id) => {
+    const pile = pl(player).spent || [];
+    const index = pile.lastIndexOf(id);
+    if (index === -1) return false;
+    pile.splice(index, 1);
+    pl(player).discard.push(id);
+    log("logToCauldron", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
+  deckTopTo: (player, where) => {
+    const id = pl(player).deck.shift();
+    if (!id) return null;
+    if (where === "hand") pl(player).hand.push(id);
+    else pl(player).discard.push(id);
+    log(where === "hand" ? "logAddToHand" : "logToCauldron", {
+      player,
+      card: getCard(id).name,
+      cardId: id,
+    });
+    return id;
+  },
   coverOf: (id) =>
     coverImage(getCard(id)?.heroId) || "images/cards/card_back.webp",
   reclaimTrick: (player, id) => {
@@ -5791,6 +5949,10 @@ function* attack(me, forced = null) {
   if (toughened) dealt = Math.max(0, dealt - 2);
   const attackerWon = dealt > 0;
   combat.taken[foe] = dealt;
+  combat.lost = {
+    ...(combat.lost || {}),
+    [foe]: Math.min(dealt, fighterHp(foe, combat.fighters[foe]) || 0),
+  };
   combat.attackerName = fighterName(me, combat.fighters[me]);
   combat.won[me] = attackerWon;
   combat.won[foe] = !attackerWon;
@@ -6210,6 +6372,15 @@ function* attack(me, forced = null) {
     if (game.phase === "play") yield* checkLine(player, combat);
   }
   resetFighters();
+  if (
+    hero(me).id === "wayward-sisters" &&
+    !turnEnded &&
+    game.turn === me &&
+    game.phase === "play"
+  ) {
+    yield* offerSpell(me);
+    resetFighters();
+  }
   const chaser = combat.fighters[me];
   const prey = combat.fighters[foe];
   const chase = combat.relentless?.[me];
@@ -6397,6 +6568,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       glamourDiscard: [],
       insight: data.id === "dr-sattler" ? [] : null,
       foreign: [],
+      spent: data.id === "wayward-sisters" ? [] : null,
       line: data.id === "shakespeare" ? [] : null,
       revealed: [],
     };

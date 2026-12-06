@@ -500,6 +500,16 @@ function* breachRevive(c, limit) {
   }
 }
 
+function* spentBack(c) {
+  const pile = c.g.spentOf(c.me);
+  if (!pile.length) return;
+  const [id] = yield c.g.askCards(c.me, "promptFireBurn", pile, {
+    min: 1,
+    max: 1,
+  });
+  c.g.spentToCauldron(c.me, pile.includes(id) ? id : pile[0]);
+}
+
 function* blindPick(c, owner) {
   const hand = c.g.handOf(owner);
   if (!hand.length) return null;
@@ -5021,6 +5031,188 @@ export const cardEffects = {
         return;
       }
       c.g.draw(c.me, 1);
+    },
+  },
+
+  "something-wicked-this-way-comes": {
+    *scheme(c) {
+      const icons = (...items) =>
+        items.map((item) => `images/tokens/ingredient_${item}.webp`);
+      const all = [
+        {
+          value: "brew",
+          label: "gameSpell_brew",
+          icons: icons("snake", "bat"),
+        },
+        {
+          value: "stir",
+          label: "gameSpell_stir",
+          icons: icons("snake", "claw"),
+        },
+        {
+          value: "curse",
+          label: "gameSpell_curse",
+          icons: icons("claw", "bat"),
+        },
+        {
+          value: "haste",
+          label: "gameSpell_haste",
+          icons: icons("snake", "claw", "bat"),
+        },
+      ];
+      const first =
+        (yield c.g.askChoice(c.me, "promptSpellAny", all)) || "haste";
+      yield* c.g.castSpell(c.me, first);
+      const rest = all.filter((item) => item.value !== first);
+      const second =
+        (yield c.g.askChoice(c.me, "promptSpellOther", rest)) || rest[0].value;
+      yield* c.g.castSpell(c.me, second);
+    },
+  },
+
+  "unnatural-remedy": {
+    *immediate(c) {
+      const pot = c.g.cauldronOf(c.me);
+      if (!pot.length) return;
+      const ids = yield c.g.askCards(c.me, "promptRemedy", pot, {
+        min: 0,
+        max: Math.min(3, pot.length),
+        skip: "gameSkip",
+      });
+      for (const id of ids || []) {
+        if (!c.g.cauldronToSpent(c.me, id)) continue;
+        const targets = [];
+        for (const owner of [c.me, c.foe]) {
+          for (const fighter of c.g.friends(owner)) {
+            if (c.g.fighterDefeated(owner, fighter)) continue;
+            targets.push([owner, fighter, c.g.fighterSpace(owner, fighter)]);
+          }
+        }
+        if (!targets.length) continue;
+        const space = yield c.g.askSpace(
+          c.me,
+          "promptRemedyHeal",
+          targets.map((item) => item[2]),
+        );
+        const target = targets.find((item) => item[2] === space) || targets[0];
+        c.g.heal(target[0], 1, target[1]);
+      }
+    },
+  },
+
+  "toil-and-trouble": {
+    value: (c, value) => value + c.g.ingredientCount(c.me),
+  },
+
+  "double-double": {
+    value: (c, value) => value + c.g.ingredientCount(c.me),
+  },
+
+  "pricking-of-my-thumbs": {
+    *after(c) {
+      const n = c.combat.lost?.[c.me] || 0;
+      const theirs = c.combat.fighters[c.foe];
+      if (!n || !theirs || !c.g.friends(c.foe).includes(theirs)) return;
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      c.g.damage(c.foe, n, theirs);
+    },
+  },
+
+  "the-stars-align": {
+    value: (c) =>
+      new Set(
+        c.g
+          .friends(c.me)
+          .filter((fighter) => !c.g.fighterDefeated(c.me, fighter))
+          .flatMap((fighter) => c.g.zoneIdsOf(c.me, fighter)),
+      ).size,
+  },
+
+  "curious-familiar": {
+    *after(c) {
+      const pot = c.g.cauldronOf(c.me);
+      if (!pot.length) return;
+      const [id] = yield c.g.askCards(c.me, "promptCuriousFamiliar", pot, {
+        min: 1,
+        max: 1,
+      });
+      c.g.cauldronToHand(c.me, pot.includes(id) ? id : pot[0]);
+    },
+  },
+
+  ward: {
+    *after(c) {
+      const mine = c.combat.fighters[c.me];
+      const theirs = c.combat.fighters[c.foe];
+      if (!mine || !theirs) return;
+      if (!c.g.friends(c.me).includes(mine)) return;
+      if (!c.g.friends(c.foe).includes(theirs)) return;
+      if (c.g.fighterDefeated(c.foe, theirs)) return;
+      const zones = c.g.zoneIdsOf(c.me, mine);
+      const options = c.g
+        .freeSpaces()
+        .filter((space) =>
+          c.g.spaceZones(space).some((zone) => zones.includes(zone)),
+        );
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptWard", options);
+      c.g.placeFighter(
+        c.foe,
+        theirs,
+        options.includes(space) ? space : options[0],
+      );
+    },
+  },
+
+  "fire-burn-and-cauldron-bubble": {
+    *immediate(c) {
+      yield* spentBack(c);
+    },
+  },
+
+  "hurly-burly": {
+    *during(c) {
+      const id = c.g.topOfDeck(c.me);
+      if (!id) return;
+      c.g.logRevealOwn(c.me, id);
+      const pick =
+        (yield c.g.askChoice(c.foe, "promptHurlyBurly", [
+          {
+            value: "hand",
+            label: "gameHurlyHand",
+            image: c.g.cardImage(id),
+          },
+          { value: "pot", label: "gameHurlyPot" },
+        ])) || "hand";
+      c.g.deckTopTo(c.me, pick === "pot" ? "pot" : "hand");
+      if (pick === "pot") {
+        c.combat.hurly = {
+          ...(c.combat.hurly || {}),
+          [c.me]: c.g.cardBoost(id) || 0,
+        };
+      }
+    },
+    value: (c, value) => value + (c.combat.hurly?.[c.me] || 0),
+  },
+
+  "all-seeing-familiar": {
+    *immediate(c) {
+      yield* spentBack(c);
+    },
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const id = c.g.topOfDeck(c.me);
+      if (!id) return;
+      const pick =
+        (yield c.g.askChoice(c.me, "promptAllSeeing", [
+          {
+            value: "hand",
+            label: "gameAllSeeingHand",
+            image: c.g.cardImage(id),
+          },
+          { value: "pot", label: "gameAllSeeingPot" },
+        ])) || "hand";
+      c.g.deckTopTo(c.me, pick === "pot" ? "pot" : "hand");
     },
   },
 

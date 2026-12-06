@@ -122,6 +122,14 @@
                   class="fx-tile-img"
                   :class="{ 'is-small': choice.small }"
                 />
+                <span v-if="choice.icons" class="fx-choice-icons">
+                  <img
+                    v-for="icon in choice.icons"
+                    :key="icon"
+                    :src="icon"
+                    alt=""
+                  />
+                </span>
                 <span v-if="!choice.small">{{ t(choice.label) }}</span>
               </button>
             </div>
@@ -513,5 +521,15 @@ const waitText = computed(() =>
 .fx-tile-img.is-small {
   width: 64px;
   border-radius: 5px;
+}
+.fx-choice-icons {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.fx-choice-icons img {
+  width: 20px;
+  height: 20px;
 }
 </style>

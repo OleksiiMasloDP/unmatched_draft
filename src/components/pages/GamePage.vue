@@ -1039,6 +1039,34 @@
             }}</span>
           </div>
           <button
+            v-else-if="heroOf(player).id === 'wayward-sisters'"
+            type="button"
+            class="cauldron-panel"
+            :class="{ 'is-ready': spellsReadyOf(player).length }"
+            :title="t('gameCauldron')"
+            @click="cauldronView = player"
+          >
+            <span class="cauldron-pot">
+              <img :src="CAULDRON_IMG" alt="" />
+              <b>{{ game.players[player].discard.length }}</b>
+            </span>
+            <span class="cauldron-side">
+              <span class="cauldron-label">{{ t("gameCauldron") }}</span>
+              <span class="cauldron-icons">
+                <img
+                  v-for="item in INGREDIENTS"
+                  :key="item"
+                  :src="'images/tokens/ingredient_' + item + '.webp'"
+                  :alt="item"
+                  :class="{ 'is-on': ingredientsOf(player).has(item) }"
+                />
+              </span>
+              <span v-if="spellsReadyOf(player).length" class="cauldron-ready"
+                >✦ {{ spellsReadyOf(player).length }}</span
+              >
+            </span>
+          </button>
+          <button
             v-else-if="heroOf(player).id === 'rosie-the-riveter'"
             type="button"
             class="game-upgrades"
@@ -1342,13 +1370,21 @@
               type="button"
               class="game-counter is-button"
               :title="t('gameViewDiscard')"
-              @click="discardView = player"
+              @click="
+                game.players[player].spent
+                  ? (cauldronView = player)
+                  : (discardView = player)
+              "
             >
               <span class="game-counter-icon"
                 ><AppIcon name="trash-can"
               /></span>
               <span class="game-counter-value">
-                {{ game.players[player].discard.length }}
+                {{
+                  game.players[player].spent
+                    ? game.players[player].spent.length
+                    : game.players[player].discard.length
+                }}
               </span>
               <span class="game-counter-label">
                 {{ t("gameDiscard") }}
@@ -1749,6 +1785,14 @@
                     class="choice-tile-img"
                     :class="{ 'is-small': choice.small }"
                   />
+                  <span v-if="choice.icons" class="choice-icons">
+                    <img
+                      v-for="icon in choice.icons"
+                      :key="icon"
+                      :src="icon"
+                      alt=""
+                    />
+                  </span>
                   <span v-if="!choice.small">{{ t(choice.label) }}</span>
                 </button>
               </div>
@@ -2559,6 +2603,118 @@
       </div>
 
       <div
+        v-if="cauldronView && game.players[cauldronView]"
+        class="game-modal"
+        @click.self="cauldronView = null"
+      >
+        <div class="game-modal-box is-cauldron">
+          <div class="cauldron-head">
+            <img :src="CAULDRON_IMG" alt="" class="cauldron-big" />
+            <div>
+              <h3 class="game-modal-title">
+                {{ t("gameCauldron") }} · {{ playerTag(cauldronView) }}
+              </h3>
+              <div class="cauldron-icons is-big">
+                <span
+                  v-for="item in INGREDIENTS"
+                  :key="item"
+                  class="cauldron-ing"
+                  :class="{ 'is-on': ingredientsOf(cauldronView).has(item) }"
+                >
+                  <img
+                    :src="'images/tokens/ingredient_' + item + '.webp'"
+                    :alt="item"
+                  />
+                  <b>{{ ingredientCountOf(cauldronView, item) }}</b>
+                </span>
+              </div>
+            </div>
+          </div>
+          <h4 class="cauldron-sub">{{ t("gameSpellBook") }}</h4>
+          <div class="spell-book">
+            <div
+              v-for="spell in SPELLS"
+              :key="spell.key"
+              class="spell-row"
+              :class="{
+                'is-ready': spellsReadyOf(cauldronView).includes(spell.key),
+              }"
+            >
+              <span class="spell-needs">
+                <img
+                  v-for="item in spell.needs"
+                  :key="item"
+                  :src="'images/tokens/ingredient_' + item + '.webp'"
+                  :alt="item"
+                />
+              </span>
+              <span class="spell-text">{{ t("gameSpell_" + spell.key) }}</span>
+              <span class="spell-state">{{
+                t(
+                  spellsReadyOf(cauldronView).includes(spell.key)
+                    ? "gameSpellReady"
+                    : "gameSpellNeed",
+                )
+              }}</span>
+            </div>
+          </div>
+          <h4 class="cauldron-sub">
+            {{
+              game.players[cauldronView].discard.length
+                ? t("gameCauldronCount", {
+                    n: game.players[cauldronView].discard.length,
+                    d: (game.players[cauldronView].spent || []).length,
+                  })
+                : t("gameCauldronEmpty")
+            }}
+          </h4>
+          <div class="cauldron-cards">
+            <button
+              v-for="(id, index) in game.players[cauldronView].discard"
+              :key="id + index"
+              type="button"
+              class="cauldron-card"
+              @click="logCardView = getCard(id)"
+            >
+              <img :src="getCard(id)?.image" :alt="getCard(id)?.name" />
+              <img
+                v-if="ingredientOfCard(id)"
+                class="cauldron-card-ing"
+                :src="
+                  'images/tokens/ingredient_' + ingredientOfCard(id) + '.webp'
+                "
+                alt=""
+              />
+            </button>
+          </div>
+          <template v-if="(game.players[cauldronView].spent || []).length">
+            <h4 class="cauldron-sub">
+              {{ t("gameSpentPile") }} ·
+              {{ game.players[cauldronView].spent.length }}
+            </h4>
+            <div class="cauldron-cards is-spent">
+              <button
+                v-for="(id, index) in game.players[cauldronView].spent"
+                :key="'s' + id + index"
+                type="button"
+                class="cauldron-card"
+                @click="logCardView = getCard(id)"
+              >
+                <img :src="getCard(id)?.image" :alt="getCard(id)?.name" />
+              </button>
+            </div>
+          </template>
+          <button
+            type="button"
+            class="btn btn-primary action-btn"
+            @click="cauldronView = null"
+          >
+            {{ t("gameClose") }}
+          </button>
+        </div>
+      </div>
+
+      <div
         v-if="upgradeView && game.players[upgradeView]?.upgrades"
         class="game-modal"
         @click.self="upgradeView = null"
@@ -2686,7 +2842,12 @@ import { useGame } from "../../composables/useGame";
 import { useSavedDecks } from "../../composables/useSavedDecks";
 import { customDecks, getCard, getHero, testDecks } from "../../gameDecks";
 import { coverImage } from "../../packDraftData";
-import { pandoraMiseries, shakespeareSyllables } from "../../packDraftCards.js";
+import {
+  pandoraMiseries,
+  shakespeareSyllables,
+  waywardIngredients,
+  waywardSpells,
+} from "../../packDraftCards.js";
 import RogueIcon from "../RogueIcon.vue";
 import ActionIcon from "../ActionIcon.vue";
 import CombatPopup from "../CombatPopup.vue";
@@ -3398,6 +3559,25 @@ const kidPickMine = computed(
 );
 
 const upgradeView = ref(null);
+const cauldronView = ref(null);
+const INGREDIENTS = ["snake", "bat", "claw"];
+const CAULDRON_IMG = "images/tokens/cauldron.webp";
+const SPELLS = waywardSpells;
+const ingredientOfCard = (id) => waywardIngredients[getCard(id)?.key] || null;
+const ingredientsOf = (player) =>
+  new Set(
+    (game.players[player]?.discard || []).map(ingredientOfCard).filter(Boolean),
+  );
+const ingredientCountOf = (player, item) =>
+  (game.players[player]?.discard || []).filter(
+    (id) => ingredientOfCard(id) === item,
+  ).length;
+const spellsReadyOf = (player) => {
+  const have = ingredientsOf(player);
+  return waywardSpells
+    .filter((spell) => spell.needs.every((item) => have.has(item)))
+    .map((spell) => spell.key);
+};
 
 const callMeView = ref(null);
 const callMeImage = "images/cards/Deadpool/call_me.webp";
@@ -5588,6 +5768,205 @@ function onResultAction() {
   width: 180px;
   max-width: 38vw;
   border-radius: 8px;
+}
+.cauldron-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(140, 220, 80, 0.35);
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(60, 30, 70, 0.7),
+    rgba(30, 50, 25, 0.7)
+  );
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.cauldron-panel.is-ready {
+  border-color: #9be34a;
+  box-shadow: 0 0 12px rgba(155, 227, 74, 0.45);
+}
+.cauldron-pot {
+  position: relative;
+  flex: 0 0 auto;
+}
+.cauldron-pot img {
+  width: 52px;
+  display: block;
+}
+.cauldron-pot b {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #3d1f48;
+  border: 1px solid #9be34a;
+  font-size: 12px;
+  text-align: center;
+}
+.cauldron-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cauldron-label {
+  font-weight: 700;
+  font-size: 13px;
+}
+.cauldron-icons {
+  display: flex;
+  gap: 4px;
+}
+.cauldron-icons img {
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #efe3c8;
+  opacity: 0.22;
+  filter: grayscale(1);
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+}
+.cauldron-icons img.is-on {
+  opacity: 1;
+  filter: none;
+  box-shadow: 0 0 6px rgba(155, 227, 74, 0.7);
+}
+.cauldron-icons.is-big img {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  opacity: 1;
+  filter: none;
+  box-shadow: none;
+}
+.cauldron-ready {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9be34a;
+}
+.game-modal-box.is-cauldron {
+  max-width: 640px;
+}
+.cauldron-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cauldron-big {
+  width: 110px;
+}
+.cauldron-icons.is-big {
+  gap: 10px;
+}
+.cauldron-ing {
+  position: relative;
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.cauldron-ing.is-on {
+  opacity: 1;
+  filter: none;
+}
+.cauldron-ing b {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  font-size: 12px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.7);
+}
+.cauldron-sub {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.spell-book {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #efe3c8;
+  color: #2b2118;
+}
+.spell-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  opacity: 0.45;
+}
+.spell-row.is-ready {
+  opacity: 1;
+  background: rgba(155, 227, 74, 0.35);
+}
+.spell-needs {
+  display: flex;
+  gap: 2px;
+}
+.spell-needs img {
+  width: 24px;
+  height: 24px;
+}
+.spell-text {
+  font-size: 13px;
+  font-weight: 600;
+}
+.spell-state {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.cauldron-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cauldron-card {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.cauldron-card img:first-child {
+  width: 72px;
+  border-radius: 6px;
+  display: block;
+}
+.cauldron-cards.is-spent .cauldron-card img:first-child {
+  width: 52px;
+  opacity: 0.75;
+}
+.cauldron-card-ing {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #efe3c8;
+  padding: 2px;
+}
+.choice-icons {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.choice-icons img {
+  width: 20px;
+  height: 20px;
 }
 .lookpick-confirm {
   display: block;

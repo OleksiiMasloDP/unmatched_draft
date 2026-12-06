@@ -246,4 +246,7 @@ export const eventArts = {
   lk_bet: "Loki/god_of_mischief",
   lk_fire: "Loki/ragnarok",
   lk_horse: "Loki/trick_svadilfaris_lure",
+  ww_cauldron: "The Wayward Sisters/something_wicked_this_way_comes",
+  ww_cat: "The Wayward Sisters/curious_familiar",
+  ww_raven: "The Wayward Sisters/all_seeing_familiar",
 };
