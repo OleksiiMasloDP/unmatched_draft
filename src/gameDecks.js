@@ -693,7 +693,7 @@ function buildTestDecks() {
       isTest: true,
     },
     {
-      id: "test-deck-75",
+      id: "test-deck-76",
       name: "Squirrel Girl Deck",
       heroId: "squirrel-girl",
       cardIds: allCards
