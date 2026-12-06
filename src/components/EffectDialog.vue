@@ -120,8 +120,9 @@
                   :src="choice.image"
                   :alt="t(choice.label)"
                   class="fx-tile-img"
+                  :class="{ 'is-small': choice.small }"
                 />
-                <span>{{ t(choice.label) }}</span>
+                <span v-if="!choice.small">{{ t(choice.label) }}</span>
               </button>
             </div>
 
@@ -508,5 +509,9 @@ const waitText = computed(() =>
   width: 160px;
   max-width: 36vw;
   border-radius: 8px;
+}
+.fx-tile-img.is-small {
+  width: 64px;
+  border-radius: 5px;
 }
 </style>

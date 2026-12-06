@@ -500,6 +500,30 @@ function* breachRevive(c, limit) {
   }
 }
 
+function* blindPick(c, owner) {
+  const hand = c.g.handOf(owner);
+  if (!hand.length) return null;
+  const order = [...hand].sort(() => Math.random() - 0.5);
+  const pick = yield c.g.askChoice(
+    c.me,
+    "promptBlindPick",
+    order.map((id) => ({
+      value: id,
+      label: "gameCardBack",
+      image: c.g.coverOf(id),
+      small: true,
+    })),
+  );
+  const id = hand.includes(pick) ? pick : order[0];
+  c.g.logRevealHand(owner, id);
+  yield c.g.askCards(c.me, "promptBlindShown", [id], {
+    min: 0,
+    max: 0,
+    skip: "gameLookDone",
+  });
+  return id;
+}
+
 export const cardEffects = {
   "analyze-and-adjust": {
     *after(c) {
@@ -4867,11 +4891,8 @@ export const cardEffects = {
         c.g.placeFighter(c.foe, who, spots.includes(spot) ? spot : spots[0]);
         return;
       }
-      const hand = c.g.handOf(c.me);
-      if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
-      c.g.logRevealHand(c.me, id);
-      c.g.discardFromHand(c.me, id);
+      const id = yield* blindPick({ ...c, me: c.foe, foe: c.me }, c.me);
+      if (id) c.g.discardFromHand(c.me, id);
     },
   },
 
@@ -4902,15 +4923,13 @@ export const cardEffects = {
 
   laevateinn: {
     *during(c) {
-      const hand = c.g.handOf(c.foe);
-      if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
-      c.g.logRevealHand(c.foe, id);
+      const id = yield* blindPick(c, c.foe);
+      if (!id) return;
       c.combat.laev = {
         ...(c.combat.laev || {}),
         [c.me]: c.g.isTrick(id) ? 0 : c.g.cardBoost(id) || 0,
       };
-      if (c.g.isTrick(id)) c.g.takeFromFoeHand(c.me, id);
+      if (c.g.isTrick(id)) c.g.reclaimTrick(c.me, id);
     },
     value: (c, value) => value + (c.combat.laev?.[c.me] || 0),
   },

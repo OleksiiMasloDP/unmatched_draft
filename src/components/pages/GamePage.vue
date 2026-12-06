@@ -1747,8 +1747,9 @@
                     :src="choice.image"
                     :alt="t(choice.label)"
                     class="choice-tile-img"
+                    :class="{ 'is-small': choice.small }"
                   />
-                  <span>{{ t(choice.label) }}</span>
+                  <span v-if="!choice.small">{{ t(choice.label) }}</span>
                 </button>
               </div>
 
@@ -5578,6 +5579,10 @@ function onResultAction() {
 .choice-tile:hover {
   border-color: #3ddc97;
   transform: translateY(-2px);
+}
+.choice-tile-img.is-small {
+  width: 64px;
+  border-radius: 5px;
 }
 .choice-tile-img {
   width: 180px;

@@ -2279,6 +2279,9 @@ export function useBot(options = {}) {
     switch (prompt.title) {
       case "promptLokiReturn":
         return "hand";
+      case "promptBlindPick":
+        return prompt.choices[Math.floor(Math.random() * prompt.choices.length)]
+          .value;
       case "promptShapeshifter":
         return handOf(other(bot)).length >= 3 ? "value" : "action";
       case "promptBlindBoostTimes":

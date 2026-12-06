@@ -1,6 +1,7 @@
 import { reactive, computed } from "vue";
 import { gameMaps, getMap } from "../gameMaps.js";
 import { getCard, getHero } from "../gameDecks.js";
+import { coverImage } from "../packDraftData.js";
 import { cardEffects } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
@@ -3504,6 +3505,23 @@ const api = {
   lineOf: (player) => [...(pl(player).line || [])],
   insightSpaces: (player) => [...(pl(player).insight || [])],
   isTrick: (id) => isTrick(getCard(id)),
+  coverOf: (id) =>
+    coverImage(getCard(id)?.heroId) || "images/cards/card_back.webp",
+  reclaimTrick: (player, id) => {
+    const foe = other(player);
+    const index = pl(foe).hand.indexOf(id);
+    if (index === -1) return false;
+    if (!trickForeign(foe, id) || hero(player).id !== "loki") {
+      pl(foe).hand.splice(index, 1);
+      giveTrick(foe, player, id);
+      log("logAddToHand", { player, card: getCard(id).name, cardId: id });
+      return true;
+    }
+    pl(foe).hand.splice(index, 1);
+    unforeign(foe, id);
+    game.lokiPending = [...(game.lokiPending || []), { owner: player, id }];
+    return true;
+  },
   playableFor: (player, combat) => {
     const fighter = combat.fighters[player];
     const attacking = combat.attacker === player;

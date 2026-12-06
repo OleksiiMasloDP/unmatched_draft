@@ -19,6 +19,9 @@ export const lokiText = {
     promptLookingTrouble: "Choose the card your opponent must play",
     gameTricks: "TRICKs in their hand: {n}",
     gamePileTop: "Top of discard",
+    promptBlindPick: "Choose a face-down card from their hand",
+    promptBlindShown: "The chosen card",
+    gameCardBack: "Card",
   },
   ua: {
     logTrickHome: "{card} повертається в скид гравця {player}",
@@ -40,5 +43,8 @@ export const lokiText = {
     promptLookingTrouble: "Оберіть карту, яку суперник мусить зіграти",
     gameTricks: "TRICK у руці суперника: {n}",
     gamePileTop: "Верх скиду",
+    promptBlindPick: "Оберіть закриту карту з його руки",
+    promptBlindShown: "Обрана карта",
+    gameCardBack: "Карта",
   },
 };
