@@ -11210,14 +11210,54 @@ export const cardEffects = {
 
   "horde-of-squirrels": {
     *scheme(c) {
-      const targets = c.g
-        .fightersOf(c.foe)
-        .filter(
-          (fighter) => c.g.smallNear(c.g.fighterSpace(c.foe, fighter)) >= 4,
-        );
+      const targets = [c.foe, c.me].flatMap((owner) =>
+        c.g
+          .fightersOf(owner)
+          .filter(
+            (fighter) => c.g.smallNear(c.g.fighterSpace(owner, fighter)) >= 4,
+          )
+          .map((fighter) => ({
+            owner,
+            fighter,
+            space: c.g.fighterSpace(owner, fighter),
+          })),
+      );
       if (!targets.length) return;
-      const target = yield* pickFoeFighter(c, targets, "promptHorde");
-      if (target) c.g.damage(c.foe, 2, target);
+      const spaces = [...new Set(targets.map((item) => item.space))];
+      let space = spaces[0];
+      if (spaces.length > 1) {
+        const picked = yield {
+          ...c.g.askSpace(c.me, "promptHorde", spaces),
+          required: true,
+        };
+        if (spaces.includes(picked)) space = picked;
+      }
+      const here = targets.filter((item) => item.space === space);
+      const kinds = [];
+      for (const item of here) {
+        const tiny = c.g.isSmall(item.owner, item.fighter);
+        if (tiny && kinds.some((k) => k.owner === item.owner && k.tiny)) {
+          continue;
+        }
+        kinds.push({ ...item, tiny });
+      }
+      let target = kinds[0];
+      if (kinds.length > 1) {
+        const pick = yield c.g.askChoice(
+          c.me,
+          "promptWhichFighter",
+          kinds.map((item) => ({
+            value: item.owner + ":" + item.fighter,
+            label: c.g.fighterName(item.owner, item.fighter),
+            image: c.g.fighterPortrait(item.owner, item.fighter),
+            foe: item.owner === c.foe,
+          })),
+        );
+        target =
+          kinds.find((item) => item.owner + ":" + item.fighter === pick) ||
+          target;
+      }
+      c.g.damage(target.owner, 2, target.fighter);
     },
   },
 

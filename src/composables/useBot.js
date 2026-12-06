@@ -1185,6 +1185,14 @@ export function useBot(options = {}) {
     if (title === "promptIcyGuile" || title === "promptFoulReturn") {
       return options[0] ?? null;
     }
+    if (title === "promptHorde") {
+      const foes = fightersOf(other(bot));
+      return bestBy(options, (id) =>
+        foes.some((item) => item.space === id)
+          ? 10 + (foes.some((item) => item.space === id && item.isHero) ? 5 : 0)
+          : 0,
+      );
+    }
     if (
       title === "promptSummonSquirrel" ||
       title === "promptSummonSquirrelAny"
@@ -2338,8 +2346,15 @@ export function useBot(options = {}) {
     switch (prompt.title) {
       case "promptLokiReturn":
         return "hand";
-      case "promptWhichFighter":
-        return has("hero") ? "hero" : prompt.choices[0].value;
+      case "promptWhichFighter": {
+        if (has("hero")) return "hero";
+        const foes = prompt.choices.filter((item) => item.foe);
+        const pick =
+          foes.find((item) => String(item.value).endsWith(":hero")) ||
+          foes[0] ||
+          prompt.choices[0];
+        return pick.value;
+      }
       case "promptSpell":
       case "promptSpellAny":
       case "promptSpellOther":

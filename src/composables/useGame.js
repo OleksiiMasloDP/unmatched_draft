@@ -203,7 +203,9 @@ const kidOf = (player, fighter) =>
     ? null
     : pl(player).sidekicks.find((kid) => kid.id === fighter) || null;
 const fighterSpace = (player, fighter) =>
-  fighter === "hero" ? pl(player).space : kidOf(player, fighter).space;
+  fighter === "hero"
+    ? pl(player).space
+    : (kidOf(player, fighter)?.space ?? null);
 const spaceOf = (player) =>
   cur[player] !== "hero" && kidOf(player, cur[player])
     ? kidOf(player, cur[player]).space
@@ -2935,7 +2937,9 @@ function storeInSuit(player, from, count) {
 }
 
 function isFlanked(player, fighter) {
-  const links = active.spaceById.get(fighterSpace(player, fighter)).links;
+  const at = active.spaceById.get(fighterSpace(player, fighter));
+  if (!at) return false;
+  const links = at.links;
   const foe = other(player);
   return (
     fightersOf(foe).filter((item) => links.includes(fighterSpace(foe, item)))
@@ -3135,6 +3139,7 @@ const api = {
   linked: (a, b) => active.distances.get(a).get(b) === 1,
   fightersInHeroZone,
   whichAt,
+  fighterPortrait,
   isSmall,
   smallNear,
   smallInZone,
@@ -3156,7 +3161,7 @@ const api = {
   swapWithHeroFighter,
   nearestFoeAdjacentSpaces,
   linksOf: (owner, fighter) =>
-    active.spaceById.get(fighterSpace(owner, fighter)).links,
+    active.spaceById.get(fighterSpace(owner, fighter))?.links || [],
   forceFoeCard,
   sidekicksNearFighter,
   freeSpacesAdjacentTo: (owner, fighter) => {
