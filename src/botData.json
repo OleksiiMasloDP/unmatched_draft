@@ -4167,6 +4167,72 @@
       "lean": 8,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "loki:trick-svadilfari-s-lure": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 0,
+      "uses": ["scheme"]
+    },
+    "loki:trick-sindri-s-bet": {
+      "importance": 6,
+      "lean": 2,
+      "boostWill": 0,
+      "uses": ["defense"]
+    },
+    "loki:laevateinn": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "loki:god-of-mischief": {
+      "importance": 7,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "loki:trick-freyja-s-rescue": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 0,
+      "uses": ["attack", "defense"]
+    },
+    "loki:underhanded": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "loki:malicious-flyting": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 3,
+      "uses": ["attack", "defense"]
+    },
+    "loki:shapeshifter": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "loki:ragnarok": {
+      "importance": 6,
+      "lean": 7,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "loki:looking-for-trouble": {
+      "importance": 7,
+      "lean": 8,
+      "boostWill": 3,
+      "uses": ["attack"]
+    },
+    "loki:trick-baldr-s-downfall": {
+      "importance": 6,
+      "lean": 8,
+      "boostWill": 0,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -4661,6 +4727,13 @@
       "heroFocus": 7,
       "aggro": 1.2,
       "kidFear": 0.5,
+      "boostHand": 3,
+      "refill": 3
+    },
+    "loki": {
+      "heroFocus": 10,
+      "aggro": 1.3,
+      "kidFear": 0,
       "boostHand": 3,
       "refill": 3
     }

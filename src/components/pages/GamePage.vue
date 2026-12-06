@@ -875,6 +875,43 @@
             }}</span>
           </div>
           <div
+            v-else-if="heroOf(player).id === 'loki'"
+            class="game-rage"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{
+              t("gameTricks", {
+                n: (
+                  game.players[player === "p1" ? "p2" : "p1"].hand || []
+                ).filter((id) => getCard(id)?.key?.startsWith("trick-")).length,
+              })
+            }}</span>
+            <span
+              v-if="game.players[player].discard?.length"
+              class="game-rage-sub"
+              >{{ t("gamePileTop") }}</span
+            >
+            <img
+              v-if="game.players[player].discard?.length"
+              :src="
+                getCard(
+                  game.players[player].discard[
+                    game.players[player].discard.length - 1
+                  ],
+                )?.image
+              "
+              alt=""
+              class="pile-top-mini"
+              @click="
+                logCardView = getCard(
+                  game.players[player].discard[
+                    game.players[player].discard.length - 1
+                  ],
+                )
+              "
+            />
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'dr-sattler'"
             class="game-rage"
             :title="heroOf(player).passive?.text?.[lang] || ''"
@@ -5497,6 +5534,12 @@ function onResultAction() {
   white-space: nowrap;
 }
 
+.pile-top-mini {
+  width: 56px;
+  margin-top: 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
 .glamour-face {
   width: 120px;
   max-width: 100%;

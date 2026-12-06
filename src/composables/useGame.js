@@ -1517,6 +1517,58 @@ function drawUntil(player, size) {
   if (drawn) log("logDraw", { player, n: drawn });
 }
 
+const isTrick = (card) => Boolean(card?.key?.startsWith("trick-"));
+const trickForeign = (player, id) => (pl(player)?.foreign || []).includes(id);
+
+function unforeign(player, id) {
+  const list = pl(player)?.foreign;
+  if (!list) return;
+  const index = list.indexOf(id);
+  if (index !== -1) list.splice(index, 1);
+}
+
+function giveTrick(from, to, id) {
+  if (trickForeign(from, id)) unforeign(from, id);
+  else {
+    pl(to).foreign = pl(to).foreign || [];
+    pl(to).foreign.push(id);
+  }
+  pl(to).hand.push(id);
+}
+
+function routeTrick(player, card) {
+  if (!isTrick(card)) return false;
+  const foe = other(player);
+  if (trickForeign(player, card.id)) {
+    unforeign(player, card.id);
+    pl(foe).discard.push(card.id);
+    log("logTrickHome", { player: foe, card: card.name, cardId: card.id });
+    return true;
+  }
+  if (hero(player).id !== "loki" || game.phase !== "play") return false;
+  giveTrick(player, foe, card.id);
+  log("logTrickPass", { player: foe, card: card.name, cardId: card.id });
+  return true;
+}
+
+function* resolveLokiPending() {
+  while (game.lokiPending?.length && game.phase === "play") {
+    const { owner, id } = game.lokiPending.shift();
+    const card = getCard(id);
+    const pick = yield askChoice(owner, "promptLokiReturn", [
+      { value: "hand", label: "gameLokiHand", image: card.image },
+      { value: "top", label: "gameLokiTop" },
+    ]);
+    if (pick === "top") {
+      pl(owner).deck.unshift(id);
+      log("logTrickTop", { player: owner, card: card.name, cardId: id });
+    } else {
+      pl(owner).hand.push(id);
+      log("logTrickBack", { player: owner, card: card.name, cardId: id });
+    }
+  }
+}
+
 function discardFromHand(player, cardId) {
   const target = pl(player);
   if (!voluntaryDiscard && hexBlocks(player)) return null;
@@ -1532,7 +1584,6 @@ function discardFromHand(player, cardId) {
   const index = target.hand.indexOf(cardId);
   if (index === -1) return null;
   target.hand.splice(index, 1);
-  target.discard.push(cardId);
   log("logDiscard", {
     player,
     card: getCard(cardId).name,
@@ -1540,6 +1591,17 @@ function discardFromHand(player, cardId) {
   });
   fx("discard", player, { cardId });
   const discarded = getCard(cardId);
+  if (isTrick(discarded) && trickForeign(player, cardId)) {
+    unforeign(player, cardId);
+    if (hero(other(player)).id === "loki") {
+      game.lokiPending = [
+        ...(game.lokiPending || []),
+        { owner: other(player), id: cardId },
+      ];
+    } else pl(other(player)).discard.push(cardId);
+    return discarded;
+  }
+  target.discard.push(cardId);
   if (
     discarded.key === "and-the-beautiful-bess" &&
     currentNote?.open &&
@@ -3441,6 +3503,56 @@ const api = {
   revealedMiseries: (player) => (pl(player).revealed || []).length,
   lineOf: (player) => [...(pl(player).line || [])],
   insightSpaces: (player) => [...(pl(player).insight || [])],
+  isTrick: (id) => isTrick(getCard(id)),
+  playableFor: (player, combat) => {
+    const fighter = combat.fighters[player];
+    const attacking = combat.attacker === player;
+    return pl(player).hand.filter((id) => {
+      const card = getCard(id);
+      if (!allowedFor(card, fighter, player)) return false;
+      return attacking
+        ? ["attack", "versatile"].includes(card.type)
+        : canDefendWith(card, player);
+    });
+  },
+  replaceCombatCard: (player, combat, id) => {
+    const old = combat.cards[player];
+    if (old) pl(player).hand.push(old.id);
+    const index = pl(player).hand.indexOf(id);
+    if (index === -1) return false;
+    pl(player).hand.splice(index, 1);
+    const card = getCard(id);
+    combat.cards[player] = card;
+    combat.canceled[player] = false;
+    if (game.combat) {
+      game.combat.cardIds[player] = id;
+      game.combat.covers[player] = card.heroId;
+      if (game.combat.revealed[player]) game.combat.revealed[player] = id;
+      if (game.combat.shown[player]) game.combat.shown[player] = id;
+    }
+    log("logForcedCard", { player, card: card.name, cardId: id });
+    return true;
+  },
+  trickForeign,
+  tricksIn: (player) =>
+    pl(player).hand.filter((id) => isTrick(getCard(id))).length,
+  takeFromFoeHand: (player, id) => {
+    const foe = other(player);
+    const index = pl(foe).hand.indexOf(id);
+    if (index === -1) return false;
+    pl(foe).hand.splice(index, 1);
+    giveTrick(foe, player, id);
+    log("logAddToHand", { player, card: getCard(id).name, cardId: id });
+    return true;
+  },
+  discardTopToHand: (player) => {
+    const pile = pl(player).discard;
+    if (!pile.length) return null;
+    const id = pile.pop();
+    pl(player).hand.push(id);
+    log("logAddToHand", { player, card: getCard(id).name, cardId: id });
+    return id;
+  },
   placeInsight,
   clearInsight,
   glamourOn,
@@ -3714,6 +3826,7 @@ function* runEffect(player, card, phase, combat) {
   if (ctx.saved) cur[player] = ctx.saved;
   activeCard = null;
   endAnnounce();
+  if (game.lokiPending?.length) yield* resolveLokiPending();
 }
 
 function* mistsReplace(me, combat) {
@@ -4271,6 +4384,7 @@ function* endTurn() {
     noWildfire = true;
     for (const id of ids) discardFromHand(me, id);
     noWildfire = false;
+    yield* resolveLokiPending();
   }
   game.redRoomIgnored[me] = false;
   yield* conveyor();
@@ -4372,6 +4486,9 @@ function* maneuverMoves(me, resume = null) {
             : hero(me).move) +
         (fighter === "hero" && upgradeOn(me, "merlin") ? 1 : 0) +
         (fighter === "hero" && enraged(me) ? 1 : 0) +
+        (hero(me).id === "loki"
+          ? pl(other(me)).hand.filter((id) => isTrick(getCard(id))).length
+          : 0) +
         boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
@@ -4718,6 +4835,8 @@ function* scheme(me) {
     schemeDeck = false;
     shuffleIntoDeck(me, [card.id]);
   } else if (tuckInvention(me, card)) {
+    schemeBack = false;
+  } else if (routeTrick(me, card)) {
     schemeBack = false;
   } else if (cardEffects[card.key]?.ongoing) {
     discardOngoing(me);
@@ -5486,6 +5605,14 @@ function* attack(me, forced = null) {
     }
     combat.values[player] = total;
   }
+  if (combat.freyja && combat.cards[me] && combat.cards[foe]) {
+    const mineBase = baseValues[me] ?? 0;
+    const foeBase = baseValues[foe] ?? 0;
+    combat.values[me] += foeBase - mineBase;
+    combat.values[foe] += mineBase - foeBase;
+    extras[me].push({ key: "gameFreyjaSwap", n: foeBase - mineBase });
+    extras[foe].push({ key: "gameFreyjaSwap", n: mineBase - foeBase });
+  }
   const terrain = game.combat.terrain;
   const pack = raptorPack(me, combat);
   const question =
@@ -6022,6 +6149,7 @@ function* attack(me, forced = null) {
   const finish = (player, card) => {
     if (!card || card.virtual || combat.kept[player]) return;
     if (combat.returnToHand[player]) pl(player).hand.push(card.id);
+    else if (routeTrick(player, card)) return;
     else if (pl(player).line && !combat.unlined?.[player]) {
       pl(player).line.push(card.id);
       lined.push(player);
@@ -6032,8 +6160,31 @@ function* attack(me, forced = null) {
       log("logOngoingStart", { player, card: card.name, cardId: card.id });
     } else pl(player).discard.push(card.id);
   };
+  const pileBefore = {
+    p1: pl("p1").discard.length,
+    p2: pl("p2").discard.length,
+  };
   finish(me, combat.cards[me]);
   finish(foe, combat.cards[foe]);
+  for (const player of ["p1", "p2"]) {
+    const added = pl(player).discard.slice(pileBefore[player]);
+    if (
+      added.length > 1 &&
+      hero(player).id === "loki" &&
+      game.phase === "play"
+    ) {
+      const [top] = yield askCards(player, "promptLokiPileTop", added, {
+        min: 1,
+        max: 1,
+      });
+      const pile = pl(player).discard;
+      const index = pile.lastIndexOf(top);
+      if (index !== -1) {
+        pile.splice(index, 1);
+        pile.push(top);
+      }
+    }
+  }
   for (const player of ["p1", "p2"]) buryKids(player);
   game.combat = null;
   resetFighters();
@@ -6094,6 +6245,10 @@ function advance(answer) {
         if (pl(player)?.fallPending && game.phase === "play") {
           elektraFall(player);
         }
+      }
+      if (game.lokiPending?.length && game.phase === "play") {
+        run(resolveLokiPending());
+        return;
       }
       if (game.phase === "play" && game.actions <= 0) run(endTurn());
       return;
@@ -6223,6 +6378,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       glamour: null,
       glamourDiscard: [],
       insight: data.id === "dr-sattler" ? [] : null,
+      foreign: [],
       line: data.id === "shakespeare" ? [] : null,
       revealed: [],
     };

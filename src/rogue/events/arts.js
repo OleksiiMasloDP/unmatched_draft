@@ -243,4 +243,7 @@ export const eventArts = {
   ds_eggs: "Dr. Sattler/life_finds_a_way",
   ds_attraction: "Dr. Sattler/the_concept_of_attraction",
   ds_faster: "Dr. Sattler/must_go_faster",
+  lk_bet: "Loki/god_of_mischief",
+  lk_fire: "Loki/ragnarok",
+  lk_horse: "Loki/trick_svadilfaris_lure",
 };

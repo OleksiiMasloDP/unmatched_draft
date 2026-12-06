@@ -123,6 +123,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  loki: {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["looking-for-trouble", "god-of-mischief"],
+    boostHand: 3,
+  },
   "dr-sattler": {
     style: BOT_STYLES.NEUTRAL,
     keep: [

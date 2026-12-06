@@ -4839,6 +4839,172 @@ export const cardEffects = {
     value: (c, value) => value + (c.combat.illusion?.[c.me] || 0),
   },
 
+  "trick-svadilfari-s-lure": {
+    *scheme(c) {
+      if (!c.g.trickForeign(c.me, c.card.id)) {
+        if (!c.g.friends(c.me).includes("hero")) return;
+        const foes = c.g
+          .friends(c.foe)
+          .filter((fighter) => !c.g.fighterDefeated(c.foe, fighter));
+        const free = c.g.freeSpaces();
+        const spots = c.g
+          .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+          .filter((space) => free.includes(space));
+        if (!foes.length || !spots.length) return;
+        let who = foes[0];
+        if (foes.length > 1) {
+          const space = yield c.g.askSpace(
+            c.me,
+            "promptLurePick",
+            foes.map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+          );
+          who =
+            foes.find(
+              (fighter) => c.g.fighterSpace(c.foe, fighter) === space,
+            ) || who;
+        }
+        const spot = yield c.g.askSpace(c.me, "promptLurePlace", spots);
+        c.g.placeFighter(c.foe, who, spots.includes(spot) ? spot : spots[0]);
+        return;
+      }
+      const hand = c.g.handOf(c.me);
+      if (!hand.length) return;
+      const id = hand[Math.floor(Math.random() * hand.length)];
+      c.g.logRevealHand(c.me, id);
+      c.g.discardFromHand(c.me, id);
+    },
+  },
+
+  "trick-sindri-s-bet": {
+    *during(c) {
+      if (c.g.trickForeign(c.me, c.card.id)) return;
+      const hand = c.g.handOf(c.foe);
+      if (hand.length) {
+        const [id] = yield c.g.askCards(c.foe, "promptSindri", hand, {
+          min: 0,
+          max: 1,
+          skip: "gameSkip",
+        });
+        if (id && hand.includes(id)) {
+          c.g.discardFromHand(c.foe, id);
+          return;
+        }
+      }
+      c.combat.sindri = { ...(c.combat.sindri || {}), [c.me]: true };
+    },
+    foeValue: (c, card, value) =>
+      c.combat.sindri?.[c.me] ? Math.max(0, value - 3) : value,
+    *after(c) {
+      if (!c.g.trickForeign(c.me, c.card.id)) return;
+      c.g.discardTopToHand(c.foe);
+    },
+  },
+
+  laevateinn: {
+    *during(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length) return;
+      const id = hand[Math.floor(Math.random() * hand.length)];
+      c.g.logRevealHand(c.foe, id);
+      c.combat.laev = {
+        ...(c.combat.laev || {}),
+        [c.me]: c.g.isTrick(id) ? 0 : c.g.cardBoost(id) || 0,
+      };
+      if (c.g.isTrick(id)) c.g.takeFromFoeHand(c.me, id);
+    },
+    value: (c, value) => value + (c.combat.laev?.[c.me] || 0),
+  },
+
+  "god-of-mischief": {
+    *immediate(c) {
+      const theirs = c.combat.cards[c.foe];
+      if (!theirs) return;
+      if (c.g.isTrick(theirs.id)) {
+        c.combat.mischief = { ...(c.combat.mischief || {}), [c.me]: true };
+        return;
+      }
+      cancelOpponentCard(c);
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.mischief?.[c.me]),
+  },
+
+  "trick-freyja-s-rescue": {
+    *during(c) {
+      if (c.g.trickForeign(c.me, c.card.id)) return;
+      c.combat.freyja = true;
+    },
+    *after(c) {
+      if (!c.g.trickForeign(c.me, c.card.id)) return;
+      if (c.g.fighterDefeated(c.foe, "hero")) return;
+      c.g.heal(c.foe, 3, "hero");
+    },
+  },
+
+  underhanded: {
+    value: (c, value) =>
+      c.g.handOf(c.foe).length > c.g.handOf(c.me).length ? 6 : value,
+  },
+
+  "malicious-flyting": {
+    *after(c) {
+      const theirs = c.combat.cards[c.foe];
+      c.g.draw(c.me, theirs && c.g.isTrick(theirs.id) ? 2 : 1);
+    },
+  },
+
+  shapeshifter: {
+    *during(c) {
+      const pick =
+        (yield c.g.askChoice(c.me, "promptShapeshifter", [
+          {
+            value: "value",
+            label: "gameShapeValue",
+            n: c.g.handOf(c.foe).length,
+          },
+          { value: "action", label: "gameShapeAction" },
+        ])) || "value";
+      if (pick === "action") c.g.gainAction(1);
+      else c.combat.shape = { ...(c.combat.shape || {}), [c.me]: true };
+    },
+    value: (c, value) =>
+      c.combat.shape?.[c.me] ? value + c.g.handOf(c.foe).length : value,
+  },
+
+  ragnarok: {
+    uncancelable: true,
+    value: (c, value) => value + 3 * c.g.tricksIn(c.foe),
+  },
+
+  "looking-for-trouble": {
+    *immediate(c) {
+      const theirs = c.combat.cards[c.foe];
+      if (!theirs || theirs.virtual) return;
+      const hand = c.g.handOf(c.foe);
+      if (!(yield* lookAtFoeHand(c))) return;
+      const options = [...c.g.playableFor(c.foe, c.combat), theirs.id];
+      const unique = [...new Set(options)];
+      const [id] = yield c.g.askCards(c.me, "promptLookingTrouble", unique, {
+        min: 1,
+        max: 1,
+      });
+      const chosen = unique.includes(id) ? id : theirs.id;
+      if (chosen === theirs.id) return;
+      if (!hand.length && chosen !== theirs.id) return;
+      c.g.replaceCombatCard(c.foe, c.combat, chosen);
+    },
+  },
+
+  "trick-baldr-s-downfall": {
+    *after(c) {
+      if (c.g.trickForeign(c.me, c.card.id)) {
+        if (c.g.fighterDefeated(c.me, "hero")) return;
+        c.g.damage(c.me, 2, "hero");
+        return;
+      }
+      c.g.draw(c.me, 1);
+    },
+  },
+
   "holy-mackerel": {
     *scheme(c) {
       const roster = c.g.rosterOf(c.foe);

@@ -71,6 +71,7 @@ import {
   sunWukongCards,
   titaniaCards,
   drSattlerCards,
+  lokiCards,
   titaniaGlamours,
   pandoraMiseries,
 } from "./packDraftCards.js";
@@ -1697,9 +1698,41 @@ export const packDraftHeroes = [
     },
     cards: drSattlerCards,
   },
+  {
+    id: "loki",
+    name: "Loki",
+    hp: 16,
+    move: 2,
+    attack: "melee",
+    image: "images/loki.webp",
+    passive: {
+      name: "Mischief-monger",
+      text: {
+        en: "After you play a TRICK, put that card into your opponent's hand instead of your discard pile. If an opponent discards a TRICK from their hand, return that card to your hand or the top of your deck. Add +1 to your move value for each TRICK in your opponent's hand. TRICKs have no BOOST value and cannot be used to boost.",
+        ua: "Після того як ви зіграли TRICK, покладіть цю карту в руку суперника замість свого скиду. Якщо суперник скидає TRICK з руки, поверніть цю карту собі в руку або на верх колоди. +1 до вашого руху за кожну TRICK у руці суперника. TRICK не мають значення БУСТУ й не можуть бути бустом.",
+      },
+    },
+    cards: lokiCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  loki: {
+    dir: "Loki",
+    files: {
+      trick_svadilfaris_lure: "scheme",
+      trick_sindris_bet: "defense",
+      laevateinn: "versatile",
+      god_of_mischief: "versatile",
+      trick_freyjas_rescue: "versatile",
+      underhanded: "versatile",
+      malicious_flyting: "versatile",
+      shapeshifter: "attack",
+      ragnarok: "attack",
+      looking_for_trouble: "attack",
+      trick_baldrs_downfall: "attack",
+    },
+  },
   "dr-sattler": {
     dir: "Dr. Sattler",
     files: {

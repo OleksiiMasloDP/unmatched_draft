@@ -2067,6 +2067,15 @@ export function useBot(options = {}) {
         .slice(0, prompt.min ?? 2)
         .map((card) => card.id);
     }
+    if (title === "promptSindri") {
+      const weak = options.filter((card) => cardPower(card) <= 3);
+      return weak.length ? [weak[0].id] : [];
+    }
+    if (title === "promptLookingTrouble" || title === "promptLokiPileTop") {
+      return [
+        options.reduce((a, b) => (cardPower(b) < cardPower(a) ? b : a)).id,
+      ];
+    }
     if (title === "promptTaunt") {
       const weak = options.filter((card) => cardPower(card) <= 3);
       return weak.length ? [weak[0].id] : [];
@@ -2268,6 +2277,10 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptLokiReturn":
+        return "hand";
+      case "promptShapeshifter":
+        return handOf(other(bot)).length >= 3 ? "value" : "action";
       case "promptBlindBoostTimes":
         return defenseBoostPointless(bot)
           ? "0"
