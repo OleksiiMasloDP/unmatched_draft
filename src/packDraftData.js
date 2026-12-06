@@ -74,6 +74,7 @@ import {
   drSattlerCards,
   lokiCards,
   waywardCards,
+  squirrelGirlCards,
   titaniaGlamours,
   pandoraMiseries,
 } from "./packDraftCards.js";
@@ -1765,9 +1766,53 @@ export const packDraftHeroes = [
     },
     cards: waywardCards,
   },
+  {
+    id: "squirrel-girl",
+    name: "Squirrel Girl",
+    hp: 13,
+    move: 2,
+    attack: "melee",
+    image: "images/squirrel_girl.webp",
+    sidekick: {
+      name: "Squirrel",
+      hp: 1,
+      attack: "melee",
+      image: "images/squirrel.webp",
+      summon: true,
+      small: true,
+      count: 8,
+      start: 0,
+    },
+    passive: {
+      name: "Go Nuts!",
+      text: {
+        en: "At the start of your turn, summon a squirrel in a space adjacent to Squirrel Girl. Squirrels are small fighters: up to 4 can share a space, also with a regular fighter. Fighters move through them and they move through fighters. They are adjacent to fighters in their own space. Damage to one squirrel is dealt to every squirrel in that space. Do not start with any squirrels on the board.",
+        ua: "На початку свого ходу призвіть білку на клітинку поруч зі Squirrel Girl. Білки — малі бійці: до 4 можуть ділити клітинку, також зі звичайним бійцем. Бійці рухаються крізь них, а вони крізь бійців. Вони поруч із бійцями на своїй клітинці. Шкода одній білці завдається кожній білці на цій клітинці. Почніть гру без білок на полі.",
+      },
+    },
+    cards: squirrelGirlCards,
+  },
 ];
 
 const CARD_IMAGES = {
+  "squirrel-girl": {
+    dir: "Squirrel Girl",
+    files: {
+      nutwork_of_spies: "scheme",
+      horde_of_squirrels: "scheme",
+      eat_nuts: "scheme",
+      squirgility: "defense",
+      feint: "versatile",
+      call_of_the_mild: "versatile",
+      get_em_tippy_toe: "versatile",
+      dash: "versatile",
+      unbeatable_squirrel_girl: "versatile",
+      squirmish: "versatile",
+      kick_butts: "attack",
+      bite_of_steel: "attack",
+      fuzzball_special: "attack",
+    },
+  },
   "wayward-sisters": {
     dir: "The Wayward Sisters",
     files: {

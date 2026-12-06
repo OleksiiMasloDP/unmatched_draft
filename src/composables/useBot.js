@@ -1185,6 +1185,21 @@ export function useBot(options = {}) {
     if (title === "promptIcyGuile" || title === "promptFoulReturn") {
       return options[0] ?? null;
     }
+    if (
+      title === "promptSummonSquirrel" ||
+      title === "promptSummonSquirrelAny"
+    ) {
+      const crowd = (id) =>
+        ["p1", "p2"].reduce(
+          (sum, owner) =>
+            sum +
+            (game.players[owner]?.sidekicks || []).filter(
+              (kid) => kid.small && !kid.down && kid.space === id,
+            ).length,
+          0,
+        );
+      return bestBy(options, (id) => -nearestFoe(id, bot) * 3 - crowd(id));
+    }
     if (title === "promptSummonWolf") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -2323,6 +2338,8 @@ export function useBot(options = {}) {
     switch (prompt.title) {
       case "promptLokiReturn":
         return "hand";
+      case "promptWhichFighter":
+        return has("hero") ? "hero" : prompt.choices[0].value;
       case "promptSpell":
       case "promptSpellAny":
       case "promptSpellOther":

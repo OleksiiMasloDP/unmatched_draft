@@ -123,6 +123,11 @@ export const botProfiles = {
     keep: ["o-frabjous-day", "looking-glass"],
     boostHand: 3,
   },
+  "squirrel-girl": {
+    style: BOT_STYLES.NEUTRAL,
+    keep: ["unbeatable-squirrel-girl", "get-em-tippy-toe"],
+    boostHand: 3,
+  },
   "wayward-sisters": {
     style: BOT_STYLES.NEUTRAL,
     keep: ["double-double", "toil-and-trouble"],

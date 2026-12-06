@@ -424,9 +424,7 @@ function* pickFoeFighter(c, targets, title = "promptAttackTarget") {
   if (targets.length === 1) return targets[0];
   const spaces = targets.map((f) => c.g.fighterSpace(c.foe, f));
   const space = yield { ...c.g.askSpace(c.me, title, spaces), required: true };
-  return (
-    targets.find((f) => c.g.fighterSpace(c.foe, f) === space) || targets[0]
-  );
+  return (yield* c.g.whichAt(c.me, c.foe, targets, space)) || targets[0];
 }
 
 function* summonOrRevive(c, zoneOnly) {
@@ -464,9 +462,7 @@ function* pickFriendly(c, prompt) {
   if (fighters.length < 2) return fighters[0] || "hero";
   const spaces = fighters.map((f) => c.g.fighterSpace(c.me, f));
   const space = yield c.g.askSpace(c.me, prompt, spaces);
-  return (
-    fighters.find((f) => c.g.fighterSpace(c.me, f) === space) || fighters[0]
-  );
+  return (yield* c.g.whichAt(c.me, c.me, fighters, space)) || fighters[0];
 }
 
 function* bottomForAction(c) {
@@ -11188,6 +11184,120 @@ export const cardEffects = {
       if (!options.length) return;
       const space = yield c.g.askSpace(c.me, "promptReviveKid", options);
       c.g.reviveKid(c.me, space || options[0]);
+    },
+  },
+
+  "nutwork-of-spies": {
+    *scheme(c) {
+      const hand = c.g.handOf(c.foe);
+      if (!hand.length || !(yield* lookAtFoeHand(c))) return;
+      const swarmed = c.g
+        .fightersOf(c.foe)
+        .some((fighter) => c.g.squirrelsNearFighter(c.foe, fighter) >= 4);
+      const n = Math.min(swarmed ? 2 : 1, hand.length);
+      const ids = yield c.g.askCards(
+        c.me,
+        n > 1 ? "promptNutworkTwo" : "promptNutworkOne",
+        hand,
+        { min: n, max: n },
+      );
+      const picked = ids.filter((id) => hand.includes(id)).slice(0, n);
+      for (const id of picked.length ? picked : hand.slice(0, n)) {
+        c.g.discardFromHand(c.foe, id);
+      }
+    },
+  },
+
+  "horde-of-squirrels": {
+    *scheme(c) {
+      const targets = c.g
+        .fightersOf(c.foe)
+        .filter(
+          (fighter) => c.g.smallNear(c.g.fighterSpace(c.foe, fighter)) >= 4,
+        );
+      if (!targets.length) return;
+      const target = yield* pickFoeFighter(c, targets, "promptHorde");
+      if (target) c.g.damage(c.foe, 2, target);
+    },
+  },
+
+  "eat-nuts": {
+    *scheme(c) {
+      c.g.heal(c.me, 2, "hero");
+      const home = c.g.fighterSpace(c.me, "hero");
+      yield* c.g.summonSquirrel(c.me, c.g.squirrelSpaces(c.me, home));
+    },
+  },
+
+  squirgility: {
+    *after(c) {
+      if (c.combat.fighters[c.me] !== "hero") return;
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      yield* c.g.nimbleWalk(c.me, 3);
+    },
+  },
+
+  "call-of-the-mild": {
+    value: (c, value) =>
+      c.g.squirrelsInFighterZone(c.me, c.combat.fighters[c.me]) >= 4
+        ? 4
+        : value,
+    *after(c) {
+      if (c.combat.won[c.me]) c.g.draw(c.me, 2);
+    },
+  },
+
+  "get-em-tippy-toe": {
+    *after(c) {
+      for (let i = 0; i < 2; i += 1) {
+        yield* c.g.summonSquirrel(
+          c.me,
+          c.g.squirrelSpaces(c.me),
+          "promptSummonSquirrelAny",
+        );
+      }
+    },
+  },
+
+  "unbeatable-squirrel-girl": {
+    *immediate(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (c.g.squirrelsNearFighter(c.foe, theirs) < 4) return;
+      c.combat.unbeatable = { ...(c.combat.unbeatable || {}), [c.me]: true };
+      cancelOpponentCard(c);
+    },
+    ignoreFoeValue: (c) => Boolean(c.combat.unbeatable?.[c.me]),
+  },
+
+  squirmish: {
+    *after(c) {
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const home = c.g.fighterSpace(c.me, "hero");
+      yield* c.g.summonSquirrel(c.me, [home]);
+      const options = c.g.zoneSpacesFor(c.me, "hero");
+      if (!options.length) return;
+      const space = yield c.g.askSpace(c.me, "promptPlaceZone", options);
+      if (space && options.includes(space)) {
+        c.g.placeFighter(c.me, "hero", space);
+      }
+    },
+  },
+
+  "kick-butts": {
+    value: (c, value) =>
+      value + c.g.squirrelsNearFighter(c.foe, c.combat.fighters[c.foe]),
+  },
+
+  "bite-of-steel": {
+    value: (c, value) =>
+      c.g.squirrelsInFighterZone(c.foe, c.combat.fighters[c.foe]) >= 4
+        ? 5
+        : value,
+  },
+
+  "fuzzball-special": {
+    *after(c) {
+      yield* c.g.moveSquirrels(c.me, 3);
     },
   },
 };

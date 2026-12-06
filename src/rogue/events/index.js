@@ -59,6 +59,7 @@ import { titaniaEvents } from "./heroes/titania.js";
 import { drSattlerEvents } from "./heroes/drSattler.js";
 import { lokiEvents } from "./heroes/loki.js";
 import { waywardEvents } from "./heroes/wayward.js";
+import { squirrelGirlEvents } from "./heroes/squirrelGirl.js";
 export { events } from "./common.js";
 export { eventArts } from "./arts.js";
 
@@ -124,4 +125,5 @@ export const heroEvents = [
   ...drSattlerEvents,
   ...lokiEvents,
   ...waywardEvents,
+  ...squirrelGirlEvents,
 ];

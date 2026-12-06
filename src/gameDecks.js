@@ -692,6 +692,15 @@ function buildTestDecks() {
         .map((card) => card.id),
       isTest: true,
     },
+    {
+      id: "test-deck-75",
+      name: "Squirrel Girl Deck",
+      heroId: "squirrel-girl",
+      cardIds: allCards
+        .filter((card) => card.heroId === "squirrel-girl")
+        .map((card) => card.id),
+      isTest: true,
+    },
   ];
 }
 

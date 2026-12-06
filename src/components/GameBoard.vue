@@ -80,9 +80,9 @@
           :key="kid.id"
         >
           <circle
-            :cx="byId.get(kid.space).x"
-            :cy="byId.get(kid.space).y"
-            r="30"
+            :cx="spot(player, kid).x"
+            :cy="spot(player, kid).y"
+            :r="spot(player, kid).r"
           />
         </clipPath>
       </template>
@@ -272,6 +272,7 @@
         class="board-hero board-sidekick"
         :class="[
           'is-' + player,
+          { 'is-tiny': kid.small },
           {
             'is-hit': hit[player + '-' + kid.id],
             'is-active':
@@ -285,27 +286,28 @@
         >
           <circle
             class="active-halo"
-            :cx="byId.get(kid.space).x"
-            :cy="byId.get(kid.space).y"
-            r="36"
+            :cx="spot(player, kid).x"
+            :cy="spot(player, kid).y"
+            :r="spot(player, kid).r + 6"
           />
           <circle
             class="active-halo is-late"
-            :cx="byId.get(kid.space).x"
-            :cy="byId.get(kid.space).y"
-            r="36"
+            :cx="spot(player, kid).x"
+            :cy="spot(player, kid).y"
+            :r="spot(player, kid).r + 6"
           />
           <polygon
             class="active-arrow"
-            :points="`${byId.get(kid.space).x - 14},${byId.get(kid.space).y - 70} ${byId.get(kid.space).x + 14},${byId.get(kid.space).y - 70} ${byId.get(kid.space).x},${byId.get(kid.space).y - 50}`"
+            :points="`${spot(player, kid).x - 14},${spot(player, kid).y - spot(player, kid).r - 40} ${spot(player, kid).x + 14},${spot(player, kid).y - spot(player, kid).r - 40} ${spot(player, kid).x},${spot(player, kid).y - spot(player, kid).r - 20}`"
           />
         </g>
         <circle
-          :cx="byId.get(kid.space).x"
-          :cy="byId.get(kid.space).y"
-          r="30"
+          :cx="spot(player, kid).x"
+          :cy="spot(player, kid).y"
+          :r="spot(player, kid).r"
         />
         <text
+          v-if="!kid.small"
           class="hero-initials is-small"
           :x="byId.get(kid.space).x"
           :y="byId.get(kid.space).y + 8"
@@ -316,15 +318,16 @@
         <image
           v-if="kidImage(player, kid)"
           :href="kidImage(player, kid)"
-          :x="byId.get(kid.space).x - 30"
-          :y="byId.get(kid.space).y - 30"
-          width="60"
-          height="60"
+          :x="spot(player, kid).x - spot(player, kid).r"
+          :y="spot(player, kid).y - spot(player, kid).r"
+          :width="spot(player, kid).r * 2"
+          :height="spot(player, kid).r * 2"
           preserveAspectRatio="xMidYMin slice"
           :clip-path="`url(#kid-${player}-${kid.id})`"
           @error="failedImages['kid-' + players[player].heroId] = true"
         />
         <g
+          v-if="!kid.small"
           :transform="`translate(${byId.get(kid.space).x + 24}, ${byId.get(kid.space).y + 28})`"
         >
           <circle class="hp-badge" r="18" />
@@ -494,6 +497,62 @@ const ghostSpace = computed(() => {
     (props.options.includes(hoverId.value) ? hoverId.value : null);
   return id ? byId.value.get(id) : null;
 });
+
+const SMALL_ARC = [205, 155, 250, 110];
+
+const kidSpots = computed(() => {
+  const spots = new Map();
+  const groups = new Map();
+  const crowd = new Set();
+  for (const player of ["p1", "p2"]) {
+    const data = props.players[player];
+    if (!data) continue;
+    if (!data.hidden) crowd.add(data.space);
+    for (const kid of data.sidekicks || []) {
+      if (kid.unplaced || !kid.space) continue;
+      if (!kid.small) {
+        crowd.add(kid.space);
+        continue;
+      }
+      if (!groups.has(kid.space)) groups.set(kid.space, []);
+      groups.get(kid.space).push(player + ":" + kid.id);
+    }
+  }
+  for (const [spaceId, keys] of groups) {
+    const space = byId.value.get(spaceId);
+    if (!space) continue;
+    keys.forEach((key, index) => {
+      if (crowd.has(spaceId)) {
+        const angle = (SMALL_ARC[index % 4] * Math.PI) / 180;
+        spots.set(key, {
+          x: space.x + 54 * Math.cos(angle),
+          y: space.y + 54 * Math.sin(angle),
+          r: 18,
+        });
+        return;
+      }
+      if (keys.length === 1) {
+        spots.set(key, { x: space.x, y: space.y, r: 26 });
+        return;
+      }
+      const col = index % 2 ? 1 : -1;
+      const row = keys.length === 2 ? 0 : index < 2 ? -1 : 1;
+      spots.set(key, {
+        x: space.x + col * 21,
+        y: space.y + row * 21,
+        r: keys.length === 2 ? 20 : 19,
+      });
+    });
+  }
+  return spots;
+});
+
+const spot = (player, kid) => {
+  const found = kidSpots.value.get(player + ":" + kid.id);
+  if (found) return found;
+  const space = byId.value.get(kid.space);
+  return { x: space?.x ?? 0, y: space?.y ?? 0, r: 30 };
+};
 
 const visibleKids = (player) =>
   (props.players[player]?.sidekicks || []).filter((kid) => !kid.unplaced);
@@ -920,6 +979,18 @@ const initials = (heroId) =>
   stroke-width: 6;
 }
 
+.board-hero.is-tiny > circle {
+  stroke-width: 3;
+}
+
+.board-hero.is-tiny.is-p1 > circle {
+  stroke: var(--color-player);
+}
+
+.board-hero.is-tiny.is-p2 > circle {
+  stroke: var(--color-opponent);
+}
+
 .board-hero.is-p1 > circle {
   fill: var(--color-player);
 }
@@ -976,6 +1047,10 @@ const initials = (heroId) =>
   50% {
     transform: translateY(-9px);
   }
+}
+
+.board-hero.is-tiny.is-active > circle {
+  stroke-width: 5;
 }
 
 @keyframes board-active {

@@ -668,8 +668,18 @@
                 heroOf(player).sidekick.name
               }}
             </span>
+            <span v-if="heroOf(player).sidekick.small" class="game-sidekick-hp">
+              {{
+                t("gameSquirrelCount", {
+                  n: ridersLeft(player),
+                  max: heroOf(player).sidekick.count,
+                })
+              }}
+            </span>
             <span
-              v-for="kid in game.players[player].sidekicks"
+              v-for="kid in heroOf(player).sidekick.small
+                ? []
+                : game.players[player].sidekicks"
               :key="kid.id"
               class="game-sidekick-hp"
             >
@@ -677,7 +687,10 @@
               }}<template v-if="kid.maxHp > 1">/{{ kid.maxHp }}</template>
             </span>
             <span
-              v-if="!game.players[player].sidekicks.length"
+              v-if="
+                !heroOf(player).sidekick.small &&
+                !game.players[player].sidekicks.length
+              "
               class="game-sidekick-hp is-down"
             >
               <template v-if="heroOf(player).sidekick.summon">—</template>

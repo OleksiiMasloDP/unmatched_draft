@@ -249,4 +249,7 @@ export const eventArts = {
   ww_cauldron: "The Wayward Sisters/something_wicked_this_way_comes",
   ww_cat: "The Wayward Sisters/curious_familiar",
   ww_raven: "The Wayward Sisters/all_seeing_familiar",
+  sg_nuts: "Squirrel Girl/eat_nuts",
+  sg_spies: "Squirrel Girl/nutwork_of_spies",
+  sg_tippy: "Squirrel Girl/get_em_tippy_toe",
 };

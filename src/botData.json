@@ -4305,6 +4305,84 @@
       "lean": 7,
       "boostWill": 2,
       "uses": ["attack"]
+    },
+    "squirrel-girl:nutwork-of-spies": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "squirrel-girl:horde-of-squirrels": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "squirrel-girl:eat-nuts": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["scheme"]
+    },
+    "squirrel-girl:squirgility": {
+      "importance": 5,
+      "lean": 2,
+      "boostWill": 2,
+      "uses": ["defense"]
+    },
+    "squirrel-girl:feint": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "squirrel-girl:call-of-the-mild": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "squirrel-girl:get-em-tippy-toe": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "squirrel-girl:dash": {
+      "importance": 4,
+      "lean": 5,
+      "boostWill": 2,
+      "uses": ["attack", "defense"]
+    },
+    "squirrel-girl:unbeatable-squirrel-girl": {
+      "importance": 6,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "squirrel-girl:squirmish": {
+      "importance": 5,
+      "lean": 5,
+      "boostWill": 1,
+      "uses": ["attack", "defense"]
+    },
+    "squirrel-girl:kick-butts": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
+    },
+    "squirrel-girl:bite-of-steel": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 2,
+      "uses": ["attack"]
+    },
+    "squirrel-girl:fuzzball-special": {
+      "importance": 5,
+      "lean": 7,
+      "boostWill": 1,
+      "uses": ["attack"]
     }
   },
   "sidekicks": {
@@ -4387,6 +4465,10 @@
     "wayward-sisters": {
       "importance": 8,
       "block": 4
+    },
+    "squirrel-girl": {
+      "importance": 2,
+      "block": 1
     }
   },
   "heroes": {
@@ -4816,6 +4898,13 @@
     "wayward-sisters": {
       "heroFocus": 5,
       "aggro": 1.3,
+      "kidFear": 0,
+      "boostHand": 3,
+      "refill": 3
+    },
+    "squirrel-girl": {
+      "heroFocus": 6,
+      "aggro": 1.4,
       "kidFear": 0,
       "boostHand": 3,
       "refill": 3

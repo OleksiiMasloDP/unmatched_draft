@@ -214,8 +214,22 @@ const fightersOf = (player) => [
     .sidekicks.filter((kid) => !kid.down)
     .map((kid) => kid.id),
 ];
+const isSmall = (player, fighter) =>
+  fighter !== "hero" && Boolean(kidOf(player, fighter)?.small);
+const smallAt = (spaceId) =>
+  ["p1", "p2"].reduce(
+    (sum, owner) =>
+      sum +
+      (game.players[owner]?.sidekicks || []).filter(
+        (kid) => kid.small && !kid.down && kid.space === spaceId,
+      ).length,
+    0,
+  );
+const smallRoom = (spaceId) => smallAt(spaceId) < 4;
 const occupiedBy = (player) =>
-  fightersOf(player).map((fighter) => fighterSpace(player, fighter));
+  fightersOf(player)
+    .filter((fighter) => !isSmall(player, fighter))
+    .map((fighter) => fighterSpace(player, fighter));
 const occupied = () => [...occupiedBy("p1"), ...occupiedBy("p2")];
 const tokenAt = (spaceId, kind) => {
   return game.tokens.find(
@@ -335,7 +349,44 @@ function distance(a, b) {
 }
 
 function adjacent(a, b) {
-  return distance(a, b) === 1;
+  const d = distance(a, b);
+  return d === 1 || (d === 0 && (isSmall(a, cur[a]) || isSmall(b, cur[b])));
+}
+
+function touching(ownerA, fighterA, ownerB, fighterB) {
+  if (ownerA === ownerB && fighterA === fighterB) return false;
+  const a = fighterSpace(ownerA, fighterA);
+  const b = fighterSpace(ownerB, fighterB);
+  if (!a || !b) return false;
+  if (a === b) return isSmall(ownerA, fighterA) || isSmall(ownerB, fighterB);
+  return active.spaceById.get(a).links.includes(b);
+}
+
+function smallNear(spaceId) {
+  if (!spaceId) return 0;
+  const links = active.spaceById.get(spaceId).links;
+  let n = 0;
+  for (const owner of ["p1", "p2"]) {
+    for (const kid of game.players[owner]?.sidekicks || []) {
+      if (!kid.small || kid.down) continue;
+      if (kid.space === spaceId || links.includes(kid.space)) n += 1;
+    }
+  }
+  return n;
+}
+
+function smallInZone(spaceId) {
+  if (!spaceId) return 0;
+  const zones = active.spaceById.get(spaceId).zones;
+  let n = 0;
+  for (const owner of ["p1", "p2"]) {
+    for (const kid of game.players[owner]?.sidekicks || []) {
+      if (!kid.small || kid.down || !kid.space) continue;
+      const space = active.spaceById.get(kid.space);
+      if (space.zones.some((zone) => zones.includes(zone))) n += 1;
+    }
+  }
+  return n;
 }
 
 function shared(a, b) {
@@ -378,8 +429,13 @@ function reach(player, steps, through = false) {
   if (isPinned(player)) return [];
   const traps = enemyTraps(player);
   const start = spaceOf(player);
-  const foes = through ? [] : occupiedBy(other(player));
-  const busy = occupied();
+  const tiny = isSmall(player, cur[player]);
+  const foes = through || tiny ? [] : occupiedBy(other(player));
+  const busy = tiny
+    ? active.map.spaces
+        .map((space) => space.id)
+        .filter((id) => id !== start && !smallRoom(id))
+    : occupied();
   const seen = new Map([[start, 0]]);
   const queue = [start];
   while (queue.length) {
@@ -973,6 +1029,30 @@ function* offerSpell(me) {
   log("logCauldronEmpty", { player: me, n });
 }
 
+function* summonSquirrel(player, options, title = "promptSummonSquirrel") {
+  const spaces = options.filter((id) => smallRoom(id));
+  if (!spaces.length || !squirrelsLeft(player)) return false;
+  let space = spaces[0];
+  if (spaces.length > 1) {
+    const prompt = askSpace(player, title, spaces);
+    prompt.undo = false;
+    prompt.required = true;
+    const picked = yield prompt;
+    if (spaces.includes(picked)) space = picked;
+  }
+  summon(player, space);
+  return true;
+}
+
+function* goNuts(me) {
+  if (pl(me).hp <= 0 || pl(me).hidden) return;
+  const options = squirrelSpaces(me, pl(me).space);
+  if (!options.length) return;
+  activeCard = hero(me).passive.name;
+  yield* summonSquirrel(me, options);
+  activeCard = null;
+}
+
 function closePandoraBox(player) {
   const state = pl(player);
   if (!state.box || !state.revealed.length) return;
@@ -1239,6 +1319,21 @@ function damage(player, amount, fighter = cur[player]) {
   if (fighter !== "hero") {
     const kid = kidOf(player, fighter);
     if (!kid || kid.down) return;
+    if (kid.small) {
+      for (const pal of pl(player).sidekicks) {
+        if (pal === kid || !pal.small || pal.down || pal.space !== kid.space) {
+          continue;
+        }
+        tallyDamage(player, Math.min(amount, pal.hp));
+        pal.hp = Math.max(0, pal.hp - amount);
+        fx("damage", player, { n: amount, src: activeCard, fighter: pal.id });
+        if (pal.hp === 0) {
+          pal.down = true;
+          log("logSidekickDown", { who: pal.name });
+          griefOf(player);
+        }
+      }
+    }
     tallyDamage(player, Math.min(amount, kid.hp));
     kid.hp = Math.max(0, kid.hp - amount);
     darken(player);
@@ -1346,9 +1441,8 @@ function sidekickAdjacent(player) {
 }
 
 function adjacentSidekicks(player) {
-  const links = active.spaceById.get(pl(player).space).links;
   return sidekicksOf(player).filter((id) =>
-    links.includes(fighterSpace(player, id)),
+    touching(player, "hero", player, id),
   );
 }
 
@@ -1359,8 +1453,10 @@ const actorGone = (player) =>
 
 function adjacentToFoe(player) {
   if (actorGone(player)) return false;
-  const links = active.spaceById.get(spaceOf(player)).links;
-  return occupiedBy(other(player)).some((id) => links.includes(id));
+  const foe = other(player);
+  return fightersOf(foe).some((fighter) =>
+    touching(player, cur[player], foe, fighter),
+  );
 }
 
 function foeFightersInZone(player) {
@@ -1377,24 +1473,20 @@ function foeFightersInZone(player) {
 function raptorPack(me, combat) {
   if (hero(me).id !== "raptors") return 0;
   const foe = other(me);
-  const links = active.spaceById.get(
-    fighterSpace(foe, combat.fighters[foe]),
-  ).links;
   return fightersOf(me).filter(
     (fighter) =>
       fighter !== combat.fighters[me] &&
-      links.includes(fighterSpace(me, fighter)),
+      touching(me, fighter, foe, combat.fighters[foe]),
   ).length;
 }
 
 function adjacentFightersOf(player) {
   if (actorGone(player)) return [];
-  const links = active.spaceById.get(spaceOf(player)).links;
   const found = [];
   for (const owner of ["p1", "p2"]) {
     for (const fighter of fightersOf(owner)) {
       if (owner === player && fighter === cur[player]) continue;
-      if (links.includes(fighterSpace(owner, fighter))) {
+      if (touching(player, cur[player], owner, fighter)) {
         found.push({ owner, fighter });
       }
     }
@@ -1404,12 +1496,34 @@ function adjacentFightersOf(player) {
 
 function otherFriendAdjacentToFoe(player) {
   if (actorGone(player)) return false;
-  const foeLinks = active.spaceById.get(spaceOf(other(player))).links;
+  const foe = other(player);
   return fightersOf(player).some(
     (fighter) =>
-      fighter !== cur[player] &&
-      foeLinks.includes(fighterSpace(player, fighter)),
+      fighter !== cur[player] && touching(player, fighter, foe, cur[foe]),
   );
+}
+
+function kidSpaces() {
+  return ["p1", "p2"].flatMap((owner) =>
+    sidekicksOf(owner).map((fighter) => fighterSpace(owner, fighter)),
+  );
+}
+
+function squirrelsLeft(player) {
+  const kidData = hero(player).sidekick;
+  if (!kidData?.small) return 0;
+  return Math.max(
+    0,
+    kidData.count - pl(player).sidekicks.filter((kid) => !kid.down).length,
+  );
+}
+
+function squirrelSpaces(player, near = null) {
+  if (!squirrelsLeft(player)) return [];
+  const pool = near
+    ? active.spaceById.get(near).links
+    : active.map.spaces.map((space) => space.id);
+  return pool.filter((id) => smallRoom(id));
 }
 
 function summonSpaces(player, zoneOnly) {
@@ -1417,6 +1531,14 @@ function summonSpaces(player, zoneOnly) {
   if (!kidData || !kidData.summon) return [];
   if (pl(player).sidekicks.filter((kid) => !kid.down).length >= kidData.count) {
     return [];
+  }
+  if (kidData.small) {
+    const zones = active.spaceById.get(pl(player).space).zones;
+    return squirrelSpaces(player).filter(
+      (id) =>
+        !zoneOnly ||
+        active.spaceById.get(id).zones.some((zone) => zones.includes(zone)),
+    );
   }
   const busy = occupied();
   const zones = active.spaceById.get(pl(player).space).zones;
@@ -1434,6 +1556,9 @@ function summon(player, spaceId) {
   const used = new Set(pl(player).sidekicks.map((kid) => kid.id));
   let n = 1;
   while (used.has("sk" + n)) n += 1;
+  if (kidData.small) {
+    if (!squirrelsLeft(player) || !smallRoom(spaceId)) return;
+  }
   pl(player).sidekicks.push({
     id: "sk" + n,
     name: kidData.name,
@@ -1443,6 +1568,7 @@ function summon(player, spaceId) {
     attack: kidData.attack,
     space: spaceId,
     down: false,
+    ...(kidData.small ? { small: true } : {}),
   });
   log("logSummon", { who: kidData.name, space: spaceId });
 }
@@ -1565,6 +1691,27 @@ function* moveAll(player, steps, through) {
     );
   }
   cur[player] = "hero";
+}
+
+function* moveSquirrels(player, steps) {
+  const before = cur[player];
+  const remaining = fightersOf(player).filter((fighter) =>
+    isSmall(player, fighter),
+  );
+  while (game.phase === "play" && remaining.length) {
+    const fighter = yield* chooseMover(
+      player,
+      remaining,
+      () => stepOptions(player, false, steps).size > 0,
+      null,
+      false,
+    );
+    if (!fighter) break;
+    remaining.splice(remaining.indexOf(fighter), 1);
+    cur[player] = fighter;
+    yield* walk(player, player, steps, "promptMoveSquirrel", { fighter });
+  }
+  cur[player] = fightersOf(player).includes(before) ? before : "hero";
 }
 
 function payCoin(player) {
@@ -2192,10 +2339,27 @@ function stepOptions(
   if (isPinned(player)) return hops;
   const traps = enemyTraps(player);
   const start = origin || spaceOf(player);
-  const foes = through ? [] : occupiedBy(other(player));
   const self = spaceOf(player);
-  const busy = occupied().filter((id) => id !== self);
-  const free = rails ? new Set(trackSpaces()) : null;
+  const tiny = isSmall(player, cur[player]);
+  const nimble = !tiny && nimbleMover === player && cur[player] === "hero";
+  const foes =
+    through || tiny
+      ? []
+      : nimble
+        ? fightersOf(other(player))
+            .filter((fighter) => fighter === "hero")
+            .map((fighter) => fighterSpace(other(player), fighter))
+        : occupiedBy(other(player));
+  const busy = tiny
+    ? active.map.spaces
+        .map((space) => space.id)
+        .filter((id) => id !== self && !smallRoom(id))
+    : occupied().filter((id) => id !== self);
+  const free = rails
+    ? new Set(trackSpaces())
+    : nimble
+      ? new Set(kidSpaces().filter((id) => id !== self))
+      : null;
   const seen = new Map([[start, 0]]);
   const queue = [start];
   while (queue.length) {
@@ -2495,6 +2659,15 @@ function clearInsight(player) {
   return n;
 }
 
+let nimbleMover = null;
+
+function* nimbleWalk(player, steps) {
+  if (cur[player] !== "hero") return;
+  nimbleMover = player;
+  yield* walk(player, player, steps, "promptMoveSpace", { fighter: "hero" });
+  nimbleMover = null;
+}
+
 function* walk(chooser, player, steps, title, options = {}) {
   const startSpace = spaceOf(player);
   const mover = options.fighter || cur[player];
@@ -2527,7 +2700,9 @@ function* walkSteps(
   let midway = false;
   while (left > 0 && game.phase === "play") {
     const hops = stepOptions(player, through, left, onRails, at);
-    if (onRails) for (const id of visited) hops.delete(id);
+    if (onRails || nimbleMover === player) {
+      for (const id of visited) hops.delete(id);
+    }
     const ways = passing ? throughWaypoints(player, left, at) : new Map();
     for (const id of ways.keys()) hops.delete(id);
     if (!hops.size && !ways.size) break;
@@ -2959,6 +3134,19 @@ const api = {
   },
   linked: (a, b) => active.distances.get(a).get(b) === 1,
   fightersInHeroZone,
+  whichAt,
+  isSmall,
+  smallNear,
+  smallInZone,
+  squirrelsNearFighter: (owner, fighter) =>
+    smallNear(fighterSpace(owner, fighter)),
+  squirrelsInFighterZone: (owner, fighter) =>
+    smallInZone(fighterSpace(owner, fighter)),
+  squirrelSpaces,
+  squirrelsLeft,
+  summonSquirrel,
+  nimbleWalk,
+  moveSquirrels,
   hasRegularAction: () => regularActions() > 0,
   spendRegularAction: () => {
     if (regularActions() <= 0) return false;
@@ -4239,6 +4427,7 @@ function* teamTactics(me) {
 }
 
 function* startTurn() {
+  nimbleMover = null;
   const me = game.turn;
   resetTurnFlags();
   if (pl(me).ongoing) {
@@ -4263,6 +4452,9 @@ function* startTurn() {
   if (pl(me).glamours) flipGlamour(me);
   if (pl(me).box) yield* openPandoraBox(me);
   if (hero(me).id === "sun-wukong") yield* wukongStart(me);
+  if (hero(me).id === "squirrel-girl" && game.phase === "play") {
+    yield* goNuts(me);
+  }
   if (pl(me).vanishDraw && !pl(me).hidden && game.phase === "play") {
     pl(me).vanishDraw = false;
     draw(me, 1);
@@ -5234,6 +5426,30 @@ function tuckInvention(player, card) {
   return true;
 }
 
+function fighterPortrait(owner, fighter) {
+  if (fighter === "hero") return pl(owner).skin || hero(owner).image;
+  const kid = kidOf(owner, fighter);
+  return kid?.image || hero(owner).sidekick?.image || null;
+}
+
+function* whichAt(chooser, owner, fighters, space) {
+  const here = fighters.filter(
+    (fighter) => fighterSpace(owner, fighter) === space,
+  );
+  if (here.length <= 1) return here[0] || null;
+  const tiny = here.filter((fighter) => isSmall(owner, fighter));
+  const big = here.filter((fighter) => !isSmall(owner, fighter));
+  if (!tiny.length || !big.length) return here[0];
+  const choices = [...big, tiny[0]].map((fighter) => ({
+    value: fighter,
+    label: fighterName(owner, fighter),
+    image: fighterPortrait(owner, fighter),
+    small: false,
+  }));
+  const pick = yield askChoice(chooser, "promptWhichFighter", choices);
+  return here.includes(pick) ? pick : here[0];
+}
+
 function* pickFighter(me, title, fighters) {
   if (fighters.length === 1) return fighters[0];
   const prompt = askSpace(
@@ -5244,7 +5460,7 @@ function* pickFighter(me, title, fighters) {
   prompt.undo = false;
   const space = yield prompt;
   if (!space) return null;
-  return fighters.find((fighter) => fighterSpace(me, fighter) === space);
+  return yield* whichAt(me, me, fighters, space);
 }
 
 function* pickTarget(me, foe, fighters) {
@@ -5257,7 +5473,7 @@ function* pickTarget(me, foe, fighters) {
   prompt.undo = false;
   const space = yield prompt;
   if (!space) return null;
-  return fighters.find((fighter) => fighterSpace(foe, fighter) === space);
+  return yield* whichAt(me, foe, fighters, space);
 }
 
 function* offerBoostToken(player, fighter) {
