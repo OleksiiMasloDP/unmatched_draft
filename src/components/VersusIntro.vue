@@ -1,10 +1,20 @@
 <template>
   <Teleport to="body">
     <div class="vs" @click="$emit('close')">
+      <div
+        v-if="match"
+        class="vs-match"
+        :class="match.ranked ? 'is-ranked' : 'is-training'"
+      >
+        <span>{{ match.label }}</span>
+      </div>
       <div class="vs-stage">
         <div class="vs-side vs-left">
           <ProfileCard v-bind="left" />
           <b class="vs-hero">{{ leftHero }}</b>
+          <span v-if="match && match.left" class="vs-elo">{{
+            match.left
+          }}</span>
         </div>
         <div class="vs-mid">
           <span class="vs-flash"></span>
@@ -13,6 +23,9 @@
         <div class="vs-side vs-right">
           <ProfileCard v-bind="right" />
           <b class="vs-hero">{{ rightHero }}</b>
+          <span v-if="match && match.right" class="vs-elo">{{
+            match.right
+          }}</span>
         </div>
       </div>
       <button type="button" class="vs-skip" @click.stop="$emit('close')">
@@ -32,6 +45,7 @@ defineProps({
   leftHero: { type: String, default: "" },
   rightHero: { type: String, default: "" },
   skip: { type: String, default: "" },
+  match: { type: Object, default: null },
 });
 const emit = defineEmits(["close"]);
 
@@ -79,6 +93,62 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
 .vs-right {
   animation: vs-in-right 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) 0.1s both;
+}
+
+.vs-match {
+  position: absolute;
+  top: 7vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 34px;
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 50%
+  );
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: vs-match 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) 0.2s both;
+}
+
+.vs-match.is-ranked {
+  background: linear-gradient(
+    135deg,
+    #78350f,
+    #f59e0b 45%,
+    #fde68a 55%,
+    #b45309
+  );
+  color: #1c1003;
+  box-shadow: 0 0 40px rgba(245, 158, 11, 0.45);
+}
+
+.vs-match.is-training {
+  background: linear-gradient(135deg, #334155, #94a3b8, #334155);
+  color: #0f172a;
+}
+
+.vs-elo {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(253, 230, 138, 0.5);
+  color: #fde68a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  animation: vs-fade 0.5s ease-out 0.9s both;
+}
+
+@keyframes vs-match {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -30px) scale(0.6);
+  }
 }
 
 .vs-hero {
@@ -190,6 +260,11 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 
   .vs-text {
     font-size: 3rem;
+  }
+
+  .vs-match {
+    top: 10px;
+    font-size: 0.8rem;
   }
 }
 

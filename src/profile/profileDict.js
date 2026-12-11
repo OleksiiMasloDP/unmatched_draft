@@ -206,12 +206,12 @@ export const profileDict = {
       title: "How XP works",
       win: "Win vs a player",
       loss: "Loss vs a player",
-      strength: "Stronger rival gives more: ×0.5 to ×2 by rating gap",
       pack: "Pack draft game: 1/25 of a game with a player",
       bot: "Game vs bot",
       run: "Roguelike run",
       ach: "Achievement",
       cap: "Max level",
+      note: "Every game gives XP: ranked and training alike. Only ranked games change Elo.",
     },
     rating: {
       title: "Rating",
@@ -223,8 +223,10 @@ export const profileDict = {
       place: "Place",
       peak: "Best",
       noPlace: "Play {n} games this season to enter the standings",
-      ranked:
-        "Ranked: online games between two signed-in players. Each month a new season starts, the rating moves halfway back to 1000, and the top 100 get a plate.",
+      ranked: "Ranked",
+      training: "Training",
+      rankedText:
+        "Only ranked games change Elo; training games just give XP. Beating a stronger rival gives more Elo, losing to a weaker one costs more. Each month a new season starts, the rating moves halfway back to 1000, and the top 100 get a plate.",
       plates: "Plates",
       noPlates: "Finish a month in the top 100 to earn a plate.",
       tiers: {
@@ -599,13 +601,12 @@ export const profileDict = {
       title: "Як нараховується досвід",
       win: "Перемога над гравцем",
       loss: "Поразка від гравця",
-      strength:
-        "Сильніший суперник дає більше: від ×0,5 до ×2 за різницею рейтингу",
       pack: "Гра пак-драфту: 1/25 гри з гравцем",
       bot: "Гра з ботом",
       run: "Забіг роуглайку",
       ach: "Досягнення",
       cap: "Максимальний рівень",
+      note: "Досвід дають усі ігри: і рейтингові, і тренування. Elo змінюють лише рейтингові.",
     },
     rating: {
       title: "Рейтинг",
@@ -617,8 +618,10 @@ export const profileDict = {
       place: "Місце",
       peak: "Найкращий",
       noPlace: "Зіграйте {n} ігор у сезоні, щоб потрапити в таблицю",
-      ranked:
-        "Рейтингові: онлайн-ігри між двома гравцями з акаунтами. Щомісяця стартує новий сезон, рейтинг зсувається наполовину до 1000, а топ-100 отримують плашки.",
+      ranked: "Рейтингова",
+      training: "Тренування",
+      rankedText:
+        "Elo змінюють лише рейтингові ігри, тренування дають тільки досвід. Перемога над сильнішим дає більше Elo, поразка від слабшого коштує більше. Щомісяця стартує новий сезон, рейтинг зсувається наполовину до 1000, а топ-100 отримують плашки.",
       plates: "Плашки",
       noPlates: "Завершіть місяць у топ-100, щоб отримати плашку.",
       tiers: {

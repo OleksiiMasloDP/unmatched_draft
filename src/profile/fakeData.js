@@ -113,6 +113,9 @@ export const fakeMatchStats = () => {
       enemy: heroes[(index * 3 + 2) % heroes.length],
       foeId: foe.id,
       foeNick: foe.nick,
+      ranked: index % 3 !== 2,
+      rDelta:
+        index % 3 === 2 ? null : win ? 9 + (index % 14) : -(8 + (index % 11)),
       map: maps[index % maps.length],
       first: index % 3 === 0 ? null : index % 2 === 0,
       turns: 6 + ((index * 7) % 22),

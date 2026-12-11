@@ -126,6 +126,7 @@ const handle = (data) => {
       from: data.from,
       code: data.code,
       kind: data.kind,
+      ranked: Boolean(data.ranked),
       at: Date.now(),
     });
     setTimeout(() => dropIncoming(data.from.id), CHALLENGE_TTL);
@@ -252,6 +253,7 @@ const fakeIncoming = () => {
     from: { id: from.id, nick: from.nick, avatar: from.avatar },
     code: "DEMO",
     kind: "game",
+    ranked: true,
     at: Date.now(),
   });
   setTimeout(() => dropIncoming(from.id), CHALLENGE_TTL);
@@ -360,6 +362,7 @@ export function startPresence(appRouter) {
           to: outgoing.to.id,
           code,
           kind: outgoing.kind,
+          ranked: net.ranked,
         });
       } else if (status === "connected") {
         finishOutgoing(false);

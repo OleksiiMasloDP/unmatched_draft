@@ -33,7 +33,7 @@
       </div>
     </div>
     <p v-if="!calibrating && !place && own" class="rt-note">{{ noPlace }}</p>
-    <p v-if="own" class="rt-note">{{ R.ranked }}</p>
+    <p v-if="own" class="rt-note">{{ R.rankedText }}</p>
 
     <h3 class="rt-sub">{{ R.plates }}</h3>
     <div v-if="badges.length" class="rt-plates">

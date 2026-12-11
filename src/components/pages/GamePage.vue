@@ -1631,6 +1631,7 @@
         :right="versus.right"
         :left-hero="versus.leftHero"
         :right-hero="versus.rightHero"
+        :match="versus.match"
         :skip="profileL.skip"
         @close="versus = null"
       />
@@ -3204,7 +3205,7 @@ import GameResult from "../GameResult.vue";
 import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
-import { lastRated, recordMatch } from "../../profile/matchStats";
+import { lastRated, matchStats, recordMatch } from "../../profile/matchStats";
 import VersusIntro from "../VersusIntro.vue";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
@@ -3331,6 +3332,7 @@ const {
   isGuest,
   leave: leaveRoom,
   setMode,
+  rankedLive,
 } = useOnline();
 const boostOpen = ref(false);
 const tossDone = ref(false);
@@ -3380,6 +3382,27 @@ async function showVersus() {
     right,
     leftHero: heroOf("p1").name,
     rightHero: heroOf("p2").name,
+    match: versusMatch(),
+  };
+}
+
+function versusMatch() {
+  if (!online.value) return null;
+  const ranked = rankedLive.value;
+  const chip = (info) => {
+    if (!ranked || !info) return "";
+    return Number(info.cal) >= 10
+      ? String(Math.round(info.r))
+      : t("gameCalibration");
+  };
+  const mine = chip(matchStats.rating);
+  const theirs = chip(netState.foe);
+  const p1Mine = meSeat.value === "p1";
+  return {
+    ranked,
+    label: ranked ? t("gameRanked") : t("gameTraining"),
+    left: p1Mine ? mine : theirs,
+    right: p1Mine ? theirs : mine,
   };
 }
 
@@ -3942,12 +3965,16 @@ watch(
 
 const ratedNote = computed(() => {
   const rated = lastRated.value;
-  if (game.phase !== "over" || !online.value || !rated) return "";
-  const sign = rated.delta >= 0 ? "+" : "";
-  const xp = t("gameRatedXp", { n: rated.xp });
-  if (rated.calibrating)
-    return `${t("gameRatedCal", { n: rated.cal, of: 10 })} · ${xp}`;
-  return `${t("gameRatedValue", { r: rated.r, d: sign + rated.delta })} · ${xp}`;
+  if (game.phase !== "over" || !online.value || !rated) return null;
+  return {
+    ...rated,
+    labels: {
+      ranked: t("gameRanked"),
+      training: t("gameTraining"),
+      calibration: t("gameCalibration"),
+      rating: t("gameRatingWord"),
+    },
+  };
 });
 
 const betNote = computed(() => {
@@ -5135,6 +5162,7 @@ function logMatch() {
     foeId: online.value && netState.foe ? netState.foe.id : "",
     foeNick: online.value && netState.foe ? netState.foe.nick : "",
     foeRating: online.value && netState.foe ? netState.foe : null,
+    ranked: online.value && rankedLive.value,
     dealt: game.tally?.[me]?.dealt || 0,
     healed: game.tally?.[me]?.healed || 0,
     taken: game.tally?.[foe]?.dealt || 0,

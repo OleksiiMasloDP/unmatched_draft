@@ -96,7 +96,7 @@
                     <span>{{ row.label }}</span><b>{{ row.value }}</b>
                   </li>
                 </ul>
-                <p>{{ L.xpInfo.strength }}</p>
+                <p>{{ L.xpInfo.note }}</p>
               </div>
               <router-link
                 class="pf-pub"

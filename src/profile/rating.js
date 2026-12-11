@@ -81,9 +81,6 @@ export const rollSeason = (rating, now = Date.now()) => {
 export const expectedScore = (mine, theirs) =>
   1 / (1 + 10 ** ((theirs - mine) / 400));
 
-export const strengthFactor = (mine, theirs) =>
-  Math.min(2, Math.max(0.5, 2 ** ((theirs - mine) / 400)));
-
 export const foeRatingOf = (foe) => {
   const value = Number(foe?.r);
   return Number.isFinite(value) && value > 0 ? value : BASE_RATING;

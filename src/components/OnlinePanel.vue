@@ -5,6 +5,13 @@
       <span v-if="net.status === 'connected'" class="online-status is-ok">
         {{ replaceSeat("onlineConnected") }}
       </span>
+      <span
+        v-if="mode === 'online' && net.role !== null"
+        class="online-match"
+        :class="matchRanked ? 'is-ranked' : 'is-training'"
+      >
+        {{ matchRanked ? t("matchRanked") : t("matchTraining") }}
+      </span>
     </div>
 
     <div class="mode-options">
@@ -41,6 +48,7 @@
     </div>
 
     <template v-if="mode === 'online'">
+      <MatchTypePicker v-if="net.role === null" />
       <PlayersBar v-if="net.role === null" />
       <TablesBoard v-if="net.role === null" :kind="kind" />
       <div v-if="net.role === null" class="online-actions">
@@ -102,11 +110,15 @@ import { useDraftState } from "../composables/useDraftState";
 import { useOnline } from "../composables/useOnline";
 import TablesBoard from "./TablesBoard.vue";
 import PlayersBar from "./PlayersBar.vue";
+import MatchTypePicker from "./MatchTypePicker.vue";
 import { mine } from "../lobby/lobbyStore";
 
 const emit = defineEmits(["local", "bot", "online"]);
 const { t } = useDraftState();
-const { net, mode, setMode, join, leave } = useOnline();
+const { net, mode, setMode, join, leave, rankedLive } = useOnline();
+const matchRanked = computed(() =>
+  net.status === "connected" ? rankedLive.value : net.ranked,
+);
 const route = useRoute();
 const router = useRouter();
 
@@ -229,6 +241,26 @@ onMounted(() => {
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
+}
+
+.online-match {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.online-match.is-ranked {
+  background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
+  color: #1c1003;
+}
+
+.online-match.is-training {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
 }
 
 .online-status.is-ok {

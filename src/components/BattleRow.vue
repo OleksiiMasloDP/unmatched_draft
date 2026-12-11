@@ -2,6 +2,18 @@
   <div class="br" :class="row.win ? 'is-win' : 'is-loss'">
     <div class="br-meta">
       <span class="br-mode">{{ L.modes[row.mode] || row.mode }}</span>
+      <span
+        v-if="row.mode === 'online'"
+        class="br-type"
+        :class="{ 'is-ranked': row.ranked }"
+        >{{ row.ranked ? L.rating.ranked : L.rating.training
+        }}<template v-if="row.ranked && row.rDelta != null">
+          ·
+          <i :class="row.rDelta < 0 ? 'down' : 'up'"
+            >{{ row.rDelta >= 0 ? "+" : "−" }}{{ Math.abs(row.rDelta) }}</i
+          ></template
+        ></span
+      >
       <span v-if="mapName" class="br-dot">{{ mapName }}</span>
       <span v-if="row.turns" class="br-dot">{{ row.turns }} {{ L.turns }}</span>
       <span class="br-date">{{ date }}</span>
@@ -159,6 +171,34 @@ const initial = (text) =>
   color: #94a3b8;
   font-size: 11.5px;
   font-weight: 600;
+}
+
+.br-type {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.br-type.is-ranked {
+  background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
+  color: #1c1003;
+}
+
+.br-type i {
+  font-style: normal;
+}
+
+.br-type i.up {
+  color: #14532d;
+}
+
+.br-type i.down {
+  color: #7f1d1d;
 }
 
 .br-mode {

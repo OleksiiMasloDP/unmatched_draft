@@ -4,6 +4,8 @@ import "../profile/cardArt.css";
 import ProfileCard from "../components/ProfileCard.vue";
 import StatsPanel from "../components/StatsPanel.vue";
 import StylePicker from "../components/StylePicker.vue";
+import GameResult from "../components/GameResult.vue";
+import VersusIntro from "../components/VersusIntro.vue";
 import { cardEffects, cardFrames } from "../profile/profileStore.js";
 import { profileDict } from "../profile/profileDict.js";
 
@@ -150,7 +152,61 @@ const picker = () =>
     ]),
   ]);
 
-const views = { stats, switch: switcher, picker };
+const ratedLabels = {
+  ranked: "Ranked",
+  training: "Training",
+  calibration: "Calibration",
+  rating: "Rating",
+};
+
+const ratedSamples = {
+  ranked: { ranked: true, delta: 16, before: 1268, r: 1284, xp: 40 },
+  loss: { ranked: true, delta: -12, before: 1284, r: 1272, xp: 15 },
+  cal: { ranked: true, calibrating: true, cal: 4, delta: 40, r: 1040, xp: 40 },
+  training: { ranked: false, xp: 40 },
+};
+
+const result = () =>
+  h(GameResult, {
+    mode: params.get("rated") === "loss" ? "loss" : "win",
+    title: "Victory",
+    kicker: "Online",
+    subtitle: "Alice · 12 turns",
+    heroName: "Alice",
+    image: "images/alice.webp",
+    actionLabel: "New game",
+    closeLabel: "View the board",
+    rated: {
+      ...(ratedSamples[params.get("rated")] || ratedSamples.ranked),
+      labels: ratedLabels,
+    },
+  });
+
+const seat = (nick) => ({
+  nick,
+  title: "Duelist",
+  art: "images/alice.webp",
+  frame: "none",
+  effect: "none",
+  level,
+  games: 10,
+  winrate: 50,
+});
+
+const versus = () =>
+  h(VersusIntro, {
+    left: seat("Me"),
+    right: seat("Rival"),
+    leftHero: "Alice",
+    rightHero: "Medusa",
+    skip: "Skip",
+    match:
+      params.get("ranked") === "0"
+        ? { ranked: false, label: "Training", left: "", right: "" }
+        : { ranked: true, label: "Ranked", left: "1284", right: "Calibration" },
+  });
+
+const views = { stats, switch: switcher, picker, result, versus };
 
 const router = createRouter({
   history: createMemoryHistory(),

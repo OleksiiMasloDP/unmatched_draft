@@ -326,6 +326,7 @@ export class Lobby {
         from: { id: info.id, nick: info.nick, avatar: info.avatar },
         code: text(data.code, 12),
         kind: data.kind === "packDraft" ? "packDraft" : "game",
+        ranked: Boolean(data.ranked),
       });
     } else if (data.t === "answer" || data.t === "cancel") {
       const to = text(data.to, 64);

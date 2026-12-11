@@ -39,6 +39,9 @@
             <b class="tb-name">
               {{ item.name }}
               <em v-if="item.demo" class="tb-demo">{{ L.demo }}</em>
+              <em class="tb-type" :class="{ 'is-ranked': item.ranked }">{{
+                item.ranked ? t("matchRanked") : t("matchTraining")
+              }}</em>
             </b>
             <span class="tb-dim">
               {{ L.by }} {{ item.hostName }} · {{ ago(item.createdAt) }}
@@ -129,7 +132,7 @@ import {
 } from "../lobby/lobbyStore";
 
 const props = defineProps({ kind: { type: String, default: "game" } });
-const { lang } = useDraftState();
+const { lang, t } = useDraftState();
 const L = computed(() => lobbyDict[lang.value === "ua" ? "ua" : "en"]);
 
 const avatarOf = (item) =>
@@ -379,6 +382,23 @@ onMounted(refresh);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tb-type {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tb-type.is-ranked {
+  background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
+  color: #1c1003;
 }
 
 .tb-demo {

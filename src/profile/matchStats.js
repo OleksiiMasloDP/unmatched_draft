@@ -8,7 +8,6 @@ import {
   foeRatingOf,
   normalizeRating,
   rollSeason,
-  strengthFactor,
 } from "./rating.js";
 
 const prefix = "matchstats:";
@@ -292,14 +291,19 @@ const modeHeroes = (s, mode, hero, win) => {
 export const lastRated = ref(null);
 
 const rateOnline = (s, info, win) => {
-  if (info.mode !== "online" || !info.foeId) return null;
+  const xp = win ? onlineXp.win : onlineXp.loss;
+  if (info.mode !== "online") return null;
+  if (!info.ranked || !info.foeId) return { ranked: false, xp };
   rollSeason(s.rating);
   const foeR = foeRatingOf(info.foeRating);
-  const factor = strengthFactor(s.rating.r, foeR);
-  const base = win ? onlineXp.win : onlineXp.loss;
-  const bonus = Math.round(base * (factor - 1));
-  s.xpBonus = (s.xpBonus || 0) + bonus;
-  return { ...applyRated(s.rating, win, foeR), xp: base + bonus, factor };
+  const before = s.rating.r;
+  return {
+    ...applyRated(s.rating, win, foeR),
+    ranked: true,
+    xp,
+    before,
+    foeR,
+  };
 };
 
 export function recordMatch(info) {
@@ -360,7 +364,8 @@ export function recordMatch(info) {
     first: typeof info.first === "boolean" ? info.first : null,
     foeId: info.foeId || "",
     foeNick: info.foeNick || "",
-    rDelta: rated ? rated.delta : null,
+    ranked: Boolean(rated && rated.ranked),
+    rDelta: rated && rated.ranked ? rated.delta : null,
     dealt: info.dealt,
     healed: info.healed,
     at: Date.now(),

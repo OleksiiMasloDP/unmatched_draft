@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from "vue";
-import { useOnline } from "../composables/useOnline";
+import { rankedPref, useOnline } from "../composables/useOnline";
 import { authDemo } from "../cloud/client";
 import { user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
@@ -43,6 +43,7 @@ const demoTables = () => {
     hasPassword,
     passHash: "",
     status,
+    ranked: index % 2 === 0,
     demo: true,
     createdAt: now - minutes * 60000,
     updatedAt: now,
@@ -147,6 +148,7 @@ export const createTable = async ({ name, password, kind }) => {
     code: "",
     name: clean,
     kind: kind || "game",
+    ranked: Boolean(user.value) && rankedPref.value,
     hostName: playerName.value,
     hostAvatar: profile.avatar || "",
     hasPassword: Boolean(pass),

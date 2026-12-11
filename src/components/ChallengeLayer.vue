@@ -12,6 +12,9 @@
           <span>{{
             item.kind === "packDraft" ? P.incomingDraft : P.incomingGame
           }}</span>
+          <span class="cl-type" :class="item.ranked ? 'is-ranked' : ''">{{
+            item.ranked ? t("matchRanked") : t("matchTraining")
+          }}</span>
           <div class="cl-actions">
             <button
               type="button"
@@ -70,7 +73,7 @@ import {
 } from "../lobby/presence";
 import PlayerAvatar from "./PlayerAvatar.vue";
 
-const { lang } = useDraftState();
+const { lang, t } = useDraftState();
 const P = computed(() => playersDict[lang.value === "ua" ? "ua" : "en"]);
 
 const visible = computed(
@@ -93,6 +96,24 @@ const fill = (template, name) => template.replace("{name}", name || "?");
   flex-direction: column;
   gap: 8px;
   width: min(340px, calc(100vw - 32px));
+}
+
+.cl-type {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+.cl-type.is-ranked {
+  background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
+  color: #1c1003;
 }
 
 .cl-card {

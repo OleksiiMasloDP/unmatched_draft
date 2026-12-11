@@ -18,7 +18,35 @@
         <h2 class="gr-title">{{ title }}</h2>
         <div class="gr-sub">{{ subtitle }}</div>
         <div v-if="note" class="gr-note">{{ note }}</div>
-        <div v-if="rated" class="gr-rated">{{ rated }}</div>
+        <div
+          v-if="rated"
+          class="gr-rated"
+          :class="[
+            rated.ranked ? 'is-ranked' : 'is-training',
+            rated.delta < 0 ? 'is-down' : 'is-up',
+          ]"
+        >
+          <span class="gr-rated-tag">{{
+            rated.ranked ? rated.labels.ranked : rated.labels.training
+          }}</span>
+          <template v-if="rated.ranked && rated.calibrating">
+            <span class="gr-rated-label">
+              {{ rated.labels.calibration }} {{ rated.cal }}/10
+            </span>
+            <span class="gr-rated-dots">
+              <i v-for="n in 10" :key="n" :class="{ on: n <= rated.cal }"></i>
+            </span>
+          </template>
+          <template v-else-if="rated.ranked">
+            <span class="gr-rated-label">{{ rated.labels.rating }}</span>
+            <span class="gr-rated-num">{{ shownRating }}</span>
+            <span class="gr-rated-delta"
+              >{{ rated.delta >= 0 ? "+" : "−"
+              }}{{ Math.abs(rated.delta) }}</span
+            >
+          </template>
+          <span class="gr-rated-xp">+{{ rated.xp }} XP</span>
+        </div>
         <div class="gr-actions">
           <button
             v-if="actionLabel"
@@ -41,7 +69,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 const props = defineProps({
   mode: { type: String, default: "win" },
@@ -49,7 +77,7 @@ const props = defineProps({
   kicker: { type: String, default: "" },
   subtitle: { type: String, default: "" },
   note: { type: String, default: "" },
-  rated: { type: String, default: "" },
+  rated: { type: Object, default: null },
   heroName: { type: String, default: "" },
   image: { type: String, default: "" },
   actionLabel: { type: String, default: "" },
@@ -57,6 +85,25 @@ const props = defineProps({
 });
 
 defineEmits(["action", "close"]);
+
+const shownRating = ref(0);
+let raf = 0;
+onMounted(() => {
+  const rated = props.rated;
+  if (!rated || !rated.ranked || rated.calibrating) return;
+  const from = Number(rated.before ?? rated.r);
+  const to = Number(rated.r);
+  shownRating.value = from;
+  const start = performance.now() + 500;
+  const step = (now) => {
+    const k = Math.min(1, Math.max(0, (now - start) / 1100));
+    const ease = 1 - (1 - k) ** 3;
+    shownRating.value = Math.round(from + (to - from) * ease);
+    if (k < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+});
+onBeforeUnmount(() => cancelAnimationFrame(raf));
 
 const mainClass = computed(
   () =>
@@ -323,12 +370,74 @@ const confetti = computed(() =>
 }
 
 .gr-rated {
-  margin-top: 10px;
-  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 16px 8px 8px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  animation: gr-rise 0.5s 0.3s backwards;
+}
+
+.gr-rated-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+
+.is-ranked .gr-rated-tag {
+  background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
+  color: #1c1003;
+}
+
+.gr-rated-label {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.gr-rated-num {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+}
+
+.gr-rated-delta {
+  font-size: 15px;
+  color: #4ade80;
+}
+
+.is-down .gr-rated-delta {
+  color: #f87171;
+}
+
+.gr-rated-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.gr-rated-dots i {
+  width: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.gr-rated-dots i.on {
+  background: #f59e0b;
+}
+
+.gr-rated-xp {
+  color: #93c5fd;
+  font-size: 14px;
 }
 
 .gr-note {

@@ -5,6 +5,17 @@ export const onlineText = {
     modeOnlineTitle: "Online",
     modeOnlineDesc: "Each player uses their own device, joined by a room code.",
     onlineTitle: "Play mode",
+    matchType: "Match type",
+    matchRanked: "Ranked",
+    matchRankedDesc:
+      "Changes your Elo: beating a stronger rival gives more, losing to a weaker one costs more. Monthly plates for the top 100.",
+    matchTraining: "Training",
+    matchTrainingDesc:
+      "No rating at stake. Practice heroes and maps, XP is still earned.",
+    matchLogin: "Sign in to play ranked",
+    matchCal: "Calibration {n}/10",
+    matchGuestNote: "The room creator picks the match type.",
+    matchVs: "Rival",
     onlineLocal: "One screen",
     onlineOnline: "Online",
     onlineHost: "Create room",
@@ -52,6 +63,17 @@ export const onlineText = {
     modeOnlineDesc:
       "Кожен гравець зі свого пристрою, підключення за кодом кімнати.",
     onlineTitle: "Режим гри",
+    matchType: "Тип матчу",
+    matchRanked: "Рейтингова",
+    matchRankedDesc:
+      "Змінює Elo: перемога над сильнішим дає більше, поразка від слабшого коштує більше. Щомісячні плашки для топ-100.",
+    matchTraining: "Тренування",
+    matchTrainingDesc:
+      "Без ризику для рейтингу. Тренуйте героїв і мапи, досвід нараховується.",
+    matchLogin: "Увійдіть, щоб грати рейтингові",
+    matchCal: "Калібрування {n}/10",
+    matchGuestNote: "Тип матчу обирає творець кімнати.",
+    matchVs: "Суперник",
     onlineLocal: "Один екран",
     onlineOnline: "Онлайн",
     onlineHost: "Створити кімнату",

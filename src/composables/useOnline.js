@@ -14,8 +14,34 @@ const net = reactive({
   code: "",
   error: "",
   foe: null,
+  ranked: false,
   resuming: false,
 });
+
+const RANKED_KEY = "unmatched_ranked_pref";
+const readRanked = () => {
+  try {
+    return localStorage.getItem(RANKED_KEY) !== "0";
+  } catch {
+    return true;
+  }
+};
+export const rankedPref = ref(readRanked());
+export const setRankedPref = (value) => {
+  rankedPref.value = Boolean(value);
+  try {
+    localStorage.setItem(RANKED_KEY, value ? "1" : "0");
+  } catch {
+    return;
+  }
+};
+export const rankedLive = computed(
+  () =>
+    net.ranked &&
+    Boolean(user.value) &&
+    Boolean(net.foe && net.foe.id) &&
+    net.foe.id !== user.value.id,
+);
 
 const ROOM_KEY = "unmatched_online_room_v1";
 const RESUME_LIMIT = 180000;
@@ -255,6 +281,7 @@ async function start(role, code) {
   net.code = code;
   net.error = "";
   net.foe = null;
+  net.ranked = role === "host" && rankedPref.value && Boolean(user.value);
   whoSent = false;
   net.status = role === "host" ? "creating" : "joining";
 
@@ -376,6 +403,7 @@ function sendWho() {
           nick: profile.nick || "",
           r: matchStats.rating?.r,
           cal: matchStats.rating?.cal,
+          ranked: net.role === "host" ? net.ranked : undefined,
         }
       : {},
   );
@@ -389,6 +417,7 @@ on("who", (info) => {
       r: Number.isFinite(Number(info.r)) ? Number(info.r) : null,
       cal: Number.isFinite(Number(info.cal)) ? Number(info.cal) : 0,
     };
+    if (net.role === "guest") net.ranked = Boolean(info.ranked) && !!user.value;
   }
   if (!whoSent) sendWho();
 });
@@ -407,6 +436,9 @@ export function useOnline() {
     isHost: computed(() => online.value && net.role === "host"),
     isGuest: computed(() => online.value && net.role === "guest"),
     mySeat: computed(() => (online.value ? net.seat : null)),
+    rankedLive,
+    rankedPref,
+    setRankedPref,
     host,
     retryHost,
     join,
