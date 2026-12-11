@@ -41,6 +41,7 @@
     </div>
 
     <template v-if="mode === 'online'">
+      <PlayersBar v-if="net.role === null" />
       <TablesBoard v-if="net.role === null" :kind="kind" />
       <div v-if="net.role === null" class="online-actions">
         <input
@@ -100,6 +101,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useDraftState } from "../composables/useDraftState";
 import { useOnline } from "../composables/useOnline";
 import TablesBoard from "./TablesBoard.vue";
+import PlayersBar from "./PlayersBar.vue";
 import { mine } from "../lobby/lobbyStore";
 
 const emit = defineEmits(["local", "bot", "online"]);

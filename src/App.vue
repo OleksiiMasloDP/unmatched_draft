@@ -15,6 +15,7 @@
     <FeedbackModal />
     <SupportModal />
     <AuthModal />
+    <ChallengeLayer />
   </div>
 </template>
 
@@ -29,6 +30,8 @@ import ScrollToTop from "./components/ScrollToTop.vue";
 import FeedbackModal from "./components/FeedbackModal.vue";
 import SupportModal from "./components/SupportModal.vue";
 import AuthModal from "./components/AuthModal.vue";
+import ChallengeLayer from "./components/ChallengeLayer.vue";
+import { startPresence } from "./lobby/presence";
 import { initAuth } from "./cloud/useAuth";
 import { registerSyncable } from "./cloud/sync";
 
@@ -119,6 +122,7 @@ onMounted(async () => {
   } finally {
     isAppReady.value = true;
     setTimeout(() => initAuth(), 300);
+    setTimeout(() => startPresence(appRouter), 800);
   }
 
   nextTick(() => {

@@ -81,9 +81,395 @@ export class Room {
   }
 }
 
+const DAY_MS = 86400000;
+const OFFLINE_DAYS = 30;
+const OFFLINE_LIMIT = 150;
+const STATS_DAYS = 60;
+
+const kyivDay = (time) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Kyiv",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(time));
+
+const text = (value, max) => String(value ?? "").slice(0, max);
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "content-type",
+  "Cache-Control": "no-store",
+};
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", ...cors },
+  });
+
+export class Lobby {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.sql = state.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS players (
+      id TEXT PRIMARY KEY, nick TEXT, avatar TEXT, account INTEGER,
+      first_seen INTEGER, last_seen INTEGER, days INTEGER, last_day TEXT)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS visits (
+      day TEXT, id TEXT, PRIMARY KEY (day, id))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS daily (
+      day TEXT PRIMARY KEY, matches INTEGER DEFAULT 0,
+      challenges INTEGER DEFAULT 0, peak INTEGER DEFAULT 0)`);
+    state.setWebSocketAutoResponse(
+      new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'),
+    );
+  }
+
+  live() {
+    return this.state
+      .getWebSockets()
+      .filter((socket) => socket.readyState === 1)
+      .map((socket) => ({ socket, info: socket.deserializeAttachment() }))
+      .filter((item) => item.info && item.info.id);
+  }
+
+  roster() {
+    const byId = new Map();
+    for (const { info } of this.live()) {
+      const known = byId.get(info.id);
+      if (!known) {
+        byId.set(info.id, {
+          id: info.id,
+          nick: info.nick,
+          avatar: info.avatar,
+          account: info.account,
+          status: info.status,
+          kind: info.kind,
+          since: info.since,
+        });
+      } else if (info.status === "playing") {
+        known.status = "playing";
+      } else if (info.status === "hosting" && known.status === "idle") {
+        known.status = "hosting";
+      }
+    }
+    return [...byId.values()];
+  }
+
+  broadcast() {
+    const message = JSON.stringify({ t: "online", list: this.roster() });
+    for (const { socket } of this.live()) {
+      try {
+        socket.send(message);
+      } catch {
+        continue;
+      }
+    }
+  }
+
+  sendTo(id, payload) {
+    const message = JSON.stringify(payload);
+    let sent = 0;
+    for (const { socket, info } of this.live()) {
+      if (info.id !== id) continue;
+      try {
+        socket.send(message);
+        sent += 1;
+      } catch {
+        continue;
+      }
+    }
+    return sent;
+  }
+
+  bump(field, value) {
+    const day = kyivDay(Date.now());
+    this.sql.exec(
+      "INSERT INTO daily (day) VALUES (?) ON CONFLICT(day) DO NOTHING",
+      day,
+    );
+    if (field === "peak") {
+      this.sql.exec(
+        "UPDATE daily SET peak = MAX(peak, ?) WHERE day = ?",
+        value,
+        day,
+      );
+    } else {
+      this.sql.exec(
+        `UPDATE daily SET ${field} = ${field} + 1 WHERE day = ?`,
+        day,
+      );
+    }
+  }
+
+  seen(info) {
+    const now = Date.now();
+    const day = kyivDay(now);
+    const row = this.sql
+      .exec("SELECT last_day FROM players WHERE id = ?", info.id)
+      .toArray()[0];
+    if (!row) {
+      this.sql.exec(
+        `INSERT INTO players (id, nick, avatar, account, first_seen, last_seen, days, last_day)
+         VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
+        info.id,
+        info.nick,
+        info.avatar,
+        info.account ? 1 : 0,
+        now,
+        now,
+        day,
+      );
+    } else {
+      this.sql.exec(
+        `UPDATE players SET nick = ?, avatar = ?, account = ?, last_seen = ?,
+         days = days + ?, last_day = ? WHERE id = ?`,
+        info.nick,
+        info.avatar,
+        info.account ? 1 : 0,
+        now,
+        row.last_day === day ? 0 : 1,
+        day,
+        info.id,
+      );
+    }
+    this.sql.exec(
+      "INSERT OR IGNORE INTO visits (day, id) VALUES (?, ?)",
+      day,
+      info.id,
+    );
+    this.bump("peak", this.roster().length);
+  }
+
+  offline() {
+    const online = new Set(this.roster().map((item) => item.id));
+    const since = Date.now() - OFFLINE_DAYS * DAY_MS;
+    return this.sql
+      .exec(
+        `SELECT id, nick, avatar, account, last_seen AS lastSeen FROM players
+         WHERE last_seen > ? ORDER BY account DESC, last_seen DESC LIMIT ?`,
+        since,
+        OFFLINE_LIMIT + online.size,
+      )
+      .toArray()
+      .filter((item) => !online.has(item.id))
+      .slice(0, OFFLINE_LIMIT)
+      .map((item) => ({ ...item, account: Boolean(item.account) }));
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith("/stats")) return this.stats(url);
+    if (request.headers.get("Upgrade") !== "websocket") {
+      return new Response("Expected WebSocket", { status: 426 });
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.state.acceptWebSocket(server);
+    server.serializeAttachment(null);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  webSocketMessage(socket, message) {
+    let data;
+    try {
+      data = JSON.parse(message);
+    } catch {
+      return;
+    }
+    if (!data || typeof data.t !== "string") return;
+    const info = socket.deserializeAttachment();
+
+    if (data.t === "hello") {
+      const id = text(data.id, 64);
+      if (!id) return;
+      const next = {
+        id,
+        nick: text(data.nick, 40) || "Player",
+        avatar: text(data.avatar, 40),
+        account: Boolean(data.account),
+        status: ["idle", "hosting", "playing"].includes(data.status)
+          ? data.status
+          : "idle",
+        kind: data.kind === "packDraft" ? "packDraft" : "game",
+        since: info && info.id === id ? info.since : Date.now(),
+      };
+      socket.serializeAttachment(next);
+      if (!info || info.id !== id) this.seen(next);
+      this.broadcast();
+      return;
+    }
+
+    if (!info) return;
+
+    if (data.t === "status") {
+      info.status = ["idle", "hosting", "playing"].includes(data.status)
+        ? data.status
+        : "idle";
+      if (data.nick) info.nick = text(data.nick, 40);
+      if (typeof data.avatar === "string") info.avatar = text(data.avatar, 40);
+      socket.serializeAttachment(info);
+      this.broadcast();
+    } else if (data.t === "offline") {
+      socket.send(JSON.stringify({ t: "offline", list: this.offline() }));
+    } else if (data.t === "challenge") {
+      const to = text(data.to, 64);
+      const target = this.roster().find((item) => item.id === to);
+      if (!target || target.status === "playing" || to === info.id) {
+        socket.send(JSON.stringify({ t: "challenge-fail", to }));
+        return;
+      }
+      this.bump("challenges");
+      this.sendTo(to, {
+        t: "challenge",
+        from: { id: info.id, nick: info.nick, avatar: info.avatar },
+        code: text(data.code, 12),
+        kind: data.kind === "packDraft" ? "packDraft" : "game",
+      });
+    } else if (data.t === "answer" || data.t === "cancel") {
+      const to = text(data.to, 64);
+      const sent = this.sendTo(to, {
+        t: data.t,
+        from: { id: info.id, nick: info.nick, avatar: info.avatar },
+        ok: Boolean(data.ok),
+      });
+      if (!sent && data.t === "answer" && data.ok) {
+        socket.send(JSON.stringify({ t: "challenge-fail", to }));
+      }
+    } else if (data.t === "match") {
+      this.bump("matches");
+    }
+  }
+
+  webSocketClose(socket) {
+    this.drop(socket);
+  }
+
+  webSocketError(socket) {
+    this.drop(socket);
+  }
+
+  drop(socket) {
+    try {
+      socket.serializeAttachment(null);
+    } catch {
+      this.broadcast();
+      return;
+    }
+    this.broadcast();
+  }
+
+  stats(url) {
+    const key = this.env.STATS_KEY;
+    if (!key) return json({ error: "no-key" }, 503);
+    if (url.searchParams.get("key") !== key) {
+      return json({ error: "forbidden" }, 403);
+    }
+    const now = Date.now();
+    const today = kyivDay(now);
+    const from = kyivDay(now - (STATS_DAYS - 1) * DAY_MS);
+    const one = (query, ...args) =>
+      this.sql.exec(query, ...args).toArray()[0] || {};
+
+    const totals = one(
+      `SELECT COUNT(*) AS players, SUM(account) AS accounts,
+       SUM(CASE WHEN days >= 2 THEN 1 ELSE 0 END) AS returned,
+       SUM(CASE WHEN days >= 5 THEN 1 ELSE 0 END) AS regulars,
+       MIN(first_seen) AS since FROM players`,
+    );
+    const active = (days) =>
+      one(
+        "SELECT COUNT(DISTINCT id) AS n FROM visits WHERE day >= ?",
+        kyivDay(now - (days - 1) * DAY_MS),
+      ).n || 0;
+    const newSince = (days) =>
+      one(
+        "SELECT COUNT(*) AS n FROM players WHERE first_seen >= ?",
+        now - days * DAY_MS,
+      ).n || 0;
+
+    const visits = this.sql
+      .exec(
+        "SELECT day, COUNT(*) AS active FROM visits WHERE day >= ? GROUP BY day",
+        from,
+      )
+      .toArray();
+    const fresh = this.sql
+      .exec(
+        "SELECT first_seen FROM players WHERE first_seen >= ?",
+        now - (STATS_DAYS + 1) * DAY_MS,
+      )
+      .toArray();
+    const daily = this.sql
+      .exec("SELECT * FROM daily WHERE day >= ?", from)
+      .toArray();
+
+    const byDay = new Map();
+    for (let index = STATS_DAYS - 1; index >= 0; index -= 1) {
+      const day = kyivDay(now - index * DAY_MS);
+      byDay.set(day, {
+        day,
+        active: 0,
+        fresh: 0,
+        matches: 0,
+        challenges: 0,
+        peak: 0,
+      });
+    }
+    for (const row of visits) {
+      if (byDay.has(row.day)) byDay.get(row.day).active = row.active;
+    }
+    for (const row of fresh) {
+      const day = kyivDay(row.first_seen);
+      if (byDay.has(day)) byDay.get(day).fresh += 1;
+    }
+    for (const row of daily) {
+      const target = byDay.get(row.day);
+      if (!target) continue;
+      target.matches = row.matches;
+      target.challenges = row.challenges;
+      target.peak = row.peak;
+    }
+
+    const buckets = this.sql
+      .exec(
+        `SELECT CASE WHEN days = 1 THEN '1' WHEN days <= 3 THEN '2-3'
+         WHEN days <= 7 THEN '4-7' WHEN days <= 15 THEN '8-15' ELSE '16+' END AS bucket,
+         COUNT(*) AS n FROM players GROUP BY bucket`,
+      )
+      .toArray();
+
+    return json({
+      today,
+      since: totals.since || null,
+      online: this.roster().length,
+      players: totals.players || 0,
+      accounts: totals.accounts || 0,
+      returned: totals.returned || 0,
+      regulars: totals.regulars || 0,
+      dau: active(1),
+      wau: active(7),
+      mau: active(30),
+      new1: newSince(1),
+      new7: newSince(7),
+      new30: newSince(30),
+      buckets,
+      days: [...byDay.values()],
+    });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === "/lobby" || url.pathname === "/stats") {
+      const id = env.LOBBY.idFromName("main");
+      return env.LOBBY.get(id).fetch(request);
+    }
     const match = url.pathname.match(/^\/room\/([A-Z0-9]{3,12})$/);
     if (!match) {
       return new Response("unmatched-draft relay", { status: 200 });
