@@ -256,7 +256,7 @@ export const levelOf = (stats, achievements) => {
   while (left >= need && level < MAX_LEVEL) {
     left -= need;
     level += 1;
-    need = 200 + level * 40;
+    need = 200 + (level - 1) * 100;
   }
   if (level >= MAX_LEVEL)
     return { level, xp: need, need, total: xp, max: true };

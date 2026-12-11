@@ -157,7 +157,7 @@ const demoCard = (index, stats, heroes, level) => ({
   showcase: [],
   leaguePrimary: false,
   leagueMerge: false,
-  level: { level, xp: 80, need: 200 + level * 40 },
+  level: { level, xp: 80, need: 200 + (level - 1) * 100 },
   done: [],
   data: {
     players: {
