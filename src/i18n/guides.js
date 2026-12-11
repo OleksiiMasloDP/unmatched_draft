@@ -12,6 +12,8 @@ export const guidesText = {
     guideGeneralTips: "Tactical & General Tips",
     guideKeyCards: "Core & Key Cards",
     guideNoContentYet: "No guide content available for this section yet.",
+    guideAllGuides: "All guides",
+    guideNoResults: "No guides found",
   },
   ua: {
     guideTitle: "Гайди на персонажів",
@@ -26,5 +28,7 @@ export const guidesText = {
     guideGeneralTips: "Тактичні та загальні поради",
     guideKeyCards: "Ключові карти",
     guideNoContentYet: "Для цього розділу ще немає матеріалів.",
+    guideAllGuides: "Усі гайди",
+    guideNoResults: "Гайдів не знайдено",
   },
 };

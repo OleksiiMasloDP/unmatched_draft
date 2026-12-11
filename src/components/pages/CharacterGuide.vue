@@ -3,14 +3,37 @@
     <h1 class="page-main-title">{{ t("guideTitle") }}</h1>
     <p class="page-subtitle">{{ t("guideDesc") }}</p>
 
-    <div class="guide-picker-row">
-      <CharacterSlot
-        clearable
-        :character="selectedChar"
-        :label="t('guidePickCharacter')"
-        @pick="openMainPicker"
-        @clear="selectedChar = null"
+    <div v-if="!selectedChar" class="guide-list">
+      <input
+        v-model="guideSearch"
+        class="guide-search"
+        type="search"
+        :placeholder="t('searchPlaceholder')"
       />
+      <div class="guide-hero-grid">
+        <button
+          v-for="char in visibleGuideHeroes"
+          :key="char.id"
+          class="guide-hero-card"
+          @click="selectMainCharacter(char)"
+        >
+          <img :src="char.image" :alt="char.name" loading="lazy" />
+          <span class="guide-hero-name">{{ char.name }}</span>
+        </button>
+      </div>
+      <p v-if="!visibleGuideHeroes.length" class="no-maps-text">
+        {{ t("guideNoResults") }}
+      </p>
+    </div>
+
+    <div v-else class="guide-selected-row">
+      <button class="guide-back-btn" @click="selectedChar = null">
+        ← {{ t("guideAllGuides") }}
+      </button>
+      <div class="guide-selected-hero">
+        <img :src="selectedChar.image" :alt="selectedChar.name" />
+        <span>{{ selectedChar.name }}</span>
+      </div>
     </div>
 
     <div v-if="selectedChar" class="guide-body">
@@ -162,13 +185,6 @@
       </template>
     </div>
 
-    <CharPickerModal
-      v-if="mainPickerOpen"
-      :characters-list="filteredMainCharactersPool"
-      @close="mainPickerOpen = false"
-      @select="selectMainCharacter"
-    />
-
     <!-- Плавна поява оверлея + масштабування модалки -->
     <Transition name="modal-fade">
       <div
@@ -214,8 +230,6 @@
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
-import CharacterSlot from "../CharacterSlot.vue";
-import CharPickerModal from "../CharPickerModal.vue";
 
 const { t, getAllCharacters, getWinrate, lang } = useDraftState();
 
@@ -239,7 +253,7 @@ const guideLoading = ref(false);
 
 const selectedChar = ref(null);
 const activeTab = ref("general");
-const mainPickerOpen = ref(false);
+const guideSearch = ref("");
 const matchupPopupOpponent = ref(null);
 
 onMounted(async () => {
@@ -298,8 +312,16 @@ const matchupWinrate = computed(() => {
   return getWinrate(selectedChar.value.name, matchupPopupOpponent.value.name);
 });
 
-const filteredMainCharactersPool = computed(() => {
-  return getAllCharacters().filter((c) => guideIndex.value.includes(c.name));
+const guideHeroes = computed(() =>
+  getAllCharacters()
+    .filter((c) => guideIndex.value.includes(c.name))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+);
+
+const visibleGuideHeroes = computed(() => {
+  const q = guideSearch.value.trim().toLowerCase();
+  if (!q) return guideHeroes.value;
+  return guideHeroes.value.filter((c) => c.name.toLowerCase().includes(q));
 });
 
 const opponentsList = computed(() => {
@@ -323,14 +345,9 @@ function handleCardImgError(e) {
   e.target.src = "images/card-placeholder.jpg";
 }
 
-function openMainPicker() {
-  mainPickerOpen.value = true;
-}
-
 function selectMainCharacter(char) {
   selectedChar.value = char;
   activeTab.value = "general";
-  mainPickerOpen.value = false;
   loadGuide(char.name);
 }
 
@@ -355,10 +372,95 @@ function openMatchupPopup(opp) {
   font-size: 17px;
   margin-bottom: 2rem;
 }
-.guide-picker-row {
+.guide-list {
+  max-width: 1000px;
+  margin: 0 auto 2rem;
+}
+.guide-search {
+  width: 100%;
+  max-width: 360px;
+  display: block;
+  margin: 0 auto 1.5rem;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: rgba(var(--bg-slate-rgb), 0.4);
+  color: var(--text-main);
+  font-size: 15px;
+  outline: none;
+}
+.guide-search:focus {
+  border-color: rgba(var(--color-player-rgb), 0.6);
+}
+.guide-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+}
+.guide-hero-card {
   display: flex;
-  justify-content: center;
-  margin: 1.5rem 0 2.5rem;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  background: var(--bg-main);
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.guide-hero-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--color-player-rgb), 0.6);
+}
+.guide-hero-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+}
+.guide-hero-name {
+  padding: 6px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+  line-height: 1.2;
+}
+.guide-selected-row {
+  max-width: 1000px;
+  margin: 0 auto 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.guide-back-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: rgba(var(--bg-slate-rgb), 0.4);
+  color: var(--text-dim);
+  font-weight: 700;
+  cursor: pointer;
+}
+.guide-back-btn:hover {
+  color: var(--text-main);
+}
+.guide-selected-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-white);
+}
+.guide-selected-hero img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: top;
 }
 .guide-body {
   max-width: 1000px;
@@ -519,12 +621,12 @@ function openMatchupPopup(opp) {
 
 .guide-pure-cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
   margin-top: 1.2rem;
 }
 .pure-card-item {
-  border-radius: 16px;
+  border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--border-light);
   background: var(--bg-main);
@@ -730,7 +832,11 @@ function openMatchupPopup(opp) {
     grid-template-columns: repeat(2, 1fr);
   }
   .guide-pure-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .guide-hero-grid {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
   }
   .matchup-modal {
     flex-direction: column;
