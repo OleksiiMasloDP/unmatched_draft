@@ -1,0 +1,1 @@
+var e=`wss://unmatched-relay.draftsim-unmatched.workers.dev`;export{e as t};
