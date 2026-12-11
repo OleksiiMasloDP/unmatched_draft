@@ -18,7 +18,6 @@ const PlayerPage = () => import("./components/pages/PlayerPage.vue");
 const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
-const AchPickPage = () => import("./components/pages/AchPickPage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
 const AuthStyles = () => import("./components/pages/AuthStyles.vue");
 
@@ -32,7 +31,6 @@ export const routes = [
   { path: "/matchups", name: "matchups", component: MatchupExplorer },
   { path: "/rate", name: "rate", component: RatePage },
   { path: "/map-rate", name: "map-rate", component: MapRatePage },
-  { path: "/ach-pick", name: "ach-pick", component: AchPickPage },
   { path: "/insights-7q4m", name: "stats", component: StatsAdminPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
