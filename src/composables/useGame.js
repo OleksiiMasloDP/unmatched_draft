@@ -5042,6 +5042,7 @@ function* maneuver(me) {
   if (game.phase !== "play") return true;
   maneuverBase = snapshotString();
   maneuverState = null;
+  maneuverSteps = [];
   yield* maneuverMoves(me);
   if (
     game.phase === "play" &&
@@ -5055,7 +5056,7 @@ function* maneuver(me) {
   }
   maneuverBase = null;
   maneuverState = null;
-  maneuverState = null;
+  maneuverSteps = [];
   return true;
 }
 
@@ -5071,6 +5072,7 @@ function* maneuverMoves(me, resume = null) {
     if (!cardEffects[boostCard.key]?.boosted) return;
     maneuverBase = snapshotString();
     maneuverState = { boosted: true, boostSteps };
+    maneuverSteps = [];
   };
   const applyBoost = function* (cardId) {
     const boostCard = spendBoostCard(me, cardId);
@@ -6896,6 +6898,7 @@ function advance(answer) {
       flow = null;
       maneuverBase = null;
       maneuverState = null;
+      maneuverSteps = [];
       pruneFreeAttacks();
       for (const player of ["p1", "p2"]) {
         if (pl(player)?.fallPending && game.phase === "play") {
@@ -7079,6 +7082,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   undoPoint = null;
   maneuverBase = null;
   maneuverState = null;
+  maneuverSteps = [];
   game.redRoomIgnored = { p1: false, p2: false };
   mulliganChoices = { p1: null, p2: null };
   game.mulligan = { decided: { p1: false, p2: false }, reveal: null };
@@ -7415,6 +7419,7 @@ function resetGame(clearNotice = true) {
   undoPoint = null;
   maneuverBase = null;
   maneuverState = null;
+  maneuverSteps = [];
   syncOut();
 }
 
@@ -7569,6 +7574,7 @@ function importBattle(saved) {
     undoPoint = null;
     maneuverBase = null;
     maneuverState = null;
+    maneuverSteps = [];
     combatHit = false;
     currentNote = null;
     return true;
@@ -7587,6 +7593,7 @@ function applyAnswer(answer, seat) {
   if (prompt.player && seat && seat !== prompt.player) return;
   if (!validAnswer(prompt, answer)) return;
   recordInput({ t: "a", a: answer, s: seat });
+  if (maneuverBase) maneuverSteps.push(answer);
   advance(answer);
   persistAfter();
   syncOut();
@@ -7610,6 +7617,7 @@ function surrender(player) {
 let undoPoint = null;
 let maneuverBase = null;
 let maneuverState = null;
+let maneuverSteps = [];
 
 function takeSnapshot() {
   undoPoint = snapshotString();
@@ -7636,8 +7644,14 @@ function snapshotString() {
 function undoAction(seat) {
   if (!game.prompt?.undo || game.phase !== "play" || !maneuverBase) return;
   if (seat && seat !== game.turn) return;
+  const steps = maneuverSteps.slice(0, -1);
   restoreSnapshot(JSON.parse(maneuverBase));
   run(maneuverMoves(game.turn, maneuverState));
+  for (const answer of steps) {
+    if (!game.prompt || game.phase !== "play") break;
+    advance(answer);
+  }
+  maneuverSteps = steps;
 }
 
 function restoreSnapshot(snap) {
@@ -7832,6 +7846,7 @@ function applyBase(saved) {
   rngSeed = base.rng >>> 0;
   maneuverBase = null;
   maneuverState = null;
+  maneuverSteps = [];
   combatHit = false;
   activeCard = null;
   damageSrc = null;
