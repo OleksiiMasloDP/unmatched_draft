@@ -1296,7 +1296,7 @@ export const cardEffects = {
     *immediate(c) {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
+      const id = hand[Math.floor(c.g.random() * hand.length)];
       c.g.discardFromHand(c.foe, id);
       c.g.noteDiscard(c.foe, id);
       c.combat.ambush = c.combat.ambush || {};

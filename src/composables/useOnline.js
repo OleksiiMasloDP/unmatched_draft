@@ -10,7 +10,39 @@ const net = reactive({
   seat: null,
   code: "",
   error: "",
+  resuming: false,
 });
+
+const ROOM_KEY = "unmatched_online_room_v1";
+const RESUME_LIMIT = 180000;
+let resumeTimer = null;
+let resumeUntil = 0;
+
+function rememberRoom(role, code) {
+  try {
+    localStorage.setItem(ROOM_KEY, JSON.stringify({ role, code }));
+  } catch {
+    return;
+  }
+}
+
+function forgetRoom() {
+  try {
+    localStorage.removeItem(ROOM_KEY);
+  } catch {
+    return;
+  }
+}
+
+function savedRoom() {
+  try {
+    const room = JSON.parse(localStorage.getItem(ROOM_KEY));
+    if (room && ["host", "guest"].includes(room.role) && room.code) return room;
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 const MODE_KEY = "unmatched_play_mode";
 
@@ -40,7 +72,9 @@ let transport = null;
 let session = 0;
 
 const online = computed(
-  () => net.role !== null && ["connected", "closed"].includes(net.status),
+  () =>
+    net.role !== null &&
+    (net.resuming || ["connected", "closed"].includes(net.status)),
 );
 
 function makeCode() {
@@ -231,6 +265,8 @@ async function start(role, code) {
     },
     onOpen: () => {
       if (mine !== session) return;
+      clearTimeout(resumeTimer);
+      net.resuming = false;
       net.status = "connected";
       emit("connected", { role });
     },
@@ -245,6 +281,10 @@ async function start(role, code) {
     onError: (error) => {
       if (mine !== session) return;
       if (net.status === "connected") return;
+      if (net.resuming) {
+        retryResume(role, code);
+        return;
+      }
       net.status = "error";
       net.error = String(error);
     },
@@ -260,6 +300,26 @@ async function start(role, code) {
       net.error = String(error && error.message ? error.message : error);
     }
   }
+}
+
+function retryResume(role, code) {
+  clearTimeout(resumeTimer);
+  if (Date.now() > resumeUntil) {
+    leave();
+    return;
+  }
+  net.status = "reconnecting";
+  resumeTimer = setTimeout(() => {
+    if (net.resuming) start(role, code);
+  }, 3000);
+}
+
+async function resume(role, code) {
+  if (!code || (role !== "host" && role !== "guest")) return;
+  clearTimeout(resumeTimer);
+  resumeUntil = Date.now() + RESUME_LIMIT;
+  net.resuming = true;
+  await start(role, code);
 }
 
 async function host() {
@@ -281,6 +341,9 @@ async function join(code) {
 function leave() {
   const wasActive = net.role !== null;
   const role = net.role;
+  clearTimeout(resumeTimer);
+  net.resuming = false;
+  forgetRoom();
   session += 1;
   teardown();
   net.status = "idle";
@@ -321,6 +384,10 @@ export function useOnline() {
     retryHost,
     join,
     leave,
+    resume,
+    rememberRoom,
+    forgetRoom,
+    savedRoom,
     send,
     on,
     onEvent,

@@ -24,6 +24,8 @@ export const onlineText = {
     onlineErrorServer:
       "Connection server is not responding. Try again later or check that your network allows WebSockets",
     onlineLeave: "Disconnect",
+    onlineWaitFoe: "Waiting for the opponent to reconnect…",
+    onlineReconnecting: "Connection lost. Reconnecting…",
     onlineWaitMove: "Waiting for the opponent…",
     onlineWaitHost: "Waiting for the host to start the game…",
     onlineChooseDeck: "Your deck",
@@ -62,6 +64,8 @@ export const onlineText = {
     onlineErrorServer:
       "Сервер з'єднання не відповідає. Спробуйте пізніше або перевірте, чи мережа дозволяє WebSocket",
     onlineLeave: "Відключитися",
+    onlineWaitFoe: "Чекаємо, поки суперник перепідключиться…",
+    onlineReconnecting: "Зв'язок втрачено. Перепідключення…",
     onlineWaitMove: "Очікуємо хід суперника…",
     onlineWaitHost: "Очікуємо, поки хост почне гру…",
     onlineChooseDeck: "Ваша колода",
