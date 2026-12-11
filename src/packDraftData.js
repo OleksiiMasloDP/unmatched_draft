@@ -1547,8 +1547,8 @@ export const packDraftHeroes = [
     passive: {
       name: "Mission Ready",
       text: {
-        en: "Before drawing your starting hand, add THE MOSCOW PROTOCOL to your hand. Then shuffle your deck and draw 5 cards (your starting hand is 6 cards). Missions can be played only if their requirement is met. Acquire a new mission: search your deck for a mission and add it to your hand.",
-        ua: "Перед тим як набрати стартову руку, додайте в руку THE MOSCOW PROTOCOL. Потім перемішайте колоду й візьміть 5 карт (стартова рука — 6 карт). Місію можна зіграти, лише якщо її умову виконано. Отримати нову місію: знайдіть у колоді місію й додайте її в руку.",
+        en: "Before drawing your starting hand, add THE MOSCOW PROTOCOL to your hand. Then shuffle your deck and draw 5 cards (your starting hand is 6 cards). Missions can be played only if their requirement is met. Acquire a new mission: reveal cards from the top of your deck until you reveal a mission. Add it to your hand and shuffle the other revealed cards back into your deck.",
+        ua: "Перед тим як набрати стартову руку, додайте в руку THE MOSCOW PROTOCOL. Потім перемішайте колоду й візьміть 5 карт (стартова рука — 6 карт). Місію можна зіграти, лише якщо її умову виконано. Отримати нову місію: розкривайте карти з верху колоди, доки не розкриєте місію. Додайте її в руку, а інші розкриті карти замішайте назад у колоду.",
       },
     },
     cards: blackWidowCards,

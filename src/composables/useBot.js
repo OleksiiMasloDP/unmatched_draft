@@ -2064,7 +2064,7 @@ export function useBot(options = {}) {
       const hit = options.find((card) => held.includes(card.key));
       return [(hit || options[0]).id];
     }
-    if (title === "promptAcquireMission" || title === "promptDirectorScheme") {
+    if (title === "promptDirectorScheme") {
       return options.slice(0, 1).map((card) => card.id);
     }
     if (title === "promptLodgeReveal") {

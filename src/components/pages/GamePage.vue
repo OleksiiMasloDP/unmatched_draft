@@ -1824,6 +1824,42 @@
                 </button>
               </div>
 
+              <template v-else-if="blockingPrompt.missionReveal">
+                <p class="game-hint-empty">
+                  {{
+                    replacePlayer(
+                      "gameMissionText",
+                      blockingPrompt.missionReveal.owner,
+                    )
+                  }}
+                </p>
+                <div v-if="missionRejected.length" class="row g-2">
+                  <div
+                    v-for="card in missionRejected"
+                    :key="card.id"
+                    class="col-4 col-md-3"
+                  >
+                    <PackCard :card="card" />
+                  </div>
+                </div>
+                <p v-if="missionFound" class="game-hint-empty">
+                  {{ t("gameMissionFound") }}
+                </p>
+                <div v-if="missionFound" class="row g-2 justify-content-center">
+                  <div class="col-6 col-md-4">
+                    <PackCard :card="missionFound" />
+                  </div>
+                </div>
+                <p v-else class="game-hint-empty">{{ t("gameMissionNone") }}</p>
+                <div class="game-modal-actions">
+                  <button
+                    class="btn btn-success btn-sm action-btn"
+                    @click="answerPrompt()"
+                  >
+                    {{ t("gameConfirm") }}
+                  </button>
+                </div>
+              </template>
               <template v-else-if="blockingPrompt.mists">
                 <p class="game-hint-empty">
                   {{
@@ -4368,6 +4404,18 @@ function orderOf(cardId) {
 function confirmCards() {
   answerPrompt([...selection.value]);
 }
+
+const missionRejected = computed(() =>
+  (blockingPrompt.value?.missionReveal?.rejected || [])
+    .map(getCard)
+    .filter(Boolean),
+);
+
+const missionFound = computed(() =>
+  blockingPrompt.value?.missionReveal?.found
+    ? getCard(blockingPrompt.value.missionReveal.found)
+    : null,
+);
 
 const mistsRejected = computed(() =>
   (blockingPrompt.value?.mists?.rejected || []).map(getCard).filter(Boolean),

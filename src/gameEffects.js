@@ -203,15 +203,7 @@ function* moveCombatFighter(c, steps) {
 }
 
 function* acquireMission(c) {
-  const options = c.g
-    .deckOf(c.me)
-    .filter((id) => cardEffects[c.g.cardKey(id)]?.mission);
-  if (!options.length) return;
-  const [id] = yield c.g.askCards(c.me, "promptAcquireMission", options, {
-    min: 1,
-    max: 1,
-  });
-  c.g.searchDeck(c.me, options.includes(id) ? id : options[0]);
+  yield* c.g.revealUntil(c.me, (id) => cardEffects[c.g.cardKey(id)]?.mission);
 }
 
 function widowSpace(c) {

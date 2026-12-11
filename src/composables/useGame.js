@@ -1909,6 +1909,43 @@ function discardRandom(player, count) {
   }
 }
 
+function homeOf(player) {
+  return pl(player)?.home || active.map.starts[player];
+}
+
+function* revealUntil(player, test) {
+  const target = pl(player);
+  const rejected = [];
+  let found = null;
+  while (target.deck.length) {
+    const id = target.deck.shift();
+    log("logRevealOwn", { player, card: getCard(id).name, cardId: id });
+    if (test(id)) {
+      found = id;
+      break;
+    }
+    rejected.push(id);
+  }
+  if (found) {
+    target.hand.push(found);
+    log("logAddToHand", { player, card: getCard(found).name, cardId: found });
+  } else {
+    log("logMissionNone", { player });
+  }
+  if (rejected.length) {
+    target.deck = shuffle([...target.deck, ...rejected]);
+    log("logShuffleDeck", { player });
+  }
+  if (!found && !rejected.length) return null;
+  yield {
+    kind: "info",
+    player: null,
+    title: "gameMissionTitle",
+    missionReveal: { owner: player, rejected, found },
+  };
+  return found;
+}
+
 function shuffleIntoDeck(player, cardIds) {
   const target = pl(player);
   target.discard = target.discard.filter((id) => !cardIds.includes(id));
@@ -2430,7 +2467,7 @@ function* hellboyStart(me) {
     return;
   }
   if (
-    pl(me).space === active.map.starts[other(me)] &&
+    pl(me).space === homeOf(other(me)) &&
     pl(me).deck.length > 0 &&
     (yield askConfirm(me, "promptDetectiveDraw"))
   ) {
@@ -4095,7 +4132,8 @@ const api = {
     log("logReturnCard", { player, card: getCard(id).name, cardId: id });
     return true;
   },
-  startSpaceOf: (player) => active.map.starts[player],
+  startSpaceOf: homeOf,
+  revealUntil,
   reviveKidAt: (player, id, spaceId, hp) => {
     const target = pl(player);
     let kid = target.sidekicks.find((item) => item.id === id);
@@ -6935,6 +6973,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
       spent: data.id === "wayward-sisters" ? [] : null,
       line: data.id === "shakespeare" ? [] : null,
       revealed: [],
+      home: active.map.starts[player],
     };
   };
 
@@ -6944,6 +6983,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   if (!active.map.tokenSlots.length) {
     pl(first).space = active.map.starts.p1;
     pl(other(first)).space = active.map.starts.p2;
+    pl(first).home = active.map.starts.p1;
+    pl(other(first)).home = active.map.starts.p2;
   }
   game.tokens = placeTokens();
   game.traps = [];
@@ -7163,6 +7204,8 @@ function applyStartPick(player, spaceId) {
   const rest = startOptions().find((id) => id !== spaceId);
   pl(player).space = spaceId;
   pl(other(player)).space = rest;
+  pl(player).home = spaceId;
+  pl(other(player)).home = rest;
   pick.taken.push(spaceId, rest);
   pick.index += 1;
   if (orderByStart) {
