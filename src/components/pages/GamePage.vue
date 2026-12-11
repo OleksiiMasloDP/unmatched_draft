@@ -397,75 +397,6 @@
     </template>
 
     <template v-else>
-      <div class="game-bar">
-        <div
-          class="game-banner"
-          :class="game.phase === 'over' ? 'is-done' : 'is-' + game.turn"
-        >
-          <template v-if="game.phase === 'over'">
-            <button class="game-banner-result" @click="resultOpen = true">
-              {{ replacePlayer("gameWinner", game.winner) }}
-            </button>
-          </template>
-          <template v-else-if="game.phase === 'mulligan'">
-            {{ t("mulliganBanner") }}
-          </template>
-          <template v-else-if="game.phase === 'startpick'">
-            {{ t("gameStartPickBanner") }}
-          </template>
-          <template v-else-if="game.phase === 'kidpick'">
-            {{ t("kidPickBanner") }}
-          </template>
-          <template v-else-if="game.phase === 'gearpick'">
-            {{ t("gearPickBanner") }}
-          </template>
-          <template v-else>
-            {{ replacePlayer("gameTurnOf", game.turn) }} ·
-            {{ t("gameActionsLeft").replace("{n}", game.actions) }}
-          </template>
-        </div>
-
-        <div class="game-actions">
-          <button
-            class="btn btn-success btn-sm action-btn"
-            :disabled="!available.maneuver"
-            @click="doManeuver"
-          >
-            <ActionIcon name="maneuver" />{{ t("gameManeuver") }}
-          </button>
-          <button
-            class="btn btn-warning btn-sm action-btn"
-            :disabled="!available.scheme"
-            @click="doScheme"
-          >
-            <ActionIcon name="scheme" />{{ t("gameScheme") }}
-          </button>
-          <button
-            class="btn btn-danger btn-sm action-btn"
-            :disabled="!available.attack"
-            @click="doAttack"
-          >
-            <ActionIcon name="attack" />{{ t("gameAttack") }}
-          </button>
-          <button
-            v-if="canSkipFree"
-            class="btn btn-sm action-btn game-skip"
-            @click="doSkipFree"
-          >
-            <ActionIcon name="skip" />{{ t("gameEndTurn") }}
-          </button>
-          <button
-            v-if="spacePrompt && (placingKid || boostOpen)"
-            class="btn btn-sm action-btn game-skip"
-            @click="answerPrompt(null)"
-          >
-            <ActionIcon name="skip" />{{
-              t(spacePrompt.left ? "gameStopMove" : "gameSkip")
-            }}
-          </button>
-        </div>
-      </div>
-
       <p v-if="game.phase === 'startpick'" class="game-prompt-line is-float">
         {{
           startPickMine
@@ -595,6 +526,74 @@
       </button>
 
       <div class="game-layout">
+        <div class="game-bar">
+          <div
+            class="game-banner"
+            :class="game.phase === 'over' ? 'is-done' : 'is-' + game.turn"
+          >
+            <template v-if="game.phase === 'over'">
+              <button class="game-banner-result" @click="resultOpen = true">
+                {{ replacePlayer("gameWinner", game.winner) }}
+              </button>
+            </template>
+            <template v-else-if="game.phase === 'mulligan'">
+              {{ t("mulliganBanner") }}
+            </template>
+            <template v-else-if="game.phase === 'startpick'">
+              {{ t("gameStartPickBanner") }}
+            </template>
+            <template v-else-if="game.phase === 'kidpick'">
+              {{ t("kidPickBanner") }}
+            </template>
+            <template v-else-if="game.phase === 'gearpick'">
+              {{ t("gearPickBanner") }}
+            </template>
+            <template v-else>
+              {{ replacePlayer("gameTurnOf", game.turn) }} ·
+              {{ t("gameActionsLeft").replace("{n}", game.actions) }}
+            </template>
+          </div>
+
+          <div class="game-actions">
+            <button
+              class="btn btn-success btn-sm action-btn"
+              :disabled="!available.maneuver"
+              @click="doManeuver"
+            >
+              <ActionIcon name="maneuver" />{{ t("gameManeuver") }}
+            </button>
+            <button
+              class="btn btn-warning btn-sm action-btn"
+              :disabled="!available.scheme"
+              @click="doScheme"
+            >
+              <ActionIcon name="scheme" />{{ t("gameScheme") }}
+            </button>
+            <button
+              class="btn btn-danger btn-sm action-btn"
+              :disabled="!available.attack"
+              @click="doAttack"
+            >
+              <ActionIcon name="attack" />{{ t("gameAttack") }}
+            </button>
+            <button
+              v-if="canSkipFree"
+              class="btn btn-sm action-btn game-skip"
+              @click="doSkipFree"
+            >
+              <ActionIcon name="skip" />{{ t("gameEndTurn") }}
+            </button>
+            <button
+              v-if="spacePrompt && (placingKid || boostOpen)"
+              class="btn btn-sm action-btn game-skip"
+              @click="answerPrompt(null)"
+            >
+              <ActionIcon name="skip" />{{
+                t(spacePrompt.left ? "gameStopMove" : "gameSkip")
+              }}
+            </button>
+          </div>
+        </div>
         <div
           v-for="player in players"
           :key="player"
@@ -660,7 +659,7 @@
               }}
             </span>
           </div>
-          <div v-if="heroOf(player).sidekick" class="game-sidekick">
+          <div v-if="heroOf(player).sidekick" class="game-sidekick game-kids">
             <span class="game-sidekick-name">
               {{
                 (heroOf(player).sidekick.choices &&
@@ -848,19 +847,17 @@
           </div>
           <div
             v-else-if="heroOf(player).id === 'john-henry'"
-            class="game-sidekick"
+            class="game-sidekick game-tracks"
+            :title="`${tracksLeft(player)} / 10`"
           >
-            <span class="game-sidekick-name game-hellfire-row">
-              <img
-                class="game-track-token"
-                :src="'images/tokens/track.webp'"
-                alt=""
-              />
-              {{ tracksLeft(player) }} / 10
-            </span>
-            <span class="game-sidekick-hp">
-              {{ t("gamePaths") }} {{ game.players[player].paths || 0 }}/4
-            </span>
+            <img
+              v-for="n in 10"
+              :key="n"
+              class="game-track-token"
+              :class="{ 'is-spent': n > tracksLeft(player) }"
+              :src="'images/tokens/track.webp'"
+              alt=""
+            />
           </div>
           <button
             v-else-if="heroOf(player).id === 'deadpool'"
@@ -1031,24 +1028,27 @@
             :class="{ 'is-on': game.players[player].resurrected }"
             :title="heroOf(player).passive?.text?.[lang] || ''"
           >
-            <span class="game-rage-label">{{
-              t(
-                game.players[player].dormant
-                  ? "gameDormant"
-                  : game.players[player].resurrected
-                    ? "gameResurrected"
-                    : "gameFirstLife",
-              )
+            <span v-if="game.players[player].dormant" class="game-rage-label">{{
+              t("gameDormant")
             }}</span>
-            <span class="game-rage-sub">{{
-              t(
-                game.players[player].dormant
-                  ? "gameDormantSub"
-                  : game.players[player].resurrected
-                    ? "gameResurrectedSub"
-                    : "gameFirstLifeSub",
-              )
+            <img
+              v-else-if="game.players[player].resurrected"
+              class="game-resurrect-icon"
+              :src="RESURRECT_IMG"
+              :alt="t('gameResurrected')"
+              :title="t('gameResurrected')"
+            />
+            <span v-else class="game-rage-label">{{ t("gameFirstLife") }}</span>
+            <span v-if="game.players[player].dormant" class="game-rage-sub">{{
+              t("gameDormantSub")
             }}</span>
+            <span
+              v-else-if="!game.players[player].resurrected"
+              class="game-rage-sub game-resurrect-off"
+              >{{ t("gameFirstLifeSub") }}
+              <img :src="RESURRECT_IMG" :alt="t('gameResurrected')" />
+              {{ t("gameFirstLifeSubEnd") }}</span
+            >
           </div>
           <div
             v-else-if="heroOf(player).id === 'eredin'"
@@ -1343,16 +1343,22 @@
             v-else-if="heroOf(player).id === 'blackbeard'"
             class="game-sidekick"
           >
-            <span class="game-sidekick-name">
-              <AppIcon name="two-coins" /> {{ game.players[player].coins }}
+            <span class="game-sidekick-name game-coins">
+              <img :src="DOUBLOON_IMG" :alt="t('gameCoins')" />
+              {{ game.players[player].coins }}
             </span>
+            <span class="game-sidekick-hp">{{ t("gameCoins") }}</span>
           </div>
           <div
-            v-else-if="heroOf(opponentOf(player))?.id === 'blackbeard'"
+            v-if="
+              heroOf(player).id !== 'blackbeard' &&
+              heroOf(opponentOf(player))?.id === 'blackbeard'
+            "
             class="game-sidekick"
           >
-            <span class="game-sidekick-name">
-              <AppIcon name="two-coins" /> {{ game.treasury }}
+            <span class="game-sidekick-name game-coins">
+              <img :src="DOUBLOON_IMG" :alt="t('gameCoins')" />
+              {{ game.treasury }}
             </span>
             <span class="game-sidekick-hp">{{ t("gameTreasury") }}</span>
           </div>
@@ -3660,6 +3666,8 @@ const upgradeView = ref(null);
 const cauldronView = ref(null);
 const INGREDIENTS = ["snake", "bat", "claw"];
 const CAULDRON_IMG = "images/tokens/cauldron.webp";
+const RESURRECT_IMG = "images/tokens/elektra_resurrect.webp";
+const DOUBLOON_IMG = "images/tokens/doubloon.webp";
 const SPELLS = waywardSpells;
 const ingredientOfCard = (id) => waywardIngredients[getCard(id)?.key] || null;
 const ingredientsOf = (player) =>
@@ -6320,6 +6328,25 @@ function onResultAction() {
   opacity: 0.8;
 }
 
+.game-coins img {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+}
+
+.game-resurrect-icon {
+  width: 30px;
+  height: auto;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.85));
+}
+
+.game-resurrect-off img {
+  width: 14px;
+  height: auto;
+  vertical-align: -2px;
+  opacity: 0.85;
+}
+
 .game-rage.is-ready {
   border-color: #f97316;
   background: linear-gradient(180deg, #7c2d12, #431407);
@@ -6671,6 +6698,37 @@ function onResultAction() {
 .game-track-token {
   width: 14px;
   height: auto;
+}
+
+.game-sidekick.game-tracks {
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  padding: 6px 8px;
+}
+
+.game-tracks .game-track-token {
+  width: 12px;
+}
+
+.game-tracks .game-track-token.is-spent {
+  opacity: 0.2;
+  filter: grayscale(1);
+}
+
+@media (max-width: 767px) {
+  .game-sidekick.game-kids {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 2px;
+  }
+
+  .game-kids .game-sidekick-name {
+    flex-basis: 100%;
+    text-align: center;
+  }
 }
 
 .game-ruse-token {
@@ -7461,7 +7519,8 @@ function onResultAction() {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px 14px;
-  margin-bottom: 12px;
+  grid-column: 1 / -1;
+  grid-row: 1;
 }
 
 .game-bar .game-banner {
@@ -7484,17 +7543,17 @@ function onResultAction() {
 
 .game-layout .slot-p1 {
   grid-column: 1;
-  grid-row: 1;
+  grid-row: 2;
 }
 
 .game-layout .slot-p2 {
   grid-column: 3;
-  grid-row: 1;
+  grid-row: 2;
 }
 
 .game-center {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 2;
   min-width: 0;
 }
 
@@ -7513,9 +7572,13 @@ function onResultAction() {
     grid-row: 1;
   }
 
+  .game-bar {
+    grid-row: 2;
+  }
+
   .game-center {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: 3;
   }
 }
 

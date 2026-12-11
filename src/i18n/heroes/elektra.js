@@ -16,9 +16,9 @@ export const elektraText = {
     gameDormant: "Off the board",
     gameResurrected: "Resurrected",
     gameFirstLife: "First life",
-    gameFirstLifeSub: "Resurrected effects are off",
+    gameFirstLifeSub: "Effects",
+    gameFirstLifeSubEnd: "are off",
     gameDormantSub: "Returns at the start of the next turn",
-    gameResurrectedSub: "Resurrected effects are on",
   },
   ua: {
     logElektraFall:
@@ -36,8 +36,8 @@ export const elektraText = {
     gameDormant: "Поза полем",
     gameResurrected: "Воскресла",
     gameFirstLife: "Перше життя",
-    gameFirstLifeSub: "Ефекти «Воскресла» не діють",
+    gameFirstLifeSub: "Ефекти",
+    gameFirstLifeSubEnd: "не діють",
     gameDormantSub: "Повернеться на початку наступного ходу",
-    gameResurrectedSub: "Ефекти «Воскресла» діють",
   },
 };

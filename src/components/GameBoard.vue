@@ -67,7 +67,7 @@
         :key="player"
       >
         <circle
-          v-if="players[player]"
+          v-if="players[player] && byId.has(players[player].space)"
           :cx="byId.get(players[player].space).x"
           :cy="byId.get(players[player].space).y"
           r="38"
@@ -75,7 +75,7 @@
       </clipPath>
       <template v-for="player in ['p1', 'p2']" :key="'kc-' + player">
         <clipPath
-          v-for="kid in players[player] ? players[player].sidekicks : []"
+          v-for="kid in visibleKids(player)"
           :id="`kid-${player}-${kid.id}`"
           :key="kid.id"
         >
@@ -184,7 +184,7 @@
       v-for="id in fog"
       :key="'fog-' + id"
       class="board-fog"
-      :transform="`translate(${byId.get(id).x} ${byId.get(id).y})`"
+      :transform="`translate(${byId.get(id)?.x ?? 0} ${byId.get(id)?.y ?? 0})`"
     >
       <g v-for="(wisp, i) in fogWisps" :key="i" :transform="wisp.t">
         <use
@@ -197,7 +197,12 @@
 
     <g v-for="player in ['p1', 'p2']" :key="player">
       <g
-        v-if="players[player] && !players[player].hidden && !hideHeroes"
+        v-if="
+          players[player] &&
+          !players[player].hidden &&
+          byId.has(players[player].space) &&
+          !hideHeroes
+        "
         class="board-hero"
         :transform="heroScale(player)"
         :class="[
@@ -555,7 +560,9 @@ const spot = (player, kid) => {
 };
 
 const visibleKids = (player) =>
-  (props.players[player]?.sidekicks || []).filter((kid) => !kid.unplaced);
+  (props.players[player]?.sidekicks || []).filter(
+    (kid) => !kid.unplaced && byId.value.has(kid.space),
+  );
 
 const fogWisps = [
   { t: "translate(-34 22) rotate(-8) scale(0.9)", d: "0s" },
