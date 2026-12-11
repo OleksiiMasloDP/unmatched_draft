@@ -1,0 +1,80 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "lagniappe.webp" },
+    { "image": "mississippi_queen.webp" },
+    { "image": "slick_talker.webp" },
+    { "image": "long_shot.webp" }
+  ],
+  "style": {
+    "en": "Brawler / Health management / Two fighters",
+    "ua": "Бійка / Контроль здоров'я / Два бійці"
+  },
+  "features": {
+    "en": [
+      "A brawler who grows stronger when Annie has less health than the opponent, so you choose the moment to open that window",
+      "Lagniappe lets you trade a little health to put Annie just below the opponent and unlock her strongest attacks",
+      "Charlie is a ranged attacker who keeps up pressure while Annie waits for her moment",
+      "Slick Talker swaps the fighters, rescuing either one or pulling Annie into a fight the opponent wanted to have with Charlie",
+      "Mississippi Queen helps survive at very low health long enough to land the finishing blow"
+    ],
+    "ua": [
+      "Бійчиня, яка стає сильнішою, коли в Енні менше здоров'я, ніж у суперника, тож ви самі обираєте момент для цього вікна",
+      "Lagniappe дозволяє обміняти трохи здоров'я, щоб опуститися трохи нижче за суперника і відкрити найсильніші атаки Енні",
+      "Чарлі — стрілець, який тримає тиск, поки Енні чекає свого моменту",
+      "Slick Talker міняє бійців місцями: рятує будь-кого з них або втягує Енні в бій, який суперник хотів провести з Чарлі",
+      "Mississippi Queen допомагає вижити з дуже малим здоров'ям достатньо довго, щоб завдати вирішального удару"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Chasing low health too hard: a stronger attack is worthless if the health you gave up loses you the game",
+      "Opponents who control distance can keep Annie out of the fight for a long time",
+      "Opponents can avoid damaging Annie on purpose and attack Charlie instead, so her bonus never turns on",
+      "Quite a Pair only cancels when you hold a matching pair, so it is not a reliable answer",
+      "Losing Charlie removes your ranged pressure and the positioning tricks that bring Annie into combat"
+    ],
+    "ua": [
+      "Надмірна гонитва за низьким здоров'ям: сильніша атака нічого не варта, якщо віддане здоров'я коштує вам гри",
+      "Суперники, які контролюють дистанцію, можуть довго не пускати Енні в бій",
+      "Суперник може навмисно не бити Енні й атакувати Чарлі, щоб її бонус так і не ввімкнувся",
+      "Quite a Pair скасовує ефект лише за наявності пари однакових карт, тож це ненадійна відповідь",
+      "Втрата Чарлі позбавляє вас тиску на відстані та трюків із позицією, які втягують Енні в бій"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Aim for a well-timed moment with less health than the opponent, not a whole game spent near defeat; keep the health totals close and survivable",
+      "Lead with Lagniappe when the opponent avoids damaging Annie; check the health gap first and spend only as much life as you need to get just below them",
+      "Use the attack window while it is open, because damaging the opponent can close it again",
+      "Save Mississippi Queen for very low health and a realistic finish next turn; against extra attacks, defend the first dangerous one with it and check the opponent's defensive damage before planning your finisher",
+      "Hold Slick Talker for rescuing a fighter, punishing an opponent who attacks Charlie, or reaching ranged opponents who keep Annie away; check where Annie ends up after the swap",
+      "Give Long Shot to Charlie when he can attack from a distance, or keep it as a defense against ranged attacks; Annie can attack with it too when her health makes it stronger",
+      "Attack with Bottom Dealing through Charlie when Annie's own attacks are weak right now, but watch out for Feint and other cancels",
+      "Use The Turn and the River to refill your hand when Charlie defends; it is a card source, not a sturdy block",
+      "Play Quite a Pair only when the opponent's effect is worth cancelling, since it reveals your hand",
+      "Set up Better Together so both fighters are positioned to share the healing, and keep it inside your health plan",
+      "Use Keep Your Hands to Yourself either to defend or to attack, depending on whether Annie has her health bonus at that moment",
+      "Look for fragile 1-health sidekicks with Striking Beauty, and attack when Annie's lower health gives you a better chance to win the combat",
+      "Count A Few More Pearls' direct damage only against fighters actually next to Annie",
+      "Use Captain's Orders to move both fighters at once and plan both destinations together while Charlie is still alive"
+    ],
+    "ua": [
+      "Прагніть до вчасного моменту з меншим здоров'ям, ніж у суперника, а не до цілої гри на межі поразки; тримайте здоров'я близьким і безпечним",
+      "Починайте з Lagniappe, коли суперник уникає шкоди по Енні; спершу порахуйте різницю і віддавайте рівно стільки здоров'я, щоб опуститися трохи нижче за нього",
+      "Користуйтеся вікном для атаки, поки воно відкрите, бо шкода по супернику може знову його закрити",
+      "Бережіть Mississippi Queen для дуже малого здоров'я і реального добивання на наступному ході; проти додаткових атак захищайтеся нею від першої небезпечної і перевірте шкоду від захисту суперника перед добиванням",
+      "Тримайте Slick Talker, щоб врятувати бійця, покарати суперника за атаку на Чарлі або дістатися до стрільців, які тримають Енні на відстані; перевірте, де Енні опиниться після обміну",
+      "Віддавайте Long Shot Чарлі, коли він може атакувати здалеку, або тримайте її як захист від атак на відстані; Енні теж може нею атакувати, коли здоров'я робить атаку сильнішою",
+      "Атакуйте Bottom Dealing через Чарлі, коли власні атаки Енні зараз слабкі, але остерігайтеся Feint та інших скасувань",
+      "Грайте The Turn and the River, щоб поповнити руку, коли захищається Чарлі; це джерело карт, а не міцний захист",
+      "Грайте Quite a Pair лише тоді, коли ефект суперника справді варто скасувати, бо вона розкриває вашу руку",
+      "Готуйте Better Together так, щоб обидва бійці отримали лікування, і вписуйте її у свій план здоров'я",
+      "Використовуйте Keep Your Hands to Yourself і для захисту, і для атаки — залежно від того, чи діє зараз бонус Енні",
+      "Шукайте крихких помічників з 1 здоров'ям для Striking Beauty і атакуйте, коли менше здоров'я Енні підвищує шанс виграти бій",
+      "Рахуйте пряму шкоду A Few More Pearls лише по бійцях, які справді стоять поруч з Енні",
+      "Використовуйте Captain's Orders, щоб перемістити обох бійців одразу, і плануйте обидві точки разом, поки Чарлі живий"
+    ]
+  },
+  "matchups": {}
+}

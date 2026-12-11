@@ -4305,6 +4305,25 @@
     { "a": "Angel", "b": "Spike", "winrate_a": 40 },
     { "a": "Angel", "b": "Deadpool", "winrate_a": 36 },
     { "a": "Angel", "b": "Dr. Jekyll & Mr. Hyde", "winrate_a": 27 },
-    { "a": "Angel", "b": "Buffy", "winrate_a": 21 }
+    { "a": "Angel", "b": "Buffy", "winrate_a": 21 },
+
+    { "a": "Annie Christmas", "b": "Winter Soldier", "winrate_a": 87 },
+    { "a": "Annie Christmas", "b": "Spider-Man", "winrate_a": 79 },
+    { "a": "Annie Christmas", "b": "Hamlet", "winrate_a": 72 },
+    { "a": "Annie Christmas", "b": "Ghost Rider", "winrate_a": 65 },
+    { "a": "Annie Christmas", "b": "William Shakespeare", "winrate_a": 64 },
+    { "a": "Annie Christmas", "b": "Bloody Mary", "winrate_a": 62 },
+    { "a": "Annie Christmas", "b": "T-Rex", "winrate_a": 62 },
+    { "a": "Annie Christmas", "b": "Cloak & Dagger", "winrate_a": 60 },
+    { "a": "Annie Christmas", "b": "Beowulf", "winrate_a": 58 },
+    { "a": "Annie Christmas", "b": "Loki", "winrate_a": 56 },
+    { "a": "Annie Christmas", "b": "Bigfoot", "winrate_a": 51 },
+    { "a": "Annie Christmas", "b": "Krang", "winrate_a": 44 },
+    { "a": "Annie Christmas", "b": "Invisible Man", "winrate_a": 41 },
+    { "a": "Annie Christmas", "b": "Ciri", "winrate_a": 41 },
+    { "a": "Annie Christmas", "b": "Raphael", "winrate_a": 40 },
+    { "a": "Annie Christmas", "b": "Medusa", "winrate_a": 30 },
+    { "a": "Annie Christmas", "b": "Sherlock Holmes", "winrate_a": 24 },
+    { "a": "Annie Christmas", "b": "Blackbeard", "winrate_a": 19 }
   ]
 }
