@@ -2867,10 +2867,23 @@ export function useBot(options = {}) {
     }
   };
 
+  const lastGuard = (bot, available) => {
+    if (inSim || weightsOf(bot).lastGuard === false) return;
+    if (game.actions > 1 || !available.attack || !available.maneuver) return;
+    const hand = handOf(bot);
+    if (hand.filter(fitDefense).length > 1) return;
+    const theirs = heroOf(other(bot));
+    if (theirs && theirs.hp <= 3) return;
+    const pressing = hand.length > handOf(other(bot)).length;
+    if (pressing) available.maneuver = false;
+    else available.attack = false;
+  };
+
   const act = (bot) => {
     if (!inSim) planned = null;
     const available = { ...engine.availableActions(true) };
     heroGate(bot, available);
+    lastGuard(bot, available);
     if (
       !inSim &&
       weightsOf(bot).fatigueGuard !== false &&
