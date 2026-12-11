@@ -253,6 +253,34 @@ begin
 end;
 $$;
 
+create or replace function public.ranked_void(p_match text, p_foe uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  m public.ranked_matches;
+begin
+  if me is null or p_foe is null or me = p_foe then
+    raise exception 'bad-void';
+  end if;
+  insert into public.ranked_matches (id, p1, p2)
+    values (p_match, least(me, p_foe), greatest(me, p_foe))
+    on conflict (id) do nothing;
+  select * into m from public.ranked_matches where id = p_match for update;
+  if not (me in (m.p1, m.p2) and p_foe in (m.p1, m.p2)) then
+    raise exception 'bad-match';
+  end if;
+  if m.status = 'pending' then
+    update public.ranked_matches set status = 'void' where id = m.id;
+    m.status := 'void';
+  end if;
+  return public.ranked_view(m, me);
+end;
+$$;
+
 create or replace function public.ranked_today(p_foe uuid)
 returns integer
 language sql
@@ -332,6 +360,7 @@ grant execute on function public.report_ranked(text, uuid, boolean, text) to aut
 grant execute on function public.ranked_result(text) to authenticated;
 grant execute on function public.ranked_today(uuid) to authenticated;
 grant execute on function public.ranked_claim(text) to authenticated;
+grant execute on function public.ranked_void(text, uuid) to authenticated;
 grant execute on function public.close_season(text) to anon, authenticated;
 
 do $$

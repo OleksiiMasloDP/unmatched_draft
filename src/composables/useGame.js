@@ -7669,6 +7669,18 @@ function applySurrender(player) {
   syncOut();
 }
 
+function applyConcede(loser) {
+  if (["setup", "over"].includes(game.phase) || !loser) return;
+  setOver(other(loser));
+  persistAfter();
+  syncOut();
+}
+
+function concede(loser) {
+  if (net.isGuest.value) send({ type: "concede" });
+  else applyConcede(loser);
+}
+
 function surrender(player) {
   if (net.isGuest.value) send({ type: "surrender" });
   else applySurrender(net.isHost.value ? "p1" : player);
@@ -8423,6 +8435,7 @@ net.on("game:cmd", (message) => {
   if (message.type === "answer") applyAnswer(message.answer, "p2");
   else if (message.type === "deck") setLobbyDeck("p2", message.deck);
   else if (message.type === "surrender") applySurrender("p2");
+  else if (message.type === "concede") applyConcede("p2");
   else if (message.type === "startPick") applyStartPick("p2", message.spaceId);
   else if (message.type === "kidPick") applyKidPick("p2", message.name);
   else if (message.type === "gearPick") applyGearPick("p2", message.keys);
@@ -8491,6 +8504,7 @@ export function useGame() {
     doSkipFree,
     doUndo,
     surrender,
+    concede,
     availableActions,
     heroOf: (player) => (pl(player) ? hero(player) : null),
     other,

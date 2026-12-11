@@ -36,6 +36,14 @@ export async function reportRanked({ matchId, foeId, win, nick }) {
   return result;
 }
 
+export async function voidRanked(matchId, foeId) {
+  try {
+    await call("ranked_void", { p_match: matchId, p_foe: foeId });
+  } catch {
+    return;
+  }
+}
+
 export async function rankedToday(foeId) {
   try {
     return Number(await call("ranked_today", { p_foe: foeId })) || 0;

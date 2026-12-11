@@ -68,6 +68,16 @@
     </RankedDraft>
 
     <GameResult
+      v-if="voidShown"
+      mode="loss"
+      :title="rankedL.voidTitle"
+      :kicker="rankedL.kicker"
+      :subtitle="rankedL.voided"
+      :close-label="t('gameClose')"
+      @close="voidShown = false"
+    />
+
+    <GameResult
       v-if="forfeitResult"
       mode="win"
       :title="t('gameVictory')"
@@ -78,6 +88,14 @@
       :close-label="t('gameClose')"
       @close="closeForfeit"
     />
+
+    <div
+      v-if="afkFlash && game.phase === 'play'"
+      class="game-afk-note"
+      :class="{ last: afkFlash >= 3 }"
+    >
+      {{ rankedL.afkMove.replace("{n}", afkFlash).replaceAll("{of}", 4) }}
+    </div>
 
     <div v-if="leaveLeft !== null" class="game-leave-note">
       <span class="game-reconnect-spin" />
@@ -1736,7 +1754,7 @@
         :title="resultTitle"
         :kicker="resultKicker"
         :subtitle="resultSubtitle"
-        :note="betNote"
+        :note="afkNote || betNote"
         :rated="ratedNote"
         :hero-name="heroOf(game.winner).name"
         :image="heroOf(game.winner).image"
@@ -3278,6 +3296,7 @@ import {
   joinAsGuest,
   restoreDraft,
   savedDraftCode,
+  draftVoided,
   startDraft,
   stopDraft,
   stopRemote,
@@ -3285,6 +3304,7 @@ import {
 } from "../../composables/useRankedDraft";
 import { deckForHero, LEAVE_SECONDS } from "../../profile/rankedFormat";
 import { rankedText } from "../../profile/rankedText";
+import { serverRanked, voidRanked } from "../../profile/rankedServer";
 import { heroImage } from "../../profile/profileStore";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
@@ -3335,6 +3355,7 @@ const {
   setBot,
   liveValue,
   startRankedGame,
+  concede,
 } = useGame();
 if (!props.coach && !props.resultLabel) resumeSaved();
 
@@ -3416,6 +3437,8 @@ const {
   rankedLive,
   rankedBlocked,
   onEvent,
+  send: sendOnline,
+  on: onOnline,
 } = useOnline();
 const boostOpen = ref(false);
 const tossDone = ref(false);
@@ -4204,8 +4227,61 @@ watch(
   { immediate: true },
 );
 
+const AFK_LIMIT = 4;
+const afkStreak = ref(0);
+const afkFlash = ref(0);
+const afkLost = ref("");
+let humanTouched = false;
+let afkFlashTimer = null;
+
+const markHuman = (event) => {
+  if (event.target?.closest?.(".game-chat, .chat-panel")) return;
+  if (clockMine.value) humanTouched = true;
+};
+document.addEventListener("pointerdown", markHuman, true);
+onBeforeUnmount(() => {
+  document.removeEventListener("pointerdown", markHuman, true);
+  clearTimeout(afkFlashTimer);
+});
+
+watch(clockKey, () => {
+  if (humanTouched) afkStreak.value = 0;
+  humanTouched = false;
+});
+
+watch(
+  () => game.phase,
+  (phase) => {
+    if (phase === "setup") {
+      afkStreak.value = 0;
+      afkLost.value = "";
+    }
+  },
+);
+
+const offAfk = onOnline("rk:afk", () => {
+  afkLost.value = "foe";
+});
+onBeforeUnmount(offAfk);
+
+function afkStep() {
+  afkStreak.value += 1;
+  afkFlash.value = afkStreak.value;
+  clearTimeout(afkFlashTimer);
+  afkFlashTimer = setTimeout(() => {
+    afkFlash.value = 0;
+  }, 5000);
+  if (afkStreak.value < AFK_LIMIT) return false;
+  const me = meSeat.value;
+  afkLost.value = "me";
+  if (online.value) sendOnline("rk:afk");
+  concede(me);
+  return true;
+}
+
 function autoMove() {
   const me = meSeat.value;
+  if (game.phase === "play" && afkStep()) return;
   if (game.phase === "mulligan" && game.mulligan?.reveal) {
     continueMulligan();
     return;
@@ -4241,6 +4317,25 @@ const clockTimer = setInterval(() => {
 }, 500);
 onBeforeUnmount(() => clearInterval(clockTimer));
 
+const afkNote = computed(() => {
+  if (game.phase !== "over") return "";
+  if (afkLost.value === "me") return rankedL.value.afkLostMe;
+  if (afkLost.value === "foe") return rankedL.value.afkLostFoe;
+  return "";
+});
+
+const voidShown = ref(false);
+watch(draftVoided, (voided) => {
+  if (!voided) return;
+  const matchId = draft.matchId;
+  const foeId = rivalInfo.value?.id || "";
+  if (serverRanked && matchId && foeId) voidRanked(matchId, foeId);
+  stopDraft();
+  draftVoided.value = false;
+  voidShown.value = true;
+  if (netState.role) leaveRoom();
+});
+
 const leaveLeft = ref(null);
 const forfeitResult = ref(false);
 const forfeitImage = ref("");
@@ -4272,8 +4367,8 @@ function claimForfeit() {
   const me = meSeat.value;
   const foe = me === "p1" ? "p2" : "p1";
   const demo = draft.demo || game.match?.demo;
-  if (game.phase === "play" && (isHost.value || demo)) {
-    surrender(foe);
+  if (game.phase !== "setup" && (isHost.value || demo)) {
+    concede(foe);
     return;
   }
   const info = rivalInfo.value || {};
@@ -5545,7 +5640,8 @@ function onSurrender() {
   surrenderOpen.value = false;
   boostOpen.value = false;
   selection.value = [];
-  surrender(viewer.value);
+  if (game.match?.ranked || game.match?.demo) concede(viewer.value);
+  else surrender(viewer.value);
 }
 
 function onNewGame() {
@@ -5867,6 +5963,30 @@ function onResultAction() {
   color: #f87171;
 }
 
+.game-afk-note {
+  position: fixed;
+  left: 50%;
+  top: 52px;
+  z-index: 2500;
+  max-width: min(92vw, 520px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  transform: translateX(-50%);
+  background: rgba(30, 20, 6, 0.95);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  color: #fde68a;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.game-afk-note.last {
+  border-color: #ef4444;
+  background: rgba(60, 10, 10, 0.95);
+  color: #fecaca;
+}
+
 .game-leave-note {
   display: flex;
   align-items: center;
@@ -5883,6 +6003,7 @@ function onResultAction() {
 .game-sim-leave {
   margin-top: 12px;
   width: 100%;
+  font-size: 11px;
 }
 
 .gs-ranked-note {

@@ -34,6 +34,13 @@ export const rankedText = {
     verbOrder: "Choose:",
     roleMap: "Picks the map",
     clockMine: "Your move",
+    afkMove:
+      "Time ran out: the bot made a move for you ({n}/{of}). {of} in a row is a loss.",
+    afkLostMe: "Loss: the bot played for you 4 times in a row.",
+    afkLostFoe: "Win: the bot played for the rival 4 times in a row.",
+    voidTitle: "Match cancelled",
+    voided:
+      "Match cancelled: the rival's revealed choice did not match what they locked in. Rating is unchanged.",
     clockFoe: "Rival's move",
     foul: "The rival's revealed choice does not match what they locked in. Report this game.",
     roleOrder: "Picks who moves first",
@@ -121,6 +128,13 @@ export const rankedText = {
     verbOrder: "Обрати:",
     roleMap: "Обирає мапу",
     clockMine: "Ваш хід",
+    afkMove:
+      "Час вийшов: бот зробив хід за вас ({n}/{of}). {of} поспіль — поразка.",
+    afkLostMe: "Поразка: бот зіграв за вас 4 ходи поспіль.",
+    afkLostFoe: "Перемога: за суперника 4 ходи поспіль грав бот.",
+    voidTitle: "Матч скасовано",
+    voided:
+      "Матч скасовано: відкритий вибір суперника не збігся з зафіксованим. Рейтинг не змінюється.",
     clockFoe: "Хід суперника",
     foul: "Відкритий вибір суперника не збігається з тим, що він зафіксував. Повідомте про цю гру.",
     roleOrder: "Обирає, хто ходить першим",

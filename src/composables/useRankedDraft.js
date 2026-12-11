@@ -48,6 +48,7 @@ export const draftDeadline = ref(0);
 export const draftSeat = ref("p1");
 export const demoRequest = ref(null);
 export const draftFoul = ref(false);
+export const draftVoided = ref(false);
 
 const net = useOnline();
 let hostMode = false;
@@ -409,6 +410,7 @@ export function startDraft({ demo = false, matchId, done, bot = null }) {
   hostMode = true;
   draftSeat.value = "p1";
   draftFoul.value = false;
+  draftVoided.value = false;
   onDone = done || null;
   foeBot = bot ? () => bot(draft) : null;
   startTicker();
@@ -476,7 +478,11 @@ const checkProof = async () => {
   const { id, salt } = draft.proof.p1;
   const commit = foeCommit;
   foeCommit = "";
-  if ((await digest(id, salt)) !== commit) draftFoul.value = true;
+  if ((await digest(id, salt)) !== commit) {
+    draftFoul.value = true;
+    draftVoided.value = true;
+    net.send("rd:void");
+  }
 };
 
 export async function act(cmd) {
@@ -511,6 +517,7 @@ export function joinAsGuest() {
   hostMode = false;
   draftSeat.value = "p2";
   draftFoul.value = false;
+  draftVoided.value = false;
   net.send("rd:sync");
 }
 
@@ -532,6 +539,10 @@ net.on("rd:view", (view) => {
   draftDeadline.value = view.left ? Date.now() + view.left : 0;
   tryReveal();
   if (view.phase.startsWith("reveal-")) checkProof();
+});
+
+net.on("rd:void", () => {
+  if (draft.active) draftVoided.value = true;
 });
 
 net.on("rd:stop", () => {

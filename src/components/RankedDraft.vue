@@ -15,7 +15,7 @@
           :key="step"
           :class="{ on: stepIndex === index, done: stepIndex > index }"
         >
-          <i>{{ index + 1 }}</i>{{ L.steps[step] }}
+          <i>{{ index + 1 }}</i><span>{{ L.steps[step] }}</span>
         </li>
       </ol>
     </header>
@@ -1172,11 +1172,205 @@ const logLine = (line) =>
 
   .rd-center {
     grid-column: 1 / -1;
+  }
+
+  .rd-side {
     order: -1;
   }
 
   .rd-fighter img {
     width: 130px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rd {
+    margin: 0 -6px 16px;
+    padding: 12px 10px;
+    border-radius: 14px;
+  }
+
+  .rd-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .rd-head h1 {
+    font-size: 1.45rem;
+  }
+
+  .rd-steps {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rd-steps li {
+    flex: none;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .rd-steps li:not(.on) span {
+    display: none;
+  }
+
+  .rd-board {
+    gap: 8px;
+  }
+
+  .rd-side {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .rd-who {
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .rd-who img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rd-who b {
+    max-width: 80px;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rd-who small {
+    font-size: 11px;
+  }
+
+  .rd-roll {
+    font-size: 12px;
+  }
+
+  .rd-roles {
+    margin: 0 0 6px;
+  }
+
+  .rd-roles span {
+    font-size: 10px;
+  }
+
+  .rd-slots {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .rd-slot {
+    height: auto;
+    aspect-ratio: 1;
+    padding: 2px;
+    border-radius: 8px;
+  }
+
+  .rd-slot img {
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+  }
+
+  .rd-slot span {
+    display: none;
+  }
+
+  .rd-wait,
+  .rd-ready {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+
+  .rd-center {
+    padding: 10px;
+  }
+
+  .rd-banner {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .rd-banner > div:first-child {
+    min-width: 0;
+  }
+
+  .rd-banner b {
+    font-size: 1.05rem;
+  }
+
+  .rd-banner span {
+    font-size: 12px;
+  }
+
+  .rd-timer {
+    width: 40px;
+    height: 40px;
+  }
+
+  .rd-pool {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .rd-hero {
+    border-radius: 9px;
+  }
+
+  .rd-hero span {
+    padding: 3px 2px 4px;
+    font-size: 10px;
+  }
+
+  .rd-choice {
+    gap: 8px;
+  }
+
+  .rd-big {
+    width: calc(50% - 4px);
+  }
+
+  .rd-big span {
+    font-size: 13px;
+  }
+
+  .rd-duel {
+    gap: 10px;
+  }
+
+  .rd-fighter img {
+    width: 110px;
+  }
+
+  .rd-vs {
+    font-size: 1.4rem;
+  }
+
+  .rd-orderpick {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rd-confirm {
+    flex-wrap: wrap;
+  }
+
+  .rd-confirm span {
+    flex-basis: calc(100% - 50px);
+  }
+
+  .rd-confirm .rd-btn {
+    flex: 1;
+    padding: 10px;
+  }
+
+  .rd-log {
+    max-height: 110px;
   }
 }
 
