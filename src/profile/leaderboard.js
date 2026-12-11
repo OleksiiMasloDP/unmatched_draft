@@ -22,7 +22,7 @@ import {
 } from "./rating.js";
 import { fakeData } from "./fakeData.js";
 import { profile, heroKeys } from "./profileStore.js";
-import { buildAchievements, levelOf } from "./achievements.js";
+import { achievementDefs, buildAchievements, levelOf } from "./achievements.js";
 import { tabletop } from "./tabletop.js";
 import { buildCard, buildStatsData } from "./publicProfile.js";
 
@@ -240,7 +240,7 @@ const demoRows = () =>
       avatar: heroKeys[index % heroKeys.length],
       title: "duelist",
       level: 1 + Math.floor(wins / 8),
-      ach: Math.min(30, Math.floor(wins / 5)),
+      ach: Math.min(achievementDefs.length, Math.floor(wins / 3)),
       stats,
       heroes,
       card: demoCard(index, stats, heroes, 1 + Math.floor(wins / 8)),

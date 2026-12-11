@@ -5,6 +5,7 @@ import { portraitUrls } from "../components/authAssets.js";
 import "./cardArt.css";
 import { artFrames } from "./cardArt.js";
 import { libFrames } from "./libFrames/index.js";
+import { migrateShowcase } from "./achievements.js";
 
 const prefix = "profile:";
 const MAIN_KEY = "unmatched_profile";
@@ -133,7 +134,7 @@ const defaults = (account) => ({
   title: "newcomer",
   bio: "",
   favHero: "sinbad",
-  showcase: ["firstBlood", "explorer", "firstRun"],
+  showcase: ["win1", "heroes5", "run1"],
   avatarImg: "",
   bannerImg: "",
   cardImg: "",
@@ -190,6 +191,7 @@ const load = (account) => {
     delete saved.owner;
   }
   Object.assign(profile, base, saved || {});
+  profile.showcase = migrateShowcase(profile.showcase);
   delete profile.cardArt;
   if (!cardFrames.some((item) => item.id === profile.cardFrame))
     profile.cardFrame = base.cardFrame;

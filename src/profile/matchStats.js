@@ -13,6 +13,7 @@ import {
   rollSeason,
 } from "./rating.js";
 import { loadRatingOf, reportRanked, serverRanked } from "./rankedServer.js";
+import { rememberAchievements } from "./achievements.js";
 
 const prefix = "matchstats:";
 const STORE_KEY = "unmatched_matchstats";
@@ -49,6 +50,7 @@ export const empty = () => ({
   rogueSplit: true,
   botSplit: true,
   xpBonus: 0,
+  achBest: {},
   rating: emptyRating(),
   history: [],
 });
@@ -272,6 +274,7 @@ registerSyncable({
 
 function save() {
   if (!loadedFor || fakeData) return;
+  rememberAchievements(matchStats);
   try {
     localStorage.setItem(
       STORE_KEY,

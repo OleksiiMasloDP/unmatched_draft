@@ -87,7 +87,7 @@
                 :metal="metals[item.rarity]"
                 size="34px"
               />
-              <b>{{ L.ach[item.id].name }}</b>
+              <b>{{ achName(item, lang) }}</b>
             </div>
           </div>
         </section>
@@ -113,7 +113,7 @@ import {
 } from "../../profile/leaderboard";
 import { heroImage } from "../../profile/profileStore";
 import { profileDict } from "../../profile/profileDict";
-import { buildAchievements } from "../../profile/achievements";
+import { achName, buildAchievements } from "../../profile/achievements";
 import { empty } from "../../profile/matchStats";
 import { mainTotals } from "../../profile/publicProfile";
 

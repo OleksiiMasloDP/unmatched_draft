@@ -188,7 +188,7 @@
                       :metal="metalOf(item.rarity)"
                       size="38px"
                     />
-                    <b>{{ L.ach[item.id].name }}</b>
+                    <b>{{ achName(item, lang) }}</b>
                   </div>
                 </div>
               </div>
@@ -288,9 +288,28 @@
                 achievements.length
               }}
             </h2>
+            <div class="pf-filters pf-ach-cats">
+              <button
+                v-for="cat in achTabs"
+                :key="cat"
+                type="button"
+                class="pf-chip"
+                :class="{ on: achCat === cat }"
+                @click="achCat = cat"
+              >
+                {{
+                  cat === "all"
+                    ? L.ach.all
+                    : cat === "done"
+                      ? L.ach.done
+                      : catName(cat, lang)
+                }}
+                · {{ catCount(cat) }}
+              </button>
+            </div>
             <div class="pf-ach">
               <div
-                v-for="item in achievements"
+                v-for="item in shownAchievements"
                 :key="item.id"
                 class="pf-ach-item"
                 :class="['r-' + item.rarity, { dim: !item.done }]"
@@ -301,8 +320,8 @@
                   size="44px"
                 />
                 <div class="pf-ach-text">
-                  <b>{{ L.ach[item.id].name }}</b>
-                  <span>{{ L.ach[item.id].text }}</span>
+                  <b>{{ achName(item, lang) }}</b>
+                  <span>{{ achText(item, lang) }}</span>
                   <div class="pf-bar">
                     <i
                       :style="{
@@ -312,7 +331,11 @@
                   </div>
                   <small
                     >{{ item.progress }}/{{ item.goal }} ·
-                    {{ L.rarity[item.rarity] }}</small
+                    {{ L.rarity[item.rarity] }} · {{ item.xp }} XP<template
+                      v-if="!item.tracked"
+                    >
+                      · {{ L.ach.soon }}</template
+                    ></small
                   >
                 </div>
               </div>
@@ -557,7 +580,7 @@
                         :class="{ on: profile.showcase.includes(item.id) }"
                         @click="toggleShowcase(item.id)"
                       >
-                        {{ L.ach[item.id].name }}
+                        {{ achName(item, lang) }}
                       </button>
                     </div>
                     <label class="pf-check"
@@ -621,9 +644,13 @@ import {
 } from "../../profile/tabletop";
 import {
   MAX_LEVEL,
-  achievementXp,
+  achName,
+  achText,
+  achXpRange,
+  achievementCats,
   botGameXp,
   buildAchievements,
+  catName,
   levelOf,
   rogueRunXp,
 } from "../../profile/achievements";
@@ -688,7 +715,7 @@ const xpRows = computed(() => {
     { label: X.pack, value: "1.6 / 0.6 XP" },
     { label: X.bot, value: `${botGameXp} XP` },
     { label: X.run, value: `${rogueRunXp} XP` },
-    { label: X.ach, value: `${achievementXp} XP` },
+    { label: X.ach, value: `${achXpRange().join("–")} XP` },
     { label: X.cap, value: String(MAX_LEVEL) },
   ];
 });
@@ -705,6 +732,17 @@ const winrate = computed(() =>
 );
 const doneCount = computed(
   () => achievements.value.filter((item) => item.done).length,
+);
+const achTabs = ["all", "done", ...achievementCats];
+const achCat = ref("all");
+const inCat = (item, cat) =>
+  cat === "all" || (cat === "done" ? item.done : item.cat === cat);
+const catCount = (cat) =>
+  cat === "all" || cat === "done"
+    ? achievements.value.filter((item) => inCat(item, cat)).length
+    : `${achievements.value.filter((item) => item.cat === cat && item.done).length}/${achievements.value.filter((item) => item.cat === cat).length}`;
+const shownAchievements = computed(() =>
+  achievements.value.filter((item) => inCat(item, achCat.value)),
 );
 const battlesOf = (mode) => history.value.filter((row) => row.mode === mode);
 const showcaseItems = computed(() =>
