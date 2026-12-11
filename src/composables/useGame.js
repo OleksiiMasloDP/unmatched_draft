@@ -168,6 +168,9 @@ function resetTurnFlags() {
   turnFlags.noGain = { p1: false, p2: false };
   turnFlags.heroAttacked = { p1: false, p2: false };
   turnFlags.paths = { p1: [], p2: [] };
+  for (const player of ["p1", "p2"]) {
+    if (game.players?.[player]) game.players[player].paths = 0;
+  }
   turnFlags.wish4 = { p1: false, p2: false };
   turnFlags.bonusSrc = { p1: [], p2: [] };
   turnFlags.combatDealt = { p1: 0, p2: 0 };

@@ -965,6 +965,20 @@
               <span class="game-sidekick-name">{{ t("gameHammerCount") }}</span>
               <span class="game-sidekick-hp">{{ hammerCount(player) }}</span>
             </div>
+            <div
+              class="game-sidekick game-paths"
+              :class="{ 'is-done': pathCount(player) >= 4 }"
+            >
+              <img
+                class="game-track-token"
+                :src="'images/tokens/track.webp'"
+                alt=""
+              />
+              <span class="game-sidekick-name">{{ t("gamePathCount") }}</span>
+              <span class="game-sidekick-hp"
+                >{{ Math.min(pathCount(player), 4) }}/4</span
+              >
+            </div>
           </div>
           <button
             v-else-if="heroOf(player).id === 'deadpool'"
@@ -3903,6 +3917,10 @@ function onBoardSelect(space) {
   if (game.phase === "startpick") pickStart(space, startPickTurn.value);
   else if (placingKid.value) kidPending.value = space;
   else answerPrompt(space);
+}
+
+function pathCount(player) {
+  return game.players[player].paths || 0;
 }
 
 function tracksLeft(player) {
@@ -7505,6 +7523,19 @@ function onResultAction() {
   gap: 3px;
   width: 100%;
   padding: 6px 8px;
+}
+
+.game-paths {
+  gap: 6px;
+}
+
+.game-paths.is-done {
+  border-color: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
+}
+
+.game-paths.is-done .game-sidekick-hp {
+  color: #facc15;
 }
 
 .game-tracks .game-track-token {

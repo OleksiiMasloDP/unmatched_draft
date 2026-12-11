@@ -1,6 +1,7 @@
 export const johnHenryText = {
   en: {
     gameHammerCount: "Hammers played",
+    gamePathCount: "Paths this turn",
     logTrackPlace: "{player} summons a track token ({n} left)",
     logTrackRemove: "{player} picks up a track token to place it again",
     promptTrackPlace: "Summon a track token in John Henry's zone",
@@ -10,6 +11,7 @@ export const johnHenryText = {
   },
   ua: {
     gameHammerCount: "Зіграно молотів",
+    gamePathCount: "Шляхів за хід",
     logTrackPlace: "{player} призиває жетон колії (лишилось {n})",
     logTrackRemove: "{player} забирає жетон колії, щоб поставити його знову",
     promptTrackPlace: "Призвіть жетон колії в зону John Henry",
