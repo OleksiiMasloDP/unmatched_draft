@@ -226,10 +226,10 @@ const waitText = computed(() =>
 
 .fx-wrap {
   position: fixed;
-  top: 84px;
   right: 16px;
+  bottom: 16px;
   z-index: 1400;
-  width: min(430px, calc(100vw - 24px));
+  width: min(400px, calc(100vw - 24px));
   animation: fx-in 0.3s ease;
 }
 
@@ -273,6 +273,24 @@ const waitText = computed(() =>
 
 .fx-wrap:not(.is-blocking) .fx-dialog {
   max-width: none;
+  max-height: calc(100dvh - 120px);
+}
+
+.fx-wrap:not(.is-blocking) .fx-body {
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.fx-wrap:not(.is-blocking) .fx-card {
+  width: 96px;
+}
+
+.fx-wrap.is-embedded .fx-body {
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+
+.fx-wrap.is-embedded .fx-card {
+  width: 84px;
 }
 
 .fx-dialog.side-p1 {
@@ -300,8 +318,8 @@ const waitText = computed(() =>
 
 @media (max-width: 700px) {
   .fx-wrap:not(.is-blocking):not(.is-embedded) {
-    top: 60px;
     right: 8px;
+    bottom: 8px;
     left: 8px;
     width: auto;
   }
@@ -473,7 +491,7 @@ const waitText = computed(() =>
 @keyframes fx-in {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -523,8 +541,8 @@ const waitText = computed(() =>
   }
 
   .fx-wrap:not(.is-blocking) {
-    top: 70px;
     right: 8px;
+    bottom: 8px;
     left: 8px;
     width: auto;
   }

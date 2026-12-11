@@ -2204,7 +2204,84 @@
                 </template>
               </div>
             </div>
-            <div v-if="combatSteps.length" class="vs-steps">
+            <div v-if="hubStages.length" class="hub-stages">
+              <template v-for="(stage, index) in hubStages" :key="stage.phase">
+                <span v-if="index" class="hub-stage-sep" />
+                <button
+                  type="button"
+                  class="hub-stage"
+                  :class="{
+                    'is-current': stage.phase === hubStage,
+                    'is-done': stage.done,
+                    'is-viewed': stage.phase === shownStage,
+                  }"
+                  @click="viewStage = stage.phase"
+                >
+                  <span class="hub-stage-num">{{ index + 1 }}</span>
+                  {{ t(stage.title) }}
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <div v-if="hubShown && viewCombat && stageNow" class="hub-now">
+            <div
+              v-for="item in stageNow.items"
+              :key="item.id"
+              class="vs-step-item"
+              :class="'is-' + item.player"
+            >
+              <img
+                v-if="item.card?.image"
+                class="vs-step-thumb"
+                :src="item.card.image"
+                :alt="item.card.name"
+                @click="logCardView = item.card"
+              />
+              <div class="vs-step-text">
+                <b>{{ item.card?.name }}</b>
+                <span class="vs-step-owner"> · {{ item.label }}</span>
+                <div v-for="(line, index) in item.lines" :key="index">
+                  {{ line }}
+                </div>
+              </div>
+            </div>
+            <template v-if="stageNow.events">
+              <div v-if="combatEventCards.length" class="hub-event-cards">
+                <div
+                  v-for="item in combatEventCards"
+                  :key="item.id"
+                  class="hub-event-card"
+                  :class="'is-' + item.player"
+                  @click="logCardView = item.card"
+                >
+                  <img :src="item.card.image" :alt="item.card.name" />
+                  <span>{{ item.text }}</span>
+                </div>
+              </div>
+              <ul v-if="combatEventLines.length" class="vs-event-lines">
+                <li
+                  v-for="item in combatEventLines"
+                  :key="item.id"
+                  :class="'is-' + item.type"
+                >
+                  {{ item.text }}
+                </li>
+              </ul>
+            </template>
+          </div>
+
+          <div v-if="hubShown && viewCombat && fxHistoryCount" class="hub-foot">
+            <button
+              type="button"
+              class="hub-history-btn"
+              @click="fxHistoryOpen = !fxHistoryOpen"
+            >
+              <AppIcon name="scroll-unfurled" />
+              {{ t(fxHistoryOpen ? "combatFxHistoryHide" : "combatFxHistory") }}
+              ({{ fxHistoryCount }})
+            </button>
+            <div v-if="fxHistoryOpen" class="vs-steps">
               <div
                 v-for="step in combatSteps"
                 :key="step.phase"
@@ -2233,30 +2310,30 @@
                   </div>
                 </div>
               </div>
-            </div>
-            <div v-if="combatEvents.length" class="vs-reveals">
-              <div class="vs-reveals-label">{{ t("combatEvents") }}</div>
-              <div v-if="combatEventCards.length" class="vs-reveals-row">
-                <div
-                  v-for="item in combatEventCards"
-                  :key="item.id"
-                  class="vs-reveal"
-                  :class="'is-' + item.player"
-                  @click="logCardView = item.card"
-                >
-                  <PackCard :card="item.card" />
-                  <div class="vs-reveal-owner">{{ item.text }}</div>
+              <div v-if="combatEvents.length" class="vs-step">
+                <div class="vs-reveals-label">{{ t("combatEvents") }}</div>
+                <div v-if="combatEventCards.length" class="hub-event-cards">
+                  <div
+                    v-for="item in combatEventCards"
+                    :key="item.id"
+                    class="hub-event-card"
+                    :class="'is-' + item.player"
+                    @click="logCardView = item.card"
+                  >
+                    <img :src="item.card.image" :alt="item.card.name" />
+                    <span>{{ item.text }}</span>
+                  </div>
                 </div>
+                <ul v-if="combatEventLines.length" class="vs-event-lines">
+                  <li
+                    v-for="item in combatEventLines"
+                    :key="item.id"
+                    :class="'is-' + item.type"
+                  >
+                    {{ item.text }}
+                  </li>
+                </ul>
               </div>
-              <ul v-if="combatEventLines.length" class="vs-event-lines">
-                <li
-                  v-for="item in combatEventLines"
-                  :key="item.id"
-                  :class="'is-' + item.type"
-                >
-                  {{ item.text }}
-                </li>
-              </ul>
             </div>
           </div>
         </div>
@@ -5161,9 +5238,16 @@ const STEP_PHASES = [
     title: "combatStepDuring",
     kinds: ["during", "boosted"],
   },
+  { phase: "result", title: "combatStepResult", kinds: [] },
   { phase: "after", title: "combatStepAfter", kinds: ["after"] },
 ];
-const combatSteps = computed(() => {
+const STAGE_OF = {
+  immediate: "immediate",
+  boost: "during",
+  reveal: "result",
+  after: "after",
+};
+const combatStepsAll = computed(() => {
   const from = combatFx.value;
   if (from === null) return [];
   const entries = game.announces.filter((item) => item.id > from);
@@ -5186,9 +5270,11 @@ const combatSteps = computed(() => {
           ...(item.lines || []).map(formatLog),
         ],
       })),
-  })).filter((step) => step.items.length);
+  }));
 });
-
+const combatSteps = computed(() =>
+  combatStepsAll.value.filter((step) => step.items.length),
+);
 const hubHidden = ref(false);
 watch([blockingPrompt, () => game.announce?.id], () => {
   hubHidden.value = false;
@@ -5447,6 +5533,62 @@ const hubWait = computed(() => {
   };
   return keys[combat.stage] ? t(keys[combat.stage]) : "";
 });
+
+const liveStageId = computed(() =>
+  hubShown.value && effectVisible.value && effectEntry.value
+    ? effectEntry.value.id
+    : null,
+);
+const hubStage = computed(() => {
+  const combat = viewCombat.value;
+  if (!combat || combat.preview) return null;
+  const entry = liveStageId.value !== null ? effectEntry.value : null;
+  const live = entry
+    ? STEP_PHASES.find((step) => step.kinds.includes(entry.kind))
+    : null;
+  if (live) return live.phase;
+  if (hubInfo.value) return "result";
+  return STAGE_OF[game.combat?.stage] || null;
+});
+const hubStages = computed(() => {
+  const current = STEP_PHASES.findIndex(
+    (step) => step.phase === hubStage.value,
+  );
+  const known = Boolean(hubSides.value[0]?.known);
+  return STEP_PHASES.map((step, index) => ({
+    ...step,
+    index,
+    done: current !== -1 && index < current,
+    has:
+      step.phase === "result"
+        ? known || current >= index
+        : combatStepsAll.value[index]?.items.length > 0,
+  })).filter((step) => step.has || step.phase === hubStage.value);
+});
+const viewStage = ref(null);
+watch(hubStage, () => {
+  viewStage.value = null;
+});
+const shownStage = computed(() => viewStage.value || hubStage.value);
+const stageNow = computed(() => {
+  const phase = shownStage.value;
+  if (!phase) return null;
+  const step = combatStepsAll.value.find((item) => item.phase === phase);
+  const items = (step?.items || []).filter(
+    (item) => phase !== hubStage.value || item.id !== liveStageId.value,
+  );
+  const events = phase === "result" && combatEvents.value.length > 0;
+  return items.length || events ? { items, events } : null;
+});
+const fxHistoryOpen = ref(false);
+watch(combatFx, () => {
+  fxHistoryOpen.value = false;
+});
+const fxHistoryCount = computed(
+  () =>
+    combatSteps.value.reduce((sum, step) => sum + step.items.length, 0) +
+    combatEvents.value.length,
+);
 
 function extraLabel(extra) {
   if (extra.name) return extra.name;
@@ -8681,18 +8823,17 @@ function onResultAction() {
 
 .evt-wrap {
   position: fixed;
-  top: 150px;
-  left: 50%;
+  right: 16px;
+  bottom: 16px;
   z-index: 2100;
-  width: min(560px, calc(100vw - 24px));
-  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 24px));
   pointer-events: none;
 }
 
 .evt-box {
   position: relative;
   max-height: calc(100dvh - 120px);
-  padding: 14px 16px 16px;
+  padding: 12px 14px 14px;
   overflow-y: auto;
   border: 2px solid var(--border-strong);
   border-radius: 16px;
@@ -8727,7 +8868,7 @@ function onResultAction() {
 }
 
 .evt-head {
-  margin: 0 36px 12px 0;
+  margin: 0 36px 10px 0;
   color: var(--color-warning);
   font-size: 13px;
   font-weight: 800;
@@ -8746,12 +8887,11 @@ function onResultAction() {
 .evt-cards {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .evt-card {
-  width: 150px;
+  width: 104px;
   cursor: zoom-in;
 }
 
@@ -8761,9 +8901,9 @@ function onResultAction() {
 }
 
 .evt-caption {
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--text-light);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
@@ -8781,11 +8921,11 @@ function onResultAction() {
 
 .evt-lines li,
 .vs-event-lines li {
-  padding: 8px 12px;
+  padding: 6px 10px;
   border-left: 5px solid var(--text-light);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -8814,7 +8954,9 @@ function onResultAction() {
 
 @media (max-width: 575px) {
   .evt-wrap {
-    top: 110px;
+    right: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
   }
 
   .evt-box {
@@ -8822,7 +8964,7 @@ function onResultAction() {
   }
 
   .evt-card {
-    width: 110px;
+    width: 84px;
   }
 
   .evt-caption {
@@ -8844,7 +8986,7 @@ function onResultAction() {
 .evt-enter-from,
 .evt-leave-to {
   opacity: 0;
-  transform: translate(-50%, -16px) scale(0.96);
+  transform: translateX(40px) scale(0.96);
 }
 
 /* активний герой виділений, неактивний - менший і приглушений */
@@ -8936,15 +9078,157 @@ function onResultAction() {
 .game-modal-box.is-hub {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  max-width: 680px;
 }
 
 .hub-view {
   order: 1;
 }
 
-.hub-ask {
+.hub-now {
   order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hub-now .vs-step-item {
+  margin-top: 0;
+}
+
+.hub-foot {
+  order: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-foot .vs-steps {
+  align-self: stretch;
+  margin-top: 0;
+}
+
+.hub-history-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hub-history-btn:hover {
+  color: var(--text-white);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hub-stages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.hub-stage {
+  background: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.hub-stage-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+}
+
+.hub-stage.is-done {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.hub-stage.is-current {
+  border-color: var(--color-warning);
+  background: rgba(250, 204, 21, 0.12);
+  color: var(--color-warning);
+}
+
+.hub-stage.is-current .hub-stage-num {
+  background: var(--color-warning);
+  color: #0f172a;
+}
+
+.hub-stage.is-viewed:not(.is-current) {
+  border-color: var(--text-muted);
+  color: var(--text-white);
+  opacity: 1;
+}
+
+.hub-stage-sep {
+  width: 14px;
+  height: 1px;
+  background: var(--border-medium);
+}
+
+.hub-event-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hub-event-card {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-left: 3px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: zoom-in;
+}
+
+.hub-event-card.is-p1 {
+  border-left-color: #4f7cff;
+}
+
+.hub-event-card.is-p2 {
+  border-left-color: #e0485a;
+}
+
+.hub-event-card img {
+  width: 40px;
+  border-radius: 4px;
+}
+
+.hub-ask {
+  order: 3;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -8997,7 +9281,7 @@ function onResultAction() {
 }
 
 .reveal-cover {
-  width: 160px;
+  width: 120px;
   aspect-ratio: 63 / 88;
   overflow: hidden;
   border: 2px solid var(--border-medium);
@@ -9105,8 +9389,8 @@ function onResultAction() {
 }
 
 .vs-grid .reveal-card {
-  width: 160px;
-  max-width: 160px;
+  width: 120px;
+  max-width: 120px;
 }
 
 .vs-grid .reveal-label {
@@ -9168,7 +9452,7 @@ function onResultAction() {
 
 .vs-mark {
   color: var(--color-warning);
-  font-size: 46px;
+  font-size: 38px;
   font-style: italic;
   font-weight: 900;
   line-height: 1;
@@ -9204,7 +9488,7 @@ function onResultAction() {
 }
 
 .game-modal-box :deep(.fx-wrap.is-embedded) {
-  padding-top: 40px;
+  padding-top: 0;
 }
 .coach-dock {
   position: fixed;
@@ -9291,15 +9575,24 @@ function onResultAction() {
   }
 
   .vs-grid .reveal-card {
-    width: 120px;
+    width: 110px;
   }
 
   .reveal-cover {
-    width: 120px;
+    width: 110px;
   }
 
-  .hub-ask {
-    order: 0;
+  .vs-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hub-stage {
+    font-size: 10px;
+  }
+
+  .hub-stage-sep {
+    width: 6px;
   }
 
   .hub-hand-card {
