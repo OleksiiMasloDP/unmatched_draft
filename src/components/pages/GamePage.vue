@@ -2044,18 +2044,29 @@
                 </div>
               </div>
             </div>
-            <div v-if="revealedCards.length" class="vs-reveals">
-              <div class="vs-reveals-label">{{ t("combatRevealed") }}</div>
-              <div class="vs-reveals-row">
+            <div v-if="combatEvents.length" class="vs-reveals">
+              <div class="vs-reveals-label">{{ t("combatEvents") }}</div>
+              <div v-if="combatEventCards.length" class="vs-reveals-row">
                 <div
-                  v-for="(item, index) in revealedCards"
-                  :key="index"
+                  v-for="item in combatEventCards"
+                  :key="item.id"
                   class="vs-reveal"
+                  :class="'is-' + item.player"
+                  @click="logCardView = item.card"
                 >
                   <PackCard :card="item.card" />
-                  <div class="vs-reveal-owner">{{ item.label }}</div>
+                  <div class="vs-reveal-owner">{{ item.text }}</div>
                 </div>
               </div>
+              <ul v-if="combatEventLines.length" class="vs-event-lines">
+                <li
+                  v-for="item in combatEventLines"
+                  :key="item.id"
+                  :class="'is-' + item.type"
+                >
+                  {{ item.text }}
+                </li>
+              </ul>
             </div>
           </div>
         </div>
@@ -2070,7 +2081,7 @@
 
       <div
         v-if="logCardView"
-        class="game-modal"
+        class="game-modal is-top"
         @click.self="logCardView = null"
       >
         <div class="game-modal-box is-logcard">
@@ -2510,26 +2521,53 @@
         @toggle="toggleSelection"
         @confirm="confirmCards"
         @close="onEffectClose"
+        @card="logCardView = $event"
       />
 
-      <TransitionGroup name="toast" tag="div" class="game-toasts">
+      <Transition name="evt">
         <div
-          v-for="toast in toasts"
-          :key="toast.id"
-          class="game-toast"
-          :class="['is-' + toast.type, 'side-' + toast.player]"
-          :role="toast.cardObj ? 'button' : null"
-          @click="toast.cardObj && (logCardView = toast.cardObj)"
+          v-if="eventGroup && !eventCovered"
+          :key="eventGroup.id"
+          class="evt-wrap"
         >
-          <img
-            v-if="toast.image"
-            class="game-toast-card"
-            :src="toast.image"
-            :alt="toast.card"
-          />
-          <span class="game-toast-text">{{ toast.text }}</span>
+          <div
+            class="evt-box"
+            :class="'side-' + eventGroup.player"
+            role="button"
+            @click="closeEvent"
+          >
+            <button
+              type="button"
+              class="evt-close"
+              :aria-label="t('combatHide')"
+              @click.stop="closeEvent"
+            >
+              ✕
+            </button>
+            <div class="evt-head">{{ eventGroup.label }}</div>
+            <div v-if="eventCards.length" class="evt-cards">
+              <div
+                v-for="item in eventCards"
+                :key="item.id"
+                class="evt-card"
+                @click.stop="logCardView = item.card"
+              >
+                <PackCard :card="item.card" />
+                <div class="evt-caption">{{ item.text }}</div>
+              </div>
+            </div>
+            <ul v-if="eventLines.length" class="evt-lines">
+              <li
+                v-for="item in eventLines"
+                :key="item.id"
+                :class="'is-' + item.type"
+              >
+                {{ item.text }}
+              </li>
+            </ul>
+          </div>
         </div>
-      </TransitionGroup>
+      </Transition>
 
       <div
         v-if="game.phase === 'mulligan' && game.mulligan && !needsPass"
@@ -3360,90 +3398,6 @@ const canSkipFree = computed(
 const canBoost = computed(() =>
   Boolean(spacePrompt.value?.boostOptions?.length),
 );
-
-const toasts = ref([]);
-let lastFx = Math.max(0, ...game.fx.map((item) => item.id));
-const toastTimers = [];
-
-function toastFor(item) {
-  const kidName = heroOf(item.player)?.sidekick?.name;
-  const who =
-    playerLabel(item.player) +
-    (item.fighter && item.fighter !== "hero" && kidName ? ` (${kidName})` : "");
-  if (item.type === "damage") {
-    return {
-      text: t(item.src ? "fxDamageSrc" : "fxDamage")
-        .replace("{player}", who)
-        .replace("{n}", item.n)
-        .replace("{card}", item.src || ""),
-    };
-  }
-  if (item.type === "heal") {
-    return {
-      text: t("fxHeal").replace("{player}", who).replace("{n}", item.n),
-    };
-  }
-  if (item.type === "draw") {
-    return {
-      text: t("fxDraw").replace("{player}", who).replace("{n}", item.n),
-    };
-  }
-  const card = getCard(item.cardId);
-  if (!card) return null;
-  if (item.type === "card") {
-    return {
-      text: formatLog({ key: item.key, params: item.params || {} }),
-      image: card.image,
-      card: card.name,
-      cardObj: card,
-    };
-  }
-  return {
-    text: t("fxDiscard").replace("{player}", who).replace("{card}", card.name),
-    image: card.image,
-    card: card.name,
-  };
-}
-
-watch(
-  () => game.fx.map((item) => item.id).join(","),
-  () => {
-    const fresh = game.fx.filter((item) => item.id > lastFx);
-    lastFx = Math.max(lastFx, ...game.fx.map((item) => item.id));
-    for (const item of fresh) {
-      if (item.type === "card" && item.player === viewer.value) continue;
-      const toast = toastFor(item);
-      if (!toast) continue;
-      const entry = {
-        id: item.id,
-        type: item.type,
-        player: item.player,
-        ...toast,
-      };
-      toasts.value = [...toasts.value, entry].slice(-3);
-      toastTimers.push(
-        setTimeout(
-          () => {
-            toasts.value = toasts.value.filter((x) => x.id !== entry.id);
-          },
-          item.type === "card" ? 8000 : 3200,
-        ),
-      );
-    }
-  },
-);
-
-watch(
-  () => game.phase,
-  () => {
-    lastFx = Math.max(0, ...game.fx.map((item) => item.id));
-    toasts.value = [];
-  },
-);
-
-onBeforeUnmount(() => {
-  toastTimers.forEach(clearTimeout);
-});
 
 const playerLabel = (player) =>
   t(player === "p1" ? "packPlayer1" : "packPlayer2");
@@ -4513,6 +4467,150 @@ watch(hubShown, (shown) => {
   if (shown) effectHidden.value = false;
 });
 
+function eventItem(item) {
+  const kidName = heroOf(item.player)?.sidekick?.name;
+  const who =
+    playerLabel(item.player) +
+    (item.fighter && item.fighter !== "hero" && kidName ? ` (${kidName})` : "");
+  const base = { id: item.id, type: item.type, player: item.player };
+  if (item.type === "damage") {
+    return {
+      ...base,
+      text: t(item.src ? "fxDamageSrc" : "fxDamage")
+        .replace("{player}", who)
+        .replace("{n}", item.n)
+        .replace("{card}", item.src || ""),
+    };
+  }
+  if (item.type === "heal") {
+    return {
+      ...base,
+      text: t("fxHeal").replace("{player}", who).replace("{n}", item.n),
+    };
+  }
+  if (item.type === "draw") {
+    return {
+      ...base,
+      text: t("fxDraw").replace("{player}", who).replace("{n}", item.n),
+    };
+  }
+  const card = getCard(item.cardId);
+  if (!card) return null;
+  const text = item.key
+    ? formatLog({ key: item.key, params: item.params || {} })
+    : t("fxDiscard").replace("{player}", who).replace("{card}", card.name);
+  return { ...base, text, card };
+}
+
+const combatEvents = computed(() => {
+  const from = combatFx.value;
+  if (from === null) return [];
+  return game.fx
+    .filter(
+      (item) =>
+        item.combat &&
+        item.id > from &&
+        (!item.note || item.type === "card" || item.type === "discard"),
+    )
+    .map(eventItem)
+    .filter(Boolean);
+});
+const combatEventCards = computed(() =>
+  combatEvents.value.filter((item) => item.card),
+);
+const combatEventLines = computed(() =>
+  combatEvents.value.filter((item) => !item.card),
+);
+
+const eventGroup = ref(null);
+let eventQueue = [];
+let eventTimer = null;
+let lastFx = Math.max(0, ...game.fx.map((item) => item.id));
+const EVENT_MAX = 8;
+
+const eventCovered = computed(
+  () => effectVisible.value || hubShown.value || needsPass.value,
+);
+const eventCards = computed(() =>
+  (eventGroup.value?.items || []).filter((item) => item.card),
+);
+const eventLines = computed(() =>
+  (eventGroup.value?.items || []).filter((item) => !item.card),
+);
+
+const eventMs = (group) =>
+  Math.min(9000, 3600 + 1200 * group.items.filter((item) => item.card).length);
+
+function armEvent() {
+  clearTimeout(eventTimer);
+  eventTimer = setTimeout(closeEvent, eventMs(eventGroup.value));
+}
+
+function pumpEvents() {
+  if (eventGroup.value || eventCovered.value || !eventQueue.length) return;
+  eventGroup.value = eventQueue.shift();
+  armEvent();
+}
+
+function closeEvent() {
+  clearTimeout(eventTimer);
+  eventGroup.value = null;
+  pumpEvents();
+}
+
+function pushEvents(player, items) {
+  const shown = eventGroup.value;
+  const last = eventQueue[eventQueue.length - 1];
+  const target =
+    last ||
+    (shown && !eventCovered.value && shown.player === player ? shown : null);
+  if (target && target.player === player && target.items.length < EVENT_MAX) {
+    target.items = [...target.items, ...items].slice(-EVENT_MAX);
+    if (target === shown) armEvent();
+    return;
+  }
+  eventQueue.push({
+    id: items[0].id,
+    player,
+    label: playerLabel(player),
+    items,
+  });
+  pumpEvents();
+}
+
+watch(
+  () => game.fx.map((item) => item.id).join(","),
+  () => {
+    const fresh = game.fx.filter((item) => item.id > lastFx);
+    lastFx = Math.max(lastFx, ...game.fx.map((item) => item.id));
+    const byPlayer = new Map();
+    for (const item of fresh) {
+      if (item.combat || item.note) continue;
+      if (item.type === "draw" && item.player === viewer.value) continue;
+      const entry = eventItem(item);
+      if (!entry) continue;
+      const owner = game.turn;
+      if (!byPlayer.has(owner)) byPlayer.set(owner, []);
+      byPlayer.get(owner).push(entry);
+    }
+    for (const [player, items] of byPlayer) pushEvents(player, items);
+  },
+);
+
+watch(eventCovered, () => pumpEvents());
+
+watch(
+  () => game.phase,
+  () => {
+    lastFx = Math.max(0, ...game.fx.map((item) => item.id));
+    eventQueue = [];
+    clearTimeout(eventTimer);
+    eventGroup.value = null;
+  },
+);
+
+onBeforeUnmount(() => clearTimeout(eventTimer));
+
 const hubSides = computed(() => {
   const combat = viewCombat.value;
   if (!combat) return [];
@@ -4613,18 +4711,6 @@ function extraLabel(extra) {
   if (extra.cardId) return getCard(extra.cardId)?.name ?? t("gameBonusPlain");
   return t(extra.key);
 }
-
-const revealedCards = computed(() =>
-  (viewCombat.value?.reveals || [])
-    .map((item) => ({
-      card: getCard(item.cardId),
-      label:
-        item.kind === "discard"
-          ? `${playerLabel(item.player)} · ${t("combatDiscarded")}`
-          : playerLabel(item.player),
-    }))
-    .filter((item) => item.card),
-);
 
 function formatLog(entry) {
   let text = t(entry.key);
@@ -7576,87 +7662,176 @@ function onResultAction() {
   text-align: center;
 }
 
-.game-toasts {
+.game-modal.is-top {
+  z-index: 2300;
+}
+
+.evt-wrap {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  top: 150px;
+  left: 50%;
   z-index: 2100;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: min(340px, calc(100vw - 32px));
+  width: min(560px, calc(100vw - 24px));
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
-.game-toast {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border-left: 5px solid var(--text-light);
-  background: rgba(var(--bg-dark-rgb), 0.95);
+.evt-box {
+  position: relative;
+  max-height: calc(100dvh - 120px);
+  padding: 14px 16px 16px;
+  overflow-y: auto;
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1e293b, #0f172a);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   color: var(--text-white);
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-}
-
-.game-toast.is-damage {
-  border-left-color: #ff5252;
-}
-
-.game-toast.is-heal {
-  border-left-color: #4cd964;
-}
-
-.game-toast.is-draw {
-  border-left-color: #4aa8ff;
-}
-
-.game-toast.is-discard {
-  border-left-color: #ffb347;
-}
-
-.game-toast-card {
-  width: 44px;
-  border-radius: 4px;
-}
-
-.game-toast.is-card {
+  cursor: pointer;
   pointer-events: auto;
+}
+
+.evt-box.side-p1 {
+  border-color: var(--color-player);
+}
+
+.evt-box.side-p2 {
+  border-color: var(--color-opponent);
+}
+
+.evt-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(var(--bg-dark-rgb), 0.8);
+  color: var(--text-light);
+  font-size: 14px;
   cursor: pointer;
 }
 
-.game-toast.is-card .game-toast-card {
-  width: 56px;
+.evt-head {
+  margin: 0 36px 12px 0;
+  color: var(--color-warning);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.evt-box.side-p1 .evt-head {
+  color: var(--color-player);
+}
+
+.evt-box.side-p2 .evt-head {
+  color: var(--color-opponent);
+}
+
+.evt-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.evt-card {
+  width: 150px;
+  cursor: zoom-in;
+}
+
+.evt-card :deep(.pack-card) {
+  width: 100%;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.evt-caption {
+  margin-top: 6px;
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.evt-lines,
+.vs-event-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evt-lines li,
+.vs-event-lines li {
+  padding: 8px 12px;
+  border-left: 5px solid var(--text-light);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vs-event-lines li {
+  font-size: 13px;
+}
+
+.evt-lines .is-damage,
+.vs-event-lines .is-damage {
+  border-left-color: #ff5252;
+}
+
+.evt-lines .is-heal,
+.vs-event-lines .is-heal {
+  border-left-color: #4cd964;
+}
+
+.evt-lines .is-draw,
+.vs-event-lines .is-draw {
+  border-left-color: #4aa8ff;
+}
+
+.vs-reveal {
+  cursor: zoom-in;
 }
 
 @media (max-width: 575px) {
-  .game-toast {
-    padding: 6px 10px;
+  .evt-wrap {
+    top: 110px;
+  }
+
+  .evt-box {
+    padding: 10px 12px 12px;
+  }
+
+  .evt-card {
+    width: 110px;
+  }
+
+  .evt-caption {
     font-size: 12px;
   }
 
-  .game-toast-card,
-  .game-toast.is-card .game-toast-card {
-    width: 36px;
+  .evt-lines li {
+    font-size: 13px;
   }
 }
 
-.toast-enter-active,
-.toast-leave-active {
-  transition: all 0.35s ease;
+.evt-enter-active,
+.evt-leave-active {
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
-.toast-enter-from {
+.evt-enter-from,
+.evt-leave-to {
   opacity: 0;
-  transform: translateX(40px) scale(0.9);
-}
-
-.toast-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
+  transform: translate(-50%, -16px) scale(0.96);
 }
 
 /* активний герой виділений, неактивний - менший і приглушений */

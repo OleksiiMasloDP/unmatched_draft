@@ -15,7 +15,6 @@ const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
 const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
 const AuthPage = () => import("./components/pages/AuthPage.vue");
 const PlayerPage = () => import("./components/pages/PlayerPage.vue");
-const LeaderboardPage = () => import("./components/pages/LeaderboardPage.vue");
 const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
@@ -25,7 +24,7 @@ export const routes = [
   { path: "/", name: "home", component: HomePage },
   { path: "/profile", name: "profile", component: ProfilePage },
   { path: "/player/:id", name: "player", component: PlayerPage },
-  { path: "/leaderboard", name: "leaderboard", component: LeaderboardPage },
+  { path: "/leaderboard", name: "leaderboard", redirect: { name: "play" } },
   { path: "/draft", name: "main", component: DraftPage },
   { path: "/maps", name: "maps", component: HeroMapGuide },
   { path: "/matchups", name: "matchups", component: MatchupExplorer },

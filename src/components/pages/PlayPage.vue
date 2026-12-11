@@ -87,15 +87,6 @@
           </div>
         </router-link>
       </div>
-
-      <router-link :to="{ name: 'leaderboard' }" class="pl-lb">
-        <RogueIcon name="laurels" metal="gold" size="28px" />
-        <span class="pl-lb-text">
-          <strong>{{ L.lbTitle }}</strong>
-          <span>{{ L.lbText }}</span>
-        </span>
-        <span class="pl-lb-go">→</span>
-      </router-link>
     </div>
   </div>
 </template>

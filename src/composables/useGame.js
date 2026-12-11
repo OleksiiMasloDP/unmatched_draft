@@ -188,8 +188,15 @@ function resetFighters() {
 function fx(type, player, extra = {}) {
   if (simulating) return;
   game.fxSeq += 1;
-  game.fx.push({ id: game.fxSeq, type, player, ...extra });
-  if (game.fx.length > 40) game.fx.shift();
+  game.fx.push({
+    id: game.fxSeq,
+    type,
+    player,
+    note: currentNote?.open ? currentNote.id : null,
+    combat: Boolean(game.combat),
+    ...extra,
+  });
+  if (game.fx.length > 80) game.fx.shift();
 }
 
 const other = (player) => (player === "p1" ? "p2" : "p1");
@@ -298,6 +305,17 @@ const CARD_FX_KEYS = new Set([
   "logToDeckTop",
   "logShuffleCard",
   "logSuitStore",
+  "logWildfire",
+  "logTrickHome",
+  "logTrickBack",
+  "logSleightReturn",
+]);
+
+const DISCARD_FX_KEYS = new Set([
+  "logDiscard",
+  "logMillCard",
+  "logGlamourDiscard",
+  "logOngoingEnd",
 ]);
 
 const FX_KIND = {
@@ -311,6 +329,13 @@ function log(key, params = {}) {
   if (simulating) return;
   if (params.cardId && FX_KIND[key]) {
     noteReveal(params.player ?? null, params.cardId, FX_KIND[key]);
+  }
+  if (DISCARD_FX_KEYS.has(key) && params.cardId && params.player) {
+    fx("discard", params.player, {
+      cardId: params.cardId,
+      key,
+      params: { ...params },
+    });
   }
   if (CARD_FX_KEYS.has(key) && params.cardId) {
     fx("card", params.player ?? null, {
@@ -1862,7 +1887,6 @@ function discardFromHand(player, cardId) {
     card: getCard(cardId).name,
     cardId,
   });
-  fx("discard", player, { cardId });
   const discarded = getCard(cardId);
   if (isTrick(discarded) && trickForeign(player, cardId)) {
     unforeign(player, cardId);
@@ -2794,7 +2818,6 @@ function spendBoostCard(player, cardId) {
     suit.splice(index, 1);
     pl(player).discard.push(cardId);
     log("logDiscard", { player, card: getCard(cardId).name, cardId });
-    fx("discard", player, { cardId });
     return getCard(cardId);
   }
   return discardFromHand(player, cardId);

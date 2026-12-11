@@ -41,6 +41,7 @@
                 class="fx-thumb"
                 :src="line.card.image"
                 :alt="line.card.name"
+                @click="emit('card', line.card)"
               />
               <span>{{ line.text }}</span>
             </li>
@@ -166,7 +167,7 @@ const props = defineProps({
   viewer: { type: String, default: "p1" },
 });
 
-const emit = defineEmits(["answer", "toggle", "confirm", "close"]);
+const emit = defineEmits(["answer", "toggle", "confirm", "close", "card"]);
 const { t } = useDraftState();
 
 const card = computed(() => getCard(props.entry.cardId));
@@ -356,8 +357,9 @@ const waitText = computed(() =>
 
 .fx-thumb {
   flex: 0 0 auto;
-  width: 34px;
+  width: 56px;
   border-radius: 4px;
+  cursor: zoom-in;
 }
 
 .fx-empty {
@@ -493,7 +495,7 @@ const waitText = computed(() =>
   }
 
   .fx-thumb {
-    width: 28px;
+    width: 44px;
   }
 
   .fx-wrap:not(.is-blocking) {
