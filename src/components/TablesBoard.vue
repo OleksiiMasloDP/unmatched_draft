@@ -140,7 +140,6 @@ import { lobbyDict } from "../lobby/lobbyDict";
 import { needAccount } from "../cloud/useAuth";
 import { rankedOn } from "../composables/useOnline";
 import { demoRequest } from "../composables/useRankedDraft";
-import { fakeData } from "../profile/fakeData";
 import { matchStats } from "../profile/matchStats";
 import { stakeFor } from "../profile/rating";
 import { heroImage, heroKeys } from "../profile/profileStore";
@@ -216,7 +215,7 @@ const enter = async (item, password) => {
 
 const tryJoin = async (item) => {
   if (needAccount()) return;
-  if (item.demo && item.ranked && fakeData) {
+  if (item.demo && item.ranked) {
     demoRequest.value = {
       id: item.id,
       nick: item.hostName,

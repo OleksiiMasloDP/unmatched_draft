@@ -11,13 +11,13 @@
       <small>{{
         ranked ? t("matchRankedShort") : t("matchTrainingShort")
       }}</small>
+      <span v-if="ranked" class="mb-score">
+        <template v-if="calibrated">{{ rating.r }}</template>
+        <template v-else>{{
+          t("matchCal").replace("{n}", rating.cal || 0)
+        }}</template>
+      </span>
     </div>
-    <span v-if="ranked" class="mb-score">
-      <template v-if="calibrated">{{ rating.r }}</template>
-      <template v-else>{{
-        t("matchCal").replace("{n}", rating.cal || 0)
-      }}</template>
-    </span>
     <router-link :to="{ name: 'play' }" class="mb-change">{{
       t("matchChange")
     }}</router-link>
@@ -42,7 +42,7 @@ const calibrated = computed(() => isCalibrated(rating.value));
 .mb {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   margin-bottom: 12px;
   padding: 10px 14px;
@@ -86,7 +86,8 @@ const calibrated = computed(() => isCalibrated(rating.value));
 }
 
 .mb-score {
-  margin-left: auto;
+  align-self: flex-start;
+  margin-top: 6px;
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.4);
@@ -98,6 +99,7 @@ const calibrated = computed(() => isCalibrated(rating.value));
 
 .mb-change {
   flex: none;
+  margin-left: auto;
   padding: 5px 10px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.08);
@@ -105,10 +107,6 @@ const calibrated = computed(() => isCalibrated(rating.value));
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
-}
-
-.is-training .mb-change {
-  margin-left: auto;
 }
 
 .mb-shine {

@@ -2,7 +2,6 @@
   <section class="st">
     <header class="st-head">
       <b>{{ L.tableTitle }}</b>
-      <span>{{ rows.length }}</span>
     </header>
     <p v-if="calLeft > 0" class="st-cal">
       {{ L.tableCal.replace("{n}", calLeft) }}
@@ -133,11 +132,6 @@ onMounted(() => {
   justify-content: space-between;
   margin-bottom: 8px;
   color: var(--text-white);
-}
-
-.st-head span {
-  color: var(--text-dim);
-  font-size: 12px;
 }
 
 .st-cal {
