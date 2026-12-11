@@ -283,10 +283,21 @@ const allowedFor = (card, fighter, player) =>
         ? true
         : isHeroFighter(player, fighter);
 
-function shuffle(list) {
+let rngSeed = Math.floor(Math.random() * 4294967296) >>> 0;
+
+function rand() {
+  if (simulating) return Math.random();
+  rngSeed = (rngSeed + 0x6d2b79f5) >>> 0;
+  let t = rngSeed;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function shuffle(list, random = rand) {
   const result = [...list];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
@@ -1929,7 +1940,7 @@ function wildfire(player, id) {
 function discardRandom(player, count) {
   for (let i = 0; i < count && pl(player).hand.length; i++) {
     const hand = pl(player).hand;
-    discardFromHand(player, hand[Math.floor(Math.random() * hand.length)]);
+    discardFromHand(player, hand[Math.floor(rand() * hand.length)]);
   }
 }
 
@@ -4230,8 +4241,9 @@ const api = {
   },
   randomHandCard: (player) => {
     const hand = pl(player).hand;
-    return hand.length ? hand[Math.floor(Math.random() * hand.length)] : null;
+    return hand.length ? hand[Math.floor(rand() * hand.length)] : null;
   },
+  random: rand,
   allUpgradesActive: (player) =>
     Boolean(pl(player)?.upgrades) &&
     upgradeCount(player) === pl(player).upgrades.length,
@@ -7329,6 +7341,7 @@ function beginPlay() {
   game.phase = "play";
   log("logStart");
   run(openingFlow());
+  persistAfter();
   syncOut();
 }
 
@@ -7368,6 +7381,8 @@ function applyMulliganContinue() {
 
 function resetGame(clearNotice = true) {
   flow = null;
+  noPersist = false;
+  clearSave();
   if (clearNotice) game.notice = null;
   lobbyDecks = { p1: null, p2: null };
   mulliganChoices = { p1: null, p2: null };
@@ -7512,6 +7527,7 @@ function startRogueBattle(deckA, deckB, options) {
   }
   setBot("p2");
   setBotLevel(options.botLevel);
+  noPersist = true;
   syncOut();
 }
 
@@ -7570,7 +7586,9 @@ function applyAnswer(answer, seat) {
   if (!prompt || game.phase !== "play") return;
   if (prompt.player && seat && seat !== prompt.player) return;
   if (!validAnswer(prompt, answer)) return;
+  recordInput({ t: "a", a: answer, s: seat });
   advance(answer);
+  persistAfter();
   syncOut();
 }
 
@@ -7720,6 +7738,168 @@ function restore(saved) {
   currentNote = null;
 }
 
+const SAVE_KEY = "unmatched_game_save_v1";
+let noPersist = false;
+let replaying = false;
+let saveBase = null;
+let saveInputs = [];
+
+function canPersist() {
+  return (
+    !simulating &&
+    !replaying &&
+    !noPersist &&
+    !net.isHost.value &&
+    !net.isGuest.value
+  );
+}
+
+function baseState() {
+  const data = {};
+  for (const key of Object.keys(game)) {
+    if (key !== "prompt") data[key] = game[key];
+  }
+  return JSON.parse(
+    JSON.stringify({
+      game: data,
+      flags: turnFlags,
+      cur,
+      undo: undoPoint,
+      orderByStart,
+      rng: rngSeed,
+    }),
+  );
+}
+
+function writeSave() {
+  try {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({ base: saveBase, inputs: saveInputs }),
+    );
+  } catch {
+    return;
+  }
+}
+
+function clearSave() {
+  saveBase = null;
+  saveInputs = [];
+  if (simulating || replaying) return;
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {
+    return;
+  }
+}
+
+function recordInput(input) {
+  if (!canPersist() || game.phase !== "play") return;
+  if (!flow && !game.prompt) {
+    saveBase = baseState();
+    saveInputs = [];
+  }
+  if (saveBase) saveInputs.push(input);
+}
+
+function persistAfter() {
+  if (!canPersist()) return;
+  if (game.phase !== "play") {
+    clearSave();
+    return;
+  }
+  if (!flow && !game.prompt) {
+    saveBase = baseState();
+    saveInputs = [];
+  }
+  if (saveBase) writeSave();
+}
+
+function applyBase(saved) {
+  const base = JSON.parse(JSON.stringify(saved));
+  resetGame();
+  for (const key of Object.keys(base.game)) game[key] = base.game[key];
+  game.prompt = null;
+  game.fx = [];
+  game.announce = null;
+  game.announces = [];
+  game.notice = null;
+  game.flash = null;
+  useMapId(game.mapId);
+  for (const key of Object.keys(base.flags)) turnFlags[key] = base.flags[key];
+  cur.p1 = base.cur.p1;
+  cur.p2 = base.cur.p2;
+  undoPoint = base.undo;
+  orderByStart = base.orderByStart;
+  rngSeed = base.rng >>> 0;
+  maneuverBase = null;
+  maneuverState = null;
+  combatHit = false;
+  activeCard = null;
+  damageSrc = null;
+  currentNote = null;
+  flow = null;
+}
+
+function replayInput(input) {
+  if (input.t === "a") {
+    if (!game.prompt || !validAnswer(game.prompt, input.a)) return false;
+    applyAnswer(input.a, input.s);
+    return true;
+  }
+  if (input.type !== "undo" && (game.prompt || flow)) return false;
+  if (input.t === "e") forceEndTurn();
+  else applyAction(input.type, input.s);
+  return true;
+}
+
+function resumeSaved() {
+  if (game.phase !== "setup" || net.isHost.value || net.isGuest.value) {
+    return false;
+  }
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+  } catch {
+    saved = null;
+  }
+  if (!saved?.base?.game?.players?.p1 || saved.base.game.phase !== "play") {
+    return false;
+  }
+  const inputs = Array.isArray(saved.inputs) ? saved.inputs : [];
+  let done = 0;
+  try {
+    replaying = true;
+    applyBase(saved.base);
+    for (const input of inputs) {
+      if (game.phase !== "play" || !replayInput(input)) break;
+      done += 1;
+    }
+  } catch {
+    done = -1;
+  } finally {
+    replaying = false;
+  }
+  if (done !== inputs.length) {
+    try {
+      replaying = true;
+      applyBase(saved.base);
+    } catch {
+      replaying = false;
+      resetGame();
+      return false;
+    }
+    replaying = false;
+    saveBase = saved.base;
+    saveInputs = [];
+  } else {
+    saveBase = saved.base;
+    saveInputs = inputs.slice();
+  }
+  persistAfter();
+  return game.phase === "play";
+}
+
 function simulate(fn) {
   const before = simulating;
   const keep = game.announce;
@@ -7736,12 +7916,14 @@ function simulate(fn) {
 
 function shuffleDecks() {
   for (const player of ["p1", "p2"]) {
-    if (pl(player)) pl(player).deck = shuffle([...pl(player).deck]);
+    if (pl(player))
+      pl(player).deck = shuffle([...pl(player).deck], Math.random);
   }
 }
 
 function applyAction(type, seat) {
   if (game.phase !== "play" || (seat && seat !== game.turn)) return;
+  recordInput({ t: "x", type, s: seat });
   if (type !== "undo") maneuverBase = null;
   if (type === "undo") undoAction(seat);
   else if (type === "maneuver" && canAct() && regularActions() > 0) {
@@ -7762,6 +7944,7 @@ function applyAction(type, seat) {
     takeSnapshot();
     run(attack(game.turn));
   }
+  persistAfter();
   syncOut();
 }
 
@@ -8121,9 +8304,11 @@ function startOnlineGame() {
 
 function forceEndTurn() {
   if (game.phase !== "play" || game.prompt || flow) return;
+  recordInput({ t: "e" });
   game.freeAttacks = [];
   game.actions = 0;
   run(endTurn());
+  persistAfter();
 }
 
 function availableActions(forBot = false) {
@@ -8243,5 +8428,6 @@ export function useGame() {
     restore,
     simulate,
     shuffleDecks,
+    resumeSaved,
   };
 }

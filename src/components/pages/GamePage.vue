@@ -3203,6 +3203,7 @@ const {
   startOnlineGame,
   chooseDeck,
   resetGame,
+  resumeSaved,
   answerPrompt,
   chooseMulligan,
   continueMulligan,
@@ -3225,6 +3226,7 @@ const {
   setBot,
   liveValue,
 } = useGame();
+if (!props.coach && !props.resultLabel) resumeSaved();
 
 const basketLabel = (player) => {
   const pile = game.players[player]?.discard || [];

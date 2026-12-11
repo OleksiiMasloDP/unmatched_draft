@@ -471,7 +471,7 @@ function* bottomForAction(c) {
 }
 
 function shuffleRandomDiscard(c, count) {
-  const pile = [...c.g.discardOf(c.me)].sort(() => Math.random() - 0.5);
+  const pile = [...c.g.discardOf(c.me)].sort(() => c.g.random() - 0.5);
   const ids = pile.slice(0, count);
   if (ids.length) c.g.shuffleIntoDeck(c.me, ids);
 }
@@ -501,7 +501,7 @@ function* spentBack(c) {
 function* blindPick(c, owner) {
   const hand = c.g.handOf(owner);
   if (!hand.length) return null;
-  const order = [...hand].sort(() => Math.random() - 0.5);
+  const order = [...hand].sort(() => c.g.random() - 0.5);
   const pick = yield c.g.askChoice(
     c.me,
     "promptBlindPick",
@@ -1544,10 +1544,7 @@ export const cardEffects = {
       if (!c.combat.won[c.me]) return;
       const pile = c.g.discardOf(c.me);
       if (!pile.length) return;
-      c.g.returnFromDiscard(
-        c.me,
-        pile[Math.floor(Math.random() * pile.length)],
-      );
+      c.g.returnFromDiscard(c.me, pile[Math.floor(c.g.random() * pile.length)]);
     },
   },
 
@@ -2691,7 +2688,7 @@ export const cardEffects = {
     *scheme(c) {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
+      const id = hand[Math.floor(c.g.random() * hand.length)];
       c.g.discardFromHand(c.foe, id);
       const boost = c.g.cardBoost(id);
       if (boost > 0) c.g.gainRage(c.me, boost);
@@ -3290,7 +3287,7 @@ export const cardEffects = {
       if (!c.g.basketHas(c.me, "knife")) return;
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
+      const id = hand[Math.floor(c.g.random() * hand.length)];
       const boost = c.g.cardBoost(id) || 0;
       c.g.discardFromHand(c.foe, id);
       c.combat.stones = { ...(c.combat.stones || {}), [c.me]: boost };
@@ -8406,7 +8403,7 @@ export const cardEffects = {
     *during(c) {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
+      const id = hand[Math.floor(c.g.random() * hand.length)];
       const boost = c.g.cardBoost(id) || 0;
       c.g.discardFromHand(c.foe, id);
       c.combat.mirror = { ...(c.combat.mirror || {}), [c.me]: boost };
@@ -9471,7 +9468,7 @@ export const cardEffects = {
     *immediate(c) {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
-      const id = hand[Math.floor(Math.random() * hand.length)];
+      const id = hand[Math.floor(c.g.random() * hand.length)];
       c.g.discardFromHand(c.foe, id);
       c.g.noteDiscard(c.foe, id);
       c.combat.ambush = c.combat.ambush || {};
