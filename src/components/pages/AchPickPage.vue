@@ -27,9 +27,37 @@
         />
       </div>
 
+      <div class="ap-tabs">
+        <button
+          v-for="t in tabs"
+          :key="t.key"
+          type="button"
+          :class="{ on: tab === t.key, warn: t.key === 'dupes' && t.count }"
+          @click="tab = t.key"
+        >
+          {{ t.label }} <small>{{ t.count }}</small>
+        </button>
+      </div>
+      <p v-if="tab === 'dupes'" class="ap-hint">
+        {{ dupeCount ? L.dupesHint : L.noDupes }}
+      </p>
+      <p v-if="tab === 'ideas'" class="ap-hint">{{ L.ideasHint }}</p>
+      <p v-if="tab === 'kept' && !kept.length" class="ap-hint">
+        {{ L.noKept }}
+      </p>
+
       <div class="ap-list">
         <template v-for="(group, key) in grouped" :key="key">
-          <h3 class="ap-group">{{ poolCats[key]?.[lk] || key }}</h3>
+          <h3 class="ap-group">
+            <RogueIcon
+              v-if="tab === 'dupes'"
+              :name="group[0].icon"
+              :metal="rarityMetal[group[0].rarity]"
+              size="26px"
+            />
+            {{ groupTitle(key) }}
+            <small v-if="tab === 'dupes'">× {{ group.length }}</small>
+          </h3>
           <div
             v-for="item in group"
             :key="item.id"
@@ -166,13 +194,19 @@
           </label>
         </div>
         <div class="ap-field">
-          <span>{{ L.icon }}</span>
+          <span>
+            {{ L.icon }}
+            <b v-if="draftTaken" class="ap-taken">{{ L.iconTaken }}</b>
+          </span>
           <div class="ap-icons">
             <button
-              v-for="name in iconNames"
+              v-for="name in pickIcons"
               :key="name"
               type="button"
-              :class="{ on: draft.icon === name }"
+              :class="{
+                on: iconKey(draft.icon) === iconKey(name),
+                taken: iconKey(draft.icon) === iconKey(name) && draftTaken,
+              }"
               :title="name"
               @click="draft.icon = name"
             >
@@ -228,6 +262,8 @@ import RogueIcon from "../RogueIcon.vue";
 import { rogueIcons } from "../../rogueIcons";
 import { appIcons } from "../../appIcons";
 import { useDraftState } from "../../composables/useDraftState";
+import { achievementIdeas } from "../../profile/achievementIdeas";
+import { savedPicks } from "../../profile/achievementPicks";
 import {
   achievementPool,
   poolCats,
@@ -251,10 +287,20 @@ const dict = {
     needIcon: "new icon",
     goal: "Goal",
     add: "Add your own",
+    tabKept: "Kept",
+    tabDupes: "Same look",
+    tabAll: "All",
+    tabIdeas: "New ideas",
+    dupesHint:
+      "Kept achievements with the same icon and color. Change the icon or rarity so each one looks unique.",
+    noDupes: "No matches: every kept achievement looks unique.",
+    ideasHint: "Unusual, funny and hard ideas. Keep the ones you like.",
+    noKept: "Nothing kept yet.",
+    iconTaken: "already used in this color",
     copyKept: "Copy kept JSON",
     copyAll: "Copy full JSON",
     reset: "Reset",
-    resetAsk: "Reset all decisions and edits?",
+    resetAsk: "Reset all decisions and edits to the saved list?",
     copied: "Copied",
     nameEn: "Name (EN)",
     nameUa: "Name (UA)",
@@ -290,10 +336,20 @@ const dict = {
     needIcon: "нова іконка",
     goal: "Ціль",
     add: "Додати своє",
+    tabKept: "Вибрані",
+    tabDupes: "Однакові",
+    tabAll: "Усі",
+    tabIdeas: "Нові ідеї",
+    dupesHint:
+      "Вибрані досягнення з однаковою іконкою та кольором. Зміни іконку або рідкість, щоб кожне виглядало унікально.",
+    noDupes: "Збігів немає: кожне вибране досягнення виглядає унікально.",
+    ideasHint: "Незвичні, кумедні та складні ідеї. Залиш ті, що подобаються.",
+    noKept: "Поки нічого не вибрано.",
+    iconTaken: "вже використана в цьому кольорі",
     copyKept: "Копіювати JSON залишених",
     copyAll: "Копіювати весь JSON",
     reset: "Скинути",
-    resetAsk: "Скинути всі рішення та правки?",
+    resetAsk: "Скинути всі рішення та правки до збереженого списку?",
     copied: "Скопійовано",
     nameEn: "Назва (EN)",
     nameUa: "Назва (UA)",
@@ -322,6 +378,8 @@ const L = computed(() => dict[lk.value]);
 const rarities = ["common", "rare", "epic", "legendary"];
 const rarityName = (r) => L.value.rarities[r] || r;
 
+const clone = (item) => JSON.parse(JSON.stringify(item));
+
 const KEY = "achPick_v1";
 const load = () => {
   try {
@@ -331,8 +389,9 @@ const load = () => {
   }
 };
 const saved = load();
-const decisions = reactive(saved.decisions || {});
-const edits = reactive(saved.edits || {});
+const decisions = reactive(clone(saved.decisions || savedPicks.decisions));
+const edits = reactive(clone(saved.edits || savedPicks.edits));
+const basePool = [...achievementPool, ...achievementIdeas];
 const customs = reactive(saved.customs || []);
 
 const persist = () => {
@@ -348,7 +407,7 @@ const persist = () => {
 
 const items = computed(() =>
   [
-    ...achievementPool.map((base) => {
+    ...basePool.map((base) => {
       const e = edits[base.id];
       if (!e) return base;
       return {
@@ -379,11 +438,53 @@ const counts = computed(() => {
 const descOf = (item) =>
   String(item.desc[lk.value] || "").replace(/\{n\}/g, item.goal);
 
+const iconKey = (name) =>
+  String(name || "")
+    .replace(/-/g, "")
+    .toLowerCase();
+const lookKey = (item) => iconKey(item.icon) + "|" + item.rarity;
+
+const kept = computed(() =>
+  items.value.filter((item) => decisions[item.id] === "yes"),
+);
+
+const dupes = computed(() => {
+  const by = {};
+  for (const item of kept.value)
+    (by[lookKey(item)] = by[lookKey(item)] || []).push(item);
+  return Object.fromEntries(
+    Object.entries(by).filter(([, list]) => list.length > 1),
+  );
+});
+
+const dupeCount = computed(() =>
+  Object.values(dupes.value).reduce((sum, list) => sum + list.length, 0),
+);
+
+const tab = ref("kept");
+const tabs = computed(() => [
+  { key: "kept", label: L.value.tabKept, count: kept.value.length },
+  { key: "dupes", label: L.value.tabDupes, count: dupeCount.value },
+  { key: "all", label: L.value.tabAll, count: items.value.length },
+  { key: "ideas", label: L.value.tabIdeas, count: achievementIdeas.length },
+]);
+
+const groupTitle = (key) => {
+  if (tab.value !== "dupes") return poolCats[key]?.[lk.value] || key;
+  const [, rarity] = key.split("|");
+  return rarityName(rarity);
+};
+
 const grouped = computed(() => {
+  if (tab.value === "dupes") return dupes.value;
+  const list =
+    tab.value === "kept"
+      ? kept.value
+      : tab.value === "ideas"
+        ? items.value.filter((item) => item.idea)
+        : items.value;
   const out = {};
-  for (const item of items.value) {
-    (out[item.cat] = out[item.cat] || []).push(item);
-  }
+  for (const item of list) (out[item.cat] = out[item.cat] || []).push(item);
   return out;
 });
 
@@ -393,14 +494,39 @@ const setDecision = (id, value) => {
   persist();
 };
 
-const iconNames = [
-  ...Object.keys(rogueIcons),
-  ...Object.keys(appIcons).filter((name) => !(name in rogueIcons)),
-];
+const iconNames = (() => {
+  const seen = new Set();
+  return [...Object.keys(rogueIcons), ...Object.keys(appIcons)].filter(
+    (name) => {
+      const key = iconKey(name);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    },
+  );
+})();
+
+const takenLooks = computed(() => {
+  const out = new Set();
+  for (const item of kept.value)
+    if (item.id !== draft.id) out.add(lookKey(item));
+  return out;
+});
+
+const pickIcons = computed(() =>
+  iconNames.filter(
+    (name) =>
+      iconKey(name) === iconKey(draft.icon) ||
+      !takenLooks.value.has(iconKey(name) + "|" + draft.rarity),
+  ),
+);
+
+const draftTaken = computed(() =>
+  takenLooks.value.has(iconKey(draft.icon) + "|" + draft.rarity),
+);
 
 const editing = ref(false);
 const draft = reactive({});
-const clone = (item) => JSON.parse(JSON.stringify(item));
 
 const openEdit = (item) => {
   if (!item) return;
@@ -443,7 +569,7 @@ const saveEdit = () => {
     if (at >= 0) customs.splice(at, 1, value);
     else customs.push(value);
   } else {
-    const base = achievementPool.find((row) => row.id === value.id);
+    const base = basePool.find((row) => row.id === value.id);
     const diff = {};
     for (const key of editable) {
       const was = base[key] ?? (key === "newIcon" ? false : "");
@@ -545,6 +671,8 @@ const resetAll = () => {
   if (!window.confirm(L.value.resetAsk)) return;
   Object.keys(decisions).forEach((key) => delete decisions[key]);
   Object.keys(edits).forEach((key) => delete edits[key]);
+  Object.assign(decisions, clone(savedPicks.decisions));
+  Object.assign(edits, clone(savedPicks.edits));
   customs.splice(0);
   persist();
 };
@@ -883,5 +1011,57 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 }
 .ap-list {
   margin-top: 16px;
+}
+.ap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.ap-tabs button {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ap-tabs button small {
+  color: #64748b;
+  margin-left: 4px;
+}
+.ap-tabs button.warn small {
+  color: #f87171;
+}
+.ap-tabs button.on {
+  background: #fbbf24;
+  border-color: #fbbf24;
+  color: #111827;
+}
+.ap-tabs button.on small {
+  color: #111827;
+}
+.ap-hint {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.ap-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-group small {
+  color: #f87171;
+}
+.ap-taken {
+  color: #f87171;
+  margin-left: 6px;
+}
+.ap-icons button.taken {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.15);
 }
 </style>
