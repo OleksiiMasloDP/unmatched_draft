@@ -4,22 +4,27 @@ const env = import.meta.env ?? {};
 const URL = env.VITE_SUPABASE_URL;
 const KEY = env.VITE_SUPABASE_ANON_KEY;
 
+const hasKeys = Boolean(URL && KEY);
+
 const readDemoFlag = () => {
   try {
-    const param = new URLSearchParams(window.location.search).get("authdemo");
+    const params = new URLSearchParams(window.location.search);
+    const param = params.get("authdemo") ?? params.get("fakedata");
     if (param === "1") localStorage.setItem("authDemo", "1");
     if (param === "0") localStorage.setItem("authDemo", "0");
     const stored = localStorage.getItem("authDemo");
     if (stored === "1") return true;
-    return stored === null && String(env.BASE_URL || "").includes("/preview/");
+    return (
+      !hasKeys &&
+      stored === null &&
+      String(env.BASE_URL || "").includes("/preview/")
+    );
   } catch {
     return false;
   }
 };
 
-const hasKeys = Boolean(URL && KEY);
-
-export const authDemo = !hasKeys && readDemoFlag();
+export const authDemo = readDemoFlag();
 
 export const cloudEnabled = hasKeys || authDemo;
 
