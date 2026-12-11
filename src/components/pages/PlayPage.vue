@@ -213,7 +213,7 @@ const router = useRouter();
 const { setMode } = useOnline();
 const rating = computed(() => normalizeRating(matchStats.rating));
 const calibrated = computed(() => isCalibrated(rating.value));
-const rankedDuel = ["images/achilles.webp", "images/arthur.webp"];
+const rankedDuel = ["images/arthur.webp", "images/achilles.webp"];
 
 function playRanked() {
   if (!user.value) {
