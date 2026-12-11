@@ -1,5 +1,6 @@
 export const hellboyText = {
   en: {
+    gameDestinyLabel: "Destiny in discard",
     gameFormDetective: "Occult Detective",
     gameFormAnung: "Anung Un Rama",
     gameDestinyCount: "Destiny in discard: {n}",
@@ -26,6 +27,7 @@ export const hellboyText = {
     promptMoveAnyFighter: "Choose a fighter to move",
   },
   ua: {
+    gameDestinyLabel: "Доля у скиді",
     gameFormDetective: "Окультний детектив",
     gameFormAnung: "Anung Un Rama",
     gameDestinyCount: "Доля у скиді: {n}",

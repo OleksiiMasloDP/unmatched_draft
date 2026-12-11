@@ -2122,8 +2122,18 @@ const shadowAt = (player, spaceId) =>
     (item) => item.owner === player && item.space === spaceId,
   );
 
-function placeShadow(player, spaceId) {
+const SHADOW_SUPPLY = 3;
+const shadowsOf = (player) =>
+  (game.shadows || []).filter((item) => item.owner === player);
+
+function placeShadow(player, spaceId, keep) {
   if (!spaceId || shadowAt(player, spaceId)) return false;
+  if (shadowsOf(player).length >= SHADOW_SUPPLY) {
+    const spare =
+      keep && shadowsOf(player).find((item) => !keep.includes(item.space));
+    if (!spare) return false;
+    game.shadows = game.shadows.filter((item) => item !== spare);
+  }
   game.shadows = [...(game.shadows || []), { owner: player, space: spaceId }];
   log("logShadowPlaced", { player });
   return true;
@@ -2138,6 +2148,26 @@ function* offerShadow(player) {
     }
   }
   if (!near.size) return;
+  if (shadowsOf(player).length >= SHADOW_SUPPLY) {
+    const from = askSpace(
+      player,
+      "promptMoveShadowFrom",
+      shadowsOf(player).map((item) => item.space),
+    );
+    from.skip = "gameSkip";
+    const old = yield from;
+    if (!old || !shadowAt(player, old)) return;
+    const to = askSpace(player, "promptPlaceShadow", [...near]);
+    to.required = true;
+    const space = yield to;
+    const spot = near.has(space) ? space : [...near][0];
+    game.shadows = (game.shadows || []).filter(
+      (item) => !(item.owner === player && item.space === old),
+    );
+    game.shadows = [...game.shadows, { owner: player, space: spot }];
+    log("logShadowMoved", { player });
+    return;
+  }
   const prompt = askSpace(player, "promptPlaceShadow", [...near]);
   prompt.skip = "gameSkip";
   const space = yield prompt;

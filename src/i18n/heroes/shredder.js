@@ -1,5 +1,6 @@
 export const shredderText = {
   en: {
+    gameFootOnMap: "Foot soldiers on the map",
     promptFootDeploy: "Deploy a Foot soldier on a path",
     logFootDeploy: "{player} deploys a Foot soldier ({n} left)",
     logFootRemove: "{player} removes Foot soldiers: {n}",
@@ -8,6 +9,7 @@ export const shredderText = {
     gameFootCount: "Foot soldiers: {n}",
   },
   ua: {
+    gameFootOnMap: "Foot soldiers на полі",
     promptFootDeploy: "Виставте Foot soldier на шлях",
     logFootDeploy: "{player} виставляє Foot soldier (лишилось {n})",
     logFootRemove: "{player} прибирає Foot soldiers: {n}",

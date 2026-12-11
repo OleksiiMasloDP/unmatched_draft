@@ -399,6 +399,25 @@ export function useBot(options = {}) {
 
   const linked = (a, b) => (spaceOf(a)?.links || []).includes(b);
 
+  const linkDistances = (from) => {
+    const cacheKey = `links|${mapIdNow()}|${from}`;
+    if (distCache.has(cacheKey)) return distCache.get(cacheKey);
+    const dist = new Map([[from, 0]]);
+    const queue = [from];
+    let head = 0;
+    while (head < queue.length) {
+      const id = queue[head++];
+      for (const next of spaceOf(id)?.links || []) {
+        if (!dist.has(next)) {
+          dist.set(next, dist.get(id) + 1);
+          queue.push(next);
+        }
+      }
+    }
+    distCache.set(cacheKey, dist);
+    return dist;
+  };
+
   const sharesZone = (a, b) => {
     const zones = spaceOf(a)?.zones;
     if (!zones) return false;
@@ -492,7 +511,7 @@ export function useBot(options = {}) {
   const canHit = (fighter, from, targetSpace) =>
     footHit(fighter.seat, targetSpace) ||
     (fighter.reach > 0 &&
-      (distances(from).get(targetSpace) ?? 99) <= fighter.reach) ||
+      (linkDistances(from).get(targetSpace) ?? 99) <= fighter.reach) ||
     (fighter.attack === "range"
       ? sharesZone(from, targetSpace)
       : linked(from, targetSpace));
@@ -1151,6 +1170,9 @@ export function useBot(options = {}) {
     if (title === "promptPlaceShadow") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
+    if (title === "promptMoveShadowFrom") {
+      return bestBy(options, (id) => nearestFoe(id, bot));
+    }
     if (title === "promptTrissBlast") {
       const foes = options.filter((id) =>
         fightersOf(other(bot)).some((item) => item.space === id),
@@ -1218,9 +1240,7 @@ export function useBot(options = {}) {
       const foes = fightersOf(other(bot));
       return bestBy(
         options,
-        (id) =>
-          foes.filter((foe) => (distances(id).get(foe.space) ?? 99) === 1)
-            .length,
+        (id) => foes.filter((foe) => linked(id, foe.space)).length,
       );
     }
     if (title === "promptChosenFateTarget") {

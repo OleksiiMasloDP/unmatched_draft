@@ -3347,8 +3347,8 @@ export const cardEffects = {
       c.g.draw(c.me, 2);
       if (c.g.fighterDefeated(c.me, "hero")) return;
       const here = c.g.fighterSpace(c.me, "hero");
-      c.g.placeShadow(c.me, here);
-      for (const id of c.g.spaceLinks(here)) c.g.placeShadow(c.me, id);
+      const spots = [here, ...c.g.spaceLinks(here)];
+      for (const id of spots) c.g.placeShadow(c.me, id, spots);
     },
   },
 

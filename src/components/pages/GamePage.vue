@@ -660,11 +660,45 @@
             </span>
           </div>
           <div v-if="heroOf(player).sidekick" class="game-sidekick game-kids">
-            <span class="game-sidekick-name">
+            <img
+              v-if="heroOf(player).sidekick.small"
+              class="game-kid-icon"
+              :src="heroOf(player).sidekick.image"
+              :alt="heroOf(player).sidekick.name"
+              :title="heroOf(player).sidekick.name"
+            />
+            <span v-else class="game-sidekick-name">
               {{
                 (heroOf(player).sidekick.choices &&
                   game.players[player].sidekicks[0]?.name) ||
                 heroOf(player).sidekick.name
+              }}
+            </span>
+            <span
+              class="game-kid-attack"
+              :title="
+                t(
+                  heroOf(player).sidekick.attack === 'melee'
+                    ? 'packAttackMelee'
+                    : 'packAttackRange',
+                )
+              "
+            >
+              <RogueIcon
+                :name="
+                  heroOf(player).sidekick.attack === 'melee'
+                    ? 'crossedSwords'
+                    : 'bowArrow'
+                "
+                metal="silver"
+                size="1em"
+              />
+              {{
+                t(
+                  heroOf(player).sidekick.attack === "melee"
+                    ? "packAttackMelee"
+                    : "packAttackRange",
+                )
               }}
             </span>
             <span v-if="heroOf(player).sidekick.small" class="game-sidekick-hp">
@@ -819,7 +853,6 @@
                 :src="'images/tokens/rage.webp'"
                 alt=""
               />
-              {{ game.players[player].rage || 0 }} / 3
             </span>
             <span class="game-sidekick-hp">{{ t("gameRage") }}</span>
           </div>
@@ -847,17 +880,25 @@
           </div>
           <div
             v-else-if="heroOf(player).id === 'john-henry'"
-            class="game-sidekick game-tracks"
-            :title="`${tracksLeft(player)} / 10`"
+            class="game-hellboy"
           >
-            <img
-              v-for="n in 10"
-              :key="n"
-              class="game-track-token"
-              :class="{ 'is-spent': n > tracksLeft(player) }"
-              :src="'images/tokens/track.webp'"
-              alt=""
-            />
+            <div
+              class="game-sidekick game-tracks"
+              :title="`${tracksLeft(player)} / 10`"
+            >
+              <img
+                v-for="n in 10"
+                :key="n"
+                class="game-track-token"
+                :class="{ 'is-spent': n > tracksLeft(player) }"
+                :src="'images/tokens/track.webp'"
+                alt=""
+              />
+            </div>
+            <div class="game-sidekick">
+              <span class="game-sidekick-name">{{ t("gameHammerCount") }}</span>
+              <span class="game-sidekick-hp">{{ hammerCount(player) }}</span>
+            </div>
           </div>
           <button
             v-else-if="heroOf(player).id === 'deadpool'"
@@ -955,11 +996,14 @@
                 : t("gameGlamourNone")
             }}</span>
             <span class="game-rage-sub">{{
-              t("gameGlamourLeft", {
+              t("gameGlamourDeck", {
                 n: game.players[player].glamours?.length || 0,
-                d: game.players[player].glamourDiscard?.length || 0,
               })
             }}</span>
+            <span class="game-rage-sub">
+              {{ t("gameGlamourDiscarded") }}
+              <b>{{ game.players[player].glamourDiscard?.length || 0 }}</b>
+            </span>
             <img
               v-if="game.players[player].glamour"
               :src="getCard(game.players[player].glamour)?.image"
@@ -1120,31 +1164,62 @@
               />
             </span>
           </button>
+          <div v-else-if="heroOf(player).id === 'hellboy'" class="game-hellboy">
+            <div
+              class="game-gadget"
+              role="button"
+              tabindex="0"
+              @click="gadgetView = hellboyForm(player)"
+              @keydown.enter="gadgetView = hellboyForm(player)"
+            >
+              <img
+                class="game-gadget-img"
+                :src="gadgetImage(hellboyForm(player))"
+                :alt="gadgetName(hellboyForm(player))"
+              />
+              <span class="game-gadget-name">
+                {{ gadgetName(hellboyForm(player)) }}
+              </span>
+            </div>
+            <div class="game-sidekick">
+              <span class="game-sidekick-name">{{
+                t("gameDestinyLabel")
+              }}</span>
+              <span class="game-sidekick-hp">{{ destinyCount(player) }}</span>
+            </div>
+          </div>
+          <div v-else-if="heroOf(player).id === 'sinbad'" class="game-sidekick">
+            <span class="game-sidekick-name">{{ t("gameVoyageCount") }}</span>
+            <span class="game-sidekick-hp">{{ voyageCount(player) }}</span>
+          </div>
           <div
-            v-else-if="heroOf(player).id === 'hellboy'"
+            v-else-if="heroOf(player).id === 'shredder'"
             class="game-sidekick"
           >
             <span class="game-sidekick-name game-hellfire-row">
               <img
-                class="game-willow-form"
-                :src="
-                  destinyCount(player) >= 6
-                    ? 'images/tokens/hellboy_anung.webp'
-                    : 'images/tokens/hellboy_detective.webp'
-                "
+                class="game-source-token"
+                :src="'images/tokens/foot.webp'"
                 alt=""
               />
-              {{
-                t(
-                  destinyCount(player) >= 6
-                    ? "gameFormAnung"
-                    : "gameFormDetective",
-                )
-              }}
+              {{ t("gameFootOnMap") }}
             </span>
             <span class="game-sidekick-hp">{{
-              t("gameDestinyCount").replace("{n}", destinyCount(player))
+              game.players[player].foot?.length || 0
             }}</span>
+          </div>
+          <div v-else-if="heroOf(player).id === 'spike'" class="game-sidekick">
+            <span class="game-sidekick-name game-hellfire-row">
+              <img
+                v-for="n in 3"
+                :key="n"
+                class="game-coil-token"
+                :class="{ 'is-spent': n > 3 - shadowsPlaced(player) }"
+                :src="'images/tokens/shadow.webp'"
+                alt=""
+              />
+            </span>
+            <span class="game-sidekick-hp">{{ t("gameShadows") }}</span>
           </div>
           <div v-else-if="heroOf(player).id === 'ciri'" class="game-sidekick">
             <span class="game-sidekick-name game-hellfire-row">
@@ -1208,7 +1283,6 @@
                 :src="'images/tokens/ruse.webp'"
                 alt=""
               />
-              {{ game.players[player].ruse || 0 }} / 4
             </span>
             <span class="game-sidekick-hp">{{ t("gameRuse") }}</span>
           </div>
@@ -1228,7 +1302,6 @@
                 "
                 alt=""
               />
-              {{ game.players[player].intuition || 0 }} / 2
             </span>
             <span class="game-sidekick-hp">{{ t("gameIntuition") }}</span>
           </div>
@@ -1313,7 +1386,6 @@
                 :src="'images/tokens/tesla_coil.webp'"
                 alt=""
               />
-              {{ game.players[player].coils || 0 }} / 2
             </span>
             <span class="game-sidekick-hp">{{ t("gameCoils") }}</span>
           </div>
@@ -1335,7 +1407,6 @@
                 :src="`images/tokens/hellfire_${n}.webp`"
                 alt=""
               />
-              {{ game.players[player].hellfire || 0 }} / 5
             </span>
             <span class="game-sidekick-hp">{{ t("gameHellfire") }}</span>
           </div>
@@ -2131,6 +2202,20 @@
               @click="gadgetView = id"
             >
               {{ IDENTITY_NAMES[id] }}
+            </button>
+          </div>
+          <div
+            v-if="gadgetView === 'detective' || gadgetView === 'anung'"
+            class="game-modal-actions is-center"
+          >
+            <button
+              type="button"
+              class="action-btn"
+              @click="
+                gadgetView = gadgetView === 'detective' ? 'anung' : 'detective'
+              "
+            >
+              ⇄ {{ t("gadgetFlip") }}
             </button>
           </div>
           <div
@@ -4758,24 +4843,44 @@ const identityBonus = (value) =>
         ? "identityKhonshuBonus"
         : "identityMrBonus",
   );
+const HELLBOY_FORMS = {
+  detective: "images/tokens/hellboy_detective.webp",
+  anung: "images/tokens/hellboy_anung.webp",
+};
+const hellboyForm = (player) =>
+  destinyCount(player) >= 6 ? "anung" : "detective";
+const voyageCount = (player) =>
+  (game.players[player]?.discard || []).filter((id) =>
+    getCard(id)?.key?.startsWith("voyage"),
+  ).length;
+const hammerCount = (player) =>
+  (game.players[player]?.discard || []).filter((id) =>
+    getCard(id)?.key?.endsWith("pound-hammer"),
+  ).length;
+const shadowsPlaced = (player) =>
+  (game.shadows || []).filter((item) => item.owner === player).length;
 const gadgetImage = (value) =>
-  IDENTITY_IMAGES[value]
-    ? IDENTITY_IMAGES[value]
-    : value === "big"
-      ? "images/tokens/alice_big.webp"
-      : value === "small"
-        ? "images/tokens/alice_small.webp"
-        : value === "tonic"
-          ? "images/tokens/tonic.webp"
-          : "images/tokens/hypnoblaster.webp";
+  HELLBOY_FORMS[value]
+    ? HELLBOY_FORMS[value]
+    : IDENTITY_IMAGES[value]
+      ? IDENTITY_IMAGES[value]
+      : value === "big"
+        ? "images/tokens/alice_big.webp"
+        : value === "small"
+          ? "images/tokens/alice_small.webp"
+          : value === "tonic"
+            ? "images/tokens/tonic.webp"
+            : "images/tokens/hypnoblaster.webp";
 const gadgetName = (value) =>
-  IDENTITY_NAMES[value]
-    ? IDENTITY_NAMES[value]
-    : value === "big"
-      ? t("gameSizeBig")
-      : value === "small"
-        ? t("gameSizeSmall")
-        : t(value === "tonic" ? "gadgetTonic" : "gadgetHypnoray");
+  HELLBOY_FORMS[value]
+    ? t(value === "anung" ? "gameFormAnung" : "gameFormDetective")
+    : IDENTITY_NAMES[value]
+      ? IDENTITY_NAMES[value]
+      : value === "big"
+        ? t("gameSizeBig")
+        : value === "small"
+          ? t("gameSizeSmall")
+          : t(value === "tonic" ? "gadgetTonic" : "gadgetHypnoray");
 const opponentOf = (player) => (player === "p1" ? "p2" : "p1");
 
 const takenBy = (player, deck) =>
@@ -6628,6 +6733,27 @@ function onResultAction() {
 
 .game-sidekick-name {
   color: var(--text-white);
+}
+
+.game-hellboy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-kid-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.game-kid-attack {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  opacity: 0.85;
 }
 
 .game-hellfire-row {

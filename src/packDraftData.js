@@ -1685,7 +1685,7 @@ export const packDraftHeroes = [
     name: "Titania",
     hp: 12,
     move: 2,
-    attack: "ranged",
+    attack: "range",
     image: "images/titania.webp",
     sidekick: {
       name: "Oberon",
