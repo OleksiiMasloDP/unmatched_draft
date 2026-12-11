@@ -6613,7 +6613,6 @@ function* attack(me, forced = null) {
   }
   yield* cardAfter(foe);
   yield* darkPact(foe);
-  patroclusDraw(foe);
   unicornDraw(foe);
   yield* cardAfter(me);
 
@@ -6635,6 +6634,7 @@ function* attack(me, forced = null) {
   }
 
   yield* darkPact(me);
+  unicornDraw(me);
 
   if (
     game.phase === "play" &&
@@ -6677,6 +6677,7 @@ function* attack(me, forced = null) {
 
   pizzaParty(me);
 
+  patroclusDraw(foe);
   patroclusDraw(me);
 
   if (
@@ -6713,8 +6714,6 @@ function* attack(me, forced = null) {
     draw(me, 1);
     activeCard = null;
   }
-
-  unicornDraw(me);
 
   if (game.phase === "play" && hero(me).id === "angel" && !combat.won[me]) {
     activeCard = hero(me).passive.name;
