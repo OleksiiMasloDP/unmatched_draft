@@ -40,6 +40,7 @@ export const DEFAULT_WEIGHTS = {
   reach: 0.6,
   beatGuard: 0.4,
   position: 0.3,
+  drain: 0,
   threat: 1,
   prior: 3,
   honest: false,
@@ -131,6 +132,7 @@ export function createSearch(api) {
       reach: 0,
       beatGuard: 0,
       position: 0,
+      drain: -Math.min(4, foeHand.filter(api.isDefenseCard).length),
     };
     const hero = api.fightersOf(bot).find((item) => item.isHero);
     const foeHero = api.fightersOf(foe).find((item) => item.isHero);

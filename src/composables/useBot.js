@@ -751,7 +751,24 @@ export function useBot(options = {}) {
           ? -0.4 * dist
           : 0.3 * Math.min(dist, 6)
         : 0;
+    let escort = 0;
+    const escortWeight = weightsOf(bot).escort ?? 0;
+    if (!fighter.isHero && escortWeight) {
+      const own = fightersOf(bot).find((item) => item.isHero);
+      if (own) {
+        const gap = distances(space).get(own.space) ?? 9;
+        escort -= escortWeight * Math.max(0, gap - 1);
+        if (lead) {
+          const total = distances(lead.space).get(own.space) ?? 99;
+          const via =
+            (distances(lead.space).get(space) ?? 99) +
+            (distances(space).get(own.space) ?? 99);
+          if (via === total && gap <= 2) escort += escortWeight * 2;
+        }
+      }
+    }
     return (
+      escort +
       approach +
       (hugging ? -1.5 : 0) +
       (blocked * (fighter.block || 0) * 1.5) / 10 +
@@ -3437,7 +3454,7 @@ export function useBot(options = {}) {
         hand: [...game.players[bot].hand],
         turn: game.turnNo,
         actions: game.actions,
-        snapshot: engine.snapshot(),
+        snapshot: engine.snapshot() || engine.stateView(),
       };
       return true;
     }
@@ -3457,7 +3474,7 @@ export function useBot(options = {}) {
           hand: [...game.players[bot].hand],
           turn: game.turnNo,
           actions: game.actions,
-          snapshot: engine.snapshot(),
+          snapshot: engine.snapshot() || engine.stateView(),
         };
         return true;
       }
@@ -3477,7 +3494,7 @@ export function useBot(options = {}) {
         hand: [...game.players[bot].hand],
         turn: game.turnNo,
         actions: game.actions,
-        snapshot: engine.snapshot(),
+        snapshot: engine.snapshot() || engine.stateView(),
       };
       return true;
     }
@@ -3506,7 +3523,7 @@ export function useBot(options = {}) {
       hand: [...game.players[bot].hand],
       turn: game.turnNo,
       actions: game.actions,
-      snapshot: engine.snapshot(),
+      snapshot: engine.snapshot() || engine.stateView(),
     };
     return true;
   };
@@ -3547,7 +3564,7 @@ export function useBot(options = {}) {
       hand: [...game.players[bot].hand],
       turn: game.turnNo,
       actions: game.actions,
-      snapshot: engine.snapshot(),
+      snapshot: engine.snapshot() || engine.stateView(),
     };
   };
 

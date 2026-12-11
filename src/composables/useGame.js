@@ -7680,6 +7680,14 @@ const SIM_SKIP = [
   "prompt",
 ];
 
+function stateView() {
+  const data = {};
+  for (const key of Object.keys(game)) {
+    if (!SIM_SKIP.includes(key)) data[key] = game[key];
+  }
+  return JSON.stringify({ game: data, prompt: game.prompt, view: true });
+}
+
 function snapshot() {
   if (game.prompt || flow) return null;
   const data = {};
@@ -8231,6 +8239,7 @@ export function useGame() {
     destinyCount,
     enraged,
     snapshot,
+    stateView,
     restore,
     simulate,
     shuffleDecks,
