@@ -73,6 +73,7 @@ function* discharge(c) {
   const prompt = c.g.askChoice(c.me, "promptDischarge", choices);
   prompt.cardKey = c.card?.key || null;
   const n = Math.min(have, Number((yield prompt) || 0));
+  if (!n) c.g.logCoilKeep(c.me);
   if (n && !c.g.dischargeCoils(c.me, n)) return 0;
   return n;
 }

@@ -3468,6 +3468,7 @@ const api = {
     const deck = pl(player).deck;
     if (deck.length > 1) deck.push(deck.shift());
   },
+  logCoilKeep: (player) => log("logCoilKeep", { player }),
   logRevealTop: (player, id) => {
     noteReveal(player, id);
     log("logRevealTop", {
@@ -5980,7 +5981,10 @@ function* attack(me, forced = null) {
           max: 1,
           skip: "gameSkipBoost",
         });
-        if (!ids.length) break;
+        if (!ids.length) {
+          if (!i) log("logBoostSkip", { player });
+          break;
+        }
         const boostCard = spendBoostCard(player, ids[0]);
         boosts[player] += boostOf(player, boostCard);
         game.combat.boostTotal[player] = boosts[player];
@@ -6035,14 +6039,10 @@ function* attack(me, forced = null) {
       });
       fx("discard", player, { cardId: id });
     }
-  }
-
-  for (const player of players) {
-    const card = combat.cards[player];
-    const effect = card && cardEffects[card.key];
     if (effect?.during && !combat.canceled[player] && game.phase === "play") {
       yield* runEffect(player, card, "during", combat);
     }
+    if (game.phase !== "play" || !game.combat) return true;
   }
 
   const tokenBoost = { p1: null, p2: null };
