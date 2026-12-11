@@ -4,18 +4,26 @@ export const SEASON_MIN_GAMES = 5;
 export const MIN_RATING = 100;
 const HIST_LIMIT = 24;
 
+export const PODIUM_FIELD = 4;
+
 export const plateTiers = [
-  { id: "p1", upTo: 1 },
-  { id: "p2", upTo: 2 },
-  { id: "p3", upTo: 3 },
-  { id: "top10", upTo: 10 },
-  { id: "top20", upTo: 20 },
-  { id: "top50", upTo: 50 },
-  { id: "top100", upTo: 100 },
+  { id: "p1", upTo: 1, field: PODIUM_FIELD },
+  { id: "p2", upTo: 2, field: PODIUM_FIELD },
+  { id: "p3", upTo: 3, field: PODIUM_FIELD },
+  { id: "top10", upTo: 10, field: 20 },
+  { id: "top20", upTo: 20, field: 40 },
+  { id: "top50", upTo: 50, field: 100 },
+  { id: "top100", upTo: 100, field: 200 },
 ];
 
-export const tierOf = (place) =>
-  place > 0 ? plateTiers.find((tier) => place <= tier.upTo)?.id || "" : "";
+export const tierOf = (place, field) =>
+  place > 0
+    ? plateTiers.find((tier) => place <= tier.upTo && field >= tier.field)
+        ?.id || ""
+    : "";
+
+export const openTiers = (field) =>
+  plateTiers.filter((tier) => field >= tier.field).map((tier) => tier.id);
 
 export const seasonKey = (time = Date.now()) => {
   const date = new Date(time);
@@ -140,10 +148,11 @@ export const awardPlates = (rating, rows, id, now = Date.now()) => {
   Object.keys(rating.hist || {})
     .filter((season) => season < current && !rating.checked.includes(season))
     .forEach((season) => {
-      const place = placeIn(rows, season, id);
-      const tier = tierOf(place);
+      const table = standings(rows, season);
+      const place = table.find((row) => row.id === id)?.place || 0;
+      const tier = tierOf(place, table.length);
       if (tier && !rating.badges.some((badge) => badge.season === season))
-        rating.badges.push({ season, tier, place });
+        rating.badges.push({ season, tier, place, field: table.length });
       rating.checked.push(season);
       changed = true;
     });

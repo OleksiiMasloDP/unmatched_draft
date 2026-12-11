@@ -56,6 +56,7 @@ const props = defineProps({
   tier: { type: String, required: true },
   season: { type: String, required: true },
   place: { type: Number, default: 0 },
+  field: { type: Number, default: 0 },
   L: { type: Object, required: true },
   motion: { type: Boolean, default: true },
 });
@@ -74,7 +75,7 @@ const month = computed(() => {
 });
 const hint = computed(() =>
   props.place
-    ? `${label.value} · #${props.place} · ${month.value}`
+    ? `${label.value} · #${props.place}${props.field ? " / " + props.field : ""} · ${month.value}`
     : label.value,
 );
 

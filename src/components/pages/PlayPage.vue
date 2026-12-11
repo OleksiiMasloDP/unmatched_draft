@@ -7,31 +7,24 @@
       <div class="pl-match">
         <button type="button" class="pl-main is-ranked" @click="playRanked">
           <div class="pl-main-art pl-art-ranked">
-            <span class="pl-rays"></span>
-            <div class="pl-elo">
-              <RogueIcon name="laurels" metal="gold" size="56px" />
-              <template v-if="user">
-                <b v-if="calibrated">{{ rating.r }}</b>
-                <b v-else class="is-cal">{{ L.calibration }}</b>
-                <div v-if="!calibrated" class="pl-cal">
-                  <i
-                    v-for="n in 10"
-                    :key="n"
-                    :class="{ on: n <= (rating.cal || 0) }"
-                  ></i>
-                </div>
-                <small v-else>Elo · {{ seasonLabel }}</small>
-              </template>
-              <b v-else class="is-cal">Elo</b>
-            </div>
-            <div v-if="lastPlate" class="pl-plate">
-              <RankPlate
-                :tier="lastPlate.tier"
-                :season="lastPlate.season"
-                :place="lastPlate.place"
-                :L="P"
-              />
-            </div>
+            <img
+              v-for="(src, i) in rankedDuel"
+              :key="src"
+              :src="src"
+              alt=""
+              class="pl-duel"
+              :class="'is-' + i"
+            />
+            <span class="pl-gold"></span>
+            <span class="pl-emblem">
+              <RogueIcon name="laurels" metal="gold" size="44px" />
+            </span>
+            <span v-if="user" class="pl-elo">
+              <template v-if="calibrated">{{ rating.r }} Elo</template>
+              <template v-else
+                >{{ L.calibration }} {{ rating.cal || 0 }}/10</template
+              >
+            </span>
           </div>
           <div class="pl-main-body">
             <span class="pl-kicker">
@@ -141,12 +134,10 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
-import RankPlate from "../RankPlate.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { setRankedPref, useOnline } from "../../composables/useOnline";
 import { openAuth, user } from "../../cloud/useAuth";
 import { matchStats } from "../../profile/matchStats";
-import { profileDict } from "../../profile/profileDict";
 import { isCalibrated, normalizeRating, seasonKey } from "../../profile/rating";
 import { nodeTypes } from "../../rogueNodeTypes";
 
@@ -164,8 +155,8 @@ const TEXT = {
     rankedKicker: "Ranked",
     rankedTitle: "Ranked match",
     rankedText:
-      "Online duel with a signed-in player. Beat a stronger rival for more Elo; at the end of each month the top 100 get a plate.",
-    rankedTags: ["Online", "Elo", "Seasons", "Top 100 plates"],
+      "Online duel with a signed-in player. The first 10 games calibrate you, then Elo takes over: beating a stronger rival gives more, losing to a weaker one costs more. A new season starts every month and the best players get plates.",
+    rankedTags: ["Online", "Elo", "10-game calibration", "Monthly seasons"],
     playRanked: "Play ranked",
     signupRanked: "Sign up to play",
     calibration: "Calibration",
@@ -195,8 +186,8 @@ const TEXT = {
     rankedKicker: "Рейтинг",
     rankedTitle: "Рейтинговий матч",
     rankedText:
-      "Онлайн-дуель з гравцем з акаунтом. Перемога над сильнішим дає більше Elo, а наприкінці місяця топ-100 отримують плашки.",
-    rankedTags: ["Онлайн", "Elo", "Сезони", "Плашки топ-100"],
+      "Онлайн-дуель з гравцем з акаунтом. Перші 10 ігор калібрують рейтинг, далі працює Elo: перемога над сильнішим дає більше, поразка від слабшого коштує більше. Щомісяця новий сезон, найкращі отримують плашки.",
+    rankedTags: ["Онлайн", "Elo", "Калібрування 10 ігор", "Сезон щомісяця"],
     playRanked: "Грати рейтинг",
     signupRanked: "Зареєструватися",
     calibration: "Калібрування",
@@ -218,16 +209,11 @@ const TEXT = {
 };
 
 const L = computed(() => TEXT[lang.value === "ua" ? "ua" : "en"]);
-const P = computed(() => profileDict[lang.value === "ua" ? "ua" : "en"]);
 const router = useRouter();
 const { setMode } = useOnline();
 const rating = computed(() => normalizeRating(matchStats.rating));
 const calibrated = computed(() => isCalibrated(rating.value));
-const lastPlate = computed(() => (user.value ? rating.value.badges[0] : null));
-const seasonLabel = computed(() => {
-  const [year, mon] = seasonKey().split("-");
-  return `${P.value.rating.months[Number(mon) - 1]} ${year}`;
-});
+const rankedDuel = ["images/achilles.webp", "images/arthur.webp"];
 
 function playRanked() {
   if (!user.value) {
@@ -392,83 +378,53 @@ const modes = computed(() => [
   box-shadow: 0 16px 44px rgba(245, 158, 11, 0.28);
 }
 
-.pl-art-ranked {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background:
-    radial-gradient(
-      circle at 50% 45%,
-      rgba(253, 230, 138, 0.25),
-      transparent 55%
-    ),
-    #140e05;
+.pl-art-ranked .pl-duel {
+  filter: saturate(1.1) contrast(1.05);
 }
 
-.pl-rays {
+.pl-gold {
   position: absolute;
-  inset: -40%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(253, 230, 138, 0.09) 0deg 8deg,
-    transparent 8deg 20deg
-  );
-  animation: pl-spin 40s linear infinite;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(253, 230, 138, 0.35),
+      transparent 30%
+    ),
+    linear-gradient(180deg, rgba(120, 53, 15, 0.15), rgba(28, 16, 3, 0.55));
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+.pl-emblem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a1d0a 55%, #120c04);
+  border: 2px solid #f59e0b;
+  box-shadow:
+    0 0 0 4px rgba(245, 158, 11, 0.25),
+    0 0 30px rgba(245, 158, 11, 0.55);
 }
 
 .pl-elo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.pl-elo b {
-  font-size: 2.6rem;
-  font-weight: 900;
-  line-height: 1;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(10, 8, 4, 0.8);
+  border: 1px solid rgba(253, 230, 138, 0.55);
   color: #fde68a;
-  text-shadow: 0 0 24px rgba(245, 158, 11, 0.6);
+  font-size: 13px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.pl-elo b.is-cal {
-  font-size: 1.4rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.pl-elo small {
-  color: #fcd34d;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-.pl-cal {
-  display: flex;
-  gap: 4px;
-}
-
-.pl-cal i {
-  width: 14px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.pl-cal i.on {
-  background: #f59e0b;
-}
-
-.pl-plate {
-  position: relative;
-  transform: scale(0.85);
 }
 
 .pl-kicker.is-silver {
@@ -478,12 +434,6 @@ const modes = computed(() => [
 .pl-btn.is-gold {
   background: linear-gradient(135deg, #b45309, #f59e0b 50%, #fcd34d);
   color: #1c1003;
-}
-
-@keyframes pl-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .pl-main-art {
@@ -805,12 +755,6 @@ const modes = computed(() => [
   .pl-btn {
     align-self: stretch;
     text-align: center;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pl-rays {
-    animation: none;
   }
 }
 </style>

@@ -148,6 +148,7 @@
                   :rating="matchStats.rating"
                   :L="L"
                   :place="myPlace"
+                  :field="seasonBoard().length"
                   :motion="profile.cardMotion"
                   own
                 />

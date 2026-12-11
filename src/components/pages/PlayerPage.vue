@@ -68,6 +68,7 @@
             :rating="row.rating"
             :L="L"
             :place="place"
+            :field="board.length ? seasonBoard().length : 0"
             :motion="card.cardMotion !== false"
           />
         </section>

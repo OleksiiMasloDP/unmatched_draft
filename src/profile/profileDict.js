@@ -226,9 +226,15 @@ export const profileDict = {
       ranked: "Ranked",
       training: "Training",
       rankedText:
-        "Only ranked games change Elo; training games just give XP. Beating a stronger rival gives more Elo, losing to a weaker one costs more. Each month a new season starts, the rating moves halfway back to 1000, and the top 100 get a plate.",
+        "Only ranked games change Elo; training games just give XP. Beating a stronger rival gives more Elo, losing to a weaker one costs more. Each month a new season starts and the rating moves halfway back to 1000.",
       plates: "Plates",
-      noPlates: "Finish a month in the top 100 to earn a plate.",
+      noPlates: "Finish a season high in the standings to earn a plate.",
+      of: "of",
+      field: "Players in season",
+      tiersTitle: "Plates this season",
+      tiersNote:
+        "Plates depend on how many players finish the season with {n}+ games: places 1–3 from {p} players, Top 10 from 20, Top 20 from 40, Top 50 from 100, Top 100 from 200.",
+      tierFrom: "from {n}",
       tiers: {
         top100: "Top 100",
         top50: "Top 50",
@@ -621,9 +627,15 @@ export const profileDict = {
       ranked: "Рейтингова",
       training: "Тренування",
       rankedText:
-        "Elo змінюють лише рейтингові ігри, тренування дають тільки досвід. Перемога над сильнішим дає більше Elo, поразка від слабшого коштує більше. Щомісяця стартує новий сезон, рейтинг зсувається наполовину до 1000, а топ-100 отримують плашки.",
+        "Elo змінюють лише рейтингові ігри, тренування дають тільки досвід. Перемога над сильнішим дає більше Elo, поразка від слабшого коштує більше. Щомісяця стартує новий сезон, а рейтинг зсувається наполовину до 1000.",
       plates: "Плашки",
-      noPlates: "Завершіть місяць у топ-100, щоб отримати плашку.",
+      noPlates: "Завершіть сезон високо в таблиці, щоб отримати плашку.",
+      of: "з",
+      field: "Гравців у сезоні",
+      tiersTitle: "Плашки цього сезону",
+      tiersNote:
+        "Плашки залежать від кількості гравців, які зіграли в сезоні {n}+ ігор: місця 1–3 від {p} гравців, Топ 10 від 20, Топ 20 від 40, Топ 50 від 100, Топ 100 від 200.",
+      tierFrom: "від {n}",
       tiers: {
         top100: "Топ 100",
         top50: "Топ 50",
