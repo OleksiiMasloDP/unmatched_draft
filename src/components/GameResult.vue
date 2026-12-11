@@ -18,6 +18,7 @@
         <h2 class="gr-title">{{ title }}</h2>
         <div class="gr-sub">{{ subtitle }}</div>
         <div v-if="note" class="gr-note">{{ note }}</div>
+        <div v-if="rated" class="gr-rated">{{ rated }}</div>
         <div class="gr-actions">
           <button
             v-if="actionLabel"
@@ -48,6 +49,7 @@ const props = defineProps({
   kicker: { type: String, default: "" },
   subtitle: { type: String, default: "" },
   note: { type: String, default: "" },
+  rated: { type: String, default: "" },
   heroName: { type: String, default: "" },
   image: { type: String, default: "" },
   actionLabel: { type: String, default: "" },
@@ -318,6 +320,15 @@ const confetti = computed(() =>
   .gr-rays {
     animation: none !important;
   }
+}
+
+.gr-rated {
+  margin-top: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .gr-note {

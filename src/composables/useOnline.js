@@ -3,6 +3,7 @@ import { reactive, computed, ref } from "vue";
 import { RELAY_URL } from "../relayConfig.js";
 import { user } from "../cloud/useAuth.js";
 import { profile } from "../profile/profileStore.js";
+import { matchStats } from "../profile/matchStats.js";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const JOIN_TIMEOUT = 15000;
 
@@ -369,7 +370,14 @@ function sendWho() {
   whoSent = true;
   send(
     "who",
-    user.value ? { id: user.value.id, nick: profile.nick || "" } : {},
+    user.value
+      ? {
+          id: user.value.id,
+          nick: profile.nick || "",
+          r: matchStats.rating?.r,
+          cal: matchStats.rating?.cal,
+        }
+      : {},
   );
 }
 
@@ -378,6 +386,8 @@ on("who", (info) => {
     net.foe = {
       id: info.id.slice(0, 64),
       nick: String(info.nick || "").slice(0, 40),
+      r: Number.isFinite(Number(info.r)) ? Number(info.r) : null,
+      cal: Number.isFinite(Number(info.cal)) ? Number(info.cal) : 0,
     };
   }
   if (!whoSent) sendWho();

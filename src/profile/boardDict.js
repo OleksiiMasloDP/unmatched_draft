@@ -15,6 +15,7 @@ export const boardDict = {
       runsWon: "Roguelike runs won",
       achievements: "Achievements",
       level: "Level",
+      rating: "Rating",
       hero: "By hero",
     },
     units: {
@@ -30,6 +31,7 @@ export const boardDict = {
       runsWon: "runs",
       achievements: "unlocked",
       level: "lvl",
+      rating: "pts",
       hero: "wins",
     },
     hero: "Hero",
@@ -61,6 +63,7 @@ export const boardDict = {
       runsWon: "Виграні забіги роуглайку",
       achievements: "Досягнення",
       level: "Рівень",
+      rating: "Рейтинг",
       hero: "За героєм",
     },
     units: {
@@ -76,6 +79,7 @@ export const boardDict = {
       runsWon: "забігів",
       achievements: "відкрито",
       level: "рів.",
+      rating: "очок",
       hero: "перемог",
     },
     hero: "Герой",

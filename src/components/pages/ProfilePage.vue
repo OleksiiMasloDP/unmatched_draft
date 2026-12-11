@@ -63,14 +63,40 @@
             <div class="pf-id">
               <h1 class="pf-nick">{{ profile.nick || L.noNick }}</h1>
               <p class="pf-title">{{ titleText(profile.title) }}</p>
-              <div class="pf-xp">
-                <span class="pf-xp-fill" :style="{ width: xpPct + '%' }"></span>
-                <span class="pf-xp-text"
-                  >{{ L.level }} {{ lvl.level }} · {{ lvl.xp }}/{{
-                    lvl.need
-                  }}
-                  XP</span
+              <div class="pf-xp-row">
+                <div class="pf-xp">
+                  <span
+                    class="pf-xp-fill"
+                    :style="{ width: xpPct + '%' }"
+                  ></span>
+                  <span v-if="lvl.max" class="pf-xp-text"
+                    >{{ L.maxLevel }} {{ lvl.level }}</span
+                  >
+                  <span v-else class="pf-xp-text"
+                    >{{ L.level }} {{ lvl.level }} · {{ lvl.xp }}/{{
+                      lvl.need
+                    }}
+                    XP</span
+                  >
+                </div>
+                <button
+                  type="button"
+                  class="pf-xp-help"
+                  :class="{ on: xpHelp }"
+                  :aria-label="L.xpInfo.title"
+                  @click="xpHelp = !xpHelp"
                 >
+                  ?
+                </button>
+              </div>
+              <div v-if="xpHelp" class="pf-xp-info">
+                <b>{{ L.xpInfo.title }}</b>
+                <ul>
+                  <li v-for="row in xpRows" :key="row.label">
+                    <span>{{ row.label }}</span><b>{{ row.value }}</b>
+                  </li>
+                </ul>
+                <p>{{ L.xpInfo.strength }}</p>
               </div>
               <router-link
                 class="pf-pub"
@@ -117,6 +143,15 @@
               />
             </div>
             <div class="pf-grid">
+              <div class="pf-card pf-wide">
+                <RatingPanel
+                  :rating="matchStats.rating"
+                  :L="L"
+                  :place="myPlace"
+                  :motion="profile.cardMotion"
+                  own
+                />
+              </div>
               <div class="pf-card">
                 <h2 class="pf-h">{{ L.about }}</h2>
                 <p class="pf-bio">{{ profile.bio || L.noBio }}</p>
@@ -553,8 +588,9 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import RatingPanel from "../RatingPanel.vue";
 import RogueIcon from "../RogueIcon.vue";
 import RogueRuns from "../RogueRuns.vue";
 import ProfileCard from "../ProfileCard.vue";
@@ -582,7 +618,16 @@ import {
   revertTabletop,
   tabletop,
 } from "../../profile/tabletop";
-import { buildAchievements, levelOf } from "../../profile/achievements";
+import {
+  MAX_LEVEL,
+  achievementXp,
+  botGameXp,
+  buildAchievements,
+  levelOf,
+  rogueRunXp,
+} from "../../profile/achievements";
+import { onlineXp } from "../../profile/matchStats";
+import { loadBoard, seasonBoard } from "../../profile/leaderboard";
 import { profileDict } from "../../profile/profileDict";
 
 const { lang } = useDraftState();
@@ -633,6 +678,27 @@ const totals = computed(() =>
 const achievements = computed(() => buildAchievements(matchStats));
 const lvl = computed(() => levelOf(matchStats, achievements.value));
 const xpPct = computed(() => Math.round((lvl.value.xp / lvl.value.need) * 100));
+const xpHelp = ref(false);
+const xpRows = computed(() => {
+  const X = L.value.xpInfo;
+  return [
+    { label: X.win, value: `${onlineXp.win} XP` },
+    { label: X.loss, value: `${onlineXp.loss} XP` },
+    { label: X.pack, value: "1.6 / 0.6 XP" },
+    { label: X.bot, value: `${botGameXp} XP` },
+    { label: X.run, value: `${rogueRunXp} XP` },
+    { label: X.ach, value: `${achievementXp} XP` },
+    { label: X.cap, value: String(MAX_LEVEL) },
+  ];
+});
+const myPlace = computed(
+  () =>
+    seasonBoard().find((row) => user.value && row.id === user.value.id)
+      ?.place || 0,
+);
+onMounted(() => {
+  if (user.value) loadBoard();
+});
 const winrate = computed(() =>
   Math.round((totals.value.wins / Math.max(1, totals.value.games)) * 100),
 );
@@ -786,6 +852,63 @@ const toggleShowcase = (id) => {
   color: var(--acc);
   font-weight: 700;
   font-size: 0.9rem;
+}
+
+.pf-xp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 390px;
+}
+
+.pf-xp-row .pf-xp {
+  flex: 1;
+}
+
+.pf-xp-help {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pf-xp-help.on {
+  background: var(--acc);
+  color: #000;
+}
+
+.pf-xp-info {
+  max-width: 390px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+.pf-xp-info ul {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-xp-info li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.pf-xp-info p {
+  margin: 0;
+  opacity: 0.8;
 }
 
 .pf-xp {

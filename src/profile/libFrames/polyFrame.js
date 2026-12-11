@@ -1,7 +1,7 @@
 import Delaunator from "delaunator";
 import { W, H, dpr, makeCanvas } from "./shape.js";
 
-const seeded = (seed) => {
+export const seeded = (seed) => {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -11,13 +11,13 @@ const seeded = (seed) => {
   };
 };
 
-const hex = (c) => [
+export const hex = (c) => [
   parseInt(c.slice(1, 3), 16),
   parseInt(c.slice(3, 5), 16),
   parseInt(c.slice(5, 7), 16),
 ];
 
-const scale = (colors) => {
+export const scale = (colors) => {
   const stops = colors.map(hex);
   return (k) => {
     const x = Math.min(0.9999, Math.max(0, k)) * (stops.length - 1);
@@ -94,7 +94,7 @@ const ringClip = (ctx) => {
   ctx.clip("evenodd");
 };
 
-const gem = (ctx, x, y, s, color) => {
+export const gem = (ctx, x, y, s, color) => {
   const [r, g, b] = hex(color);
   const shade = (k) =>
     `rgb(${Math.min(255, r * k) | 0},${Math.min(255, g * k) | 0},${Math.min(255, b * k) | 0})`;

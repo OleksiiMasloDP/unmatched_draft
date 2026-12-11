@@ -63,6 +63,15 @@
           </section>
         </div>
 
+        <section v-if="row.rating" class="pp-box pp-rating">
+          <RatingPanel
+            :rating="row.rating"
+            :L="L"
+            :place="place"
+            :motion="card.cardMotion !== false"
+          />
+        </section>
+
         <section class="pp-box">
           <h2>{{ L.tabs.achievements }}</h2>
           <div class="pp-ach">
@@ -92,9 +101,15 @@ import { useRoute, useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
 import ProfileCard from "../ProfileCard.vue";
 import StatsPanel from "../StatsPanel.vue";
+import RatingPanel from "../RatingPanel.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { user } from "../../cloud/useAuth";
-import { loadPlayer } from "../../profile/leaderboard";
+import {
+  board,
+  loadBoard,
+  loadPlayer,
+  seasonBoard,
+} from "../../profile/leaderboard";
 import { heroImage } from "../../profile/profileStore";
 import { profileDict } from "../../profile/profileDict";
 import { buildAchievements } from "../../profile/achievements";
@@ -130,6 +145,11 @@ const load = async () => {
   state.value = "ready";
 };
 watch(() => route.params.id, load, { immediate: true });
+const place = computed(() => {
+  if (!row.value || !board.value.length) return 0;
+  return seasonBoard().find((item) => item.id === row.value.id)?.place || 0;
+});
+if (!board.value.length) loadBoard();
 
 const totals = computed(() => {
   const data = card.value.data;
@@ -345,6 +365,10 @@ const goBack = () => {
 
 .pp-stats {
   min-width: 0;
+}
+
+.pp-rating {
+  margin-bottom: 16px;
 }
 
 .pp-box {

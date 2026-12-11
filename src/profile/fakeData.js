@@ -63,6 +63,44 @@ const kindOf = () => ({
   perHero: {},
 });
 
+const monthsAgo = (count) => {
+  const date = new Date();
+  date.setDate(1);
+  date.setMonth(date.getMonth() - count);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
+
+const fakeTiers = [
+  ["p1", 1],
+  ["p2", 2],
+  ["p3", 3],
+  ["top10", 7],
+  ["top20", 14],
+  ["top50", 38],
+  ["top100", 81],
+];
+
+const fakeRating = () => ({
+  season: monthsAgo(0),
+  r: 1284,
+  games: 9,
+  wins: 6,
+  cal: 10,
+  peak: 1312,
+  hist: Object.fromEntries(
+    fakeTiers.map((_, index) => [
+      monthsAgo(index + 1),
+      { r: 1400 - index * 40, games: 20, wins: 12 },
+    ]),
+  ),
+  badges: fakeTiers.map(([tier, place], index) => ({
+    season: monthsAgo(index + 1),
+    tier,
+    place,
+  })),
+  checked: fakeTiers.map((_, index) => monthsAgo(index + 1)),
+});
+
 export const fakeMatchStats = () => {
   const now = Date.now();
   const rows = [];
@@ -140,6 +178,8 @@ export const fakeMatchStats = () => {
     botGames: 12,
     rogueSplit: true,
     botSplit: true,
+    xpBonus: 140,
+    rating: fakeRating(),
     history: [],
   };
 

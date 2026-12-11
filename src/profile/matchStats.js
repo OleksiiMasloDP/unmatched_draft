@@ -1,7 +1,15 @@
-import { reactive, watch } from "vue";
+import { reactive, ref, watch } from "vue";
 import { user } from "../cloud/useAuth.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
 import { fakeData, fakeMatchStats } from "./fakeData.js";
+import {
+  applyRated,
+  emptyRating,
+  foeRatingOf,
+  normalizeRating,
+  rollSeason,
+  strengthFactor,
+} from "./rating.js";
 
 const prefix = "matchstats:";
 const STORE_KEY = "unmatched_matchstats";
@@ -37,8 +45,12 @@ export const empty = () => ({
   botGames: 0,
   rogueSplit: true,
   botSplit: true,
+  xpBonus: 0,
+  rating: emptyRating(),
   history: [],
 });
+
+export const onlineXp = { win: 40, loss: 15 };
 
 export const kindOfMode = (mode) =>
   mode === "online"
@@ -226,7 +238,15 @@ const loadFor = (account) => {
   dropRogueFromStats(matchStats);
   dropBotsFromStats(matchStats);
   backfillFromHistory(matchStats);
-  if (account && saved && !fakeData && !localStorage.getItem(STORE_KEY)) save();
+  matchStats.rating = normalizeRating(matchStats.rating);
+  const rolled = rollSeason(matchStats.rating);
+  if (
+    account &&
+    saved &&
+    !fakeData &&
+    (rolled || !localStorage.getItem(STORE_KEY))
+  )
+    save();
 };
 
 watch(user, loadFor, { immediate: true });
@@ -269,7 +289,21 @@ const modeHeroes = (s, mode, hero, win) => {
   bump(s.modeHeroes[mode], heroKeyOf(hero), win);
 };
 
+export const lastRated = ref(null);
+
+const rateOnline = (s, info, win) => {
+  if (info.mode !== "online" || !info.foeId) return null;
+  rollSeason(s.rating);
+  const foeR = foeRatingOf(info.foeRating);
+  const factor = strengthFactor(s.rating.r, foeR);
+  const base = win ? onlineXp.win : onlineXp.loss;
+  const bonus = Math.round(base * (factor - 1));
+  s.xpBonus = (s.xpBonus || 0) + bonus;
+  return { ...applyRated(s.rating, win, foeR), xp: base + bonus, factor };
+};
+
 export function recordMatch(info) {
+  lastRated.value = null;
   if (!loadedFor) return false;
   const win = Boolean(info.win);
   const s = matchStats;
@@ -307,6 +341,8 @@ export function recordMatch(info) {
   else kind.losses += 1;
   trackStreak(kind, win);
   trackFoe(s, info, win);
+  const rated = rateOnline(s, info, win);
+  lastRated.value = rated;
   kind.dealt += info.dealt;
   kind.healed += info.healed;
   bump(kind.perHero, heroKeyOf(info.hero), win);
@@ -324,6 +360,7 @@ export function recordMatch(info) {
     first: typeof info.first === "boolean" ? info.first : null,
     foeId: info.foeId || "",
     foeNick: info.foeNick || "",
+    rDelta: rated ? rated.delta : null,
     dealt: info.dealt,
     healed: info.healed,
     at: Date.now(),
@@ -344,9 +381,12 @@ export function recordRun({ victory, wins }) {
 }
 
 export const resetStats = () => {
-  Object.assign(matchStats, empty());
+  const rating = matchStats.rating;
+  Object.assign(matchStats, empty(), { rating });
   fillKinds(matchStats);
   dropBotsFromStats(matchStats);
   backfillFromHistory(matchStats);
   save();
 };
+
+export const persistStats = () => save();

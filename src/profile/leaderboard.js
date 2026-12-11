@@ -1,7 +1,15 @@
 import { ref, watch } from "vue";
 import { authDemo, cloudEnabled, getClient } from "../cloud/client.js";
 import { user } from "../cloud/useAuth.js";
-import { matchStats, onStatsChange } from "./matchStats.js";
+import { matchStats, onStatsChange, persistStats } from "./matchStats.js";
+import {
+  awardPlates,
+  isCalibrated,
+  publicRating,
+  seasonKey,
+  standings,
+} from "./rating.js";
+import { fakeData } from "./fakeData.js";
 import { profile, heroKeys } from "./profileStore.js";
 import { buildAchievements, levelOf } from "./achievements.js";
 import { tabletop } from "./tabletop.js";
@@ -19,6 +27,7 @@ const fromRow = (row) => ({
   ach: row.ach,
   stats: { ...summary(matchStats), ...row.stats },
   heroes: row.heroes || {},
+  rating: row.stats?.rating || null,
   card: row.card || null,
 });
 
@@ -38,6 +47,14 @@ export const categories = [
   { id: "runsWon", icon: "campfire", value: (r) => r.stats.runsWon },
   { id: "achievements", icon: "laurels", value: (r) => r.ach },
   { id: "level", icon: "crownedSkull", value: (r) => r.level },
+  {
+    id: "rating",
+    icon: "laurels",
+    value: (r) =>
+      r.rating && isCalibrated(r.rating) && r.rating.season === seasonKey()
+        ? r.rating.r
+        : 0,
+  },
   {
     id: "hero",
     icon: "ninjaMask",
@@ -79,6 +96,7 @@ export const ownRow = () => {
     level: lvl.level,
     ach: done.filter((item) => item.done).length,
     stats: summary(matchStats),
+    rating: JSON.parse(JSON.stringify(publicRating(matchStats.rating))),
     heroes: JSON.parse(JSON.stringify(matchStats.perHero)),
   };
 };
@@ -186,9 +204,28 @@ const demoRows = () =>
       runsWon: Math.floor(random() * 12),
       runs: 10 + Math.floor(random() * 30),
     };
+    const prev = (() => {
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() - 1);
+      return seasonKey(date.getTime());
+    })();
+    const rating = {
+      season: seasonKey(),
+      r: 820 + Math.floor(random() * 700),
+      games: 3 + Math.floor(random() * 30),
+      wins: 0,
+      cal: 10,
+      peak: 0,
+      hist: {
+        [prev]: { r: 800 + Math.floor(random() * 700), games: 12, wins: 6 },
+      },
+      badges: [],
+    };
     return {
       id: `demo-${index}`,
       nick,
+      rating,
       avatar: heroKeys[index % heroKeys.length],
       title: "duelist",
       level: 1 + Math.floor(wins / 8),
@@ -200,6 +237,15 @@ const demoRows = () =>
   });
 
 export const board = ref([]);
+
+function checkPlates() {
+  if (!user.value || fakeData) return;
+  if (awardPlates(matchStats.rating, board.value, user.value.id))
+    persistStats();
+}
+
+export const seasonBoard = (season = seasonKey()) =>
+  standings(board.value, season);
 export const boardState = ref("idle");
 
 export async function loadBoard() {
@@ -208,6 +254,7 @@ export async function loadBoard() {
   if (authDemo || !cloudEnabled) {
     board.value = [...demoRows(), ...(mine ? [mine] : [])];
     boardState.value = "ready";
+    checkPlates();
     return;
   }
   try {
@@ -223,6 +270,7 @@ export async function loadBoard() {
     const others = mine ? rows.filter((row) => row.id !== mine.id) : rows;
     board.value = mine && mine.stats.games ? [...others, mine] : others;
     boardState.value = "ready";
+    checkPlates();
   } catch {
     board.value = mine && mine.stats.games ? [mine] : [];
     boardState.value = "error";
@@ -243,7 +291,7 @@ async function pushNow() {
       title: row.title,
       level: row.level,
       ach: row.ach,
-      stats: row.stats,
+      stats: { ...row.stats, rating: row.rating },
       heroes: row.heroes,
       updated_at: new Date().toISOString(),
     };

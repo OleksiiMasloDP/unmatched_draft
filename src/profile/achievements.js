@@ -232,6 +232,9 @@ export const xpWeights = {
 export const botGameXp = 5;
 export const rogueRunXp = 10;
 
+export const MAX_LEVEL = 50;
+export const achievementXp = 120;
+
 export const levelOf = (stats, achievements) => {
   const modes = Object.entries(stats.perMode || {});
   const played = modes.reduce(
@@ -244,15 +247,18 @@ export const levelOf = (stats, achievements) => {
     played +
       (stats.botGames || 0) * botGameXp +
       (stats.runs || 0) * rogueRunXp +
-      achievements.filter((item) => item.done).length * 120,
+      (stats.xpBonus || 0) +
+      achievements.filter((item) => item.done).length * achievementXp,
   );
   let level = 1;
   let need = 200;
-  let left = xp;
-  while (left >= need) {
+  let left = Math.max(0, xp);
+  while (left >= need && level < MAX_LEVEL) {
     left -= need;
     level += 1;
     need = 200 + level * 40;
   }
-  return { level, xp: left, need, total: xp };
+  if (level >= MAX_LEVEL)
+    return { level, xp: need, need, total: xp, max: true };
+  return { level, xp: left, need, total: xp, max: false };
 };

@@ -1683,6 +1683,7 @@
         :kicker="resultKicker"
         :subtitle="resultSubtitle"
         :note="betNote"
+        :rated="ratedNote"
         :hero-name="heroOf(game.winner).name"
         :image="heroOf(game.winner).image"
         :action-label="resultActionLabel"
@@ -3203,7 +3204,7 @@ import GameResult from "../GameResult.vue";
 import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
-import { recordMatch } from "../../profile/matchStats";
+import { lastRated, recordMatch } from "../../profile/matchStats";
 import VersusIntro from "../VersusIntro.vue";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
@@ -3938,6 +3939,16 @@ watch(
   },
   { deep: true },
 );
+
+const ratedNote = computed(() => {
+  const rated = lastRated.value;
+  if (game.phase !== "over" || !online.value || !rated) return "";
+  const sign = rated.delta >= 0 ? "+" : "";
+  const xp = t("gameRatedXp", { n: rated.xp });
+  if (rated.calibrating)
+    return `${t("gameRatedCal", { n: rated.cal, of: 10 })} · ${xp}`;
+  return `${t("gameRatedValue", { r: rated.r, d: sign + rated.delta })} · ${xp}`;
+});
 
 const betNote = computed(() => {
   if (game.phase !== "over" || !game.winner) return "";
@@ -5123,6 +5134,7 @@ function logMatch() {
     first: game.first === me,
     foeId: online.value && netState.foe ? netState.foe.id : "",
     foeNick: online.value && netState.foe ? netState.foe.nick : "",
+    foeRating: online.value && netState.foe ? netState.foe : null,
     dealt: game.tally?.[me]?.dealt || 0,
     healed: game.tally?.[me]?.healed || 0,
     taken: game.tally?.[foe]?.dealt || 0,
