@@ -113,8 +113,10 @@ begin
   ka := case when a.cal < 10 then 64 else 24 end;
   kb := case when b.cal < 10 then 64 else 24 end;
   ea := 1 / (1 + power(10, (b.r - a.r) / 400.0));
-  ra := greatest(100, a.r + round(ka * ((case when a_win then 1 else 0 end) - ea))::integer);
-  rb := greatest(100, b.r + round(kb * ((case when a_win then 0 else 1 end) - (1 - ea)))::integer);
+  ra := greatest(100, a.r + case when a_win then round(ka * (1 - ea))::integer
+    else -round(ka * ea * (case when a.cal >= 10 and b.cal < 10 then 0.5 else 1 end))::integer end);
+  rb := greatest(100, b.r + case when a_win then -round(kb * (1 - ea) * (case when b.cal >= 10 and a.cal < 10 then 0.5 else 1 end))::integer
+    else round(kb * ea)::integer end);
   da := ra - a.r;
   db := rb - b.r;
   ca := least(10, a.cal + 1);

@@ -151,23 +151,30 @@ export const foeRatingOf = (foe) => {
 
 export const kFactor = (rating) => (isCalibrated(rating) ? 24 : 64);
 
-export const stakeFor = (rating, foeRating) => {
+const foeCalibrated = (foeCal) =>
+  !Number.isFinite(Number(foeCal)) || Number(foeCal) >= CALIBRATION_GAMES;
+
+const lossScale = (rating, foeCal) =>
+  isCalibrated(rating) && !foeCalibrated(foeCal) ? 0.5 : 1;
+
+export const stakeFor = (rating, foeRating, foeCal) => {
   const mine = normalizeRating(rating);
   const k = kFactor(mine);
   const expected = expectedScore(mine.r, foeRating);
   return {
     win: Math.round(k * (1 - expected)),
-    loss: Math.round(k * expected),
+    loss: Math.round(k * expected * lossScale(mine, foeCal)),
   };
 };
 
-export const applyRated = (rating, win, foeRating) => {
+export const applyRated = (rating, win, foeRating, foeCal) => {
   const before = rating.r;
   const calibrating = !isCalibrated(rating);
   const k = calibrating ? 64 : 24;
-  const delta = Math.round(
-    k * ((win ? 1 : 0) - expectedScore(before, foeRating)),
-  );
+  const expected = expectedScore(before, foeRating);
+  const delta = win
+    ? Math.round(k * (1 - expected))
+    : -Math.round(k * expected * lossScale(rating, foeCal));
   rating.r = Math.max(MIN_RATING, before + delta);
   rating.games += 1;
   if (win) rating.wins += 1;

@@ -313,7 +313,7 @@ const rateOnline = (s, info, win) => {
   const foeR = foeRatingOf(info.foeRating);
   const before = s.rating.r;
   return {
-    ...applyRated(s.rating, win, foeR),
+    ...applyRated(s.rating, win, foeR, info.foeRating?.cal),
     ranked: true,
     xp,
     before,

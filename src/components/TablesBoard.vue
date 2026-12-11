@@ -188,7 +188,8 @@ const ago = (time) => {
   return minutes < 1 ? L.value.now : `${minutes} ${L.value.ago}`;
 };
 
-const stakeOf = (item) => stakeFor(matchStats.rating, item.hostR ?? 1000);
+const stakeOf = (item) =>
+  stakeFor(matchStats.rating, item.hostR ?? 1000, item.hostCal ?? 10);
 
 const openCreate = () => {
   if (needAccount()) return;
