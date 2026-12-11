@@ -28,62 +28,16 @@
       </div>
 
       <div class="ap-list">
-        <div class="ap-filters">
-          <button
-            v-for="f in ['all', 'yes', 'no', 'left']"
-            :key="f"
-            type="button"
-            :class="{ on: listFilter === f }"
-            @click="listFilter = f"
-          >
-            {{ L["f_" + f] }}
-          </button>
-          <span class="ap-sep" />
-          <button
-            v-for="r in rarities"
-            :key="r"
-            type="button"
-            :class="['r-' + r, { on: listRarity === r }]"
-            @click="listRarity = listRarity === r ? '' : r"
-          >
-            {{ rarityName(r) }}
-          </button>
-          <span class="ap-sep" />
-          <button type="button" class="add" @click="addCustom">
-            + {{ L.add }}
-          </button>
-        </div>
-        <div class="ap-filters cats">
-          <button type="button" :class="{ on: !listCat }" @click="listCat = ''">
-            {{ L.allCats }}
-          </button>
-          <button
-            v-for="(c, key) in poolCats"
-            :key="key"
-            type="button"
-            :class="{ on: listCat === key }"
-            @click="listCat = listCat === key ? '' : key"
-          >
-            {{ c[lk] }}
-            <small>{{ catLeft(key) }}</small>
-          </button>
-        </div>
         <template v-for="(group, key) in grouped" :key="key">
-          <div class="ap-group">
-            <h3>{{ poolCats[key]?.[lk] || key }}</h3>
-            <span class="grow" />
-            <button type="button" class="no" @click="setGroup(group, 'no')">
-              ✕ {{ L.allNo }}
-            </button>
-            <button type="button" class="yes" @click="setGroup(group, 'yes')">
-              ✓ {{ L.allYes }}
-            </button>
-          </div>
+          <h3 class="ap-group">{{ poolCats[key]?.[lk] || key }}</h3>
           <div
             v-for="item in group"
             :key="item.id"
             class="ap-row"
-            :class="['r-' + item.rarity, 'd-' + (decisions[item.id] || 'none')]"
+            :class="[
+              'r-' + item.rarity,
+              'st-' + (decisions[item.id] || 'open'),
+            ]"
           >
             <RogueIcon
               :name="item.icon"
@@ -125,12 +79,12 @@
             </div>
           </div>
         </template>
-        <p v-if="!Object.keys(grouped).length" class="ap-done">
-          {{ L.empty }}
-        </p>
       </div>
 
       <div class="ap-export">
+        <button type="button" class="ap-ghost add" @click="addCustom">
+          + {{ L.add }}
+        </button>
         <button type="button" class="ap-ghost" @click="copyKept">
           {{ L.copyKept }}
         </button>
@@ -292,19 +246,11 @@ const dict = {
     dropped: "Dropped",
     left: "Left",
     xpSum: "XP of kept",
-    allCats: "All",
-    allYes: "keep all",
-    allNo: "drop all",
     pvp: "vs players",
     custom: "custom",
     needIcon: "new icon",
     goal: "Goal",
-    f_all: "All",
-    f_yes: "Kept",
-    f_no: "Dropped",
-    f_left: "Not sorted",
     add: "Add your own",
-    empty: "Nothing here.",
     copyKept: "Copy kept JSON",
     copyAll: "Copy full JSON",
     reset: "Reset",
@@ -339,19 +285,11 @@ const dict = {
     dropped: "Прибрано",
     left: "Залишилось",
     xpSum: "XP залишених",
-    allCats: "Усі",
-    allYes: "залишити всі",
-    allNo: "прибрати всі",
     pvp: "проти гравців",
     custom: "своє",
     needIcon: "нова іконка",
     goal: "Ціль",
-    f_all: "Усі",
-    f_yes: "Залишені",
-    f_no: "Прибрані",
-    f_left: "Не розібрані",
     add: "Додати своє",
-    empty: "Тут порожньо.",
     copyKept: "Копіювати JSON залишених",
     copyAll: "Копіювати весь JSON",
     reset: "Скинути",
@@ -441,22 +379,9 @@ const counts = computed(() => {
 const descOf = (item) =>
   String(item.desc[lk.value] || "").replace(/\{n\}/g, item.goal);
 
-const listFilter = ref("all");
-const listRarity = ref("");
-const listCat = ref("");
-
-const catLeft = (cat) =>
-  items.value.filter((item) => item.cat === cat && !decisions[item.id]).length;
-
 const grouped = computed(() => {
   const out = {};
   for (const item of items.value) {
-    const d = decisions[item.id];
-    if (listFilter.value === "yes" && d !== "yes") continue;
-    if (listFilter.value === "no" && d !== "no") continue;
-    if (listFilter.value === "left" && d) continue;
-    if (listRarity.value && item.rarity !== listRarity.value) continue;
-    if (listCat.value && item.cat !== listCat.value) continue;
     (out[item.cat] = out[item.cat] || []).push(item);
   }
   return out;
@@ -465,15 +390,6 @@ const grouped = computed(() => {
 const setDecision = (id, value) => {
   if (decisions[id] === value) delete decisions[id];
   else decisions[id] = value;
-  persist();
-};
-
-const setGroup = (group, value) => {
-  const all = group.every((item) => decisions[item.id] === value);
-  for (const item of group) {
-    if (all) delete decisions[item.id];
-    else decisions[item.id] = value;
-  }
   persist();
 };
 
@@ -548,7 +464,7 @@ const revertEdit = () => {
 };
 
 const addCustom = () => {
-  const cat = listCat.value || "special";
+  const cat = "special";
   openEdit({
     id: "custom" + Date.now().toString(36),
     custom: true,
@@ -703,38 +619,6 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 .ap-bar i.r-legendary {
   background: var(--c-legendary);
 }
-.ap-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 16px;
-}
-.ap-filters button {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: #cbd5e1;
-  border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.ap-filters button small {
-  color: #64748b;
-  margin-left: 4px;
-}
-.ap-filters button.on {
-  border-color: #fbbf24;
-  color: #fbbf24;
-}
-.ap-filters button.add {
-  border-style: dashed;
-}
-.ap-sep {
-  width: 1px;
-  background: rgba(255, 255, 255, 0.12);
-  margin: 0 4px;
-}
 .r-common {
   --edge: rgba(213, 138, 69, 0.6);
   --glow: rgba(213, 138, 69, 0.22);
@@ -756,9 +640,6 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   padding: 40px 0;
 }
 .ap-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   text-align: left;
   margin: 20px 0 8px;
   color: #fbbf24;
@@ -777,10 +658,10 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   background: rgba(255, 255, 255, 0.03);
   border-left: 3px solid var(--edge);
 }
-.ap-row.d-yes {
+.ap-row.st-yes {
   background: rgba(74, 222, 128, 0.07);
 }
-.ap-row.d-no {
+.ap-row.st-no {
   opacity: 0.45;
 }
 .ap-row-text {
@@ -860,7 +741,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 .ap-modal {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 5000;
   background: rgba(3, 6, 12, 0.75);
   display: flex;
   align-items: flex-start;
@@ -1000,41 +881,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
     grid-template-columns: 1fr;
   }
 }
-.ap-group h3 {
-  margin: 0;
-  font-size: inherit;
-}
-.ap-group .grow {
-  flex: 1;
-}
-.ap-group button {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: transparent;
-  border-radius: 8px;
-  padding: 4px 9px;
-  font-size: 12px;
-  text-transform: none;
-  letter-spacing: 0;
-  cursor: pointer;
-}
-.ap-group button.yes {
-  color: #4ade80;
-}
-.ap-group button.no {
-  color: #f87171;
-}
 .ap-list {
   margin-top: 16px;
-}
-@media (max-width: 520px) {
-  .ap-filters.cats {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .ap-filters.cats button {
-    flex: none;
-  }
 }
 </style>
