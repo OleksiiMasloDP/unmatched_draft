@@ -1,6 +1,7 @@
 export const titaniaText = {
   en: {
     gameGlamourDeck: "Glamour deck: {n}",
+    gameGlamourRemaining: "Still in deck: {n}",
     gameGlamourDiscarded: "Glamours in discard:",
     logGlamourFlip: "{player} flips {card} face up",
     logGlamourDiscard: "{player} discards {card}",
@@ -41,6 +42,7 @@ export const titaniaText = {
   },
   ua: {
     gameGlamourDeck: "Колода гламурів: {n}",
+    gameGlamourRemaining: "Ще в колоді: {n}",
     gameGlamourDiscarded: "Гламурів у скиді:",
     logGlamourFlip: "{player} відкриває {card}",
     logGlamourDiscard: "{player} скидає {card}",

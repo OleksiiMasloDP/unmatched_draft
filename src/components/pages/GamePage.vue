@@ -1009,7 +1009,10 @@
               :src="getCard(game.players[player].glamour)?.image"
               :alt="getCard(game.players[player].glamour)?.name"
               class="glamour-face"
-              @click="logCardView = getCard(game.players[player].glamour)"
+              @click="
+                glamourOwner = player;
+                logCardView = getCard(game.players[player].glamour);
+              "
             />
           </div>
           <div
@@ -2161,7 +2164,10 @@
         class="game-modal is-top"
         @click.self="logCardView = null"
       >
-        <div class="game-modal-box is-logcard">
+        <div
+          class="game-modal-box is-logcard"
+          :class="{ 'is-glamour': logCardView.type === 'glamour' }"
+        >
           <button
             type="button"
             class="game-modal-close"
@@ -2170,7 +2176,56 @@
           >
             ✕
           </button>
-          <PackCard :card="logCardView" />
+          <div v-if="logCardView.type === 'glamour'" class="glamour-view">
+            <img
+              :src="logCardView.image"
+              :alt="logCardView.name"
+              class="glamour-view-big"
+            />
+            <template v-if="glamourInfo">
+              <div class="glamour-view-title">
+                {{ t("gameGlamourRemaining", { n: glamourInfo.deck.length }) }}
+              </div>
+              <div class="glamour-view-row">
+                <img
+                  v-for="card in glamourInfo.deck"
+                  :key="card.id"
+                  :src="card.image"
+                  :alt="card.name"
+                  :title="card.name"
+                  class="glamour-view-thumb"
+                  @click="logCardView = card"
+                />
+                <span
+                  v-if="!glamourInfo.deck.length"
+                  class="glamour-view-empty"
+                >
+                  —
+                </span>
+              </div>
+              <div class="glamour-view-title">
+                {{ t("gameGlamourDiscarded") }} {{ glamourInfo.discard.length }}
+              </div>
+              <div class="glamour-view-row">
+                <img
+                  v-for="card in glamourInfo.discard"
+                  :key="card.id"
+                  :src="card.image"
+                  :alt="card.name"
+                  :title="card.name"
+                  class="glamour-view-thumb is-discarded"
+                  @click="logCardView = card"
+                />
+                <span
+                  v-if="!glamourInfo.discard.length"
+                  class="glamour-view-empty"
+                >
+                  —
+                </span>
+              </div>
+            </template>
+          </div>
+          <PackCard v-else :card="logCardView" />
         </div>
       </div>
 
@@ -3420,6 +3475,21 @@ const canPickMap = computed(
 );
 const historyOpen = ref(false);
 const logCardView = ref(null);
+const glamourOwner = ref(null);
+const glamourInfo = computed(() => {
+  const owner =
+    (glamourOwner.value && game.players[glamourOwner.value]?.glamours
+      ? glamourOwner.value
+      : null) || players.find((p) => game.players[p]?.glamours);
+  const state = owner && game.players[owner];
+  if (!state) return null;
+  const order = (ids) =>
+    [...(ids || [])]
+      .map((id) => getCard(id))
+      .filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  return { deck: order(state.glamours), discard: order(state.glamourDiscard) };
+});
 const surrenderOpen = ref(false);
 
 const players = ["p1", "p2"];
@@ -6075,6 +6145,42 @@ function onResultAction() {
   margin-top: 4px;
   border-radius: 4px;
   cursor: pointer;
+}
+.game-modal-box.is-logcard.is-glamour {
+  width: min(480px, 94vw);
+}
+.glamour-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.glamour-view-big {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.glamour-view-title {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.glamour-view-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.glamour-view-thumb {
+  width: calc((100% - 12px) / 3);
+  max-width: 140px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.glamour-view-thumb.is-discarded {
+  filter: grayscale(0.7) brightness(0.6);
+}
+.glamour-view-empty {
+  opacity: 0.6;
 }
 .glamour-face {
   width: 120px;
