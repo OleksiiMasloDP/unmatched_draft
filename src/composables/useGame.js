@@ -6557,35 +6557,17 @@ function* attack(me, forced = null) {
 
   if (game.combat) game.combat.stage = "after";
   let turnEnded = false;
-  for (const player of players) {
+  function* cardAfter(player) {
     const card = combat.cards[player];
-    if (turnEnded || !card || combat.canceled[player]) continue;
-    if (combat.noAfter?.[player]) continue;
-    if (pl(player).dormant) continue;
-    if (combat.silly?.[other(player)] && combat.won[other(player)]) continue;
-    if (game.phase !== "play") continue;
+    if (turnEnded || !card || combat.canceled[player]) return;
+    if (combat.noAfter?.[player]) return;
+    if (pl(player).dormant) return;
+    if (combat.silly?.[other(player)] && combat.won[other(player)]) return;
+    if (game.phase !== "play") return;
     yield* runEffect(player, card, "after", combat);
     if (cardEffects[card.key]?.endsTurn && game.actions <= 0) turnEnded = true;
   }
-
-  if (
-    game.phase === "play" &&
-    game.combat &&
-    game.combat.reveals.length > shownReveals
-  ) {
-    yield revealInfo();
-  }
-
-  if (
-    game.phase === "play" &&
-    gadget === "tonic" &&
-    combat.cards[me] &&
-    combat.cards[me].value > (combat.cards[foe] ? combat.cards[foe].value : 0)
-  ) {
-    heal(me, 1, "hero");
-  }
-
-  for (const player of players) {
+  function* darkPact(player) {
     const card = combat.cards[player];
     if (
       game.phase === "play" &&
@@ -6610,6 +6592,49 @@ function* attack(me, forced = null) {
       endAnnounce();
     }
   }
+  function patroclusDraw(player) {
+    if (
+      game.phase === "play" &&
+      combat.won[player] &&
+      combat.fighters[player] === "hero" &&
+      patroclusDown(player)
+    ) {
+      activeCard = hero(player).passive.name;
+      draw(player, 1);
+      activeCard = null;
+    }
+  }
+  function unicornDraw(player) {
+    if (game.phase === "play" && ongoingIs(player, "unicorn-ally")) {
+      activeCard = getCard(pl(player).ongoing).name;
+      draw(player, 1);
+      activeCard = null;
+    }
+  }
+  yield* cardAfter(foe);
+  yield* darkPact(foe);
+  patroclusDraw(foe);
+  unicornDraw(foe);
+  yield* cardAfter(me);
+
+  if (
+    game.phase === "play" &&
+    game.combat &&
+    game.combat.reveals.length > shownReveals
+  ) {
+    yield revealInfo();
+  }
+
+  if (
+    game.phase === "play" &&
+    gadget === "tonic" &&
+    combat.cards[me] &&
+    combat.cards[me].value > (combat.cards[foe] ? combat.cards[foe].value : 0)
+  ) {
+    heal(me, 1, "hero");
+  }
+
+  yield* darkPact(me);
 
   if (
     game.phase === "play" &&
@@ -6652,18 +6677,7 @@ function* attack(me, forced = null) {
 
   pizzaParty(me);
 
-  for (const player of players) {
-    if (
-      game.phase === "play" &&
-      combat.won[player] &&
-      combat.fighters[player] === "hero" &&
-      patroclusDown(player)
-    ) {
-      activeCard = hero(player).passive.name;
-      draw(player, 1);
-      activeCard = null;
-    }
-  }
+  patroclusDraw(me);
 
   if (
     game.phase === "play" &&
@@ -6700,13 +6714,7 @@ function* attack(me, forced = null) {
     activeCard = null;
   }
 
-  for (const player of [me, foe]) {
-    if (game.phase === "play" && ongoingIs(player, "unicorn-ally")) {
-      activeCard = getCard(pl(player).ongoing).name;
-      draw(player, 1);
-      activeCard = null;
-    }
-  }
+  unicornDraw(me);
 
   if (game.phase === "play" && hero(me).id === "angel" && !combat.won[me]) {
     activeCard = hero(me).passive.name;
