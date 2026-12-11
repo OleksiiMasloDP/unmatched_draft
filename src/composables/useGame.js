@@ -2951,7 +2951,8 @@ function* swapPlayedCard(player, combat) {
   const options = pl(player).hand.filter((id) => {
     const card = getCard(id);
     return attacking
-      ? attackPlayable(player, card, fighter)
+      ? attackPlayable(player, card, fighter) &&
+          attackReaches(player, card, combat)
       : canDefendWith(card, player) && allowedFor(card, fighter, player);
   });
   if (!options.length) return;
@@ -3099,8 +3100,10 @@ function* forceFoeCard(me, combat) {
   if (!old || game.phase !== "play") return;
   const fighter = combat.fighters[foe];
   pl(foe).hand.push(old.id);
-  const options = pl(foe).hand.filter((id) =>
-    attackPlayable(foe, getCard(id), fighter),
+  const options = pl(foe).hand.filter(
+    (id) =>
+      attackPlayable(foe, getCard(id), fighter) &&
+      attackReaches(foe, getCard(id), combat),
   );
   const outer = currentNote;
   const ids = options.length
@@ -4323,6 +4326,19 @@ function basketHas(player, symbol) {
   if (hero(player)?.id !== "little-red") return false;
   const item = basketItem(player);
   return item === "any" || item === symbol;
+}
+
+function attackReaches(player, card, combat) {
+  const mine = combat.fighters[player];
+  const theirs = combat.fighters[other(player)];
+  if (game.combat?.anyRange || inRange(player, mine, theirs)) return true;
+  if (footReach(player, theirs)) return true;
+  if (mine !== "hero") return false;
+  if (card.key === "foul-purpose") return enraged(player);
+  if (card.key === "xavier-institute-faculty") {
+    return rangedReach(player, mine, theirs);
+  }
+  return false;
 }
 
 const canDefendWith = (card, player) =>
@@ -5640,6 +5656,7 @@ function* chooseAttack(me) {
   const freeAttack = game.turn === me && regularActions() === 0;
   spendAction();
   useFreeAttack(theirs);
+  const anyRange = turnFlags.anyRange[me];
   turnFlags.anyRange[me] = false;
   const attackCard = getCard(attackIds[0]);
   pl(me).hand.splice(pl(me).hand.indexOf(attackCard.id), 1);
@@ -5691,6 +5708,7 @@ function* chooseAttack(me) {
     attackToken,
     overheat,
     faceDownId,
+    anyRange,
   };
 }
 
@@ -5754,6 +5772,7 @@ function* attack(me, forced = null) {
     faceDown: { p1: null, p2: null, [me]: faceDownId },
     attacker: me,
     defender: foe,
+    anyRange: Boolean(picked.anyRange),
     stage: "defense",
     defense: "pending",
     fighters: { [me]: mine, [foe]: theirs },
