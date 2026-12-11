@@ -106,6 +106,22 @@
               </button>
             </div>
 
+            <div
+              v-else-if="prompt.kind === 'choice' && backPick"
+              class="fx-cards fx-backs"
+            >
+              <button
+                v-for="choice in prompt.choices"
+                :key="choice.value"
+                type="button"
+                class="fx-back"
+                :disabled="!mine"
+                @click="emit('answer', choice.value)"
+              >
+                <img :src="choice.image" :alt="t(choice.label)" />
+              </button>
+            </div>
+
             <div v-else-if="prompt.kind === 'choice'" class="fx-actions">
               <button
                 v-for="choice in prompt.choices"
@@ -176,6 +192,7 @@ const head = computed(() => {
   const keys = {
     scheme: "effectHeadScheme",
     immediate: "effectHeadImmediate",
+    during: "effectHeadDuring",
     after: "effectHeadAfter",
     boosted: "effectHeadBoosted",
     complete: "effectHeadLine",
@@ -185,6 +202,13 @@ const head = computed(() => {
     props.playerLabel,
   );
 });
+
+const backPick = computed(
+  () =>
+    props.prompt?.kind === "choice" &&
+    props.prompt.choices?.length > 0 &&
+    props.prompt.choices.every((choice) => choice.small && choice.image),
+);
 
 const waitText = computed(() =>
   t("effectWaiting").replace("{player}", props.playerLabel),
@@ -523,6 +547,37 @@ const waitText = computed(() =>
 .fx-tile-img.is-small {
   width: 64px;
   border-radius: 5px;
+}
+.fx-backs {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  max-height: none;
+}
+.fx-back {
+  padding: 0;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.fx-back img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+}
+.fx-back:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--color-player-rgb), 0.7);
+  box-shadow: 0 0 18px rgba(var(--color-player-rgb), 0.35);
+}
+.fx-back:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .fx-choice-icons {
   display: inline-flex;
