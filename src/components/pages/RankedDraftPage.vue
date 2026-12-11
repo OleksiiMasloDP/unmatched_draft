@@ -31,7 +31,9 @@
               <b>{{ me.nick }}</b>
               <small>{{ me.elo }} Elo</small>
             </div>
-            <span v-if="roll.me" class="rd-roll">🎲 {{ roll.me }}</span>
+            <span v-if="roll.me" class="rd-roll"
+              ><AppIcon name="rolling-dices" />{{ roll.me }}</span
+            >
           </div>
           <div class="rd-slots">
             <div
@@ -162,7 +164,9 @@
               <b>{{ foe.nick }}</b>
               <small>{{ foe.elo }} Elo</small>
             </div>
-            <span v-if="roll.foe" class="rd-roll">🎲 {{ roll.foe }}</span>
+            <span v-if="roll.foe" class="rd-roll"
+              ><AppIcon name="rolling-dices" />{{ roll.foe }}</span
+            >
           </div>
           <div class="rd-slots">
             <div
@@ -198,6 +202,7 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref } from "vue";
 import RogueIcon from "../RogueIcon.vue";
+import AppIcon from "../AppIcon.vue";
 import DiceRoll from "../DiceRoll.vue";
 import VersusIntro from "../VersusIntro.vue";
 import { useDraftState } from "../../composables/useDraftState";
@@ -762,6 +767,9 @@ function restart() {
 }
 
 .rd-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-left: auto;
   font-weight: 800;
 }
