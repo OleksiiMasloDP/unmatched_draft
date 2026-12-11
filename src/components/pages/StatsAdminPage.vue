@@ -2,7 +2,10 @@
   <div class="sa container">
     <header class="sa-head">
       <div>
-        <h1>{{ S.title }}</h1>
+        <h1>
+          {{ S.title }}
+          <em v-if="fake" class="sa-fake">{{ S.fake }}</em>
+        </h1>
         <p v-if="data" class="sa-dim">
           {{ S.since }} {{ date(data.since) }} · {{ S.updated }}
           {{ time(loadedAt) }}
@@ -31,20 +34,7 @@
       </div>
     </header>
 
-    <form v-if="!data" class="sa-login" @submit.prevent="load">
-      <label>{{ S.key }}</label>
-      <input
-        v-model="key"
-        type="password"
-        class="sa-input"
-        autocomplete="off"
-      />
-      <button type="submit" class="sa-btn" :disabled="!key || busy">
-        {{ S.open }}
-      </button>
-      <p v-if="error" class="sa-error">{{ error }}</p>
-      <p class="sa-dim">{{ S.keyHint }}</p>
-    </form>
+    <p v-if="!data" class="sa-dim">{{ error || S.loading }}</p>
 
     <template v-else>
       <section class="sa-tiles">
@@ -152,8 +142,9 @@
 import { computed, defineComponent, h, onMounted, ref } from "vue";
 import { RELAY_URL } from "../../relayConfig.js";
 import { useDraftState } from "../../composables/useDraftState";
+import { fakeMode } from "../../lobby/fakeMode";
+import { fakeStats } from "../../lobby/fakeStats";
 
-const KEY = "unmatchedStatsKey";
 const C = { back: "#3b82f6", fresh: "#bd8c0c" };
 
 const dict = {
@@ -163,12 +154,9 @@ const dict = {
     updated: "updated",
     refresh: "Refresh",
     d: "d",
-    key: "Access key",
-    keyHint: "The key is STATS_KEY from the relay worker secrets.",
-    open: "Open",
-    wrongKey: "Wrong key.",
-    noKey: "STATS_KEY is not set on the relay worker.",
     noServer: "The stats server is unavailable.",
+    loading: "Loading…",
+    fake: "demo data",
     online: "Online now",
     players: "Players total",
     today: "Today",
@@ -206,12 +194,9 @@ const dict = {
     updated: "оновлено",
     refresh: "Оновити",
     d: "д",
-    key: "Ключ доступу",
-    keyHint: "Ключ — це STATS_KEY із секретів relay-воркера.",
-    open: "Відкрити",
-    wrongKey: "Невірний ключ.",
-    noKey: "На relay-воркері не задано STATS_KEY.",
     noServer: "Сервер статистики недоступний.",
+    loading: "Завантаження…",
+    fake: "демо-дані",
     online: "Онлайн зараз",
     players: "Усього гравців",
     today: "Сьогодні",
@@ -246,17 +231,9 @@ const dict = {
 };
 
 const { lang } = useDraftState();
+const fake = fakeMode;
 const S = computed(() => dict[lang.value === "ua" ? "ua" : "en"]);
 
-const readKey = () => {
-  try {
-    return localStorage.getItem(KEY) || "";
-  } catch {
-    return "";
-  }
-};
-
-const key = ref(readKey());
 const data = ref(null);
 const error = ref("");
 const busy = ref(false);
@@ -266,31 +243,19 @@ const loadedAt = ref(0);
 const base = () => RELAY_URL.replace(/^ws/, "http").replace(/\/+$/, "");
 
 async function load() {
-  if (!key.value) return;
   busy.value = true;
   error.value = "";
-  try {
-    const response = await fetch(
-      `${base()}/stats?key=${encodeURIComponent(key.value)}`,
-    );
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      error.value =
-        body.error === "forbidden"
-          ? S.value.wrongKey
-          : body.error === "no-key"
-            ? S.value.noKey
-            : S.value.noServer;
-      if (body.error === "forbidden") data.value = null;
-      return;
-    }
-    data.value = body;
+  if (fakeMode) {
+    data.value = fakeStats();
     loadedAt.value = Date.now();
-    try {
-      localStorage.setItem(KEY, key.value);
-    } catch {
-      return;
-    }
+    busy.value = false;
+    return;
+  }
+  try {
+    const response = await fetch(`${base()}/stats`);
+    if (!response.ok) throw new Error("stats");
+    data.value = await response.json();
+    loadedAt.value = Date.now();
   } catch {
     error.value = S.value.noServer;
   } finally {
@@ -519,9 +484,7 @@ const BarChart = defineComponent({
   },
 });
 
-onMounted(() => {
-  if (key.value) load();
-});
+onMounted(load);
 </script>
 
 <style scoped>
@@ -545,6 +508,19 @@ onMounted(() => {
   margin: 0;
   font-size: 1.6rem;
   font-weight: 900;
+}
+
+.sa-fake {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(189, 140, 12, 0.2);
+  color: #facc15;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  vertical-align: middle;
+  text-transform: uppercase;
 }
 
 .sa-dim {
@@ -602,39 +578,12 @@ onMounted(() => {
   opacity: 0.5;
 }
 
-.sa-login {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 360px;
-  padding: 20px;
-  border-radius: 16px;
-  background: rgba(20, 28, 48, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.sa-login label,
 .sa-label {
   color: #94a3b8;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.sa-input {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(8, 11, 22, 0.7);
-  color: #fff;
-  font: inherit;
-}
-
-.sa-error {
-  margin: 0;
-  color: #f87171;
-  font-size: 13px;
 }
 
 .sa-tiles {

@@ -4,7 +4,7 @@
     <span
       v-else
       class="pa-img pa-initial"
-      :style="{ fontSize: `${Math.round(size * 0.42)}px` }"
+      :style="{ fontSize: `${Math.max(11, Math.round(size * 0.42))}px` }"
       >{{ initial }}</span
     >
     <i

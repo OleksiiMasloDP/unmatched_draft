@@ -4,6 +4,7 @@ import { useOnline } from "../composables/useOnline";
 import { user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
 import { closeMine, mine, playerName } from "./lobbyStore";
+import { fakeMode } from "./fakeMode";
 
 const VISITOR_KEY = "unmatchedVisitorId";
 const CHALLENGE_TTL = 60000;
@@ -21,13 +22,7 @@ export const presence = reactive({
   notice: "",
 });
 
-const demoEnabled = () => {
-  try {
-    return new URLSearchParams(window.location.search).get("lobbydemo") === "1";
-  } catch {
-    return false;
-  }
-};
+const demoEnabled = () => fakeMode;
 
 const visitorId = () => {
   try {
@@ -236,6 +231,32 @@ const fakePlayers = () => {
   presence.ready = true;
 };
 
+const fakeChallenge = (player) => {
+  if (presence.outgoing) return;
+  presence.outgoing = {
+    to: { id: player.id, nick: player.nick, avatar: player.avatar },
+    kind: "game",
+    sent: true,
+    accepted: false,
+    timer: setTimeout(() => {
+      flash("declined");
+      presence.outgoing = null;
+    }, 4000),
+  };
+};
+
+const fakeIncoming = () => {
+  const from = presence.list.find((item) => item.nick === "Mira");
+  if (!from) return;
+  presence.incoming.push({
+    from: { id: from.id, nick: from.nick, avatar: from.avatar },
+    code: "DEMO",
+    kind: "game",
+    at: Date.now(),
+  });
+  setTimeout(() => dropIncoming(from.id), CHALLENGE_TTL);
+};
+
 export const isDemoPlayer = (id) => String(id).startsWith("demo-");
 
 export function loadOffline() {
@@ -248,7 +269,7 @@ export async function challenge(player) {
     return;
   }
   if (isDemoPlayer(player.id)) {
-    flash("demo");
+    fakeChallenge(player);
     return;
   }
   if (presence.outgoing) cancelChallenge();
@@ -274,12 +295,21 @@ export async function challenge(player) {
 export function cancelChallenge() {
   const outgoing = presence.outgoing;
   if (!outgoing) return;
+  if (isDemoPlayer(outgoing.to.id)) {
+    clearTimeout(outgoing.timer);
+    presence.outgoing = null;
+    return;
+  }
   send({ t: "cancel", to: outgoing.to.id });
   finishOutgoing(true);
 }
 
 export async function acceptChallenge(item) {
   dropIncoming(item.from.id);
+  if (isDemoPlayer(item.from.id)) {
+    flash("demo");
+    return;
+  }
   if (presence.outgoing) cancelChallenge();
   if (mine.value) closeMine();
   else if (net.role !== null) online.leave();
@@ -303,6 +333,7 @@ export function startPresence(appRouter) {
   router = appRouter || null;
   if (demoEnabled()) {
     fakePlayers();
+    setTimeout(fakeIncoming, 6000);
     return;
   }
   connect();

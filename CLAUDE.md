@@ -17,7 +17,7 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 
 ## Preview-only features (not on prod)
 
-Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page (/rate, link only, not in menu), map rate page (/map-rate, link only, not in menu), bot coach page (/bot-coach, link only, not in menu), players list and challenges (presence via relay /lobby), players stats page (/stats, link only, needs STATS_KEY).
+Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page (/rate, link only, not in menu), map rate page (/map-rate, link only, not in menu), bot coach page (/bot-coach, link only, not in menu), players list and challenges (presence via relay /lobby), players stats page (/insights-7q4m, secret link, not in menu). `?fakedata=1` shows fake players, challenges and stats.
 
 ## Tools
 

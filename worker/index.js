@@ -260,7 +260,7 @@ export class Lobby {
 
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname.endsWith("/stats")) return this.stats(url);
+    if (url.pathname.endsWith("/stats")) return this.stats();
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("Expected WebSocket", { status: 426 });
     }
@@ -360,12 +360,7 @@ export class Lobby {
     this.broadcast();
   }
 
-  stats(url) {
-    const key = this.env.STATS_KEY;
-    if (!key) return json({ error: "no-key" }, 503);
-    if (url.searchParams.get("key") !== key) {
-      return json({ error: "forbidden" }, 403);
-    }
+  stats() {
     const now = Date.now();
     const today = kyivDay(now);
     const from = kyivDay(now - (STATS_DAYS - 1) * DAY_MS);

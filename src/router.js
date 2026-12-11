@@ -31,7 +31,7 @@ export const routes = [
   { path: "/matchups", name: "matchups", component: MatchupExplorer },
   { path: "/rate", name: "rate", component: RatePage },
   { path: "/map-rate", name: "map-rate", component: MapRatePage },
-  { path: "/stats", name: "stats", component: StatsAdminPage },
+  { path: "/insights-7q4m", name: "stats", component: StatsAdminPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
   { path: "/formats/new", name: "format-new", component: FormatEditor },
