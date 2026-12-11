@@ -245,7 +245,6 @@ const turns = computed(() => {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  overflow-y: auto;
   padding: 24px 12px;
   background: rgba(var(--bg-dark-rgb), 0.88);
 }
@@ -253,6 +252,10 @@ const turns = computed(() => {
 .ghist-box {
   width: 100%;
   max-width: 640px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg-slate);
   border: 1px solid var(--border-medium);
   border-radius: 16px;
@@ -260,9 +263,7 @@ const turns = computed(() => {
 }
 
 .ghist-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -297,6 +298,9 @@ const turns = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 16px 20px 22px;
 }
 
