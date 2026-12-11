@@ -20,6 +20,7 @@ const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
 const AuthStyles = () => import("./components/pages/AuthStyles.vue");
+const RankedDraftPage = () => import("./components/pages/RankedDraftPage.vue");
 
 export const routes = [
   { path: "/", name: "home", component: HomePage },
@@ -48,6 +49,7 @@ export const routes = [
   },
   { path: "/play", name: "play", component: PlayPage },
   { path: "/game", name: "game", component: GamePage },
+  { path: "/ranked", name: "ranked", component: RankedDraftPage },
   {
     path: "/bot-coach",
     name: "bot-coach",

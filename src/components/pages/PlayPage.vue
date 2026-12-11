@@ -138,6 +138,7 @@ import { useDraftState } from "../../composables/useDraftState";
 import { setRankedPref, useOnline } from "../../composables/useOnline";
 import { openAuth, user } from "../../cloud/useAuth";
 import { matchStats } from "../../profile/matchStats";
+import { fakeData } from "../../profile/fakeData";
 import { isCalibrated, normalizeRating, seasonKey } from "../../profile/rating";
 import { nodeTypes } from "../../rogueNodeTypes";
 
@@ -221,6 +222,10 @@ function playRanked() {
     return;
   }
   setRankedPref(true);
+  if (fakeData) {
+    router.push({ name: "ranked" });
+    return;
+  }
   setMode("online");
   router.push({ name: "game" });
 }
