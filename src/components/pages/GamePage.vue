@@ -49,8 +49,44 @@
       </div>
     </template>
 
+    <RankedDraft
+      v-if="draftShown"
+      :seat="draftSeat"
+      :me="draftMe"
+      :foe="draftFoe"
+    >
+      <template #foe-extra>
+        <button
+          v-if="draft.demo"
+          type="button"
+          class="btn btn-sm btn-outline-secondary action-btn game-sim-leave"
+          @click="simulateLeave"
+        >
+          {{ rankedL.simulateLeave }}
+        </button>
+      </template>
+    </RankedDraft>
+
+    <GameResult
+      v-if="forfeitResult"
+      mode="win"
+      :title="t('gameVictory')"
+      :kicker="rankedL.kicker"
+      :subtitle="rankedL.foeLeftWin"
+      :rated="ratedForfeit"
+      :image="forfeitImage"
+      :close-label="t('gameClose')"
+      @close="closeForfeit"
+    />
+
+    <div v-if="leaveLeft !== null" class="game-leave-note">
+      <span class="game-reconnect-spin" />
+      {{ rankedL.foeLeft.replace("{s}", leaveLeft) }}
+    </div>
+
     <OnlinePanel
       v-if="
+        !draftShown &&
         !coach &&
         ((game.phase === 'setup' && setupStep <= 2) ||
           (netState.status === 'closed' && game.phase !== 'play'))
@@ -101,7 +137,7 @@
     </div>
 
     <template v-if="game.phase === 'setup'">
-      <div v-if="setupStep === 2" class="game-setup gs">
+      <div v-if="setupStep === 2 && !draftShown" class="game-setup gs">
         <div class="gs-duel">
           <template v-for="(player, index) in players" :key="player">
             <span v-if="index === 1" class="gs-vs">VS</span>
@@ -3210,6 +3246,20 @@ import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
 import { lastRated, matchStats, recordMatch } from "../../profile/matchStats";
 import VersusIntro from "../VersusIntro.vue";
+import RankedDraft from "../RankedDraft.vue";
+import {
+  draft,
+  draftSeat,
+  fakeRival,
+  joinAsGuest,
+  startDraft,
+  stopDraft,
+  stopRemote,
+  demoRequest,
+} from "../../composables/useRankedDraft";
+import { deckForHero, LEAVE_SECONDS } from "../../profile/rankedFormat";
+import { rankedText } from "../../profile/rankedText";
+import { heroImage } from "../../profile/profileStore";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
 import { loadPlayer } from "../../profile/leaderboard";
@@ -3257,6 +3307,7 @@ const {
   setSeatInfo,
   setBot,
   liveValue,
+  startRankedGame,
 } = useGame();
 if (!props.coach && !props.resultLabel) resumeSaved();
 
@@ -3336,6 +3387,8 @@ const {
   leave: leaveRoom,
   setMode,
   rankedLive,
+  rankedBlocked,
+  onEvent,
 } = useOnline();
 const boostOpen = ref(false);
 const tossDone = ref(false);
@@ -3357,6 +3410,8 @@ async function seatCard(seat) {
     const own = ownSeatCard(L.titles);
     if (own) return own;
   }
+  if (game.match?.demo && seat !== meSeat.value && demoRequest.value)
+    return plainSeatCard(demoRequest.value.nick, "", hero.image);
   if (fakeData && !online.value && seat !== meSeat.value && !game.bot) {
     const row = await loadPlayer("demo-1");
     if (row && row.card) return rowSeatCard(row, L.titles);
@@ -3390,7 +3445,7 @@ async function showVersus() {
 }
 
 function versusMatch() {
-  if (!online.value) return null;
+  if (!online.value && !game.match?.demo) return null;
   const ranked = Boolean(game.match?.ranked);
   const reason = game.match?.reason || "";
   const chip = (info) => {
@@ -3400,7 +3455,7 @@ function versusMatch() {
       : t("gameCalibration");
   };
   const mine = chip(matchStats.rating);
-  const theirs = chip(netState.foe);
+  const theirs = chip(rivalInfo.value);
   const p1Mine = meSeat.value === "p1";
   return {
     ranked,
@@ -3977,9 +4032,214 @@ watch(
   { deep: true },
 );
 
+const rankedL = computed(() => rankedText[lang.value === "ua" ? "ua" : "en"]);
+const draftShown = computed(
+  () => game.phase === "setup" && draft.active && draft.phase !== "done",
+);
+const eloLabel = (info) =>
+  info && Number(info.cal) >= 10
+    ? `${Math.round(info.r)} Elo`
+    : t("gameCalibration");
+const draftMe = computed(() => ({
+  nick: myProfile.nick || profileL.value.noNick,
+  avatar: myProfile.avatarImg || heroImage(myProfile.avatar),
+  elo: eloLabel(matchStats.rating),
+}));
+const rivalInfo = computed(() =>
+  draft.demo || game.match?.demo ? demoRequest.value : netState.foe,
+);
+const draftFoe = computed(() => {
+  const foe = rivalInfo.value || {};
+  return {
+    nick: foe.nick || playerLabel(meSeat.value === "p1" ? "p2" : "p1"),
+    avatar: foe.avatar ? heroImage(foe.avatar) : heroImage("medusa"),
+    elo: eloLabel(foe),
+  };
+});
+
+const newMatchId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+
+function launchRanked(state) {
+  const deckA = deckForHero(state.final.p1);
+  const deckB = deckForHero(state.final.p2);
+  if (!deckA || !deckB) return;
+  const demo = state.demo;
+  stopRemote();
+  stopDraft();
+  startRankedGame(deckA, deckB, {
+    mapId: state.map,
+    first: state.first,
+    bot: demo ? "p2" : null,
+    match: { id: state.matchId, ranked: true, reason: "", demo },
+  });
+}
+
+watch(
+  () => [
+    netState.status,
+    rankedLive.value,
+    rankedBlocked.value,
+    game.phase,
+    netState.role,
+  ],
+  () => {
+    if (game.phase !== "setup" || netState.status !== "connected") return;
+    if (!rankedLive.value || rankedBlocked.value || draft.active) return;
+    if (netState.role === "host")
+      startDraft({ matchId: newMatchId(), done: launchRanked });
+    else if (netState.role === "guest") joinAsGuest();
+  },
+  { immediate: true },
+);
+
+watch(demoRequest, (foe) => {
+  if (!foe) return;
+  if (netState.role) leaveRoom();
+  setMode("bot");
+  startDraft({
+    demo: true,
+    matchId: newMatchId(),
+    done: launchRanked,
+    bot: fakeRival("p2"),
+  });
+});
+
+const leaveLeft = ref(null);
+const forfeitResult = ref(false);
+const forfeitImage = ref("");
+const ratedForfeit = computed(() => (ratedNote.value ? ratedNote.value : null));
+let leaveTimer = null;
+
+const rankedLive_ = () =>
+  draft.active || (game.phase === "play" && game.match?.ranked);
+
+function stopLeaveCount() {
+  clearInterval(leaveTimer);
+  leaveTimer = null;
+  leaveLeft.value = null;
+}
+
+function startLeaveCount(seconds) {
+  if (leaveTimer) return;
+  leaveLeft.value = seconds;
+  leaveTimer = setInterval(() => {
+    leaveLeft.value -= 1;
+    if (leaveLeft.value <= 0) {
+      stopLeaveCount();
+      claimForfeit();
+    }
+  }, 1000);
+}
+
+function claimForfeit() {
+  const me = meSeat.value;
+  const foe = me === "p1" ? "p2" : "p1";
+  const demo = draft.demo || game.match?.demo;
+  if (game.phase === "play" && (isHost.value || demo)) {
+    surrender(foe);
+    return;
+  }
+  const info = rivalInfo.value || {};
+  const matchId = draft.active ? draft.matchId : game.match?.id || "";
+  const myHero = draft.active ? draft.final[me] : game.players[me]?.heroId;
+  const foeHero = draft.active ? draft.final[foe] : game.players[foe]?.heroId;
+  forfeitImage.value = myHero
+    ? getHero(myHero)?.image || ""
+    : draftMe.value.avatar;
+  stopDraft();
+  if (!demo)
+    recordMatch({
+      mode: "online",
+      win: true,
+      forfeit: true,
+      hero: myHero || "",
+      enemy: foeHero || "",
+      turns: game.turnNo || 0,
+      hpLeft: 0,
+      foeHpLeft: 0,
+      map: game.mapId,
+      foeId: info.id || "",
+      foeNick: info.nick || "",
+      foeRating: info,
+      ranked: true,
+      matchId,
+      myNick: myProfile.nick || "",
+      dealt: 0,
+      healed: 0,
+      taken: 0,
+    });
+  forfeitResult.value = true;
+}
+
+function closeForfeit() {
+  forfeitResult.value = false;
+  demoRequest.value = null;
+  if (netState.role) leaveRoom();
+  resetGame();
+}
+
+function recordOwnLeave() {
+  const me = meSeat.value;
+  const foe = me === "p1" ? "p2" : "p1";
+  const info = rivalInfo.value || {};
+  recordMatch({
+    mode: "online",
+    win: false,
+    forfeit: true,
+    hero: draft.active ? draft.final[me] : game.players[me]?.heroId || "",
+    enemy: draft.active ? draft.final[foe] : game.players[foe]?.heroId || "",
+    turns: game.turnNo || 0,
+    hpLeft: 0,
+    foeHpLeft: 0,
+    map: game.mapId,
+    foeId: info.id || "",
+    foeNick: info.nick || "",
+    foeRating: info,
+    ranked: true,
+    matchId: draft.active ? draft.matchId : game.match?.id || "",
+    myNick: myProfile.nick || "",
+    dealt: 0,
+    healed: 0,
+    taken: 0,
+  });
+}
+
+const offClosed = onEvent("closed", ({ remote }) => {
+  if (remote || draft.demo || !rankedLive_()) return;
+  if (!forfeitResult.value) recordOwnLeave();
+  stopDraft();
+});
+onBeforeUnmount(offClosed);
+
+function simulateLeave() {
+  startLeaveCount(10);
+}
+
+watch(
+  () => netState.status,
+  (status, before) => {
+    if (!netState.role && !leaveTimer) return;
+    if (status === "connected") {
+      stopLeaveCount();
+      return;
+    }
+    if (before === "connected" && rankedLive_()) startLeaveCount(LEAVE_SECONDS);
+  },
+);
+
+onBeforeUnmount(() => {
+  stopLeaveCount();
+  if (draft.active && draft.demo) stopDraft();
+});
+
 const ratedNote = computed(() => {
   const rated = lastRated.value;
-  if (game.phase !== "over" || !online.value || !rated) return null;
+  if (!rated) return null;
+  if (!forfeitResult.value && (game.phase !== "over" || !online.value))
+    return null;
   return {
     ...rated,
     labels: {
@@ -5438,6 +5698,24 @@ function onResultAction() {
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.game-leave-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.12);
+  color: #fecaca;
+  font-weight: 700;
+}
+
+.game-sim-leave {
+  margin-top: 12px;
+  width: 100%;
 }
 
 .gs-ranked-note {

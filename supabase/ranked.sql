@@ -208,6 +208,49 @@ as $$
   where m.id = p_match and auth.uid() in (m.p1, m.p2);
 $$;
 
+create or replace function public.ranked_claim(p_match text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  foe uuid;
+  m public.ranked_matches;
+  today_count integer;
+begin
+  select * into m from public.ranked_matches where id = p_match for update;
+  if m.id is null or not (me in (m.p1, m.p2)) then
+    raise exception 'bad-match';
+  end if;
+  if m.status <> 'pending' then
+    return public.ranked_view(m, me);
+  end if;
+  foe := case when me = m.p1 then m.p2 else m.p1 end;
+  if (m.reports ->> me::text) is distinct from 'true'
+    or (m.reports -> foe::text) is not null
+    or m.created_at > now() - interval '3 minutes' then
+    return public.ranked_view(m, me);
+  end if;
+  m.reports := m.reports || jsonb_build_object(foe::text, false, 'forfeit', foe::text);
+  select count(*) into today_count from public.ranked_matches
+    where p1 = m.p1 and p2 = m.p2 and status = 'applied'
+      and (applied_at at time zone 'Europe/Kiev')::date = (now() at time zone 'Europe/Kiev')::date;
+  if today_count >= 3 then
+    m.status := 'limit';
+  else
+    m.result := public.ranked_apply(m);
+    m.status := 'applied';
+    m.applied_at := now();
+  end if;
+  update public.ranked_matches
+    set reports = m.reports, status = m.status, result = m.result, applied_at = m.applied_at
+    where id = m.id;
+  return public.ranked_view(m, me);
+end;
+$$;
+
 create or replace function public.ranked_today(p_foe uuid)
 returns integer
 language sql
@@ -286,6 +329,7 @@ revoke all on function public.ranked_apply(public.ranked_matches) from public, a
 grant execute on function public.report_ranked(text, uuid, boolean, text) to authenticated;
 grant execute on function public.ranked_result(text) to authenticated;
 grant execute on function public.ranked_today(uuid) to authenticated;
+grant execute on function public.ranked_claim(text) to authenticated;
 grant execute on function public.close_season(text) to anon, authenticated;
 
 do $$

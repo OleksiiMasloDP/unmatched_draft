@@ -69,6 +69,10 @@
         </button>
       </div>
 
+      <div class="pl-month">
+        <MonthPool />
+      </div>
+
       <h2 class="pl-h2">{{ L.modes }}</h2>
       <div class="pl-modes">
         <router-link
@@ -134,11 +138,11 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
+import MonthPool from "../MonthPool.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { setRankedPref, useOnline } from "../../composables/useOnline";
 import { openAuth, user } from "../../cloud/useAuth";
 import { matchStats } from "../../profile/matchStats";
-import { fakeData } from "../../profile/fakeData";
 import { isCalibrated, normalizeRating, seasonKey } from "../../profile/rating";
 import { nodeTypes } from "../../rogueNodeTypes";
 
@@ -222,10 +226,6 @@ function playRanked() {
     return;
   }
   setRankedPref(true);
-  if (fakeData) {
-    router.push({ name: "ranked" });
-    return;
-  }
   setMode("online");
   router.push({ name: "game" });
 }
@@ -539,6 +539,10 @@ const modes = computed(() => [
   background: #3b6bff;
   color: #fff;
   font-weight: 800;
+}
+
+.pl-month {
+  margin-top: 16px;
 }
 
 .pl-h2 {

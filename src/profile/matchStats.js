@@ -405,7 +405,7 @@ export function recordMatch(info) {
   if (info.turns >= 25) s.marathons += 1;
   const hour = new Date().getHours();
   if (hour < 5) s.night += 1;
-  bump(s.perHero, heroKeyOf(info.hero), win);
+  if (info.hero) bump(s.perHero, heroKeyOf(info.hero), win);
   bump(s.perMode, info.mode, win);
   kind.games += 1;
   if (win) kind.wins += 1;
@@ -417,8 +417,10 @@ export function recordMatch(info) {
   const entryId = Date.now();
   kind.dealt += info.dealt;
   kind.healed += info.healed;
-  bump(kind.perHero, heroKeyOf(info.hero), win);
-  modeHeroes(s, info.mode, info.hero, win);
+  if (info.hero) {
+    bump(kind.perHero, heroKeyOf(info.hero), win);
+    modeHeroes(s, info.mode, info.hero, win);
+  }
   s.history.unshift({
     id: entryId,
     hero: heroKeyOf(info.hero),
@@ -433,6 +435,7 @@ export function recordMatch(info) {
     foeId: info.foeId || "",
     foeNick: info.foeNick || "",
     ranked: Boolean(rated && rated.ranked),
+    forfeit: Boolean(info.forfeit),
     rDelta: rated && rated.ranked && !rated.pending ? rated.delta : null,
     matchId: info.matchId || "",
     dealt: info.dealt,

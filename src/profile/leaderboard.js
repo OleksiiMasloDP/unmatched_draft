@@ -224,8 +224,8 @@ const demoRows = () =>
     const rating = {
       season: seasonKey(),
       r: 820 + Math.floor(random() * 700),
-      games: 3 + Math.floor(random() * 30),
-      wins: 0,
+      games: 6 + (index % 9) * 3,
+      wins: 3 + (index % 9),
       cal: 10,
       peak: 0,
       hist: {
@@ -262,14 +262,57 @@ async function checkPlates() {
     persistStats();
 }
 
+const extraNames = [
+  "Ash",
+  "Bolt",
+  "Crow",
+  "Dune",
+  "Echo",
+  "Frost",
+  "Gale",
+  "Haze",
+  "Iris",
+  "Jinx",
+  "Knot",
+  "Lark",
+];
+
+const demoRatingRows = () =>
+  Array.from({ length: 236 }, (_, index) => {
+    const random = rngOf(index * 104729 + 7);
+    const games = 1 + Math.floor(random() * 40);
+    const wins = Math.floor(games * (0.25 + random() * 0.5));
+    return {
+      id: `demo-x-${index}`,
+      nick: `${extraNames[index % extraNames.length]}${100 + index}`,
+      avatar: heroKeys[(index * 7) % heroKeys.length],
+      rating: {
+        season: seasonKey(),
+        r: 700 + Math.floor(random() * 650),
+        games,
+        wins,
+        cal: random() < 0.85 ? 10 : Math.floor(random() * 10),
+        peak: 0,
+        hist: {},
+        badges: [],
+      },
+    };
+  });
+
 async function loadRatings() {
   if (!serverRanked) {
-    ratingRows.value = board.value;
+    ratingRows.value = fakeData
+      ? [...board.value, ...demoRatingRows()]
+      : board.value;
     return;
   }
   try {
     const rows = await loadRatingRows();
-    ratingRows.value = rows;
+    const avatars = new Map(board.value.map((row) => [row.id, row.avatar]));
+    ratingRows.value = rows.map((row) => ({
+      ...row,
+      avatar: avatars.get(row.id) || "",
+    }));
     const byId = new Map(rows.map((row) => [row.id, row.rating]));
     board.value = board.value.map((row) => ({
       ...row,
@@ -353,6 +396,11 @@ export async function loadPlayer(id) {
   const mine = ownRow();
   if (mine && mine.id === id) return mine;
   if (authDemo || !cloudEnabled) {
+    if (id.startsWith("demo-x-")) {
+      const extra = demoRatingRows().find((row) => row.id === id);
+      const base = demoRows()[Number(id.slice(7)) % names.length];
+      return extra ? { ...base, ...extra, card: base.card } : null;
+    }
     return demoRows().find((row) => row.id === id) || null;
   }
   try {

@@ -50,6 +50,10 @@
     </div>
 
     <template v-if="mode === 'online'">
+      <template v-if="kind === 'game' && rankedOn && net.role === null">
+        <MonthPool />
+        <SeasonTable />
+      </template>
       <PlayersBar v-if="net.role === null" />
       <TablesBoard v-if="net.role === null" :kind="kind" />
       <div v-if="net.role === null" class="online-actions">
@@ -112,6 +116,8 @@ import { rankedScope, useOnline } from "../composables/useOnline";
 import TablesBoard from "./TablesBoard.vue";
 import PlayersBar from "./PlayersBar.vue";
 import MatchBanner from "./MatchBanner.vue";
+import MonthPool from "./MonthPool.vue";
+import SeasonTable from "./SeasonTable.vue";
 import { mine } from "../lobby/lobbyStore";
 
 const emit = defineEmits(["local", "bot", "online"]);

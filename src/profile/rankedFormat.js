@@ -1,7 +1,12 @@
 import { getHero, testDecks } from "../gameDecks.js";
+import { gameMaps } from "../gameMaps.js";
 import { seasonKey } from "./rating.js";
 
 export const POOL_SIZE = 17;
+export const MAP_POOL_SIZE = 6;
+export const PICK_SECONDS = 45;
+export const CHOICE_SECONDS = 60;
+export const LEAVE_SECONDS = 60;
 export const DRAFT_ORDER = [1, 2, 2, 2, 1];
 
 const seeded = (text) => {
@@ -32,8 +37,24 @@ export const seasonPool = (season = seasonKey()) => {
   return list.slice(0, POOL_SIZE);
 };
 
+export const seasonMaps = (season = seasonKey()) => {
+  const random = seeded(`ranked-maps:${season}`);
+  const list = gameMaps
+    .filter((map) => map.image && map.name)
+    .map((map) => ({ id: map.id, name: map.name, image: map.image }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list.slice(0, MAP_POOL_SIZE);
+};
+
+export const deckForHero = (heroId) =>
+  testDecks.find((deck) => deck.heroId === heroId) || null;
+
 export const draftTurns = (first) => {
-  const second = first === "me" ? "foe" : "me";
+  const second = first === "p1" ? "p2" : "p1";
   return DRAFT_ORDER.map((count, index) => ({
     who: index % 2 === 0 ? first : second,
     count,

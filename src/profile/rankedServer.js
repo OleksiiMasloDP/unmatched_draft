@@ -10,9 +10,12 @@ const call = async (name, args) => {
   return data;
 };
 
+const CLAIM_AFTER_MS = 190000;
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function reportRanked({ matchId, foeId, win, nick }) {
+  const started = Date.now();
   let result = await call("report_ranked", {
     p_match: matchId,
     p_foe: foeId,
@@ -21,11 +24,14 @@ export async function reportRanked({ matchId, foeId, win, nick }) {
   });
   for (
     let step = 0;
-    result && result.status === "pending" && step < 40;
+    result && result.status === "pending" && step < 90;
     step++
   ) {
     await wait(3000);
-    result = await call("ranked_result", { p_match: matchId });
+    result =
+      win && Date.now() - started > CLAIM_AFTER_MS
+        ? await call("ranked_claim", { p_match: matchId })
+        : await call("ranked_result", { p_match: matchId });
   }
   return result;
 }

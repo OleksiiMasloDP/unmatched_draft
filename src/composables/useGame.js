@@ -6985,9 +6985,12 @@ function matchFor(deckA, deckB) {
   };
 }
 
+let nextMatch = null;
+
 function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   orderByStart = false;
-  game.match = matchFor(deckA, deckB);
+  game.match = nextMatch || matchFor(deckA, deckB);
+  nextMatch = null;
   game.notice = null;
   if (deckA.heroId === deckB.heroId) return;
   const setup = (deck, player) => {
@@ -7556,6 +7559,16 @@ function startRogueBattle(deckA, deckB, options) {
   setBot("p2");
   setBotLevel(options.botLevel);
   noPersist = true;
+  syncOut();
+}
+
+function startRankedGame(deckA, deckB, options) {
+  resetGame();
+  game.mapId = options.mapId;
+  useMapId(options.mapId);
+  setBot(options.bot || null);
+  nextMatch = options.match || null;
+  startGame(deckA, deckB, options.first, other(options.first));
   syncOut();
 }
 
@@ -8432,6 +8445,7 @@ export function useGame() {
     liveValue,
     attackingFighter: (player) => cur[player],
     startRogueBattle,
+    startRankedGame,
     chooseDeck,
     resetGame,
     answerPrompt,
