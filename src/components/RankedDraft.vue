@@ -32,6 +32,9 @@
             ><AppIcon name="rolling-dices" />{{ draft.rolls[seat] }}</span
           >
         </div>
+        <div v-if="roleOf(seat).length" class="rd-roles">
+          <span v-for="role in roleOf(seat)" :key="role">{{ role }}</span>
+        </div>
         <div class="rd-slots">
           <div
             v-for="n in 4"
@@ -131,7 +134,7 @@
           </button>
         </div>
 
-        <div v-else-if="draft.phase === 'map'" class="rd-final">
+        <div v-else-if="finalStage" class="rd-final">
           <div class="rd-duel">
             <div class="rd-fighter is-me">
               <img :src="hero(draft.final[seat]).image" alt="" />
@@ -143,12 +146,37 @@
               <b>{{ hero(draft.final[foeSeat]).name }}</b>
             </div>
           </div>
+          <div v-if="orderStage" class="rd-orderpick">
+            <button
+              v-for="option in ['first', 'second']"
+              :key="option"
+              type="button"
+              class="rd-order-btn"
+              :class="{
+                chosen:
+                  selected === option ||
+                  (draft.start &&
+                    (draft.start === seat) === (option === 'first') &&
+                    iChooseOrder),
+              }"
+              :disabled="!iChooseOrder || draft.phase !== 'order'"
+              @click="selected = option"
+            >
+              <AppIcon
+                :name="option === 'first' ? 'power-lightning' : 'target-arrows'"
+              />
+              {{ option === "first" ? L.goFirst : L.goSecond }}
+            </button>
+          </div>
+          <p v-if="draft.start" class="rd-start-note">
+            {{ draft.start === seat ? L.startMe : L.startFoe }}
+          </p>
         </div>
 
         <div v-if="canConfirm" class="rd-confirm">
-          <img :src="hero(selected).image" alt="" />
+          <img v-if="confirmImage" :src="confirmImage" alt="" />
           <span
-            >{{ confirmVerb }} <b>{{ hero(selected).name }}</b>?</span
+            >{{ confirmVerb }} <b>{{ confirmName }}</b>?</span
           >
           <button type="button" class="rd-btn ghost" @click="selected = ''">
             {{ L.cancel }}
@@ -163,20 +191,31 @@
           </button>
         </div>
 
-        <div class="rd-maps" :class="{ live: draft.phase === 'map' }">
-          <span class="rd-maps-title">{{ L.maps }}</span>
+        <div
+          class="rd-maps"
+          :class="{ live: draft.phase === 'map' && iChooseMap }"
+        >
+          <span class="rd-maps-title"
+            >{{ L.maps }}
+            <em v-if="draft.phase !== 'roll'">{{
+              iChooseMap ? L.mapByMe : fill(L.mapBy, { who: nickOf(mapSeat) })
+            }}</em></span
+          >
           <div class="rd-maps-list">
-            <div
+            <button
               v-for="item in mapList"
               :key="item.id"
+              type="button"
               class="rd-map"
               :class="{
-                chosen: draft.phase === 'map' && draft.map === item.id,
+                chosen: draft.map === item.id || selected === item.id,
               }"
+              :disabled="!(draft.phase === 'map' && iChooseMap)"
+              @click="selected = item.id"
             >
               <img :src="item.image" alt="" />
               <span>{{ item.name }}</span>
-            </div>
+            </button>
           </div>
         </div>
 
@@ -201,6 +240,9 @@
           <span v-if="draft.rolls[foeSeat]" class="rd-roll"
             ><AppIcon name="rolling-dices" />{{ draft.rolls[foeSeat] }}</span
           >
+        </div>
+        <div v-if="roleOf(foeSeat).length" class="rd-roles">
+          <span v-for="role in roleOf(foeSeat)" :key="role">{{ role }}</span>
         </div>
         <div class="rd-slots">
           <div
@@ -269,15 +311,36 @@ const seasonLabel = computed(() => {
   return mon ? `${P.value.rating.months[Number(mon) - 1]} ${year}` : "";
 });
 
-const steps = ["roll", "draft", "bans", "pick"];
+const steps = ["roll", "draft", "bans", "pick", "map", "order"];
 const stepIndex = computed(() => {
   const phase = draft.phase;
   if (phase === "roll") return 0;
   if (phase === "draft") return 1;
   if (phase.includes("ban")) return 2;
   if (phase.includes("pick")) return 3;
-  return 4;
+  if (phase.includes("map")) return 4;
+  if (phase.includes("order")) return 5;
+  return 6;
 });
+
+const mapSeat = computed(() => (draft.first === "p1" ? "p2" : "p1"));
+const orderSeat = computed(() => draft.first);
+const iChooseMap = computed(() => mapSeat.value === props.seat);
+const iChooseOrder = computed(() => orderSeat.value === props.seat);
+const finalStage = computed(() =>
+  ["map", "reveal-map", "order", "reveal-order", "done"].includes(draft.phase),
+);
+const orderStage = computed(() =>
+  ["order", "reveal-order", "done"].includes(draft.phase),
+);
+const nickOf = (seat) => (seat === props.seat ? props.me.nick : props.foe.nick);
+const roleOf = (seat) => {
+  if (draft.phase === "roll") return [];
+  const out = [];
+  if (seat === mapSeat.value) out.push(L.value.roleMap);
+  if (seat === orderSeat.value) out.push(L.value.roleOrder);
+  return out;
+};
 
 const turns = computed(() => draftTurns(draft.first));
 const current = computed(() => turns.value[draft.turnIndex] || null);
@@ -381,6 +444,13 @@ const choiceList = computed(() => {
 const canConfirm = computed(() => {
   if (!selected.value) return false;
   if (draft.phase === "draft") return canPick(selected.value);
+  if (draft.phase === "map")
+    return (
+      iChooseMap.value &&
+      mapList.value.some((item) => item.id === selected.value)
+    );
+  if (draft.phase === "order")
+    return iChooseOrder.value && ["first", "second"].includes(selected.value);
   return (
     ["banFoe", "banSelf", "pick"].includes(draft.phase) &&
     !draft.choice[props.seat] &&
@@ -388,19 +458,36 @@ const canConfirm = computed(() => {
   );
 });
 
-const confirmVerb = computed(() =>
-  draft.phase === "draft"
-    ? L.value.verbPick
-    : isBanPhase.value
-      ? L.value.verbBan
-      : L.value.verbFinal,
-);
+const confirmVerb = computed(() => {
+  if (draft.phase === "draft") return L.value.verbPick;
+  if (draft.phase === "map") return L.value.verbMap;
+  if (draft.phase === "order") return L.value.verbOrder;
+  return isBanPhase.value ? L.value.verbBan : L.value.verbFinal;
+});
+const confirmName = computed(() => {
+  if (draft.phase === "map")
+    return mapList.value.find((item) => item.id === selected.value)?.name || "";
+  if (draft.phase === "order")
+    return selected.value === "first" ? L.value.goFirst : L.value.goSecond;
+  return hero(selected.value).name;
+});
+const confirmImage = computed(() => {
+  if (draft.phase === "map")
+    return (
+      mapList.value.find((item) => item.id === selected.value)?.image || ""
+    );
+  if (draft.phase === "order") return "";
+  return hero(selected.value).image;
+});
 
 function confirm() {
   const id = selected.value;
   if (!canConfirm.value) return;
   selected.value = "";
-  act(draft.phase === "draft" ? { t: "pick", id } : { t: "choose", id });
+  if (draft.phase === "draft") act({ t: "pick", id });
+  else if (draft.phase === "map") act({ t: "map", id });
+  else if (draft.phase === "order") act({ t: "order", first: id === "first" });
+  else act({ t: "choose", id });
 }
 
 const diceRolls = computed(() => ({
@@ -426,7 +513,14 @@ const bannerTitle = computed(() => {
   if (phase === "banFoe") return T.banFoe;
   if (phase === "banSelf") return T.banSelf;
   if (phase === "pick") return T.pick;
-  if (phase === "map") return T.mapTitle;
+  if (phase === "map")
+    return iChooseMap.value
+      ? T.mapYours
+      : fill(T.mapFoe, { who: props.foe.nick });
+  if (phase === "order")
+    return iChooseOrder.value
+      ? T.orderYours
+      : fill(T.orderFoe, { who: props.foe.nick });
   return T.done;
 });
 
@@ -447,7 +541,9 @@ const bannerText = computed(() => {
       : isPickPhase.value
         ? T.pickHint
         : T.banHint;
-  if (draft.phase === "map") return T.mapText;
+  if (draft.phase === "map") return iChooseMap.value ? T.mapHint : T.thinking;
+  if (draft.phase === "order")
+    return iChooseOrder.value ? T.orderHint : T.thinking;
   return "";
 });
 
@@ -455,6 +551,7 @@ const logLine = (line) =>
   fill(L.value.log[line.kind], {
     who: line.seat === props.seat ? props.me.nick : props.foe.nick,
     hero: hero(line.id).name,
+    map: mapList.value.find((item) => item.id === line.id)?.name || "",
   });
 </script>
 
@@ -1204,6 +1301,68 @@ const logLine = (line) =>
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+.rd-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -4px 0 10px;
+}
+
+.rd-roles span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.rd-maps-title em {
+  margin-left: 6px;
+  color: #fde68a;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rd-orderpick {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.rd-order-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #182038;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rd-order-btn:not(:disabled):hover,
+.rd-order-btn.chosen {
+  border-color: #f59e0b;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+}
+
+.rd-order-btn:disabled:not(.chosen) {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rd-start-note {
+  margin: 12px 0 0;
+  color: #fde68a;
+  font-weight: 700;
+}
+
 .rd-maps-title {
   display: block;
   margin-bottom: 8px;
@@ -1222,6 +1381,12 @@ const logLine = (line) =>
 
 .rd-map {
   position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
   border-radius: 10px;
   overflow: hidden;
   opacity: 0.45;
@@ -1255,7 +1420,14 @@ const logLine = (line) =>
 }
 
 .rd-maps.live .rd-map {
-  opacity: 0.6;
+  opacity: 0.85;
+  filter: none;
+  cursor: pointer;
+}
+
+.rd-maps.live .rd-map:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.6);
 }
 
 .rd-map.chosen {

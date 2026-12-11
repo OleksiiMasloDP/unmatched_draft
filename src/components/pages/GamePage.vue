@@ -4071,7 +4071,7 @@ function launchRanked(state) {
   stopDraft();
   startRankedGame(deckA, deckB, {
     mapId: state.map,
-    first: state.first,
+    first: state.start || state.first,
     bot: demo ? "p2" : null,
     match: { id: state.matchId, ranked: true, reason: "", demo },
   });

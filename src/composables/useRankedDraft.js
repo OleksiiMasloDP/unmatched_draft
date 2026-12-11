@@ -12,7 +12,6 @@ import { seasonKey } from "../profile/rating.js";
 
 const ROLL_MS = 3400;
 const REVEAL_MS = 1600;
-const MAP_MS = 3200;
 
 const other = (seat) => (seat === "p1" ? "p2" : "p1");
 
@@ -32,6 +31,7 @@ const blank = () => ({
   bans: { p1: { foe: "", self: "" }, p2: { foe: "", self: "" } },
   final: { p1: "", p2: "" },
   map: "",
+  start: "",
   left: 0,
   log: [],
 });
@@ -142,16 +142,51 @@ const toSimultaneous = (phase) => {
   publish();
 };
 
+export const mapChooser = (state = draft) => other(state.first);
+export const orderChooser = (state = draft) => state.first;
+
 const finishDraft = () => {
   draft.phase = "map";
-  draft.map = randomOf(maps()).id;
+  draft.map = "";
+  setDeadline(CHOICE_SECONDS);
+  publish();
+};
+
+const toOrder = () => {
+  draft.phase = "order";
+  draft.start = "";
+  setDeadline(CHOICE_SECONDS);
+  publish();
+};
+
+const finishAll = () => {
+  draft.phase = "done";
   draftDeadline.value = 0;
   publish();
-  later(() => {
-    draft.phase = "done";
-    publish();
-    if (onDone) onDone(JSON.parse(JSON.stringify(draft)));
-  }, MAP_MS);
+  if (onDone) onDone(JSON.parse(JSON.stringify(draft)));
+};
+
+const applyMap = (seat, id) => {
+  if (draft.phase !== "map" || seat !== mapChooser()) return false;
+  if (!maps().some((item) => item.id === id)) return false;
+  draft.map = id;
+  note(seat, "map", id);
+  draft.phase = "reveal-map";
+  draftDeadline.value = 0;
+  publish();
+  later(toOrder, REVEAL_MS);
+  return true;
+};
+
+const applyOrder = (seat, goFirst) => {
+  if (draft.phase !== "order" || seat !== orderChooser()) return false;
+  draft.start = goFirst ? seat : other(seat);
+  note(seat, goFirst ? "orderFirst" : "orderSecond", "");
+  draft.phase = "reveal-order";
+  draftDeadline.value = 0;
+  publish();
+  later(finishAll, REVEAL_MS);
+  return true;
 };
 
 const resolveSimultaneous = () => {
@@ -221,6 +256,8 @@ const apply = (seat, cmd) => {
   if (!draft.active || !cmd) return false;
   if (cmd.t === "pick") return applyPick(seat, cmd.id);
   if (cmd.t === "choose") return applyChoice(seat, cmd.id);
+  if (cmd.t === "map") return applyMap(seat, cmd.id);
+  if (cmd.t === "order") return applyOrder(seat, Boolean(cmd.first));
   return false;
 };
 
@@ -230,6 +267,10 @@ const expire = () => {
   if (draft.phase === "draft") {
     const seat = turn()?.who;
     if (seat) applyPick(seat, randomOf(optionsFor(seat)));
+  } else if (draft.phase === "map") {
+    applyMap(mapChooser(), randomOf(maps()).id);
+  } else if (draft.phase === "order") {
+    applyOrder(orderChooser(), Math.random() < 0.5);
   } else if (["banFoe", "banSelf", "pick"].includes(draft.phase)) {
     for (const seat of ["p1", "p2"])
       if (!draft.choice[seat]) {
@@ -313,27 +354,29 @@ export const stopRemote = () => {
 
 export const fakeRival = (seat = "p2") => {
   let pending = false;
+  const needs = (state) =>
+    (state.phase === "draft" && actorOf(state) === seat) ||
+    (["banFoe", "banSelf", "pick"].includes(state.phase) &&
+      !state.choice[seat]) ||
+    (state.phase === "map" && mapChooser(state) === seat) ||
+    (state.phase === "order" && orderChooser(state) === seat);
   return (state) => {
-    if (pending) return;
-    const needs =
-      (state.phase === "draft" && actorOf(state) === seat) ||
-      (["banFoe", "banSelf", "pick"].includes(state.phase) &&
-        !state.choice[seat]);
-    if (!needs) return;
+    if (pending || !needs(state)) return;
     pending = true;
     setTimeout(
       () => {
         pending = false;
-        if (!draft.active) return;
+        if (!draft.active || !needs(draft)) return;
+        if (draft.phase === "map")
+          return botAct(seat, { t: "map", id: randomOf(maps()).id });
+        if (draft.phase === "order")
+          return botAct(seat, { t: "order", first: Math.random() < 0.5 });
         const options = optionsFor(seat);
         if (!options.length) return;
-        if (draft.phase === "draft" && actorOf() === seat)
-          botAct(seat, { t: "pick", id: randomOf(options) });
-        else if (
-          ["banFoe", "banSelf", "pick"].includes(draft.phase) &&
-          !draft.choice[seat]
-        )
-          botAct(seat, { t: "choose", id: randomOf(options) });
+        botAct(seat, {
+          t: draft.phase === "draft" ? "pick" : "choose",
+          id: randomOf(options),
+        });
       },
       1200 + Math.random() * 1800,
     );
