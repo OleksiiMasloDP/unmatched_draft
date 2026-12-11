@@ -1,9 +1,11 @@
-import { reactive, computed, ref } from "vue";
+import { reactive, computed, ref, watch } from "vue";
 
 import { RELAY_URL } from "../relayConfig.js";
 import { user } from "../cloud/useAuth.js";
 import { profile } from "../profile/profileStore.js";
 import { matchStats } from "../profile/matchStats.js";
+import { DAILY_PAIR_LIMIT, rankedTodayWith } from "../profile/rating.js";
+import { rankedToday, serverRanked } from "../profile/rankedServer.js";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const JOIN_TIMEOUT = 15000;
 
@@ -38,6 +40,22 @@ export const setRankedPref = (value) => {
 export const rankedScope = ref(true);
 export const rankedOn = computed(
   () => rankedScope.value && rankedPref.value && Boolean(user.value),
+);
+const serverCount = ref({ foe: "", n: 0 });
+export const rankedBlocked = computed(() => {
+  const foe = net.foe?.id;
+  if (!foe) return false;
+  const local = rankedTodayWith(matchStats.history, foe);
+  const remote = serverCount.value.foe === foe ? serverCount.value.n : 0;
+  return Math.max(local, remote) >= DAILY_PAIR_LIMIT;
+});
+watch(
+  () => net.foe?.id,
+  async (foe) => {
+    if (!foe || !serverRanked || !user.value) return;
+    const n = await rankedToday(foe);
+    if (net.foe?.id === foe) serverCount.value = { foe, n };
+  },
 );
 export const rankedLive = computed(
   () =>
@@ -443,6 +461,7 @@ export function useOnline() {
     rankedLive,
     rankedPref,
     rankedOn,
+    rankedBlocked,
     setRankedPref,
     host,
     retryHost,

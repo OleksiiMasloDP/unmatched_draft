@@ -157,6 +157,10 @@ const ratedLabels = {
   training: "Training",
   calibration: "Calibration",
   rating: "Rating",
+  pending: "Waiting for the result from both players…",
+  failed: "The result was not confirmed, rating unchanged",
+  limit: "Daily limit with this rival reached, rating unchanged",
+  reason: "",
 };
 
 const ratedSamples = {
@@ -164,6 +168,8 @@ const ratedSamples = {
   loss: { ranked: true, delta: -12, before: 1284, r: 1272, xp: 15 },
   cal: { ranked: true, calibrating: true, cal: 4, delta: 40, r: 1040, xp: 40 },
   training: { ranked: false, xp: 40 },
+  pending: { ranked: true, pending: true, xp: 40 },
+  limit: { ranked: false, limited: true, xp: 40 },
 };
 
 const result = () =>

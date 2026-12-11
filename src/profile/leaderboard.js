@@ -1,7 +1,18 @@
 import { ref, watch } from "vue";
 import { authDemo, cloudEnabled, getClient } from "../cloud/client.js";
 import { user } from "../cloud/useAuth.js";
-import { matchStats, onStatsChange, persistStats } from "./matchStats.js";
+import {
+  matchStats,
+  onStatsChange,
+  persistStats,
+  refreshServerRating,
+} from "./matchStats.js";
+import {
+  closeSeason,
+  loadRatingOf,
+  loadRatingRows,
+  serverRanked,
+} from "./rankedServer.js";
 import {
   awardPlates,
   isCalibrated,
@@ -27,7 +38,7 @@ const fromRow = (row) => ({
   ach: row.ach,
   stats: { ...summary(matchStats), ...row.stats },
   heroes: row.heroes || {},
-  rating: row.stats?.rating || null,
+  rating: serverRanked ? null : row.stats?.rating || null,
   card: row.card || null,
 });
 
@@ -238,14 +249,39 @@ const demoRows = () =>
 
 export const board = ref([]);
 
-function checkPlates() {
+export const ratingRows = ref([]);
+
+async function checkPlates() {
   if (!user.value || fakeData) return;
+  if (serverRanked) {
+    await closeSeason();
+    await refreshServerRating();
+    return;
+  }
   if (awardPlates(matchStats.rating, board.value, user.value.id))
     persistStats();
 }
 
+async function loadRatings() {
+  if (!serverRanked) {
+    ratingRows.value = board.value;
+    return;
+  }
+  try {
+    const rows = await loadRatingRows();
+    ratingRows.value = rows;
+    const byId = new Map(rows.map((row) => [row.id, row.rating]));
+    board.value = board.value.map((row) => ({
+      ...row,
+      rating: byId.get(row.id) || null,
+    }));
+  } catch {
+    ratingRows.value = [];
+  }
+}
+
 export const seasonBoard = (season = seasonKey()) =>
-  standings(board.value, season);
+  standings(ratingRows.value, season);
 export const boardState = ref("idle");
 
 export async function loadBoard() {
@@ -253,6 +289,7 @@ export async function loadBoard() {
   const mine = ownRow();
   if (authDemo || !cloudEnabled) {
     board.value = [...demoRows(), ...(mine ? [mine] : [])];
+    await loadRatings();
     boardState.value = "ready";
     checkPlates();
     return;
@@ -269,6 +306,7 @@ export async function loadBoard() {
     const rows = list.map(fromRow);
     const others = mine ? rows.filter((row) => row.id !== mine.id) : rows;
     board.value = mine && mine.stats.games ? [...others, mine] : others;
+    await loadRatings();
     boardState.value = "ready";
     checkPlates();
   } catch {
@@ -291,7 +329,7 @@ async function pushNow() {
       title: row.title,
       level: row.level,
       ach: row.ach,
-      stats: { ...row.stats, rating: row.rating },
+      stats: serverRanked ? row.stats : { ...row.stats, rating: row.rating },
       heroes: row.heroes,
       updated_at: new Date().toISOString(),
     };
@@ -330,7 +368,10 @@ export async function loadPlayer(id) {
         .select(COLUMNS)
         .eq("user_id", id)
         .maybeSingle();
-    return result.data ? fromRow(result.data) : null;
+    if (!result.data) return null;
+    const found = fromRow(result.data);
+    if (serverRanked) found.rating = await loadRatingOf(id);
+    return found;
   } catch {
     return null;
   }

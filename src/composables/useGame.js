@@ -1,6 +1,6 @@
 import { reactive, computed } from "vue";
 import { gameMaps, getMap } from "../gameMaps.js";
-import { getCard, getHero } from "../gameDecks.js";
+import { getCard, getHero, testDecks } from "../gameDecks.js";
 import { coverImage } from "../packDraftData.js";
 import { cardEffects } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
@@ -116,6 +116,7 @@ const game = reactive({
   flash: null,
   shield: [],
   bot: null,
+  match: null,
 });
 
 let flow = null;
@@ -6959,8 +6960,34 @@ function placeSidekicks() {
 
 let orderByStart = false;
 
+const standardDeck = (deck) => {
+  const base = testDecks.find((item) => item.heroId === deck.heroId);
+  if (!base || base.cardIds.length !== deck.cardIds.length) return false;
+  const a = [...base.cardIds].sort();
+  const b = [...deck.cardIds].sort();
+  return a.every((id, index) => id === b[index]);
+};
+
+const matchCode = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+
+function matchFor(deckA, deckB) {
+  if (!net.online.value || !net.isHost.value) return null;
+  const wanted = net.rankedLive.value;
+  const decksOk = standardDeck(deckA) && standardDeck(deckB);
+  const limited = wanted && net.rankedBlocked.value;
+  return {
+    id: matchCode(),
+    ranked: wanted && decksOk && !limited,
+    reason: !wanted ? "" : !decksOk ? "deck" : limited ? "limit" : "",
+  };
+}
+
 function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   orderByStart = false;
+  game.match = matchFor(deckA, deckB);
   game.notice = null;
   if (deckA.heroId === deckB.heroId) return;
   const setup = (deck, player) => {
@@ -7402,6 +7429,7 @@ function resetGame(clearNotice = true) {
   game.shield = [];
   game.lobby = { p1: null, p2: null };
   game.toss = null;
+  game.match = null;
   game.phase = "setup";
   game.players = { p1: null, p2: null };
   game.prompt = null;

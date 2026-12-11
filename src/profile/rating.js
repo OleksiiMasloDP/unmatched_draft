@@ -25,9 +25,64 @@ export const tierOf = (place, field) =>
 export const openTiers = (field) =>
   plateTiers.filter((tier) => field >= tier.field).map((tier) => tier.id);
 
-export const seasonKey = (time = Date.now()) => {
+export const SEASON_ZONE = "Europe/Kiev";
+export const DAILY_PAIR_LIMIT = 3;
+
+const zoneFormat = (() => {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: SEASON_ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+  } catch {
+    return null;
+  }
+})();
+
+const zoneParts = (time) => {
   const date = new Date(time);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  if (!zoneFormat)
+    return {
+      year: String(date.getUTCFullYear()),
+      month: String(date.getUTCMonth() + 1).padStart(2, "0"),
+      day: String(date.getUTCDate()).padStart(2, "0"),
+    };
+  return Object.fromEntries(
+    zoneFormat
+      .formatToParts(date)
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value]),
+  );
+};
+
+export const seasonKey = (time = Date.now()) => {
+  const parts = zoneParts(time);
+  return `${parts.year}-${parts.month}`;
+};
+
+export const dayKey = (time = Date.now()) => {
+  const parts = zoneParts(time);
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
+export const prevSeasonKey = (time = Date.now()) => {
+  const [year, month] = seasonKey(time).split("-").map(Number);
+  return month === 1
+    ? `${year - 1}-12`
+    : `${year}-${String(month - 1).padStart(2, "0")}`;
+};
+
+export const rankedTodayWith = (history, foeId, now = Date.now()) => {
+  const today = dayKey(now);
+  return (history || []).filter(
+    (row) =>
+      row.ranked &&
+      row.foeId === foeId &&
+      row.rDelta != null &&
+      dayKey(row.at) === today,
+  ).length;
 };
 
 export const emptyRating = () => ({
@@ -92,6 +147,18 @@ export const expectedScore = (mine, theirs) =>
 export const foeRatingOf = (foe) => {
   const value = Number(foe?.r);
   return Number.isFinite(value) && value > 0 ? value : BASE_RATING;
+};
+
+export const kFactor = (rating) => (isCalibrated(rating) ? 24 : 64);
+
+export const stakeFor = (rating, foeRating) => {
+  const mine = normalizeRating(rating);
+  const k = kFactor(mine);
+  const expected = expectedScore(mine.r, foeRating);
+  return {
+    win: Math.round(k * (1 - expected)),
+    loss: Math.round(k * expected),
+  };
 };
 
 export const applyRated = (rating, win, foeRating) => {

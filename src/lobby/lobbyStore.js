@@ -3,6 +3,7 @@ import { rankedOn, useOnline } from "../composables/useOnline";
 import { authDemo } from "../cloud/client";
 import { user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
+import { matchStats } from "../profile/matchStats";
 
 const KEY = "unmatchedLobbyTables";
 const GUEST_KEY = "unmatchedGuestName";
@@ -44,6 +45,8 @@ const demoTables = () => {
     passHash: "",
     status,
     ranked: index % 2 === 0,
+    hostR: [1180, 940, 1320, 1010, 1265, 870][index],
+    hostCal: index === 1 ? 4 : 10,
     demo: true,
     createdAt: now - minutes * 60000,
     updatedAt: now,
@@ -149,6 +152,8 @@ export const createTable = async ({ name, password, kind }) => {
     name: clean,
     kind: kind || "game",
     ranked: rankedOn.value,
+    hostR: matchStats.rating?.r ?? 1000,
+    hostCal: matchStats.rating?.cal ?? 0,
     hostName: playerName.value,
     hostAvatar: profile.avatar || "",
     hasPassword: Boolean(pass),

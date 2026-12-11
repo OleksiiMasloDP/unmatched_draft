@@ -3,12 +3,16 @@ import { user } from "../cloud/useAuth.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
 import { fakeData, fakeMatchStats } from "./fakeData.js";
 import {
+  CALIBRATION_GAMES,
+  DAILY_PAIR_LIMIT,
   applyRated,
   emptyRating,
+  rankedTodayWith,
   foeRatingOf,
   normalizeRating,
   rollSeason,
 } from "./rating.js";
+import { loadRatingOf, reportRanked, serverRanked } from "./rankedServer.js";
 
 const prefix = "matchstats:";
 const STORE_KEY = "unmatched_matchstats";
@@ -249,6 +253,13 @@ const loadFor = (account) => {
 };
 
 watch(user, loadFor, { immediate: true });
+watch(
+  user,
+  (account) => {
+    if (account) refreshServerRating();
+  },
+  { immediate: true },
+);
 
 registerSyncable({
   name: "matchStats",
@@ -293,7 +304,11 @@ export const lastRated = ref(null);
 const rateOnline = (s, info, win) => {
   const xp = win ? onlineXp.win : onlineXp.loss;
   if (info.mode !== "online") return null;
-  if (!info.ranked || !info.foeId) return { ranked: false, xp };
+  if (!info.ranked || !info.foeId || !info.matchId)
+    return { ranked: false, xp };
+  if (rankedTodayWith(s.history, info.foeId) >= DAILY_PAIR_LIMIT)
+    return { ranked: false, limited: true, xp };
+  if (serverRanked) return { ranked: true, pending: true, xp };
   rollSeason(s.rating);
   const foeR = foeRatingOf(info.foeRating);
   const before = s.rating.r;
@@ -304,6 +319,58 @@ const rateOnline = (s, info, win) => {
     before,
     foeR,
   };
+};
+
+export async function refreshServerRating() {
+  if (!serverRanked || !loadedFor) return;
+  const owner = loadedFor;
+  try {
+    const remote = await loadRatingOf(owner);
+    if (owner !== loadedFor) return;
+    matchStats.rating = normalizeRating(remote || emptyRating());
+    rollSeason(matchStats.rating);
+    save();
+  } catch {
+    return;
+  }
+}
+
+const settleServer = async (info, win, entryId, rated) => {
+  const owner = loadedFor;
+  let result = null;
+  try {
+    result = await reportRanked({
+      matchId: info.matchId,
+      foeId: info.foeId,
+      win,
+      nick: info.myNick,
+    });
+  } catch {
+    result = null;
+  }
+  if (owner !== loadedFor) return;
+  const status = result?.status || "error";
+  const applied = status === "applied";
+  const row = matchStats.history.find((item) => item.id === entryId);
+  if (row) {
+    row.rDelta = applied ? result.delta : null;
+    row.ranked = applied || status === "pending";
+    row.rStatus = status;
+  }
+  if (lastRated.value === rated)
+    lastRated.value = applied
+      ? {
+          ...rated,
+          pending: false,
+          delta: result.delta,
+          r: result.r,
+          before: result.before,
+          cal: Math.min(result.cal, CALIBRATION_GAMES),
+          calibrating: result.cal < CALIBRATION_GAMES,
+        }
+      : { ...rated, pending: false, failed: status };
+  save();
+  await refreshServerRating();
 };
 
 export function recordMatch(info) {
@@ -347,12 +414,13 @@ export function recordMatch(info) {
   trackFoe(s, info, win);
   const rated = rateOnline(s, info, win);
   lastRated.value = rated;
+  const entryId = Date.now();
   kind.dealt += info.dealt;
   kind.healed += info.healed;
   bump(kind.perHero, heroKeyOf(info.hero), win);
   modeHeroes(s, info.mode, info.hero, win);
   s.history.unshift({
-    id: Date.now(),
+    id: entryId,
     hero: heroKeyOf(info.hero),
     enemy: heroKeyOf(info.enemy),
     mode: info.mode,
@@ -365,13 +433,15 @@ export function recordMatch(info) {
     foeId: info.foeId || "",
     foeNick: info.foeNick || "",
     ranked: Boolean(rated && rated.ranked),
-    rDelta: rated && rated.ranked ? rated.delta : null,
+    rDelta: rated && rated.ranked && !rated.pending ? rated.delta : null,
+    matchId: info.matchId || "",
     dealt: info.dealt,
     healed: info.healed,
     at: Date.now(),
   });
   s.history.splice(historyLimit);
   save();
+  if (rated && rated.pending) settleServer(info, win, entryId, rated);
   return true;
 }
 

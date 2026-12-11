@@ -60,6 +60,21 @@
             </svg>
           </span>
         </div>
+        <div v-if="item.ranked" class="tb-stake">
+          <span class="tb-elo">
+            {{
+              (item.hostCal ?? 10) >= 10
+                ? (item.hostR ?? 1000) + " Elo"
+                : t("matchCal").replace("{n}", item.hostCal || 0)
+            }}
+          </span>
+          <span class="tb-gain"
+            >{{ L.stakeWin }} <b>+{{ stakeOf(item).win }}</b></span
+          >
+          <span class="tb-lose"
+            >{{ L.stakeLoss }} <b>−{{ stakeOf(item).loss }}</b></span
+          >
+        </div>
         <div class="tb-bottom">
           <span class="tb-state" :class="item.status">
             {{ item.status === "open" ? L.open : L.playing }}
@@ -124,6 +139,8 @@ import { useDraftState } from "../composables/useDraftState";
 import { lobbyDict } from "../lobby/lobbyDict";
 import { needAccount } from "../cloud/useAuth";
 import { rankedOn } from "../composables/useOnline";
+import { matchStats } from "../profile/matchStats";
+import { stakeFor } from "../profile/rating";
 import { heroImage, heroKeys } from "../profile/profileStore";
 import {
   createTable,
@@ -169,6 +186,8 @@ const ago = (time) => {
   const minutes = Math.floor((Date.now() - time) / 60000);
   return minutes < 1 ? L.value.now : `${minutes} ${L.value.ago}`;
 };
+
+const stakeOf = (item) => stakeFor(matchStats.rating, item.hostR ?? 1000);
 
 const openCreate = () => {
   if (needAccount()) return;
@@ -388,6 +407,40 @@ onMounted(refresh);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tb-stake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px 52px;
+  font-size: 12px;
+}
+
+.tb-elo {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  color: #fde68a;
+  font-weight: 800;
+}
+
+.tb-gain {
+  color: #94a3b8;
+}
+
+.tb-gain b {
+  color: #4ade80;
+}
+
+.tb-lose {
+  color: #94a3b8;
+}
+
+.tb-lose b {
+  color: #f87171;
 }
 
 .tb-type {

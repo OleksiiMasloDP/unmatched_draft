@@ -8,6 +8,7 @@
       >
         <span>{{ match.label }}</span>
       </div>
+      <p v-if="match && match.note" class="vs-note">{{ match.note }}</p>
       <div class="vs-stage">
         <div class="vs-side vs-left">
           <ProfileCard v-bind="left" />
@@ -131,6 +132,19 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 .vs-match.is-training {
   background: linear-gradient(135deg, #334155, #94a3b8, #334155);
   color: #0f172a;
+}
+
+.vs-note {
+  position: absolute;
+  top: calc(7vh + 52px);
+  left: 50%;
+  width: min(90vw, 520px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: #cbd5e1;
+  font-size: 13px;
+  text-align: center;
+  animation: vs-fade 0.5s ease-out 0.5s both;
 }
 
 .vs-elo {

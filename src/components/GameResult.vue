@@ -29,7 +29,17 @@
           <span class="gr-rated-tag">{{
             rated.ranked ? rated.labels.ranked : rated.labels.training
           }}</span>
-          <template v-if="rated.ranked && rated.calibrating">
+          <span v-if="rated.ranked && rated.pending" class="gr-rated-label">
+            <i class="gr-spin"></i>{{ rated.labels.pending }}
+          </span>
+          <span v-else-if="rated.ranked && rated.failed" class="gr-rated-label">
+            {{
+              rated.failed === "limit"
+                ? rated.labels.limit
+                : rated.labels.failed
+            }}
+          </span>
+          <template v-else-if="rated.ranked && rated.calibrating">
             <span class="gr-rated-label">
               {{ rated.labels.calibration }} {{ rated.cal }}/10
             </span>
@@ -46,6 +56,9 @@
             >
           </template>
           <span class="gr-rated-xp">+{{ rated.xp }} XP</span>
+        </div>
+        <div v-if="rated && !rated.ranked && reasonText" class="gr-reason">
+          {{ reasonText }}
         </div>
         <div class="gr-actions">
           <button
@@ -69,7 +82,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 const props = defineProps({
   mode: { type: String, default: "win" },
@@ -88,13 +101,14 @@ defineEmits(["action", "close"]);
 
 const shownRating = ref(0);
 let raf = 0;
-onMounted(() => {
+const animate = () => {
   const rated = props.rated;
-  if (!rated || !rated.ranked || rated.calibrating) return;
+  cancelAnimationFrame(raf);
+  if (!rated || !rated.ranked || rated.calibrating || rated.pending) return;
   const from = Number(rated.before ?? rated.r);
   const to = Number(rated.r);
   shownRating.value = from;
-  const start = performance.now() + 500;
+  const start = performance.now() + 400;
   const step = (now) => {
     const k = Math.min(1, Math.max(0, (now - start) / 1100));
     const ease = 1 - (1 - k) ** 3;
@@ -102,7 +116,12 @@ onMounted(() => {
     if (k < 1) raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
-});
+};
+onMounted(animate);
+watch(() => props.rated && props.rated.r, animate);
+const reasonText = computed(() =>
+  props.rated?.limited ? props.rated.labels.limit : props.rated?.labels.reason,
+);
 onBeforeUnmount(() => cancelAnimationFrame(raf));
 
 const mainClass = computed(
@@ -382,6 +401,24 @@ const confetti = computed(() =>
   border: 1px solid rgba(255, 255, 255, 0.15);
   font-weight: 700;
   animation: gr-rise 0.5s 0.3s backwards;
+}
+
+.gr-reason {
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.gr-spin {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fde68a;
+  border-radius: 50%;
+  animation: gr-spin 0.8s linear infinite;
 }
 
 .gr-rated-tag {

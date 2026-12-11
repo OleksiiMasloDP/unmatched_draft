@@ -158,7 +158,10 @@
         <div class="gs-picker">
           <div class="gs-tools">
             <span class="gs-for">{{ playerTag(pickFor) }}</span>
-            <div class="gs-sources">
+            <span v-if="rankedSetup" class="gs-ranked-note">{{
+              t("gameRankedOnlyBase")
+            }}</span>
+            <div v-else class="gs-sources">
               <button
                 v-for="source in ['base', 'draft', 'custom']"
                 :key="source"
@@ -3388,7 +3391,8 @@ async function showVersus() {
 
 function versusMatch() {
   if (!online.value) return null;
-  const ranked = rankedLive.value;
+  const ranked = Boolean(game.match?.ranked);
+  const reason = game.match?.reason || "";
   const chip = (info) => {
     if (!ranked || !info) return "";
     return Number(info.cal) >= 10
@@ -3401,6 +3405,12 @@ function versusMatch() {
   return {
     ranked,
     label: ranked ? t("gameRanked") : t("gameTraining"),
+    note:
+      reason === "limit"
+        ? t("gameRankedLimit")
+        : reason === "deck"
+          ? t("gameRankedDeck")
+          : "",
     left: p1Mine ? mine : theirs,
     right: p1Mine ? theirs : mine,
   };
@@ -3552,6 +3562,10 @@ const allDecks = computed(() => [
   ...savedDecks.value,
 ]);
 const deckSource = ref({ p1: "base", p2: "base" });
+const rankedSetup = computed(() => online.value && netState.ranked);
+watch(rankedSetup, (on) => {
+  if (on) deckSource.value = { p1: "base", p2: "base" };
+});
 const deckTitle = (deck) =>
   deck.isTest ? getHero(deck.heroId)?.name || deck.name : deck.name;
 const byDeckTitle = (list) =>
@@ -3973,6 +3987,15 @@ const ratedNote = computed(() => {
       training: t("gameTraining"),
       calibration: t("gameCalibration"),
       rating: t("gameRatingWord"),
+      pending: t("gameRatedPending"),
+      failed: t("gameRatedFailed"),
+      limit: t("gameRatedLimit"),
+      reason:
+        game.match?.reason === "limit"
+          ? t("gameRankedLimit")
+          : game.match?.reason === "deck"
+            ? t("gameRankedDeck")
+            : "",
     },
   };
 });
@@ -5162,7 +5185,9 @@ function logMatch() {
     foeId: online.value && netState.foe ? netState.foe.id : "",
     foeNick: online.value && netState.foe ? netState.foe.nick : "",
     foeRating: online.value && netState.foe ? netState.foe : null,
-    ranked: online.value && rankedLive.value,
+    ranked: online.value && Boolean(game.match?.ranked),
+    matchId: game.match?.id || "",
+    myNick: myProfile.nick || "",
     dealt: game.tally?.[me]?.dealt || 0,
     healed: game.tally?.[me]?.healed || 0,
     taken: game.tally?.[foe]?.dealt || 0,
@@ -5413,6 +5438,15 @@ function onResultAction() {
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.gs-ranked-note {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
+  color: #1c1003;
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .gs-sources {

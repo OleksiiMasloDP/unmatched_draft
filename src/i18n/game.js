@@ -18,6 +18,13 @@ export const gameText = {
     gameTraining: "Training",
     gameCalibration: "Calibration",
     gameRatingWord: "Rating",
+    gameRankedLimit:
+      "3 ranked games with this rival today: this one is training",
+    gameRankedDeck: "Ranked needs standard hero decks: this one is training",
+    gameRatedPending: "Waiting for the result from both players…",
+    gameRatedFailed: "The result was not confirmed, rating unchanged",
+    gameRatedLimit: "Daily limit with this rival reached, rating unchanged",
+    gameRankedOnlyBase: "Ranked: standard decks only",
     gameSurrender: "Surrender",
     gameSurrenderAsk: "Are you sure you want to surrender?",
     gameSurrenderYes: "Yes, surrender",
@@ -189,6 +196,15 @@ export const gameText = {
     gameTraining: "Тренування",
     gameCalibration: "Калібрування",
     gameRatingWord: "Рейтинг",
+    gameRankedLimit:
+      "Сьогодні вже 3 рейтингові гри з цим суперником: ця гра тренувальна",
+    gameRankedDeck:
+      "Для рейтингу потрібні стандартні колоди героїв: ця гра тренувальна",
+    gameRatedPending: "Чекаємо результат від обох гравців…",
+    gameRatedFailed: "Результат не підтверджено, рейтинг не змінився",
+    gameRatedLimit:
+      "Ліміт ігор з цим суперником на сьогодні, рейтинг не змінився",
+    gameRankedOnlyBase: "Рейтинг: лише стандартні колоди",
     gameSurrender: "Здатися",
     gameSurrenderAsk: "Ви впевнені, що хочете здатися?",
     gameSurrenderYes: "Так, здатися",
