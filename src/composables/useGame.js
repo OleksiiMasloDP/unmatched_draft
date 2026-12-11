@@ -6153,19 +6153,24 @@ function* attack(me, forced = null) {
       );
       if (base !== null && base !== undefined) step(otherCard, base);
     }
+    const applyFoeValue = () => {
+      if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
+        step(
+          otherCard,
+          otherEffect.foeValue(
+            context(other(player), otherCard, combat),
+            card,
+            value,
+          ),
+        );
+      }
+    };
+    const foeFirst = other(player) === combat.defender;
+    if (foeFirst) applyFoeValue();
     if (effect?.value && !combat.canceled[player]) {
       step(card, effect.value(context(player, card, combat), value));
     }
-    if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
-      step(
-        otherCard,
-        otherEffect.foeValue(
-          context(other(player), otherCard, combat),
-          card,
-          value,
-        ),
-      );
-    }
+    if (!foeFirst) applyFoeValue();
     if (locked[player]) value = lockedTo(player, card);
     if (ignored[player]) value = 0;
     baseValues[player] = value;
