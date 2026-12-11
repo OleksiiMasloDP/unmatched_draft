@@ -372,7 +372,7 @@ const rarityName = (r) => L.value.rarities[r] || r;
 
 const clone = (item) => JSON.parse(JSON.stringify(item));
 
-const KEY = "achPick_v1";
+const KEY = "achPick_v2";
 const load = () => {
   try {
     return JSON.parse(localStorage.getItem(KEY)) || {};

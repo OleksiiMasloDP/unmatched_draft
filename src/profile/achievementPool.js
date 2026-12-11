@@ -1,6 +1,6 @@
 const R = { c: "common", r: "rare", e: "epic", l: "legendary" };
 
-export const rarityXp = { common: 50, rare: 150, epic: 400, legendary: 1000 };
+export const rarityXp = { common: 25, rare: 75, epic: 200, legendary: 500 };
 
 export const rarityMetal = {
   common: "bronze",
