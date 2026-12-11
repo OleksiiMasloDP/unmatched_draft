@@ -4,12 +4,15 @@
     <p class="page-subtitle">{{ t("guideDesc") }}</p>
 
     <div v-if="!selectedChar" class="guide-list">
-      <input
-        v-model="guideSearch"
-        class="guide-search"
-        type="search"
-        :placeholder="t('searchPlaceholder')"
-      />
+      <div class="guide-search-row">
+        <input
+          v-model="guideSearch"
+          class="guide-search"
+          type="search"
+          :placeholder="t('searchPlaceholder')"
+        />
+        <span class="guide-count">{{ visibleGuideHeroes.length }}</span>
+      </div>
       <div class="guide-hero-grid">
         <button
           v-for="char in visibleGuideHeroes"
@@ -26,17 +29,45 @@
       </p>
     </div>
 
-    <div v-else class="guide-selected-row">
+    <div v-else class="guide-body">
       <button class="guide-back-btn" @click="selectedChar = null">
         ← {{ t("guideAllGuides") }}
       </button>
-      <div class="guide-selected-hero">
-        <img :src="selectedChar.image" :alt="selectedChar.name" />
-        <span>{{ selectedChar.name }}</span>
-      </div>
-    </div>
 
-    <div v-if="selectedChar" class="guide-body">
+      <div class="guide-hero-header">
+        <img
+          class="guide-hero-portrait"
+          :src="selectedChar.image"
+          :alt="selectedChar.name"
+        />
+        <div class="guide-hero-info">
+          <h2 class="guide-hero-title">{{ selectedChar.name }}</h2>
+          <div class="guide-hero-meta">
+            <span v-if="localeData.style" class="guide-style-chip">{{
+              localeData.style
+            }}</span>
+            <span v-if="selectedGuide.complexity" class="guide-complexity">
+              <span class="q-label">{{ t("guideComplexity") }}</span>
+              <span class="guide-stars">
+                <span v-for="n in 5" :key="'star-' + n" class="star-container">
+                  <span
+                    class="star-filled"
+                    :style="{
+                      width: getStarFillWidth(n, selectedGuide.complexity),
+                    }"
+                    >★</span
+                  >
+                  <span class="star-empty">★</span>
+                </span>
+              </span>
+              <span class="complexity-number">{{
+                selectedGuide.complexity
+              }}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
       <div class="guide-tabs">
         <button
           class="guide-tab"
@@ -60,83 +91,50 @@
 
       <template v-else>
         <div v-if="activeTab === 'general'" class="guide-tab-content">
-          <div class="guide-quick-stats" v-if="localeData">
-            <div class="quick-stat-card">
-              <span class="q-label">{{ t("statStyle") || "Стиль" }}</span>
-              <span class="q-value style-val">{{ localeData.style }}</span>
-            </div>
-            <div class="quick-stat-card complexity-card">
-              <span class="q-label">{{ t("guideComplexity") }}</span>
-              <div class="complexity-wrapper">
-                <span class="complexity-number">{{
-                  selectedGuide.complexity || 0
-                }}</span>
-                <div class="guide-stars">
-                  <div v-for="n in 5" :key="'star-' + n" class="star-container">
-                    <div
-                      class="star-filled"
-                      :style="{
-                        width: getStarFillWidth(n, selectedGuide.complexity),
-                      }"
-                    >
-                      ★
-                    </div>
-                    <div class="star-empty">★</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div class="guide-features-weaknesses-grid">
-            <div>
+            <section class="guide-panel">
               <div class="guide-block-title playstyle">
-                {{ t("guideFeatures") || "Сильні сторони" }}
+                {{ t("guideFeatures") }}
               </div>
-              <div v-if="localeData.features?.length" class="guide-content-box">
-                <div
+              <ul v-if="localeData.features?.length" class="guide-list-items">
+                <li
                   v-for="(item, i) in localeData.features"
                   :key="i"
-                  class="tip-paragraph"
+                  class="feature-item"
                 >
-                  <span class="tip-bullet feature-bullet">•</span>
-                  <p>{{ item }}</p>
-                </div>
-              </div>
+                  {{ item }}
+                </li>
+              </ul>
               <p v-else class="no-maps-text">{{ t("guideNoContentYet") }}</p>
-            </div>
+            </section>
 
-            <div>
+            <section class="guide-panel">
               <div class="guide-block-title weaknesses">
                 {{ t("guideWeaknesses") }}
               </div>
-              <div
-                v-if="localeData.weaknesses?.length"
-                class="guide-content-box"
-              >
-                <div
+              <ul v-if="localeData.weaknesses?.length" class="guide-list-items">
+                <li
                   v-for="(item, i) in localeData.weaknesses"
                   :key="i"
-                  class="tip-paragraph"
+                  class="weakness-item"
                 >
-                  <span class="tip-bullet weakness-bullet">•</span>
-                  <p>{{ item }}</p>
-                </div>
-              </div>
+                  {{ item }}
+                </li>
+              </ul>
               <p v-else class="no-maps-text">{{ t("guideNoContentYet") }}</p>
-            </div>
+            </section>
           </div>
 
           <div class="guide-block-title primary-accent">
             {{ t("guideGeneralTips") }}
           </div>
-          <div v-if="localeData.generalTips?.length" class="guide-content-box">
+          <div v-if="localeData.generalTips?.length" class="guide-tips-grid">
             <div
               v-for="(p, i) in localeData.generalTips"
               :key="i"
-              class="tip-paragraph"
+              class="guide-tip-card"
             >
-              <span class="tip-bullet">•</span>
+              <span class="guide-tip-num">{{ i + 1 }}</span>
               <p>{{ p }}</p>
             </div>
           </div>
@@ -373,14 +371,16 @@ function openMatchupPopup(opp) {
   margin-bottom: 2rem;
 }
 .guide-list {
-  max-width: 1000px;
-  margin: 0 auto 2rem;
+  margin-bottom: 2rem;
+}
+.guide-search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.25rem;
 }
 .guide-search {
-  width: 100%;
-  max-width: 360px;
-  display: block;
-  margin: 0 auto 1.5rem;
+  flex: 0 1 340px;
   padding: 10px 16px;
   border-radius: 12px;
   border: 1px solid var(--border-light);
@@ -392,51 +392,67 @@ function openMatchupPopup(opp) {
 .guide-search:focus {
   border-color: rgba(var(--color-player-rgb), 0.6);
 }
+.guide-count {
+  min-width: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(var(--color-player-rgb), 0.15);
+  color: var(--color-player);
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+}
 .guide-hero-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 14px;
 }
 .guide-hero-card {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   padding: 0;
-  border-radius: 14px;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid var(--border-light);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   background: var(--bg-main);
   cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   transition:
     transform 0.2s,
-    border-color 0.2s;
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 .guide-hero-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(var(--color-player-rgb), 0.6);
+  transform: translateY(-4px);
+  border-color: rgba(var(--color-player-rgb), 0.7);
+  box-shadow: 0 10px 26px rgba(var(--color-player-rgb), 0.25);
 }
 .guide-hero-card img {
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
   object-fit: cover;
   object-position: top;
+  transition: transform 0.3s;
+}
+.guide-hero-card:hover img {
+  transform: scale(1.05);
 }
 .guide-hero-name {
-  padding: 6px 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-main);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 8px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  color: var(--text-white);
+  font-size: 13px;
+  font-weight: 800;
   text-align: center;
   line-height: 1.2;
 }
-.guide-selected-row {
-  max-width: 1000px;
-  margin: 0 auto 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
 .guide-back-btn {
   padding: 8px 14px;
+  margin-bottom: 1.25rem;
   border-radius: 10px;
   border: 1px solid var(--border-light);
   background: rgba(var(--bg-slate-rgb), 0.4);
@@ -446,92 +462,92 @@ function openMatchupPopup(opp) {
 }
 .guide-back-btn:hover {
   color: var(--text-main);
+  border-color: rgba(var(--color-player-rgb), 0.5);
 }
-.guide-selected-hero {
+.guide-hero-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--text-white);
+  gap: 20px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border-light);
+  background: linear-gradient(
+    90deg,
+    rgba(var(--color-player-rgb), 0.18),
+    rgba(var(--bg-slate-rgb), 0.3) 60%
+  );
+  margin-bottom: 1.5rem;
 }
-.guide-selected-hero img {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+.guide-hero-portrait {
+  width: 110px;
+  height: 110px;
+  border-radius: 16px;
   object-fit: cover;
   object-position: top;
+  border: 2px solid rgba(var(--color-player-rgb), 0.6);
+  flex-shrink: 0;
+}
+.guide-hero-title {
+  margin: 0 0 10px;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text-white);
+  text-transform: uppercase;
+  letter-spacing: -0.3px;
+}
+.guide-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.guide-style-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--color-info);
+  font-weight: 700;
+  font-size: 14px;
+}
+.guide-complexity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .guide-body {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.guide-quick-stats {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 2.5rem;
-}
-.quick-stat-card {
-  background: rgba(var(--bg-slate-rgb), 0.4);
-  border: 1px solid var(--border-light);
-  border-radius: 20px;
-  padding: 18px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  margin-bottom: 2rem;
 }
 .q-label {
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   color: var(--text-dim);
-  margin-bottom: 6px;
-}
-.q-value {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--text-main);
-}
-.style-val {
-  color: var(--color-info);
-}
-
-.complexity-card {
-  grid-column: span 1;
-}
-.complexity-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 .complexity-number {
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 900;
   color: var(--color-warning);
 }
 .guide-stars {
-  display: flex;
-  gap: 3px;
+  display: inline-flex;
+  gap: 2px;
 }
 .star-container {
   position: relative;
   display: inline-block;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
 }
 .star-empty {
   color: rgba(255, 255, 255, 0.15);
 }
 .star-filled {
-  color: var(--color-warning);
   position: absolute;
   top: 0;
   left: 0;
   overflow: hidden;
+  color: var(--color-warning);
   white-space: nowrap;
-  transition: width 0.3s ease;
 }
 
 .guide-tabs {
@@ -583,45 +599,97 @@ function openMatchupPopup(opp) {
 .guide-features-weaknesses-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-bottom: 1rem;
+  gap: 16px;
 }
-
-.guide-content-box {
+.guide-panel {
+  padding: 4px 20px 18px;
+  border-radius: 18px;
   background: rgba(var(--bg-dark-rgb), 0.3);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
-  padding: 1.8rem;
+}
+.guide-panel .guide-block-title {
+  margin: 1rem 0 0.8rem;
+}
+.guide-list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
+}
+.guide-list-items li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+.guide-list-items li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.feature-item::before {
+  background: var(--color-proceed);
+}
+.weakness-item::before {
+  background: var(--color-danger);
+}
+.guide-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+.guide-tip-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(var(--bg-dark-rgb), 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.guide-tip-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+.guide-tip-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--color-player-rgb), 0.15);
+  color: var(--color-player);
+  font-size: 13px;
+  font-weight: 800;
 }
 .tip-paragraph {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  font-size: 16.5px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-main);
-}
-.guide-content-box p {
-  margin-top: 3px;
 }
 .tip-bullet {
   color: var(--color-player);
   font-weight: bold;
   font-size: 18px;
 }
-.feature-bullet {
-  color: var(--color-proceed);
-}
-.weakness-bullet {
-  color: var(--color-danger);
-}
 
 .guide-pure-cards-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 210px));
   gap: 12px;
   margin-top: 1.2rem;
 }
@@ -828,15 +896,31 @@ function openMatchupPopup(opp) {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
-  .guide-quick-stats {
-    grid-template-columns: repeat(2, 1fr);
+  .guide-hero-header {
+    padding: 12px;
+    gap: 14px;
+  }
+  .guide-hero-portrait {
+    width: 72px;
+    height: 72px;
+  }
+  .guide-hero-title {
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+  }
+  .guide-tips-grid {
+    grid-template-columns: 1fr;
   }
   .guide-pure-cards-grid {
     grid-template-columns: repeat(3, 1fr);
   }
   .guide-hero-grid {
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: 8px;
+  }
+  .guide-hero-name {
+    font-size: 11px;
+    padding: 20px 4px 6px;
   }
   .matchup-modal {
     flex-direction: column;
