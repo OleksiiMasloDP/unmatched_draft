@@ -113,16 +113,12 @@
         <button type="button" class="ap-ghost add" @click="addCustom">
           + {{ L.add }}
         </button>
-        <button type="button" class="ap-ghost" @click="copyKept">
-          {{ L.copyKept }}
-        </button>
-        <button type="button" class="ap-ghost" @click="copyAll">
-          {{ L.copyAll }}
+        <button type="button" class="ap-ok" @click="download">
+          {{ L.download }}
         </button>
         <button type="button" class="ap-ghost danger" @click="resetAll">
           {{ L.reset }}
         </button>
-        <span v-if="note" class="ap-note-flash">{{ note }}</span>
       </div>
     </div>
 
@@ -297,11 +293,9 @@ const dict = {
     ideasHint: "Unusual, funny and hard ideas. Keep the ones you like.",
     noKept: "Nothing kept yet.",
     iconTaken: "already used in this color",
-    copyKept: "Copy kept JSON",
-    copyAll: "Copy full JSON",
+    download: "Download JSON",
     reset: "Reset",
     resetAsk: "Reset all decisions and edits to the saved list?",
-    copied: "Copied",
     nameEn: "Name (EN)",
     nameUa: "Name (UA)",
     descEn: "Description (EN), {n} = goal",
@@ -346,11 +340,9 @@ const dict = {
     ideasHint: "Незвичні, кумедні та складні ідеї. Залиш ті, що подобаються.",
     noKept: "Поки нічого не вибрано.",
     iconTaken: "вже використана в цьому кольорі",
-    copyKept: "Копіювати JSON залишених",
-    copyAll: "Копіювати весь JSON",
+    download: "Завантажити JSON",
     reset: "Скинути",
     resetAsk: "Скинути всі рішення та правки до збереженого списку?",
-    copied: "Скопійовано",
     nameEn: "Назва (EN)",
     nameUa: "Назва (UA)",
     descEn: "Опис (EN), {n} = ціль",
@@ -615,12 +607,6 @@ const removeCustom = () => {
   editing.value = false;
 };
 
-const note = ref("");
-const flash = (text) => {
-  note.value = text;
-  setTimeout(() => (note.value = ""), 2500);
-};
-
 const exportItem = (item) => ({
   id: item.id,
   cat: item.cat,
@@ -637,23 +623,8 @@ const exportItem = (item) => ({
   ...(edits[item.id] ? { edited: Object.keys(edits[item.id]) } : {}),
 });
 
-const copy = async (data) => {
-  const text = JSON.stringify(data, null, 1);
-  try {
-    await navigator.clipboard.writeText(text);
-    flash(L.value.copied);
-  } catch {
-    window.prompt("", text);
-  }
-};
-
-const copyKept = () =>
-  copy(
-    items.value.filter((item) => decisions[item.id] === "yes").map(exportItem),
-  );
-
-const copyAll = () =>
-  copy({
+const download = () => {
+  const data = {
     kept: items.value
       .filter((item) => decisions[item.id] === "yes")
       .map(exportItem),
@@ -665,7 +636,19 @@ const copyAll = () =>
       .map((item) => item.id),
     edits,
     customs,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 1)], {
+    type: "application/json",
   });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "achievements.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 const resetAll = () => {
   if (!window.confirm(L.value.resetAsk)) return;
@@ -861,10 +844,6 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
 .ap-ghost.danger {
   color: #f87171;
   border-color: rgba(248, 113, 113, 0.4);
-}
-.ap-note-flash {
-  color: #4ade80;
-  font-size: 13px;
 }
 .ap-modal {
   position: fixed;
