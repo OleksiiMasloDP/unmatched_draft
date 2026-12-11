@@ -4295,6 +4295,16 @@
     { "a": "Michelangelo", "b": "Rosie the Riveter", "winrate_a": 35 },
     { "a": "Michelangelo", "b": "Robin Hood", "winrate_a": 65 },
 
-    { "a": "Rosie the Riveter", "b": "Robin Hood", "winrate_a": 35 }
+    { "a": "Rosie the Riveter", "b": "Robin Hood", "winrate_a": 35 },
+
+    { "a": "Angel", "b": "Philippa", "winrate_a": 60 },
+    { "a": "Angel", "b": "Bigfoot", "winrate_a": 54 },
+    { "a": "Angel", "b": "Invisible Man", "winrate_a": 50 },
+    { "a": "Angel", "b": "King Arthur", "winrate_a": 44 },
+    { "a": "Angel", "b": "Luke Cage", "winrate_a": 42 },
+    { "a": "Angel", "b": "Spike", "winrate_a": 40 },
+    { "a": "Angel", "b": "Deadpool", "winrate_a": 36 },
+    { "a": "Angel", "b": "Dr. Jekyll & Mr. Hyde", "winrate_a": 27 },
+    { "a": "Angel", "b": "Buffy", "winrate_a": 21 }
   ]
 }

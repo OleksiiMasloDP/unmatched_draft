@@ -1,0 +1,76 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "five_by_five.webp" },
+    { "image": "killer_of_the_dead.webp" },
+    { "image": "disengage.webp" },
+    { "image": "angelus_scourge_of_europe.webp" }
+  ],
+  "style": {
+    "en": "Aggro / Hit and run / Bait",
+    "ua": "Агро / Удар і відхід / Приманка"
+  },
+  "features": {
+    "en": [
+      "An attacking pair built for short fights: hit, punish the chase, and leave before the reply",
+      "Faith is a real second attacker and can clear crowds of 1-health sidekicks",
+      "Several attacks move a fighter after combat, so you can end each fight where the opponent has to maneuver to reach you",
+      "Losing a combat on attack keeps cards flowing, so weaker bait attacks still pay off after heavy hits have shown the threat",
+      "Angelus, Scourge of Europe punishes an opponent who tries to cancel Angel's attacks"
+    ],
+    "ua": [
+      "Атакувальна пара для коротких сутичок: вдарити, покарати за погоню і відійти до відповіді",
+      "Фейт — справжня друга атакувальниця, яка може розчистити натовп помічників з 1 здоров'ям",
+      "Кілька атак переміщують бійця після бою, тож можна закінчувати кожну сутичку там, куди супернику доведеться маневрувати",
+      "Програний бій в атаці дає карти, тож слабші атаки-приманки окупаються після того, як важкі удари показали загрозу",
+      "Angelus, Scourge of Europe карає суперника, який намагається скасувати атаки Ангела"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Thin defenses: heavy hitters punish you hard whenever a fighter stays adjacent",
+      "Ranged opponents make the approach awkward while you have few good blocks",
+      "Feint saved for Five by Five can strand Faith in the fight",
+      "Spending versatile cards on attacks quickly leaves both fighters without defenses",
+      "Weak against most of the field according to available statistics, so it needs careful play"
+    ],
+    "ua": [
+      "Слабкий захист: сильні бійці жорстко карають, щойно хтось із ваших бійців лишається поруч із ними",
+      "Стрільці ускладнюють наближення, а хороших захистів у вас мало",
+      "Feint, збережений проти Five by Five, може залишити Фейт у бою без виходу",
+      "Якщо витрачати універсальні карти на атаки, обидва бійці швидко лишаються без захисту",
+      "За наявною статистикою поступається більшості бійців, тож потребує уважної гри"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Plan your exit before either fighter commits: decide where the attack ends and how you will survive the reply",
+      "When an opponent ends their turn next to Faith, lead with Killer of the Dead and follow with Five by Five to turn their position into damage before she leaves",
+      "Use Five by Five to pull Faith out of combat or box the opponent in, ending where retaliation costs them a maneuver, ideally a boost",
+      "Make Disengage the attack that ends an engagement whenever attacking would otherwise leave a fighter adjacent for the opponent's turn",
+      "Keep The Rogue Slayer for Faith's defense, especially when several fragile sidekicks surround her",
+      "Give Momentous Shift a defensive job and keep it to protect either fighter, even when an attack looks tempting",
+      "Show the threat with heavy attacks first, then slip in Regroup or Wisdom of Ages while the opponent still expects another big hit",
+      "Do not plan around the losing-combat draw with your strongest attacks; Angelus, Five by Five and Cursed with a Soul will often win their fights",
+      "Attack with Angelus, Scourge of Europe when you expect a Feint, but remember that opponents usually prefer to cancel Five by Five or The Rogue Slayer",
+      "Keep Brooding for Angel's defense; attack with it only when you expect to draw out a stronger defense",
+      "Hold Feint for the opponent's key card effects rather than using it as an ordinary block",
+      "Keep Haunted by the Faces as Angel's last-resort defense, and use its repositioning to get closer to a ranged attacker"
+    ],
+    "ua": [
+      "Плануйте відхід ще до того, як будь-який боєць піде в атаку: вирішіть, де закінчиться атака і як ви переживете відповідь",
+      "Коли суперник закінчує хід поруч із Фейт, починайте з Killer of the Dead і продовжуйте Five by Five, щоб перетворити його позицію на шкоду до того, як вона відійде",
+      "Використовуйте Five by Five, щоб вивести Фейт із бою або затиснути суперника, і закінчуйте там, де відповідь коштуватиме йому маневру, а краще — бусту",
+      "Робіть Disengage атакою, що завершує сутичку, коли інакше боєць лишився б поруч із суперником на його хід",
+      "Бережіть The Rogue Slayer для захисту Фейт, особливо коли її оточили кілька крихких помічників",
+      "Дайте Momentous Shift роль захисту і тримайте її для будь-якого з бійців, навіть коли атака здається вигідною",
+      "Спершу покажіть загрозу важкими атаками, а потім підкиньте Regroup або Wisdom of Ages, поки суперник ще чекає на сильний удар",
+      "Не розраховуйте на добір за програний бій із найсильнішими атаками; Angelus, Five by Five і Cursed with a Soul часто виграють свої бої",
+      "Атакуйте Angelus, Scourge of Europe, коли очікуєте Feint, але пам'ятайте, що суперники частіше скасовують Five by Five або The Rogue Slayer",
+      "Тримайте Brooding для захисту Ангела; атакуйте нею лише тоді, коли розраховуєте виманити сильніший захист",
+      "Бережіть Feint для ключових ефектів карт суперника, а не як звичайний захист",
+      "Тримайте Haunted by the Faces як останній захист Ангела і використовуйте переміщення, щоб наблизитися до стрільця"
+    ]
+  },
+  "matchups": {}
+}
