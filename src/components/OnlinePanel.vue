@@ -14,7 +14,9 @@
       </span>
     </div>
 
-    <div class="mode-options">
+    <MatchBanner v-if="kind === 'game'" :ranked="rankedOn" />
+
+    <div v-if="!(kind === 'game' && rankedOn)" class="mode-options">
       <button
         type="button"
         class="mode-option"
@@ -48,7 +50,6 @@
     </div>
 
     <template v-if="mode === 'online'">
-      <MatchTypePicker v-if="net.role === null" />
       <PlayersBar v-if="net.role === null" />
       <TablesBoard v-if="net.role === null" :kind="kind" />
       <div v-if="net.role === null" class="online-actions">
@@ -104,18 +105,18 @@
 
 <script setup>
 import AppIcon from "./AppIcon.vue";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useDraftState } from "../composables/useDraftState";
-import { useOnline } from "../composables/useOnline";
+import { rankedScope, useOnline } from "../composables/useOnline";
 import TablesBoard from "./TablesBoard.vue";
 import PlayersBar from "./PlayersBar.vue";
-import MatchTypePicker from "./MatchTypePicker.vue";
+import MatchBanner from "./MatchBanner.vue";
 import { mine } from "../lobby/lobbyStore";
 
 const emit = defineEmits(["local", "bot", "online"]);
 const { t } = useDraftState();
-const { net, mode, setMode, join, leave, rankedLive } = useOnline();
+const { net, mode, setMode, join, leave, rankedLive, rankedOn } = useOnline();
 const matchRanked = computed(() =>
   net.status === "connected" ? rankedLive.value : net.ranked,
 );
@@ -167,6 +168,22 @@ async function copyLink() {
     copied.value = false;
   }
 }
+
+watch(
+  kind,
+  (value) => {
+    rankedScope.value = value === "game";
+  },
+  { immediate: true },
+);
+
+watch(
+  () => kind.value === "game" && rankedOn.value,
+  (ranked) => {
+    if (ranked && mode.value !== "online") chooseMode("online");
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   const target = route.query.join;

@@ -1,7 +1,7 @@
 import { computed, reactive, watch } from "vue";
 import { RELAY_URL } from "../relayConfig.js";
 import { useOnline } from "../composables/useOnline";
-import { user } from "../cloud/useAuth";
+import { needAccount, user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
 import { closeMine, mine, playerName } from "./lobbyStore";
 import { fakeMode } from "./fakeMode";
@@ -267,6 +267,7 @@ export function loadOffline() {
 }
 
 export async function challenge(player) {
+  if (needAccount()) return;
   if (!player || player.status === "playing" || player.id === myId.value) {
     return;
   }
@@ -307,6 +308,7 @@ export function cancelChallenge() {
 }
 
 export async function acceptChallenge(item) {
+  if (needAccount()) return;
   dropIncoming(item.from.id);
   if (isDemoPlayer(item.from.id)) {
     flash("demo");

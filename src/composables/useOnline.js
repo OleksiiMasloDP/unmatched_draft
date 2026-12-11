@@ -21,9 +21,9 @@ const net = reactive({
 const RANKED_KEY = "unmatched_ranked_pref";
 const readRanked = () => {
   try {
-    return localStorage.getItem(RANKED_KEY) !== "0";
+    return localStorage.getItem(RANKED_KEY) === "1";
   } catch {
-    return true;
+    return false;
   }
 };
 export const rankedPref = ref(readRanked());
@@ -35,6 +35,10 @@ export const setRankedPref = (value) => {
     return;
   }
 };
+export const rankedScope = ref(true);
+export const rankedOn = computed(
+  () => rankedScope.value && rankedPref.value && Boolean(user.value),
+);
 export const rankedLive = computed(
   () =>
     net.ranked &&
@@ -281,7 +285,7 @@ async function start(role, code) {
   net.code = code;
   net.error = "";
   net.foe = null;
-  net.ranked = role === "host" && rankedPref.value && Boolean(user.value);
+  net.ranked = role === "host" && rankedOn.value;
   whoSent = false;
   net.status = role === "host" ? "creating" : "joining";
 
@@ -438,6 +442,7 @@ export function useOnline() {
     mySeat: computed(() => (online.value ? net.seat : null)),
     rankedLive,
     rankedPref,
+    rankedOn,
     setRankedPref,
     host,
     retryHost,

@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from "vue";
-import { rankedPref, useOnline } from "../composables/useOnline";
+import { rankedOn, useOnline } from "../composables/useOnline";
 import { authDemo } from "../cloud/client";
 import { user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
@@ -148,7 +148,7 @@ export const createTable = async ({ name, password, kind }) => {
     code: "",
     name: clean,
     kind: kind || "game",
-    ranked: Boolean(user.value) && rankedPref.value,
+    ranked: rankedOn.value,
     hostName: playerName.value,
     hostAvatar: profile.avatar || "",
     hasPassword: Boolean(pass),

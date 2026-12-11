@@ -122,6 +122,8 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { lobbyDict } from "../lobby/lobbyDict";
+import { needAccount } from "../cloud/useAuth";
+import { rankedOn } from "../composables/useOnline";
 import { heroImage, heroKeys } from "../profile/profileStore";
 import {
   createTable,
@@ -150,6 +152,8 @@ const shown = computed(() => {
   const text = query.value.trim().toLowerCase();
   return lobby.list.filter((item) => {
     if (item.kind && item.kind !== props.kind) return false;
+    if (props.kind === "game" && Boolean(item.ranked) !== rankedOn.value)
+      return false;
     if (filter.value === "open" && item.status !== "open") return false;
     if (filter.value === "free" && item.hasPassword) return false;
     if (filter.value === "locked" && !item.hasPassword) return false;
@@ -167,6 +171,7 @@ const ago = (time) => {
 };
 
 const openCreate = () => {
+  if (needAccount()) return;
   form.name = `${playerName.value} · ${L.value.defaultName}`;
   form.password = "";
   error.value = "";
@@ -189,6 +194,7 @@ const enter = async (item, password) => {
 };
 
 const tryJoin = async (item) => {
+  if (needAccount()) return;
   error.value = "";
   target.value = item;
   form.password = "";

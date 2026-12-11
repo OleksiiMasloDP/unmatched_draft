@@ -50,6 +50,12 @@ export async function initAuth() {
   authReady.value = true;
 }
 
+export function needAccount() {
+  if (user.value) return false;
+  openAuth("signup");
+  return true;
+}
+
 export function openAuth(mode = "signin") {
   if (mode === "recovery") {
     authModal.mode = mode;
