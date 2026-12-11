@@ -17,7 +17,7 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 
 ## Preview-only features (not on prod)
 
-Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page (/rate, link only, not in menu), map rate page (/map-rate, link only, not in menu), bot coach page (/bot-coach, link only, not in menu), players list and challenges (presence via relay /lobby), players stats page (/insights-7q4m, secret link, not in menu), ranked Elo and seasons (server logic in supabase/ranked.sql), ranked lobby and draft on /game (with `?fakedata=1` join a demo ranked table to run the full draft vs a fake rival, then a bot game; the rival can be made to leave). `?fakedata=1` shows fake players, challenges and stats.
+Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page (/rate, link only, not in menu), map rate page (/map-rate, link only, not in menu), bot coach page (/bot-coach, link only, not in menu), achievement picker (/ach-pick, link only, not in menu), players list and challenges (presence via relay /lobby), players stats page (/insights-7q4m, secret link, not in menu), ranked Elo and seasons (server logic in supabase/ranked.sql), ranked lobby and draft on /game (with `?fakedata=1` join a demo ranked table to run the full draft vs a fake rival, then a bot game; the rival can be made to leave). `?fakedata=1` shows fake players, challenges and stats.
 
 ## Tools
 
