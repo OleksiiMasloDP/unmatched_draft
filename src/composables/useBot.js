@@ -2498,6 +2498,25 @@ export function useBot(options = {}) {
         ).length;
         const me = fightersOf(bot).find((item) => item.isHero);
         const healthy = me && me.hp > 5;
+        const punch = (form) =>
+          hand
+            .filter(
+              (card) =>
+                card.type !== "defense" &&
+                card.type !== "scheme" &&
+                (card.member === form || card.kind === "any"),
+            )
+            .reduce((sum, card) => sum + (card.value ?? 0), 0);
+        if (weightsOf(bot).hydeRule !== false && has("Mr. Hyde")) {
+          const strong = punch("Mr. Hyde") > punch("Dr. Jekyll");
+          const close =
+            me &&
+            fightersOf(other(bot)).some(
+              (foe) => (distances(me.space).get(foe.space) ?? 9) <= me.move + 1,
+            );
+          if (healthy && strong && close) return "Mr. Hyde";
+          if (has("Dr. Jekyll")) return "Dr. Jekyll";
+        }
         return healthy && hyde > jekyll && has("Mr. Hyde")
           ? "Mr. Hyde"
           : has("Dr. Jekyll")
@@ -2913,6 +2932,16 @@ export function useBot(options = {}) {
             (card.key === "step-lightly" && schemeOk(card, bot))),
       );
       if (!urgent) available.scheme = false;
+    }
+    if (
+      !inSim &&
+      weightsOf(bot).hydeRule !== false &&
+      game.players[bot].heroId === "jekyll-hyde" &&
+      game.players[bot].lead === "Mr. Hyde" &&
+      available.maneuver &&
+      (available.attack || available.scheme)
+    ) {
+      available.maneuver = false;
     }
     if (
       !inSim &&
