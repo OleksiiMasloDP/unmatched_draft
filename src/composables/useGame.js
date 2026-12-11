@@ -484,7 +484,8 @@ function reach(player, steps, through = false) {
   while (queue.length) {
     const current = queue.shift();
     if (seen.get(current) >= steps) continue;
-    if (current !== start && traps.includes(current)) continue;
+    if (current !== start && traps.includes(current) && !busy.includes(current))
+      continue;
     for (const next of stepsFor(player, current)) {
       if (foes.includes(next) || seen.has(next)) continue;
       seen.set(next, seen.get(current) + 1);
@@ -507,7 +508,8 @@ function zoneSpaces(player) {
 }
 
 function inRange(player, mine = "hero", theirs = "hero") {
-  if (turnFlags.anyRange[player]) return true;
+  const free = turnFlags.anyRange[player];
+  if (free === true || free === mine) return true;
   const foe = other(player);
   return withFighter(player, mine, () =>
     withFighter(foe, theirs, () => {
@@ -2076,15 +2078,58 @@ function returnTrap(trap) {
 }
 
 function springTrap(player, spaceId) {
+  if (hitTrap(player, spaceId)) trapStopped = true;
+}
+
+function hitTrap(player, spaceId) {
   const trap = trapAt(spaceId);
-  if (!trap || trap.owner === player) return;
-  trapStopped = true;
+  if (!trap || trap.owner === player) return false;
   log("logTrapSprung", { player });
   const saved = activeCard;
   activeCard = "Trap";
   damage(player, 1, cur[player]);
   activeCard = saved;
   returnTrap(trap);
+  return true;
+}
+
+function passedSpaces(player, from, to, through) {
+  through = through || dannyThrough(player);
+  const foes = through ? [] : occupiedBy(other(player));
+  const busy = occupied();
+  const traps = enemyTraps(player);
+  const best = new Map([[from, [0, 0]]]);
+  const parent = new Map([[from, null]]);
+  let layer = [from];
+  while (layer.length && !parent.has(to)) {
+    const next = [];
+    for (const node of layer) {
+      const [depth, hits] = best.get(node);
+      for (const id of stepsFor(player, node)) {
+        if (foes.includes(id)) continue;
+        if (id !== to && !busy.includes(id)) continue;
+        const score = [depth + 1, hits + (traps.includes(id) ? 1 : 0)];
+        const old = best.get(id);
+        if (
+          old &&
+          (old[0] < score[0] || (old[0] === score[0] && old[1] <= score[1]))
+        )
+          continue;
+        if (!old) next.push(id);
+        best.set(id, score);
+        parent.set(id, node);
+      }
+    }
+    layer = next.filter((id) => id !== to);
+  }
+  if (!parent.has(to)) return [];
+  const path = [];
+  let node = parent.get(to);
+  while (node && node !== from) {
+    path.unshift(node);
+    node = parent.get(node);
+  }
+  return path;
 }
 
 function trapSpaces(player) {
@@ -2484,10 +2529,6 @@ function stepOptions(
       const cost = depth + (free?.has(next) ? 0 : 1);
       if (seen.has(next) && seen.get(next) <= cost) continue;
       seen.set(next, cost);
-      if (traps.includes(next)) {
-        if (!busy.includes(next)) hops.set(next, cost);
-        continue;
-      }
       if (busy.includes(next)) queue.push(next);
       else hops.set(next, cost);
     }
@@ -2838,6 +2879,11 @@ function* walkSteps(
     if (!hops.has(space)) break;
     if (trail) trail.push(...pathBetween(player, at, space, through));
     const fromSpace = spaceOf(player);
+    for (const id of passedSpaces(player, at, space, through)) {
+      if (!enemyTraps(player).includes(id)) continue;
+      hitTrap(player, id);
+      if (game.phase !== "play" || actorGone(player)) return;
+    }
     place(player, space);
     if (chooser === player) notePaths(player, fromSpace, space, through);
     visited.add(space);
@@ -5267,6 +5313,13 @@ function* maneuverMoves(me, resume = null) {
   return true;
 }
 
+function terrainBonus(me, mine, foe, theirs) {
+  const from = mine ? fighterSpace(me, mine) : null;
+  const to = theirs ? fighterSpace(foe, theirs) : null;
+  if (!from || !to) return 0;
+  return active.spaceById.get(from)?.bonusTo.includes(to) ? 1 : 0;
+}
+
 function* useSchemeToken(me, fighter) {
   const token = tokenAt(fighterSpace(me, fighter), "scheme");
   const foe = other(me);
@@ -5300,7 +5353,7 @@ function* useSchemeToken(me, fighter) {
     draw(me, 1);
     removeToken(token);
   } else if (token.id === "map-token") {
-    turnFlags.anyRange[me] = true;
+    turnFlags.anyRange[me] = fighter;
     removeToken(token);
   } else if (token.id === "payphone") {
     const pile = [...pl(me).discard];
@@ -5353,7 +5406,14 @@ function* useSchemeToken(me, fighter) {
     target.deck = [...order, ...target.deck.slice(order.length)];
     removeToken(token);
   } else if (token.id === "brazier") {
-    const schemes = pl(me).deck.filter((id) => isScheme(getCard(id)));
+    const schemes = pl(me).deck.filter((id) => {
+      const card = getCard(id);
+      return (
+        isScheme(card) &&
+        allowedFor(card, fighter, me) &&
+        (cardEffects[card.key]?.canScheme?.(context(me, card)) ?? true)
+      );
+    });
     if (!schemes.length) {
       log("logNoTarget");
     } else {
@@ -5660,8 +5720,8 @@ function* chooseAttack(me) {
   const freeAttack = game.turn === me && regularActions() === 0;
   spendAction();
   useFreeAttack(theirs);
-  const anyRange = turnFlags.anyRange[me];
-  turnFlags.anyRange[me] = false;
+  const anyRange = [true, mine].includes(turnFlags.anyRange[me]);
+  if (anyRange) turnFlags.anyRange[me] = false;
   const attackCard = getCard(attackIds[0]);
   pl(me).hand.splice(pl(me).hand.indexOf(attackCard.id), 1);
   log("logAttack", { player: me, act: 1 });
@@ -5786,11 +5846,7 @@ function* attack(me, forced = null) {
     // Карти, відкриті обом з моменту вибору захисту (видно під час immediate/boost).
     shown: { p1: null, p2: null },
     announcedValue: hero(foe).id === "spider-man" ? attackCard.value : null,
-    terrain: active.spaceById
-      .get(fighterSpace(me, mine))
-      .bonusTo.includes(fighterSpace(foe, theirs))
-      ? 1
-      : 0,
+    terrain: terrainBonus(me, mine, foe, theirs),
     fxFrom: game.fxSeq,
     boost: { p1: false, p2: false },
     boostTotal: { p1: 0, p2: 0 },
@@ -6285,7 +6341,13 @@ function* attack(me, forced = null) {
     extras[me].push({ key: "gameFreyjaSwap", n: foeBase - mineBase });
     extras[foe].push({ key: "gameFreyjaSwap", n: mineBase - foeBase });
   }
-  const terrain = game.combat.terrain;
+  const terrain = terrainBonus(
+    me,
+    combat.fighters[me],
+    foe,
+    combat.fighters[foe],
+  );
+  game.combat.terrain = terrain;
   const pack = raptorPack(me, combat);
   const question =
     hero(me).id === "hamlet" &&
