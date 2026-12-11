@@ -13,6 +13,8 @@ export const pandoraText = {
     gameBoxFeathers: "Feathers {n}/3",
     gameBoxRevealed: "Revealed: {n}",
     gameBoxNext: "Next card",
+    gameBoxLeft: "Still in the box: {n}",
+    gameBoxLeftHint: "Shown in no particular order.",
     gameBoxEmpty: "Box closed",
   },
   ua: {
@@ -30,6 +32,8 @@ export const pandoraText = {
     gameBoxFeathers: "Пір'їни {n}/3",
     gameBoxRevealed: "Відкрито: {n}",
     gameBoxNext: "Наступна карта",
+    gameBoxLeft: "Ще в скриньці: {n}",
+    gameBoxLeftHint: "Порядок не відповідає порядку в скриньці.",
     gameBoxEmpty: "Скринька закрита",
   },
 };

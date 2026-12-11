@@ -6452,12 +6452,21 @@ export const cardEffects = {
       const isGear = (id) => /^gear:/i.test(c.g.cardName(id));
       const fromDeck = c.g.deckOf(c.me).filter(isGear);
       const fromDiscard = c.g.discardOf(c.me).filter(isGear);
-      const options = [...fromDeck, ...fromDiscard];
-      if (!options.length) return;
-      const [id] = yield c.g.askCards(c.me, "promptWitcherSenses", options, {
-        min: 1,
-        max: 1,
-      });
+      if (!fromDeck.length && !fromDiscard.length) return;
+      let source = fromDeck.length ? "deck" : "discard";
+      if (fromDeck.length && fromDiscard.length) {
+        source = yield c.g.askChoice(c.me, "promptWitcherSource", [
+          { value: "deck", label: "gameWitcherDeck" },
+          { value: "discard", label: "gameWitcherDiscard" },
+        ]);
+      }
+      const options = source === "discard" ? fromDiscard : fromDeck;
+      const [id] = yield c.g.askCards(
+        c.me,
+        source === "discard" ? "promptWitcherDiscard" : "promptWitcherDeck",
+        options,
+        { min: 1, max: 1 },
+      );
       const pick = options.includes(id) ? id : options[0];
       if (fromDeck.includes(pick)) {
         c.g.searchDeck(c.me, pick);

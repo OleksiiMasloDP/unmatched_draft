@@ -8496,7 +8496,8 @@ export const pandoraCards = [
 ];
 
 export const pandoraMiseries = [
-  { key: "confusion", name: "Confusion", feathers: 0, count: 2 },
+  { key: "confusion", name: "Confusion", feathers: 0, count: 1 },
+  { key: "greed", name: "Greed", feathers: 1, count: 1 },
   { key: "toil", name: "Toil", feathers: 1, count: 1 },
   { key: "woe", name: "Woe", feathers: 0, count: 1 },
   { key: "misfortune", name: "Misfortune", feathers: 2, count: 1 },

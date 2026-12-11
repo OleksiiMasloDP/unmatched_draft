@@ -750,6 +750,7 @@ function* openPandoraBox(me) {
         hope ? "promptBoxHope" : "promptBoxMore",
         hope,
       );
+      hope = false;
       if (!more) {
         log("logBoxStop", { player: me, n: state.revealed.length });
         break;
@@ -762,6 +763,8 @@ function* openPandoraBox(me) {
     log("logMisery", { player: me, name: misery.name });
     if (misery.key === "confusion") {
       yield* walk(me, me, 1, "promptMoveSpace", { fighter: "hero" });
+    } else if (misery.key === "greed") {
+      draw(me, 1);
     } else if (misery.key === "toil") {
       turnFlags.heroBonus[me] += 1;
     } else if (misery.key === "woe") {
@@ -1786,7 +1789,8 @@ function drawUntil(player, size) {
   if (drawn) log("logDraw", { player, n: drawn });
 }
 
-const isTrick = (card) => Boolean(card?.key?.startsWith("trick-"));
+const isTrick = (card) =>
+  Boolean(card?.key?.startsWith("trick-") && /^trick:/i.test(card.name || ""));
 const trickForeign = (player, id) => (pl(player)?.foreign || []).includes(id);
 
 function unforeign(player, id) {

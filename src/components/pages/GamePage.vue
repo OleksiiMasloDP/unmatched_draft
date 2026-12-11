@@ -893,12 +893,22 @@
             :title="heroOf(player).passive?.text?.[lang] || ''"
           >
             <span class="game-rage-label">{{
-              t("gameTricks", {
-                n: (
-                  game.players[player === "p1" ? "p2" : "p1"].hand || []
-                ).filter((id) => getCard(id)?.key?.startsWith("trick-")).length,
-              })
+              t("gameTricks", { n: lokiTricks(player).length })
             }}</span>
+            <span class="game-rage-sub">{{
+              t("gameLokiMove", { n: lokiTricks(player).length })
+            }}</span>
+            <span v-if="lokiTricks(player).length" class="pandora-panel-row">
+              <img
+                v-for="id in lokiTricks(player)"
+                :key="id"
+                :src="getCard(id)?.image"
+                :alt="getCard(id)?.name"
+                :title="getCard(id)?.name"
+                class="line-mini"
+                @click="logCardView = getCard(id)"
+              />
+            </span>
             <span
               v-if="game.players[player].discard?.length"
               class="game-rage-sub"
@@ -988,7 +998,11 @@
           <div
             v-else-if="heroOf(player).id === 'pandora'"
             class="game-rage pandora-panel"
+            role="button"
+            tabindex="0"
             :title="heroOf(player).passive?.text?.[lang] || ''"
+            @click="boxView = player"
+            @keydown.enter="boxView = player"
           >
             <span class="game-rage-label">{{ t("gameBoxTitle") }}</span>
             <span class="game-rage-sub">{{
@@ -2207,6 +2221,74 @@
         </div>
       </div>
 
+      <div
+        v-if="boxView && game.players[boxView]"
+        class="game-modal"
+        @click.self="boxView = null"
+      >
+        <div class="game-modal-box is-discard">
+          <button
+            type="button"
+            class="game-modal-close"
+            :aria-label="t('combatHide')"
+            @click="boxView = null"
+          >
+            ✕
+          </button>
+          <h3 class="game-modal-title">
+            {{ t("gameBoxTitle") }} · {{ playerTag(boxView) }}
+          </h3>
+          <p class="game-hint">
+            {{
+              t("gameBoxFeathers", {
+                n: boxFeathers(game.players[boxView].revealed || []),
+              })
+            }}
+          </p>
+          <h4 class="cauldron-sub">
+            {{
+              t("gameBoxRevealed", {
+                n: (game.players[boxView].revealed || []).length,
+              })
+            }}
+          </h4>
+          <div
+            v-if="(game.players[boxView].revealed || []).length"
+            class="pandora-box-row"
+          >
+            <img
+              v-for="id in game.players[boxView].revealed"
+              :key="id"
+              :src="miseryImage(id)"
+              :alt="id"
+              class="pandora-misery"
+            />
+          </div>
+          <p v-else class="game-hint-empty">{{ t("gameBoxEmpty") }}</p>
+          <h4 class="cauldron-sub">
+            {{ t("gameBoxLeft", { n: boxLeft(boxView).length }) }}
+          </h4>
+          <p class="game-hint-empty">{{ t("gameBoxLeftHint") }}</p>
+          <div class="pandora-box-row">
+            <img
+              v-for="id in boxLeft(boxView)"
+              :key="id"
+              :src="miseryImage(id)"
+              :alt="id"
+              class="pandora-misery is-left"
+            />
+          </div>
+          <div class="game-modal-actions">
+            <button
+              class="btn btn-primary btn-sm action-btn"
+              @click="boxView = null"
+            >
+              {{ t("combatHide") }}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div v-if="deckView" class="game-modal" @click.self="deckView = null">
         <div class="game-modal-box is-discard">
           <button
@@ -2966,17 +3048,30 @@ const boxFeathers = (ids) =>
     0,
   );
 
+const boxView = ref(null);
+const miseryOrder = (id) =>
+  pandoraMiseries.findIndex((item) => item.key === miseryKey(id));
+const boxLeft = (player) =>
+  [...(game.players[player]?.box || [])].sort(
+    (a, b) => miseryOrder(a) - miseryOrder(b),
+  );
+
 const ridersLeft = (player) =>
   (game.players[player]?.sidekicks || []).filter((kid) => !kid.down).length;
 
+const lokiTricks = (player) =>
+  (game.players[player === "p1" ? "p2" : "p1"]?.hand || []).filter((id) => {
+    const card = getCard(id);
+    return card?.key?.startsWith("trick-") && /^trick:/i.test(card.name || "");
+  });
 const moveBonus = (player) =>
-  enraged(player)
-    ? 1
-    : heroOf(player).id === "sinbad"
-      ? game.players[player].discard.filter((id) =>
-          getCard(id).key.startsWith("voyage"),
-        ).length
-      : 0;
+  (enraged(player) ? 1 : 0) +
+  (heroOf(player).id === "sinbad"
+    ? game.players[player].discard.filter((id) =>
+        getCard(id).key.startsWith("voyage"),
+      ).length
+    : 0) +
+  (heroOf(player).id === "loki" ? lokiTricks(player).length : 0);
 const { savedDecks } = useSavedDecks();
 const {
   net: netState,
@@ -6039,6 +6134,12 @@ function onResultAction() {
 .pandora-misery.is-next {
   outline: 2px dashed #e9c46a;
   outline-offset: 2px;
+}
+.pandora-panel {
+  cursor: pointer;
+}
+.pandora-misery.is-left {
+  opacity: 0.85;
 }
 .pandora-panel-row {
   display: flex;
