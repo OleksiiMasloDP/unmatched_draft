@@ -7753,13 +7753,7 @@ let saveBase = null;
 let saveInputs = [];
 
 function canPersist() {
-  return (
-    !simulating &&
-    !replaying &&
-    !noPersist &&
-    !net.isHost.value &&
-    !net.isGuest.value
-  );
+  return !simulating && !replaying && !noPersist && !net.isGuest.value;
 }
 
 function baseState() {
@@ -7783,7 +7777,11 @@ function writeSave() {
   try {
     localStorage.setItem(
       SAVE_KEY,
-      JSON.stringify({ base: saveBase, inputs: saveInputs }),
+      JSON.stringify({
+        base: saveBase,
+        inputs: saveInputs,
+        room: net.isHost.value ? net.net.code : null,
+      }),
     );
   } catch {
     return;
@@ -7862,9 +7860,7 @@ function replayInput(input) {
 }
 
 function resumeSaved() {
-  if (game.phase !== "setup" || net.isHost.value || net.isGuest.value) {
-    return false;
-  }
+  if (game.phase !== "setup" || net.net.role) return false;
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -7872,6 +7868,8 @@ function resumeSaved() {
     saved = null;
   }
   if (!saved?.base?.game?.players?.p1 || saved.base.game.phase !== "play") {
+    const room = net.savedRoom();
+    if (room?.role === "guest") net.resume("guest", room.code);
     return false;
   }
   const inputs = Array.isArray(saved.inputs) ? saved.inputs : [];
@@ -7903,6 +7901,10 @@ function resumeSaved() {
   } else {
     saveBase = saved.base;
     saveInputs = inputs.slice();
+  }
+  if (saved.room && game.phase === "play") {
+    net.resume("host", saved.room);
+    return true;
   }
   persistAfter();
   return game.phase === "play";
@@ -8349,6 +8351,8 @@ net.on("game:view", (view) => {
   if (!net.isGuest.value) return;
   Object.assign(game, view);
   useMapId(view.mapId);
+  if (view.phase === "play") net.rememberRoom("guest", net.net.code);
+  else net.forgetRoom();
 });
 
 net.on("game:cmd", (message) => {
@@ -8370,13 +8374,21 @@ net.on("game:cmd", (message) => {
 
 net.on("game:sync", () => syncOut());
 
+const inProgress = () => !["setup", "over"].includes(game.phase);
+
 net.onEvent("connected", ({ role }) => {
-  if (role === "host") resetGame();
-  else net.send("game:sync");
+  if (role === "host") {
+    if (inProgress()) syncOut();
+    else resetGame();
+  } else net.send("game:sync");
 });
 
-net.onEvent("closed", ({ role }) => {
-  if (role === "guest") resetGame();
+net.onEvent("closed", ({ role, remote }) => {
+  if (role === "guest") {
+    if (remote && game.phase === "play" && net.net.code) {
+      net.resume("guest", net.net.code);
+    } else resetGame();
+  } else if (!remote) clearSave();
 });
 
 if (net.isGuest.value) net.send("game:sync");

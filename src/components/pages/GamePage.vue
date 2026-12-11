@@ -53,12 +53,39 @@
       v-if="
         !coach &&
         ((game.phase === 'setup' && setupStep <= 2) ||
-          netState.status === 'closed')
+          (netState.status === 'closed' && game.phase !== 'play'))
       "
       @local="chooseLocal"
       @bot="chooseBot"
       @online="chooseOnline"
     />
+
+    <div
+      v-if="
+        netState.role &&
+        game.phase === 'play' &&
+        netState.status !== 'connected'
+      "
+      class="game-reconnect"
+    >
+      <div class="game-reconnect-box">
+        <span class="game-reconnect-spin" />
+        <p>
+          {{
+            netState.role === "host"
+              ? t("onlineWaitFoe")
+              : t("onlineReconnecting")
+          }}
+        </p>
+        <span class="game-setup-room">{{ netState.code }}</span>
+        <button
+          class="btn btn-sm btn-outline-secondary action-btn"
+          @click="leaveRoom"
+        >
+          {{ t("onlineLeave") }}
+        </button>
+      </div>
+    </div>
 
     <div
       v-if="game.phase === 'setup' && setupStep > 1 && netState.role"
@@ -6147,6 +6174,42 @@ function onResultAction() {
   margin-top: 4px;
   border-radius: 4px;
   cursor: pointer;
+}
+.game-reconnect {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 8, 16, 0.72);
+}
+.game-reconnect-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(360px, 90vw);
+  padding: 22px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #172033;
+  text-align: center;
+}
+.game-reconnect-box p {
+  margin: 0;
+}
+.game-reconnect-spin {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: game-reconnect-spin 0.9s linear infinite;
+}
+@keyframes game-reconnect-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .game-modal-box.is-logcard.is-glamour {
   width: min(480px, 94vw);
