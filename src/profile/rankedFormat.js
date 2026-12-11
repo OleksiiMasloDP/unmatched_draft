@@ -1,5 +1,6 @@
 import { getHero, testDecks } from "../gameDecks.js";
 import { gameMaps } from "../gameMaps.js";
+import characters from "../../public/characters.json";
 import { seasonKey } from "./rating.js";
 
 export const POOL_SIZE = 17;
@@ -27,14 +28,47 @@ const rankedHeroes = () =>
     .map((hero) => ({ id: hero.id, name: hero.name, image: hero.image }))
     .sort((a, b) => a.id.localeCompare(b.id));
 
+const clean = (text) =>
+  String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+const eloIndex = (() => {
+  const byImage = new Map();
+  const byName = new Map();
+  (characters.characters || []).forEach((item) => {
+    if (!item.elo) return;
+    if (item.image) byImage.set(item.image, item.elo);
+    byName.set(clean(item.name), item.elo);
+  });
+  return (hero) =>
+    byImage.get(hero.image) ?? byName.get(clean(hero.name)) ?? null;
+})();
+
+export const POOL_TIERS = [4, 5, 4, 4];
+
+export const heroElo = (hero) => eloIndex(hero);
+
 export const seasonPool = (season = seasonKey()) => {
   const random = seeded(`ranked-pool:${season}`);
-  const list = rankedHeroes();
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list.slice(0, POOL_SIZE);
+  const shuffle = (list) => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+  const all = rankedHeroes();
+  const rated = all
+    .map((hero) => ({ ...hero, elo: eloIndex(hero) }))
+    .filter((hero) => hero.elo)
+    .sort((a, b) => b.elo - a.elo || a.id.localeCompare(b.id));
+  if (rated.length < POOL_SIZE) return shuffle(all).slice(0, POOL_SIZE);
+  const size = Math.ceil(rated.length / POOL_TIERS.length);
+  const picks = POOL_TIERS.flatMap((count, index) =>
+    shuffle(rated.slice(index * size, (index + 1) * size)).slice(0, count),
+  );
+  return shuffle(picks);
 };
 
 export const seasonMaps = (season = seasonKey()) => {

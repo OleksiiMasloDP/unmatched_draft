@@ -5,6 +5,7 @@ import { coverImage } from "../packDraftData.js";
 import { cardEffects } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
+import { draft as rankedDraft, savedDraftCode } from "./useRankedDraft.js";
 import {
   pandoraMiseries,
   shakespeareSyllables,
@@ -7925,8 +7926,10 @@ function resumeSaved() {
     saved = null;
   }
   if (!saved?.base?.game?.players?.p1 || saved.base.game.phase !== "play") {
+    const draftCode = savedDraftCode();
     const room = net.savedRoom();
-    if (room?.role === "guest") net.resume("guest", room.code);
+    if (draftCode) net.resume("host", draftCode);
+    else if (room?.role === "guest") net.resume("guest", room.code);
     return false;
   }
   const inputs = Array.isArray(saved.inputs) ? saved.inputs : [];
@@ -8442,7 +8445,11 @@ net.onEvent("connected", ({ role }) => {
 
 net.onEvent("closed", ({ role, remote }) => {
   if (role === "guest") {
-    if (remote && game.phase === "play" && net.net.code) {
+    if (
+      remote &&
+      (game.phase === "play" || rankedDraft.active) &&
+      net.net.code
+    ) {
       net.resume("guest", net.net.code);
     } else resetGame();
   } else if (!remote) clearSave();

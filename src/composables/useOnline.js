@@ -183,6 +183,11 @@ function broadcastTransport(role, code, handlers) {
     }
   };
 
+  const onHide = () => {
+    if (peerId) post({ kind: "bye" });
+  };
+  window.addEventListener("pagehide", onHide);
+
   if (role === "host") {
     queueMicrotask(() => handlers.onReady());
   } else {
@@ -199,6 +204,7 @@ function broadcastTransport(role, code, handlers) {
     close: () => {
       clearInterval(helloTimer);
       clearTimeout(timeoutTimer);
+      window.removeEventListener("pagehide", onHide);
       if (peerId) post({ kind: "bye" });
       channel.close();
     },

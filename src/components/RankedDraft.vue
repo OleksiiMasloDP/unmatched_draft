@@ -51,6 +51,7 @@
       </aside>
 
       <section class="rd-center">
+        <p v-if="draftFoul" class="rd-foul">{{ L.foul }}</p>
         <div class="rd-banner">
           <div>
             <b>{{ bannerTitle }}</b>
@@ -123,7 +124,7 @@
             class="rd-big"
             :class="[
               isPickPhase ? 'is-pick' : 'is-ban',
-              { chosen: (myChoice || selected || revealedChoice) === id },
+              { chosen: (sentId || selected || revealedChoice) === id },
             ]"
             :disabled="Boolean(myChoice) || revealing"
             @click="selected = id"
@@ -274,6 +275,7 @@ import { useDraftState } from "../composables/useDraftState";
 import {
   act,
   draft,
+  draftFoul,
   draftDeadline,
   maps,
   optionsFor,
@@ -380,10 +382,12 @@ const foeReady = computed(
 );
 
 const selected = ref("");
+const sentId = ref("");
 watch(
   () => [draft.phase, draft.turnIndex, draft.turnPicked],
   () => {
     selected.value = "";
+    sentId.value = "";
   },
 );
 
@@ -487,7 +491,10 @@ function confirm() {
   if (draft.phase === "draft") act({ t: "pick", id });
   else if (draft.phase === "map") act({ t: "map", id });
   else if (draft.phase === "order") act({ t: "order", first: id === "first" });
-  else act({ t: "choose", id });
+  else {
+    sentId.value = id;
+    act({ t: "choose", id });
+  }
 }
 
 const diceRolls = computed(() => ({
@@ -1299,6 +1306,16 @@ const logLine = (line) =>
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rd-foul {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fecaca;
+  font-weight: 700;
 }
 
 .rd-roles {

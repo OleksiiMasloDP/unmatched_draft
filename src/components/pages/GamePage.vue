@@ -1732,6 +1732,16 @@
         @close="resultOpen = false"
       />
 
+      <div
+        v-if="turnClockShown"
+        class="game-turn-clock"
+        :class="{ mine: clockMine, low: clockLeft <= 10 }"
+      >
+        <AppIcon name="power-lightning" />
+        <span>{{ clockMine ? rankedL.clockMine : rankedL.clockFoe }}</span>
+        <b>{{ clockText }}</b>
+      </div>
+
       <div class="game-footer">
         <ReportBugButton section="game" class="game-bug" />
         <button
@@ -3252,6 +3262,8 @@ import {
   draftSeat,
   fakeRival,
   joinAsGuest,
+  restoreDraft,
+  savedDraftCode,
   startDraft,
   stopDraft,
   stopRemote,
@@ -3287,6 +3299,7 @@ const {
   resetGame,
   resumeSaved,
   answerPrompt,
+  forceEndTurn,
   chooseMulligan,
   continueMulligan,
   doManeuver,
@@ -4088,9 +4101,21 @@ watch(
   () => {
     if (game.phase !== "setup" || netState.status !== "connected") return;
     if (!rankedLive.value || rankedBlocked.value || draft.active) return;
-    if (netState.role === "host")
-      startDraft({ matchId: newMatchId(), done: launchRanked });
-    else if (netState.role === "guest") joinAsGuest();
+    if (netState.role === "host") {
+      if (!restoreDraft({ done: launchRanked }))
+        startDraft({ matchId: newMatchId(), done: launchRanked });
+    } else if (netState.role === "guest") joinAsGuest();
+  },
+  { immediate: true },
+);
+
+watch(
+  () => [netState.role, netState.code],
+  () => {
+    if (netState.role !== "host" || draft.active) return;
+    if (!netState.code || savedDraftCode() !== netState.code) return;
+    netState.ranked = true;
+    restoreDraft({ done: launchRanked });
   },
   { immediate: true },
 );
@@ -4106,6 +4131,97 @@ watch(demoRequest, (foe) => {
     bot: fakeRival("p2"),
   });
 });
+
+const TURN_SECONDS = 60;
+const PICK_PHASES = {
+  kidpick: "kidPick",
+  startpick: "startPick",
+  gearpick: "gearPick",
+};
+const clockActor = computed(() => {
+  const me = meSeat.value;
+  if (game.phase === "mulligan" && game.mulligan) {
+    if (game.mulligan.reveal) return me;
+    return game.mulligan.decided?.[me] ? (me === "p1" ? "p2" : "p1") : me;
+  }
+  const pick = game[PICK_PHASES[game.phase]];
+  if (pick) return pick.order?.[pick.index] || "";
+  if (game.phase === "play") return game.prompt?.player || game.turn;
+  return "";
+});
+const turnClockShown = computed(
+  () =>
+    !["setup", "over"].includes(game.phase) &&
+    !game.winner &&
+    Boolean(clockActor.value) &&
+    Boolean(game.match?.ranked || game.match?.demo),
+);
+const clockMine = computed(() => clockActor.value === meSeat.value);
+const clockKey = computed(() =>
+  JSON.stringify([
+    game.phase,
+    clockActor.value,
+    game.turn,
+    game.turnNo,
+    game.actions,
+    game.prompt?.title || "",
+    game.prompt?.player || "",
+    game.log.length,
+  ]),
+);
+const clockDeadline = ref(0);
+const clockNow = ref(Date.now());
+const clockLeft = computed(() =>
+  Math.max(0, Math.ceil((clockDeadline.value - clockNow.value) / 1000)),
+);
+const clockText = computed(() => {
+  const left = clockLeft.value;
+  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+});
+watch(
+  [clockKey, turnClockShown],
+  () => {
+    clockDeadline.value = Date.now() + TURN_SECONDS * 1000;
+  },
+  { immediate: true },
+);
+
+function autoMove() {
+  const me = meSeat.value;
+  if (game.phase === "mulligan" && game.mulligan?.reveal) {
+    continueMulligan();
+    return;
+  }
+  const before = clockKey.value;
+  const keep = game.bot;
+  game.bot = me;
+  try {
+    botControl.step();
+  } catch {
+    game.bot = keep;
+  }
+  game.bot = keep;
+  nextTick(() => {
+    if (clockKey.value !== before || game.phase !== "play") return;
+    if (game.prompt && game.prompt.player === me) {
+      game.bot = me;
+      try {
+        botControl.unstick(me, 2);
+      } finally {
+        game.bot = keep;
+      }
+    } else if (game.turn === me && !game.prompt) forceEndTurn();
+  });
+}
+
+const clockTimer = setInterval(() => {
+  clockNow.value = Date.now();
+  if (!turnClockShown.value || !clockMine.value) return;
+  if (clockNow.value < clockDeadline.value) return;
+  clockDeadline.value = Date.now() + 5000;
+  autoMove();
+}, 500);
+onBeforeUnmount(() => clearInterval(clockTimer));
 
 const leaveLeft = ref(null);
 const forfeitResult = ref(false);
@@ -5698,6 +5814,39 @@ function onResultAction() {
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.game-turn-clock {
+  position: fixed;
+  left: 50%;
+  top: 8px;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: rgba(10, 14, 26, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.game-turn-clock b {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-turn-clock.mine {
+  border-color: rgba(245, 158, 11, 0.7);
+  color: #fde68a;
+}
+
+.game-turn-clock.low b {
+  color: #f87171;
 }
 
 .game-leave-note {
