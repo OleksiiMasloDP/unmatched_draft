@@ -5115,6 +5115,40 @@
     { "a": "Ms. Marvel", "b": "Squirrel Girl", "winrate_a": 39 },
     { "a": "Ms. Marvel", "b": "Spider-Man", "winrate_a": 37 },
     { "a": "Ms. Marvel", "b": "Sinbad", "winrate_a": 33 },
-    { "a": "Ms. Marvel", "b": "Oda Nobunaga", "winrate_a": 31 }
+    { "a": "Ms. Marvel", "b": "Oda Nobunaga", "winrate_a": 31 },
+
+    { "a": "Muhammad Ali", "b": "Oda Nobunaga", "winrate_a": 66 },
+    { "a": "Muhammad Ali", "b": "Raphael", "winrate_a": 24 },
+
+    { "a": "Nikola Tesla", "b": "Winter Soldier", "winrate_a": 75 },
+    { "a": "Nikola Tesla", "b": "William Shakespeare", "winrate_a": 68 },
+    { "a": "Nikola Tesla", "b": "T-Rex", "winrate_a": 34 },
+    { "a": "Nikola Tesla", "b": "Sherlock Holmes", "winrate_a": 31 },
+    { "a": "Nikola Tesla", "b": "Raphael", "winrate_a": 24 },
+
+    { "a": "Oda Nobunaga", "b": "Raptors", "winrate_a": 75 },
+    { "a": "Oda Nobunaga", "b": "Spider-Man", "winrate_a": 48 },
+    { "a": "Oda Nobunaga", "b": "Robin Hood", "winrate_a": 32 },
+
+    { "a": "Philippa", "b": "Yennefer & Triss", "winrate_a": 41 },
+    { "a": "Philippa", "b": "William Shakespeare", "winrate_a": 30 },
+    { "a": "Philippa", "b": "T-Rex", "winrate_a": 16 },
+
+    { "a": "Raphael", "b": "Titania", "winrate_a": 83 },
+    { "a": "Raphael", "b": "She-Hulk", "winrate_a": 71 },
+    { "a": "Raphael", "b": "Sherlock Holmes", "winrate_a": 61 },
+    { "a": "Raphael", "b": "Yennefer & Triss", "winrate_a": 54 },
+    { "a": "Raphael", "b": "Sinbad", "winrate_a": 43 },
+    { "a": "Raphael", "b": "Rosie the Riveter", "winrate_a": 40 },
+    { "a": "Raphael", "b": "Robert Muldoon", "winrate_a": 37 },
+
+    { "a": "Raptors", "b": "Winter Soldier", "winrate_a": 85 },
+    { "a": "Raptors", "b": "Spike", "winrate_a": 75 },
+    { "a": "Raptors", "b": "She-Hulk", "winrate_a": 67 },
+    { "a": "Raptors", "b": "William Shakespeare", "winrate_a": 66 },
+    { "a": "Raptors", "b": "Sherlock Holmes", "winrate_a": 61 },
+    { "a": "Raptors", "b": "Yennefer & Triss", "winrate_a": 61 },
+    { "a": "Raptors", "b": "T-Rex", "winrate_a": 30 },
+    { "a": "Raptors", "b": "Sinbad", "winrate_a": 28 }
   ]
 }

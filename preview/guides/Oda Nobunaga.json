@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    {
+      "image": "student_of_war.webp"
+    },
+    {
+      "image": "reinforce.webp"
+    },
+    {
+      "image": "sun_and_moon.webp"
+    },
+    {
+      "image": "lightning_and_thunder.webp"
+    }
+  ],
+  "style": {
+    "en": "Formation / Aggro / Flanking",
+    "ua": "Строй / Агро / Фланг"
+  },
+  "features": {
+    "en": [
+      "An aggressive formation: other friendly fighters in Oda's zone add +1 to their combat cards",
+      "Two sturdy Honor Guards carry many of the attacks",
+      "Student of War and Reinforce keep cards and actions flowing",
+      "Lightning and Thunder and Sun and Moon form a guessing game against cancels",
+      "Strong on compact, connected maps against solo heroes"
+    ],
+    "ua": [
+      "Агресивний строй: інші союзні бійці в зоні Оди додають +1 до бойових карт",
+      "Двоє міцних Почесних вартових виконують багато атак",
+      "Student of War і Reinforce забезпечують постійний приплив карт і дій",
+      "Lightning and Thunder і Sun and Moon створюють гру в здогадки проти скасувань",
+      "Сильний на компактних зв'язаних мапах проти соло-героїв"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Burst and effect damage can quickly kill the guards",
+      "Opponents who retreat separate reach from flanking",
+      "Disposable sidekick screens absorb his pressure",
+      "Guard cards become dead once both guards die",
+      "Does not win by exhaustion"
+    ],
+    "ua": [
+      "Сплески шкоди і шкода від ефектів можуть швидко вбити вартових",
+      "Суперники, які відступають, розривають дальність і фланг",
+      "Ширми з одноразових помічників поглинають його тиск",
+      "Карти вартових стають мертвими, коли обидва гинуть",
+      "Не перемагає на виснаженні"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Pin solo heroes and empty their defenses: sustain attacks with Student of War and Reinforce, alternating Lightning and Thunder with Sun and Moon",
+      "Play Student of War early enough that both guards can still use their attacks",
+      "Usually take draw and the action from Reinforce and keep attacking",
+      "Attack with a guard in Oda's zone using Lightning and Thunder, then move it out of danger",
+      "Attack with Sun and Moon into a flank while value defenses are the likely answer",
+      "Reserve Momentous Shift for a guard facing a dangerous attack",
+      "Defend a guard with Battle Maneuvers against the opponent's last action to set up a flank",
+      "Use Spring the Trap to spread damage between guards",
+      "Use Pragmatism only for Oda's defense",
+      "Boost movement with Fire and Flames or Demon King of the Sixth Heaven to bring the formation into range",
+      "Spend the guards' attacks before they die"
+    ],
+    "ua": [
+      "Затискайте соло-героїв і вичерпуйте їхні захисти: підтримуйте атаки через Student of War і Reinforce, чергуючи Lightning and Thunder із Sun and Moon",
+      "Грайте Student of War досить рано, щоб обидва вартові ще могли використати свої атаки",
+      "Зазвичай беріть з Reinforce добір і дію та продовжуйте атакувати",
+      "Атакуйте вартовим у зоні Оди через Lightning and Thunder, а потім виведіть його з небезпеки",
+      "Атакуйте Sun and Moon з флангу, поки ймовірна відповідь — захист на значенні",
+      "Бережіть Momentous Shift для вартового під небезпечною атакою",
+      "Захищайте вартового Battle Maneuvers проти останньої дії суперника, щоб підготувати фланг",
+      "Використовуйте Spring the Trap, щоб розподілити шкоду між вартовими",
+      "Використовуйте Pragmatism лише для захисту Оди",
+      "Бустіть рух картами Fire and Flames або Demon King of the Sixth Heaven, щоб вивести строй на дистанцію атаки",
+      "Витрачайте атаки вартових до їхньої загибелі"
+    ]
+  },
+  "matchups": {}
+}

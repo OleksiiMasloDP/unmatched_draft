@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "working_things_out.webp"
+    },
+    {
+      "image": "clever_girl.webp"
+    },
+    {
+      "image": "pack_hunters.webp"
+    },
+    {
+      "image": "eviscerate.webp"
+    }
+  ],
+  "style": {
+    "en": "Pack / Surround / Burst",
+    "ua": "Зграя / Оточення / Сплеск"
+  },
+  "features": {
+    "en": [
+      "A fragile melee pack that overwhelms defenses with a prepared burst of attacks",
+      "Each Raptor adds +1 to its attack for every other Raptor adjacent to the defender",
+      "Working Things Out starts long attack turns",
+      "Pack Hunters and Eviscerate are strong finishers against a surrounded target",
+      "They Remember chews through fragile sidekick screens"
+    ],
+    "ua": [
+      "Крихка зграя ближнього бою, що задавлює захисти підготовленим сплеском атак",
+      "Кожен раптор додає +1 до атаки за кожного іншого раптора поруч із захисником",
+      "Working Things Out починає довгі атакувальні ходи",
+      "Pack Hunters і Eviscerate — сильні добивання проти оточеної цілі",
+      "They Remember прогризає ширми з крихких помічників"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Focused damage removes a pack member and sharply weakens the offense",
+      "Cancels stop isolated attackers",
+      "Clustering exposes the pack to area damage",
+      "Teleports and escape defenses can break the surround",
+      "Needs a big hand before committing"
+    ],
+    "ua": [
+      "Сфокусована шкода прибирає члена зграї і різко послаблює атаку",
+      "Скасування зупиняють одиноких атакувальників",
+      "Скупчення відкриває зграю для шкоди по площі",
+      "Телепорти і захисти з утечею можуть зламати оточення",
+      "Потребує великої руки перед натиском"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Surround and empty their defenses: lead with They Remember or Clever Girl, finish with Pack Hunters or Eviscerate, blocking ordinary exits",
+      "When your hand thins, strike, withdraw and reload toward six or seven cards",
+      "Against ranged opponents with fragile blockers, spend They Remember on the screen and keep Clever Girl and Eviscerate for the hero",
+      "Hold Working Things Out until your approach actually reaches a surround",
+      "Save Clever Girl for a contained hero with all three Raptors in place",
+      "Hold Pack Hunters for multiple adjacent Raptors",
+      "Keep Eviscerate for a solo strike into a likely Feint",
+      "Use Ambush when the enemy hand is depleted and Feint is spent",
+      "Defend a second-action attack with Decoy to set up a surround",
+      "Use Disengage to pull a wounded Raptor out while the others keep pressure",
+      "Save Eaten Alive for defense"
+    ],
+    "ua": [
+      "Оточуйте і вичерпуйте захисти: починайте з They Remember або Clever Girl, добивайте Pack Hunters чи Eviscerate, перекриваючи звичайні виходи",
+      "Коли рука тоншає, бийте, відходьте і відновлюйтеся до шести-семи карт",
+      "Проти стрільців із крихкими блокувальниками витрачайте They Remember на ширму, а Clever Girl та Eviscerate бережіть для героя",
+      "Тримайте Working Things Out, поки наближення справді не дає оточення",
+      "Бережіть Clever Girl для затиснутого героя, коли всі три раптори на місці",
+      "Тримайте Pack Hunters для ситуації з кількома рапторами поруч",
+      "Бережіть Eviscerate для одиночного удару проти ймовірного Feint",
+      "Використовуйте Ambush, коли рука суперника порожня, а Feint витрачений",
+      "Захищайтеся Decoy від атаки другою дією, щоб підготувати оточення",
+      "Використовуйте Disengage, щоб вивести пораненого раптора, поки інші тиснуть",
+      "Бережіть Eaten Alive для захисту"
+    ]
+  },
+  "matchups": {}
+}
