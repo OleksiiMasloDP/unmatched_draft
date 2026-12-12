@@ -1,0 +1,78 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "gear_sword_of_steel.webp" },
+    { "image": "plot_twist.webp" },
+    { "image": "witcher_senses.webp" },
+    { "image": "igni.webp" }
+  ],
+  "style": {
+    "en": "Flexible melee / Gear choice / Mind games",
+    "ua": "Гнучкий ближній бій / Вибір спорядження / Гра в здогадки"
+  },
+  "features": {
+    "en": [
+      "A flexible melee fighter who picks a potion, armor and sword before the game to fit the matchup",
+      "Gear: Sword of steel supports a burst turn with extra actions, Gear: Sword of silver punishes big printed defenses",
+      "Dandelion is a ranged sidekick whose Plot twist reveals and removes the card that would spoil your next exchange",
+      "Witcher Senses finds or recovers the gear your plan needs",
+      "Igni and Damn, you're ugly make the opponent guess between big and small blocks"
+    ],
+    "ua": [
+      "Гнучкий боєць ближнього бою, який перед грою обирає зілля, броню і меч під конкретного суперника",
+      "Gear: Sword of steel підтримує хід-сплеск із додатковими діями, Gear: Sword of silver карає великі друковані захисти",
+      "Любисток — помічник дальнього бою, чий Plot twist показує і прибирає карту, що зіпсувала б наступний обмін",
+      "Witcher Senses знаходить або повертає спорядження, потрібне для плану",
+      "Igni і Damn, you're ugly змушують суперника вгадувати між великим і малим захистом"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Long chases eat the hand you need for a burst turn",
+      "Defending under pressure spends the cards you need to finish",
+      "Cancels threaten Rend and other investments",
+      "Dandelion is fragile and can die before using his cards",
+      "Igni can hit your own Dandelion if he stands too close"
+    ],
+    "ua": [
+      "Довгі погоні з'їдають руку, потрібну для ходу-сплеску",
+      "Захист під тиском витрачає карти, потрібні для добивання",
+      "Скасування загрожують Rend та іншим вкладенням",
+      "Любисток крихкий і може загинути, не встигнувши зіграти свої карти",
+      "Igni може зачепити вашого ж Любистка, якщо він стоїть надто близько"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "With a hand advantage, build a burst turn: prepare with Gear: Tawny Owl and Witcher Senses, then lead with Gear: Sword of steel",
+      "Against large printed defenses, use Plot twist first, then choose Gear: Sword of silver or Igni into big blocks and Damn, you're ugly or Rend into small ones",
+      "Get Plot twist into combat while Dandelion is alive, and keep him covered behind Geralt between chances",
+      "Attack with Rend when you can judge the revealed defense before investing another card",
+      "Use an early Witcher Senses to find the gear your plan needs; later, recover spent gear",
+      "Play Gear: Tawny Owl to refill before a committed attack turn",
+      "Pick Gear: Blizzard when opposing extra actions are the real problem",
+      "Pick Gear: Wolf Medallion against ranged pressure and Gear: Armor of the Forgotten Wolf against surrounding or hit-and-run attackers",
+      "Keep Dandelion away from Geralt before attacking with Igni",
+      "Defend Dandelion with Annoying tune to separate him from the attacker",
+      "Use Yrden when the exchange should create an approach or an escape",
+      "With Riposte, decide in advance whether you want damage or repositioning",
+      "Keep an attacking reserve instead of spending every big versatile card on defense"
+    ],
+    "ua": [
+      "Маючи перевагу в картах, готуйте хід-сплеск: підготуйтеся через Gear: Tawny Owl і Witcher Senses, а потім починайте з Gear: Sword of steel",
+      "Проти великих друкованих захистів спершу зіграйте Plot twist, а потім обирайте Gear: Sword of silver чи Igni проти сильних захистів і Damn, you're ugly або Rend — проти слабких",
+      "Зіграйте Plot twist у бою, поки Любисток живий, і ховайте його за Геральтом між нагодами",
+      "Атакуйте Rend, коли можете оцінити відкритий захист, перш ніж вкладати ще одну карту",
+      "Використайте ранню Witcher Senses, щоб знайти потрібне спорядження; пізніше — щоб повернути витрачене",
+      "Грайте Gear: Tawny Owl, щоб поповнити руку перед атакувальним ходом",
+      "Обирайте Gear: Blizzard, коли справжня проблема — додаткові дії суперника",
+      "Обирайте Gear: Wolf Medallion проти тиску на відстані, а Gear: Armor of the Forgotten Wolf — проти оточення чи атак «удар-відхід»",
+      "Відводьте Любистка від Геральта, перш ніж атакувати Igni",
+      "Захищайте Любистка картою Annoying tune, щоб відокремити його від атакувальника",
+      "Використовуйте Yrden, коли обмін має дати наближення або втечу",
+      "З Riposte заздалегідь вирішіть, що потрібно — шкода чи переміщення",
+      "Лишайте запас атак, а не витрачайте всі великі універсальні карти на захист"
+    ]
+  },
+  "matchups": {}
+}

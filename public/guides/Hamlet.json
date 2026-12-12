@@ -1,0 +1,80 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "the_plays_the_thing.webp" },
+    { "image": "cruel_to_be_kind.webp" },
+    { "image": "method_in_the_madness.webp" },
+    { "image": "the_readiness_is_all.webp" }
+  ],
+  "style": {
+    "en": "Burst / Hand management / Two modes",
+    "ua": "Сплеск шкоди / Контроль руки / Два режими"
+  },
+  "features": {
+    "en": [
+      "Chooses TO BE or NOT TO BE at the start of each turn: TO BE draws an extra card when maneuvering, NOT TO BE costs 2 damage but gives Hamlet's attacks +2",
+      "Builds a hand and position on TO BE turns, then spends it on a decisive NOT TO BE burst",
+      "Rosencrantz & Guildenstern can absorb the NOT TO BE damage",
+      "Uncertain Doom punishes decks that rely on versatile defenses",
+      "Method In The Madness and The Ghost support an exhaustion plan against reluctant opponents"
+    ],
+    "ua": [
+      "На початку кожного ходу обирає БУТИ чи НЕ БУТИ: БУТИ дає додаткову карту при маневрі, НЕ БУТИ коштує 2 шкоди, але дає атакам Гамлета +2",
+      "Збирає руку й позицію в ходи БУТИ, а потім витрачає їх на вирішальний сплеск у хід НЕ БУТИ",
+      "Розенкранц і Гільденстерн можуть прийняти шкоду від НЕ БУТИ на себе",
+      "Uncertain Doom карає колоди, що покладаються на універсальні захисти",
+      "Method In The Madness і The Ghost підтримують план на виснаження проти пасивних суперників"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "NOT TO BE without a ready hand spends health for nothing",
+      "Cancelled recovery makes the self-damage hard to sustain",
+      "Low defensive values: he cannot afford long trading exchanges",
+      "Choosing the wrong pace is easy: some games need an early win, others reward patience",
+      "Statistically one of the weaker heroes"
+    ],
+    "ua": [
+      "НЕ БУТИ без готової руки витрачає здоров'я даремно",
+      "Скасоване відновлення робить шкоду по собі важкою для витримування",
+      "Низькі значення захисту: він не може дозволити собі довгі обміни",
+      "Легко помилитися з темпом: одні ігри вимагають ранньої перемоги, інші винагороджують терпіння",
+      "За статистикою один із найслабших героїв"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who let you retreat and reload, build a hand of six or more cards with two attacks, then commit on NOT TO BE",
+      "Lead with The Play's The Thing to pressure their hand, or The Readiness Is All to secure contact, then commit your remaining attack",
+      "Against a reluctant opponent who cannot avoid drawing, bank cards with Method In The Madness, buy time with The Ghost and win on exhaustion",
+      "Save The Play's The Thing for a NOT TO BE attack when you need both hand pressure and healing",
+      "Commit Cruel To Be Kind on NOT TO BE turns with a stocked hand, letting Rosencrantz & Guildenstern take the cost",
+      "Prioritize Uncertain Doom against opponents relying on versatile defenses",
+      "Play Method In The Madness on TO BE turns when your hand would overflow, but keep enough cards for Maddening Insight",
+      "Hold The Readiness Is All against opponents who escape between attacks",
+      "Use The Ghost to reach a target in your zone before attacking, or to heal during the waiting game",
+      "Defend with The Rest Is Silence against attacks whose follow-up drives the opponent's plan",
+      "Use Maddening Insight only after TO BE has built a healthy hand",
+      "On TO BE, attack with To Sleep, Perchance To Dream for recovery; on NOT TO BE, use it to push the opponent away",
+      "Pick Nothing Either Good Or Bad against opponents attacking often with versatile cards",
+      "Attack with Blood Will Have Blood only when Hamlet himself took the NOT TO BE damage"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, які дають відступити й перезарядитися, зберіть руку з шести і більше карт із двома атаками і йдіть у НЕ БУТИ",
+      "Починайте з The Play's The Thing, щоб тиснути на руку, або з The Readiness Is All, щоб забезпечити контакт, а потім грайте другу атаку",
+      "Проти пасивного суперника, який не може уникнути добору, відкладайте карти через Method In The Madness, тягніть час через The Ghost і вигравайте на виснаженні",
+      "Бережіть The Play's The Thing для атаки в НЕ БУТИ, коли потрібні і тиск на руку, і лікування",
+      "Грайте Cruel To Be Kind у ходи НЕ БУТИ з повною рукою, дозволяючи Розенкранцу і Гільденстерну прийняти ціну",
+      "Пріоритезуйте Uncertain Doom проти суперників, що покладаються на універсальні захисти",
+      "Грайте Method In The Madness у ходи БУТИ, коли рука переповнюється, але лишайте карти для Maddening Insight",
+      "Тримайте The Readiness Is All проти суперників, що тікають між атаками",
+      "Використовуйте The Ghost, щоб дістатися цілі у своїй зоні перед атакою, або щоб лікуватися під час очікування",
+      "Захищайтеся The Rest Is Silence від атак, чиє продовження є основою плану суперника",
+      "Грайте Maddening Insight лише після того, як БУТИ наповнило руку",
+      "У БУТИ атакуйте To Sleep, Perchance To Dream заради відновлення; у НЕ БУТИ — відштовхуйте нею суперника",
+      "Обирайте Nothing Either Good Or Bad проти суперників, що часто атакують універсальними картами",
+      "Атакуйте Blood Will Have Blood лише тоді, коли шкоду від НЕ БУТИ отримав сам Гамлет"
+    ]
+  },
+  "matchups": {}
+}
