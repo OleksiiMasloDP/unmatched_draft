@@ -1,5 +1,14 @@
 <template>
   <div class="pp">
+    <div
+      v-if="state !== 'loading' && state !== 'missing'"
+      class="pp-bg"
+      :class="['bn-' + card.banner, { 'is-wide': card.bannerImg }]"
+    >
+      <img class="pp-bg-blur" :src="bannerSrc" alt="" />
+      <img class="pp-bg-main" :src="bannerSrc" alt="" />
+      <span class="pp-shade"></span>
+    </div>
     <div class="pp-wrap">
       <button type="button" class="pp-back" @click="goBack">
         ← {{ L.back }}
@@ -9,14 +18,6 @@
         {{ L.playerNotFound }}
       </p>
       <template v-else>
-        <div
-          class="pp-bg"
-          :class="['bn-' + card.banner, { 'is-wide': card.bannerImg }]"
-        >
-          <img class="pp-bg-blur" :src="bannerSrc" alt="" />
-          <img class="pp-bg-main" :src="bannerSrc" alt="" />
-          <span class="pp-shade"></span>
-        </div>
         <section class="pp-head">
           <div class="pp-ava" :class="'fr-' + card.frame">
             <img :src="card.avatarImg || heroImage(row.avatar)" alt="" />
@@ -184,15 +185,17 @@ const goBack = () => {
 
 <style scoped>
 .pp {
+  position: relative;
   min-height: 100vh;
-  background: #0b1220;
-  padding: 20px 16px 60px;
+  box-sizing: border-box;
+  background: #0b0f19;
+  padding: 60px 14px 60px;
   color: #e2e8f0;
 }
 
 .pp-wrap {
   position: relative;
-  max-width: 1000px;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
@@ -216,46 +219,53 @@ const goBack = () => {
 }
 
 .pp-bg {
-  position: relative;
-  height: 220px;
-  border-radius: 16px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 430px;
   overflow: hidden;
-  background: #0f172a;
+  pointer-events: none;
 }
 
 .pp-bg img {
   position: absolute;
   display: block;
+  opacity: 0.9;
 }
 
 .pp-bg-blur {
-  inset: -30px;
-  width: calc(100% + 60px);
-  height: calc(100% + 60px);
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
   object-fit: cover;
-  filter: blur(26px) saturate(1.2);
-  opacity: 0.55;
+  filter: blur(30px) saturate(1.2);
+}
+
+.pp-bg .pp-bg-blur {
+  opacity: 0.6;
 }
 
 .pp-bg-main {
   top: 0;
-  right: 6%;
+  left: 50%;
   height: 100%;
   width: auto;
-  max-width: 70%;
+  max-width: 100%;
   object-fit: contain;
+  transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent,
-    #000 22%,
-    #000 78%,
+    #000 18%,
+    #000 82%,
     transparent
   );
   mask-image: linear-gradient(
     90deg,
     transparent,
-    #000 22%,
-    #000 78%,
+    #000 18%,
+    #000 82%,
     transparent
   );
 }
@@ -263,8 +273,8 @@ const goBack = () => {
 .pp-bg.is-wide .pp-bg-main {
   inset: 0;
   width: 100%;
-  max-width: none;
   object-fit: cover;
+  transform: none;
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -272,7 +282,7 @@ const goBack = () => {
 .pp-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 30%, rgba(8, 12, 24, 0.85));
+  background: linear-gradient(0deg, #0b0f19, transparent 80%);
 }
 
 .pp-head {
@@ -280,16 +290,17 @@ const goBack = () => {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 16px;
-  margin: -48px 16px 20px;
+  gap: 18px;
+  margin: 194px 0 24px;
 }
 
 .pp-ava {
   position: relative;
   flex: none;
-  width: 104px;
-  height: 104px;
-  padding: 4px;
+  width: 150px;
+  height: 150px;
+  padding: 5px;
+  box-sizing: border-box;
   border-radius: 50%;
 }
 
@@ -303,13 +314,14 @@ const goBack = () => {
 
 .pp-lvl {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
-  min-width: 30px;
+  right: -6px;
+  bottom: -6px;
+  min-width: 28px;
   padding: 2px 6px;
+  box-sizing: border-box;
   border: 2px solid #facc15;
-  border-radius: 999px;
-  background: #0f172a;
+  border-radius: 10px;
+  background: #0b0f19;
   color: #facc15;
   font-weight: 900;
   font-size: 13px;
@@ -323,7 +335,10 @@ const goBack = () => {
 
 .pp-id h1 {
   margin: 0;
-  font-size: 1.7rem;
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
 }
 
 .pp-title {
@@ -409,6 +424,16 @@ const goBack = () => {
   filter: grayscale(1);
 }
 
+@media (max-width: 720px) {
+  .pp-head {
+    gap: 12px;
+    margin-top: 144px;
+  }
+  .pp-id h1 {
+    font-size: 1.6rem;
+  }
+}
+
 @media (max-width: 760px) {
   .pp-grid {
     grid-template-columns: 1fr;
@@ -418,5 +443,24 @@ const goBack = () => {
     max-width: 300px;
     margin: 0 auto;
   }
+}
+
+.bn-dusk {
+  background: linear-gradient(120deg, #1b2a55, #3b1d5e);
+}
+.bn-ember {
+  background: linear-gradient(120deg, #4a1511, #1c1033);
+}
+.bn-ocean {
+  background: linear-gradient(120deg, #0c3b5c, #12204a);
+}
+.bn-forest {
+  background: linear-gradient(120deg, #123d2b, #0f1f2e);
+}
+.bn-void {
+  background: linear-gradient(120deg, #0a0a14, #2b1245);
+}
+.bn-gold {
+  background: linear-gradient(120deg, #5a3f0a, #1f1608);
 }
 </style>
