@@ -27,18 +27,6 @@
         </h1>
         <p class="home-tagline">{{ L.tagline }}</p>
 
-        <div class="home-cta">
-          <router-link :to="{ name: 'play' }" class="home-btn home-btn-primary">
-            {{ L.ctaPlay }}
-          </router-link>
-          <router-link :to="{ name: 'main' }" class="home-btn home-btn-ghost">
-            {{ L.ctaDraft }}
-          </router-link>
-          <router-link :to="{ name: 'guide' }" class="home-btn home-btn-ghost">
-            {{ L.ctaGuides }}
-          </router-link>
-        </div>
-
         <ul class="home-stats">
           <li v-for="s in stats" :key="s">
             <strong>{{ shown[s] }}</strong>
@@ -72,73 +60,6 @@
             />
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="home-section home-play">
-      <span class="home-tag" data-reveal>{{ L.play.tag }}</span>
-      <h2 class="home-h2" data-reveal>{{ L.play.title }}</h2>
-      <p class="home-lead" data-reveal>{{ L.play.text }}</p>
-
-      <div class="hp-grid">
-        <router-link
-          v-for="(card, i) in playCards"
-          :key="card.key"
-          :to="{ name: 'play' }"
-          class="hp-card"
-          :class="'is-' + card.key"
-          data-reveal
-          :style="{ '--d': i * 120 + 'ms' }"
-        >
-          <div class="hp-art">
-            <img
-              v-for="(src, j) in card.duel"
-              :key="src"
-              :src="abs(src)"
-              alt=""
-              loading="lazy"
-              :class="'is-' + j"
-            />
-            <span class="hp-badge">
-              <RogueIcon :name="card.icon" :metal="card.metal" size="34px" />
-            </span>
-          </div>
-          <div class="hp-body">
-            <span class="hp-kicker">{{ L.play[card.key].kicker }}</span>
-            <h3>{{ L.play[card.key].title }}</h3>
-            <p>{{ L.play[card.key].text }}</p>
-            <ul class="hp-tags">
-              <li v-for="tag in L.play[card.key].tags" :key="tag">{{ tag }}</li>
-            </ul>
-          </div>
-        </router-link>
-      </div>
-
-      <div class="hp-account" data-reveal>
-        <div class="hp-account-text">
-          <h3>{{ L.account.title }}</h3>
-          <p>{{ L.account.text }}</p>
-          <ul class="hp-perks">
-            <li v-for="(perk, i) in L.account.perks" :key="perk">
-              <RogueIcon
-                :name="perkIcons[i].name"
-                :metal="perkIcons[i].metal"
-                size="1.25em"
-              />
-              {{ perk }}
-            </li>
-          </ul>
-        </div>
-        <router-link
-          :to="
-            user
-              ? { name: 'profile' }
-              : { name: 'auth', query: { mode: 'signup' } }
-          "
-          class="home-btn home-btn-gold"
-        >
-          {{ user ? L.account.profile : L.account.signup }}
-        </router-link>
       </div>
     </section>
 
@@ -474,7 +395,7 @@
       </div>
     </section>
 
-    <section class="home-section home-online">
+    <section class="home-section home-online is-flip">
       <div class="on-text" data-reveal="left">
         <span class="home-tag is-left">{{ L.online.tag }}</span>
         <h2 class="home-h2 is-left">{{ L.online.title }}</h2>
@@ -532,6 +453,73 @@
       </div>
     </section>
 
+    <section class="home-section home-play">
+      <span class="home-tag" data-reveal>{{ L.play.tag }}</span>
+      <h2 class="home-h2" data-reveal>{{ L.play.title }}</h2>
+      <p class="home-lead" data-reveal>{{ L.play.text }}</p>
+
+      <div class="hp-grid">
+        <router-link
+          v-for="(card, i) in playCards"
+          :key="card.key"
+          :to="{ name: 'play' }"
+          class="hp-card"
+          :class="'is-' + card.key"
+          data-reveal
+          :style="{ '--d': i * 120 + 'ms' }"
+        >
+          <div class="hp-art">
+            <img
+              v-for="(src, j) in card.duel"
+              :key="src"
+              :src="abs(src)"
+              alt=""
+              loading="lazy"
+              :class="'is-' + j"
+            />
+            <span class="hp-badge">
+              <RogueIcon :name="card.icon" :metal="card.metal" size="34px" />
+            </span>
+          </div>
+          <div class="hp-body">
+            <span class="hp-kicker">{{ L.play[card.key].kicker }}</span>
+            <h3>{{ L.play[card.key].title }}</h3>
+            <p>{{ L.play[card.key].text }}</p>
+            <ul class="hp-tags">
+              <li v-for="tag in L.play[card.key].tags" :key="tag">{{ tag }}</li>
+            </ul>
+          </div>
+        </router-link>
+      </div>
+
+      <div class="hp-account" data-reveal>
+        <div class="hp-account-text">
+          <h3>{{ L.account.title }}</h3>
+          <p>{{ L.account.text }}</p>
+          <ul class="hp-perks">
+            <li v-for="(perk, i) in L.account.perks" :key="perk">
+              <RogueIcon
+                :name="perkIcons[i].name"
+                :metal="perkIcons[i].metal"
+                size="1.25em"
+              />
+              {{ perk }}
+            </li>
+          </ul>
+        </div>
+        <router-link
+          :to="
+            user
+              ? { name: 'profile' }
+              : { name: 'auth', query: { mode: 'signup' } }
+          "
+          class="home-btn home-btn-gold"
+        >
+          {{ user ? L.account.profile : L.account.signup }}
+        </router-link>
+      </div>
+    </section>
+
     <div class="home-ribbon is-reverse" data-parallax aria-hidden="true">
       <div class="home-ribbon-track">
         <span v-for="n in 4" :key="n">{{ L.ribbon[1] }}</span>
@@ -544,27 +532,54 @@
         data-parallax
         aria-hidden="true"
       ></div>
-      <div class="home-wrap rg-grid">
-        <div class="rg-text">
-          <span class="home-tag is-left" data-reveal>{{ L.rogue.tag }}</span>
-          <h2 class="home-h2 is-left" data-reveal>{{ L.rogue.title }}</h2>
-          <p class="home-lead is-left" data-reveal>{{ L.rogue.text }}</p>
-          <ul class="rg-legend" data-reveal>
-            <li v-for="item in rogueLegend" :key="item.type">
-              <RogueIcon :name="item.icon" :metal="item.metal" size="1.3em" />
-              {{ item.label }}
-            </li>
-          </ul>
-          <router-link
-            :to="{ name: 'rogue' }"
-            class="home-btn home-btn-primary"
-            data-reveal
-          >
-            {{ L.rogue.cta }}
-          </router-link>
-        </div>
+      <div class="home-wrap">
+        <span class="home-tag" data-reveal>{{ L.rogue.tag }}</span>
+        <h2 class="home-h2" data-reveal>{{ L.rogue.title }}</h2>
+        <p class="home-lead" data-reveal>{{ L.rogue.text }}</p>
+        <ul class="rg-legend" data-reveal>
+          <li v-for="item in rogueLegend" :key="item.type">
+            <RogueIcon :name="item.icon" :metal="item.metal" size="1.3em" />
+            {{ item.label }}
+          </li>
+        </ul>
+      </div>
 
-        <div class="rg-map" data-reveal="right">
+      <div class="rg-wide" data-reveal>
+        <div class="rg-track">
+          <svg
+            class="rg-lines"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <line
+              v-for="edge in rogueWideEdges"
+              :key="edge.key"
+              :x1="edge.x1"
+              :y1="edge.y1"
+              :x2="edge.x2"
+              :y2="edge.y2"
+            />
+          </svg>
+          <div
+            v-for="node in rogueWideNodes"
+            :key="node.id"
+            class="rg-node"
+            :class="{ 'is-boss': node.boss }"
+            :style="{
+              left: node.x + '%',
+              top: node.y + '%',
+              '--c': node.color,
+              '--d': node.step * 90 + 'ms',
+            }"
+          >
+            <RogueIcon :name="node.icon" :metal="node.metal" size="60%" />
+          </div>
+        </div>
+      </div>
+
+      <div class="home-wrap rg-narrow">
+        <div class="rg-map" data-reveal="zoom">
           <svg
             class="rg-lines"
             viewBox="0 0 100 120"
@@ -593,6 +608,12 @@
             <RogueIcon :name="node.icon" :metal="node.metal" size="60%" />
           </div>
         </div>
+      </div>
+
+      <div class="home-show-cta" data-reveal>
+        <router-link :to="{ name: 'rogue' }" class="home-btn home-btn-primary">
+          {{ L.rogue.cta }}
+        </router-link>
       </div>
     </section>
 
@@ -663,9 +684,6 @@ const dict = {
     eyebrow: "Draft simulator for the Unmatched board game",
     tagline:
       "Draft heroes with Elo ratings and matchup stats, play ranked or training matches online and against a bot, draft card packs or run a roguelike — all in your browser.",
-    ctaDraft: "Start drafting",
-    ctaGuides: "Hero guides",
-    ctaPlay: "Play",
     newLabel: "New",
     stats: {
       tools: "tools",
@@ -677,7 +695,7 @@ const dict = {
     p2: "Player 2",
     aboutTitle: "What is this?",
     aboutText:
-      "Unmatched Draftsim is a fan-made toolbox for Unmatched players. Run a ban/pick with your opponent, check which maps suit every hero, read the guides and take the result straight into a game against a friend, a bot or a ranked rival.",
+      "Unmatched Draftsim is a fan-made platform that helps you play better and grow in your favorite game. For tournament formats there is a draft simulator with Elo ratings and matchup stats, and for every game there are guides to heroes, maps and matchups, plus a place to practice it all against a bot or a live opponent.",
     proof: ["Elo ratings", "Matchup win rates", "Map statistics"],
     mu: {
       elo: "Elo",
@@ -841,9 +859,6 @@ const dict = {
     eyebrow: "Драфт-симулятор для настільної гри Unmatched",
     tagline:
       "Драфтіть героїв за рейтингом Elo та статистикою матчапів, грайте рейтингові й тренувальні матчі онлайн і проти бота, драфтіть паки карт чи проходьте роглайк — усе в браузері.",
-    ctaDraft: "Почати драфт",
-    ctaGuides: "Гайди героїв",
-    ctaPlay: "Грати",
     newLabel: "Нове",
     stats: {
       tools: "інструментів",
@@ -855,7 +870,7 @@ const dict = {
     p2: "Гравець 2",
     aboutTitle: "Що це?",
     aboutText:
-      "Unmatched Draftsim — фанатський набір інструментів для гравців в Unmatched. Проведіть бан/пік із суперником, подивіться, які мапи підходять кожному герою, почитайте гайди та одразу перейдіть до гри з другом, ботом або суперником у рейтингу.",
+      "Unmatched Draftsim — фанатська платформа, яка допомагає грати краще й розвиватися в улюбленій грі. Для турнірних форматів є симулятор драфту з рейтингом Elo та статистикою матчапів, а для будь-якої гри — гайди по героях, мапах і матчапах і місце, де все це можна відточити проти бота чи живого суперника.",
     proof: ["Рейтинг Elo", "Вінрейт у матчапах", "Статистика мап"],
     mu: {
       elo: "Elo",
@@ -1278,7 +1293,7 @@ const tlMap = computed(() => {
     ...(map.favoredBy || [])
       .map(byName)
       .filter((c) => c && c.image)
-      .slice(0, 3)
+      .slice(0, 2)
       .map((c) => ({ ...c, cls: "is-win", label: L.value.tools.ui.favored })),
     ...(map.disfavoredBy || [])
       .map(byName)
@@ -1438,6 +1453,51 @@ const rogueEdges = rogueLayout.flatMap((node) =>
       y1: 10 + node.row * 20,
       x2: 20 + to.lane * 30,
       y2: 10 + to.row * 20,
+    };
+  }),
+);
+
+const rogueWide = [
+  { id: "a", type: "fight", col: 0, lane: 1, next: ["c", "d"] },
+  { id: "b", type: "fight", col: 0, lane: 2, next: ["d", "e"] },
+  { id: "c", type: "mystery", col: 1, lane: 0, next: ["f"] },
+  { id: "d", type: "fight", col: 1, lane: 1.5, next: ["f", "g"] },
+  { id: "e", type: "fight", col: 1, lane: 3, next: ["g"] },
+  { id: "f", type: "shop", col: 2, lane: 0.75, next: ["h", "i"] },
+  { id: "g", type: "elite", col: 2, lane: 2.25, next: ["i", "j"] },
+  { id: "h", type: "fight", col: 3, lane: 0, next: ["k"] },
+  { id: "i", type: "mystery", col: 3, lane: 1.5, next: ["k", "l"] },
+  { id: "j", type: "fight", col: 3, lane: 3, next: ["l"] },
+  { id: "k", type: "rest", col: 4, lane: 0.75, next: ["m", "n"] },
+  { id: "l", type: "fight", col: 4, lane: 2.25, next: ["n"] },
+  { id: "m", type: "elite", col: 5, lane: 0, next: ["o"] },
+  { id: "n", type: "mystery", col: 5, lane: 2, next: ["o", "p"] },
+  { id: "o", type: "shop", col: 6, lane: 0.75, next: ["q"] },
+  { id: "p", type: "fight", col: 6, lane: 2.5, next: ["q"] },
+  { id: "q", type: "rest", col: 7, lane: 1.5, next: ["r"] },
+  { id: "r", type: "boss", col: 8, lane: 1.5, next: [] },
+];
+const wideX = (col) => 4 + col * 11.5;
+const wideY = (lane) => 14 + lane * 24;
+const rogueWideNodes = rogueWide.map((node) => ({
+  id: node.id,
+  step: node.col,
+  boss: node.type === "boss",
+  x: wideX(node.col),
+  y: wideY(node.lane),
+  icon: nodeTypes[node.type].icon,
+  metal: nodeTypes[node.type].metal,
+  color: nodeTypes[node.type].color,
+}));
+const rogueWideEdges = rogueWide.flatMap((node) =>
+  node.next.map((id) => {
+    const to = rogueWide.find((item) => item.id === id);
+    return {
+      key: node.id + id,
+      x1: wideX(node.col),
+      y1: wideY(node.lane),
+      x2: wideX(to.col),
+      y2: wideY(to.lane),
     };
   }),
 );
@@ -1780,16 +1840,9 @@ onBeforeUnmount(() => {
 }
 .home-tagline {
   max-width: 600px;
-  margin: 0 auto 28px;
+  margin: 0 auto 32px;
   font-size: 1.1rem;
   color: var(--text-light, #f1f5f9);
-}
-.home-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  margin-bottom: 32px;
 }
 .home-btn {
   display: inline-block;
@@ -2709,6 +2762,9 @@ onBeforeUnmount(() => {
   align-items: center;
   padding-top: 96px;
 }
+.home-online.is-flip .on-text {
+  order: 2;
+}
 .on-points {
   padding: 0;
   margin: 18px 0 24px;
@@ -2871,16 +2927,6 @@ onBeforeUnmount(() => {
 }
 
 /* roguelike */
-.rg-grid {
-  display: grid;
-  grid-template-columns: 1fr 360px;
-  gap: 56px;
-  align-items: center;
-}
-.rg-grid .rg-legend {
-  justify-content: flex-start;
-  margin: 22px 0 26px;
-}
 .rg-map {
   position: relative;
   width: 100%;
@@ -2900,6 +2946,46 @@ onBeforeUnmount(() => {
   border: 2px solid #8a6c43;
   border-radius: 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.rg-narrow {
+  display: none;
+}
+.rg-wide {
+  position: relative;
+  margin: 40px 0 8px;
+}
+.rg-track {
+  position: relative;
+  height: clamp(260px, 26vw, 360px);
+  background:
+    radial-gradient(
+      circle at 100% 50%,
+      rgba(255, 77, 109, 0.3),
+      transparent 40%
+    ),
+    radial-gradient(circle at 0% 50%, rgba(63, 160, 90, 0.26), transparent 40%),
+    rgba(var(--bg-dark-rgb, 15, 23, 42), 0.9);
+  border-top: 2px solid #8a6c43;
+  border-bottom: 2px solid #8a6c43;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.rg-track .rg-node {
+  width: clamp(44px, 4.4vw, 64px);
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease;
+  transition-delay: var(--d, 0ms);
+}
+.rg-track .rg-node.is-boss {
+  width: clamp(64px, 6.4vw, 96px);
+  border-width: 4px;
+  box-shadow:
+    0 0 0 6px rgba(255, 77, 109, 0.18),
+    0 0 40px rgba(255, 77, 109, 0.5);
+}
+.reveal-on .rg-wide:not(.is-in) .rg-node {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
 }
 .rg-lines {
   position: absolute;
@@ -3339,13 +3425,11 @@ onBeforeUnmount(() => {
     grid-template-columns: minmax(0, 1fr);
   }
   .tl-grid,
-  .rg-grid,
   .home-online {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
   .tl-grid > *,
-  .rg-grid > *,
   .home-online > * {
     min-width: 0;
   }
@@ -3376,6 +3460,16 @@ onBeforeUnmount(() => {
   .rg-map {
     max-width: 360px;
     margin: 0 auto;
+  }
+  .rg-wide {
+    display: none;
+  }
+  .rg-narrow {
+    display: block;
+    margin-top: 28px;
+  }
+  .home-online.is-flip .on-text {
+    order: 0;
   }
   .tl-stage {
     max-width: 480px;
