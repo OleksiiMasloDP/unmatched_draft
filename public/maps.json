@@ -12,7 +12,8 @@
       "Raptors",
       "Golden Bat",
       "Moon Knight",
-      "Blackbeard"
+      "Blackbeard",
+      "Loki"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -38,7 +39,11 @@
       "Doctor Strange",
       "Harry Houdini",
       "Invisible Man",
-      "King Arthur"
+      "King Arthur",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage",
+      "Medusa"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -104,7 +109,11 @@
       "Ciri",
       "Doctor Strange",
       "Harry Houdini",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Sun Wukong",
+      "Luke Cage",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -120,7 +129,8 @@
       "Leshen",
       "Beowulf",
       "Black Widow",
-      "King Arthur"
+      "King Arthur",
+      "Shredder"
     ]
   },
   {
@@ -138,7 +148,8 @@
       "Blackbeard",
       "Ciri",
       "Elektra",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Medusa"
     ],
     "neutralTo": [
       "Dracula",
@@ -165,7 +176,10 @@
       "Doctor Strange",
       "Harry Houdini",
       "Krang",
-      "King Arthur"
+      "King Arthur",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Annie Christmas",
@@ -229,7 +243,10 @@
       "Eredin",
       "Leshen",
       "Blackbeard",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Shredder",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -245,7 +262,8 @@
       "George Washington",
       "Alice",
       "Beowulf",
-      "Black Widow"
+      "Black Widow",
+      "Luke Cage"
     ]
   },
   {
@@ -265,7 +283,8 @@
       "Eredin",
       "Bigfoot",
       "Cloak & Dagger",
-      "Dr. Jekyll & Mr. Hyde"
+      "Dr. Jekyll & Mr. Hyde",
+      "Shredder"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -288,7 +307,11 @@
       "Ciri",
       "Harry Houdini",
       "Invisible Man",
-      "Krang"
+      "Krang",
+      "Sun Wukong",
+      "Luke Cage",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -330,7 +353,9 @@
       "Deadpool",
       "Elektra",
       "Harry Houdini",
-      "Krang"
+      "Krang",
+      "Luke Cage",
+      "Medusa"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -355,7 +380,9 @@
       "Black Widow",
       "Cloak & Dagger",
       "Doctor Strange",
-      "Hamlet"
+      "Hamlet",
+      "Shredder",
+      "Sun Wukong"
     ],
     "disfavoredBy": [
       "Geralt of Rivia",
@@ -376,7 +403,8 @@
       "Dr. Jekyll & Mr. Hyde",
       "Invisible Man",
       "Ghost Rider",
-      "King Arthur"
+      "King Arthur",
+      "Loki"
     ]
   },
   {
@@ -384,7 +412,13 @@
     "name": "Helicarrier",
     "set": "For King and Country",
     "image": "maps/helicarrier.webp",
-    "favoredBy": ["Robin Hood", "Donatello", "Achilles", "Geralt of Rivia"],
+    "favoredBy": [
+      "Robin Hood",
+      "Donatello",
+      "Achilles",
+      "Geralt of Rivia",
+      "Shredder"
+    ],
     "neutralTo": [
       "Dracula",
       "Titania",
@@ -416,7 +450,11 @@
       "Ciri",
       "Doctor Strange",
       "Harry Houdini",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Sun Wukong",
+      "Luke Cage",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Yennenga",
@@ -443,7 +481,9 @@
       "Jill Trent",
       "Donatello",
       "Leshen",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -472,7 +512,9 @@
       "Cloak & Dagger",
       "Doctor Strange",
       "Dr. Jekyll & Mr. Hyde",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -507,7 +549,10 @@
       "Little Red Riding Hood",
       "Bigfoot",
       "Buffy",
-      "Invisible Man"
+      "Invisible Man",
+      "Shredder",
+      "Sun Wukong",
+      "Medusa"
     ],
     "neutralTo": [
       "Titania",
@@ -537,7 +582,8 @@
       "Blackbeard",
       "Ciri",
       "Dr. Jekyll & Mr. Hyde",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -568,7 +614,8 @@
       "Geralt of Rivia",
       "Eredin",
       "Blackbeard",
-      "Elektra"
+      "Elektra",
+      "Medusa"
     ],
     "neutralTo": [
       "Dracula",
@@ -596,7 +643,10 @@
       "Ciri",
       "Doctor Strange",
       "Harry Houdini",
-      "Krang"
+      "Krang",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Titania",
@@ -618,7 +668,8 @@
       "Invisible Man",
       "Ghost Rider",
       "Hamlet",
-      "King Arthur"
+      "King Arthur",
+      "Loki"
     ]
   },
   {
@@ -636,7 +687,8 @@
       "Eredin",
       "Cloak & Dagger",
       "Harry Houdini",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -662,7 +714,9 @@
       "Bigfoot",
       "Black Widow",
       "Blackbeard",
-      "Ciri"
+      "Ciri",
+      "Luke Cage",
+      "Medusa"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -694,7 +748,9 @@
       "Yennenga",
       "Geralt of Rivia",
       "Nikola Tesla",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -718,7 +774,9 @@
       "Blackbeard",
       "Bloody Mary",
       "Cloak & Dagger",
-      "Doctor Strange"
+      "Doctor Strange",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -776,7 +834,11 @@
       "Ciri",
       "Cloak & Dagger",
       "Harry Houdini",
-      "King Arthur"
+      "King Arthur",
+      "Sun Wukong",
+      "Luke Cage",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -816,7 +878,9 @@
       "Yennenga",
       "Raptors",
       "Geralt of Rivia",
-      "Eredin"
+      "Eredin",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -845,7 +909,9 @@
       "Ciri",
       "Doctor Strange",
       "Elektra",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -858,7 +924,8 @@
       "Nikola Tesla",
       "Black Widow",
       "Krang",
-      "King Arthur"
+      "King Arthur",
+      "Shredder"
     ]
   },
   {
@@ -875,7 +942,9 @@
       "Doctor Strange",
       "Elektra",
       "Harry Houdini",
-      "Krang"
+      "Krang",
+      "Shredder",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Dracula",
@@ -902,7 +971,9 @@
       "Blackbeard",
       "Ciri",
       "Cloak & Dagger",
-      "Hamlet"
+      "Hamlet",
+      "Luke Cage",
+      "Medusa"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -924,7 +995,8 @@
       "Dr. Jekyll & Mr. Hyde",
       "Invisible Man",
       "Ghost Rider",
-      "King Arthur"
+      "King Arthur",
+      "Loki"
     ]
   },
   {
@@ -946,7 +1018,9 @@
       "Eredin",
       "Leshen",
       "Blackbeard",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong",
+      "Medusa"
     ],
     "neutralTo": [
       "Dracula",
@@ -973,7 +1047,8 @@
       "Doctor Strange",
       "Harry Houdini",
       "Invisible Man",
-      "Krang"
+      "Krang",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Muhammad Ali",
@@ -990,7 +1065,9 @@
       "Cloak & Dagger",
       "Dr. Jekyll & Mr. Hyde",
       "Ghost Rider",
-      "King Arthur"
+      "King Arthur",
+      "Shredder",
+      "Loki"
     ]
   },
   {
@@ -1008,7 +1085,8 @@
       "Bruce Lee",
       "Bigfoot",
       "Black Widow",
-      "King Arthur"
+      "King Arthur",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Dracula",
@@ -1037,7 +1115,9 @@
       "Ciri",
       "Deadpool",
       "Harry Houdini",
-      "Invisible Man"
+      "Invisible Man",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1064,7 +1144,9 @@
       "Dracula",
       "Nikola Tesla",
       "Cloak & Dagger",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong",
+      "Medusa"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1097,7 +1179,9 @@
       "Ciri",
       "Doctor Strange",
       "Harry Houdini",
-      "Invisible Man"
+      "Invisible Man",
+      "Luke Cage",
+      "Loki"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -1129,7 +1213,11 @@
       "Raptors",
       "Golden Bat",
       "Eredin",
-      "Elektra"
+      "Elektra",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage",
+      "Loki"
     ],
     "neutralTo": [
       "Dracula",
@@ -1166,7 +1254,8 @@
       "Harry Houdini",
       "Invisible Man",
       "Krang",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Medusa"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -1198,7 +1287,8 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Bruce Lee",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -1228,7 +1318,9 @@
       "Blackbeard",
       "Ciri",
       "Doctor Strange",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Luke Cage",
+      "Loki"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1243,7 +1335,8 @@
       "Dr. Jekyll & Mr. Hyde",
       "Ghost Rider",
       "Hamlet",
-      "King Arthur"
+      "King Arthur",
+      "Medusa"
     ]
   },
   {
@@ -1263,7 +1356,8 @@
       "Achilles",
       "Eredin",
       "Blackbeard",
-      "Ciri"
+      "Ciri",
+      "Medusa"
     ],
     "neutralTo": [
       "Titania",
@@ -1283,7 +1377,10 @@
       "Leshen",
       "Black Widow",
       "Cloak & Dagger",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Sun Wukong",
+      "Luke Cage",
+      "Loki"
     ],
     "disfavoredBy": [
       "Chupacabra",
@@ -1301,7 +1398,8 @@
       "Bigfoot",
       "Bloody Mary",
       "Hamlet",
-      "King Arthur"
+      "King Arthur",
+      "Shredder"
     ]
   },
   {
@@ -1323,7 +1421,10 @@
       "Doctor Strange",
       "Dr. Jekyll & Mr. Hyde",
       "Elektra",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "neutralTo": [
       "Donatello",
@@ -1344,7 +1445,8 @@
       "Black Widow",
       "Blackbeard",
       "Ciri",
-      "Deadpool"
+      "Deadpool",
+      "Medusa"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1365,7 +1467,8 @@
       "Invisible Man",
       "Krang",
       "Ghost Rider",
-      "Hamlet"
+      "Hamlet",
+      "Loki"
     ]
   },
   {
@@ -1384,7 +1487,8 @@
       "Ms. Marvel",
       "Blackbeard",
       "Ciri",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1413,7 +1517,9 @@
       "Doctor Strange",
       "Dr. Jekyll & Mr. Hyde",
       "Harry Houdini",
-      "King Arthur"
+      "King Arthur",
+      "Luke Cage",
+      "Medusa"
     ],
     "disfavoredBy": [
       "Titania",
@@ -1433,7 +1539,8 @@
       "Bloody Mary",
       "Invisible Man",
       "Ghost Rider",
-      "Hamlet"
+      "Hamlet",
+      "Loki"
     ]
   },
   {
@@ -1450,7 +1557,9 @@
       "Blackbeard",
       "Ciri",
       "Doctor Strange",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Luke Cage",
+      "Medusa"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1481,7 +1590,8 @@
       "Dr. Jekyll & Mr. Hyde",
       "Elektra",
       "Harry Houdini",
-      "Invisible Man"
+      "Invisible Man",
+      "Loki"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -1498,7 +1608,8 @@
       "Leshen",
       "Bloody Mary",
       "Cloak & Dagger",
-      "King Arthur"
+      "King Arthur",
+      "Sun Wukong"
     ]
   },
   {
@@ -1520,7 +1631,10 @@
       "Eredin",
       "Oda Nabunaga",
       "Cloak & Dagger",
-      "Elektra"
+      "Elektra",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "neutralTo": [
       "Dracula",
@@ -1549,7 +1663,9 @@
       "Doctor Strange",
       "Dr. Jekyll & Mr. Hyde",
       "Harry Houdini",
-      "King Arthur"
+      "King Arthur",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Golden Bat",
@@ -1583,7 +1699,9 @@
       "Eredin",
       "Blackbeard",
       "Doctor Strange",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong",
+      "Medusa"
     ],
     "neutralTo": [
       "Dracula",
@@ -1608,7 +1726,8 @@
       "Black Widow",
       "Bloody Mary",
       "Ciri",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1648,7 +1767,9 @@
       "Blackbeard",
       "Buffy",
       "Doctor Strange",
-      "Elektra"
+      "Elektra",
+      "Medusa",
+      "Loki"
     ],
     "neutralTo": [
       "Dracula",
@@ -1679,7 +1800,10 @@
       "Ciri",
       "Cloak & Dagger",
       "Harry Houdini",
-      "King Arthur"
+      "King Arthur",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1715,7 +1839,9 @@
       "Muhammad Ali",
       "Yennenga",
       "Doctor Strange",
-      "Elektra"
+      "Elektra",
+      "Sun Wukong",
+      "Medusa"
     ],
     "neutralTo": [
       "Dracula",
@@ -1744,7 +1870,8 @@
       "Bloody Mary",
       "Buffy",
       "Harry Houdini",
-      "King Arthur"
+      "King Arthur",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1801,7 +1928,8 @@
       "Nikola Tesla",
       "Bruce Lee",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Shredder"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1813,7 +1941,8 @@
       "Daredevil",
       "Tomoe Gozen",
       "Little Red Riding Hood",
-      "Eredin"
+      "Eredin",
+      "Loki"
     ]
   },
   {
@@ -1827,7 +1956,9 @@
       "Ms. Marvel",
       "Bullseye",
       "Black Widow",
-      "Doctor Strange"
+      "Doctor Strange",
+      "Shredder",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1855,7 +1986,9 @@
       "Bruce Lee",
       "Eredin",
       "Alice",
-      "Blackbeard"
+      "Blackbeard",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Daredevil",
@@ -1907,7 +2040,10 @@
       "Ciri",
       "Cloak & Dagger",
       "Harry Houdini",
-      "Krang"
+      "Krang",
+      "Shredder",
+      "Medusa",
+      "Loki"
     ],
     "disfavoredBy": [
       "Eredin",
@@ -1921,7 +2057,8 @@
       "Annie Christmas",
       "Tomoe Gozen",
       "Alice",
-      "Invisible Man"
+      "Invisible Man",
+      "Luke Cage"
     ]
   },
   {
@@ -1970,7 +2107,10 @@
       "Blackbeard",
       "Doctor Strange",
       "Harry Houdini",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Shredder",
+      "Sun Wukong",
+      "Luke Cage"
     ],
     "disfavoredBy": [
       "Daredevil",
@@ -1979,7 +2119,9 @@
       "Golden Bat",
       "Buffy",
       "Ciri",
-      "Elektra"
+      "Elektra",
+      "Medusa",
+      "Loki"
     ]
   },
   {
@@ -1987,7 +2129,7 @@
     "name": "Thrilla In Manilla",
     "set": "Muhammad Ali vs Bruce Lee",
     "image": "maps/thrilla_in_manilla.jpg",
-    "favoredBy": ["Achilles", "Daredevil", "Bigfoot", "Krang"],
+    "favoredBy": ["Achilles", "Daredevil", "Bigfoot", "Krang", "Luke Cage"],
     "neutralTo": [
       "Titania",
       "Dracula",
@@ -2015,7 +2157,9 @@
       "Alice",
       "Blackbeard",
       "Buffy",
-      "Harry Houdini"
+      "Harry Houdini",
+      "Shredder",
+      "Sun Wukong"
     ],
     "disfavoredBy": [
       "Bullseye",
@@ -2030,7 +2174,9 @@
       "Eredin",
       "Leshen",
       "Black Widow",
-      "Ciri"
+      "Ciri",
+      "Medusa",
+      "Loki"
     ]
   },
   {
@@ -2046,7 +2192,8 @@
       "Bruce Lee",
       "Alice",
       "Blackbeard",
-      "Ciri"
+      "Ciri",
+      "Sun Wukong"
     ],
     "neutralTo": [
       "Dracula",
@@ -2072,7 +2219,10 @@
       "Eredin",
       "Bigfoot",
       "Black Widow",
-      "Krang"
+      "Krang",
+      "Shredder",
+      "Luke Cage",
+      "Loki"
     ],
     "disfavoredBy": [
       "Titania",
@@ -2105,7 +2255,8 @@
       "Alice",
       "Bigfoot",
       "Blackbeard",
-      "Krang"
+      "Krang",
+      "Shredder"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -2128,7 +2279,9 @@
       "Tomoe Gozen",
       "Raptors",
       "Donatello",
-      "Doctor Strange"
+      "Doctor Strange",
+      "Luke Cage",
+      "Loki"
     ],
     "disfavoredBy": [
       "Robin Hood",

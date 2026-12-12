@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    {
+      "image": "big_wind_up.webp"
+    },
+    {
+      "image": "friends_and_family.webp"
+    },
+    {
+      "image": "fangirl.webp"
+    },
+    {
+      "image": "shrink_shrink_shrink.webp"
+    }
+  ],
+  "style": {
+    "en": "Mobile pressure / Reach / Big hand",
+    "ua": "Мобільний тиск / Дальність / Велика рука"
+  },
+  "features": {
+    "en": [
+      "A mobile pressure fighter who attacks repeatedly without letting the opponent do the same",
+      "Moves 1 space at the start of each turn and attacks from up to 2 spaces away, ignoring zones",
+      "Big Wind Up boosted with Friends and Family is a huge cross-zone hit",
+      "Fangirl grows stronger with a large hand",
+      "Friends and Family and Gyro and Fries let her recover against aggression"
+    ],
+    "ua": [
+      "Мобільна бійчиня тиску, яка атакує раз за разом, не дозволяючи супернику робити те саме",
+      "Рухається на 1 клітинку на початку кожного ходу і атакує з відстані до 2 клітинок, ігноруючи зони",
+      "Big Wind Up, посилена Friends and Family, — величезний удар через межу зон",
+      "Fangirl стає сильнішою з великою рукою",
+      "Friends and Family і Gyro and Fries дозволяють відновлюватися проти агресії"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Careful positioning in overlapping zones denies her biggest payoffs",
+      "Ranged fighters and combat movement can get repeated attacks on her",
+      "Her defenses have low values against heavy hits",
+      "Cancels can stop Fangirl and Big Wind Up completely",
+      "Several tempting attacks can leave her without defenses"
+    ],
+    "ua": [
+      "Обережне позиціонування на перетині зон позбавляє її найбільших ефектів",
+      "Стрільці і рух у бою дозволяють атакувати її раз за разом",
+      "Її захисти мають низькі значення проти важких ударів",
+      "Скасування можуть повністю зупинити Fangirl і Big Wind Up",
+      "Кілька спокусливих атак можуть залишити її без захисту"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who must maneuver to attack, pressure with Momentous Shift and Fangirl, then finish with Big Wind Up boosted by Friends and Family",
+      "Against aggression aimed at emptying your hand, keep Friends and Family for recovery and turn a defensive Shrink! Shrink! Shrink! into your next opening",
+      "Commit Big Wind Up at a cross-zone opening; expecting Feint, lead with I'm Not Touching You instead",
+      "When the opponent ends adjacent, step back with your free move and attack with Momentous Shift",
+      "Attack with Fangirl from a large hand when zone damage is unavailable",
+      "Defend with Slingshot when pinned or facing repeated attacks, choosing a spot for your next attack",
+      "Defend with Shrink! Shrink! Shrink! against their final attack to move them across a zone boundary",
+      "Use Embiggen on defense from a triple-zone space, or boost Big Wind Up with it",
+      "Defend with Easy Peasy against a melee attacker, especially with a fragile sidekick nearby",
+      "Play Gyro and Fries with at least five cards in hand, then Friends and Family if you need a reset",
+      "Keep a defense in hand before committing to an attacking turn"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, яким треба маневрувати для атаки, тисніть Momentous Shift і Fangirl, а потім добивайте Big Wind Up з бустом Friends and Family",
+      "Проти агресії, що виснажує руку, бережіть Friends and Family для відновлення і перетворюйте захисну Shrink! Shrink! Shrink! на наступну нагоду для атаки",
+      "Грайте Big Wind Up, коли є нагода через межу зон; якщо чекаєте Feint, починайте з I'm Not Touching You",
+      "Коли суперник закінчує хід поруч, відступіть безкоштовним рухом і атакуйте Momentous Shift",
+      "Атакуйте Fangirl з великою рукою, коли шкода через зони недоступна",
+      "Захищайтеся Slingshot, коли вас затиснули або атакують раз за разом, обираючи точку для наступної атаки",
+      "Захищайтеся Shrink! Shrink! Shrink! від останньої атаки суперника, щоб перенести його через межу зон",
+      "Використовуйте Embiggen у захисті з клітинки на трьох зонах або бустіть нею Big Wind Up",
+      "Захищайтеся Easy Peasy від бійця ближнього бою, особливо коли поруч крихкий помічник",
+      "Грайте Gyro and Fries, маючи щонайменше п'ять карт, а потім Friends and Family, якщо потрібне оновлення",
+      "Лишайте захист у руці, перш ніж іти в атакувальний хід"
+    ]
+  },
+  "matchups": {}
+}
