@@ -1,0 +1,78 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "the_equal_of_grendel.webp" },
+    { "image": "the_ancient_heirloom.webp" },
+    { "image": "the_war_king.webp" },
+    { "image": "golden_drinking_horn.webp" }
+  ],
+  "style": {
+    "en": "Patient brawler / Rage / Exhaustion",
+    "ua": "Терплячий боєць / Лють / Виснаження"
+  },
+  "features": {
+    "en": [
+      "A patient value fighter with frightening bursts of damage, happiest when the opponent has to spend actions coming to him",
+      "Gains Rage whenever he takes damage, so small hits fund strong replies like The Equal of Grendel and The War-King",
+      "Golden Drinking Horn and Remnant of Valor let you pass without drawing, which makes a late exhaustion win realistic",
+      "The Ancient Heirloom turns saved-up Rage into a huge attack that a cancel cannot stop",
+      "Wiglaf adds pressure on sidekicks and helps refill Rage"
+    ],
+    "ua": [
+      "Терплячий боєць на цінності з лякаючими сплесками шкоди, якому найкраще, коли суперник мусить витрачати дії на наближення",
+      "Отримує Лють щоразу, коли зазнає шкоди, тож дрібні удари оплачують сильні відповіді на кшталт The Equal of Grendel і The War-King",
+      "Golden Drinking Horn і Remnant of Valor дозволяють пасувати без добору, що робить пізню перемогу на виснаженні реальною",
+      "The Ancient Heirloom перетворює накопичену Лють на величезну атаку, яку не зупинити скасуванням",
+      "Віглаф додає тиску на помічників і допомагає відновлювати Лють"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Big single hits take a lot of health without giving the repeated Rage income that small hits do",
+      "Spending all Rage on offense leaves your next defense exposed",
+      "Low attacks can bait you into an expensive retaliation that is not worth it",
+      "Feint ruins the efficient attacks and defenses you planned around Rage",
+      "Slow: if you draw too much, the patient exhaustion plan falls apart"
+    ],
+    "ua": [
+      "Великі разові удари забирають багато здоров'я, не даючи постійного приросту Люті, як дрібні",
+      "Якщо витратити всю Лють на атаку, наступний захист лишиться слабким",
+      "Слабкі атаки можуть виманити дорогу відповідь, яка того не варта",
+      "Feint руйнує ефективні атаки й захисти, які ви планували навколо Люті",
+      "Повільний: якщо брати забагато карт, терплячий план на виснаження розвалюється"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Keep combat rare and make the opponent come to you; use Golden Drinking Horn and Remnant of Valor to pass, and save versatile cards for defense",
+      "Hold The Equal of Grendel for a worthwhile high printed attack, keeping 2 Rage so the opponent has to respect it; do not spend it on low or bonus-inflated attacks",
+      "Wait until you can at least boost The Ancient Heirloom; usually take the cheaper boost and keep Rage and defenses for later",
+      "Boost The Ancient Heirloom with No Contest Expecteth, Hot for the Battle when its move is not needed, or a spare The War-King",
+      "Keep The War-King as a flexible block with 2 Rage available, and spend only enough Rage to match the attack",
+      "Attack with Epic Poem from 2 Rage rather than at full Rage, and keep enough Rage for your next defense",
+      "Play Vigor and Courage after a big Rage commitment to restore the threat of The Equal of Grendel, but do not count on the maximum return",
+      "Use Golden Drinking Horn to heal and pass in the long game; add movement only when Beowulf needs to reach a spot he cannot walk to",
+      "Attack with Fatal Struggle after common defenses are spent or into a sidekick they will not protect; once their deck is empty it is a real exhaustion threat",
+      "Save Skirmish for defense, especially to keep Wiglaf alive, and do not feed it to a boost",
+      "Use Hot for the Battle for surprising repositioning or rescuing Beowulf, not just for damage",
+      "Remnant of Valor is great against clusters of 1-health sidekicks, but remember its passing role and keep Wiglaf alive for it",
+      "Keep Feint as a backup defense when you cannot refill Rage, and plan your remaining blocks before committing The Ancient Heirloom"
+    ],
+    "ua": [
+      "Тримайте бої рідкими і змушуйте суперника йти до вас; пасуйте через Golden Drinking Horn і Remnant of Valor, а універсальні карти бережіть для захисту",
+      "Бережіть The Equal of Grendel для вартої сильної друкованої атаки, тримаючи 2 Люті, щоб суперник із цим рахувався; не витрачайте її на слабкі атаки чи атаки, посилені бонусами",
+      "Чекайте, поки зможете хоча б бустнути The Ancient Heirloom; зазвичай обирайте дешевший буст і зберігайте Лють і захисти на потім",
+      "Бустіть The Ancient Heirloom картами No Contest Expecteth, Hot for the Battle, коли її рух не потрібен, або зайвою The War-King",
+      "Тримайте The War-King як гнучкий захист за наявності 2 Люті і витрачайте рівно стільки Люті, скільки потрібно проти атаки",
+      "Атакуйте Epic Poem з 2 Люті, а не з повною Люттю, і лишайте Лють на наступний захист",
+      "Грайте Vigor and Courage після великої витрати Люті, щоб повернути загрозу The Equal of Grendel, але не розраховуйте на максимальну віддачу",
+      "Використовуйте Golden Drinking Horn, щоб лікуватися і пасувати в довгій грі; рух додавайте лише тоді, коли Беовульфу треба дістатися туди, куди він не дійде сам",
+      "Атакуйте Fatal Struggle, коли звичайні захисти суперника витрачені, або в помічника, якого він не захищатиме; коли його колода порожня, це реальна загроза виснаження",
+      "Бережіть Skirmish для захисту, особливо щоб зберегти Віглафа, і не віддавайте її на буст",
+      "Використовуйте Hot for the Battle для несподіваного переміщення або порятунку Беовульфа, а не просто заради шкоди",
+      "Remnant of Valor чудова проти скупчень помічників з 1 здоров'ям, але пам'ятайте про її роль пасу і бережіть для неї Віглафа",
+      "Тримайте Feint як запасний захист, коли не можете відновити Лють, і плануйте решту захистів перед тим, як вкладатися в The Ancient Heirloom"
+    ]
+  },
+  "matchups": {}
+}

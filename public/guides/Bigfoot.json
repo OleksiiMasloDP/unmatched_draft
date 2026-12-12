@@ -1,0 +1,78 @@
+{
+  "complexity": 2.5,
+  "keyCards": [
+    { "image": "jackalope_horns.webp" },
+    { "image": "larger_than_life.webp" },
+    { "image": "hoax.webp" },
+    { "image": "savagery.webp" }
+  ],
+  "style": {
+    "en": "Rushdown / Hit and retreat / Card draw",
+    "ua": "Натиск / Удар і відхід / Добір карт"
+  },
+  "features": {
+    "en": [
+      "A mobile brawler who wins with repeated hard hits and well-timed retreats",
+      "Draws an extra card at the end of the turn when no opponent shares Bigfoot's zone, so retreating keeps the hand full",
+      "The Jackalope pressures the opponent and drains their defenses while Bigfoot waits for the right moment",
+      "Larger Than Life is a huge hit once the opponent is short of defenses",
+      "Savagery and Crash Through the Trees deal with sidekick screens and body blockers"
+    ],
+    "ua": [
+      "Мобільний боєць, який перемагає повторюваними сильними ударами і вчасними відступами",
+      "Бере додаткову карту наприкінці ходу, якщо в зоні Бігфута немає суперників, тож відступ тримає руку повною",
+      "Джекалоп тисне на суперника і виснажує його захисти, поки Бігфут чекає слушного моменту",
+      "Larger Than Life — величезний удар, коли в суперника мало захистів",
+      "Savagery і Crash Through the Trees справляються з ширмами з помічників і блокувальниками"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Repeatedly defending the Jackalope eats the cards Bigfoot needs for himself",
+      "Opponents who cover many zones with bodies deny safe draw zones and block access",
+      "Discard effects can strip the valuable cards you saved",
+      "Reflecting and value-nullifying defenses waste Larger Than Life",
+      "Feint punishes Momentous Shift once Larger Than Life is no longer a threat"
+    ],
+    "ua": [
+      "Постійний захист Джекалопа з'їдає карти, потрібні самому Бігфуту",
+      "Суперники, які займають бійцями багато зон, позбавляють безпечних зон для добору і закривають доступ",
+      "Ефекти скидання можуть забрати цінні карти, які ви зберегли",
+      "Захисти, що відбивають шкоду або обнуляють значення, марнують Larger Than Life",
+      "Feint карає Momentous Shift, коли Larger Than Life вже не загрожує"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against solo heroes or teams with one sidekick, keep Bigfoot in a distant empty zone while the Jackalope pressures, then bring in Larger Than Life once defenses thin out",
+      "When your card values beat theirs, win the trades and then retreat to draw instead of inviting another exchange",
+      "Against heavy-drawing opponents, you can aim for exhaustion: skip extra draws and boost with Regroup, but drop this plan if you need cards to survive",
+      "Play Jackalope Horns while the Jackalope is alive, then follow with Momentous Shift for pressure or Disengage for a safe finish; defend the Jackalope only while Horns remain unplayed",
+      "Before Larger Than Life, use Regroup to bait out expensive defenses; when adjacent, attack first and move away afterwards so you can still draw",
+      "Check the discard pile for reflecting or value-nullifying defenses before swinging Larger Than Life",
+      "Keep Hoax mostly for defense against a first attack that threatens a second one; it also lets you close on ranged attackers during their turn",
+      "Bring Bigfoot in with Savagery when several 1-health sidekicks block you; otherwise it can be spent as a movement boost",
+      "Use It's Just Your Imagination and Feint against attacks whose effects matter, and Hoax or Skirmish against plain damage",
+      "Disengage is best on the Jackalope after Jackalope Horns; with Bigfoot, make sure the retreat actually leaves his zone so you still draw",
+      "Do not plan positions as if Skirmish were Hoax: if the attack beats it, you do not get the move",
+      "Avoid defending with Regroup, especially for the Jackalope; use it to attack or to boost",
+      "Save Crash Through the Trees for getting past blockers, setting up Savagery or escaping; for ordinary travel boost a maneuver instead"
+    ],
+    "ua": [
+      "Проти соло-героїв або команд з одним помічником тримайте Бігфута в далекій порожній зоні, поки тисне Джекалоп, а потім виводьте Larger Than Life, коли захисти суперника порідшають",
+      "Коли ваші значення карт вищі, вигравайте розміни і відступайте, щоб добирати, а не підставляйтеся під новий обмін",
+      "Проти суперників, що багато добирають, можна грати на виснаження: відмовляйтеся від зайвого добору і бустіть Regroup, але кидайте цей план, якщо карти потрібні для виживання",
+      "Грайте Jackalope Horns, поки Джекалоп живий, далі Momentous Shift для тиску або Disengage для безпечного завершення; захищайте Джекалопа, лише поки Horns ще не зіграні",
+      "Перед Larger Than Life виманюйте дорогі захисти через Regroup; якщо ви поруч, спершу атакуйте, а потім відходьте, щоб усе одно добрати карту",
+      "Перш ніж бити Larger Than Life, перевірте скид на захисти, що відбивають шкоду чи обнуляють значення",
+      "Тримайте Hoax переважно для захисту від першої атаки, за якою може піти друга; також вона дозволяє наблизитися до стрільця під час його ходу",
+      "Виводьте Бігфута з Savagery, коли вас блокують кілька помічників з 1 здоров'ям; інакше її можна витратити на буст руху",
+      "Використовуйте It's Just Your Imagination і Feint проти атак із важливими ефектами, а Hoax чи Skirmish — проти простої шкоди",
+      "Disengage найкраща для Джекалопа після Jackalope Horns; з Бігфутом переконайтеся, що відступ справді виводить його із зони, щоб добрати карту",
+      "Не плануйте позицію так, ніби Skirmish — це Hoax: якщо атака її переб'є, руху не буде",
+      "Не захищайтеся Regroup, особливо за Джекалопа; атакуйте нею або бустіть",
+      "Бережіть Crash Through the Trees, щоб обійти блокувальників, підготувати Savagery або втекти; для звичайного переміщення краще бустити маневр"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,84 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "nunchaku.webp" },
+    { "image": "jeet_kune_do_high_straight_lead.webp" },
+    { "image": "be_like_water.webp" },
+    { "image": "jeet_kune_do_downward_side_kick.webp" }
+  ],
+  "style": {
+    "en": "Combo / Pressure / Hit and step away",
+    "ua": "Комбо / Тиск / Удар і крок назад"
+  },
+  "features": {
+    "en": [
+      "Wins by making the opponent spend defenses faster than they can replace them, then landing attacks they cannot cover",
+      "Can move 1 space at the end of every turn, so ordinary melee opponents must spend an action to reach him",
+      "Jeet Kune Do attacks chain together into long, punishing sequences",
+      "Be Like Water and \"HOO! WHAAAAAA!\" bring key Jeets back from the discard pile",
+      "Nunchaku and Momentous Shift turn a taxed hand into a big finishing turn"
+    ],
+    "ua": [
+      "Перемагає, змушуючи суперника витрачати захисти швидше, ніж той їх поповнює, а потім завдає атак, які нічим закрити",
+      "Може переміститися на 1 клітинку наприкінці кожного ходу, тож звичайним бійцям ближнього бою доводиться витрачати дію, щоб дістатися до нього",
+      "Атаки Jeet Kune Do поєднуються в довгі болючі ланцюжки",
+      "Be Like Water і \"HOO! WHAAAAAA!\" повертають ключові Jeet зі скиду",
+      "Nunchaku і Momentous Shift перетворюють виснажену руку суперника на великий хід добивання"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Cancels, escape defenses and defensive damage punish repeated attacks",
+      "Sidekick screens and long chases consume your resources",
+      "Heavy hits make every exchange expensive for his low health",
+      "Nunchaku announces your big turn and invites saved cancels",
+      "Hard to play: dying while holding a perfect combo is a common mistake"
+    ],
+    "ua": [
+      "Скасування, захисти з утечею і шкода від захисту карають повторні атаки",
+      "Ширми з помічників і довгі погоні з'їдають ваші ресурси",
+      "Важкі удари роблять кожен обмін дорогим для його невеликого здоров'я",
+      "Nunchaku видає ваш великий хід і провокує збережені скасування",
+      "Складний у грі: загинути з ідеальним комбо в руці — часта помилка"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Pressure, retreat, repeat: probe with Regroup or Wrist Lock, use two or three Jeets, finish with Momentous Shift, then step away",
+      "When the opponent's hand is low or their combo breakers are spent, prepare Nunchaku, squeeze with Downward Side Kick and extend with \"HOO! WHAAAAAA!\" before the finisher",
+      "Do not wait forever for the perfect combo; play a Jeet early so Be Like Water has something to recover",
+      "With Be Like Water recover Downward Side Kick for hand pressure, High Straight Lead for damage or Intercepting Fist against escape defenses; if the opponent avoids attacking, use it to boost a maneuver",
+      "Probe with Wrist Lock before Downward Side Kick, and attack early enough that your remaining attacks exploit their shortage",
+      "Save High Straight Lead for the payoff after lesser Jeets have drawn out good blocks and cancels",
+      "Hold Intercepting Fist for movement defenses or defenses whose effects matter",
+      "Open with Wrist Lock or play it second; finding Nunchaku can change your follow-ups, and it is the best Jeet to lose to a Feint",
+      "Keep Short Lead Hook for escaping a pin or setting up Momentous Shift",
+      "Use Corkscrew Finger Jab against 1-health blockers when One-Inch Punch has not shown up",
+      "Commit Nunchaku only with a worthwhile string ready, ideally including High Straight Lead",
+      "Use Bring It On against a ranged opponent in your zone, then follow with High Straight Lead",
+      "Attack with Momentous Shift at the end of a short sequence and defend with Skirmish, especially against ranged opponents",
+      "Attack with Little Dragon to find Jeets, or use it as bait before committing them",
+      "Spend One-Inch Punch on small sidekick screens; against a solo opponent just take the direct damage",
+      "Do not plan around reaching low health for Taste of Blood; if drawn early, use it for a boost"
+    ],
+    "ua": [
+      "Тиск, відступ, повтор: промацайте Regroup або Wrist Lock, зіграйте два-три Jeet, добийте Momentous Shift і відійдіть",
+      "Коли рука суперника мала або його засоби проти комбо витрачені, готуйте Nunchaku, тисніть Downward Side Kick і продовжуйте \"HOO! WHAAAAAA!\" перед добиванням",
+      "Не чекайте ідеального комбо вічно; зіграйте Jeet рано, щоб Be Like Water було що повертати",
+      "Через Be Like Water повертайте Downward Side Kick для тиску на руку, High Straight Lead для шкоди або Intercepting Fist проти захистів з утечею; якщо суперник уникає атак, бустіть нею маневр",
+      "Промацуйте Wrist Lock перед Downward Side Kick і атакуйте досить рано, щоб наступні атаки скористалися нестачею захистів",
+      "Бережіть High Straight Lead для фіналу, коли слабші Jeet уже виманили хороші захисти і скасування",
+      "Тримайте Intercepting Fist проти захистів із рухом або захистів із важливими ефектами",
+      "Починайте з Wrist Lock або грайте її другою; знайдений Nunchaku може змінити план, і це найкращий Jeet, щоб віддати під Feint",
+      "Бережіть Short Lead Hook, щоб вийти із затискання або підготувати Momentous Shift",
+      "Використовуйте Corkscrew Finger Jab проти блокувальників з 1 здоров'ям, якщо One-Inch Punch ще не прийшов",
+      "Вкладайтеся в Nunchaku лише з вартим ланцюжком у руці, ідеально — з High Straight Lead",
+      "Використовуйте Bring It On проти стрільця у вашій зоні, а потім High Straight Lead",
+      "Атакуйте Momentous Shift наприкінці короткого ланцюжка, а захищайтеся Skirmish, особливо проти стрільців",
+      "Атакуйте Little Dragon, щоб знайти Jeet, або використовуйте її як приманку перед ними",
+      "Витрачайте One-Inch Punch на ширми з дрібних помічників; проти соло-суперника просто беріть пряму шкоду",
+      "Не плануйте гру навколо низького здоров'я заради Taste of Blood; якщо вона прийшла рано, використайте її для бусту"
+    ]
+  },
+  "matchups": {}
+}
