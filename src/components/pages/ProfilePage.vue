@@ -79,35 +79,12 @@
                     XP</span
                   >
                 </div>
-                <button
-                  type="button"
-                  class="pf-xp-help"
-                  :class="{ on: xpHelp }"
-                  :aria-label="L.xpInfo.title"
-                  @click="xpHelp = !xpHelp"
-                >
-                  ?
-                </button>
-              </div>
-              <div v-if="xpHelp" class="pf-xp-info">
-                <b>{{ L.xpInfo.title }}</b>
-                <ul>
-                  <li v-for="row in xpRows" :key="row.label">
-                    <span>{{ row.label }}</span><b>{{ row.value }}</b>
-                  </li>
-                </ul>
-                <p>{{ L.xpInfo.note }}</p>
               </div>
               <router-link
                 class="pf-pub"
                 :to="{ name: 'player', params: { id: user.id } }"
                 >{{ L.openProfile }}</router-link
               >
-              <p class="pf-chips">
-                <span>{{ totals.games }} {{ L.games }}</span>
-                <span>{{ winrate }}% {{ L.winrate }}</span>
-                <span>{{ doneCount }} / {{ achievements.length }} ★</span>
-              </p>
             </div>
           </section>
 
@@ -643,18 +620,13 @@ import {
   tabletop,
 } from "../../profile/tabletop";
 import {
-  MAX_LEVEL,
   achName,
   achText,
-  achXpRange,
   achievementCats,
-  botGameXp,
   buildAchievements,
   catName,
   levelOf,
-  rogueRunXp,
 } from "../../profile/achievements";
-import { onlineXp } from "../../profile/matchStats";
 import { loadBoard, seasonBoard } from "../../profile/leaderboard";
 import { profileDict } from "../../profile/profileDict";
 
@@ -706,19 +678,6 @@ const totals = computed(() =>
 const achievements = computed(() => buildAchievements(matchStats));
 const lvl = computed(() => levelOf(matchStats, achievements.value));
 const xpPct = computed(() => Math.round((lvl.value.xp / lvl.value.need) * 100));
-const xpHelp = ref(false);
-const xpRows = computed(() => {
-  const X = L.value.xpInfo;
-  return [
-    { label: X.win, value: `${onlineXp.win} XP` },
-    { label: X.loss, value: `${onlineXp.loss} XP` },
-    { label: X.pack, value: "1.6 / 0.6 XP" },
-    { label: X.bot, value: `${botGameXp} XP` },
-    { label: X.run, value: `${rogueRunXp} XP` },
-    { label: X.ach, value: `${achXpRange().join("–")} XP` },
-    { label: X.cap, value: String(MAX_LEVEL) },
-  ];
-});
 const myPlace = computed(
   () =>
     seasonBoard().find((row) => user.value && row.id === user.value.id)
@@ -902,52 +861,6 @@ const toggleShowcase = (id) => {
 
 .pf-xp-row .pf-xp {
   flex: 1;
-}
-
-.pf-xp-help {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  font-weight: 800;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.pf-xp-help.on {
-  background: var(--acc);
-  color: #000;
-}
-
-.pf-xp-info {
-  max-width: 390px;
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid var(--line);
-  font-size: 12.5px;
-}
-
-.pf-xp-info ul {
-  margin: 6px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pf-xp-info li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 2px 0;
-}
-
-.pf-xp-info p {
-  margin: 0;
-  opacity: 0.8;
 }
 
 .pf-xp {
@@ -1442,24 +1355,8 @@ const toggleShowcase = (id) => {
   gap: 18px;
 }
 
-.pf-head-art,
-.pf-chips {
+.pf-head-art {
   display: none;
-}
-
-.pf-chips {
-  margin: 8px 0 0;
-  gap: 6px;
-  flex-wrap: wrap;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--mut);
-}
-
-.pf-chips span {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--kpi);
 }
 
 /* 1 Cover */
@@ -1487,9 +1384,6 @@ const toggleShowcase = (id) => {
 .pf .pf-nick {
   font-size: 2.6rem;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
-}
-.pf .pf-chips {
-  display: flex;
 }
 .pf .pf-tabs {
   justify-content: center;

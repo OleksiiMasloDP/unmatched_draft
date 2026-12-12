@@ -26,11 +26,6 @@
           <div class="pp-id">
             <h1>{{ row.nick }}</h1>
             <p class="pp-title">{{ L.titles[row.title] }}</p>
-            <p class="pp-chips">
-              <span>{{ totals.games }} {{ L.games }}</span>
-              <span>{{ rate }}% {{ L.winrate }}</span>
-              <span>{{ card.done.length }} / {{ defs.length }} ★</span>
-            </p>
             <p v-if="card.bio" class="pp-bio">{{ card.bio }}</p>
           </div>
           <router-link v-if="isMe" :to="{ name: 'profile' }" class="pp-edit">
@@ -344,21 +339,6 @@ const goBack = () => {
 .pp-title {
   margin: 2px 0 8px;
   color: #facc15;
-  font-weight: 700;
-}
-
-.pp-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-}
-
-.pp-chips span {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.15);
-  font-size: 13px;
   font-weight: 700;
 }
 
