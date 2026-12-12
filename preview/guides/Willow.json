@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    {
+      "image": "flayed_alive.webp"
+    },
+    {
+      "image": "black_magic.webp"
+    },
+    {
+      "image": "meditation.webp"
+    },
+    {
+      "image": "knowledge_of_the_craft.webp"
+    }
+  ],
+  "style": {
+    "en": "Transformation / Burst / Ranged support",
+    "ua": "Перетворення / Сплеск / Підтримка на відстані"
+  },
+  "features": {
+    "en": [
+      "Builds a hand as regular Willow, then commits to a short, hard Dark Willow offensive",
+      "Becomes Dark Willow whenever Willow or Tara takes damage, and returns to normal at the end of a turn next to Tara",
+      "Flayed Alive and Black Magic hit hard as Dark Willow",
+      "Tara is a ranged sidekick who can lead a disengagement game",
+      "Knowledge of the Craft and Resurrect recover cards and Tara"
+    ],
+    "ua": [
+      "Збирає руку як звичайна Віллоу, а потім іде в короткий жорсткий натиск як Темна Віллоу",
+      "Стає Темною Віллоу, щойно Віллоу або Тара отримують шкоду, і повертається до звичайної наприкінці ходу поруч із Тарою",
+      "Flayed Alive і Black Magic сильно б'ють у формі Темної Віллоу",
+      "Тара — помічниця дальнього бою, яка може вести гру на відході",
+      "Knowledge of the Craft і Resurrect повертають карти і Тару"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Limited movement makes repeated attacks hard to escape",
+      "Darkness burns through the deck with blind boosts and discards",
+      "Tara cannot absorb prolonged punishment",
+      "Dark Willow can discard Resurrect before it is played",
+      "Very little game data so far"
+    ],
+    "ua": [
+      "Обмежений рух ускладнює втечу від повторних атак",
+      "Темна форма спалює колоду сліпими бустами і скиданням",
+      "Тара не витримує тривалого тиску",
+      "Темна Віллоу може скинути Resurrect раніше, ніж її зіграють",
+      "Поки що дуже мало даних про ігри"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "When Willow's attacks are already in hand, race: commit Flayed Alive and Black Magic as Dark Willow and send Tara out independently",
+      "Against opponents who need to close distance, let Tara lead: use Rending Shot and Swift Strike through her and protect her with Revoke",
+      "Hold Flayed Alive until your attacks are ready to spend as Dark Willow",
+      "Include Black Magic in the hand you build for the Dark Willow offensive",
+      "Keep Meditation for Willow when you need a big defense and want to end a Dark Willow window",
+      "Play Rending Shot when the opponent threatens consecutive attacks next turn",
+      "Finish your turn with Swift Strike to disengage",
+      "Give Tara Knowledge of the Craft when the discard holds something worth recovering",
+      "Hold Resurrect for when Tara falls",
+      "Prefer Love and Loss during the regular Willow hand-building stage",
+      "Be careful with When Good Magic Fails while dark: the discard is a real cost"
+    ],
+    "ua": [
+      "Коли атаки Віллоу вже в руці, йдіть на гонку: грайте Flayed Alive і Black Magic Темною Віллоу і відправляйте Тару діяти окремо",
+      "Проти суперників, яким треба скорочувати дистанцію, нехай веде Тара: атакуйте нею Rending Shot і Swift Strike і захищайте її Revoke",
+      "Тримайте Flayed Alive, поки атаки не будуть готові для Темної Віллоу",
+      "Додавайте Black Magic до руки, яку збираєте для натиску Темної Віллоу",
+      "Тримайте Meditation для Віллоу, коли потрібен сильний захист і треба завершити фазу Темної Віллоу",
+      "Грайте Rending Shot, коли суперник загрожує кількома атаками поспіль наступного ходу",
+      "Завершуйте хід Swift Strike, щоб відійти",
+      "Давайте Тарі Knowledge of the Craft, коли в скиді є що повертати",
+      "Тримайте Resurrect на випадок загибелі Тари",
+      "Грайте Love and Loss переважно на етапі збору руки звичайною Віллоу",
+      "Будьте обережні з When Good Magic Fails у темній формі: скидання — реальна ціна"
+    ]
+  },
+  "matchups": {}
+}

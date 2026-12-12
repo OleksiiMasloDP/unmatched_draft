@@ -14,7 +14,8 @@
       "Moon Knight",
       "Blackbeard",
       "Loki",
-      "She-Hulk"
+      "She-Hulk",
+      "T-Rex"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -47,7 +48,8 @@
       "Medusa",
       "Raphael",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "Winter Soldier"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -67,7 +69,9 @@
       "Bloody Mary",
       "Cloak & Dagger",
       "Ghost Rider",
-      "Hamlet"
+      "Hamlet",
+      "William Shakespeare",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -90,7 +94,9 @@
       "Bruce Lee",
       "Cloak & Dagger",
       "Elektra",
-      "Raphael"
+      "Raphael",
+      "Spider-Man",
+      "T-Rex"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -122,7 +128,8 @@
       "Oda Nobunaga",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -139,7 +146,9 @@
       "Beowulf",
       "Black Widow",
       "King Arthur",
-      "Shredder"
+      "Shredder",
+      "William Shakespeare",
+      "Winter Soldier"
     ]
   },
   {
@@ -159,7 +168,8 @@
       "Elektra",
       "Ghost Rider",
       "Medusa",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Dracula",
@@ -193,7 +203,11 @@
       "Oda Nobunaga",
       "Raphael",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "Spike",
+      "Squirrel Girl",
+      "T-Rex"
     ],
     "disfavoredBy": [
       "Annie Christmas",
@@ -217,7 +231,10 @@
       "Buffy",
       "Dr. Jekyll & Mr. Hyde",
       "Invisible Man",
-      "Hamlet"
+      "Hamlet",
+      "William Shakespeare",
+      "Willow",
+      "Winter Soldier"
     ]
   },
   {
@@ -236,7 +253,8 @@
       "Ciri",
       "Harry Houdini",
       "Raphael",
-      "She-Hulk"
+      "She-Hulk",
+      "T-Rex"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -263,7 +281,9 @@
       "Shredder",
       "Medusa",
       "Loki",
-      "Sinbad"
+      "Sinbad",
+      "William Shakespeare",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -280,7 +300,9 @@
       "Alice",
       "Beowulf",
       "Black Widow",
-      "Luke Cage"
+      "Luke Cage",
+      "Spider-Man",
+      "Winter Soldier"
     ]
   },
   {
@@ -302,7 +324,8 @@
       "Cloak & Dagger",
       "Dr. Jekyll & Mr. Hyde",
       "Shredder",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "T-Rex"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -332,7 +355,9 @@
       "Loki",
       "Raphael",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -353,7 +378,9 @@
       "Doctor Strange",
       "Ghost Rider",
       "Hamlet",
-      "Oda Nobunaga"
+      "Oda Nobunaga",
+      "William Shakespeare",
+      "Winter Soldier"
     ]
   },
   {
@@ -379,7 +406,9 @@
       "Luke Cage",
       "Medusa",
       "Raphael",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -431,7 +460,10 @@
       "King Arthur",
       "Loki",
       "Oda Nobunaga",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "William Shakespeare",
+      "Winter Soldier"
     ]
   },
   {
@@ -446,7 +478,8 @@
       "Geralt of Rivia",
       "Shredder",
       "Raphael",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Dracula",
@@ -485,7 +518,8 @@
       "Medusa",
       "Loki",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "T-Rex"
     ],
     "disfavoredBy": [
       "Yennenga",
@@ -497,7 +531,9 @@
       "Annie Christmas",
       "Muhammad Ali",
       "Alice",
-      "Oda Nobunaga"
+      "Oda Nobunaga",
+      "Spider-Man",
+      "Winter Soldier"
     ]
   },
   {
@@ -551,7 +587,12 @@
       "Loki",
       "Oda Nobunaga",
       "Raphael",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "T-Rex",
+      "William Shakespeare",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -621,7 +662,10 @@
       "Dr. Jekyll & Mr. Hyde",
       "Harry Houdini",
       "Luke Cage",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "William Shakespeare",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -636,7 +680,8 @@
       "Leshen",
       "Black Widow",
       "Cloak & Dagger",
-      "Deadpool"
+      "Deadpool",
+      "Winter Soldier"
     ]
   },
   {
@@ -653,7 +698,9 @@
       "Eredin",
       "Blackbeard",
       "Elektra",
-      "Medusa"
+      "Medusa",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Dracula",
@@ -688,7 +735,9 @@
       "Raphael",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "William Shakespeare",
+      "Winter Soldier"
     ],
     "disfavoredBy": [
       "Titania",
@@ -711,7 +760,8 @@
       "Ghost Rider",
       "Hamlet",
       "King Arthur",
-      "Loki"
+      "Loki",
+      "Squirrel Girl"
     ]
   },
   {
@@ -733,7 +783,8 @@
       "Sun Wukong",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "William Shakespeare"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -762,7 +813,9 @@
       "Ciri",
       "Luke Cage",
       "Medusa",
-      "Raphael"
+      "Raphael",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -797,7 +850,8 @@
       "Elektra",
       "Sun Wukong",
       "Luke Cage",
-      "Sinbad"
+      "Sinbad",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -824,7 +878,10 @@
       "Doctor Strange",
       "Medusa",
       "Loki",
-      "She-Hulk"
+      "She-Hulk",
+      "T-Rex",
+      "William Shakespeare",
+      "Winter Soldier"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -840,7 +897,9 @@
       "Ciri",
       "Harry Houdini",
       "Ghost Rider",
-      "Hamlet"
+      "Hamlet",
+      "Spider-Man",
+      "Squirrel Girl"
     ]
   },
   {
@@ -857,7 +916,9 @@
       "Oda Nabunaga",
       "Eredin",
       "Doctor Strange",
-      "Raphael"
+      "Raphael",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -914,7 +975,10 @@
       "Dr. Jekyll & Mr. Hyde",
       "Elektra",
       "Invisible Man",
-      "Ghost Rider"
+      "Ghost Rider",
+      "Spider-Man",
+      "Squirrel Girl",
+      "Winter Soldier"
     ]
   },
   {
@@ -934,7 +998,8 @@
       "Eredin",
       "Sun Wukong",
       "Luke Cage",
-      "Raphael"
+      "Raphael",
+      "T-Rex"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -966,7 +1031,8 @@
       "Harry Houdini",
       "Medusa",
       "Loki",
-      "Sinbad"
+      "Sinbad",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -981,7 +1047,8 @@
       "Krang",
       "King Arthur",
       "Shredder",
-      "She-Hulk"
+      "She-Hulk",
+      "Winter Soldier"
     ]
   },
   {
@@ -1002,7 +1069,9 @@
       "Shredder",
       "Sun Wukong",
       "Raphael",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Dracula",
@@ -1034,7 +1103,8 @@
       "Medusa",
       "Oda Nobunaga",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "William Shakespeare"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -1057,7 +1127,9 @@
       "Invisible Man",
       "Ghost Rider",
       "King Arthur",
-      "Loki"
+      "Loki",
+      "Spider-Man",
+      "Winter Soldier"
     ]
   },
   {
@@ -1082,7 +1154,8 @@
       "Elektra",
       "Sun Wukong",
       "Medusa",
-      "Raphael"
+      "Raphael",
+      "William Shakespeare"
     ],
     "neutralTo": [
       "Dracula",
@@ -1113,7 +1186,8 @@
       "Luke Cage",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "T-Rex"
     ],
     "disfavoredBy": [
       "Muhammad Ali",
@@ -1132,7 +1206,9 @@
       "Ghost Rider",
       "King Arthur",
       "Shredder",
-      "Loki"
+      "Loki",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -1183,7 +1259,9 @@
       "Harry Houdini",
       "Invisible Man",
       "Medusa",
-      "Loki"
+      "Loki",
+      "Spider-Man",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1195,7 +1273,8 @@
       "Jill Trent",
       "Bullseye",
       "Achilles",
-      "Buffy"
+      "Buffy",
+      "William Shakespeare"
     ]
   },
   {
@@ -1213,7 +1292,9 @@
       "Elektra",
       "Sun Wukong",
       "Medusa",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1251,7 +1332,9 @@
       "Loki",
       "Oda Nobunaga",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "Spike"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -1268,7 +1351,11 @@
       "Dr. Jekyll & Mr. Hyde",
       "Ghost Rider",
       "Hamlet",
-      "King Arthur"
+      "King Arthur",
+      "Squirrel Girl",
+      "William Shakespeare",
+      "Willow",
+      "Winter Soldier"
     ]
   },
   {
@@ -1289,7 +1376,8 @@
       "Luke Cage",
       "Loki",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Dracula",
@@ -1329,7 +1417,10 @@
       "Ghost Rider",
       "Medusa",
       "Raphael",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "Squirrel Girl",
+      "T-Rex",
+      "William Shakespeare"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -1343,7 +1434,10 @@
       "Angel",
       "Black Widow",
       "Cloak & Dagger",
-      "King Arthur"
+      "King Arthur",
+      "Spider-Man",
+      "Spike",
+      "Winter Soldier"
     ]
   },
   {
@@ -1363,7 +1457,9 @@
       "Bruce Lee",
       "Elektra",
       "Sun Wukong",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "Squirrel Girl",
+      "T-Rex"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -1396,7 +1492,9 @@
       "Harry Houdini",
       "Luke Cage",
       "Loki",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "William Shakespeare"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1413,7 +1511,9 @@
       "Hamlet",
       "King Arthur",
       "Medusa",
-      "She-Hulk"
+      "She-Hulk",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -1459,7 +1559,10 @@
       "Luke Cage",
       "Loki",
       "Raphael",
-      "Sinbad"
+      "Sinbad",
+      "T-Rex",
+      "William Shakespeare",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Chupacabra",
@@ -1529,7 +1632,12 @@
       "Ciri",
       "Deadpool",
       "Medusa",
-      "Sinbad"
+      "Sinbad",
+      "Squirrel Girl",
+      "T-Rex",
+      "William Shakespeare",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1552,7 +1660,8 @@
       "Ghost Rider",
       "Hamlet",
       "Loki",
-      "Oda Nobunaga"
+      "Oda Nobunaga",
+      "Spider-Man"
     ]
   },
   {
@@ -1608,7 +1717,11 @@
       "Luke Cage",
       "Medusa",
       "Oda Nobunaga",
-      "She-Hulk"
+      "She-Hulk",
+      "Spider-Man",
+      "Squirrel Girl",
+      "T-Rex",
+      "William Shakespeare"
     ],
     "disfavoredBy": [
       "Titania",
@@ -1629,7 +1742,9 @@
       "Invisible Man",
       "Ghost Rider",
       "Hamlet",
-      "Loki"
+      "Loki",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -1650,7 +1765,9 @@
       "Luke Cage",
       "Medusa",
       "Raphael",
-      "Sherlock Holmes"
+      "Sherlock Holmes",
+      "Willow",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1683,7 +1800,9 @@
       "Harry Houdini",
       "Invisible Man",
       "Loki",
-      "Sinbad"
+      "Sinbad",
+      "Squirrel Girl",
+      "Winter Soldier"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -1703,7 +1822,9 @@
       "King Arthur",
       "Sun Wukong",
       "Oda Nobunaga",
-      "She-Hulk"
+      "She-Hulk",
+      "Spider-Man",
+      "T-Rex"
     ]
   },
   {
@@ -1728,7 +1849,9 @@
       "Elektra",
       "Shredder",
       "Sun Wukong",
-      "Luke Cage"
+      "Luke Cage",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Dracula",
@@ -1764,7 +1887,10 @@
       "Raphael",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "Spider-Man",
+      "Squirrel Girl",
+      "William Shakespeare"
     ],
     "disfavoredBy": [
       "Golden Bat",
@@ -1781,7 +1907,10 @@
       "Ciri",
       "Invisible Man",
       "Ghost Rider",
-      "Hamlet"
+      "Hamlet",
+      "Spike",
+      "Willow",
+      "Winter Soldier"
     ]
   },
   {
@@ -1829,7 +1958,9 @@
       "Harry Houdini",
       "Luke Cage",
       "She-Hulk",
-      "Sinbad"
+      "Sinbad",
+      "T-Rex",
+      "Winter Soldier"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1854,7 +1985,10 @@
       "Ghost Rider",
       "Hamlet",
       "King Arthur",
-      "Raphael"
+      "Raphael",
+      "Spider-Man",
+      "William Shakespeare",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -1911,7 +2045,11 @@
       "Raphael",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "Squirrel Girl",
+      "T-Rex",
+      "William Shakespeare",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1932,7 +2070,9 @@
       "Invisible Man",
       "Krang",
       "Ghost Rider",
-      "Hamlet"
+      "Hamlet",
+      "Spider-Man",
+      "Winter Soldier"
     ]
   },
   {
@@ -1982,7 +2122,9 @@
       "King Arthur",
       "Luke Cage",
       "Raphael",
-      "Sinbad"
+      "Sinbad",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -2001,7 +2143,8 @@
       "Dr. Jekyll & Mr. Hyde",
       "Invisible Man",
       "Ghost Rider",
-      "She-Hulk"
+      "She-Hulk",
+      "T-Rex"
     ]
   },
   {
@@ -2071,7 +2214,9 @@
       "Doctor Strange",
       "Shredder",
       "Sun Wukong",
-      "Raphael"
+      "Raphael",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -2101,7 +2246,8 @@
       "Alice",
       "Blackbeard",
       "Medusa",
-      "Loki"
+      "Loki",
+      "William Shakespeare"
     ],
     "disfavoredBy": [
       "Daredevil",
@@ -2113,7 +2259,8 @@
       "Yennenga",
       "Ciri",
       "Harry Houdini",
-      "Sinbad"
+      "Sinbad",
+      "Winter Soldier"
     ]
   },
   {
@@ -2175,7 +2322,8 @@
       "Tomoe Gozen",
       "Alice",
       "Invisible Man",
-      "Luke Cage"
+      "Luke Cage",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -2228,7 +2376,9 @@
       "Ghost Rider",
       "Shredder",
       "Sun Wukong",
-      "Luke Cage"
+      "Luke Cage",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "disfavoredBy": [
       "Daredevil",
@@ -2239,7 +2389,8 @@
       "Ciri",
       "Elektra",
       "Medusa",
-      "Loki"
+      "Loki",
+      "Winter Soldier"
     ]
   },
   {
@@ -2256,7 +2407,9 @@
       "Raphael",
       "She-Hulk",
       "Sherlock Holmes",
-      "Sinbad"
+      "Sinbad",
+      "T-Rex",
+      "Yennefer & Triss"
     ],
     "neutralTo": [
       "Titania",
@@ -2367,7 +2520,9 @@
       "Leshen",
       "Buffy",
       "Harry Houdini",
-      "Sinbad"
+      "Sinbad",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ]
   },
   {
@@ -2388,7 +2543,8 @@
       "Blackbeard",
       "Krang",
       "Shredder",
-      "Raphael"
+      "Raphael",
+      "T-Rex"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -2426,7 +2582,9 @@
       "Geralt of Rivia",
       "Ciri",
       "Cloak & Dagger",
-      "Hamlet"
+      "Hamlet",
+      "Winter Soldier",
+      "Yennefer & Triss"
     ]
   },
   {
