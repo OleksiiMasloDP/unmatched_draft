@@ -1607,6 +1607,16 @@ export function useBot(options = {}) {
     return null;
   };
 
+  const idleBoost = (prompt, value, bot) => {
+    if (inSim || weightsOf(bot).idleBoost === false) return false;
+    if (!value || typeof value !== "object" || !value.boost) return false;
+    if (prompt.kind !== "space") return false;
+    if (boostToReach(prompt, bot) === value.boost) return false;
+    const card = getCard(value.boost);
+    if (handOf(bot).length >= 7 && deadBoost(card)) return false;
+    return true;
+  };
+
   const tomoeCanPunish = (bot) => {
     if (game.players[bot].heroId !== "tomoe-gozen") return false;
     const tomoe = fightersOf(bot).find((item) => item.isHero);
@@ -2990,6 +3000,7 @@ export function useBot(options = {}) {
   const lastGuard = (bot, available) => {
     if (inSim || weightsOf(bot).lastGuard === false) return;
     if (game.actions > 1 || !available.attack || !available.maneuver) return;
+    if (turnManeuvers > 0) return;
     const hand = handOf(bot);
     if (hand.filter(fitDefense).length > 1) return;
     const theirs = heroOf(other(bot));
@@ -3526,8 +3537,12 @@ export function useBot(options = {}) {
       let reply;
       if (repeats >= 2) reply = fallback(prompt, repeats);
       else {
-        const forced = planned?.list.get(planned.index);
+        let forced = planned?.list.get(planned.index);
         if (planned) planned.index += 1;
+        if (forced && idleBoost(prompt, forced.value, bot)) {
+          planned = null;
+          forced = null;
+        }
         reply =
           forced &&
           forced.title === prompt.title &&
@@ -3742,7 +3757,8 @@ export function useBot(options = {}) {
     if (
       forced &&
       forced.title === prompt.title &&
-      validReply(prompt, forced.value)
+      validReply(prompt, forced.value) &&
+      !withSeat(seat, () => idleBoost(prompt, forced.value, seat))
     ) {
       return { reply: forced.value };
     }
