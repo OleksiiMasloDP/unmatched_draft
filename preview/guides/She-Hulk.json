@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "the_savage_she_hulk.webp"
+    },
+    {
+      "image": "omega_level_threat.webp"
+    },
+    {
+      "image": "leap_toward.webp"
+    },
+    {
+      "image": "green_energy.webp"
+    }
+  ],
+  "style": {
+    "en": "Melee burst / Throws / Patience",
+    "ua": "Сплеск у ближньому бою / Кидки / Терпіння"
+  },
+  "features": {
+    "en": [
+      "Threatens explosive melee turns and also wins by making opponents approach and throwing things at them",
+      "At the start of each turn she may discard a card to deal damage equal to its boost value to a fighter in her zone",
+      "Omega-Level Threat opens the opponent's hand for The Savage She-Hulk",
+      "Leap Toward and Jennifer Walters, Esq. create two-action attack turns",
+      "Sensational recovers key cards from the discard pile"
+    ],
+    "ua": [
+      "Погрожує вибуховими ходами в ближньому бою, а також перемагає, змушуючи суперника підходити і кидаючи в нього речі",
+      "На початку кожного ходу може скинути карту, щоб завдати шкоди, рівної її значенню бусту, бійцю у своїй зоні",
+      "Omega-Level Threat розкриває руку суперника для The Savage She-Hulk",
+      "Leap Toward і Jennifer Walters, Esq. дають ходи з атакою на дві дії",
+      "Sensational повертає ключові карти зі скиду"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Attack-and-retreat opponents drain her defenses",
+      "Saved four-value blocks stop both her hand attack and recovery",
+      "Pressure empties her hand and her throwing ammunition",
+      "A predictable first-action Savage She-Hulk invites Feint",
+      "Too much drawing can force wasteful discards"
+    ],
+    "ua": [
+      "Суперники, що б'ють і відходять, виснажують її захисти",
+      "Збережені захисти зі значенням 4 зупиняють і атаку на руку, і повернення карт",
+      "Тиск спустошує її руку і запас для кидків",
+      "Передбачувана The Savage She-Hulk першою дією провокує Feint",
+      "Надмірний добір може змусити скидати корисні карти"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against defenses that mostly stop at three or dwindling cancels, open their hand with Omega-Level Threat, then threaten The Savage She-Hulk",
+      "With a deck-count lead, make them come to you: throw spare cards, retreat and save Green Energy for late defense",
+      "Hold Omega-Level Threat until strong blocks have been baited out",
+      "Commit The Savage She-Hulk once cancels are gone, setting it up with Leap Toward or Jennifer Walters, Esq.",
+      "Recover Omega-Level Threat, The Savage She-Hulk or Leap Toward with Sensational",
+      "Save Nerve Cluster Strike for adjacent defense to start your next turn with a throw",
+      "Keep Leap Toward for turns when closing the gap would cost your second attack",
+      "Play Lady Justice while the opponent still has a deck",
+      "Use Cease and Desist to stop defensive movement or retreat on their last action",
+      "Attack with Legalese as bait after big attacks",
+      "Use The Defense Rests and Double Jeopardy against aggression"
+    ],
+    "ua": [
+      "Проти захистів, що здебільшого зупиняються на трьох, або коли скасувань мало, розкривайте руку через Omega-Level Threat, а потім погрожуйте The Savage She-Hulk",
+      "Маючи перевагу в колоді, змушуйте суперника підходити: кидайте зайві карти, відступайте і бережіть Green Energy для пізнього захисту",
+      "Тримайте Omega-Level Threat, поки сильні захисти не будуть виманені",
+      "Грайте The Savage She-Hulk, коли скасувань не лишилося, готуючи її через Leap Toward або Jennifer Walters, Esq.",
+      "Повертайте Omega-Level Threat, The Savage She-Hulk або Leap Toward через Sensational",
+      "Бережіть Nerve Cluster Strike для захисту поруч, щоб почати наступний хід із кидка",
+      "Тримайте Leap Toward для ходів, коли наближення коштувало б другої атаки",
+      "Грайте Lady Justice, поки в суперника ще є колода",
+      "Використовуйте Cease and Desist, щоб зупинити рух у захисті або відступ останньою дією",
+      "Атакуйте Legalese як приманкою після великих атак",
+      "Використовуйте The Defense Rests і Double Jeopardy проти агресії"
+    ]
+  },
+  "matchups": {}
+}

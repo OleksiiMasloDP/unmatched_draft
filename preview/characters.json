@@ -5149,6 +5149,31 @@
     { "a": "Raptors", "b": "Sherlock Holmes", "winrate_a": 61 },
     { "a": "Raptors", "b": "Yennefer & Triss", "winrate_a": 61 },
     { "a": "Raptors", "b": "T-Rex", "winrate_a": 30 },
-    { "a": "Raptors", "b": "Sinbad", "winrate_a": 28 }
+    { "a": "Raptors", "b": "Sinbad", "winrate_a": 28 },
+
+    { "a": "Robert Muldoon", "b": "T-Rex", "winrate_a": 41 },
+    { "a": "Robert Muldoon", "b": "Winter Soldier", "winrate_a": 31 },
+    { "a": "Robert Muldoon", "b": "Sherlock Holmes", "winrate_a": 26 },
+
+    { "a": "Robin Hood", "b": "Spider-Man", "winrate_a": 53 },
+    { "a": "Robin Hood", "b": "William Shakespeare", "winrate_a": 46 },
+    { "a": "Robin Hood", "b": "Winter Soldier", "winrate_a": 41 },
+    { "a": "Robin Hood", "b": "Sherlock Holmes", "winrate_a": 17 },
+    { "a": "Robin Hood", "b": "T-Rex", "winrate_a": 12 },
+
+    { "a": "She-Hulk", "b": "Winter Soldier", "winrate_a": 68 },
+    { "a": "She-Hulk", "b": "Spider-Man", "winrate_a": 65 },
+    { "a": "She-Hulk", "b": "T-Rex", "winrate_a": 52 },
+    { "a": "She-Hulk", "b": "Sherlock Holmes", "winrate_a": 37 },
+
+    { "a": "Sherlock Holmes", "b": "Winter Soldier", "winrate_a": 83 },
+    { "a": "Sherlock Holmes", "b": "Yennefer & Triss", "winrate_a": 67 },
+    { "a": "Sherlock Holmes", "b": "Sinbad", "winrate_a": 56 },
+    { "a": "Sherlock Holmes", "b": "T-Rex", "winrate_a": 42 },
+    { "a": "Sherlock Holmes", "b": "Titania", "winrate_a": 38 },
+
+    { "a": "Sinbad", "b": "Winter Soldier", "winrate_a": 43 },
+    { "a": "Sinbad", "b": "T-Rex", "winrate_a": 40 },
+    { "a": "Sinbad", "b": "William Shakespeare", "winrate_a": 28 }
   ]
 }

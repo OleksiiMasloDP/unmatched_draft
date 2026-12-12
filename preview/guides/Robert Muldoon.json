@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    {
+      "image": "rending_shot.webp"
+    },
+    {
+      "image": "call_for_backup.webp"
+    },
+    {
+      "image": "they_should_all_be_destroyed.webp"
+    },
+    {
+      "image": "shoot_her.webp"
+    }
+  ],
+  "style": {
+    "en": "Ranged control / Traps / Exhaustion",
+    "ua": "Контроль на відстані / Пастки / Виснаження"
+  },
+  "features": {
+    "en": [
+      "A fragile ranged controller who makes opponents spend turns reaching him, then makes them start again",
+      "Places a trap at the start of each turn and draws a card whenever a trap returns to the box",
+      "Three ranged Ingen Workers form a screen in front of him",
+      "Rending Shot resets the chase by pushing enemies away or onto traps",
+      "They Should All Be Destroyed punishes opponents lingering beside traps"
+    ],
+    "ua": [
+      "Крихкий контролер на відстані, який змушує суперників витрачати ходи на наближення, а потім починати все спочатку",
+      "Ставить пастку на початку кожного ходу і бере карту щоразу, коли пастка повертається в коробку",
+      "Троє працівників Ingen із дальньою атакою утворюють перед ним ширму",
+      "Rending Shot перезапускає погоню, відштовхуючи суперників або на пастки",
+      "They Should All Be Destroyed карає суперників, що стоять біля пасток"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Ranged attacks and extra movement can bypass the screen and reach Muldoon",
+      "Opponents can harvest attack effects from his expendable workers",
+      "Too many trap draws can push him into exhaustion",
+      "Building a trap cluster over several turns advertises the plan",
+      "Muldoon himself is very fragile"
+    ],
+    "ua": [
+      "Атаки на відстані і додатковий рух можуть обійти ширму і дістатися Малдуна",
+      "Суперники можуть отримувати ефекти атак, б'ючи його одноразових працівників",
+      "Забагато добору від пасток може довести його до виснаження",
+      "Будування скупчення пасток протягом кількох ходів видає план",
+      "Сам Малдун дуже крихкий"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against straightforward melee fighters, make the chase cost them the game: drain defenses with Regroup and Rending Shot, rebuild with Call for Backup and pass with Remote Detonation when ahead on exhaustion",
+      "Punish opponents who stay beside traps with They Should All Be Destroyed, set up by Rending Shot or Call for Backup",
+      "Play Call for Backup when your screen needs rebuilding, even with one worker still alive",
+      "Judge Rending Shot by the resulting position, not the combat damage",
+      "Reserve I've Hunted Most Things That Can Hunt You for Muldoon when the opponent breaks through",
+      "Take scarce first-action windows for Shoot Her!, then retreat behind workers",
+      "Keep one Second Shot as a threat and boost it with Tactical Advance",
+      "Defend workers with Feint against attacks that would farm valuable effects",
+      "Attack with Regroup from workers to keep pressure while Muldoon stays sheltered",
+      "Hold Remote Detonation for an exhaustion pass or clustered 1-health sidekicks",
+      "Keep traps in reserve and avoid unnecessary draws"
+    ],
+    "ua": [
+      "Проти прямолінійних бійців ближнього бою робіть погоню програшною для них: виснажуйте захисти Regroup і Rending Shot, відновлюйтеся Call for Backup і пасуйте через Remote Detonation, коли ви попереду на виснаженні",
+      "Карайте суперників, що стоять біля пасток, через They Should All Be Destroyed, підготовлену Rending Shot або Call for Backup",
+      "Грайте Call for Backup, коли ширму треба відновити, навіть якщо один працівник ще живий",
+      "Оцінюйте Rending Shot за позицією після неї, а не за шкодою в бою",
+      "Бережіть I've Hunted Most Things That Can Hunt You для Малдуна, коли суперник прорветься",
+      "Використовуйте рідкісні нагоди для Shoot Her! першою дією, а потім ховайтеся за працівниками",
+      "Тримайте одну Second Shot як загрозу і бустіть її Tactical Advance",
+      "Захищайте працівників Feint проти атак, що отримують цінні ефекти",
+      "Атакуйте Regroup працівниками, щоб тиснути, поки Малдун у безпеці",
+      "Тримайте Remote Detonation для пасу на виснаженні або проти скупчення помічників з 1 здоров'ям",
+      "Тримайте пастки в запасі і уникайте зайвого добору"
+    ]
+  },
+  "matchups": {}
+}
