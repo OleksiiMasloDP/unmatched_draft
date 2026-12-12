@@ -63,6 +63,12 @@
       </div>
     </section>
 
+    <header class="home-chapter" data-reveal>
+      <span class="home-chapter-num">01</span>
+      <h2 class="home-chapter-title">{{ L.chapters.learn.title }}</h2>
+      <p class="home-chapter-text">{{ L.chapters.learn.text }}</p>
+    </header>
+
     <section class="home-section home-about">
       <h2 class="home-h2" data-reveal>{{ L.aboutTitle }}</h2>
       <p class="home-lead" data-reveal>{{ L.aboutText }}</p>
@@ -120,12 +126,6 @@
       </div>
       <p v-if="muHero" class="home-caption" data-reveal>{{ L.mu.note }}</p>
     </section>
-
-    <div class="home-ribbon" data-parallax aria-hidden="true">
-      <div class="home-ribbon-track">
-        <span v-for="n in 4" :key="n">{{ L.ribbon[0] }}</span>
-      </div>
-    </div>
 
     <section class="home-band home-tools">
       <div class="home-band-glow" data-parallax aria-hidden="true"></div>
@@ -314,69 +314,19 @@
       </div>
     </section>
 
-    <section class="home-section home-online is-flip">
-      <div class="on-text" data-reveal="left">
-        <span class="home-tag is-left">{{ L.online.tag }}</span>
-        <h2 class="home-h2 is-left">{{ L.online.title }}</h2>
-        <p class="home-lead is-left">{{ L.online.text }}</p>
-        <ul class="on-points">
-          <li v-for="(item, i) in L.online.points" :key="i">{{ item }}</li>
-        </ul>
-        <router-link :to="{ name: 'game' }" class="home-btn home-btn-primary">
-          {{ L.online.cta }}
-        </router-link>
+    <div class="home-ribbon" data-parallax aria-hidden="true">
+      <div class="home-ribbon-track">
+        <span v-for="n in 4" :key="n">{{ L.ribbon[0] }}</span>
       </div>
+    </div>
 
-      <div class="on-stage" data-reveal="right" data-parallax>
-        <div class="on-room">
-          <span>{{ L.online.room }}</span>
-          <div class="on-code">
-            <b
-              v-for="(ch, i) in onlineCode"
-              :key="i"
-              :class="{ on: onlineStep >= 1 }"
-              :style="{ '--i': i }"
-            >
-              {{ ch }}
-            </b>
-          </div>
-          <span class="on-copy" :class="{ on: onlineStep >= 1 }">
-            {{ L.online.copy }}
-          </span>
-        </div>
-        <div class="on-peers">
-          <div class="on-peer is-you" :class="{ on: onlineStep >= 1 }">
-            <i></i>
-            <span>{{ L.p1 }}</span>
-            <small>{{
-              onlineStep >= 1 ? L.online.ready : L.online.creating
-            }}</small>
-          </div>
-          <div class="on-link" :class="{ on: onlineStep >= 3 }">
-            <i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="on-peer is-foe" :class="{ on: onlineStep >= 2 }">
-            <i></i>
-            <span>{{ L.p2 }}</span>
-            <small>
-              {{
-                onlineStep >= 3
-                  ? L.online.connected
-                  : onlineStep >= 2
-                    ? L.online.joining
-                    : L.online.waiting
-              }}
-            </small>
-          </div>
-        </div>
-      </div>
-    </section>
+    <header class="home-chapter" data-reveal>
+      <span class="home-chapter-num">02</span>
+      <h2 class="home-chapter-title">{{ L.chapters.play.title }}</h2>
+      <p class="home-chapter-text">{{ L.chapters.play.text }}</p>
+    </header>
 
     <section class="home-section home-play">
-      <span class="home-tag" data-reveal>{{ L.play.tag }}</span>
-      <h2 class="home-h2" data-reveal>{{ L.play.title }}</h2>
-      <p class="home-lead" data-reveal>{{ L.play.text }}</p>
-
       <div class="hp-grid">
         <router-link
           v-for="(card, i) in playCards"
@@ -438,6 +388,76 @@
         </router-link>
       </div>
     </section>
+
+    <section class="home-section home-online">
+      <div class="on-text" data-reveal="left">
+        <span class="home-tag is-left">{{ L.online.tag }}</span>
+        <h2 class="home-h2 is-left">{{ L.online.title }}</h2>
+        <p class="home-lead is-left">{{ L.online.text }}</p>
+        <ul class="on-points">
+          <li v-for="(item, i) in L.online.points" :key="i">{{ item }}</li>
+        </ul>
+        <router-link :to="{ name: 'game' }" class="home-btn home-btn-primary">
+          {{ L.online.cta }}
+        </router-link>
+      </div>
+
+      <div class="on-stage" data-reveal="right" data-parallax>
+        <div class="on-room">
+          <span>{{ L.online.room }}</span>
+          <div class="on-code">
+            <b
+              v-for="(ch, i) in onlineCode"
+              :key="i"
+              :class="{ on: onlineStep >= 1 }"
+              :style="{ '--i': i }"
+            >
+              {{ ch }}
+            </b>
+          </div>
+          <span class="on-copy" :class="{ on: onlineStep >= 1 }">
+            {{ L.online.copy }}
+          </span>
+        </div>
+        <div class="on-peers">
+          <div class="on-peer is-you" :class="{ on: onlineStep >= 1 }">
+            <i></i>
+            <span>{{ L.p1 }}</span>
+            <small>{{
+              onlineStep >= 1 ? L.online.ready : L.online.creating
+            }}</small>
+          </div>
+          <div class="on-link" :class="{ on: onlineStep >= 3 }">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="on-peer is-foe" :class="{ on: onlineStep >= 2 }">
+            <i></i>
+            <span>{{ L.p2 }}</span>
+            <small>
+              {{
+                onlineStep >= 3
+                  ? L.online.connected
+                  : onlineStep >= 2
+                    ? L.online.joining
+                    : L.online.waiting
+              }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="home-ribbon is-reverse" data-parallax aria-hidden="true">
+      <div class="home-ribbon-track">
+        <span v-for="n in 4" :key="n">{{ L.ribbon[1] }}</span>
+      </div>
+    </div>
+
+    <header class="home-chapter" data-reveal>
+      <span class="home-chapter-num">03</span>
+      <h2 class="home-chapter-title">{{ L.chapters.fun.title }}</h2>
+      <p class="home-chapter-text">{{ L.chapters.fun.text }}</p>
+    </header>
 
     <section class="home-band home-packs">
       <div class="home-band-glow is-red" data-parallax aria-hidden="true"></div>
@@ -519,12 +539,6 @@
         </div>
       </div>
     </section>
-
-    <div class="home-ribbon is-reverse" data-parallax aria-hidden="true">
-      <div class="home-ribbon-track">
-        <span v-for="n in 4" :key="n">{{ L.ribbon[1] }}</span>
-      </div>
-    </div>
 
     <section class="home-band home-rogue">
       <div
@@ -728,6 +742,20 @@ const dict = {
     },
     p1: "Player 1",
     p2: "Player 2",
+    chapters: {
+      learn: {
+        title: "Get better",
+        text: "Stats, guides and matchups that help you read every game.",
+      },
+      play: {
+        title: "Play",
+        text: "Ranked or training: online, on one screen or against a bot.",
+      },
+      fun: {
+        title: "Have fun",
+        text: "Custom modes for when you want something new.",
+      },
+    },
     aboutTitle: "What is this?",
     aboutText:
       "Unmatched Draftsim is a fan-made platform that helps you play better and grow in your favorite game. For tournament formats there is a draft simulator with Elo ratings and matchup stats, and for every game there are guides to heroes, maps and matchups, plus a place to practice it all against a bot or a live opponent.",
@@ -775,9 +803,6 @@ const dict = {
       },
     },
     play: {
-      tag: "Play",
-      title: "Ranked or just for fun",
-      text: "Every mode runs on the same game engine: a bot, one screen or a player online.",
       ranked: {
         kicker: "Ranked",
         title: "Ranked match",
@@ -817,12 +842,12 @@ const dict = {
     },
     online: {
       tag: "Online",
-      title: "Play with a friend online",
-      text: "Create a room, send the code or the link — and your friend joins from any device.",
+      title: "Online, on one screen or vs a bot",
+      text: "Create a room and send the code or the link — your friend joins from any device. Or share one screen, or take on the bot.",
       points: [
         "Room code or a direct link",
         "See who is online and send a challenge",
-        "Drafts and games stay in sync",
+        "One screen for two or a game against the bot",
       ],
       cta: "Open the game",
       room: "Room code",
@@ -903,6 +928,20 @@ const dict = {
     },
     p1: "Гравець 1",
     p2: "Гравець 2",
+    chapters: {
+      learn: {
+        title: "Ставай кращим",
+        text: "Статистика, гайди й матчапи, які допомагають читати кожну партію.",
+      },
+      play: {
+        title: "Грай",
+        text: "Рейтинг чи тренування: онлайн, на одному екрані або проти бота.",
+      },
+      fun: {
+        title: "Розважайся",
+        text: "Кастомні режими, коли хочеться чогось нового.",
+      },
+    },
     aboutTitle: "Що це?",
     aboutText:
       "Unmatched Draftsim — фанатська платформа, яка допомагає грати краще й розвиватися в улюбленій грі. Для турнірних форматів є симулятор драфту з рейтингом Elo та статистикою матчапів, а для будь-якої гри — гайди по героях, мапах і матчапах і місце, де все це можна відточити проти бота чи живого суперника.",
@@ -950,9 +989,6 @@ const dict = {
       },
     },
     play: {
-      tag: "Гра",
-      title: "У рейтинг або для себе",
-      text: "Усі режими працюють на одному рушії гри: бот, один екран або гравець онлайн.",
       ranked: {
         kicker: "Рейтинг",
         title: "Рейтинговий матч",
@@ -992,12 +1028,12 @@ const dict = {
     },
     online: {
       tag: "Онлайн",
-      title: "Грайте з другом онлайн",
-      text: "Створіть кімнату, надішліть код або посилання — і друг приєднається з будь-якого пристрою.",
+      title: "Онлайн, на одному екрані або з ботом",
+      text: "Створіть кімнату й надішліть код або посилання — друг приєднається з будь-якого пристрою. Або грайте вдвох на одному екрані чи проти бота.",
       points: [
         "Код кімнати або пряме посилання",
         "Дивіться, хто онлайн, і кидайте виклик",
-        "Драфт і гра синхронізуються",
+        "Один екран на двох або гра проти бота",
       ],
       cta: "Відкрити гру",
       room: "Код кімнати",
@@ -1961,7 +1997,6 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
-  margin-top: 32px;
 }
 .hp-card {
   display: flex;
@@ -2463,6 +2498,55 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 0 16px;
 }
+.home-chapter {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 96px 16px 0;
+  text-align: center;
+}
+.home-ribbon + .home-chapter {
+  padding-top: 40px;
+}
+.home-chapter-num {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-dim, #94a3b8);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+.home-chapter-title {
+  margin: 0;
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    90deg,
+    var(--color-player, #4f7cff),
+    #c084fc 50%,
+    var(--color-opponent, #ff4f6d)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.home-chapter-text {
+  max-width: 560px;
+  margin: 14px auto 0;
+  color: var(--text-muted, #cbd5e1);
+  font-size: 1.05rem;
+}
+.home-chapter + .home-section {
+  padding-top: 40px;
+}
+.home-chapter + .home-band {
+  margin-top: 8px;
+}
+.home-band + .home-band {
+  margin-top: 0;
+}
 .home-band {
   position: relative;
   margin-top: 72px;
@@ -2587,14 +2671,16 @@ onBeforeUnmount(() => {
   letter-spacing: 0.02em;
   color: transparent;
   -webkit-text-stroke: 2px rgba(var(--color-player-rgb, 79, 124, 255), 0.45);
-  transform: translateX(calc(-10% + var(--p, 0) * -22%));
+  transform: translateX(calc(-20% + var(--p, 0) * 12%));
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 .home-ribbon.is-reverse .home-ribbon-track {
   -webkit-text-stroke-color: rgba(
     var(--color-opponent-rgb, 255, 79, 109),
     0.45
   );
-  transform: translateX(calc(-45% + var(--p, 0) * 22%));
+  transform: translateX(calc(-40% + var(--p, 0) * 12%));
 }
 
 /* matchups */
