@@ -7810,17 +7810,41 @@ function onResultAction() {
   filter: grayscale(1);
 }
 
-@media (max-width: 767px) {
-  .game-sidekick.game-kids {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 2px;
-  }
+.game-sidekick.game-kids {
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 10px;
+  row-gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  text-align: center;
+}
 
-  .game-kids .game-sidekick-name {
-    flex-basis: 100%;
-    text-align: center;
-  }
+.game-kids .game-sidekick-name,
+.game-kids .game-kid-attack,
+.game-kids .game-kid-icon {
+  flex-basis: 100%;
+}
+
+.game-kids .game-sidekick-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-kids .game-kid-attack {
+  justify-content: center;
+}
+
+.game-kids .game-kid-icon {
+  flex-basis: auto;
+  margin: 0 calc(50% - 13px);
+}
+
+.game-kids .game-sidekick-hp {
+  white-space: nowrap;
 }
 
 .game-ruse-token {
