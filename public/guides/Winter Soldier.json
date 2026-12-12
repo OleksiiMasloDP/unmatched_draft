@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "complete_the_mission.webp"
+    },
+    {
+      "image": "reprogram.webp"
+    },
+    {
+      "image": "bionic_arm.webp"
+    },
+    {
+      "image": "without_remorse.webp"
+    }
+  ],
+  "style": {
+    "en": "Heavy ranged / Recycling / Uncancelable",
+    "ua": "Важкі атаки на відстані / Повернення карт / Без скасувань"
+  },
+  "features": {
+    "en": [
+      "Pressures opponents with heavy ranged attacks, then either finishes the race or retreats into recycling",
+      "Effects on Winter Soldier's cards cannot be cancelled",
+      "Reprogram recycles the cards he actually needs",
+      "Complete the Mission blocks big attacks and can reflect damage",
+      "Bionic Arm punishes melee opponents who come adjacent"
+    ],
+    "ua": [
+      "Тисне важкими атаками на відстані, а потім або завершує гонку, або переходить до повернення карт",
+      "Ефекти карт Зимового Солдата не можна скасувати",
+      "Reprogram повертає карти, які йому справді потрібні",
+      "Complete the Mission блокує великі атаки і може віддзеркалювати шкоду",
+      "Bionic Arm карає бійців ближнього бою, що підходять впритул"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Relentless fast attackers deny him time to improve his deck",
+      "Being pinned leaves him facing repeated attacks",
+      "Forced discards can strand every Reprogram",
+      "Programmed to Kill and Marksman are weak attacks",
+      "Statistically weak against many heroes"
+    ],
+    "ua": [
+      "Безупинні швидкі суперники не дають часу покращити колоду",
+      "Затискання залишає його під повторними атаками",
+      "Примусове скидання може позбавити всіх Reprogram",
+      "Programmed to Kill і Marksman — слабкі атаки",
+      "За статистикою слабкий проти багатьох героїв"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against opponents without healing or strong defenses, win the damage race with Without Remorse, adjacent Bionic Arm attacks and Complete the Mission",
+      "Against slow value decks, pressure early, then retreat and use Reprogram to draw the attacks and defenses you need",
+      "Hold Complete the Mission for serious attacks and boost it with Programmed to Kill first",
+      "Always return another Reprogram, and leave spent Programmed to Kill copies behind",
+      "Let melee opponents come adjacent for Bionic Arm; open with A Boy Named Bucky for two Bionic Arm attacks",
+      "Lead with Without Remorse before Bionic Arm when attacking twice",
+      "Defend with Reflex Memories when preventing damage outweighs keeping your remaining cards",
+      "Keep Manipulation for when your hand dwindles, ideally after A Boy Named Bucky",
+      "Use Born in the Barracks against recognizable low bait attacks",
+      "Prioritize Wily Fighting against crowds of 1-health sidekicks",
+      "Treat Programmed to Kill as boost material"
+    ],
+    "ua": [
+      "Проти суперників без лікування чи сильних захистів вигравайте гонку шкоди через Without Remorse, атаки Bionic Arm впритул і Complete the Mission",
+      "Проти повільних колод на цінності тисніть на початку, потім відступайте і через Reprogram добирайте потрібні атаки й захисти",
+      "Тримайте Complete the Mission проти серйозних атак і бустіть її спершу Programmed to Kill",
+      "Завжди повертайте ще одну Reprogram і не повертайте витрачені Programmed to Kill",
+      "Дозвольте бійцям ближнього бою підійти під Bionic Arm; починайте з A Boy Named Bucky для двох атак Bionic Arm",
+      "Починайте з Without Remorse перед Bionic Arm, коли атакуєте двічі",
+      "Захищайтеся Reflex Memories, коли запобігти шкоді важливіше, ніж зберегти решту карт",
+      "Тримайте Manipulation на час, коли рука тоншає, ідеально після A Boy Named Bucky",
+      "Використовуйте Born in the Barracks проти явних слабких атак-приманок",
+      "Пріоритезуйте Wily Fighting проти натовпу помічників з 1 здоров'ям",
+      "Вважайте Programmed to Kill картою для бусту"
+    ]
+  },
+  "matchups": {}
+}

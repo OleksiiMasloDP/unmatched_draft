@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    {
+      "image": "with_great_power.webp"
+    },
+    {
+      "image": "swinging_kick.webp"
+    },
+    {
+      "image": "web_shooters.webp"
+    },
+    {
+      "image": "wall_crawler.webp"
+    }
+  ],
+  "style": {
+    "en": "Mobile melee / Waves / Defensive reads",
+    "ua": "Мобільний ближній бій / Хвилі атак / Читання захисту"
+  },
+  "features": {
+    "en": [
+      "A mobile melee fighter who spends cards on an attack wave, separates and rebuilds before committing again",
+      "Spidey-Sense: opponents must tell him the printed value of their attack before he picks a defense",
+      "With Great Power and Swinging Kick make a strong two-attack turn",
+      "Web Shooters protects him from the one huge hit",
+      "Wall Crawler and Thwip! give him plenty of repositioning"
+    ],
+    "ua": [
+      "Мобільний боєць ближнього бою, який витрачає карти на хвилю атак, відходить і відновлюється перед наступною",
+      "Spidey-Sense: суперник мусить назвати друковане значення своєї атаки, перш ніж він обере захист",
+      "With Great Power і Swinging Kick дають сильний хід із двома атаками",
+      "Web Shooters захищає його від одного величезного удару",
+      "Wall Crawler і Thwip! дають багато можливостей для переміщення"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "A small printed number can hide a large attack boosted during combat",
+      "Aggression can empty the wrong part of his hand",
+      "Knowing an attack's value does not stop its effects",
+      "Few cancels",
+      "Statistically weak against many heroes"
+    ],
+    "ua": [
+      "Мале друковане значення може приховувати велику атаку, посилену в бою",
+      "Агресія може спустошити не ту частину руки",
+      "Знання значення атаки не зупиняє її ефектів",
+      "Мало скасувань",
+      "За статистикою слабкий проти багатьох героїв"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who must approach, hit, separate and reload: move in with Momentous Shift, finish with Swinging Kick or Thwip!, refill with Spider-Sense Tingling! or Disarming Shot",
+      "When an opponent ends adjacent, open with With Great Power and use Swinging Kick to keep the second attack available",
+      "Reserve Web Shooters for the huge attack, including ones whose small printed number hides a big increase",
+      "Defend a ranged opponent's last-action attack with Wall Crawler and land adjacent",
+      "Choose Counter-Attack over Spider-Sense Tingling! when winning the health race matters more than refilling",
+      "Attack 1-health sidekicks with Disarming Shot to rebuild your hand",
+      "End a wave with Thwip! against melee opponents whose defenses you can beat",
+      "Defend with Right in the Face! against draw-driven aggression",
+      "Use Friendly Neighborhood Spider-Man to heal and reposition",
+      "Defend modest melee attacks with Snark",
+      "Before spending another versatile card on offense, check that your remaining blocks cover the retaliation"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, яким треба підходити, бийте, відходьте і перезаряджайтеся: заходьте з Momentous Shift, завершуйте Swinging Kick або Thwip!, поповнюйте руку Spider-Sense Tingling! чи Disarming Shot",
+      "Коли суперник закінчує хід поруч, починайте з With Great Power і використовуйте Swinging Kick, щоб друга атака лишалася можливою",
+      "Бережіть Web Shooters проти величезної атаки, включно з тими, де мале друковане значення приховує велике збільшення",
+      "Захищайтеся Wall Crawler від останньої атаки стрільця і приземляйтеся поруч",
+      "Обирайте Counter-Attack замість Spider-Sense Tingling!, коли гонка здоров'я важливіша за добір",
+      "Атакуйте помічників з 1 здоров'ям картою Disarming Shot, щоб відновити руку",
+      "Завершуйте хвилю Thwip! проти бійців ближнього бою, чиї захисти можете перемогти",
+      "Захищайтеся Right in the Face! від агресії, що тримається на доборі",
+      "Використовуйте Friendly Neighborhood Spider-Man, щоб лікуватися і змінювати позицію",
+      "Захищайтеся Snark від помірних атак ближнього бою",
+      "Перш ніж витратити ще одну універсальну карту на атаку, перевірте, чи решта захистів покриває відповідь"
+    ]
+  },
+  "matchups": {}
+}

@@ -5174,6 +5174,19 @@
 
     { "a": "Sinbad", "b": "Winter Soldier", "winrate_a": 43 },
     { "a": "Sinbad", "b": "T-Rex", "winrate_a": 40 },
-    { "a": "Sinbad", "b": "William Shakespeare", "winrate_a": 28 }
+    { "a": "Sinbad", "b": "William Shakespeare", "winrate_a": 28 },
+
+    { "a": "Spider-Man", "b": "Winter Soldier", "winrate_a": 53 },
+    { "a": "Spider-Man", "b": "T-Rex", "winrate_a": 33 },
+    { "a": "Spider-Man", "b": "Squirrel Girl", "winrate_a": 25 },
+
+    { "a": "T-Rex", "b": "Winter Soldier", "winrate_a": 90 },
+    { "a": "T-Rex", "b": "William Shakespeare", "winrate_a": 78 },
+    { "a": "T-Rex", "b": "Titania", "winrate_a": 40 },
+
+    { "a": "Titania", "b": "Winter Soldier", "winrate_a": 59 },
+    { "a": "Titania", "b": "William Shakespeare", "winrate_a": 55 },
+
+    { "a": "Winter Soldier", "b": "Yennefer & Triss", "winrate_a": 36 }
   ]
 }
