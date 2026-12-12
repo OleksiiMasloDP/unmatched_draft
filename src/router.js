@@ -74,8 +74,9 @@ const router = createRouter({
 router.afterEach((to) => {
   if (typeof window.gtag === "function") {
     const screen = String(to.name || "main");
-    window.gtag("config", "G-6BTH35KNGC", {
+    window.gtag("event", "page_view", {
       page_title: `Screen: ${screen}`,
+      page_location: location.origin + router.resolve(to).href,
       page_path: to.path,
     });
   }
