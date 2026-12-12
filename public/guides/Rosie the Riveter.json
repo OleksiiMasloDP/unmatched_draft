@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "d_day.webp"
+    },
+    {
+      "image": "full_metal.webp"
+    },
+    {
+      "image": "hasty_repairs.webp"
+    },
+    {
+      "image": "rapid_development.webp"
+    }
+  ],
+  "style": {
+    "en": "Upgrades / Late burst / Two fighters",
+    "ua": "Покращення / Пізній сплеск / Два бійці"
+  },
+  "features": {
+    "en": [
+      "An upgrade-driven fighter: she activates one of 4 mech suit upgrades each turn",
+      "When all 4 upgrades are active, they all reset at the end of the turn",
+      "D-Day into Full Metal is a strong late burst",
+      "Hasty Repairs, \"E\" Award and Rapid Development change the upgrade order",
+      "Wendy The Welder supports with her own attacks and schemes"
+    ],
+    "ua": [
+      "Бійчиня на покращеннях: щоходу вмикає одне з 4 покращень бойового костюма",
+      "Коли всі 4 покращення активні, вони вимикаються наприкінці ходу",
+      "D-Day разом із Full Metal — сильний пізній сплеск",
+      "Hasty Repairs, \"E\" Award і Rapid Development змінюють порядок покращень",
+      "Венді Зварювальниця підтримує власними атаками і схемами"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "A draw-first upgrade order can lead to fatigue in a long game",
+      "Her attacking upgrades can disappear right before the counterattack",
+      "Low starting defenses make big hits dangerous",
+      "Several schemes are dead once Wendy dies",
+      "Hard to play: upgrade timing must be planned ahead"
+    ],
+    "ua": [
+      "Порядок покращень із добором першим може призвести до виснаження в довгій грі",
+      "Атакувальні покращення можуть зникнути прямо перед контратакою",
+      "Низькі стартові захисти роблять великі удари небезпечними",
+      "Кілька схем стають мертвими, коли Венді гине",
+      "Складна в грі: момент покращень треба планувати наперед"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "For draw-led pressure, keep attacking with draw early and save D-Day for a late turn with Full Metal behind it",
+      "For a long fight against melee opponents, reorder toward damage and range with Hasty Repairs, \"E\" Award or Rapid Development",
+      "Plan your next defense before committing D-Day: the reset can strip your upgrades",
+      "Commit Full Metal to an upgraded attack rather than spending it early",
+      "Defend with Hasty Repairs when wounded and you want to move an active upgrade back in the queue",
+      "Save Technological Superiority for effects you must stop while enough upgrades are active",
+      "Play Rapid Development with Wendy alive before committing your attack",
+      "Use \"E\" Award with Momentous Shift to arrange both position and attack",
+      "Attack with We Can Do It! when one more activation improves your follow-up",
+      "Plan the landing space before attacking with Overrun",
+      "After Wendy falls, use her schemes as movement boosts"
+    ],
+    "ua": [
+      "Для тиску з добором атакуйте з ранньою перевагою в картах, а D-Day бережіть для пізнього ходу з Full Metal слідом",
+      "Для довгого бою проти бійців ближнього бою змінюйте порядок на шкоду й дальність через Hasty Repairs, \"E\" Award або Rapid Development",
+      "Плануйте наступний захист перед D-Day: скидання може забрати ваші покращення",
+      "Вкладайте Full Metal в атаку з покращеннями, а не витрачайте її рано",
+      "Захищайтеся Hasty Repairs, коли поранені і хочете відсунути активне покращення в черзі",
+      "Бережіть Technological Superiority для ефектів, які треба зупинити, поки активно достатньо покращень",
+      "Грайте Rapid Development, поки Венді жива, перед атакою",
+      "Використовуйте \"E\" Award разом із Momentous Shift, щоб підготувати і позицію, і атаку",
+      "Атакуйте We Can Do It!, коли ще одна активація посилить наступну атаку",
+      "Плануйте місце приземлення перед атакою Overrun",
+      "Після загибелі Венді використовуйте її схеми як бусти руху"
+    ]
+  },
+  "matchups": {}
+}
