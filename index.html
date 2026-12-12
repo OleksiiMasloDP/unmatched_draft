@@ -64,18 +64,22 @@
       }
     </style>
 
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-6BTH35KNGC"
-    ></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+      if (
+        location.hostname === "oleksiimaslodp.github.io" &&
+        !location.pathname.startsWith("/unmatched_draft/preview/")
+      ) {
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=G-6BTH35KNGC";
+        document.head.appendChild(tag);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag("js", new Date());
+        gtag("config", "G-6BTH35KNGC", { send_page_view: false });
       }
-      gtag("js", new Date());
-
-      gtag("config", "G-6BTH35KNGC");
     </script>
 
     <link
