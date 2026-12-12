@@ -11,7 +11,6 @@
           type="search"
           :placeholder="t('searchPlaceholder')"
         />
-        <span class="guide-count">{{ visibleGuideHeroes.length }}</span>
       </div>
       <div class="guide-hero-grid">
         <button
@@ -380,7 +379,8 @@ function openMatchupPopup(opp) {
   margin-bottom: 1.25rem;
 }
 .guide-search {
-  flex: 0 1 340px;
+  flex: 1;
+  width: 100%;
   padding: 10px 16px;
   border-radius: 12px;
   border: 1px solid var(--border-light);
@@ -391,16 +391,6 @@ function openMatchupPopup(opp) {
 }
 .guide-search:focus {
   border-color: rgba(var(--color-player-rgb), 0.6);
-}
-.guide-count {
-  min-width: 32px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(var(--color-player-rgb), 0.15);
-  color: var(--color-player);
-  font-weight: 800;
-  font-size: 13px;
-  text-align: center;
 }
 .guide-hero-grid {
   display: grid;
