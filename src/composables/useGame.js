@@ -8589,6 +8589,7 @@ export function useGame() {
     enraged,
     snapshot,
     stateView,
+    fighterNow: (player) => cur[player],
     restore,
     simulate,
     shuffleDecks,

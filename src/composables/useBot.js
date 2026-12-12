@@ -1033,6 +1033,17 @@ export function useBot(options = {}) {
     return distances(mine.space).get(theirs.space) ?? 9;
   };
   const SCHEME_GATES = {
+    "through-adversity": (bot) => {
+      if (!devilRules(bot) || weightsOf(bot).devilScheme === false) return true;
+      const mine = heroOf(bot);
+      if (!mine) return false;
+      const foes = fightersOf(other(bot));
+      if (!foes.some((item) => !item.isHero)) return true;
+      const close = foes.filter(
+        (item) => (distances(mine.space).get(item.space) ?? 9) <= 1,
+      );
+      return close.length >= 2 || foes.some((item) => item.hp <= 1);
+    },
     "party-wagon": (bot) => donatelloWagonOk(bot),
     "smoke-bomb": (bot) => donatelloSchemesInDiscard(bot) >= 3,
     "into-the-woods": () => false,
@@ -1202,10 +1213,49 @@ export function useBot(options = {}) {
     (foe.hp <= 4 ? 2 : 0) -
     foe.hp * 0.3;
 
+  const canCancel = (foe, bot) => {
+    if (!foe) return true;
+    const state = toRaw(game).players[other(bot)];
+    const ids = honest(bot)
+      ? [...(state.hand || []), ...(state.deck || [])]
+      : state.hand || [];
+    return ids
+      .map(getCard)
+      .some(
+        (card) =>
+          card &&
+          isDefenseCard(card) &&
+          /cancel/i.test(textOf(card)) &&
+          (card.kind === "any" ||
+            (foe.isHero ? card.kind === "hero" : card.kind === "sidekick")),
+      );
+  };
+
+  const devilRules = (bot) =>
+    game.players[bot]?.heroId === "daredevil" &&
+    weightsOf(bot).heroRules !== false &&
+    weightsOf(bot).devilRules !== false;
+
+  const devilTarget = (foe, bot) =>
+    devilRules(bot) &&
+    handOf(bot).some((card) => card.key === "devil-of-hell-s-kitchen") &&
+    !canCancel(foe, bot)
+      ? 3
+      : 0;
+
   const bestTarget = (options, bot) =>
     options.reduce((best, id) =>
-      targetScore(foeAt(id, bot)) > targetScore(foeAt(best, bot)) ? id : best,
+      targetScore(foeAt(id, bot)) + devilTarget(foeAt(id, bot), bot) >
+      targetScore(foeAt(best, bot)) + devilTarget(foeAt(best, bot), bot)
+        ? id
+        : best,
     );
+
+  const combatFoe = (bot) => {
+    const seat = other(bot);
+    const id = engine.fighterNow?.(seat) || game.combat?.fighters?.[seat];
+    return fightersOf(seat).find((item) => item.id === id) || lastTarget;
+  };
 
   const bestBy = (options, scoreOf) => {
     let best = options[0];
@@ -1719,6 +1769,23 @@ export function useBot(options = {}) {
         jeets[0]
       );
     }
+    if (
+      hero === "daredevil" &&
+      devilRules(bot) &&
+      weightsOf(bot).devilCard !== false
+    ) {
+      const devil = byKey("devil-of-hell-s-kitchen");
+      if (devil) {
+        const foe = combatFoe(bot);
+        if (!canCancel(foe, bot)) return devil;
+        const rest = options.filter((card) => card.id !== devil.id);
+        if (rest.length)
+          return rest.reduce((a, b) =>
+            (b.value ?? 0) > (a.value ?? 0) ? b : a,
+          );
+      }
+      return null;
+    }
     if (hero === "black-panther") {
       return (
         byKey("analyze-and-adjust") ||
@@ -2153,6 +2220,18 @@ export function useBot(options = {}) {
       if (handOf(bot).length < 2 && isDefenseCard(pick)) return [];
       return [pick.id];
     }
+    if (title === "promptBreather" && devilRules(bot)) {
+      const order = [
+        "devil-of-hell-s-kitchen",
+        "take-a-knee",
+        "son-of-a-boxer",
+        "grappling-hook",
+      ];
+      for (const key of order) {
+        const hit = options.filter((card) => card.key === key);
+        if (hit.length) return [hit[0].id];
+      }
+    }
     if (title === "promptInventiveBottom") {
       const spares = [...options].sort((a, b) => spare(a) - spare(b));
       return spares.length ? [spares[0].id] : [];
@@ -2336,10 +2415,32 @@ export function useBot(options = {}) {
     return hit <= 2 && hp - hit >= 6;
   };
 
+  const devilBlind = (bot) => {
+    const combat = game.combat;
+    if (!combat) return true;
+    const seat = other(bot);
+    const mineCard = getCard(combat.cardIds?.[bot]);
+    const theirCard = foeCombatCard(bot);
+    const mine = Math.max(mineCard?.value ?? 0, combat.values?.[bot] ?? 0);
+    const theirs = (theirCard?.value ?? 0) + (combat.boostTotal?.[seat] ?? 0);
+    if (combat.attacker === bot) {
+      const foe = combatFoe(bot);
+      const hit = mine - theirs;
+      if (hit <= 0) return true;
+      return Boolean(foe && foe.hp - hit <= 2);
+    }
+    const hit = theirs - mine;
+    if (hit <= 0) return false;
+    const me = heroOf(bot);
+    return hit >= 3 || Boolean(me && me.hp - hit <= 2);
+  };
+
   const answerConfirm = (prompt, bot) => {
     const hand = handOf(bot).length;
     switch (prompt.title) {
       case "promptBlindBoost":
+        if (devilRules(bot) && weightsOf(bot).devilBlind === true)
+          return devilBlind(bot);
         return !defenseBoostPointless(bot);
       case "promptHunger":
         return hand < 6 && (game.players[bot].deck || []).length > 1;
@@ -2518,6 +2619,12 @@ export function useBot(options = {}) {
       case "promptShapeshifter":
         return handOf(other(bot)).length >= 3 ? "value" : "action";
       case "promptBlindBoostTimes":
+        if (
+          devilRules(bot) &&
+          weightsOf(bot).devilBlind === true &&
+          !devilBlind(bot)
+        )
+          return "0";
         return defenseBoostPointless(bot)
           ? "0"
           : String(Math.max(...values.map(Number)));
