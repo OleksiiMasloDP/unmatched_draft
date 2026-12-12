@@ -1,6 +1,6 @@
 <template>
   <div class="pack-page container">
-    <div class="pack-title-row">
+    <div class="pack-title-row page-title-row">
       <h1 class="page-main-title">{{ t("packDraftTitle") }}</h1>
       <span class="pack-beta">{{ t("packBeta") }}</span>
     </div>

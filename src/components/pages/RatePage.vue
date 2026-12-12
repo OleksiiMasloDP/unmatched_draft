@@ -1,8 +1,8 @@
 <template>
   <div class="rt">
     <div class="rt-wrap">
-      <h1 class="rt-title">{{ L.title }}</h1>
-      <p class="rt-sub">{{ L.sub }}</p>
+      <h1 class="page-main-title">{{ L.title }}</h1>
+      <p class="page-subtitle">{{ L.sub }}</p>
       <div class="rt-stat">
         <span
           >{{ L.rated }}: <b>{{ ratedCount }}</b></span
@@ -291,14 +291,6 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   max-width: 640px;
   margin: 0 auto;
   text-align: center;
-}
-.rt-title {
-  font-size: 28px;
-  margin: 0 0 6px;
-}
-.rt-sub {
-  color: #94a3b8;
-  margin: 0 0 12px;
 }
 .rt-stat {
   display: flex;

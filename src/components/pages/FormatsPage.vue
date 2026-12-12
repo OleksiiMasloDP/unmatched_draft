@@ -2,15 +2,12 @@
   <div class="formats-page container">
     <h1 class="page-main-title">{{ t("formatsTitle") }}</h1>
 
-    <p class="engine-sub-desc engine-sub-desktop formats-note">
+    <p class="page-subtitle">
       {{ t("formatsStorageNote") }}
     </p>
 
     <div class="formats-toolbar">
-      <router-link
-        :to="{ name: 'format-new' }"
-        class="btn btn-primary btn-sm action-btn"
-      >
+      <router-link :to="{ name: 'format-new' }" class="ui-btn">
         + {{ t("formatsCreate") }}
       </router-link>
     </div>
@@ -39,7 +36,7 @@
           </button>
           <router-link
             :to="{ name: 'format-edit', params: { id: format.id } }"
-            class="btn btn-primary btn-sm action-btn"
+            class="ui-btn"
           >
             {{ t("formatsEdit") }}
           </router-link>
@@ -112,10 +109,6 @@ function mapsCount(format) {
 <style scoped>
 .formats-page {
   padding: 2rem 1rem;
-}
-
-.formats-note {
-  margin-bottom: 16px;
 }
 
 .formats-toolbar {

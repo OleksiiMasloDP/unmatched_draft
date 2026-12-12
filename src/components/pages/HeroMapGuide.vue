@@ -1,13 +1,13 @@
 <template>
   <div class="maps-page container">
+    <h1 class="page-main-title">
+      {{ t("heroMapGuide") }}
+    </h1>
     <Disclaimer
       title-key="mapDisclaimerTitle"
       text-key="mapDisclaimerText"
       storage-key="disclaimer_maps_dismissed"
     />
-    <h1 class="page-main-title">
-      {{ t("heroMapGuide") }}
-    </h1>
 
     <div class="top-wrap">
       <div class="hero-filter-section">

@@ -1,8 +1,8 @@
 <template>
   <div class="bt">
     <div class="bt-wrap">
-      <h1 class="bt-title">{{ L.title }}</h1>
-      <p class="bt-sub">{{ L.sub }}</p>
+      <h1 class="page-main-title">{{ L.title }}</h1>
+      <p class="page-subtitle">{{ L.sub }}</p>
 
       <div class="bt-level">
         <span class="bt-badge">{{ L.level }} {{ level }}</span>
@@ -747,15 +747,6 @@ onUnmounted(() => window.removeEventListener("keydown", onKey));
   max-width: 560px;
   margin: 0 auto;
   text-align: center;
-}
-.bt-title {
-  font-size: 28px;
-  margin: 0 0 6px;
-}
-.bt-sub {
-  color: #94a3b8;
-  margin: 0 0 16px;
-  font-size: 14px;
 }
 .bt-level {
   display: flex;

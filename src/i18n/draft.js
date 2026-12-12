@@ -62,6 +62,7 @@ export const draftText = {
       'Map suitability also heavily depends on the specific matchup. Note that a "Neutral" status often simply means there is not enough data for that hero on this map. Focus primarily on clear "Favored" or "Disfavored" indicators.',
     closeBtn: "Got it",
     matchupsTitle: "Hero Matchups",
+    matchupOpenGuide: "Hero guide",
     matchupsDesc:
       "Select heroes manually to analyze their head-to-head win rate and find the best maps for the duel, or use the generator to instantly create a balanced matchup based on your own board game collection.",
     matchupGenerateBtn: "Generate Balanced Matchup",
@@ -169,6 +170,7 @@ export const draftText = {
       "Придатність карти залежить і від конкретного матчапу. Також враховуйте, що статус «Нейтральна» у багатьох героїв означає брак даних для аналізу. Краще орієнтуйтеся на чіткі маркери «Підходить» або «Не підходить».",
     closeBtn: "Зрозуміло",
     matchupsTitle: "Матчапи героїв",
+    matchupOpenGuide: "Гайд героя",
     matchupsDesc:
       "Обирайте героїв вручну, щоб проаналізувати їхній вінрейт та знайти найкращі карти для дуелі, або використовуйте генератор, щоб миттєво створити рівний матчап на основі вашої колекції настільних ігор.",
     matchupGenerateBtn: "Згенерувати рівний матчап",

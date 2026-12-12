@@ -5,10 +5,10 @@
 
     <div class="generator-panel">
       <div class="generator-actions">
-        <button class="btn-generate" @click="generateBalancedMatchup">
+        <button class="ui-btn" @click="generateBalancedMatchup">
           <AppIcon name="rolling-dices" /> {{ t("matchupGenerateBtn") }}
         </button>
-        <button class="btn-collection-toggle" @click="collectionToggle">
+        <button class="ui-btn ui-btn-ghost" @click="collectionToggle">
           {{
             showCollectionOptions
               ? t("matchupHideCollection")
@@ -107,6 +107,15 @@
             </div>
           </template>
         </CharacterSlot>
+        <a
+          v-if="charA && charB && guideHref(charA)"
+          :href="guideHref(charA)"
+          target="_blank"
+          rel="noopener"
+          class="ui-btn ui-btn-ghost ui-btn-sm"
+        >
+          <AppIcon name="book-pile" /> {{ t("matchupOpenGuide") }}
+        </a>
       </div>
 
       <div class="vs-divider">VS</div>
@@ -138,6 +147,15 @@
             </div>
           </template>
         </CharacterSlot>
+        <a
+          v-if="charA && charB && guideHref(charB)"
+          :href="guideHref(charB)"
+          target="_blank"
+          rel="noopener"
+          class="ui-btn ui-btn-ghost ui-btn-sm"
+        >
+          <AppIcon name="book-pile" /> {{ t("matchupOpenGuide") }}
+        </a>
       </div>
     </div>
 
@@ -251,7 +269,8 @@
 
 <script setup>
 import AppIcon from "../AppIcon.vue";
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useDraftState } from "../../composables/useDraftState.js";
 import Disclaimer from "../Disclaimer.vue";
 import MapCard from "../MapCard.vue";
@@ -273,6 +292,27 @@ const {
 
 const charA = ref(null);
 const charB = ref(null);
+const router = useRouter();
+const route = useRoute();
+const guideIndex = ref([]);
+
+onMounted(async () => {
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}guides/index.json`);
+    guideIndex.value = await res.json();
+  } catch {
+    guideIndex.value = [];
+  }
+});
+
+function guideHref(char) {
+  if (!char || !guideIndex.value.includes(char.name)) return null;
+  return router.resolve({
+    name: "guide",
+    params: { lng: route.params.lng || "" },
+    query: { hero: char.id },
+  }).href;
+}
 
 const pickerOpen = ref(false);
 const pickerTarget = ref(null);
@@ -519,13 +559,6 @@ function resetCollectionFilter() {
   padding: 2rem 1rem;
 }
 
-.page-subtitle {
-  color: var(--text-muted);
-  opacity: 0.8;
-  font-size: 14px;
-  margin-bottom: 2rem;
-}
-
 .vs-picker {
   display: flex;
   align-items: flex-start;
@@ -710,41 +743,6 @@ function resetCollectionFilter() {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-
-.btn-generate {
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: none;
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--text-white);
-  cursor: pointer;
-  background: var(--color-player);
-  box-shadow: 0 6px 18px rgba(var(--color-player-rgb), 0.35);
-  transition: all 0.2s ease;
-}
-
-.btn-generate:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(var(--color-player-rgb), 0.5);
-}
-
-.btn-collection-toggle {
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--text-muted);
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.04);
-  transition: all 0.2s ease;
-}
-
-.btn-collection-toggle:hover {
-  border-color: rgba(var(--color-player-rgb), 0.6);
-  color: var(--text-white);
 }
 
 .btn-reset-filter {

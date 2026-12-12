@@ -138,7 +138,7 @@
       </template>
 
       <template v-else-if="variant === 11">
-        <ul class="pn-rows">
+        <ul class="pn-rows pn-rows-grid">
           <li v-for="row in C.rows" :key="row[1]">
             <span class="pn-ico"
               ><RogueIcon :name="row[0]" metal="gold" size="26px"
@@ -162,9 +162,14 @@
       </template>
     </div>
 
-    <div v-if="variant === 11" class="pn-foot">
-      <img :src="hero" alt="" />
-      <div class="pn-bubble">{{ C.quote }}</div>
+    <div v-if="variant === 11" class="pn-league">
+      <span class="pn-league-ico">
+        <RogueIcon name="shakingHands" metal="gold" size="28px" />
+      </span>
+      <span>
+        <strong>{{ C.leagueTitle }}</strong>
+        <small>{{ C.leagueText }}</small>
+      </span>
     </div>
   </div>
 </template>
@@ -190,23 +195,39 @@ const dict = {
   ua: {
     11: {
       titleA: "Ваші",
-      words: ["драфти", "формати", "колоди", "забіги"],
-      lead: "Один безкоштовний акаунт зберігає прогрес і синхронізує його між телефоном і комп'ютером.",
+      words: ["рейтинг", "драфти", "колоди", "забіги"],
+      lead: "Безкоштовний акаунт відкриває рейтингові матчі, профіль гравця й синхронізацію між телефоном і комп'ютером.",
       rows: [
         [
-          "lockedChest",
-          "Хмарна синхронізація",
-          "Драфти, формати, колоди й забіги Роуглайку на будь-якому пристрої",
+          "laurels",
+          "Рейтингові матчі",
+          "Elo, калібрування, щомісячні сезони й таблиця лідерів",
+        ],
+        [
+          "crossedSwords",
+          "Гравці онлайн",
+          "Бачте, хто зараз на сайті, і кидайте виклик",
         ],
         [
           "scrollUnfurled",
           "Статистика та історія",
-          "Історія ваших партій і статистика по героях",
+          "Історія партій і статистика по кожному герою",
+        ],
+        [
+          "pentacle",
+          "Профіль і рівні",
+          "Досвід, рівні, титули, рамки й ефекти карт",
         ],
         ["trophy", "Ачивки", "Нагороди за забіги, героїв і серії перемог"],
+        [
+          "lockedChest",
+          "Хмарна синхронізація",
+          "Драфти, формати, колоди й забіги на будь-якому пристрої",
+        ],
       ],
-      quote:
-        "Я пройшов сім подорожей, але свій забіг у Роуглайку з телефона вперше загубив. Не повторюйте моєї помилки: зробіть акаунт!",
+      leagueTitle: "Статистика з UM League",
+      leagueText:
+        "Вставте посилання на свій профіль у Tabletop League, і ми підтягнемо вашу статистику по героях.",
     },
     1: {
       title: "Ваші драфти скрізь",
@@ -344,23 +365,39 @@ const dict = {
   en: {
     11: {
       titleA: "Your",
-      words: ["drafts", "formats", "decks", "runs"],
-      lead: "One free account keeps your progress safe and in sync between phone and computer.",
+      words: ["rating", "drafts", "decks", "runs"],
+      lead: "A free account unlocks ranked matches, a player profile and sync between phone and computer.",
       rows: [
         [
-          "lockedChest",
-          "Cloud sync",
-          "Drafts, formats, decks and roguelike runs on any device",
+          "laurels",
+          "Ranked matches",
+          "Elo, calibration, monthly seasons and a leaderboard",
+        ],
+        [
+          "crossedSwords",
+          "Players online",
+          "See who is on the site right now and challenge them",
         ],
         [
           "scrollUnfurled",
           "Stats and history",
-          "Your match history and per-hero statistics",
+          "Your match history and stats for every hero",
+        ],
+        [
+          "pentacle",
+          "Profile and levels",
+          "XP, levels, titles, card frames and effects",
         ],
         ["trophy", "Achievements", "Rewards for runs, heroes and win streaks"],
+        [
+          "lockedChest",
+          "Cloud sync",
+          "Drafts, formats, decks and runs on any device",
+        ],
       ],
-      quote:
-        "I survived seven voyages, yet I once lost a roguelike run on my phone. Don't repeat my mistake: make an account!",
+      leagueTitle: "UM League stats",
+      leagueText:
+        "Paste a link to your Tabletop League profile and we pull in your per-hero stats.",
     },
     1: {
       title: "Your drafts, everywhere",
@@ -971,6 +1008,37 @@ small {
   font-size: 0.78rem;
 }
 
+.pn-rows-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.pn-rows-grid .pn-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.pn-league {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 14px;
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.pn-league-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(250, 204, 21, 0.14);
+}
+
 .pn-foot {
   display: flex;
   align-items: flex-end;
@@ -1009,6 +1077,9 @@ small {
 }
 
 @media (max-width: 820px) {
+  .pn-rows-grid {
+    grid-template-columns: 1fr;
+  }
   .pn-foot {
     display: none;
   }

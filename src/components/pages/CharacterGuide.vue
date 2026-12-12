@@ -29,7 +29,7 @@
     </div>
 
     <div v-else class="guide-body">
-      <button class="guide-back-btn" @click="selectedChar = null">
+      <button class="guide-back-btn" @click="backToList">
         ← {{ t("guideAllGuides") }}
       </button>
 
@@ -225,7 +225,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useDraftState } from "../../composables/useDraftState";
 
 const { t, getAllCharacters, getWinrate, lang } = useDraftState();
@@ -249,25 +250,44 @@ const guideCache = ref({});
 const guideLoading = ref(false);
 
 const selectedChar = ref(null);
+const route = useRoute();
+const router = useRouter();
 const activeTab = ref("general");
 const guideSearch = ref("");
 const matchupPopupOpponent = ref(null);
 
 onMounted(async () => {
   try {
-    const res = await fetch("guides/index.json");
+    const res = await fetch(`${import.meta.env.BASE_URL}guides/index.json`);
     guideIndex.value = await res.json();
   } catch (e) {
     guideIndex.value = [];
   }
+  openFromQuery();
 });
+
+watch(() => getAllCharacters().length, openFromQuery);
+
+function openFromQuery() {
+  const heroId = route.query.hero;
+  if (!heroId || selectedChar.value) return;
+  const char = getAllCharacters().find((c) => String(c.id) === String(heroId));
+  if (char && guideIndex.value.includes(char.name)) selectMainCharacter(char);
+}
+
+function backToList() {
+  selectedChar.value = null;
+  if (route.query.hero) router.replace({ query: {} });
+}
 
 async function loadGuide(characterName) {
   if (guideCache.value[characterName]) return;
 
   guideLoading.value = true;
   try {
-    const res = await fetch(`guides/${encodeURIComponent(characterName)}.json`);
+    const res = await fetch(
+      `${import.meta.env.BASE_URL}guides/${encodeURIComponent(characterName)}.json`,
+    );
     guideCache.value[characterName] = await res.json();
   } catch (e) {
     guideCache.value[characterName] = EMPTY_GUIDE;
@@ -356,18 +376,6 @@ function openMatchupPopup(opp) {
 <style scoped>
 .guide-page {
   padding: 2rem 1rem;
-}
-.page-main-title {
-  font-size: 2.8rem;
-  font-weight: 800;
-  color: var(--text-white);
-  text-transform: uppercase;
-  letter-spacing: -0.5px;
-}
-.page-subtitle {
-  color: var(--text-dim);
-  font-size: 17px;
-  margin-bottom: 2rem;
 }
 .guide-list {
   margin-bottom: 2rem;
@@ -920,9 +928,6 @@ function openMatchupPopup(opp) {
   .matchup-modal-image {
     width: 100%;
     height: 200px;
-  }
-  .page-main-title {
-    font-size: 2.2rem;
   }
 }
 </style>

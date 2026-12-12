@@ -593,6 +593,7 @@ onMounted(() => {
 
 .ap-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -815,7 +816,7 @@ onMounted(() => {
     padding: 48px 12px 40px;
   }
   .ap-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     border-radius: 22px;
   }
   .ap-brand {

@@ -12,7 +12,7 @@
       :style="{ '--lvl': level.accent, '--lvl-glow': level.glow }"
       ref="root"
     >
-      <div class="rogue-title-row">
+      <div class="rogue-title-row page-title-row">
         <h1 class="page-main-title">{{ t("rogueTitle") }}</h1>
         <span class="rogue-beta">{{ t("rogueBeta") }}</span>
         <button

@@ -1,8 +1,8 @@
 <template>
   <div class="pl">
-    <div class="pl-wrap">
-      <h1 class="pl-title">{{ L.title }}</h1>
-      <p class="pl-sub">{{ L.sub }}</p>
+    <div class="pl-wrap container">
+      <h1 class="page-main-title">{{ L.title }}</h1>
+      <p class="page-subtitle">{{ L.sub }}</p>
 
       <div class="pl-match">
         <button type="button" class="pl-main is-ranked" @click="playRanked">
@@ -69,11 +69,7 @@
         </button>
       </div>
 
-      <div class="pl-month">
-        <MonthPool />
-      </div>
-
-      <h2 class="pl-h2">{{ L.modes }}</h2>
+      <h2 class="page-section-title">{{ L.modes }}</h2>
       <div class="pl-modes">
         <router-link
           v-for="mode in modes"
@@ -138,7 +134,6 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
-import MonthPool from "../MonthPool.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { setRankedPref, useOnline } from "../../composables/useOnline";
 import { openAuth, user } from "../../cloud/useAuth";
@@ -304,32 +299,12 @@ const modes = computed(() => [
 <style scoped>
 .pl {
   min-height: 100vh;
-  padding: 80px 16px 60px;
-  color: var(--fg);
-  background:
-    radial-gradient(
-      900px 400px at 50% -80px,
-      rgba(59, 107, 255, 0.28),
-      transparent
-    ),
-    #0b0f19;
+  padding: 0 0 60px;
+  color: var(--text-main);
 }
 
 .pl-wrap {
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.pl-title {
-  margin: 0;
-  font-size: 2.2rem;
-  font-weight: 900;
-  color: #fff;
-}
-
-.pl-sub {
-  margin: 6px 0 22px;
-  color: var(--mut);
+  padding: 2rem 1rem;
 }
 
 .pl-match {
@@ -433,7 +408,7 @@ const modes = computed(() => [
 }
 
 .pl-kicker.is-silver {
-  color: #cbd5e1;
+  color: var(--text-muted);
 }
 
 .pl-btn.is-gold {
@@ -504,13 +479,13 @@ const modes = computed(() => [
   margin: 0;
   font-size: 2rem;
   font-weight: 900;
-  color: #fff;
+  color: var(--text-white);
 }
 
 .pl-main-body p,
 .pl-mode-body p {
   margin: 0;
-  color: var(--mut);
+  color: var(--text-dim);
   line-height: 1.5;
 }
 
@@ -535,23 +510,11 @@ const modes = computed(() => [
 .pl-btn {
   margin-top: auto;
   padding: 10px 18px;
-  border-radius: 12px;
-  background: #3b6bff;
-  color: #fff;
+  border-radius: 10px;
+  background: var(--color-player);
+  color: var(--text-white);
+  font-size: 14px;
   font-weight: 800;
-}
-
-.pl-month {
-  margin-top: 16px;
-}
-
-.pl-h2 {
-  margin: 34px 0 14px;
-  color: #fff;
-  font-size: 1.3rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .pl-modes {
@@ -567,7 +530,7 @@ const modes = computed(() => [
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 18px;
-  background: #131a2c;
+  background: var(--bg-card);
   color: inherit;
   text-decoration: none;
   transition:
@@ -647,7 +610,7 @@ const modes = computed(() => [
   height: 36px;
   border: 2px solid var(--node);
   border-radius: 50%;
-  background: #141b2e;
+  background: var(--bg-card);
   box-shadow: 0 0 12px color-mix(in srgb, var(--node) 40%, transparent);
   transform: translate(-50%, -50%);
 }
@@ -681,7 +644,7 @@ const modes = computed(() => [
 
 .pl-mode-body h3 {
   margin: 4px 0 0;
-  color: #fff;
+  color: var(--text-white);
   font-size: 1.3rem;
   font-weight: 900;
 }
@@ -711,7 +674,7 @@ const modes = computed(() => [
   padding: 16px 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  background: #131a2c;
+  background: var(--bg-card);
   color: inherit;
   text-decoration: none;
   transition:
@@ -727,16 +690,16 @@ const modes = computed(() => [
 }
 
 .pl-lb-text strong {
-  color: #fff;
+  color: var(--text-white);
 }
 
 .pl-lb-text span {
-  color: var(--mut);
+  color: var(--text-dim);
   font-size: 14px;
 }
 
 .pl-lb-go {
-  color: var(--mut);
+  color: var(--text-dim);
   font-size: 1.3rem;
 }
 

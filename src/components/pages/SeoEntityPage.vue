@@ -439,11 +439,16 @@ watch(
 
 .entity-title {
   margin: 0 0 10px;
-  color: #fff;
-  font-size: clamp(1.6rem, 4vw, 2.6rem);
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  color: var(--text-white);
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
 }
 
 .entity-chips {

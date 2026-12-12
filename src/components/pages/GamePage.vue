@@ -1,7 +1,7 @@
 <template>
   <div class="game-page container">
     <template v-if="game.phase === 'setup'">
-      <div class="game-title-row">
+      <div class="game-title-row page-title-row">
         <h1 class="page-main-title">{{ t("gameTitle") }}</h1>
         <span class="game-beta">{{ t("packBeta") }}</span>
       </div>

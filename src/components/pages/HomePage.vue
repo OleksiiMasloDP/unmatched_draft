@@ -28,17 +28,14 @@
         <p class="home-tagline">{{ L.tagline }}</p>
 
         <div class="home-cta">
-          <router-link :to="{ name: 'main' }" class="home-btn home-btn-primary">
+          <router-link :to="{ name: 'play' }" class="home-btn home-btn-primary">
+            {{ L.ctaPlay }}
+          </router-link>
+          <router-link :to="{ name: 'main' }" class="home-btn home-btn-ghost">
             {{ L.ctaDraft }}
           </router-link>
-          <router-link
-            :to="{ name: 'formats' }"
-            class="home-btn home-btn-ghost"
-          >
-            {{ L.ctaFormats }}
-          </router-link>
-          <router-link :to="{ name: 'game' }" class="home-btn home-btn-ghost">
-            {{ L.ctaPlay }}
+          <router-link :to="{ name: 'guide' }" class="home-btn home-btn-ghost">
+            {{ L.ctaGuides }}
           </router-link>
         </div>
 
@@ -78,12 +75,76 @@
       </div>
     </section>
 
+    <section class="home-section home-play">
+      <span class="home-tag" data-reveal>{{ L.play.tag }}</span>
+      <h2 class="home-h2" data-reveal>{{ L.play.title }}</h2>
+      <p class="home-lead" data-reveal>{{ L.play.text }}</p>
+
+      <div class="hp-grid">
+        <router-link
+          v-for="(card, i) in playCards"
+          :key="card.key"
+          :to="{ name: 'play' }"
+          class="hp-card"
+          :class="'is-' + card.key"
+          data-reveal
+          :style="{ '--d': i * 120 + 'ms' }"
+        >
+          <div class="hp-art">
+            <img
+              v-for="(src, j) in card.duel"
+              :key="src"
+              :src="abs(src)"
+              alt=""
+              loading="lazy"
+              :class="'is-' + j"
+            />
+            <span class="hp-badge">
+              <RogueIcon :name="card.icon" :metal="card.metal" size="34px" />
+            </span>
+          </div>
+          <div class="hp-body">
+            <span class="hp-kicker">{{ L.play[card.key].kicker }}</span>
+            <h3>{{ L.play[card.key].title }}</h3>
+            <p>{{ L.play[card.key].text }}</p>
+            <ul class="hp-tags">
+              <li v-for="tag in L.play[card.key].tags" :key="tag">{{ tag }}</li>
+            </ul>
+          </div>
+        </router-link>
+      </div>
+
+      <div class="hp-account" data-reveal>
+        <div class="hp-account-text">
+          <h3>{{ L.account.title }}</h3>
+          <p>{{ L.account.text }}</p>
+          <ul class="hp-perks">
+            <li v-for="(perk, i) in L.account.perks" :key="perk">
+              <RogueIcon
+                :name="perkIcons[i].name"
+                :metal="perkIcons[i].metal"
+                size="1.25em"
+              />
+              {{ perk }}
+            </li>
+          </ul>
+        </div>
+        <router-link
+          :to="
+            user
+              ? { name: 'profile' }
+              : { name: 'auth', query: { mode: 'signup' } }
+          "
+          class="home-btn home-btn-gold"
+        >
+          {{ user ? L.account.profile : L.account.signup }}
+        </router-link>
+      </div>
+    </section>
+
     <section class="home-section home-about">
       <h2 class="home-h2" data-reveal>{{ L.aboutTitle }}</h2>
       <p class="home-lead" data-reveal>{{ L.aboutText }}</p>
-      <p class="home-lead home-lead-mark" data-reveal>
-        <mark>{{ L.aboutMark }}</mark>
-      </p>
       <ul class="home-proof" data-reveal>
         <li v-for="(item, i) in L.proof" :key="i">
           <RogueIcon
@@ -330,22 +391,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <section class="home-section">
-      <h2 class="home-h2" data-reveal>{{ L.howTitle }}</h2>
-      <ol class="home-steps">
-        <li
-          v-for="(step, i) in L.steps"
-          :key="i"
-          data-reveal
-          :style="{ '--d': i * 120 + 'ms' }"
-        >
-          <span class="home-step-num">{{ i + 1 }}</span>
-          <h3>{{ step.title }}</h3>
-          <p>{{ step.text }}</p>
-        </li>
-      </ol>
     </section>
 
     <section class="home-band home-packs">
@@ -609,6 +654,7 @@ import PackCard from "../PackCard.vue";
 import RogueIcon from "../RogueIcon.vue";
 import SiteFooter from "../SiteFooter.vue";
 import SupportBanner from "../SupportBanner.vue";
+import { user } from "../../cloud/useAuth";
 
 const { lang, characters, maps, getWinrate } = useDraftState();
 
@@ -616,9 +662,9 @@ const dict = {
   en: {
     eyebrow: "Draft simulator for the Unmatched board game",
     tagline:
-      "Ban and pick heroes with ratings from professional players, draft card packs, play online or run a roguelike — all in your browser.",
+      "Draft heroes with Elo ratings and matchup stats, play ranked or training matches online and against a bot, draft card packs or run a roguelike — all in your browser.",
     ctaDraft: "Start drafting",
-    ctaFormats: "Draft formats",
+    ctaGuides: "Hero guides",
     ctaPlay: "Play",
     newLabel: "New",
     stats: {
@@ -631,9 +677,7 @@ const dict = {
     p2: "Player 2",
     aboutTitle: "What is this?",
     aboutText:
-      "Unmatched Draftsim is a fan-made toolbox for players who like to draft. Run a ban/pick with your opponent, check which maps suit every hero, build your own draft formats and take the result straight into a game against a friend or a bot.",
-    aboutMark:
-      "Hero ratings, matchups and map statistics are all built from the results of professional players.",
+      "Unmatched Draftsim is a fan-made toolbox for Unmatched players. Run a ban/pick with your opponent, check which maps suit every hero, read the guides and take the result straight into a game against a friend, a bot or a ranked rival.",
     proof: ["Elo ratings", "Matchup win rates", "Map statistics"],
     mu: {
       elo: "Elo",
@@ -677,21 +721,36 @@ const dict = {
         collection: "My collection",
       },
     },
-    howTitle: "How it works",
-    steps: [
-      {
-        title: "Pick a format",
-        text: "Choose a ready-made format or build your own: allowed heroes, maps and the ban/pick scheme.",
+    play: {
+      tag: "Play",
+      title: "Ranked or just for fun",
+      text: "Every mode runs on the same game engine: a bot, one screen or a player online.",
+      ranked: {
+        kicker: "Ranked",
+        title: "Ranked match",
+        text: "An online duel for Elo. The first 10 games calibrate you, a new season starts every month and the best players get plates.",
+        tags: ["Elo", "Monthly seasons", "Leaderboard"],
       },
-      {
-        title: "Draft the heroes",
-        text: "Take turns banning and picking heroes, or choose simultaneously in Ladder mode.",
+      training: {
+        kicker: "Training",
+        title: "Training match",
+        text: "Pick two heroes and a map and play against a bot, a friend on one screen or a player online. No Elo at stake.",
+        tags: ["Vs bot", "One screen", "Online"],
       },
-      {
-        title: "Choose the map and play",
-        text: "Pick the battlefield, check matchups and guides — then fight it out.",
-      },
-    ],
+    },
+    account: {
+      title: "Free player account",
+      text: "Ranked play, your own profile and progress that follows you from phone to computer.",
+      perks: [
+        "Elo and seasons",
+        "Profile and levels",
+        "Match history",
+        "Players online",
+        "UM League stats",
+      ],
+      signup: "Create account",
+      profile: "Open profile",
+    },
     packs: {
       tag: "Pack Draft",
       title: "Draft the cards, then play",
@@ -709,8 +768,8 @@ const dict = {
       text: "Create a room, send the code or the link — and your friend joins from any device.",
       points: [
         "Room code or a direct link",
+        "See who is online and send a challenge",
         "Drafts and games stay in sync",
-        "Or play on one screen",
       ],
       cta: "Open the game",
       room: "Room code",
@@ -742,7 +801,7 @@ const dict = {
     features: {
       draft: {
         title: "Draft simulator",
-        text: "Turn-based ban/pick (3 bans / 5 picks, 2 bans / 4 picks) or simultaneous Ladder mode. Heroes are ranked by Elo built from statistics of professional players — and a map choice at the end.",
+        text: "Turn-based ban/pick (3 bans / 5 picks, 2 bans / 4 picks) or simultaneous Ladder mode, with Elo and matchup win rates for every hero — and a map choice at the end.",
       },
       formats: {
         title: "Draft formats",
@@ -764,6 +823,10 @@ const dict = {
         title: "Pack Draft",
         text: "A 2-player, 4-hero format: all cards go into one pool, get split into packs and drafted — and only then played.",
       },
+      play: {
+        title: "Ranked and training",
+        text: "Ranked online duels for Elo with monthly seasons, or training matches against a bot, on one screen or online.",
+      },
       game: {
         title: "Game",
         text: "Play your decks against a bot, on one screen or online with a room code: hand, deck, attacks, maneuvers and a battle log.",
@@ -777,9 +840,9 @@ const dict = {
   ua: {
     eyebrow: "Драфт-симулятор для настільної гри Unmatched",
     tagline:
-      "Банте й пікайте героїв за рейтингом професійних гравців, драфтіть паки карт, грайте онлайн чи проходьте роуглайк — усе в браузері.",
+      "Драфтіть героїв за рейтингом Elo та статистикою матчапів, грайте рейтингові й тренувальні матчі онлайн і проти бота, драфтіть паки карт чи проходьте роглайк — усе в браузері.",
     ctaDraft: "Почати драфт",
-    ctaFormats: "Формати драфту",
+    ctaGuides: "Гайди героїв",
     ctaPlay: "Грати",
     newLabel: "Нове",
     stats: {
@@ -792,9 +855,7 @@ const dict = {
     p2: "Гравець 2",
     aboutTitle: "Що це?",
     aboutText:
-      "Unmatched Draftsim — фанатський набір інструментів для тих, хто любить драфт. Проведіть бан/пік із суперником, подивіться, які мапи підходять кожному герою, створіть власні формати драфту та одразу перейдіть до гри з другом або ботом.",
-    aboutMark:
-      "Рейтинги героїв, матчапи та статистика мап — усе побудовано на результатах професійних гравців.",
+      "Unmatched Draftsim — фанатський набір інструментів для гравців в Unmatched. Проведіть бан/пік із суперником, подивіться, які мапи підходять кожному герою, почитайте гайди та одразу перейдіть до гри з другом, ботом або суперником у рейтингу.",
     proof: ["Рейтинг Elo", "Вінрейт у матчапах", "Статистика мап"],
     mu: {
       elo: "Elo",
@@ -838,21 +899,36 @@ const dict = {
         collection: "Моя колекція",
       },
     },
-    howTitle: "Як це працює",
-    steps: [
-      {
-        title: "Оберіть формат",
-        text: "Готовий формат або власний: дозволені герої, мапи та схема банів/піків.",
+    play: {
+      tag: "Гра",
+      title: "У рейтинг або для себе",
+      text: "Усі режими працюють на одному рушії гри: бот, один екран або гравець онлайн.",
+      ranked: {
+        kicker: "Рейтинг",
+        title: "Рейтинговий матч",
+        text: "Онлайн-дуель за Elo. Перші 10 ігор калібрують рейтинг, щомісяця новий сезон, найкращі отримують плашки.",
+        tags: ["Elo", "Сезон щомісяця", "Таблиця лідерів"],
       },
-      {
-        title: "Задрафтуйте героїв",
-        text: "По черзі банте й пікайте героїв або обирайте одночасно в режимі Ladder.",
+      training: {
+        kicker: "Тренування",
+        title: "Тренувальний матч",
+        text: "Оберіть двох героїв і мапу та грайте проти бота, з другом на одному екрані або з гравцем онлайн. Elo не змінюється.",
+        tags: ["Проти бота", "Один екран", "Онлайн"],
       },
-      {
-        title: "Оберіть мапу та грайте",
-        text: "Виберіть поле бою, гляньте матчапи та гайди — і в бій.",
-      },
-    ],
+    },
+    account: {
+      title: "Безкоштовний акаунт гравця",
+      text: "Рейтингові ігри, власний профіль і прогрес, що переходить з телефона на комп'ютер.",
+      perks: [
+        "Elo і сезони",
+        "Профіль і рівні",
+        "Історія партій",
+        "Гравці онлайн",
+        "Статистика UM League",
+      ],
+      signup: "Створити акаунт",
+      profile: "Відкрити профіль",
+    },
     packs: {
       tag: "Pack Draft",
       title: "Драфтіть карти, а потім грайте",
@@ -870,8 +946,8 @@ const dict = {
       text: "Створіть кімнату, надішліть код або посилання — і друг приєднається з будь-якого пристрою.",
       points: [
         "Код кімнати або пряме посилання",
+        "Дивіться, хто онлайн, і кидайте виклик",
         "Драфт і гра синхронізуються",
-        "Або грайте на одному екрані",
       ],
       cta: "Відкрити гру",
       room: "Код кімнати",
@@ -903,7 +979,7 @@ const dict = {
     features: {
       draft: {
         title: "Драфт-симулятор",
-        text: "Покроковий бан/пік (3 бани / 5 піків, 2 бани / 4 піки) або одночасний режим Ladder. Герої з рейтингом Elo, побудованим на статистиці професійних гравців, — і вибір мапи наприкінці.",
+        text: "Покроковий бан/пік (3 бани / 5 піків, 2 бани / 4 піки) або одночасний режим Ladder, з рейтингом Elo та вінрейтом у матчапах для кожного героя — і вибір мапи наприкінці.",
       },
       formats: {
         title: "Формати драфту",
@@ -925,6 +1001,10 @@ const dict = {
         title: "Pack Draft",
         text: "Формат для 2 гравців і 4 героїв: усі карти йдуть в один пул, діляться на паки й драфтяться — і лише потім грають.",
       },
+      play: {
+        title: "Рейтинг і тренування",
+        text: "Рейтингові онлайн-дуелі за Elo зі щомісячними сезонами або тренувальні матчі проти бота, на одному екрані чи онлайн.",
+      },
       game: {
         title: "Гра",
         text: "Грайте колодами проти бота, на одному екрані або онлайн за кодом кімнати: рука, колода, атаки, маневри та журнал бою.",
@@ -945,7 +1025,38 @@ const proofIcons = [
   { name: "treasureMap", metal: "silver" },
 ];
 
+const playCards = [
+  {
+    key: "ranked",
+    duel: ["images/arthur.webp", "images/achilles.webp"],
+    icon: "laurels",
+    metal: "gold",
+  },
+  {
+    key: "training",
+    duel: ["images/bruce_lee.webp", "images/ali.webp"],
+    icon: "crossedSwords",
+    metal: "silver",
+  },
+];
+
+const perkIcons = [
+  { name: "laurels", metal: "gold" },
+  { name: "pentacle", metal: "silver" },
+  { name: "scrollUnfurled", metal: "bronze" },
+  { name: "crossedSwords", metal: "silver" },
+  { name: "shakingHands", metal: "gold" },
+];
+
 const features = [
+  {
+    key: "play",
+    route: "play",
+    icon: "laurels",
+    metal: "gold",
+    art: "hero",
+    isNew: true,
+  },
   {
     key: "draft",
     route: "main",
@@ -987,7 +1098,6 @@ const features = [
     icon: "cardPlay",
     metal: "gold",
     art: "map",
-    isNew: true,
   },
   {
     key: "game",
@@ -995,7 +1105,6 @@ const features = [
     icon: "rollingDices",
     metal: "ruby",
     art: "hero",
-    isNew: true,
   },
   {
     key: "rogue",
@@ -1003,7 +1112,6 @@ const features = [
     icon: "swordman",
     metal: "bronze",
     art: "map",
-    isNew: true,
   },
 ];
 
@@ -1721,6 +1829,190 @@ onBeforeUnmount(() => {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
 
+.home-btn-gold {
+  color: #1a1203;
+  background: linear-gradient(
+    90deg,
+    var(--color-warning, #facc15),
+    var(--color-warning-dark, #eab308)
+  );
+  box-shadow: 0 8px 24px rgba(250, 204, 21, 0.3);
+}
+
+.home-play {
+  padding-top: 72px;
+}
+.hp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 32px;
+}
+.hp-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-main);
+  text-decoration: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  border-radius: 18px;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.hp-card:hover {
+  color: var(--text-main);
+  transform: translateY(-4px);
+  border-color: rgba(var(--color-player-rgb), 0.6);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+.hp-card.is-ranked {
+  border-color: rgba(250, 204, 21, 0.35);
+}
+.hp-card.is-ranked:hover {
+  border-color: rgba(250, 204, 21, 0.8);
+}
+.hp-art {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 170px;
+  overflow: hidden;
+}
+.hp-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+.hp-art img.is-0 {
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+  width: 112%;
+}
+.hp-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, var(--bg-card));
+}
+.hp-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(var(--bg-dark-rgb), 0.85);
+  border: 2px solid var(--border-strong);
+}
+.is-ranked .hp-badge {
+  border-color: var(--color-warning);
+}
+.hp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 22px 22px;
+}
+.hp-kicker {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.is-ranked .hp-kicker {
+  color: var(--color-warning);
+}
+.hp-body h3 {
+  margin: 0;
+  color: var(--text-white);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.hp-body p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+.hp-tags,
+.hp-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+.hp-tags li {
+  padding: 3px 10px;
+  color: var(--text-light);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+.hp-account {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 22px 24px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(250, 204, 21, 0.12), transparent 60%),
+    var(--bg-card);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  border-radius: 18px;
+}
+.hp-account-text {
+  flex: 1;
+  min-width: 0;
+}
+.hp-account h3 {
+  margin: 0 0 4px;
+  color: var(--text-white);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.hp-account p {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+}
+.hp-perks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  color: var(--text-light);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(var(--bg-slate-rgb), 0.7);
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+}
+.hp-account .home-btn {
+  flex: none;
+}
+@media (max-width: 760px) {
+  .hp-grid {
+    grid-template-columns: 1fr;
+  }
+  .hp-account {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+  }
+  .hp-account .home-btn {
+    text-align: center;
+  }
+}
+
 .home-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1836,21 +2128,6 @@ onBeforeUnmount(() => {
   color: var(--text-muted, #cbd5e1);
 }
 
-/* ---------- STEPS ---------- */
-.home-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.home-steps li {
-  padding: 22px;
-  background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.7);
-  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.08));
-  border-radius: 16px;
-}
 .home-step-num {
   display: inline-flex;
   align-items: center;
@@ -1866,16 +2143,6 @@ onBeforeUnmount(() => {
     var(--color-opponent, #ff4f6d)
   );
   border-radius: 50%;
-}
-.home-steps h3 {
-  margin: 0 0 6px;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-.home-steps p {
-  margin: 0;
-  font-size: 0.92rem;
-  color: var(--text-muted, #cbd5e1);
 }
 
 /* ---------- FEATURE CARDS ---------- */
@@ -2095,18 +2362,6 @@ onBeforeUnmount(() => {
 
 .home-lead + .home-lead {
   margin-top: 14px;
-}
-.home-lead-mark mark {
-  padding: 3px 10px;
-  color: #fff;
-  background: linear-gradient(
-    100deg,
-    rgba(var(--color-player-rgb, 79, 124, 255), 0.55),
-    rgba(var(--color-opponent-rgb, 255, 79, 109), 0.55)
-  );
-  border-radius: 6px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
 }
 .home-proof {
   display: flex;
@@ -3132,9 +3387,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 720px) {
-  .home-steps {
-    grid-template-columns: 1fr;
-  }
   .home-stats {
     grid-template-columns: repeat(2, 1fr);
   }

@@ -1,8 +1,8 @@
 <template>
   <div class="mr">
     <div class="mr-wrap">
-      <h1 class="mr-title">{{ L.title }}</h1>
-      <p class="mr-sub">{{ L.sub }}</p>
+      <h1 class="page-main-title">{{ L.title }}</h1>
+      <p class="page-subtitle">{{ L.sub }}</p>
 
       <p v-if="!ready" class="mr-empty">{{ L.loading }}</p>
 
@@ -199,11 +199,6 @@ onMounted(async () => {
   margin: 0 auto;
   text-align: center;
 }
-.mr-title {
-  font-size: 28px;
-  margin: 0 0 6px;
-}
-.mr-sub,
 .mr-empty {
   color: #94a3b8;
   margin: 0 0 16px;
