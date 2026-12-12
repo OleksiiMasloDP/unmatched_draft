@@ -9,7 +9,8 @@ export const setupText = {
     gameSourceCustom: "Custom decks (by others)",
     gameSourceDraft: "Pack Draft decks",
     diceToMaps: "Go to maps",
-    diceWinner: "{player} wins the roll.",
+    diceWinner:
+      "{player} wins the roll: they choose the map, and the opponent chooses who goes first.",
     diceChooser: "{player} chooses the map.",
     diceOrderChooser: "{player} chooses who goes first:",
     modeBotTitle: "Vs bot",
@@ -26,7 +27,8 @@ export const setupText = {
     gameSourceCustom: "Кастомні колоди (від інших)",
     gameSourceDraft: "Колоди Pack Draft",
     diceToMaps: "Перейти до мап",
-    diceWinner: "{player} виграє кидок.",
+    diceWinner:
+      "{player} виграє кидок: обирає мапу, а суперник обирає, хто ходить першим.",
     diceChooser: "{player} обирає мапу.",
     diceOrderChooser: "{player} обирає, хто ходить першим:",
     modeBotTitle: "Проти бота",
