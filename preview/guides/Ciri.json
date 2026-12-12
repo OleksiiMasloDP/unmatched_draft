@@ -1,0 +1,78 @@
+{
+  "complexity": 4.5,
+  "keyCards": [
+    { "image": "the_lady_of_space_and_time.webp" },
+    { "image": "zireael.webp" },
+    { "image": "lion_cub_of_cintra.webp" },
+    { "image": "child_of_the_elder_blood.webp" }
+  ],
+  "style": {
+    "en": "Ramp / Late game / Flexible",
+    "ua": "Розгін / Пізня гра / Гнучкість"
+  },
+  "features": {
+    "en": [
+      "A flexible ramp fighter who builds up Source and then commits to sustained pressure",
+      "Effects on Ciri's cards cannot be canceled once her power is fully charged, which protects her late payoffs",
+      "The lady of space and time recovers key cards, letting her repeat premium attacks or preserve her deck",
+      "Three late plans: repeated strong combats, winning the deck race, or guaranteed damage with Child of the Elder Blood",
+      "Ihuarraquax shelters Ciri and clears small blockers early"
+    ],
+    "ua": [
+      "Гнучка бійчиня на розгін, яка накопичує Джерело, а потім переходить до постійного тиску",
+      "Ефекти карт Цірі не можна скасувати, коли її сила повністю заряджена, що захищає її пізні сильні ходи",
+      "The lady of space and time повертає ключові карти, дозволяючи повторювати найкращі атаки або зберігати колоду",
+      "Три плани на пізню гру: повторні сильні бої, перемога в гонці колод або гарантована шкода від Child of the Elder Blood",
+      "Іуарраквакс прикриває Цірі і рано розчищає дрібних блокувальників"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Early pursuit denies the time she needs to build up",
+      "Cancels punish her saved attacks before she reaches seven Source",
+      "Unicorn ally and chasing the last Source can push her into exhaustion",
+      "Searching strike and Bane of the Aen Elle are predictable and often well defended",
+      "One of the hardest heroes: you must count Source and plan recursion carefully"
+    ],
+    "ua": [
+      "Рання погоня позбавляє її часу на розгін",
+      "Скасування карають збережені атаки, поки в неї менше семи Джерела",
+      "Unicorn ally і гонитва за останнім Джерелом можуть довести її до виснаження",
+      "Searching strike і Bane of the Aen Elle передбачувані і часто добре захищені",
+      "Одна з найскладніших героїнь: треба рахувати Джерело і уважно планувати повернення карт"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Survive the early game, then outvalue: with five Source and Lion cub of Cintra ready, preserve Zireael and repeat pressure with The lady of space and time",
+      "Start using The lady of space and time around three Source; recover Blink if survival is the problem, later Zireael for value, Lion cub for pressure or Child of the Elder Blood for guaranteed damage",
+      "For the deck race, attack first to recover the other copy of The lady of space and time, then maneuver into it; seven Source is the protected window",
+      "Save Zireael for five Source when you can afford it, and keep recovering it for repeated hand disruption",
+      "Spend one Lion cub of Cintra early if it helps setup, but keep one or two for mature attack turns; count Source before exposing it to cancels",
+      "Play Unicorn ally early against relentless attackers, and end its effect with a bigger hand before it drains your deck",
+      "Keep Blink for early survival; against ranged pressure, use its move to approach instead of retreating",
+      "Use Child of the Elder Blood early against 1-health blockers or defenses that fix printed values; check Ihuarraquax's zone first",
+      "Spend Pushed to the brink during setup as an early defense; do not save every copy for the late payoff",
+      "Keep Parry for Ciri early to buy setup time, and let Searching strike protect Ihuarraquax",
+      "Feed Channel the source only cheap Source cards; cashing in premium ones trades away your late game",
+      "Try to play one Bane of the Aen Elle while Ihuarraquax lives, then use the rest to boost",
+      "Defend Ihuarraquax with Searching strike, and do not build a turn that requires it to win"
+    ],
+    "ua": [
+      "Виживіть на початку, а потім перегравайте на цінності: з п'ятьма Джерела і готовою Lion cub of Cintra бережіть Zireael і повторюйте тиск через The lady of space and time",
+      "Починайте грати The lady of space and time приблизно з трьох Джерела; повертайте Blink, якщо проблема у виживанні, пізніше — Zireael для цінності, Lion cub для тиску або Child of the Elder Blood для гарантованої шкоди",
+      "Для гонки колод спершу атакуйте, щоб повернути другу копію The lady of space and time, а потім маневруйте в неї; сім Джерела — захищене вікно",
+      "Бережіть Zireael до п'яти Джерела, коли можете собі це дозволити, і повертайте її знову для повторного тиску на руку",
+      "Витратьте одну Lion cub of Cintra рано, якщо це допомагає розгону, але тримайте одну-дві для сильних атакувальних ходів; рахуйте Джерело, перш ніж підставляти її під скасування",
+      "Грайте Unicorn ally рано проти безперервних атак і завершуйте її ефект з більшою рукою, поки вона не виснажила колоду",
+      "Бережіть Blink для раннього виживання; проти тиску на відстані використовуйте її рух, щоб наблизитися, а не відступити",
+      "Використовуйте Child of the Elder Blood рано проти блокувальників з 1 здоров'ям або захистів, що фіксують друковане значення; спершу перевірте зону Іуарраквакса",
+      "Витрачайте Pushed to the brink під час розгону як ранній захист; не бережіть усі копії заради пізнього ефекту",
+      "Тримайте Parry для Цірі на початку, щоб виграти час на розгін, а Іуарраквакса хай захищає Searching strike",
+      "Віддавайте Channel the source лише дешеві карти Джерела; витрачати найкращі означає жертвувати пізньою грою",
+      "Спробуйте зіграти одну Bane of the Aen Elle, поки Іуарраквакс живий, а решту використовуйте для бусту",
+      "Захищайте Іуарраквакса Searching strike і не будуйте хід, який вимагає її перемоги"
+    ]
+  },
+  "matchups": {}
+}

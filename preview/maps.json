@@ -33,7 +33,9 @@
       "Alice",
       "Leshen",
       "Beowulf",
-      "Bigfoot"
+      "Bigfoot",
+      "Ciri",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -50,7 +52,8 @@
       "Pandora",
       "Annie Christmas",
       "Black Widow",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Cloak & Dagger"
     ]
   },
   {
@@ -70,7 +73,9 @@
       "Oda Nabunaga",
       "Moon Knight",
       "Nikola Tesla",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Cloak & Dagger",
+      "Elektra"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -90,7 +95,9 @@
       "Alice",
       "Bigfoot",
       "Blackbeard",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -120,7 +127,9 @@
       "Ms. Marvel",
       "Leonardo",
       "Golden Bat",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -141,7 +150,10 @@
       "Eredin",
       "Alice",
       "Leshen",
-      "Bigfoot"
+      "Bigfoot",
+      "Cloak & Dagger",
+      "Deadpool",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Annie Christmas",
@@ -162,7 +174,8 @@
       "Beowulf",
       "Black Widow",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -177,7 +190,8 @@
       "Pandora",
       "Raptors",
       "Donatello",
-      "Bigfoot"
+      "Bigfoot",
+      "Ciri"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -234,7 +248,9 @@
       "Moon Knight",
       "Bruce Lee",
       "Eredin",
-      "Bigfoot"
+      "Bigfoot",
+      "Cloak & Dagger",
+      "Dr. Jekyll & Mr. Hyde"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -253,7 +269,8 @@
       "Alice",
       "Beowulf",
       "Blackbeard",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -270,7 +287,8 @@
       "Geralt of Rivia",
       "Nikola Tesla",
       "Leshen",
-      "Black Widow"
+      "Black Widow",
+      "Doctor Strange"
     ]
   },
   {
@@ -287,7 +305,10 @@
       "Pandora",
       "Leonardo",
       "Golden Bat",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Deadpool",
+      "Elektra"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -309,7 +330,9 @@
       "Leshen",
       "Angel",
       "Bigfoot",
-      "Black Widow"
+      "Black Widow",
+      "Cloak & Dagger",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Geralt of Rivia",
@@ -326,7 +349,8 @@
       "Eredin",
       "Beowulf",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -362,7 +386,9 @@
       "Leshen",
       "Bigfoot",
       "Black Widow",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Yennenga",
@@ -388,7 +414,8 @@
       "Dracula",
       "Jill Trent",
       "Donatello",
-      "Leshen"
+      "Leshen",
+      "Elektra"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -412,7 +439,11 @@
       "Bigfoot",
       "Blackbeard",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Ciri",
+      "Cloak & Dagger",
+      "Doctor Strange",
+      "Dr. Jekyll & Mr. Hyde"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -428,7 +459,8 @@
       "Little Red Riding Hood",
       "Moon Knight",
       "Nikola Tesla",
-      "Black Widow"
+      "Black Widow",
+      "Deadpool"
     ]
   },
   {
@@ -468,7 +500,9 @@
       "Bruce Lee",
       "Eredin",
       "Alice",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Dr. Jekyll & Mr. Hyde"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -481,7 +515,9 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Leshen",
-      "Black Widow"
+      "Black Widow",
+      "Cloak & Dagger",
+      "Deadpool"
     ]
   },
   {
@@ -496,7 +532,8 @@
       "Yennenga",
       "Geralt of Rivia",
       "Eredin",
-      "Blackbeard"
+      "Blackbeard",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -520,7 +557,9 @@
       "Beowulf",
       "Bigfoot",
       "Black Widow",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Titania",
@@ -536,7 +575,9 @@
       "Donatello",
       "Moon Knight",
       "Bruce Lee",
-      "Buffy"
+      "Buffy",
+      "Cloak & Dagger",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -551,7 +592,8 @@
       "Jill Trent",
       "Donatello",
       "Achilles",
-      "Eredin"
+      "Eredin",
+      "Cloak & Dagger"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -576,7 +618,8 @@
       "Leshen",
       "Bigfoot",
       "Black Widow",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -607,7 +650,8 @@
       "Pandora",
       "Yennenga",
       "Geralt of Rivia",
-      "Nikola Tesla"
+      "Nikola Tesla",
+      "Elektra"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -629,7 +673,9 @@
       "Achilles",
       "Eredin",
       "Blackbeard",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Cloak & Dagger",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -641,7 +687,8 @@
       "Alice",
       "Beowulf",
       "Bigfoot",
-      "Black Widow"
+      "Black Widow",
+      "Ciri"
     ]
   },
   {
@@ -656,7 +703,8 @@
       "Nikola Tesla",
       "Achilles",
       "Oda Nabunaga",
-      "Eredin"
+      "Eredin",
+      "Doctor Strange"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -678,7 +726,9 @@
       "Yennenga",
       "Moon Knight",
       "Leshen",
-      "Bigfoot"
+      "Bigfoot",
+      "Ciri",
+      "Cloak & Dagger"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -697,7 +747,9 @@
       "Black Widow",
       "Blackbeard",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Dr. Jekyll & Mr. Hyde",
+      "Elektra"
     ]
   },
   {
@@ -739,7 +791,10 @@
       "Leshen",
       "Bigfoot",
       "Blackbeard",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri",
+      "Doctor Strange",
+      "Elektra"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -763,7 +818,9 @@
       "Jill Trent",
       "Annie Christmas",
       "Muhammad Ali",
-      "Golden Bat"
+      "Golden Bat",
+      "Doctor Strange",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -787,7 +844,9 @@
       "Beowulf",
       "Bigfoot",
       "Black Widow",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Cloak & Dagger"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -805,7 +864,8 @@
       "Achilles",
       "Bruce Lee",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -826,7 +886,8 @@
       "Nikola Tesla",
       "Eredin",
       "Leshen",
-      "Blackbeard"
+      "Blackbeard",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -849,7 +910,8 @@
       "Bigfoot",
       "Black Widow",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Muhammad Ali",
@@ -861,7 +923,10 @@
       "Black Panther",
       "Raptors",
       "Pandora",
-      "Angel"
+      "Angel",
+      "Ciri",
+      "Cloak & Dagger",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -903,7 +968,9 @@
       "Alice",
       "Leshen",
       "Blackbeard",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri",
+      "Deadpool"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -928,7 +995,9 @@
       "Dr. Sattler",
       "Muhammad Ali",
       "Dracula",
-      "Nikola Tesla"
+      "Nikola Tesla",
+      "Cloak & Dagger",
+      "Elektra"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -957,7 +1026,9 @@
       "Beowulf",
       "Bigfoot",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Ciri",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -970,7 +1041,8 @@
       "The Wayward Sisters",
       "Alice",
       "Angel",
-      "Black Widow"
+      "Black Widow",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -984,7 +1056,8 @@
       "Chupacabra",
       "Raptors",
       "Golden Bat",
-      "Eredin"
+      "Eredin",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -1014,7 +1087,10 @@
       "Bigfoot",
       "Blackbeard",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Ciri",
+      "Doctor Strange",
+      "Dr. Jekyll & Mr. Hyde"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -1026,7 +1102,8 @@
       "Rosie the Riveter",
       "Alice",
       "Angel",
-      "Black Widow"
+      "Black Widow",
+      "Cloak & Dagger"
     ]
   },
   {
@@ -1043,7 +1120,8 @@
       "Dracula",
       "Geralt of Rivia",
       "Moon Knight",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Elektra"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -1070,7 +1148,9 @@
       "Leshen",
       "Bigfoot",
       "Black Widow",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1081,7 +1161,8 @@
       "Little Red Riding Hood",
       "Beowulf",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -1100,7 +1181,8 @@
       "Nikola Tesla",
       "Achilles",
       "Eredin",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri"
     ],
     "neutralTo": [
       "Titania",
@@ -1118,7 +1200,8 @@
       "George Washington",
       "Alice",
       "Leshen",
-      "Black Widow"
+      "Black Widow",
+      "Cloak & Dagger"
     ],
     "disfavoredBy": [
       "Chupacabra",
@@ -1152,7 +1235,10 @@
       "Ms. Marvel",
       "Dracula",
       "Little Red Riding Hood",
-      "Bigfoot"
+      "Bigfoot",
+      "Doctor Strange",
+      "Dr. Jekyll & Mr. Hyde",
+      "Elektra"
     ],
     "neutralTo": [
       "Donatello",
@@ -1171,7 +1257,9 @@
       "Alice",
       "Beowulf",
       "Black Widow",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Deadpool"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1205,7 +1293,9 @@
       "Achilles",
       "Bruce Lee",
       "Ms. Marvel",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Elektra"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1228,7 +1318,11 @@
       "Beowulf",
       "Bigfoot",
       "Black Widow",
-      "Buffy"
+      "Buffy",
+      "Cloak & Dagger",
+      "Deadpool",
+      "Doctor Strange",
+      "Dr. Jekyll & Mr. Hyde"
     ],
     "disfavoredBy": [
       "Titania",
@@ -1259,7 +1353,9 @@
       "Muhammad Ali",
       "Yennenga",
       "Beowulf",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri",
+      "Doctor Strange"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1285,7 +1381,10 @@
       "Eredin",
       "Bigfoot",
       "Black Widow",
-      "Buffy"
+      "Buffy",
+      "Deadpool",
+      "Dr. Jekyll & Mr. Hyde",
+      "Elektra"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -1300,7 +1399,8 @@
       "Moon Knight",
       "Alice",
       "Leshen",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Cloak & Dagger"
     ]
   },
   {
@@ -1320,7 +1420,9 @@
       "Moon Knight",
       "Nikola Tesla",
       "Eredin",
-      "Oda Nabunaga"
+      "Oda Nabunaga",
+      "Cloak & Dagger",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -1344,7 +1446,10 @@
       "Black Widow",
       "Blackbeard",
       "Bloody Mary",
-      "Buffy"
+      "Buffy",
+      "Deadpool",
+      "Doctor Strange",
+      "Dr. Jekyll & Mr. Hyde"
     ],
     "disfavoredBy": [
       "Golden Bat",
@@ -1357,7 +1462,8 @@
       "The Wayward Sisters",
       "Leshen",
       "Angel",
-      "Beowulf"
+      "Beowulf",
+      "Ciri"
     ]
   },
   {
@@ -1372,7 +1478,9 @@
       "Golden Bat",
       "Yennenga",
       "Eredin",
-      "Blackbeard"
+      "Blackbeard",
+      "Doctor Strange",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -1395,7 +1503,8 @@
       "Beowulf",
       "Bigfoot",
       "Black Widow",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1413,7 +1522,9 @@
       "Nikola Tesla",
       "Bruce Lee",
       "Angel",
-      "Buffy"
+      "Buffy",
+      "Cloak & Dagger",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -1427,7 +1538,9 @@
       "Achilles",
       "Geralt of Rivia",
       "Blackbeard",
-      "Buffy"
+      "Buffy",
+      "Doctor Strange",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -1454,7 +1567,9 @@
       "Alice",
       "Bigfoot",
       "Black Widow",
-      "Bloody Mary"
+      "Bloody Mary",
+      "Ciri",
+      "Cloak & Dagger"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1469,7 +1584,9 @@
       "Golden Bat",
       "Leshen",
       "Angel",
-      "Beowulf"
+      "Beowulf",
+      "Deadpool",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -1482,7 +1599,9 @@
       "Wyatt Earp",
       "Robert Muldoon",
       "Muhammad Ali",
-      "Yennenga"
+      "Yennenga",
+      "Doctor Strange",
+      "Elektra"
     ],
     "neutralTo": [
       "Dracula",
@@ -1524,7 +1643,8 @@
       "Geralt of Rivia",
       "Bruce Lee",
       "Alice",
-      "Black Widow"
+      "Black Widow",
+      "Dr. Jekyll & Mr. Hyde"
     ]
   },
   {
@@ -1537,7 +1657,8 @@
       "Wyatt Earp",
       "Robert Muldoon",
       "Muhammad Ali",
-      "Bigfoot"
+      "Bigfoot",
+      "Ciri"
     ],
     "neutralTo": [
       "Dracula",
@@ -1587,7 +1708,8 @@
       "Rosie the Riveter",
       "Ms. Marvel",
       "Bullseye",
-      "Black Widow"
+      "Black Widow",
+      "Doctor Strange"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1624,7 +1746,8 @@
       "The Genie",
       "George Washington",
       "Golden Bat",
-      "Yennenga"
+      "Yennenga",
+      "Ciri"
     ]
   },
   {
@@ -1661,7 +1784,9 @@
       "Golden Bat",
       "Jill Trent",
       "Moon Knight",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Ciri",
+      "Cloak & Dagger"
     ],
     "disfavoredBy": [
       "Eredin",
@@ -1720,14 +1845,17 @@
       "Alice",
       "Leshen",
       "Black Widow",
-      "Blackbeard"
+      "Blackbeard",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Daredevil",
       "Bullseye",
       "George Washington",
       "Golden Bat",
-      "Buffy"
+      "Buffy",
+      "Ciri",
+      "Elektra"
     ]
   },
   {
@@ -1776,7 +1904,8 @@
       "Moon Knight",
       "Eredin",
       "Leshen",
-      "Black Widow"
+      "Black Widow",
+      "Ciri"
     ]
   },
   {
@@ -1791,7 +1920,8 @@
       "Moon Knight",
       "Bruce Lee",
       "Alice",
-      "Blackbeard"
+      "Blackbeard",
+      "Ciri"
     ],
     "neutralTo": [
       "Dracula",
@@ -1869,7 +1999,8 @@
       "Pandora",
       "Tomoe Gozen",
       "Raptors",
-      "Donatello"
+      "Donatello",
+      "Doctor Strange"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1879,7 +2010,9 @@
       "Muhammad Ali",
       "Golden Bat",
       "Yennenga",
-      "Geralt of Rivia"
+      "Geralt of Rivia",
+      "Ciri",
+      "Cloak & Dagger"
     ]
   },
   {

@@ -1,0 +1,80 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "dumpster_divin_deadpool.webp" },
+    { "image": "holy_mackerel.webp" },
+    { "image": "robs_pouch_shoe_emporium.webp" },
+    { "image": "super_feint.webp" }
+  ],
+  "style": {
+    "en": "Harasser / Healing / Improvisation",
+    "ua": "Тиск / Лікування / Імпровізація"
+  },
+  "features": {
+    "en": [
+      "A melee harasser who heals 1 after every attack, so repeated attacks keep him alive",
+      "A deck full of unique cards: you improvise from whatever you draw",
+      "Rob's Pouch & Shoe Emporium and Xavier Institute Faculty let him attack while keeping his distance",
+      "Dumpster Divin' Deadpool recycles blocks and cancels when you need them",
+      "Non-Retinal Scan Access to Danger Room and Holy Mackerel! strip key cards from the opponent's hand"
+    ],
+    "ua": [
+      "Боєць ближнього бою, який відновлює 1 здоров'я після кожної атаки, тож постійні атаки тримають його живим",
+      "Колода з купи унікальних карт: доводиться імпровізувати з того, що прийшло",
+      "Rob's Pouch & Shoe Emporium і Xavier Institute Faculty дозволяють атакувати, зберігаючи дистанцію",
+      "Dumpster Divin' Deadpool повертає захисти і скасування, коли вони потрібні",
+      "Non-Retinal Scan Access to Danger Room і Holy Mackerel! вибивають ключові карти з руки суперника"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Burst damage can finish him before healing matters",
+      "Repeated attacks drain his limited supply of defenses",
+      "Many joke cards have weak combat values",
+      "Holy Mackerel! is a guess without information and can miss",
+      "Hard to plan ahead because almost every card is different"
+    ],
+    "ua": [
+      "Сильна разова шкода може добити його раніше, ніж лікування встигне допомогти",
+      "Повторні атаки виснажують його обмежений запас захистів",
+      "Багато жартівливих карт мають слабкі бойові значення",
+      "Holy Mackerel! без інформації — це вгадування, яке може не влучити",
+      "Важко планувати наперед, бо майже кожна карта інша"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents, keep attacking without inviting a barrage: use Rob's Pouch & Shoe Emporium and Xavier Institute Faculty and save versatile cards for defense",
+      "Against clustered fragile sidekicks, attack the screen with Klunkin' Heads instead of spending movement to get around it",
+      "Strip the hand with Non-Retinal Scan Access to Danger Room and Holy Mackerel!, then finish with Excuse me while I grow some limbs. or Cha-Ching!",
+      "Use Dumpster Divin' Deadpool mainly to recover blocks and cancels; take attacks only when their defenses are depleted",
+      "Play Time out time out time out! early while your deck still has answers",
+      "Keep Super Feint and Feint for threatening effects, not big blank attacks",
+      "Block with Chimichanga Break!, I'm Not Wearing Pants and Call Me, planning around the conditions you actually meet",
+      "Defend with Gimme Gimme Chimichanga whenever you need another block",
+      "Play Holy Mackerel! after seeing their hand; without information, name their likely repeated card by exact title",
+      "Boost Cha-Ching! and Push to Teleport only after seeing a weak block",
+      "Defend with Transit Card or And For My Next Move... to escape follow-up attacks",
+      "Save They Have An Amazing Buffet for when you are wounded",
+      "Use Faint with a full hand to recover and hand the approach back to the opponent",
+      "Usually keep I Always Get The Last Word as a block"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою атакуйте, не підставляючись під шквал: використовуйте Rob's Pouch & Shoe Emporium і Xavier Institute Faculty, а універсальні карти бережіть для захисту",
+      "Проти скупчення крихких помічників бийте по ширмі Klunkin' Heads, а не витрачайте рух на обхід",
+      "Вибивайте руку через Non-Retinal Scan Access to Danger Room і Holy Mackerel!, а потім добивайте Excuse me while I grow some limbs. або Cha-Ching!",
+      "Використовуйте Dumpster Divin' Deadpool переважно для повернення захистів і скасувань; атаки беріть лише тоді, коли захисти суперника вичерпані",
+      "Грайте Time out time out time out! рано, поки в колоді ще є відповіді",
+      "Бережіть Super Feint і Feint для небезпечних ефектів, а не для великих атак без ефектів",
+      "Захищайтеся Chimichanga Break!, I'm Not Wearing Pants і Call Me, плануючи від умов, які справді виконуються",
+      "Захищайтеся Gimme Gimme Chimichanga щоразу, коли потрібен ще один захист",
+      "Грайте Holy Mackerel! після того, як побачили руку; без інформації називайте карту, яка ймовірно повторюється, точною назвою",
+      "Бустіть Cha-Ching! і Push to Teleport лише після того, як побачили слабкий захист",
+      "Захищайтеся Transit Card або And For My Next Move..., щоб уникнути наступних атак",
+      "Бережіть They Have An Amazing Buffet на момент, коли ви поранені",
+      "Використовуйте Faint з повною рукою, щоб відновитися і змусити суперника знову підходити",
+      "Зазвичай тримайте I Always Get The Last Word як захист"
+    ]
+  },
+  "matchups": {}
+}
