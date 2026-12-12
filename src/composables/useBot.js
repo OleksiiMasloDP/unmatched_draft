@@ -2056,6 +2056,13 @@ export function useBot(options = {}) {
       const best = [...options].sort((a, b) => spare(b) - spare(a));
       return best.slice(0, 2).map((card) => card.id);
     }
+    if (title === "promptPizzaBottom" && weightsOf(bot).pizzaBottom !== false) {
+      const spares = [...options].sort((a, b) => spare(a) - spare(b));
+      const pick = spares[0];
+      if (!pick) return [];
+      if (handOf(bot).length < 2 && isDefenseCard(pick)) return [];
+      return [pick.id];
+    }
     if (title === "promptInventiveBottom") {
       const spares = [...options].sort((a, b) => spare(a) - spare(b));
       return spares.length ? [spares[0].id] : [];
@@ -2938,6 +2945,16 @@ export function useBot(options = {}) {
       weightsOf(bot).hydeRule !== false &&
       game.players[bot].heroId === "jekyll-hyde" &&
       game.players[bot].lead === "Mr. Hyde" &&
+      available.maneuver &&
+      (available.attack || available.scheme)
+    ) {
+      available.maneuver = false;
+    }
+    if (
+      !inSim &&
+      weightsOf(bot).pizzaRule !== false &&
+      game.players[bot].heroId === "michelangelo" &&
+      handOf(bot).length >= (weightsOf(bot).pizzaHand ?? 2) &&
       available.maneuver &&
       (available.attack || available.scheme)
     ) {
