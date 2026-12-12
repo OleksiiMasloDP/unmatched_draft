@@ -1598,6 +1598,27 @@ const toggleShowcase = (id) => {
   .pf .pf-wrap {
     padding-top: 190px;
   }
+  .pf .pf-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    overflow: visible;
+  }
+  .pf .pf-tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 2px 10px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .pf .pf-tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .pf-bg {
