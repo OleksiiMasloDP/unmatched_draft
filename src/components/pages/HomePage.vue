@@ -314,87 +314,6 @@
       </div>
     </section>
 
-    <section class="home-band home-packs">
-      <div class="home-band-glow is-red" data-parallax aria-hidden="true"></div>
-      <div class="home-wrap">
-        <span class="home-tag" data-reveal>{{ L.packs.tag }}</span>
-        <h2 class="home-h2" data-reveal>{{ L.packs.title }}</h2>
-        <p class="home-lead" data-reveal>{{ L.packs.text }}</p>
-
-        <div class="pk-board" data-reveal="zoom">
-          <div class="pk-stats">
-            <div>
-              <span>{{ L.packs.round }}</span>
-              <b>
-                {{ packRound }} <small>/ {{ PACK_ROUNDS }}</small>
-              </b>
-            </div>
-            <div>
-              <span>{{ L.packs.inPack }}</span>
-              <b>{{ packCards.length }}</b>
-            </div>
-            <div>
-              <span>{{ L.packs.kept }}</span>
-              <b>
-                {{ keptYou.length }} <small>/ {{ keptFoe.length }}</small>
-              </b>
-            </div>
-          </div>
-
-          <div
-            class="pk-banner"
-            :class="packTurn === 'you' ? 'is-you' : 'is-foe'"
-          >
-            {{ packTurn === "you" ? L.packs.you : L.packs.foe }}
-          </div>
-
-          <div class="pk-layout">
-            <div class="pk-side is-you">
-              <h4>{{ L.p1 }}</h4>
-              <TransitionGroup name="pk-kept" tag="div" class="pk-kept">
-                <img
-                  v-for="card in keptYou"
-                  :key="card.id"
-                  :src="abs(card.image)"
-                  :alt="card.name"
-                />
-              </TransitionGroup>
-            </div>
-
-            <TransitionGroup name="pk" tag="div" class="pk-grid">
-              <PackCard
-                v-for="card in packCards"
-                :key="card.id"
-                :card="{ ...card, image: abs(card.image) }"
-                :mark="packMarks[card.id] || ''"
-              />
-            </TransitionGroup>
-
-            <div class="pk-side is-foe">
-              <h4>{{ L.p2 }}</h4>
-              <TransitionGroup name="pk-kept" tag="div" class="pk-kept">
-                <img
-                  v-for="card in keptFoe"
-                  :key="card.id"
-                  :src="abs(card.image)"
-                  :alt="card.name"
-                />
-              </TransitionGroup>
-            </div>
-          </div>
-        </div>
-
-        <div class="home-show-cta" data-reveal>
-          <router-link
-            :to="{ name: 'pack-draft' }"
-            class="home-btn home-btn-primary"
-          >
-            {{ L.packs.cta }}
-          </router-link>
-        </div>
-      </div>
-    </section>
-
     <section class="home-section home-online is-flip">
       <div class="on-text" data-reveal="left">
         <span class="home-tag is-left">{{ L.online.tag }}</span>
@@ -520,6 +439,87 @@
       </div>
     </section>
 
+    <section class="home-band home-packs">
+      <div class="home-band-glow is-red" data-parallax aria-hidden="true"></div>
+      <div class="home-wrap">
+        <span class="home-tag" data-reveal>{{ L.packs.tag }}</span>
+        <h2 class="home-h2" data-reveal>{{ L.packs.title }}</h2>
+        <p class="home-lead" data-reveal>{{ L.packs.text }}</p>
+
+        <div class="pk-board" data-reveal="zoom">
+          <div class="pk-stats">
+            <div>
+              <span>{{ L.packs.round }}</span>
+              <b>
+                {{ packRound }} <small>/ {{ PACK_ROUNDS }}</small>
+              </b>
+            </div>
+            <div>
+              <span>{{ L.packs.inPack }}</span>
+              <b>{{ packCards.length }}</b>
+            </div>
+            <div>
+              <span>{{ L.packs.kept }}</span>
+              <b>
+                {{ keptYou.length }} <small>/ {{ keptFoe.length }}</small>
+              </b>
+            </div>
+          </div>
+
+          <div
+            class="pk-banner"
+            :class="packTurn === 'you' ? 'is-you' : 'is-foe'"
+          >
+            {{ packTurn === "you" ? L.packs.you : L.packs.foe }}
+          </div>
+
+          <div class="pk-layout">
+            <div class="pk-side is-you">
+              <h4>{{ L.p1 }}</h4>
+              <TransitionGroup name="pk-kept" tag="div" class="pk-kept">
+                <img
+                  v-for="card in keptYou"
+                  :key="card.id"
+                  :src="abs(card.image)"
+                  :alt="card.name"
+                />
+              </TransitionGroup>
+            </div>
+
+            <TransitionGroup name="pk" tag="div" class="pk-grid">
+              <PackCard
+                v-for="card in packCards"
+                :key="card.id"
+                :card="{ ...card, image: abs(card.image) }"
+                :mark="packMarks[card.id] || ''"
+              />
+            </TransitionGroup>
+
+            <div class="pk-side is-foe">
+              <h4>{{ L.p2 }}</h4>
+              <TransitionGroup name="pk-kept" tag="div" class="pk-kept">
+                <img
+                  v-for="card in keptFoe"
+                  :key="card.id"
+                  :src="abs(card.image)"
+                  :alt="card.name"
+                />
+              </TransitionGroup>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-show-cta" data-reveal>
+          <router-link
+            :to="{ name: 'pack-draft' }"
+            class="home-btn home-btn-primary"
+          >
+            {{ L.packs.cta }}
+          </router-link>
+        </div>
+      </div>
+    </section>
+
     <div class="home-ribbon is-reverse" data-parallax aria-hidden="true">
       <div class="home-ribbon-track">
         <span v-for="n in 4" :key="n">{{ L.ribbon[1] }}</span>
@@ -630,8 +630,43 @@
           @pointermove="cardMove"
           @pointerleave="cardLeave"
         >
+          <div v-if="f.art === 'cards'" class="home-card-fan">
+            <img
+              v-for="(card, j) in featureCards"
+              :key="card"
+              :src="abs(card)"
+              alt=""
+              loading="lazy"
+              :style="{ '--i': j - 1 }"
+            />
+          </div>
+          <div v-else-if="f.art === 'rogue'" class="home-card-rogue">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line
+                v-for="edge in miniRogueEdges"
+                :key="edge.key"
+                :x1="edge.x1"
+                :y1="edge.y1"
+                :x2="edge.x2"
+                :y2="edge.y2"
+              />
+            </svg>
+            <span
+              v-for="node in miniRogueNodes"
+              :key="node.id"
+              class="home-card-node"
+              :class="{ 'is-boss': node.boss }"
+              :style="{
+                left: node.x + '%',
+                top: node.y + '%',
+                '--c': node.color,
+              }"
+            >
+              <RogueIcon :name="node.icon" :metal="node.metal" size="62%" />
+            </span>
+          </div>
           <img
-            v-if="artFor(f, i)"
+            v-else-if="artFor(f, i)"
             :src="artFor(f, i)"
             alt=""
             loading="lazy"
@@ -1073,6 +1108,13 @@ const features = [
     isNew: true,
   },
   {
+    key: "game",
+    route: "game",
+    icon: "rollingDices",
+    metal: "ruby",
+    art: "hero",
+  },
+  {
     key: "draft",
     route: "main",
     icon: "crossedSwords",
@@ -1112,23 +1154,43 @@ const features = [
     route: "pack-draft",
     icon: "cardPlay",
     metal: "gold",
-    art: "map",
-  },
-  {
-    key: "game",
-    route: "game",
-    icon: "rollingDices",
-    metal: "ruby",
-    art: "hero",
+    art: "cards",
   },
   {
     key: "rogue",
     route: "rogue",
     icon: "swordman",
     metal: "bronze",
-    art: "map",
+    art: "rogue",
   },
 ];
+
+const featureCards = [
+  "images/cards/Ciri/zireael.webp",
+  "images/cards/Hellboy/pancakes.webp",
+  "images/cards/Black Panther/wakanda_forever.webp",
+];
+
+const miniRogue = [
+  { id: "a", type: "fight", x: 18, y: 72, next: ["c"] },
+  { id: "b", type: "mystery", x: 22, y: 30, next: ["c", "d"] },
+  { id: "c", type: "shop", x: 48, y: 58, next: ["e"] },
+  { id: "d", type: "elite", x: 52, y: 20, next: ["e"] },
+  { id: "e", type: "boss", x: 80, y: 42, next: [] },
+];
+const miniRogueNodes = miniRogue.map((node) => ({
+  ...node,
+  boss: node.type === "boss",
+  icon: nodeTypes[node.type].icon,
+  metal: nodeTypes[node.type].metal,
+  color: nodeTypes[node.type].color,
+}));
+const miniRogueEdges = miniRogue.flatMap((node) =>
+  node.next.map((id) => {
+    const to = miniRogue.find((item) => item.id === id);
+    return { key: node.id + id, x1: node.x, y1: node.y, x2: to.x, y2: to.y };
+  }),
+);
 
 const abs = (path) => new URL(path, document.baseURI).href;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -2245,6 +2307,79 @@ onBeforeUnmount(() => {
 }
 .home-card:hover::before {
   opacity: 1;
+}
+.home-card-fan {
+  position: absolute;
+  top: 14px;
+  right: 4px;
+  width: 50%;
+  height: 150px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(200deg, #000 40%, transparent 85%);
+  mask-image: linear-gradient(200deg, #000 40%, transparent 85%);
+}
+.home-card-fan img {
+  position: absolute;
+  top: 0;
+  left: 55%;
+  width: 78px;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  opacity: 0.5;
+  transform: translateX(calc(-50% + var(--i) * 42px))
+    rotate(calc(var(--i) * 14deg)) translateY(calc(var(--i) * var(--i) * 10px));
+  transform-origin: 50% 130%;
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.home-card:hover .home-card-fan img {
+  opacity: 0.95;
+  transform: translateX(calc(-50% + var(--i) * 52px))
+    rotate(calc(var(--i) * 18deg)) translateY(calc(var(--i) * var(--i) * 12px));
+}
+.home-card-rogue {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 52%;
+  height: 100px;
+  pointer-events: none;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+  -webkit-mask-image: linear-gradient(to left, #000 60%, transparent);
+  mask-image: linear-gradient(to left, #000 60%, transparent);
+}
+.home-card:hover .home-card-rogue {
+  opacity: 1;
+}
+.home-card-rogue svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.home-card-rogue line {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.home-card-node {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #1c1710;
+  border: 2px solid var(--c, #d9843f);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.home-card-node.is-boss {
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 0 18px rgba(255, 77, 109, 0.55);
 }
 .home-card-art {
   position: absolute;

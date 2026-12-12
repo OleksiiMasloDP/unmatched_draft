@@ -80,7 +80,7 @@ const roster = computed(() => characters.value.filter((c) => c.image));
 
 <style scoped>
 .fc {
-  margin-top: 100px;
+  margin-top: 0;
   background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.55);
   border-top: 1px solid var(--border-light, rgba(255, 255, 255, 0.08));
 }
