@@ -314,12 +314,6 @@
       </div>
     </section>
 
-    <div class="home-ribbon" data-parallax aria-hidden="true">
-      <div class="home-ribbon-track">
-        <span v-for="n in 4" :key="n">{{ L.ribbon[0] }}</span>
-      </div>
-    </div>
-
     <header class="home-chapter" data-reveal>
       <span class="home-chapter-num">02</span>
       <h2 class="home-chapter-title">{{ L.chapters.play.title }}</h2>
@@ -446,12 +440,6 @@
         </div>
       </div>
     </section>
-
-    <div class="home-ribbon is-reverse" data-parallax aria-hidden="true">
-      <div class="home-ribbon-track">
-        <span v-for="n in 4" :key="n">{{ L.ribbon[1] }}</span>
-      </div>
-    </div>
 
     <header class="home-chapter" data-reveal>
       <span class="home-chapter-num">03</span>
@@ -765,7 +753,6 @@ const dict = {
       avg: "avg. win rate",
       note: "Win rates of one hero against the rest of the roster — the same numbers you see while drafting.",
     },
-    ribbon: ["MATCHUPS · RATINGS · MAPS · ", "ONLINE · DRAFT · ROGUELIKE · "],
     tools: {
       tag: "Toolbox",
       title: "What is inside",
@@ -951,7 +938,6 @@ const dict = {
       avg: "середній вінрейт",
       note: "Вінрейт одного героя проти решти ростеру — ті самі цифри, що ви бачите під час драфту.",
     },
-    ribbon: ["МАТЧАПИ · РЕЙТИНГИ · МАПИ · ", "ОНЛАЙН · ДРАФТ · РОГАЛИК · "],
     tools: {
       tag: "Інструменти",
       title: "Що всередині",
@@ -2504,9 +2490,6 @@ onBeforeUnmount(() => {
   padding: 96px 16px 0;
   text-align: center;
 }
-.home-ribbon + .home-chapter {
-  padding-top: 40px;
-}
 .home-chapter-num {
   display: block;
   margin-bottom: 6px;
@@ -2654,33 +2637,6 @@ onBeforeUnmount(() => {
   background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.8);
   border: 1px solid var(--border-light, rgba(255, 255, 255, 0.1));
   border-radius: 999px;
-}
-
-.home-ribbon {
-  margin-top: 56px;
-  overflow: hidden;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-.home-ribbon-track {
-  display: inline-block;
-  font-size: clamp(3rem, 11vw, 8rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: transparent;
-  -webkit-text-stroke: 2px rgba(var(--color-player-rgb, 79, 124, 255), 0.45);
-  transform: translateX(calc(-20% + var(--p, 0) * 12%));
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-.home-ribbon.is-reverse .home-ribbon-track {
-  -webkit-text-stroke-color: rgba(
-    var(--color-opponent-rgb, 255, 79, 109),
-    0.45
-  );
-  transform: translateX(calc(-40% + var(--p, 0) * 12%));
 }
 
 /* matchups */
