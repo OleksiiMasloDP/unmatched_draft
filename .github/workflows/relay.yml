@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/all-changes]
-    paths: [worker/**]
+    paths: [worker/**, .github/workflows/relay.yml]
 
 jobs:
   deploy:
