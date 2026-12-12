@@ -2521,6 +2521,12 @@ onBeforeUnmount(() => {
   color: var(--text-muted, #cbd5e1);
   font-size: 1.05rem;
 }
+.home-online + .home-chapter {
+  padding-top: 148px;
+}
+.home-section + .home-tools {
+  margin-top: 52px;
+}
 .home-chapter + .home-section {
   padding-top: 40px;
 }
@@ -3654,6 +3660,9 @@ onBeforeUnmount(() => {
   }
   .home-band {
     padding: 64px 0;
+  }
+  .home-online + .home-chapter {
+    padding-top: 124px;
   }
 }
 
