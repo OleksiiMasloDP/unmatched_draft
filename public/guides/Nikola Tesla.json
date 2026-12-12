@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    {
+      "image": "7_hertz.webp"
+    },
+    {
+      "image": "fully_charged.webp"
+    },
+    {
+      "image": "death_ray.webp"
+    },
+    {
+      "image": "the_alternating_current.webp"
+    }
+  ],
+  "style": {
+    "en": "Ranged combo / Coils / Burst",
+    "ua": "Комбо на відстані / Котушки / Сплеск"
+  },
+  "features": {
+    "en": [
+      "A ranged combo fighter who wants to run the opponent out of defenses in a single turn",
+      "Charges a coil every turn; with both coils charged he damages and pushes adjacent enemies at the start of his turn",
+      "Spending coils powers up his cards and chains 7 Hertz attacks together",
+      "Death Ray is a strong finisher",
+      "Lightning Storm clears groups of 1-health sidekicks"
+    ],
+    "ua": [
+      "Боєць комбо на відстані, який хоче вичерпати захисти суперника за один хід",
+      "Заряджає котушку щоходу; з двома зарядженими котушками на початку ходу ранить і відштовхує сусідніх суперників",
+      "Витрата котушок посилює його карти і поєднує атаки 7 Hertz у ланцюжок",
+      "Death Ray — сильне добивання",
+      "Lightning Storm розчищає групи помічників з 1 здоров'ям"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Repeated attacks force him to spend coils on defense",
+      "Cancels interrupt the burst",
+      "Late drawing accelerates exhaustion",
+      "Needs a good opening hand to pull off the combo",
+      "Hard to play: coil management decides most turns"
+    ],
+    "ua": [
+      "Повторні атаки змушують його витрачати котушки на захист",
+      "Скасування переривають сплеск",
+      "Пізній добір прискорює виснаження",
+      "Потребує хорошої стартової руки для комбо",
+      "Складний у грі: керування котушками вирішує більшість ходів"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against decks with poor draw or few cancels, build your hand with Intense Experimentation, then chain 7 Hertz with Fully Charged and The Alternating Current before finishing with Death Ray",
+      "Against several 1-health sidekicks, gather them with Remote Control and cash in Lightning Storm",
+      "Against approaching melee fighters, keep a full charge to push them away at the start of your turn",
+      "With 7 Hertz, usually spend just one coil and keep the next attack threatening",
+      "Look for Intense Experimentation early, but stop buying cards when exhaustion matters",
+      "Reserve Polyphase Coils with charged coils for a dangerous attack",
+      "Lead with The Alternating Current after spending coils on defense",
+      "Use X-Ray Radiation in a resource-trading game",
+      "Hold Fully Charged to restart pressure after spending coils defensively",
+      "Lead with Kinetic Induction at zero or one coil as cancel bait",
+      "Keep Repulsion Blast against pins and extra-action chains"
+    ],
+    "ua": [
+      "Проти колод зі слабким добором або малою кількістю скасувань збирайте руку через Intense Experimentation, далі ланцюжок 7 Hertz з Fully Charged і The Alternating Current, а добивайте Death Ray",
+      "Проти кількох помічників з 1 здоров'ям збирайте їх через Remote Control і бийте Lightning Storm",
+      "Проти бійців ближнього бою, що наближаються, тримайте повний заряд, щоб відштовхнути їх на початку ходу",
+      "З 7 Hertz зазвичай витрачайте лише одну котушку, щоб наступна атака лишалася загрозливою",
+      "Шукайте Intense Experimentation рано, але припиняйте купувати карти, коли загрожує виснаження",
+      "Бережіть Polyphase Coils із зарядженими котушками проти небезпечної атаки",
+      "Починайте з The Alternating Current після того, як витратили котушки на захист",
+      "Використовуйте X-Ray Radiation у грі на ресурси",
+      "Тримайте Fully Charged, щоб відновити тиск після витрати котушок на захист",
+      "Починайте з Kinetic Induction при нулі чи одній котушці як приманкою для скасування",
+      "Тримайте Repulsion Blast проти затискань і ланцюжків додаткових дій"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    {
+      "image": "ali_shuffle.webp"
+    },
+    {
+      "image": "fancy_footwork.webp"
+    },
+    {
+      "image": "stronger_than_the_skill.webp"
+    },
+    {
+      "image": "the_greatest.webp"
+    }
+  ],
+  "style": {
+    "en": "Counterpuncher / Two stances / Patience",
+    "ua": "Контрудар / Дві стійки / Терпіння"
+  },
+  "features": {
+    "en": [
+      "A patient counterpuncher who gathers a hand before short bursts",
+      "Switches stance after winning an attack: Float Like a Butterfly attacks from 2 spaces away, Sting Like a Bee adds +2 to attacks",
+      "Ali Shuffle recovers key cards for a long game",
+      "Hard to be humble and Louisville lip let him inspect and strip the opponent's hand",
+      "Fancy footwork and Rope-a-dope turn defense into counterattacks"
+    ],
+    "ua": [
+      "Терплячий контрпанчер, який збирає руку перед короткими сплесками",
+      "Змінює стійку після виграної атаки: Float Like a Butterfly атакує з 2 клітинок, Sting Like a Bee додає +2 до атак",
+      "Ali Shuffle повертає ключові карти для довгої гри",
+      "Hard to be humble і Louisville lip дозволяють бачити і вибивати карти з руки суперника",
+      "Fancy footwork і Rope-a-dope перетворюють захист на контратаку"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "High blocks can trap him in Bee stance after failed attacks",
+      "Cancels break his carefully prepared setups",
+      "Fast attackers with flurries empty his defenses",
+      "Weak bait attacks waste Rope-a-dope",
+      "Hard to play: positioning and stance timing both matter"
+    ],
+    "ua": [
+      "Сильні захисти можуть залишити його в стійці Bee після невдалих атак",
+      "Скасування ламають його ретельно підготовлені зв'язки",
+      "Швидкі суперники із серіями атак виснажують його захисти",
+      "Слабкі атаки-приманки марнують Rope-a-dope",
+      "Складний у грі: важливі і позиція, і момент зміни стійки"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who must chase you, win the long fight: retreat with Jab and recycle Ali Shuffle or Rope-a-dope",
+      "Take their hand apart: Answer the bell into Stronger than the skill from Bee, then Louisville lip after winning",
+      "Hold Momentous Shift for a Bee attack after moving",
+      "Boost Ali Shuffle with Jab or a spare card early, then recover what you need",
+      "Save Fancy footwork for an expensive incoming hit or a planned attack that enables Louisville lip or Momentous Shift",
+      "Use Hard to be humble against their final attack while in Butterfly to see their hand",
+      "Commit The greatest only against an exposed hand or an undefended sidekick",
+      "Keep Champion of the world as a dependable block, recovering it with Ali Shuffle",
+      "In Bee, use Jab as bait next to a real payoff",
+      "Keep Close and clinch for defense in Bee against hit-and-run opponents",
+      "Save Stick and move in Butterfly against attacks inflated by boosts"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, які мусять вас наздоганяти, вигравайте довгу гру: відступайте через Jab і повертайте Ali Shuffle або Rope-a-dope",
+      "Розбирайте руку суперника: Answer the bell, потім Stronger than the skill зі стійки Bee, а після перемоги Louisville lip",
+      "Тримайте Momentous Shift для атаки в стійці Bee після руху",
+      "Бустіть Ali Shuffle картою Jab або зайвою картою на початку, а потім повертайте потрібне",
+      "Бережіть Fancy footwork проти дорогого удару або для запланованої атаки, що відкриває Louisville lip чи Momentous Shift",
+      "Використовуйте Hard to be humble проти їхньої останньої атаки в стійці Butterfly, щоб побачити руку",
+      "Грайте The greatest лише проти відкритої руки або незахищеного помічника",
+      "Тримайте Champion of the world як надійний захист, повертаючи його через Ali Shuffle",
+      "У стійці Bee використовуйте Jab як приманку поруч зі справжньою загрозою",
+      "Тримайте Close and clinch для захисту в стійці Bee проти суперників, що б'ють і відходять",
+      "Бережіть Stick and move у стійці Butterfly проти атак, посилених бустами"
+    ]
+  },
+  "matchups": {}
+}
