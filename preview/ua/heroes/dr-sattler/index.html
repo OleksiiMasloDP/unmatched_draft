@@ -84,18 +84,22 @@
       }
     </style>
 
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-6BTH35KNGC"
-    ></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+      if (
+        location.hostname === "oleksiimaslodp.github.io" &&
+        !location.pathname.startsWith("/unmatched_draft/preview/")
+      ) {
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=G-6BTH35KNGC";
+        document.head.appendChild(tag);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag("js", new Date());
+        gtag("config", "G-6BTH35KNGC", { send_page_view: false });
       }
-      gtag("js", new Date());
-
-      gtag("config", "G-6BTH35KNGC");
     </script>
 
     <link
@@ -109,13 +113,13 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/unmatched_draft/preview/assets/index-CV3UuOQf.js"></script>
+    <script type="module" crossorigin src="/unmatched_draft/preview/assets/index-9_zkktd7.js"></script>
     <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/rolldown-runtime-DK3Fl9T5.js">
     <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/preload-helper-BxDix6fq.js">
     <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/sync-CR4geq9K.js">
-    <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/useAuth-CraWB_da.js">
+    <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/useAuth-i5ZF65BR.js">
     <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/authAssets-DvC19D9p.js">
-    <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/matchStats-D2nxcTwX.js">
+    <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/matchStats-DJJnFskS.js">
     <link rel="modulepreload" crossorigin href="/unmatched_draft/preview/assets/relayConfig-CqM6fQOS.js">
     <link rel="stylesheet" crossorigin href="/unmatched_draft/preview/assets/matchStats-BiOWQSib.css">
     <link rel="stylesheet" crossorigin href="/unmatched_draft/preview/assets/index-CxmfHqPh.css">
