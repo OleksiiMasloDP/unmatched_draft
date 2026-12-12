@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "tactical_remote_scanning.webp" },
+    { "image": "wakanda_forever.webp" },
+    { "image": "anti_metal_claws.webp" },
+    { "image": "stalking_panther.webp" }
+  ],
+  "style": {
+    "en": "Resource theft / Flexible / Two fighters",
+    "ua": "Крадіжка ресурсів / Гнучкий / Два бійці"
+  },
+  "features": {
+    "en": [
+      "A resource thief who turns stolen cards into either a deck advantage or sustained aggression",
+      "Stolen cards fuel boosts, so Black Panther can hit hard without spending his own hand",
+      "Shuri's Tactical Remote Scanning gives a reliable early way to steal cards",
+      "Can choose between two plans during the game: starve the opponent's deck or spend the lead on damage",
+      "Stalking Panther brings him into combat without wasting cards on movement boosts"
+    ],
+    "ua": [
+      "Крадій ресурсів, який перетворює вкрадені карти або на перевагу в колоді, або на постійний тиск",
+      "Вкрадені карти йдуть на бусти, тож Чорна Пантера може сильно бити, не витрачаючи власну руку",
+      "Tactical Remote Scanning від Шурі дає надійний ранній спосіб красти карти",
+      "Може обирати між двома планами під час гри: виснажити колоду суперника або витратити перевагу на шкоду",
+      "Stalking Panther виводить його в бій без витрати карт на бусти руху"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Very swingy: results depend a lot on what you manage to steal",
+      "Cancels stop both your stealing attacks and your big finish",
+      "If Shuri dies early, your most reliable stealing route disappears",
+      "Chasing with repeated movement boosts eats your deck and ruins the exhaustion plan",
+      "Hard to play well: you have to keep deciding whether to save the lead or spend it"
+    ],
+    "ua": [
+      "Дуже нестабільний: результат сильно залежить від того, що вдасться вкрасти",
+      "Скасування зупиняють і атаки з крадіжкою, і ваше велике добивання",
+      "Якщо Шурі рано загине, зникає найнадійніший спосіб красти",
+      "Погоня з постійними бустами руху з'їдає колоду і руйнує план на виснаження",
+      "Складний у грі: доводиться постійно вирішувати, зберегти перевагу чи витратити її"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Protect Shuri and build your hand early, then decide whether to keep your lead or spend it on a finish before exhaustion",
+      "Keep Tactical Remote Scanning in your opening hand and play it before Shuri comes under attack; hide her in a pocket behind Black Panther",
+      "If Shuri dies, spend leftover Tactical Remote Scanning copies as boost fuel for your damage push",
+      "Against small decks that recover key cards, keep stolen recursion pieces stored instead of giving them back through boosts",
+      "Save Wakanda Forever! for attacking, test for Feint first with Regroup or Vibranium Shockwave, and prefer stolen high boost values as fuel",
+      "Do not count on the first boost's draw to pay for the second boost of Wakanda Forever!; pick your fuel before resolving either draw",
+      "Play Analyze and Adjust early for resource pressure; once damage is the plan, use it as boost fuel instead",
+      "Ancestral Insight is a self-contained block against small or bait attacks; attack with it against low defenses",
+      "Anti-Metal Claws works on attack and defense; wait for the revealed card before deciding to spend extra fuel",
+      "Use Microweave Mesh to defend without spending Wakanda Forever!, and spend only as much fuel as the attack needs",
+      "Close in with Stalking Panther instead of boosted movement; pinning with both fighters exposes Shuri, so be careful",
+      "Use Evade and Cat-Like Reflexes mainly to protect Shuri; take the protection rather than planning around Cat-Like Reflexes' move",
+      "Keep one Feint against effect-heavy decks so the opponent always has to worry about it",
+      "Attack with Regroup before your big damage cards; a Feint spent on it is a good trade",
+      "Attack with Nanotriage Processor only when you really need healing; for dependable protection pick Evade"
+    ],
+    "ua": [
+      "Бережіть Шурі і набирайте руку на початку, а потім вирішуйте, зберегти перевагу чи витратити її на добивання до виснаження",
+      "Тримайте Tactical Remote Scanning у стартовій руці і грайте її до того, як Шурі атакують; ховайте її в кишені за Чорною Пантерою",
+      "Якщо Шурі загинула, витрачайте зайві Tactical Remote Scanning як паливо для бустів під час натиску",
+      "Проти малих колод, що повертають ключові карти, тримайте вкрадені карти повернення в себе, а не віддавайте їх через бусти",
+      "Бережіть Wakanda Forever! для атаки, спершу перевірте на Feint через Regroup або Vibranium Shockwave і бустіть вкраденими картами з високим значенням",
+      "Не розраховуйте, що добір від першого бусту Wakanda Forever! оплатить другий; оберіть паливо до того, як розіграти будь-який добір",
+      "Грайте Analyze and Adjust рано для тиску на ресурси; коли план — шкода, використовуйте її як паливо для бусту",
+      "Ancestral Insight — самодостатній захист від слабких атак і атак-приманок; атакуйте нею проти слабких захистів",
+      "Anti-Metal Claws працює і в атаці, і в захисті; дочекайтеся відкритої карти суперника, перш ніж витрачати додаткове паливо",
+      "Використовуйте Microweave Mesh, щоб захиститися без Wakanda Forever!, і витрачайте рівно стільки палива, скільки потребує атака",
+      "Наближайтеся через Stalking Panther замість бусту руху; затискання обома бійцями підставляє Шурі, тож будьте обережні",
+      "Використовуйте Evade і Cat-Like Reflexes переважно для захисту Шурі; беріть захист, а не плануйте хід навколо руху з Cat-Like Reflexes",
+      "Тримайте один Feint проти колод на ефектах, щоб суперник завжди мусив про нього пам'ятати",
+      "Атакуйте Regroup перед великими атаками; Feint, витрачений на неї, — вигідний обмін",
+      "Атакуйте Nanotriage Processor лише тоді, коли лікування справді потрібне; для надійного захисту беріть Evade"
+    ]
+  },
+  "matchups": {}
+}

@@ -11,7 +11,8 @@
       "Rosie the Riveter",
       "Raptors",
       "Golden Bat",
-      "Moon Knight"
+      "Moon Knight",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -30,7 +31,9 @@
       "Nikola Tesla",
       "Eredin",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -45,7 +48,9 @@
       "George Washington",
       "The Wayward Sisters",
       "Pandora",
-      "Annie Christmas"
+      "Annie Christmas",
+      "Black Widow",
+      "Bloody Mary"
     ]
   },
   {
@@ -82,7 +87,10 @@
       "Yennenga",
       "Geralt of Rivia",
       "Eredin",
-      "Alice"
+      "Alice",
+      "Bigfoot",
+      "Blackbeard",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -95,7 +103,9 @@
       "George Washington",
       "Black Panther",
       "Dracula",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Black Widow"
     ]
   },
   {
@@ -109,7 +119,8 @@
       "Jill Trent",
       "Ms. Marvel",
       "Leonardo",
-      "Golden Bat"
+      "Golden Bat",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Dracula",
@@ -129,7 +140,8 @@
       "Bruce Lee",
       "Eredin",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Bigfoot"
     ],
     "disfavoredBy": [
       "Annie Christmas",
@@ -146,7 +158,11 @@
       "The Wayward Sisters",
       "Pandora",
       "Loki",
-      "Angel"
+      "Angel",
+      "Beowulf",
+      "Black Widow",
+      "Bloody Mary",
+      "Buffy"
     ]
   },
   {
@@ -160,7 +176,8 @@
       "Chupacabra",
       "Pandora",
       "Raptors",
-      "Donatello"
+      "Donatello",
+      "Bigfoot"
     ],
     "neutralTo": [
       "Golden Bat",
@@ -181,7 +198,9 @@
       "Nikola Tesla",
       "Bruce Lee",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Blackbeard",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -195,7 +214,9 @@
       "The Wayward Sisters",
       "Little Red Riding Hood",
       "George Washington",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Black Widow"
     ]
   },
   {
@@ -212,7 +233,8 @@
       "Raptors",
       "Moon Knight",
       "Bruce Lee",
-      "Eredin"
+      "Eredin",
+      "Bigfoot"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -228,7 +250,10 @@
       "Muhammad Ali",
       "Golden Bat",
       "Donatello",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Blackbeard",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -244,7 +269,8 @@
       "Yennenga",
       "Geralt of Rivia",
       "Nikola Tesla",
-      "Leshen"
+      "Leshen",
+      "Black Widow"
     ]
   },
   {
@@ -260,7 +286,8 @@
       "The Wayward Sisters",
       "Pandora",
       "Leonardo",
-      "Golden Bat"
+      "Golden Bat",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -280,7 +307,9 @@
       "Bruce Lee",
       "Alice",
       "Leshen",
-      "Angel"
+      "Angel",
+      "Bigfoot",
+      "Black Widow"
     ],
     "disfavoredBy": [
       "Geralt of Rivia",
@@ -294,7 +323,10 @@
       "Raptors",
       "Muhammad Ali",
       "Nikola Tesla",
-      "Eredin"
+      "Eredin",
+      "Beowulf",
+      "Bloody Mary",
+      "Buffy"
     ]
   },
   {
@@ -327,7 +359,10 @@
       "Nikola Tesla",
       "Bruce Lee",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Bigfoot",
+      "Black Widow",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Yennenga",
@@ -372,7 +407,12 @@
       "Geralt of Rivia",
       "Bruce Lee",
       "Eredin",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Bigfoot",
+      "Blackbeard",
+      "Bloody Mary",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -387,7 +427,8 @@
       "Raptors",
       "Little Red Riding Hood",
       "Moon Knight",
-      "Nikola Tesla"
+      "Nikola Tesla",
+      "Black Widow"
     ]
   },
   {
@@ -395,7 +436,13 @@
     "name": "Kaer Morhen",
     "set": "The Witcher - Steel & Silver",
     "image": "maps/kaer_morhen.webp",
-    "favoredBy": ["Yennenga", "Dr. Sattler", "Little Red Riding Hood"],
+    "favoredBy": [
+      "Yennenga",
+      "Dr. Sattler",
+      "Little Red Riding Hood",
+      "Bigfoot",
+      "Buffy"
+    ],
     "neutralTo": [
       "Titania",
       "Dracula",
@@ -420,7 +467,8 @@
       "Nikola Tesla",
       "Bruce Lee",
       "Eredin",
-      "Alice"
+      "Alice",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -432,7 +480,8 @@
       "Tomoe Gozen",
       "Geralt of Rivia",
       "Moon Knight",
-      "Leshen"
+      "Leshen",
+      "Black Widow"
     ]
   },
   {
@@ -446,7 +495,8 @@
       "Golden Bat",
       "Yennenga",
       "Geralt of Rivia",
-      "Eredin"
+      "Eredin",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Dracula",
@@ -466,7 +516,11 @@
       "Achilles",
       "Nikola Tesla",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Black Widow",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Titania",
@@ -481,7 +535,8 @@
       "Raptors",
       "Donatello",
       "Moon Knight",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Buffy"
     ]
   },
   {
@@ -518,7 +573,10 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Bigfoot",
+      "Black Widow",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -569,7 +627,9 @@
       "Moon Knight",
       "Bruce Lee",
       "Achilles",
-      "Eredin"
+      "Eredin",
+      "Blackbeard",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -578,7 +638,10 @@
       "Dracula",
       "Donatello",
       "Golden Bat",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Bigfoot",
+      "Black Widow"
     ]
   },
   {
@@ -614,7 +677,8 @@
       "Donatello",
       "Yennenga",
       "Moon Knight",
-      "Leshen"
+      "Leshen",
+      "Bigfoot"
     ],
     "disfavoredBy": [
       "Dracula",
@@ -628,7 +692,12 @@
       "The Wayward Sisters",
       "Golden Bat",
       "Bruce Lee",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Black Widow",
+      "Blackbeard",
+      "Bloody Mary",
+      "Buffy"
     ]
   },
   {
@@ -667,7 +736,10 @@
       "Moon Knight",
       "Bruce Lee",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Bigfoot",
+      "Blackbeard",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -677,7 +749,8 @@
       "Dracula",
       "Robin Hood",
       "Golden Bat",
-      "Nikola Tesla"
+      "Nikola Tesla",
+      "Black Widow"
     ]
   },
   {
@@ -710,7 +783,11 @@
       "Nikola Tesla",
       "Eredin",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Black Widow",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Donatello",
@@ -726,7 +803,9 @@
       "Black Panther",
       "Tomoe Gozen",
       "Achilles",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Bloody Mary",
+      "Buffy"
     ]
   },
   {
@@ -746,7 +825,8 @@
       "Yennenga",
       "Nikola Tesla",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Dracula",
@@ -764,7 +844,12 @@
       "Donatello",
       "Geralt of Rivia",
       "Moon Knight",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Bigfoot",
+      "Black Widow",
+      "Bloody Mary",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Muhammad Ali",
@@ -791,7 +876,9 @@
       "Ms. Marvel",
       "Raptors",
       "Nikola Tesla",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Bigfoot",
+      "Black Widow"
     ],
     "neutralTo": [
       "Dracula",
@@ -814,7 +901,9 @@
       "Moon Knight",
       "Eredin",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Blackbeard",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -825,7 +914,8 @@
       "Philippa",
       "Jill Trent",
       "Bullseye",
-      "Achilles"
+      "Achilles",
+      "Buffy"
     ]
   },
   {
@@ -863,7 +953,11 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Bloody Mary",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Bruce Lee",
@@ -875,7 +969,8 @@
       "Titania",
       "The Wayward Sisters",
       "Alice",
-      "Angel"
+      "Angel",
+      "Black Widow"
     ]
   },
   {
@@ -914,7 +1009,12 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Bruce Lee",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Blackbeard",
+      "Bloody Mary",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Wyatt Earp",
@@ -925,7 +1025,8 @@
       "Nikola Tesla",
       "Rosie the Riveter",
       "Alice",
-      "Angel"
+      "Angel",
+      "Black Widow"
     ]
   },
   {
@@ -966,7 +1067,10 @@
       "Nikola Tesla",
       "Eredin",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Bigfoot",
+      "Black Widow",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -974,7 +1078,10 @@
       "Daredevil",
       "Bullseye",
       "Pandora",
-      "Little Red Riding Hood"
+      "Little Red Riding Hood",
+      "Beowulf",
+      "Bloody Mary",
+      "Buffy"
     ]
   },
   {
@@ -992,7 +1099,8 @@
       "Annie Christmas",
       "Nikola Tesla",
       "Achilles",
-      "Eredin"
+      "Eredin",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Titania",
@@ -1009,7 +1117,8 @@
       "Tomoe Gozen",
       "George Washington",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Black Widow"
     ],
     "disfavoredBy": [
       "Chupacabra",
@@ -1023,7 +1132,9 @@
       "Golden Bat",
       "Geralt of Rivia",
       "Moon Knight",
-      "Bruce Lee"
+      "Bruce Lee",
+      "Bigfoot",
+      "Bloody Mary"
     ]
   },
   {
@@ -1040,7 +1151,8 @@
       "Leonardo",
       "Ms. Marvel",
       "Dracula",
-      "Little Red Riding Hood"
+      "Little Red Riding Hood",
+      "Bigfoot"
     ],
     "neutralTo": [
       "Donatello",
@@ -1056,7 +1168,10 @@
       "Pandora",
       "Tomoe Gozen",
       "Moon Knight",
-      "Alice"
+      "Alice",
+      "Beowulf",
+      "Black Widow",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1072,7 +1187,8 @@
       "Bruce Lee",
       "Raptors",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Bloody Mary"
     ]
   },
   {
@@ -1088,7 +1204,8 @@
       "Oda Nabunaga",
       "Achilles",
       "Bruce Lee",
-      "Ms. Marvel"
+      "Ms. Marvel",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1107,7 +1224,11 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Black Widow",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Titania",
@@ -1123,7 +1244,8 @@
       "Yennenga",
       "Nikola Tesla",
       "Alice",
-      "Angel"
+      "Angel",
+      "Bloody Mary"
     ]
   },
   {
@@ -1131,7 +1253,14 @@
     "name": "King Solomon's Mine",
     "set": "Houdini vs. The Genie",
     "image": "maps/king_solomons_mine.webp",
-    "favoredBy": ["John Henry", "Annie Christmas", "Muhammad Ali", "Yennenga"],
+    "favoredBy": [
+      "John Henry",
+      "Annie Christmas",
+      "Muhammad Ali",
+      "Yennenga",
+      "Beowulf",
+      "Blackbeard"
+    ],
     "neutralTo": [
       "Little Red Riding Hood",
       "Rosie the Riveter",
@@ -1153,7 +1282,10 @@
       "Donatello",
       "Nikola Tesla",
       "Bruce Lee",
-      "Eredin"
+      "Eredin",
+      "Bigfoot",
+      "Black Widow",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Ms. Marvel",
@@ -1167,7 +1299,8 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Bloody Mary"
     ]
   },
   {
@@ -1206,7 +1339,12 @@
       "Little Red Riding Hood",
       "Yennenga",
       "Bruce Lee",
-      "Alice"
+      "Alice",
+      "Bigfoot",
+      "Black Widow",
+      "Blackbeard",
+      "Bloody Mary",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Golden Bat",
@@ -1218,7 +1356,8 @@
       "Black Panther",
       "The Wayward Sisters",
       "Leshen",
-      "Angel"
+      "Angel",
+      "Beowulf"
     ]
   },
   {
@@ -1232,7 +1371,8 @@
       "Raptors",
       "Golden Bat",
       "Yennenga",
-      "Eredin"
+      "Eredin",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Dracula",
@@ -1251,7 +1391,11 @@
       "Annie Christmas",
       "Tomoe Gozen",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Black Widow",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1268,7 +1412,8 @@
       "Moon Knight",
       "Nikola Tesla",
       "Bruce Lee",
-      "Angel"
+      "Angel",
+      "Buffy"
     ]
   },
   {
@@ -1280,7 +1425,9 @@
       "Dr. Sattler",
       "The Wayward Sisters",
       "Achilles",
-      "Geralt of Rivia"
+      "Geralt of Rivia",
+      "Blackbeard",
+      "Buffy"
     ],
     "neutralTo": [
       "Dracula",
@@ -1304,7 +1451,10 @@
       "Nikola Tesla",
       "Bruce Lee",
       "Eredin",
-      "Alice"
+      "Alice",
+      "Bigfoot",
+      "Black Widow",
+      "Bloody Mary"
     ],
     "disfavoredBy": [
       "Robin Hood",
@@ -1318,7 +1468,8 @@
       "Pandora",
       "Golden Bat",
       "Leshen",
-      "Angel"
+      "Angel",
+      "Beowulf"
     ]
   },
   {
@@ -1353,7 +1504,12 @@
       "George Washington",
       "Nikola Tesla",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Beowulf",
+      "Bigfoot",
+      "Blackbeard",
+      "Bloody Mary",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Little Red Riding Hood",
@@ -1367,7 +1523,8 @@
       "Tomoe Gozen",
       "Geralt of Rivia",
       "Bruce Lee",
-      "Alice"
+      "Alice",
+      "Black Widow"
     ]
   },
   {
@@ -1375,7 +1532,13 @@
     "name": "Yukon 1900",
     "set": null,
     "image": "maps/yukon_1900.webp",
-    "favoredBy": ["Yennenga", "Wyatt Earp", "Robert Muldoon", "Muhammad Ali"],
+    "favoredBy": [
+      "Yennenga",
+      "Wyatt Earp",
+      "Robert Muldoon",
+      "Muhammad Ali",
+      "Bigfoot"
+    ],
     "neutralTo": [
       "Dracula",
       "Bullseye",
@@ -1423,7 +1586,8 @@
       "Annie Christmas",
       "Rosie the Riveter",
       "Ms. Marvel",
-      "Bullseye"
+      "Bullseye",
+      "Black Widow"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1450,7 +1614,8 @@
       "Robin Hood",
       "Bruce Lee",
       "Eredin",
-      "Alice"
+      "Alice",
+      "Blackbeard"
     ],
     "disfavoredBy": [
       "Daredevil",
@@ -1478,7 +1643,9 @@
       "Leonardo",
       "Achilles",
       "Geralt of Rivia",
-      "Nikola Tesla"
+      "Nikola Tesla",
+      "Bigfoot",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Little Red Riding Hood",
@@ -1521,7 +1688,8 @@
       "The Genie",
       "Rosie the Riveter",
       "Geralt of Rivia",
-      "Moon Knight"
+      "Moon Knight",
+      "Bigfoot"
     ],
     "neutralTo": [
       "Titania",
@@ -1550,16 +1718,24 @@
       "Bruce Lee",
       "Robin Hood",
       "Alice",
-      "Leshen"
+      "Leshen",
+      "Black Widow",
+      "Blackbeard"
     ],
-    "disfavoredBy": ["Daredevil", "Bullseye", "George Washington", "Golden Bat"]
+    "disfavoredBy": [
+      "Daredevil",
+      "Bullseye",
+      "George Washington",
+      "Golden Bat",
+      "Buffy"
+    ]
   },
   {
     "id": 33,
     "name": "Thrilla In Manilla",
     "set": "Muhammad Ali vs Bruce Lee",
     "image": "maps/thrilla_in_manilla.jpg",
-    "favoredBy": ["Achilles", "Daredevil"],
+    "favoredBy": ["Achilles", "Daredevil", "Bigfoot"],
     "neutralTo": [
       "Titania",
       "Dracula",
@@ -1584,7 +1760,9 @@
       "Nikola Tesla",
       "Robin Hood",
       "Bruce Lee",
-      "Alice"
+      "Alice",
+      "Blackbeard",
+      "Buffy"
     ],
     "disfavoredBy": [
       "Bullseye",
@@ -1597,7 +1775,8 @@
       "Geralt of Rivia",
       "Moon Knight",
       "Eredin",
-      "Leshen"
+      "Leshen",
+      "Black Widow"
     ]
   },
   {
@@ -1611,7 +1790,8 @@
       "John Henry",
       "Moon Knight",
       "Bruce Lee",
-      "Alice"
+      "Alice",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Dracula",
@@ -1634,7 +1814,9 @@
       "Yennenga",
       "Geralt of Rivia",
       "Nikola Tesla",
-      "Eredin"
+      "Eredin",
+      "Bigfoot",
+      "Black Widow"
     ],
     "disfavoredBy": [
       "Titania",
@@ -1646,7 +1828,8 @@
       "Pandora",
       "Muhammad Ali",
       "Golden Bat",
-      "Leshen"
+      "Leshen",
+      "Buffy"
     ]
   },
   {
@@ -1662,7 +1845,9 @@
       "Achilles",
       "Bruce Lee",
       "Eredin",
-      "Alice"
+      "Alice",
+      "Bigfoot",
+      "Blackbeard"
     ],
     "neutralTo": [
       "Little Red Riding Hood",

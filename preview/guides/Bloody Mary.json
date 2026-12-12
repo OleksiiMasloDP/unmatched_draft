@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "speak_three_times.webp" },
+    { "image": "bloody_requiem.webp" },
+    { "image": "stolen_memories.webp" },
+    { "image": "evade.webp" }
+  ],
+  "style": {
+    "en": "Aggro / Mobile / Hand management",
+    "ua": "Агро / Мобільність / Контроль руки"
+  },
+  "features": {
+    "en": [
+      "A mobile melee aggressor who makes defending expensive and punishes opponents once their answers run out",
+      "Gets an extra action at the start of the turn with exactly 3 cards in hand, which sets up powerful third-action attacks",
+      "Speak Three Times is a devastating finisher on a third action",
+      "Stolen Memories shows the opponent's hand, so you can pick the attack that hurts most",
+      "Evade and Broken Glass protect your three-card setup while you keep up the pressure"
+    ],
+    "ua": [
+      "Мобільна бійчиня ближнього бою, яка робить захист дорогим і карає суперника, коли в нього закінчуються відповіді",
+      "Отримує додаткову дію на початку ходу, якщо в руці рівно 3 карти, що відкриває сильні атаки третьою дією",
+      "Speak Three Times — нищівне добивання третьою дією",
+      "Stolen Memories показує руку суперника, тож можна обрати атаку, яка вдарить найболючіше",
+      "Evade і Broken Glass захищають вашу руку з трьох карт, поки ви продовжуєте тиснути"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Hand disruption: attacks when you hold 3 cards, or refusing to attack when you hold 4, can break your setup",
+      "Movement defenses can escape before your final attack lands",
+      "Saved Feints punish a telegraphed Speak Three Times",
+      "Spending both Jump Scares lets opponents stop respecting your big non-third-action attacks",
+      "Low health and few dependable blocks once Evade is gone"
+    ],
+    "ua": [
+      "Тиск на руку: атаки, коли у вас 3 карти, або відмова атакувати, коли у вас 4, можуть зламати ваш задум",
+      "Захисти з рухом дозволяють втекти до того, як влучить ваша остання атака",
+      "Збережені Feint карають очевидну Speak Three Times",
+      "Якщо витратити обидві Jump Scare, суперник перестане боятися ваших великих атак не третьою дією",
+      "Мало здоров'я і мало надійних захистів, коли Evade вже витрачена"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against opponents weak to relentless aggression, keep attacking with Bloody Requiem, Out Of The Mirror and Stolen Memories instead of waiting for three cards",
+      "When you have time, build a bigger hand and set up a third-action finish; bait Feints and cancels first",
+      "Hold Speak Three Times for a third action after earlier pressure has used up their cancels; bait with Trick of the Light or Ghostly Touch first",
+      "Attack early and often with Bloody Requiem: approach as if threatening Jump Scare, then punish the big block they commit",
+      "End your turns in as few zones as possible and keep threatening Jump Scare; favor attacking with it over blocking",
+      "Use Closer Than She Appears from a fuller hand with a third-action attack ready, to catch an opponent who thinks they are out of reach",
+      "Play Stolen Memories before choosing your payoff: high blocks invite Bloody Requiem, no cancels invites a third-action finisher",
+      "Play Out Of The Mirror early to slip disruption past cancels; on a three-action turn it can restore your three-card hand",
+      "In long games Ghostly Touch is the third-action healing; decide on the boost only after seeing their card",
+      "Save Evade for attacks into your three-card hand so the next turn you set up stays intact",
+      "Defend with Broken Glass when behind and expecting a matchable attack; attack with it when ahead",
+      "Defend with Infinity Mirror to escape pins or close on an elusive ranged opponent",
+      "Use Mirror Image against big printed attacks, not attacks powered by effects",
+      "Save Feint for an important interruption, ideally their last attack when you hold four cards",
+      "Use Trick of the Light as early third-action bait when you expect a Feint"
+    ],
+    "ua": [
+      "Проти суперників, вразливих до постійної агресії, атакуйте Bloody Requiem, Out Of The Mirror і Stolen Memories, а не чекайте трьох карт",
+      "Коли є час, збирайте більшу руку і готуйте добивання третьою дією; спершу виманіть Feint і скасування",
+      "Бережіть Speak Three Times для третьої дії, коли попередній тиск уже витратив скасування суперника; спершу підкиньте приманку Trick of the Light або Ghostly Touch",
+      "Атакуйте рано і часто через Bloody Requiem: підходьте так, ніби загрожуєте Jump Scare, а потім карайте сильний захист, який він поставить",
+      "Закінчуйте хід у якомога меншій кількості зон і продовжуйте погрожувати Jump Scare; краще атакуйте нею, ніж захищайтеся",
+      "Грайте Closer Than She Appears з повнішої руки з готовою атакою третьою дією, щоб зловити суперника, який думає, що ви не дістанете",
+      "Грайте Stolen Memories до вибору фінальної атаки: сильні захисти — час для Bloody Requiem, немає скасувань — час для добивання третьою дією",
+      "Грайте Out Of The Mirror рано, щоб пробитися крізь скасування; у хід із трьома діями вона може повернути вам руку з трьох карт",
+      "У довгій грі Ghostly Touch — лікування третьою дією; про буст вирішуйте лише після того, як побачите карту суперника",
+      "Бережіть Evade для атак на вашу руку з трьох карт, щоб наступний підготовлений хід не зірвався",
+      "Захищайтеся Broken Glass, коли відстаєте і чекаєте атаку, яку можна зрівняти; атакуйте нею, коли попереду",
+      "Захищайтеся Infinity Mirror, щоб вийти із затискання або наблизитися до невловимого стрільця",
+      "Використовуйте Mirror Image проти великих друкованих атак, а не атак, посилених ефектами",
+      "Бережіть Feint для важливого переривання, ідеально — проти останньої атаки суперника, коли в руці 4 карти",
+      "Використовуйте Trick of the Light як ранню приманку третьою дією, коли чекаєте Feint"
+    ]
+  },
+  "matchups": {}
+}
