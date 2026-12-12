@@ -21,8 +21,11 @@ const seeded = (text) => {
   };
 };
 
+const RANKED_EXCLUDED = new Set(["deadpool"]);
+
 const rankedHeroes = () =>
   [...new Set(testDecks.map((deck) => deck.heroId))]
+    .filter((id) => !RANKED_EXCLUDED.has(id))
     .map((id) => getHero(id))
     .filter((hero) => hero && hero.image)
     .map((hero) => ({ id: hero.id, name: hero.name, image: hero.image }))
