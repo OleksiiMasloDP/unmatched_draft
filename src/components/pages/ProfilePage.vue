@@ -507,18 +507,11 @@
                     />
                     <label class="pf-label">{{ L.titleLabel }}</label>
                     <p class="pf-hint">{{ L.titleHint }}</p>
-                    <div class="pf-filters pf-titles">
-                      <button
-                        v-for="id in titleOptions"
-                        :key="id"
-                        type="button"
-                        class="pf-chip"
-                        :class="{ on: profile.title === id }"
-                        @click="profile.title = id"
-                      >
+                    <select v-model="profile.title" class="pf-input pf-select">
+                      <option v-for="id in titleOptions" :key="id" :value="id">
                         {{ titleText(id) }}
-                      </button>
-                    </div>
+                      </option>
+                    </select>
                     <label class="pf-label"
                       >{{ L.showcasePick }} ·
                       {{ profile.showcase.length }}/3</label
@@ -723,11 +716,15 @@ const pickCard = (key) => {
   profile.cardImg = "";
 };
 const titleOptions = computed(() => {
-  const ids = ["newcomer"];
-  if (profile.title && !ids.includes(profile.title)) ids.push(profile.title);
-  achievements.value
-    .filter((item) => item.done && !ids.includes(item.id))
-    .forEach((item) => ids.push(item.id));
+  const ids = [
+    "newcomer",
+    ...achievements.value
+      .filter((item) => item.done)
+      .map((item) => item.id)
+      .sort((a, b) => titleText(a).localeCompare(titleText(b))),
+  ];
+  if (profile.title && !ids.includes(profile.title))
+    ids.splice(1, 0, profile.title);
   return ids;
 });
 const showcaseOptions = computed(() =>
@@ -1420,15 +1417,19 @@ const toggleShowcase = (id) => {
   border-bottom-color: var(--acc);
 }
 
+.pf-select {
+  cursor: pointer;
+}
+
+.pf-select option {
+  color: #e2e8f0;
+  background: #0f172a;
+}
+
 .pf-hint {
   margin: -2px 0 8px;
   color: var(--mut);
   font-size: 12px;
-}
-
-.pf-titles {
-  max-height: 150px;
-  overflow-y: auto;
 }
 
 .pf-showcase {
