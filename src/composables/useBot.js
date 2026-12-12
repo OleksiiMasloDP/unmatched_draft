@@ -1,5 +1,6 @@
 import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
+import { guideCard } from "../botGuides";
 import { onBeforeUnmount, onMounted, reactive, toRaw } from "vue";
 import { getMap } from "../gameMaps.js";
 import { getCard, getHero } from "../gameDecks.js";
@@ -143,7 +144,54 @@ export function useBot(options = {}) {
   let idle = 0;
   let profile = {};
   let store = loadBotData();
-  const rate = (card) => cardInfo(card, store);
+  const guideOn = (seat) => weightsOf(seat).guide !== false;
+  const ownerOf = (card) =>
+    ["p1", "p2"].find((seat) => game.players[seat]?.heroId === card?.heroId);
+  const rate = (card) => {
+    const base = cardInfo(card, store);
+    const extra = guideCard(card);
+    if (!extra) return base;
+    const owner = ownerOf(card);
+    if (!owner || !guideOn(owner) || weightsOf(owner).guideCards === false)
+      return base;
+    const merged = { ...base, ...extra };
+    merged.hold = merged.timing <= 1;
+    merged.fodder = merged.boostWill >= 8;
+    return merged;
+  };
+  const patroclusUp = (seat) =>
+    game.players[seat]?.heroId === "achilles" &&
+    (game.players[seat].sidekicks || []).some((kid) => !kid.down);
+  const achillesGuide = (seat) =>
+    game.players[seat]?.heroId === "achilles" && guideOn(seat);
+  const guidePart = (seat, name) =>
+    achillesGuide(seat) && weightsOf(seat)[name] !== false;
+  const achillesBias = (card, bot) => {
+    if (!guidePart(bot, "guideBias") || card.heroId !== "achilles") return 0;
+    const alive = patroclusUp(bot);
+    const kind = fighterKind(bot);
+    const asAttacker = game.combat?.attacker === bot;
+    let bias = 0;
+    if (asAttacker) {
+      if (alive && card.key === "brothers-in-arms") bias += 3;
+      if (alive && card.key === "battle-frenzy") bias -= 1.5;
+      if (
+        kind &&
+        kind !== "hero" &&
+        ["test-for-weakness", "skirmish"].includes(card.key)
+      )
+        bias -= 3;
+      if (
+        card.type === "versatile" &&
+        handOf(bot).filter(fitDefense).length <= 2
+      )
+        bias -= 1;
+    } else {
+      if (!alive && card.key === "under-achilles-helm") bias -= 4;
+      if (kind === "hero" && !alive && card.key === "skirmish") bias += 1.5;
+    }
+    return bias;
+  };
 
   const styleOf = () => profile.style ?? BOT_STYLES.NEUTRAL;
 
@@ -888,7 +936,10 @@ export function useBot(options = {}) {
     const kind = fighterKind(bot);
     const who = kind ? ((info.who - 5) / 5) * (kind === "hero" ? 1 : -1) : 0;
     return (
-      (info.timing - 5) * 0.15 - foeCancel(bot) * info.cancelCare * 0.25 + who
+      (info.timing - 5) * 0.15 -
+      foeCancel(bot) * info.cancelCare * 0.25 +
+      who +
+      achillesBias(card, bot)
     );
   };
 
@@ -1837,6 +1888,20 @@ export function useBot(options = {}) {
           playBias(b, bot) -
           (defensePower(a) + playBias(a, bot)),
       );
+      if (
+        achillesGuide(bot) &&
+        fighterKind(bot) &&
+        fighterKind(bot) !== "hero"
+      ) {
+        const kid = fightersOf(bot).find(
+          (item) => item.id === game.combat?.fighters?.[bot],
+        );
+        const hardened = pool.find((card) => card.key === "battle-hardened");
+        const coming =
+          foeCombatCard(bot)?.value ?? foeAverageAttack(other(bot));
+        const best = Math.max(...pool.map((card) => card.value ?? 0));
+        if (kid && hardened && coming - best >= kid.hp) return [hardened.id];
+      }
       const me = game.players[bot];
       const known = knowledge(bot);
       if (known) {
@@ -1922,7 +1987,22 @@ export function useBot(options = {}) {
           !profile.keep?.includes(card.key) &&
           (rate(card).fodder || rate(card).importance < 8),
       );
-      const spareFodder = fodder.filter((card) => !isDefenseCard(card));
+      if (guidePart(bot, "guideHelm") && patroclusUp(bot)) {
+        const helms = handOf(bot).filter(
+          (card) => card.key === "under-achilles-helm",
+        );
+        if (helms.length === 1) {
+          const index = fodder.findIndex((card) => card.id === helms[0].id);
+          if (index >= 0) fodder.splice(index, 1);
+        }
+      }
+      const spareFodder = fodder.filter(
+        (card) =>
+          !isDefenseCard(card) ||
+          (guidePart(bot, "guideHelm") &&
+            !patroclusUp(bot) &&
+            card.key === "under-achilles-helm"),
+      );
       const pool = guards <= 2 ? spareFodder : fodder;
       const need = low || state.turtle ? 2 : (profile.boostHand ?? 3);
       if (!pool.length || hand < Math.min(need, profile.boostHand ?? need)) {
@@ -2350,7 +2430,21 @@ export function useBot(options = {}) {
         const kid = (game.players[bot].sidekicks || []).find(
           (item) => !item.down,
         );
-        return Boolean(kid && kid.hp > 2);
+        if (!kid) return false;
+        if (!guidePart(bot, "guideDoom")) return kid.hp > 2;
+        const combat = game.combat;
+        const foeCard = foeCombatCard(bot);
+        const guard =
+          (foeCard?.value ?? 0) + (combat?.boostTotal?.[other(bot)] ?? 0);
+        const boost = combat?.boostTotal?.[bot] ?? 0;
+        const extra = Math.min(2, Math.max(0, 5 + boost - guard));
+        if (extra <= 0) return false;
+        if (kid.hp > 2) return true;
+        const target = fightersOf(other(bot)).find(
+          (item) => item.id === combat?.fighters?.[other(bot)],
+        );
+        const lethal = target && 5 + boost - guard >= target.hp;
+        return Boolean(lethal || handOf(bot).length >= 4);
       }
       case "promptHelmSwap": {
         const kid = (game.players[bot].sidekicks || []).find(

@@ -27,6 +27,7 @@ export const validReply = (prompt, value) => {
 };
 
 export const DEFAULT_WEIGHTS = {
+  guide: false,
   hp: 2,
   kidHp: 0.7,
   kidCount: 1.2,

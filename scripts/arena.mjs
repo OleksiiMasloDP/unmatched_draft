@@ -323,7 +323,7 @@ const duel = (seed) => {
   const choose = seeded(Math.imul(seed ^ 0x5bd1e995, 2654435761));
   choose();
   const pickWith = (list) => list[Math.floor(choose() * list.length)];
-  const first = pickWith(heroPool);
+  const first = args.focus || pickWith(heroPool);
   let second = pickWith(heroPool);
   while (second === first) second = pickWith(heroPool);
   const mapId = pickWith(mapPool);

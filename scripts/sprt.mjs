@@ -16,7 +16,7 @@ const beta = 0.05;
 const lower = Math.log(beta / (1 - alpha));
 const upper = Math.log((1 - beta) / alpha);
 const log = args.log || "";
-const pass = ["a", "b", "shared", "heroes", "maps", "turns"]
+const pass = ["a", "b", "shared", "heroes", "maps", "turns", "focus"]
   .filter((key) => args[key])
   .map((key) => `--${key}=${args[key]}`);
 
