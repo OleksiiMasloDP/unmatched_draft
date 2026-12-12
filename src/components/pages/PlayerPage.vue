@@ -28,7 +28,6 @@
             <p class="pp-title">
               {{ L.titles[row.title] || L.titles.newcomer }}
             </p>
-            <p v-if="card.bio" class="pp-bio">{{ card.bio }}</p>
           </div>
           <router-link v-if="isMe" :to="{ name: 'profile' }" class="pp-edit">
             {{ L.tabs.customize }}
@@ -344,11 +343,6 @@ const goBack = () => {
   font-weight: 700;
 }
 
-.pp-bio {
-  margin: 10px 0 0;
-  color: #cbd5e1;
-}
-
 .pp-grid {
   display: grid;
   grid-template-columns: minmax(240px, 300px) 1fr;
@@ -407,6 +401,9 @@ const goBack = () => {
 }
 
 @media (max-width: 720px) {
+  .pp-bg {
+    height: 340px;
+  }
   .pp-head {
     gap: 12px;
     margin-top: 144px;

@@ -135,7 +135,6 @@ const defaults = (account) => ({
   avatar: "sinbad",
   frame: "gold",
   title: "newcomer",
-  bio: "",
   favHero: "sinbad",
   cardHero: "",
   showcase: ["win1", "heroes5", "run1"],

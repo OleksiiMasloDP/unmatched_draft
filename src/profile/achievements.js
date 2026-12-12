@@ -3,6 +3,85 @@ import { achievementIdeas } from "./achievementIdeas";
 import { savedPicks } from "./achievementPicks";
 import { portraitUrls } from "../components/authAssets.js";
 
+const titleNames = {
+  win1: { en: "Initiate", ua: "Посвячений" },
+  winRanked1: { en: "Rated Debutant", ua: "Рейтинговий дебютант" },
+  winForfeit: { en: "Fearsome", ua: "Грізний" },
+  game1: { en: "Arena Newcomer", ua: "Новачок арени" },
+  loss10: { en: "Student", ua: "Учень" },
+  loss100: { en: "Unbreakable", ua: "Незламний" },
+  dayGames5: { en: "Regular", ua: "Завсідник" },
+  dayGames15: { en: "Sleepless", ua: "Безсонний" },
+  rematch: { en: "Relentless", ua: "Невгамовний" },
+  revenge: { en: "Avenger", ua: "Месник" },
+  streak3: { en: "Hat-Tricker", ua: "Автор хет-трику" },
+  streak7: { en: "Rampager", ua: "Шаленець" },
+  streak15: { en: "Godlike", ua: "Богоподібний" },
+  calibrated: { en: "Contender", ua: "Претендент" },
+  seasonTop10: { en: "Top Tenner", ua: "Один із десятки" },
+  seasonPodium: { en: "Medalist", ua: "Призер" },
+  seasonFirst3: { en: "Dynast", ua: "Засновник династії" },
+  dailyCap: { en: "Grudge Holder", ua: "Принциповий" },
+  dealt10000: { en: "Cataclysmic", ua: "Нищівний" },
+  hit10: { en: "One-Punch Fighter", ua: "Боєць одного удару" },
+  oneShot: { en: "Executioner", ua: "Кат" },
+  effectDamage50: { en: "Saboteur", ua: "Диверсант" },
+  comeback: { en: "Comeback King", ua: "Король камбеків" },
+  noDefense: { en: "Fearless", ua: "Безстрашний" },
+  kidDown1: { en: "Skirmisher", ua: "Застрільник" },
+  kidDown250: { en: "Crowd Tamer", ua: "Приборкувач натовпу" },
+  kidFinisher: { en: "Wingman", ua: "Напарник" },
+  boosts1000: { en: "Overclocked", ua: "Розігнаний" },
+  handFull: { en: "Card Hoarder", ua: "Збирач карт" },
+  exhaust: { en: "Exhausted", ua: "Виснажений" },
+  discard50: { en: "Disarmer", ua: "Роззброювач" },
+  cancel20: { en: "Spoiler", ua: "Руйнівник планів" },
+  mulligan: { en: "Skeptic", ua: "Скептик" },
+  mulliganWin: { en: "Reborn", ua: "Відроджений" },
+  lastCard: { en: "Last-Card Hero", ua: "Герой останньої карти" },
+  heroesAll: { en: "Thousand-Faced", ua: "Тисячоликий" },
+  main10: { en: "Mainer", ua: "Мейнер" },
+  main50: { en: "Signature Player", ua: "Фірмовий гравець" },
+  main150: { en: "Hero's Shadow", ua: "Тінь героя" },
+  melee20: { en: "Close-Quarters Fighter", ua: "Рукопашник" },
+  homeMap25: { en: "Homeguard", ua: "Господар своєї землі" },
+  quick8: { en: "Swift", ua: "Стрімкий" },
+  quick6: { en: "Lightning-Fast", ua: "Блискавичний" },
+  quick4: { en: "Speedrunner", ua: "Спідранер" },
+  days7: { en: "Ritualist", ua: "Ритуаліст" },
+  days30: { en: "Devoted", ua: "Відданий" },
+  months12: { en: "War Veteran", ua: "Ветеран війни" },
+  challenge1: { en: "Challenger", ua: "Задирака" },
+  run1: { en: "Adventurer", ua: "Шукач пригод" },
+  rich: { en: "Treasure Keeper", ua: "Скарбник" },
+  noRestWin: { en: "Restless", ua: "Невтомний" },
+  robbed: { en: "Easy Mark", ua: "Легка здобич" },
+  allRare: { en: "Collector", ua: "Колекціонер" },
+  allEpic: { en: "Grand Collector", ua: "Великий колекціонер" },
+  level25: { en: "Seasoned", ua: "Досвідчений" },
+  level50: { en: "Paragon", ua: "Взірець" },
+  fun_unlucky: { en: "Unlucky", ua: "Невдаха" },
+  fun_leet: { en: "Hacker", ua: "Хакер" },
+  fun_rollercoaster: { en: "Thrill Seeker", ua: "Шукач гострих відчуттів" },
+  fun_lastMinute: { en: "Buzzer Beater", ua: "Майстер останньої секунди" },
+  fun_firstStrike: { en: "First Striker", ua: "Перший у бою" },
+  fun_ouch: { en: "Punching Bag", ua: "Груша для биття" },
+  fun_schemeTurn: { en: "Grand Schemer", ua: "Великий комбінатор" },
+  fun_noMulligan: { en: "Straight Shooter", ua: "Прямолінійний" },
+  fun_random10: { en: "Gambler", ua: "Азартний" },
+  fun_lossCollector: { en: "Experimenter", ua: "Експериментатор" },
+  fun_mapsDay: { en: "Tourist", ua: "Турист" },
+  fun_coldRevenge: { en: "Cold-Blooded", ua: "Холоднокровний" },
+  fun_ironDay: { en: "Iron-Willed", ua: "Залізний" },
+  fun_epic: { en: "Saga Hero", ua: "Герой саги" },
+  fun_midnight: { en: "Witcher", ua: "Відьмак" },
+};
+
+const rename = (def) =>
+  titleNames[def.id]
+    ? { ...def, name: { ...def.name, ...titleNames[def.id] } }
+    : def;
+
 const merge = (base) => {
   const e = savedPicks.edits[base.id];
   if (!e) return base;
@@ -16,7 +95,8 @@ const merge = (base) => {
 
 export const achievementDefs = [...achievementPool, ...achievementIdeas]
   .filter((base) => savedPicks.decisions[base.id] === "yes")
-  .map(merge);
+  .map(merge)
+  .map(rename);
 
 export const achievementCats = Object.keys(poolCats).filter((cat) =>
   achievementDefs.some((def) => def.cat === cat),

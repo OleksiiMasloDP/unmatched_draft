@@ -129,7 +129,6 @@
               </div>
               <div class="pf-card">
                 <h2 class="pf-h">{{ L.about }}</h2>
-                <p class="pf-bio">{{ profile.bio || L.noBio }}</p>
                 <div class="pf-kpis">
                   <div class="pf-kpi">
                     <b>{{ totals.games }}</b><span>{{ L.games }}</span>
@@ -349,19 +348,7 @@
                   </div>
 
                   <template v-if="styleTab === 'card'">
-                    <label class="pf-label">{{ L.cardHero }}</label>
-                    <div class="pf-picker">
-                      <button
-                        v-for="key in heroKeys"
-                        :key="key"
-                        type="button"
-                        class="pf-pick"
-                        :class="{ on: !profile.cardImg && cardHeroKey === key }"
-                        @click="pickCard(key)"
-                      >
-                        <img :src="heroImage(key)" alt="" />
-                      </button>
-                    </div>
+                    <label class="pf-label">{{ L.ownImage }}</label>
                     <div class="pf-upl">
                       <label class="pf-btn pf-file">
                         {{ L.uploadCard }}
@@ -381,6 +368,19 @@
                       </button>
                     </div>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
+                    <label class="pf-label">{{ L.orHero }}</label>
+                    <div class="pf-picker">
+                      <button
+                        v-for="key in heroKeys"
+                        :key="key"
+                        type="button"
+                        class="pf-pick"
+                        :class="{ on: !profile.cardImg && cardHeroKey === key }"
+                        @click="pickCard(key)"
+                      >
+                        <img :src="heroImage(key)" alt="" />
+                      </button>
+                    </div>
                     <label class="pf-label">{{ L.cardFrame }}</label>
                     <StylePicker
                       v-model="profile.cardFrame"
@@ -406,38 +406,7 @@
                   </template>
 
                   <template v-else-if="styleTab === 'avatar'">
-                    <label class="pf-label">{{ L.frame }}</label>
-                    <div class="pf-opts">
-                      <button
-                        v-for="item in frames"
-                        :key="item.id"
-                        type="button"
-                        class="pf-opt"
-                        :class="{ on: profile.frame === item.id }"
-                        @click="profile.frame = item.id"
-                      >
-                        <span
-                          class="pf-swatch pf-ava-mini"
-                          :class="'fr-' + item.id"
-                        ></span>
-                        <small>{{ L.frames[item.id] }}</small>
-                      </button>
-                    </div>
-                    <label class="pf-label">{{ L.avatar }}</label>
-                    <div class="pf-picker">
-                      <button
-                        v-for="key in heroKeys"
-                        :key="key"
-                        type="button"
-                        class="pf-pick"
-                        :class="{
-                          on: !profile.avatarImg && profile.avatar === key,
-                        }"
-                        @click="pickAvatar(key)"
-                      >
-                        <img :src="heroImage(key)" alt="" />
-                      </button>
-                    </div>
+                    <label class="pf-label">{{ L.ownImage }}</label>
                     <div class="pf-upl">
                       <label class="pf-btn pf-file">
                         {{ L.uploadAvatar }}
@@ -457,10 +426,7 @@
                       </button>
                     </div>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
-                  </template>
-
-                  <template v-else-if="styleTab === 'banner'">
-                    <label class="pf-label">{{ L.favHero }}</label>
+                    <label class="pf-label">{{ L.orHero }}</label>
                     <div class="pf-picker">
                       <button
                         v-for="key in heroKeys"
@@ -468,13 +434,34 @@
                         type="button"
                         class="pf-pick"
                         :class="{
-                          on: !profile.bannerImg && profile.favHero === key,
+                          on: !profile.avatarImg && profile.avatar === key,
                         }"
-                        @click="pickBanner(key)"
+                        @click="pickAvatar(key)"
                       >
                         <img :src="heroImage(key)" alt="" />
                       </button>
                     </div>
+                    <label class="pf-label">{{ L.frame }}</label>
+                    <div class="pf-opts">
+                      <button
+                        v-for="item in frames"
+                        :key="item.id"
+                        type="button"
+                        class="pf-opt"
+                        :class="{ on: profile.frame === item.id }"
+                        @click="profile.frame = item.id"
+                      >
+                        <span
+                          class="pf-swatch pf-ava-mini"
+                          :class="'fr-' + item.id"
+                        ></span>
+                        <small>{{ L.frames[item.id] }}</small>
+                      </button>
+                    </div>
+                  </template>
+
+                  <template v-else-if="styleTab === 'banner'">
+                    <label class="pf-label">{{ L.ownImage }}</label>
                     <div class="pf-upl">
                       <label class="pf-btn pf-file">
                         {{ L.uploadBanner }}
@@ -493,6 +480,22 @@
                         {{ L.resetImg }}
                       </button>
                     </div>
+                    <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
+                    <label class="pf-label">{{ L.orHero }}</label>
+                    <div class="pf-picker">
+                      <button
+                        v-for="key in heroKeys"
+                        :key="key"
+                        type="button"
+                        class="pf-pick"
+                        :class="{
+                          on: !profile.bannerImg && profile.favHero === key,
+                        }"
+                        @click="pickBanner(key)"
+                      >
+                        <img :src="heroImage(key)" alt="" />
+                      </button>
+                    </div>
                   </template>
 
                   <template v-else>
@@ -502,13 +505,6 @@
                       class="pf-input"
                       maxlength="20"
                     />
-                    <label class="pf-label">{{ L.bio }}</label>
-                    <textarea
-                      v-model="profile.bio"
-                      class="pf-input"
-                      rows="2"
-                      maxlength="120"
-                    ></textarea>
                     <label class="pf-label">{{ L.titleLabel }}</label>
                     <p class="pf-hint">{{ L.titleHint }}</p>
                     <div class="pf-filters pf-titles">
@@ -1693,6 +1689,9 @@ const toggleShowcase = (id) => {
   }
   .pf .pf-wrap {
     padding-top: 190px;
+  }
+  .pf .pf-bg {
+    height: 340px;
   }
   .pf .pf-tabs {
     display: grid;
