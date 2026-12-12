@@ -221,6 +221,7 @@ export const profileDict = {
       of: "of",
       field: "Players in season",
       tiersTitle: "Plates this season",
+      howTitle: "How ranked works",
       tiersNote:
         "Plates depend on how many players finish the season with {n}+ games: places 1–3 from {p} players, Top 10 from 20, Top 20 from 40, Top 50 from 100, Top 100 from 200.",
       tierFrom: "from {n}",
@@ -575,6 +576,7 @@ export const profileDict = {
       of: "з",
       field: "Гравців у сезоні",
       tiersTitle: "Плашки цього сезону",
+      howTitle: "Як працює рейтинг",
       tiersNote:
         "Плашки залежать від кількості гравців, які зіграли в сезоні {n}+ ігор: місця 1–3 від {p} гравців, Топ 10 від 20, Топ 20 від 40, Топ 50 від 100, Топ 100 від 200.",
       tierFrom: "від {n}",
