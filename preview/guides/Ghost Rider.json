@@ -1,0 +1,80 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "blaze_of_glory.webp" },
+    { "image": "chains_of_hellfire.webp" },
+    { "image": "hell_rides_with_me.webp" },
+    { "image": "control_the_demon.webp" }
+  ],
+  "style": {
+    "en": "Movement damage / Resource management / Burst finish",
+    "ua": "Шкода рухом / Керування ресурсом / Сильне добивання"
+  },
+  "features": {
+    "en": [
+      "Wears opponents down with movement damage: spending Hellfire on a maneuver gives move 4, lets him pass through enemies and damages each one",
+      "Starts with 5 Hellfire, which also powers many of his defenses",
+      "Blaze of Glory can win the game from behind in health",
+      "Chains of Hellfire refills Hellfire when he runs low",
+      "Great against several 1-health sidekicks"
+    ],
+    "ua": [
+      "Виснажує суперників шкодою під час руху: витрата Пекельного вогню на маневр дає рух 4, дозволяє проходити крізь суперників і ранить кожного з них",
+      "Починає з 5 Пекельного вогню, який живить і багато його захистів",
+      "Blaze of Glory може виграти гру навіть при меншому здоров'ї",
+      "Chains of Hellfire поповнює Пекельний вогонь, коли його мало",
+      "Дуже сильний проти кількох помічників з 1 здоров'ям"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Pressure while out of Hellfire leaves his best defenses useless",
+      "Staying reachable lets opponents demand more blocks than he can sustain",
+      "An informed opponent will save a cancel for Blaze of Glory",
+      "Random discard can remove the refill he was relying on",
+      "Attacking with Control The Demon exposes the whole attack to Feint"
+    ],
+    "ua": [
+      "Тиск без Пекельного вогню робить його найкращі захисти марними",
+      "Якщо лишатися в досяжності, суперник вимагатиме більше захистів, ніж він витримає",
+      "Обізнаний суперник збереже скасування саме проти Blaze of Glory",
+      "Випадкове скидання може забрати поповнення, на яке він розраховував",
+      "Атака Control The Demon відкриває всю атаку для Feint"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Run opponents down without trading attacks: pass through targets and end outside attack range, keeping Control The Demon for the reply",
+      "With a crowded hand or depleted opposing defenses, arrange the fight with Hell Rides With Me and press with Spirit Of Vengeance",
+      "When their health is within Hellfire's lethal reach, bait cancels and commit Blaze of Glory for lethal",
+      "Hold Blaze of Glory for lethal, not an early health swing",
+      "Play Chains of Hellfire when empty, or earlier at 1-2 Hellfire if pressure makes waiting dangerous",
+      "Use Hell Rides With Me for a planned engagement, an escape or setting up Blaze of Glory",
+      "Defend with Control The Demon at four or five Hellfire",
+      "Hold Penance Stare against heavy attacks with high boost values",
+      "Attack with The Wicked Will Burn after moving to top up Hellfire",
+      "Pay for Spirit Of Vengeance's draw only when you actually need cards",
+      "With Deal With The Devil, decide the payment after seeing the attack",
+      "Play Stoke The Flames at 0-2 Hellfire when you have health to absorb the hit",
+      "Pay for I Brought The Devil With Me only when you can finish right away",
+      "Keep I Finally Escaped Hell against opponents trying to attack repeatedly"
+    ],
+    "ua": [
+      "Виснажуйте суперників без обміну атаками: проїжджайте крізь цілі і закінчуйте хід поза дальністю їхніх атак, тримаючи Control The Demon для відповіді",
+      "З переповненою рукою або коли захисти суперника вичерпані, організуйте бій через Hell Rides With Me і тисніть Spirit Of Vengeance",
+      "Коли здоров'я суперника в межах смертельної шкоди Пекельного вогню, виманіть скасування і грайте Blaze of Glory на вбивство",
+      "Тримайте Blaze of Glory для вбивства, а не для ранньої шкоди",
+      "Грайте Chains of Hellfire, коли вогню не лишилося, або раніше при 1-2, якщо тиск робить очікування небезпечним",
+      "Використовуйте Hell Rides With Me для запланованого бою, втечі чи підготовки Blaze of Glory",
+      "Захищайтеся Control The Demon при чотирьох-п'яти Пекельного вогню",
+      "Тримайте Penance Stare проти важких атак із високим значенням бусту",
+      "Атакуйте The Wicked Will Burn після руху, щоб поповнити Пекельний вогонь",
+      "Платіть за добір Spirit Of Vengeance лише тоді, коли карти справді потрібні",
+      "З Deal With The Devil вирішуйте плату після того, як побачили атаку",
+      "Грайте Stoke The Flames при 0-2 Пекельного вогню, коли маєте здоров'я витримати удар",
+      "Платіть за I Brought The Devil With Me лише тоді, коли можете одразу добити",
+      "Тримайте I Finally Escaped Hell проти суперників, що атакують раз за разом"
+    ]
+  },
+  "matchups": {}
+}

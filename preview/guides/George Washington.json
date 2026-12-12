@@ -1,0 +1,78 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "lead_astray.webp" },
+    { "image": "circumvent.webp" },
+    { "image": "sympathetic_stain.webp" },
+    { "image": "network_of_spies.webp" }
+  ],
+  "style": {
+    "en": "Bluff / Defensive / Mind games",
+    "ua": "Блеф / Оборона / Психологічна гра"
+  },
+  "features": {
+    "en": [
+      "A defensive fighter who wins when the opponent picks the wrong defenses",
+      "Starts with 4 ruse tokens: placing one on an attack forces the opponent to discard a random card to remove it, or face the ruse effect",
+      "Mixing real ruse threats with bluffs makes cancels expensive",
+      "Three Culper spies power schemes like Sympathetic Stain and Network Of Spies",
+      "Lead Astray baits cancels and lets him end the turn away from retaliation"
+    ],
+    "ua": [
+      "Оборонний боєць, який перемагає, коли суперник обирає неправильні захисти",
+      "Починає з 4 жетонами хитрощів: жетон на атаці змушує суперника скинути випадкову карту, щоб прибрати його, або отримати ефект хитрощів",
+      "Поєднання справжніх загроз із блефом робить скасування дорогими",
+      "Три шпигуни Калпера живлять схеми на кшталт Sympathetic Stain і Network Of Spies",
+      "Lead Astray виманює скасування і дозволяє завершити хід подалі від відповіді"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Area damage and early sacrifices can wipe out the spy network",
+      "If the opponent keeps reading the right defense, he runs short of damage",
+      "Against a stronger exhaustion deck he has to chase and give up his defensive game",
+      "Removed tokens or cancels defeat the reason for most ruse attacks",
+      "Hard to play well: the bluffing needs to stay unpredictable"
+    ],
+    "ua": [
+      "Шкода по площі та ранні жертви можуть знищити мережу шпигунів",
+      "Якщо суперник постійно вгадує правильний захист, йому бракує шкоди",
+      "Проти сильнішої колоди на виснаження доводиться наздоганяти і відмовлятися від оборонної гри",
+      "Прибрані жетони або скасування нівелюють сенс більшості атак із хитрощами",
+      "Складний у грі: блеф має лишатися непередбачуваним"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against decks with many cancels, mix token bluffs with real threats; occasionally attack without a token to keep the pattern unclear",
+      "Seek ruse-backed Circumvent into high blocks and Lead Astray into Feint",
+      "Save Lead Astray for a last-action attack: it baits a cancel and lets you disengage",
+      "Choose Circumvent when you expect a high block",
+      "Get value from Sympathetic Stain before spending spies to protect Washington; set up an adjacent spy first",
+      "Use Network Of Spies while the network can still support Washington, but keep spies in different zones against area damage",
+      "Do not play Undercover Agent early while your spies still owe you value",
+      "Use Recruit To The Ring to rebuild after a spy falls",
+      "Commit Agent 711 and Sabotage as genuine ruse threats only when you can win the combat",
+      "Play Allies Everywhere before another attack, closing with Lead Astray",
+      "Use Misinformation in a combat you can win to replenish tokens",
+      "Pick Make A Stand only when your fighter has not moved this turn",
+      "Use Gather Information to refresh your hand and spread spies before area damage"
+    ],
+    "ua": [
+      "Проти колод з багатьма скасуваннями змішуйте блеф із жетонами і справжні загрози; іноді атакуйте без жетона, щоб шаблон лишався незрозумілим",
+      "Грайте Circumvent із жетоном проти сильних захистів, а Lead Astray — проти Feint",
+      "Бережіть Lead Astray для атаки останньою дією: вона виманює скасування і дозволяє відійти",
+      "Обирайте Circumvent, коли чекаєте сильного захисту",
+      "Отримайте користь від Sympathetic Stain, перш ніж витрачати шпигунів на захист Вашингтона; спершу поставте шпигуна поруч",
+      "Використовуйте Network Of Spies, поки мережа ще підтримує Вашингтона, але тримайте шпигунів у різних зонах проти шкоди по площі",
+      "Не грайте Undercover Agent рано, поки шпигуни ще мають принести користь",
+      "Використовуйте Recruit To The Ring, щоб відновитися після загибелі шпигуна",
+      "Грайте Agent 711 і Sabotage як справжні загрози з хитрощами лише тоді, коли можете виграти бій",
+      "Грайте Allies Everywhere перед іншою атакою, завершуючи хід Lead Astray",
+      "Використовуйте Misinformation у бою, який можете виграти, щоб поповнити жетони",
+      "Обирайте Make A Stand лише тоді, коли ваш боєць не рухався в цьому ході",
+      "Грайте Gather Information, щоб оновити руку і розвести шпигунів перед шкодою по площі"
+    ]
+  },
+  "matchups": {}
+}

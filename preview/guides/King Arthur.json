@@ -1,0 +1,80 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    { "image": "excalibur.webp" },
+    { "image": "noble_sacrifice.webp" },
+    { "image": "momentous_shift.webp" },
+    { "image": "the_holy_grail.webp" }
+  ],
+  "style": {
+    "en": "Patient duo / Boosted hits / Retreat and rebuild",
+    "ua": "Терплячий дует / Посилені удари / Відступ і відновлення"
+  },
+  "features": {
+    "en": [
+      "A patient two-fighter game: Arthur shields Merlin while Merlin provides early ranged pressure",
+      "Arthur can boost his attacks with a face-down card; if the opponent cancels the attack's effects, the boost is lost",
+      "Excalibur boosted with Noble Sacrifice is a massive finishing hit",
+      "Merlin's schemes like Prophecy and Restless Spirits refill the hand and clear sidekicks",
+      "The Holy Grail and Divine Intervention support a retreat-and-rebuild plan"
+    ],
+    "ua": [
+      "Терпляча гра двома бійцями: Артур прикриває Мерліна, а Мерлін дає ранній тиск на відстані",
+      "Артур може бустити атаки картою лицем донизу; якщо суперник скасує ефекти атаки, буст пропадає",
+      "Excalibur, посилений Noble Sacrifice, — величезний удар-добивання",
+      "Схеми Мерліна на кшталт Prophecy і Restless Spirits поповнюють руку і прибирають помічників",
+      "The Holy Grail і Divine Intervention підтримують план «відступ і відновлення»"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Repeated movement and attack boosts drain his hand quickly",
+      "Losing Merlin early removes his schemes and ranged pressure",
+      "Weak attacks, huge attacks or an attacking Feint can all ruin The Holy Grail",
+      "Feint wastes boosted attacks and the cards spent on them",
+      "Too much boosting costs tempo"
+    ],
+    "ua": [
+      "Постійні бусти руху й атак швидко виснажують руку",
+      "Рання втрата Мерліна позбавляє схем і тиску на відстані",
+      "Слабкі атаки, величезні атаки чи атакувальний Feint можуть зіпсувати The Holy Grail",
+      "Feint марнує посилені атаки і витрачені на них карти",
+      "Надмірні бусти коштують темпу"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against opponents with few cancels, or once their cancels are spent, pressure with Merlin's Momentous Shift, then commit Excalibur boosted with Noble Sacrifice",
+      "With health to spare and room to retreat, outlast them with Divine Intervention, Bewilderment, The Holy Grail, The Aid of Morgana and Prophecy",
+      "Commit Excalibur when their hand is low or their cancels are spent; do not let fear of Feint paralyze you",
+      "Give Merlin early attacks with Momentous Shift, usually without boosting",
+      "Hold Noble Sacrifice as fuel for Excalibur or another big attack",
+      "Defend Merlin with Bewilderment before he is nearly dead",
+      "Use Command the Storms to expose a hero behind sidekicks, escape a pin or create one",
+      "Use Restless Spirits on clustered 1-health sidekicks",
+      "Without discard pressure, hold The Lady of the Lake for the second Excalibur attack",
+      "Defend with The Holy Grail before critically low health, against an attack you can survive",
+      "Attack with The Aid of Morgana and Aid the Chosen One without boosting to rebuild your hand",
+      "Play Prophecy while Merlin lives instead of hoarding it",
+      "Use Divine Intervention to break contact, or before Momentous Shift on offense",
+      "Use Regroup as cheap boost bait to draw out Feint before heavy attacks"
+    ],
+    "ua": [
+      "Проти суперників з малою кількістю скасувань або коли вони вже витрачені, тисніть Momentous Shift від Мерліна, а потім вкладайтеся в Excalibur, посилену Noble Sacrifice",
+      "Маючи запас здоров'я і місце для відступу, пересиджуйте суперника через Divine Intervention, Bewilderment, The Holy Grail, The Aid of Morgana і Prophecy",
+      "Грайте Excalibur, коли рука суперника мала або скасування витрачені; не дозволяйте страху перед Feint вас паралізувати",
+      "Давайте Мерліну ранні атаки Momentous Shift, зазвичай без бусту",
+      "Тримайте Noble Sacrifice як паливо для Excalibur чи іншої великої атаки",
+      "Захищайте Мерліна Bewilderment до того, як він майже загине",
+      "Використовуйте Command the Storms, щоб відкрити героя за помічниками, вийти із затискання або створити його",
+      "Використовуйте Restless Spirits проти скупчення помічників з 1 здоров'ям",
+      "Без тиску на руку тримайте The Lady of the Lake для другої атаки Excalibur",
+      "Захищайтеся The Holy Grail до критично малого здоров'я і проти атаки, яку переживете",
+      "Атакуйте The Aid of Morgana і Aid the Chosen One без бусту, щоб відновити руку",
+      "Грайте Prophecy, поки Мерлін живий, а не накопичуйте її",
+      "Використовуйте Divine Intervention, щоб розірвати контакт, або перед Momentous Shift в атаці",
+      "Використовуйте Regroup як дешеву приманку з бустом, щоб виманити Feint перед важкими атаками"
+    ]
+  },
+  "matchups": {}
+}
