@@ -1,3 +1,5 @@
+import { achievementDefs } from "./achievements";
+
 export const profileDict = {
   en: {
     changeCover: "Change background",
@@ -297,9 +299,12 @@ export const profileDict = {
     bio: "Status",
     avatar: "Avatar",
     favHero: "Banner hero",
+    cardHero: "Card hero",
+    titleHint:
+      "Titles come from your achievements: unlock one and its name becomes a title.",
+    showcaseEmpty: "Unlock achievements to put them on your card.",
     style: "Style",
     frame: "Avatar frame",
-    banner: "Banner",
     titleLabel: "Title",
     showcasePick: "Showcase (up to 3)",
     showStats: "Show my stats to others",
@@ -326,18 +331,23 @@ export const profileDict = {
     },
     frames: {
       iron: "Iron",
+      bronze: "Bronze",
+      silver: "Silver",
       gold: "Gold",
-      flame: "Flame",
-      frost: "Frost",
+      ruby: "Ruby",
+      amethyst: "Amethyst",
+      sapphire: "Sapphire",
       emerald: "Emerald",
-      royal: "Royal",
-    },
-    banners: {
-      dusk: "Dusk",
-      ember: "Ember",
+      frost: "Frost",
+      flame: "Flame",
+      toxic: "Toxic",
+      blood: "Blood",
+      shadow: "Shadow",
+      sunset: "Sunset",
       ocean: "Ocean",
-      forest: "Forest",
-      gold: "Gold",
+      neon: "Neon",
+      aurora: "Aurora",
+      royal: "Royal",
     },
     titles: {
       newcomer: "Newcomer",
@@ -652,9 +662,12 @@ export const profileDict = {
     bio: "Статус",
     avatar: "Аватар",
     favHero: "Герой на банері",
+    cardHero: "Герой на карточці",
+    titleHint:
+      "Титули дають досягнення: відкрийте досягнення, і його назва стане титулом.",
+    showcaseEmpty: "Відкрийте досягнення, щоб показати їх на карточці.",
     style: "Стиль",
     frame: "Рамка аватара",
-    banner: "Банер",
     titleLabel: "Титул",
     showcasePick: "Вітрина (до 3)",
     showStats: "Показувати мою статистику іншим",
@@ -681,18 +694,23 @@ export const profileDict = {
     },
     frames: {
       iron: "Залізна",
+      bronze: "Бронзова",
+      silver: "Срібна",
       gold: "Золота",
-      flame: "Полум'я",
-      frost: "Крига",
+      ruby: "Рубін",
+      amethyst: "Аметист",
+      sapphire: "Сапфір",
       emerald: "Смарагд",
-      royal: "Королівська",
-    },
-    banners: {
-      dusk: "Сутінки",
-      ember: "Жар",
+      frost: "Крига",
+      flame: "Полум'я",
+      toxic: "Отрута",
+      blood: "Кров",
+      shadow: "Тінь",
+      sunset: "Захід сонця",
       ocean: "Океан",
-      forest: "Ліс",
-      gold: "Золото",
+      neon: "Неон",
+      aurora: "Сяйво",
+      royal: "Королівська",
     },
     titles: {
       newcomer: "Новачок",
@@ -709,3 +727,10 @@ export const profileDict = {
     },
   },
 };
+
+for (const lang of ["en", "ua"]) {
+  for (const def of achievementDefs) {
+    if (!profileDict[lang].titles[def.id])
+      profileDict[lang].titles[def.id] = def.name[lang] || def.name.en;
+  }
+}

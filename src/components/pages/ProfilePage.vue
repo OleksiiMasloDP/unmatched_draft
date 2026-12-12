@@ -8,10 +8,7 @@
     </div>
 
     <template v-else>
-      <div
-        class="pf-bg"
-        :class="['bn-' + profile.banner, { 'is-wide': profile.bannerImg }]"
-      >
+      <div class="pf-bg" :class="{ 'is-wide': profile.bannerImg }">
         <img class="pf-bg-blur" :src="bannerSrc" alt="" />
         <img class="pf-bg-main" :src="bannerSrc" alt="" />
         <span class="pf-bg-shade"></span>
@@ -352,7 +349,19 @@
                   </div>
 
                   <template v-if="styleTab === 'card'">
-                    <label class="pf-label">{{ L.cardPhoto }}</label>
+                    <label class="pf-label">{{ L.cardHero }}</label>
+                    <div class="pf-picker">
+                      <button
+                        v-for="key in heroKeys"
+                        :key="key"
+                        type="button"
+                        class="pf-pick"
+                        :class="{ on: !profile.cardImg && cardHeroKey === key }"
+                        @click="pickCard(key)"
+                      >
+                        <img :src="heroImage(key)" alt="" />
+                      </button>
+                    </div>
                     <div class="pf-upl">
                       <label class="pf-btn pf-file">
                         {{ L.uploadCard }}
@@ -404,22 +413,14 @@
                         :key="item.id"
                         type="button"
                         class="pf-opt"
-                        :class="{
-                          on: profile.frame === item.id,
-                          lock: lvl.level < item.lvl,
-                        }"
-                        :disabled="lvl.level < item.lvl"
+                        :class="{ on: profile.frame === item.id }"
                         @click="profile.frame = item.id"
                       >
                         <span
                           class="pf-swatch pf-ava-mini"
                           :class="'fr-' + item.id"
                         ></span>
-                        <small>{{
-                          lvl.level < item.lvl
-                            ? L.lvl + " " + item.lvl
-                            : L.frames[item.id]
-                        }}</small>
+                        <small>{{ L.frames[item.id] }}</small>
                       </button>
                     </div>
                     <label class="pf-label">{{ L.avatar }}</label>
@@ -429,8 +430,10 @@
                         :key="key"
                         type="button"
                         class="pf-pick"
-                        :class="{ on: profile.avatar === key }"
-                        @click="profile.avatar = key"
+                        :class="{
+                          on: !profile.avatarImg && profile.avatar === key,
+                        }"
+                        @click="pickAvatar(key)"
                       >
                         <img :src="heroImage(key)" alt="" />
                       </button>
@@ -457,31 +460,6 @@
                   </template>
 
                   <template v-else-if="styleTab === 'banner'">
-                    <label class="pf-label">{{ L.banner }}</label>
-                    <div class="pf-opts">
-                      <button
-                        v-for="item in banners"
-                        :key="item.id"
-                        type="button"
-                        class="pf-opt"
-                        :class="{
-                          on: profile.banner === item.id,
-                          lock: lvl.level < item.lvl,
-                        }"
-                        :disabled="lvl.level < item.lvl"
-                        @click="profile.banner = item.id"
-                      >
-                        <span
-                          class="pf-swatch wide"
-                          :class="'bn-' + item.id"
-                        ></span>
-                        <small>{{
-                          lvl.level < item.lvl
-                            ? L.lvl + " " + item.lvl
-                            : L.banners[item.id]
-                        }}</small>
-                      </button>
-                    </div>
                     <label class="pf-label">{{ L.favHero }}</label>
                     <div class="pf-picker">
                       <button
@@ -489,8 +467,10 @@
                         :key="key"
                         type="button"
                         class="pf-pick"
-                        :class="{ on: profile.favHero === key }"
-                        @click="profile.favHero = key"
+                        :class="{
+                          on: !profile.bannerImg && profile.favHero === key,
+                        }"
+                        @click="pickBanner(key)"
                       >
                         <img :src="heroImage(key)" alt="" />
                       </button>
@@ -530,34 +510,52 @@
                       maxlength="120"
                     ></textarea>
                     <label class="pf-label">{{ L.titleLabel }}</label>
-                    <div class="pf-filters">
+                    <p class="pf-hint">{{ L.titleHint }}</p>
+                    <div class="pf-filters pf-titles">
                       <button
-                        v-for="item in titles"
-                        :key="item.id"
+                        v-for="id in titleOptions"
+                        :key="id"
                         type="button"
                         class="pf-chip"
-                        :class="{ on: profile.title === item.id }"
-                        :disabled="lvl.level < item.lvl"
-                        @click="profile.title = item.id"
+                        :class="{ on: profile.title === id }"
+                        @click="profile.title = id"
                       >
-                        {{
-                          lvl.level < item.lvl
-                            ? L.lvl + " " + item.lvl
-                            : titleText(item.id)
-                        }}
+                        {{ titleText(id) }}
                       </button>
                     </div>
-                    <label class="pf-label">{{ L.showcasePick }}</label>
-                    <div class="pf-filters">
+                    <label class="pf-label"
+                      >{{ L.showcasePick }} ·
+                      {{ profile.showcase.length }}/3</label
+                    >
+                    <p v-if="!showcaseOptions.length" class="pf-hint">
+                      {{ L.showcaseEmpty }}
+                    </p>
+                    <div v-else class="pf-showcase">
                       <button
-                        v-for="item in achievements"
+                        v-for="item in showcaseOptions"
                         :key="item.id"
                         type="button"
-                        class="pf-chip"
-                        :class="{ on: profile.showcase.includes(item.id) }"
+                        class="pf-sc"
+                        :class="{
+                          on: profile.showcase.includes(item.id),
+                          full:
+                            profile.showcase.length >= 3 &&
+                            !profile.showcase.includes(item.id),
+                        }"
+                        :title="achText(item, lang)"
                         @click="toggleShowcase(item.id)"
                       >
-                        {{ achName(item, lang) }}
+                        <span
+                          v-if="profile.showcase.includes(item.id)"
+                          class="pf-sc-num"
+                          >{{ profile.showcase.indexOf(item.id) + 1 }}</span
+                        >
+                        <RogueIcon
+                          :name="item.icon"
+                          :metal="metalOf(item.rarity)"
+                          size="34px"
+                        />
+                        <small>{{ achName(item, lang) }}</small>
                       </button>
                     </div>
                     <label class="pf-check"
@@ -601,7 +599,6 @@ import StatsPanel from "../StatsPanel.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { openAuth, signOut, user } from "../../cloud/useAuth";
 import {
-  banners,
   cardEffects,
   cardFrames,
   readImage,
@@ -609,7 +606,6 @@ import {
   heroImage,
   heroKeys,
   profile,
-  titles,
 } from "../../profile/profileStore";
 import { matchStats } from "../../profile/matchStats";
 import { rogueHistory } from "../../composables/useRogue";
@@ -716,7 +712,33 @@ const avatarSrc = computed(
 const bannerSrc = computed(
   () => profile.bannerImg || heroImage(profile.favHero),
 );
-const artSrc = computed(() => profile.cardImg || heroImage(profile.favHero));
+const cardHeroKey = computed(() => profile.cardHero || profile.favHero);
+const artSrc = computed(() => profile.cardImg || heroImage(cardHeroKey.value));
+const pickAvatar = (key) => {
+  profile.avatar = key;
+  profile.avatarImg = "";
+};
+const pickBanner = (key) => {
+  profile.favHero = key;
+  profile.bannerImg = "";
+};
+const pickCard = (key) => {
+  profile.cardHero = key;
+  profile.cardImg = "";
+};
+const titleOptions = computed(() => {
+  const ids = ["newcomer"];
+  if (profile.title && !ids.includes(profile.title)) ids.push(profile.title);
+  achievements.value
+    .filter((item) => item.done && !ids.includes(item.id))
+    .forEach((item) => ids.push(item.id));
+  return ids;
+});
+const showcaseOptions = computed(() =>
+  achievements.value.filter(
+    (item) => item.done || profile.showcase.includes(item.id),
+  ),
+);
 const cardBadges = computed(() =>
   showcaseItems.value.map((item) => ({
     id: item.id,
@@ -751,7 +773,7 @@ const metals = {
   legendary: "gold",
 };
 const metalOf = (rarity) => metals[rarity];
-const titleText = (id) => L.value.titles[id];
+const titleText = (id) => L.value.titles[id] || L.value.titles.newcomer;
 
 const toggleShowcase = (id) => {
   const index = profile.showcase.indexOf(id);
@@ -1402,6 +1424,80 @@ const toggleShowcase = (id) => {
   border-bottom-color: var(--acc);
 }
 
+.pf-hint {
+  margin: -2px 0 8px;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.pf-titles {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.pf-showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.pf-sc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  color: var(--mut);
+  background: var(--kpi);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    opacity 0.2s;
+}
+
+.pf-sc small {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pf-sc:hover {
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.pf-sc.on {
+  color: var(--strong);
+  background: rgba(250, 204, 21, 0.12);
+  border-color: var(--acc);
+}
+
+.pf-sc.full {
+  opacity: 0.45;
+}
+
+.pf-sc-num {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--onacc);
+  font-size: 11px;
+  font-weight: 900;
+  background: var(--acc);
+  border-radius: 50%;
+}
+
 .pf-ov {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -1776,61 +1872,9 @@ const toggleShowcase = (id) => {
 </style>
 
 <style>
-.fr-iron {
-  background: linear-gradient(135deg, var(--mut), #475569);
-}
-.fr-gold {
-  background: linear-gradient(135deg, #fde68a, #b45309);
-  box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
-}
-.fr-flame {
-  background: linear-gradient(135deg, #fb923c, #dc2626);
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
-  animation: pf-glow 2s ease-in-out infinite;
-}
-.fr-frost {
-  background: linear-gradient(135deg, #bae6fd, #3b82f6);
-  box-shadow: 0 0 20px rgba(125, 211, 252, 0.5);
-}
-.fr-emerald {
-  background: linear-gradient(135deg, #6ee7b7, #047857);
-  box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
-}
-.fr-royal {
-  background: linear-gradient(120deg, #f0abfc, #6366f1, #22d3ee, #f0abfc);
-  background-size: 300% 300%;
-  animation: pf-shift 4s linear infinite;
-  box-shadow: 0 0 24px rgba(168, 85, 247, 0.6);
-}
-
-@keyframes pf-glow {
-  50% {
-    box-shadow: 0 0 30px rgba(251, 146, 60, 0.85);
-  }
-}
-
 @keyframes pf-shift {
   to {
     background-position: 300% 0;
   }
-}
-
-.bn-dusk {
-  background: linear-gradient(120deg, #1b2a55, #3b1d5e);
-}
-.bn-ember {
-  background: linear-gradient(120deg, #4a1511, #1c1033);
-}
-.bn-ocean {
-  background: linear-gradient(120deg, #0c3b5c, #12204a);
-}
-.bn-forest {
-  background: linear-gradient(120deg, #123d2b, #0f1f2e);
-}
-.bn-void {
-  background: linear-gradient(120deg, #0a0a14, #2b1245);
-}
-.bn-gold {
-  background: linear-gradient(120deg, #5a3f0a, #1f1608);
 }
 </style>

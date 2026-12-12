@@ -150,7 +150,6 @@ const rngOf = (seed) => {
 const demoCard = (index, stats, heroes, level) => ({
   bio: "",
   frame: "gold",
-  banner: "dusk",
   favHero: heroKeys[index % heroKeys.length],
   cardFrame: "art-filigree",
   cardEffect: "shine",

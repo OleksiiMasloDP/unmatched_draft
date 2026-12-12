@@ -42,8 +42,8 @@ export const buildStatsData = (stats, league) => ({
 export const buildCard = (profile, level, done, data) => ({
   bio: profile.bio,
   frame: profile.frame,
-  banner: profile.banner,
   favHero: profile.favHero,
+  cardHero: profile.cardHero || "",
   cardFrame: profile.cardFrame,
   cardEffect: profile.cardEffect,
   cardMotion: profile.cardMotion,

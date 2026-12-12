@@ -25,7 +25,8 @@ const fromRow = (row, titles, own) => {
   const art =
     own && profile.cardImg
       ? profile.cardImg
-      : (card && card.cardImg) || heroImage(card ? card.favHero : row.avatar);
+      : (card && card.cardImg) ||
+        heroImage(card ? card.cardHero || card.favHero : row.avatar);
   return {
     nick: row.nick,
     title: titles[row.title] || "",

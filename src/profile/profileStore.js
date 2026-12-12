@@ -3,6 +3,7 @@ import { user } from "../cloud/useAuth.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
 import { portraitUrls } from "../components/authAssets.js";
 import "./cardArt.css";
+import "./avatarFrames.css";
 import { artFrames } from "./cardArt.js";
 import { libFrames } from "./libFrames/index.js";
 import { migrateShowcase } from "./achievements.js";
@@ -26,21 +27,24 @@ export const heroImage = (key) =>
   portraitUrls[Math.max(0, heroKeys.indexOf(key))];
 
 export const frames = [
-  { id: "iron", lvl: 1 },
-  { id: "gold", lvl: 3 },
-  { id: "flame", lvl: 6 },
-  { id: "frost", lvl: 9 },
-  { id: "emerald", lvl: 12 },
-  { id: "royal", lvl: 16 },
-];
-
-export const banners = [
-  { id: "dusk", lvl: 1 },
-  { id: "ember", lvl: 1 },
-  { id: "ocean", lvl: 4 },
-  { id: "forest", lvl: 7 },
-  { id: "void", lvl: 10 },
-  { id: "gold", lvl: 14 },
+  { id: "iron" },
+  { id: "bronze" },
+  { id: "silver" },
+  { id: "gold" },
+  { id: "ruby" },
+  { id: "amethyst" },
+  { id: "sapphire" },
+  { id: "emerald" },
+  { id: "frost" },
+  { id: "flame" },
+  { id: "toxic" },
+  { id: "blood" },
+  { id: "shadow" },
+  { id: "sunset" },
+  { id: "ocean" },
+  { id: "neon" },
+  { id: "aurora" },
+  { id: "royal" },
 ];
 
 export const titles = [
@@ -130,10 +134,10 @@ const defaults = (account) => ({
   nick: account && account.email ? account.email.split("@")[0] : "Player",
   avatar: "sinbad",
   frame: "gold",
-  banner: "dusk",
   title: "newcomer",
   bio: "",
   favHero: "sinbad",
+  cardHero: "",
   showcase: ["win1", "heroes5", "run1"],
   avatarImg: "",
   bannerImg: "",

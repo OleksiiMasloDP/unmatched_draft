@@ -3,7 +3,7 @@
     <div
       v-if="state !== 'loading' && state !== 'missing'"
       class="pp-bg"
-      :class="['bn-' + card.banner, { 'is-wide': card.bannerImg }]"
+      :class="{ 'is-wide': card.bannerImg }"
     >
       <img class="pp-bg-blur" :src="bannerSrc" alt="" />
       <img class="pp-bg-main" :src="bannerSrc" alt="" />
@@ -25,7 +25,9 @@
           </div>
           <div class="pp-id">
             <h1>{{ row.nick }}</h1>
-            <p class="pp-title">{{ L.titles[row.title] }}</p>
+            <p class="pp-title">
+              {{ L.titles[row.title] || L.titles.newcomer }}
+            </p>
             <p v-if="card.bio" class="pp-bio">{{ card.bio }}</p>
           </div>
           <router-link v-if="isMe" :to="{ name: 'profile' }" class="pp-edit">
@@ -38,7 +40,7 @@
             <ProfileCard
               :nick="row.nick"
               :title="L.titles[row.title]"
-              :art="card.cardImg || heroImage(card.favHero)"
+              :art="card.cardImg || heroImage(card.cardHero || card.favHero)"
               :frame="card.cardFrame"
               :effect="card.cardEffect"
               :motion="card.cardMotion !== false"
@@ -423,24 +425,5 @@ const goBack = () => {
     max-width: 300px;
     margin: 0 auto;
   }
-}
-
-.bn-dusk {
-  background: linear-gradient(120deg, #1b2a55, #3b1d5e);
-}
-.bn-ember {
-  background: linear-gradient(120deg, #4a1511, #1c1033);
-}
-.bn-ocean {
-  background: linear-gradient(120deg, #0c3b5c, #12204a);
-}
-.bn-forest {
-  background: linear-gradient(120deg, #123d2b, #0f1f2e);
-}
-.bn-void {
-  background: linear-gradient(120deg, #0a0a14, #2b1245);
-}
-.bn-gold {
-  background: linear-gradient(120deg, #5a3f0a, #1f1608);
 }
 </style>
