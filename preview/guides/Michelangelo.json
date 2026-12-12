@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    {
+      "image": "cowabunga.webp"
+    },
+    {
+      "image": "nunchaku.webp"
+    },
+    {
+      "image": "boisterous_beatdown.webp"
+    },
+    {
+      "image": "hi_yaaaaah.webp"
+    }
+  ],
+  "style": {
+    "en": "Aggro / Action chains / Small hand",
+    "ua": "Агро / Ланцюжки дій / Мала рука"
+  },
+  "features": {
+    "en": [
+      "An aggressive pressure fighter who draws a card after every attack or scheme",
+      "Starting and maximum hand size is only 3, so he constantly cycles through his deck",
+      "Action-generating attacks like Boisterous beatdown build long turns",
+      "Cowabunga!! and Turtle power! are strong finishers at the end of a long turn",
+      "April O'Neil adds ranged attacks and schemes"
+    ],
+    "ua": [
+      "Агресивний боєць тиску, який добирає карту після кожної атаки чи схеми",
+      "Стартова і максимальна рука лише 3 карти, тож він постійно прокручує колоду",
+      "Атаки, що дають дії, як-от Boisterous beatdown, будують довгі ходи",
+      "Cowabunga!! і Turtle power! — сильні добивання наприкінці довгого ходу",
+      "Ейпріл О'Ніл додає атаки на відстані і схеми"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Cancels can stop an obvious Cowabunga!!",
+      "Aggressive opponents with extra actions punish his small hand",
+      "Mandatory draws hurt once his deck runs out",
+      "April has few defenses and is costly to protect",
+      "Heavy hits are hard to stop with only one big block"
+    ],
+    "ua": [
+      "Скасування можуть зупинити очевидну Cowabunga!!",
+      "Агресивні суперники з додатковими діями карають його малу руку",
+      "Обов'язковий добір шкодить, коли колода закінчується",
+      "Ейпріл має мало захистів, і її дорого захищати",
+      "Важкі удари важко зупинити лише одним сильним захистом"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Strip the opponent's hand with Hi-yaaaaah!! and Hard-hitting investigation before Boisterous beatdown, then finish with Cowabunga!! or Turtle power!",
+      "Against vulnerable sidekicks, aim Boisterous beatdown at a realistic combat win to extend your turn",
+      "Hold Cowabunga!! for late in an attacking turn; play Nunchaku first",
+      "After Hi-yaaaaah!!, look at your new card before deciding whether to continue or maneuver",
+      "Use Shell insertion against the opponent's last card or to bring Michelangelo into position",
+      "Let April attack with Hard-hitting investigation from range; when they start accepting it, switch to Let's go or Guaranteed delivery",
+      "Save Turtle power! as a finisher; if April died, boost it with her stranded cards",
+      "Keep Guaranteed delivery for defense with a nearly empty hand",
+      "Defend with Let's go to escape opponents with extra actions, and keep Heroes in a half shell for one big hit",
+      "Defend with Back for seconds to recover spent cards as your deck dwindles",
+      "Treat Michelangelo is a party dude!! as expendable hand material"
+    ],
+    "ua": [
+      "Вибивайте руку суперника через Hi-yaaaaah!! і Hard-hitting investigation перед Boisterous beatdown, а потім добивайте Cowabunga!! або Turtle power!",
+      "Проти вразливих помічників спрямовуйте Boisterous beatdown туди, де реально виграти бій, щоб продовжити хід",
+      "Тримайте Cowabunga!! на кінець атакувального ходу; спершу зіграйте Nunchaku",
+      "Після Hi-yaaaaah!! подивіться на нову карту, перш ніж вирішувати, атакувати далі чи маневрувати",
+      "Використовуйте Shell insertion проти останньої карти суперника або щоб вивести Мікеланджело на позицію",
+      "Дозвольте Ейпріл атакувати Hard-hitting investigation здалеку; коли суперник почне приймати її, перемикайтеся на Let's go або Guaranteed delivery",
+      "Бережіть Turtle power! як добивання; якщо Ейпріл загинула, бустіть її картами, що лишилися",
+      "Тримайте Guaranteed delivery для захисту з майже порожньою рукою",
+      "Захищайтеся Let's go від суперників із додатковими діями, а Heroes in a half shell бережіть проти одного великого удару",
+      "Захищайтеся Back for seconds, щоб повертати витрачені карти, коли колода тоншає",
+      "Вважайте Michelangelo is a party dude!! картою, якою можна пожертвувати"
+    ]
+  },
+  "matchups": {}
+}

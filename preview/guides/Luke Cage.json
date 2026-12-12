@@ -1,0 +1,82 @@
+{
+  "complexity": 2.5,
+  "keyCards": [
+    {
+      "image": "wheres_my_money.webp"
+    },
+    {
+      "image": "trash_talk.webp"
+    },
+    {
+      "image": "still_standing.webp"
+    },
+    {
+      "image": "sweet_christmas.webp"
+    }
+  ],
+  "style": {
+    "en": "Durable brawler / Double attacks / Exhaustion",
+    "ua": "Живучий боєць / Подвійні атаки / Виснаження"
+  },
+  "features": {
+    "en": [
+      "A slow, very durable brawler: he takes 2 less combat damage from attacks",
+      "Wants opponents trapped beside him for repeated heavy attacks",
+      "Where's My Money? and Trash Talk set up double attacks",
+      "Still Standing recovers key cards and supports an exhaustion plan",
+      "Misty Knight adds ranged pressure from a safe distance"
+    ],
+    "ua": [
+      "Повільний, дуже живучий боєць: отримує на 2 менше бойової шкоди від атак",
+      "Хоче тримати суперників поруч для повторних важких атак",
+      "Where's My Money? і Trash Talk готують подвійні атаки",
+      "Still Standing повертає ключові карти і підтримує план на виснаження",
+      "Місті Найт додає тиску на відстані з безпечної позиції"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Effect damage ignores his damage reduction",
+      "Fast runners consume his movement and access",
+      "Protecting Misty Knight drains Luke's defenses",
+      "Cancels, strong blocks and discard can break the Still Standing loop",
+      "Small attacks waste Skin Like Titanium"
+    ],
+    "ua": [
+      "Шкода від ефектів ігнорує його зменшення шкоди",
+      "Швидкі суперники, що тікають, з'їдають його рух і доступ до цілі",
+      "Захист Місті Найт виснажує захисти Люка",
+      "Скасування, сильні захисти і скидання можуть зламати цикл Still Standing",
+      "Слабкі атаки марнують Skin Like Titanium"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Trap opponents beside Luke and hit twice: Where's My Money? starts the burst, Trash Talk traps them for the next one",
+      "When you cannot win the damage race, start Still Standing early, bait strong defenses with Hero For Hire and recover the other copy to sustain the loop",
+      "End Luke's turn adjacent to threaten Trash Talk, keeping Misty Knight safely at range",
+      "Lead your turn with Where's My Money? to set up two attacks, especially Sweet Christmas!",
+      "Use Hero For Hire to test a defense before committing more resources",
+      "Use Skin Like Titanium against a big attack while you still have health to spend",
+      "Throw Sweet Christmas! when you expect a cancel or when Trash Talk left the opponent stranded beside Luke",
+      "Fire Commanding Impact from Misty Knight's safe range to keep pressure without shrinking your hand",
+      "Reserve Daughter of the Dragon and Got My Back? to protect Misty Knight",
+      "Defend with Power Man to break contact when you lack Trash Talk",
+      "Keep Regroup for Luke's defense when your hand needs cards, and Pushback for movement against runners"
+    ],
+    "ua": [
+      "Затискайте суперників біля Люка і бийте двічі: Where's My Money? починає натиск, Trash Talk утримує їх для наступного",
+      "Коли гонку шкоди не виграти, починайте Still Standing рано, виманюйте сильні захисти через Hero For Hire і повертайте другу копію для циклу",
+      "Закінчуйте хід Люка поруч із суперником, щоб погрожувати Trash Talk, тримаючи Місті Найт на безпечній відстані",
+      "Починайте хід з Where's My Money?, щоб підготувати дві атаки, особливо Sweet Christmas!",
+      "Використовуйте Hero For Hire, щоб перевірити захист, перш ніж вкладати більше ресурсів",
+      "Використовуйте Skin Like Titanium проти великої атаки, поки маєте здоров'я в запасі",
+      "Грайте Sweet Christmas!, коли чекаєте скасування або коли Trash Talk залишив суперника поруч із Люком",
+      "Стріляйте Commanding Impact з безпечної відстані Місті Найт, щоб тиснути без зменшення руки",
+      "Бережіть Daughter of the Dragon і Got My Back? для захисту Місті Найт",
+      "Захищайтеся Power Man, щоб розірвати контакт, коли немає Trash Talk",
+      "Тримайте Regroup для захисту Люка, коли руці потрібні карти, а Pushback — для руху проти суперників, що тікають"
+    ]
+  },
+  "matchups": {}
+}
