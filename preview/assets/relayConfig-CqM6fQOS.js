@@ -1,0 +1,1 @@
+var e=`wss://unmatched-relay.aleksej-maslodp.workers.dev`;export{e as t};
