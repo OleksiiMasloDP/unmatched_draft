@@ -1,0 +1,80 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "woman_inherits_the_earth.webp" },
+    { "image": "you_never_had_control_thats_the_illusion.webp" },
+    { "image": "violently_if_necessary.webp" },
+    { "image": "i_think_were_back_in_business.webp" }
+  ],
+  "style": {
+    "en": "Defensive / Healing / Insight tokens",
+    "ua": "Оборона / Лікування / Жетони розуміння"
+  },
+  "features": {
+    "en": [
+      "A defensive melee fighter who survives through healing and builds toward a few decisive attacks",
+      "Dr. Sattler and Dr. Malcolm leave insight tokens wherever they move, and many cards get stronger with more insight",
+      "Woman Inherits the Earth and Life Finds a Way give strong recovery",
+      "Violently, If Necessary deals chip damage to enemies near your insight",
+      "You Never Had Control, That's the Illusion deals damage over a defense with full insight"
+    ],
+    "ua": [
+      "Оборонна бійчиня ближнього бою, яка виживає завдяки лікуванню і готує кілька вирішальних атак",
+      "Доктор Саттлер і Доктор Малкольм залишають жетони розуміння там, куди переходять, а багато карт стають сильнішими з більшою кількістю жетонів",
+      "Woman Inherits the Earth і Life Finds a Way дають сильне відновлення",
+      "Violently, If Necessary завдає дрібної шкоди суперникам біля ваших жетонів",
+      "You Never Had Control, That's the Illusion завдає шкоди крізь захист за повного набору жетонів"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Weak blocks: an early rush can win before healing arrives",
+      "Full insight advertises the big attack to opponents holding cancels",
+      "After spending insight, escapes and healing defenses become unreliable",
+      "Losing Dr. Malcolm makes every recovery and attack cycle slower",
+      "Ranged opponents require careful token placement"
+    ],
+    "ua": [
+      "Слабкі захисти: ранній натиск може перемогти ще до того, як прийде лікування",
+      "Повний набір жетонів видає велику атаку суперникам зі скасуваннями",
+      "Після витрати жетонів утечі і лікувальні захисти стають ненадійними",
+      "Втрата Доктора Малкольма сповільнює кожен цикл відновлення й атаки",
+      "Проти стрільців доводиться дуже уважно розставляти жетони"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against opponents with a limited supply of strong attacks, outlast them with Woman Inherits the Earth and Life Finds a Way, keeping I Think We're Back In Business for the exceptional hit",
+      "Hold Woman Inherits the Earth for full insight on defense, where an ordinary Feint cannot stop the recovery",
+      "Wait for full insight before You Never Had Control, That's the Illusion; play Violently, If Necessary first while your tokens are still on the board",
+      "Use Violently, If Necessary against melee opponents walking into fresh insight; against ranged ones, place tokens just inside zone edges they must enter",
+      "Keep a large hand and save I Think We're Back In Business for burst attacks late in the game",
+      "Play Life Finds a Way while Dr. Malcolm can still survive, and keep protecting him afterwards",
+      "Spread insight across useful escape spaces so The Concept of Attraction can stop a second attack",
+      "Use Lock The Doors! against ranged attacks when Violently, If Necessary cannot reach",
+      "Keep Sexism in Survival Situations for defending against a hero; at four insight its move prepares your big attack",
+      "Defend Dr. Malcolm with Hey! Hey! Hey! to move Dr. Sattler into a better position",
+      "Use Chaotician against opponents avoiding your insight, but not at the cost of Dr. Malcolm's life",
+      "Play The Future Ex-Mrs. Malcolm to get the last insight before attacking",
+      "Defend with Must Go Faster only against modest attacks you can beat",
+      "Remember that healing is not an exhaustion plan: the finish still needs chip damage and big attacks"
+    ],
+    "ua": [
+      "Проти суперників з обмеженим запасом сильних атак пересиджуйте їх через Woman Inherits the Earth і Life Finds a Way, тримаючи I Think We're Back In Business проти виняткового удару",
+      "Тримайте Woman Inherits the Earth для захисту з повним набором жетонів, де звичайний Feint не зупинить відновлення",
+      "Чекайте повного набору жетонів перед You Never Had Control, That's the Illusion; спершу зіграйте Violently, If Necessary, поки жетони ще на полі",
+      "Використовуйте Violently, If Necessary проти бійців ближнього бою, що заходять на свіжі жетони; проти стрільців ставте жетони біля меж зон, куди вони мусять зайти",
+      "Тримайте велику руку і бережіть I Think We're Back In Business проти сплесків шкоди пізно в грі",
+      "Грайте Life Finds a Way, поки Доктор Малкольм ще може вижити, і продовжуйте його захищати",
+      "Розкидайте жетони по зручних місцях для втечі, щоб The Concept of Attraction могла зупинити другу атаку",
+      "Використовуйте Lock The Doors! проти атак на відстані, коли Violently, If Necessary не дістає",
+      "Тримайте Sexism in Survival Situations для захисту від героя; з чотирма жетонами її рух готує велику атаку",
+      "Захищайте Доктора Малкольма картою Hey! Hey! Hey!, щоб перевести Доктора Саттлер на кращу позицію",
+      "Використовуйте Chaotician проти суперників, які обходять ваші жетони, але не ціною життя Малкольма",
+      "Грайте The Future Ex-Mrs. Malcolm, щоб отримати останній жетон перед атакою",
+      "Захищайтеся Must Go Faster лише від слабких атак, які можете перемогти",
+      "Пам'ятайте, що лікування — не план на виснаження: для добивання все одно потрібні дрібна шкода і великі атаки"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,80 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "channel_the_dark.webp" },
+    { "image": "perfect_balance.webp" },
+    { "image": "commanding_impact.webp" },
+    { "image": "lightforce_barrage.webp" }
+  ],
+  "style": {
+    "en": "Duo / Hand pressure / Attack chains",
+    "ua": "Дует / Тиск на руку / Ланцюжки атак"
+  },
+  "features": {
+    "en": [
+      "A duo of two heroes: Cloak pressures the opponent's hand while Dagger saves attacks for a decisive chain",
+      "When Cloak deals 2+ combat damage the opponent discards a card; when Dagger does, you gain an action",
+      "Channel the Dark and Perfect Balance set up long Dagger attack chains",
+      "Living Shadow and Chosen Fate let the two heroes protect each other",
+      "Darkforce Dimension and Into Darkness move enemies into a pin between your heroes"
+    ],
+    "ua": [
+      "Дует із двох героїв: Плащ тисне на руку суперника, а Кинджал береже атаки для вирішального ланцюжка",
+      "Коли Плащ завдає 2+ шкоди в бою, суперник скидає карту; коли Кинджал — ви отримуєте дію",
+      "Channel the Dark і Perfect Balance готують довгі ланцюжки атак Кинджал",
+      "Living Shadow і Chosen Fate дозволяють героям захищати одне одного",
+      "Darkforce Dimension та Into Darkness переміщують суперника в затискання між вашими героями"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Both heroes are fragile; heavy hitters can focus one and break the partnership",
+      "Defensive draw or movement can interrupt Dagger's finishing chain",
+      "Opponents tend to save Feint for Channel the Dark",
+      "Value-ignoring and value-swapping defenses punish Perfect Balance and Lightforce Barrage",
+      "Lightforce Barrage can deal heavy self-damage to Dagger if used carelessly"
+    ],
+    "ua": [
+      "Обидва герої крихкі; сильні бійці можуть сфокусувати одного і зламати партнерство",
+      "Захисти з добором або рухом можуть перервати фінальний ланцюжок Кинджал",
+      "Суперники часто бережуть Feint саме проти Channel the Dark",
+      "Захисти, що ігнорують або міняють значення, карають Perfect Balance і Lightforce Barrage",
+      "Lightforce Barrage може завдати Кинджал важкої шкоди по собі, якщо грати її необачно"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Strip defenses first: bait with Cloak's Into the Void and Traverse the Darkforce, mixing in Commanding Impact to punish small blocks",
+      "When their hand is down to four or five cards and you hold several strong attacks, go for Channel the Dark into Perfect Balance and Commanding Impact",
+      "Commit Channel the Dark only when Dagger's attack hand is ready, and place the target between your heroes",
+      "Save Perfect Balance for Dagger's chain and lead with it while big blocks remain, then follow with Commanding Impact",
+      "Spend an early Commanding Impact with Cloak for hand advantage, but keep later copies for Dagger",
+      "Never spend Lightforce Barrage on a sidekick; use it to finish or to break a big block, keeping Dagger healthy enough to continue",
+      "Attack with Darkforce Dimension to deliver the enemy to Dagger, ideally into a pin, not just to stall",
+      "Boost Into the Void only to secure the ability trigger",
+      "Hold Living Shadow for attacks into Dagger while you assemble her finishing hand",
+      "Play Chosen Fate before either hero is in easy lethal range, and pair it with The Living Light",
+      "Defend with Into Darkness to set up next turn's attacks; against ranged opponents, pull the attacker into reach",
+      "Use The Living Light on Cloak's defense while Dagger needs health",
+      "Attack with Feint first when you expect their defense to draw cards or escape, then attack again",
+      "Use Traverse the Darkforce as Cloak's bait attack, then withdraw or set up Perfect Balance"
+    ],
+    "ua": [
+      "Спершу знімайте захисти: виманюйте їх атаками Плаща Into the Void і Traverse the Darkforce, додаючи Commanding Impact, щоб карати за слабкі захисти",
+      "Коли в руці суперника чотири-п'ять карт, а у вас кілька сильних атак, ідіть на зв'язку Channel the Dark, Perfect Balance і Commanding Impact",
+      "Грайте Channel the Dark лише тоді, коли атаки Кинджал готові, і ставте ціль між вашими героями",
+      "Бережіть Perfect Balance для ланцюжка Кинджал і починайте з неї, поки в суперника є сильні захисти, а далі Commanding Impact",
+      "Витратьте одну Commanding Impact Плащем на початку для переваги в картах, а решту бережіть для Кинджал",
+      "Ніколи не бийте Lightforce Barrage по помічнику; використовуйте її для добивання або щоб пробити сильний захист, зберігаючи Кинджал достатньо здоров'я",
+      "Атакуйте Darkforce Dimension, щоб доставити суперника до Кинджал, ідеально — в затискання, а не просто щоб затягнути гру",
+      "Бустіть Into the Void лише тоді, коли це гарантує спрацювання здібності",
+      "Тримайте Living Shadow проти атак на Кинджал, поки збираєте їй руку для добивання",
+      "Грайте Chosen Fate до того, як хтось із героїв опиниться під загрозою смерті, і поєднуйте її з The Living Light",
+      "Захищайтеся Into Darkness, щоб підготувати атаки на наступний хід; проти стрільців підтягуйте атакувальника ближче",
+      "Використовуйте The Living Light у захисті Плаща, поки Кинджал потребує здоров'я",
+      "Атакуйте Feint першою, коли чекаєте, що захист суперника дасть добір або втечу, а потім атакуйте знову",
+      "Використовуйте Traverse the Darkforce як приманку від Плаща, після чого відходьте або готуйте Perfect Balance"
+    ]
+  },
+  "matchups": {}
+}

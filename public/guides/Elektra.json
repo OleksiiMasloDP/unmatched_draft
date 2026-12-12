@@ -1,0 +1,76 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "mesmerize.webp" },
+    { "image": "the_fist.webp" },
+    { "image": "mystic_assassin.webp" },
+    { "image": "snakeroot_clan.webp" }
+  ],
+  "style": {
+    "en": "Survival / Resurrection / Burst finish",
+    "ua": "Виживання / Воскресіння / Сильне добивання"
+  },
+  "features": {
+    "en": [
+      "A patient survival fighter with two lives: the first time she would be defeated she leaves the board and resurrects next turn",
+      "Resurrection flips her health dial and shuffles the discard pile back into the deck",
+      "Four members of The Hand screen Elektra and serve as escape destinations",
+      "Mesmerize, The Fist and Mystic Assassin form a crushing resurrection assault",
+      "Strong late game: a long first life can build an exhaustion lead"
+    ],
+    "ua": [
+      "Терпляча бійчиня з двома життями: коли її мали б перемогти вперше, вона зникає з поля і воскресає наступного ходу",
+      "Під час воскресіння перевертає диск здоров'я і замішує скид назад у колоду",
+      "Четверо бійців Руки прикривають Електру і слугують місцями для втечі",
+      "Mesmerize, The Fist і Mystic Assassin складаються в нищівну атаку після воскресіння",
+      "Сильна пізня гра: довге перше життя може дати перевагу на виснаженні"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Early burst damage cuts the first life short before she has prepared",
+      "Sidekick-clearing effects destroy both her protection and The Fist assault",
+      "Unblockable damage followed by running away can force her death and deny the attack window",
+      "Remaining cancels or movement after combat can break the resurrection sequence",
+      "Dying on her own turn gives the opponent time to refill before she returns"
+    ],
+    "ua": [
+      "Ранній сплеск шкоди обриває перше життя ще до того, як вона підготувалася",
+      "Ефекти, що розчищають помічників, руйнують і її захист, і атаку через The Fist",
+      "Шкода, яку не можна заблокувати, разом із втечею суперника може змусити її загинути і позбавити вікна для атаки",
+      "Скасування або рух після бою можуть зламати зв'язку після воскресіння",
+      "Смерть на власному ході дає супернику час поповнити руку до її повернення"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "If your first life has taken the opponent halfway through their deck, keep retreating after resurrection and win on exhaustion",
+      "Against a low hand with few cancels, prepare the resurrection assault: keep both Mesmerize, one The Fist, Mystic Assassin and a spare boost card",
+      "Hold both copies of Mesmerize through the first death and play them before your approach maneuver",
+      "Save one The Fist for resurrection; in the first life, keep your sidekick screen instead of spending it on extra attacks",
+      "Preserve Mystic Assassin for the hit after Mesmerize and The Fist have stripped defenses",
+      "Use Snakeroot Clan against the big attack the opponent finally commits to Elektra, keeping 2-3 members of The Hand around her and one far away as the escape point",
+      "Use Hands of Red to replace fallen shields, then go back to protecting Elektra",
+      "Defend with Sai in the first life; health matters more than routine attacks",
+      "After resurrection, keep Intercept with Sai and defend with Intercept first if you plan to stay adjacent",
+      "Keep Ninjitsu for escaping pressure on Elektra, or as bait with a Hand member before The Fist",
+      "Against ranged opponents after resurrection, defend with Cloaked In Shadow to end beside them, then play Mesmerize and Mystic Assassin",
+      "Use Whirlwind only when there are real 1-health sidekicks to clear next to Elektra"
+    ],
+    "ua": [
+      "Якщо за перше життя суперник пройшов половину колоди, продовжуйте відступати і після воскресіння, щоб виграти на виснаженні",
+      "Проти малої руки з кількома скасуваннями готуйте атаку після воскресіння: тримайте обидві Mesmerize, одну The Fist, Mystic Assassin і зайву карту для бусту",
+      "Тримайте обидві Mesmerize до першої смерті і грайте їх перед маневром наближення",
+      "Бережіть одну The Fist для воскресіння; у першому житті зберігайте ширму з помічників, а не витрачайте її на додаткові атаки",
+      "Бережіть Mystic Assassin для удару після того, як Mesmerize і The Fist зняли захисти",
+      "Використовуйте Snakeroot Clan проти великої атаки, яку суперник нарешті спрямує на Електру, тримаючи 2-3 бійців Руки біля неї і одного далеко як точку втечі",
+      "Використовуйте Hands of Red, щоб замінити загиблих захисників, і повертайтеся до захисту Електри",
+      "Захищайтеся Sai у першому житті; здоров'я важливіше за звичайні атаки",
+      "Після воскресіння тримайте Intercept разом із Sai і захищайтеся спершу Intercept, якщо плануєте лишитися поруч",
+      "Тримайте Ninjitsu для втечі від тиску на Електру або як приманку атакою бійця Руки перед The Fist",
+      "Проти стрільців після воскресіння захищайтеся Cloaked In Shadow, щоб опинитися поруч, а потім грайте Mesmerize і Mystic Assassin",
+      "Використовуйте Whirlwind лише тоді, коли поруч з Електрою справді є помічники з 1 здоров'ям"
+    ]
+  },
+  "matchups": {}
+}
