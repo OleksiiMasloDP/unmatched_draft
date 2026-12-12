@@ -171,6 +171,10 @@
         <small>{{ C.leagueText }}</small>
       </span>
     </div>
+    <div v-if="variant === 11" class="pn-foot">
+      <img :src="hero" alt="" />
+      <div class="pn-bubble">{{ C.quote }}</div>
+    </div>
   </div>
 </template>
 
@@ -204,11 +208,6 @@ const dict = {
           "Elo, калібрування, щомісячні сезони й таблиця лідерів",
         ],
         [
-          "crossedSwords",
-          "Гравці онлайн",
-          "Бачте, хто зараз на сайті, і кидайте виклик",
-        ],
-        [
           "scrollUnfurled",
           "Статистика та історія",
           "Історія партій і статистика по кожному герою",
@@ -228,6 +227,8 @@ const dict = {
       leagueTitle: "Статистика з UM League",
       leagueText:
         "Вставте посилання на свій профіль у Tabletop League, і ми підтягнемо вашу статистику по героях.",
+      quote:
+        "Я пройшов сім подорожей, але свій забіг у Роуглайку з телефона вперше загубив. Не повторюйте моєї помилки: зробіть акаунт!",
     },
     1: {
       title: "Ваші драфти скрізь",
@@ -374,11 +375,6 @@ const dict = {
           "Elo, calibration, monthly seasons and a leaderboard",
         ],
         [
-          "crossedSwords",
-          "Players online",
-          "See who is on the site right now and challenge them",
-        ],
-        [
           "scrollUnfurled",
           "Stats and history",
           "Your match history and stats for every hero",
@@ -398,6 +394,8 @@ const dict = {
       leagueTitle: "UM League stats",
       leagueText:
         "Paste a link to your Tabletop League profile and we pull in your per-hero stats.",
+      quote:
+        "I survived seven voyages, yet I once lost a roguelike run on my phone. Don't repeat my mistake: make an account!",
     },
     1: {
       title: "Your drafts, everywhere",
@@ -1011,6 +1009,10 @@ small {
 .pn-rows-grid {
   grid-template-columns: 1fr 1fr;
   gap: 14px 16px;
+}
+
+.pn-rows-grid li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .pn-rows-grid .pn-ico {
