@@ -20,9 +20,6 @@
           :to="{ name: l.route }"
           >{{ l.label }}</router-link
         >
-        <button type="button" class="fc-support" @click="openSupport()">
-          <AppIcon name="hearts" /> {{ T.support }}
-        </button>
         <button type="button" @click="openFeedback()">{{ T.report }}</button>
       </nav>
     </div>
@@ -34,15 +31,12 @@
 </template>
 
 <script setup>
-import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useFeedback } from "../composables/useFeedback";
-import { useSupport } from "../composables/useSupport";
 
 const { lang, characters, maps } = useDraftState();
 const { openFeedback } = useFeedback();
-const { openSupport } = useSupport();
 
 const ua = computed(() => lang.value === "ua");
 const year = new Date().getFullYear();
@@ -53,15 +47,15 @@ const T = computed(() =>
         heroes: "героїв",
         mapsWord: "мап",
         report: "Повідомити про баг",
-        support: "Підтримати розробника",
-        disclaimer: "Фанатський проєкт, не пов'язаний з видавцями гри",
+        disclaimer:
+          "Неофіційний некомерційний фанатський проєкт, не пов'язаний з Restoration Games. Unmatched, герої та їхні зображення належать їхнім правовласникам",
       }
     : {
         heroes: "heroes",
         mapsWord: "maps",
         report: "Report a bug",
-        support: "Support the developer",
-        disclaimer: "Fan-made, not affiliated with the game's publishers",
+        disclaimer:
+          "Unofficial non-commercial fan project, not affiliated with Restoration Games. Unmatched, its heroes and artwork belong to their respective owners",
       },
 );
 
@@ -71,8 +65,6 @@ const links = computed(() => [
   { route: "maps", label: ua.value ? "Мапи героїв" : "Hero maps" },
   { route: "matchups", label: ua.value ? "Матчапи" : "Matchups" },
   { route: "guide", label: ua.value ? "Гайди" : "Guides" },
-  { route: "pack-draft", label: "Pack Draft" },
-  { route: "game", label: ua.value ? "Гра" : "Game" },
 ]);
 
 const roster = computed(() => characters.value.filter((c) => c.image));
@@ -194,9 +186,5 @@ const roster = computed(() => characters.value.filter((c) => c.image));
   .fc-track {
     animation: none;
   }
-}
-.fc-support {
-  color: #facc15 !important;
-  font-weight: 800;
 }
 </style>

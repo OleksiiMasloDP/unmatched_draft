@@ -63,12 +63,6 @@
       </div>
     </section>
 
-    <header class="home-chapter" data-reveal>
-      <span class="home-chapter-num">01</span>
-      <h2 class="home-chapter-title">{{ L.chapters.learn.title }}</h2>
-      <p class="home-chapter-text">{{ L.chapters.learn.text }}</p>
-    </header>
-
     <section class="home-section home-about">
       <h2 class="home-h2" data-reveal>{{ L.aboutTitle }}</h2>
       <p class="home-lead" data-reveal>{{ L.aboutText }}</p>
@@ -314,311 +308,6 @@
       </div>
     </section>
 
-    <header class="home-chapter" data-reveal>
-      <span class="home-chapter-num">02</span>
-      <h2 class="home-chapter-title">{{ L.chapters.play.title }}</h2>
-      <p class="home-chapter-text">{{ L.chapters.play.text }}</p>
-    </header>
-
-    <section class="home-section home-play">
-      <div class="hp-grid">
-        <router-link
-          v-for="(card, i) in playCards"
-          :key="card.key"
-          :to="{ name: 'play' }"
-          class="hp-card"
-          :class="'is-' + card.key"
-          data-reveal
-          :style="{ '--d': i * 120 + 'ms' }"
-        >
-          <div class="hp-art">
-            <img
-              v-for="(src, j) in card.duel"
-              :key="src"
-              :src="abs(src)"
-              alt=""
-              loading="lazy"
-              :class="'is-' + j"
-            />
-            <span class="hp-badge">
-              <RogueIcon :name="card.icon" :metal="card.metal" size="34px" />
-            </span>
-          </div>
-          <div class="hp-body">
-            <span class="hp-kicker">{{ L.play[card.key].kicker }}</span>
-            <h3>{{ L.play[card.key].title }}</h3>
-            <p>{{ L.play[card.key].text }}</p>
-            <ul class="hp-tags">
-              <li v-for="tag in L.play[card.key].tags" :key="tag">{{ tag }}</li>
-            </ul>
-          </div>
-        </router-link>
-      </div>
-
-      <div class="hp-account" data-reveal>
-        <div class="hp-account-text">
-          <h3>{{ L.account.title }}</h3>
-          <p>{{ L.account.text }}</p>
-          <ul class="hp-perks">
-            <li v-for="(perk, i) in L.account.perks" :key="perk">
-              <RogueIcon
-                :name="perkIcons[i].name"
-                :metal="perkIcons[i].metal"
-                size="1.25em"
-              />
-              {{ perk }}
-            </li>
-          </ul>
-        </div>
-        <router-link
-          :to="
-            user
-              ? { name: 'profile' }
-              : { name: 'auth', query: { mode: 'signup' } }
-          "
-          class="home-btn home-btn-gold"
-        >
-          {{ user ? L.account.profile : L.account.signup }}
-        </router-link>
-      </div>
-    </section>
-
-    <section class="home-section home-online">
-      <div class="on-text" data-reveal="left">
-        <span class="home-tag is-left">{{ L.online.tag }}</span>
-        <h2 class="home-h2 is-left">{{ L.online.title }}</h2>
-        <p class="home-lead is-left">{{ L.online.text }}</p>
-        <ul class="on-points">
-          <li v-for="(item, i) in L.online.points" :key="i">{{ item }}</li>
-        </ul>
-        <router-link :to="{ name: 'game' }" class="home-btn home-btn-primary">
-          {{ L.online.cta }}
-        </router-link>
-      </div>
-
-      <div class="on-stage" data-reveal="right" data-parallax>
-        <div class="on-room">
-          <span>{{ L.online.room }}</span>
-          <div class="on-code">
-            <b
-              v-for="(ch, i) in onlineCode"
-              :key="i"
-              :class="{ on: onlineStep >= 1 }"
-              :style="{ '--i': i }"
-            >
-              {{ ch }}
-            </b>
-          </div>
-          <span class="on-copy" :class="{ on: onlineStep >= 1 }">
-            {{ L.online.copy }}
-          </span>
-        </div>
-        <div class="on-peers">
-          <div class="on-peer is-you" :class="{ on: onlineStep >= 1 }">
-            <i></i>
-            <span>{{ L.p1 }}</span>
-            <small>{{
-              onlineStep >= 1 ? L.online.ready : L.online.creating
-            }}</small>
-          </div>
-          <div class="on-link" :class="{ on: onlineStep >= 3 }">
-            <i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <div class="on-peer is-foe" :class="{ on: onlineStep >= 2 }">
-            <i></i>
-            <span>{{ L.p2 }}</span>
-            <small>
-              {{
-                onlineStep >= 3
-                  ? L.online.connected
-                  : onlineStep >= 2
-                    ? L.online.joining
-                    : L.online.waiting
-              }}
-            </small>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <header class="home-chapter" data-reveal>
-      <span class="home-chapter-num">03</span>
-      <h2 class="home-chapter-title">{{ L.chapters.fun.title }}</h2>
-      <p class="home-chapter-text">{{ L.chapters.fun.text }}</p>
-    </header>
-
-    <section class="home-band home-packs">
-      <div class="home-band-glow is-red" data-parallax aria-hidden="true"></div>
-      <div class="home-wrap">
-        <span class="home-tag" data-reveal>{{ L.packs.tag }}</span>
-        <h2 class="home-h2" data-reveal>{{ L.packs.title }}</h2>
-        <p class="home-lead" data-reveal>{{ L.packs.text }}</p>
-
-        <div class="pk-board" data-reveal="zoom">
-          <div class="pk-stats">
-            <div>
-              <span>{{ L.packs.round }}</span>
-              <b>
-                {{ packRound }} <small>/ {{ PACK_ROUNDS }}</small>
-              </b>
-            </div>
-            <div>
-              <span>{{ L.packs.inPack }}</span>
-              <b>{{ packCards.length }}</b>
-            </div>
-            <div>
-              <span>{{ L.packs.kept }}</span>
-              <b>
-                {{ keptYou.length }} <small>/ {{ keptFoe.length }}</small>
-              </b>
-            </div>
-          </div>
-
-          <div
-            class="pk-banner"
-            :class="packTurn === 'you' ? 'is-you' : 'is-foe'"
-          >
-            {{ packTurn === "you" ? L.packs.you : L.packs.foe }}
-          </div>
-
-          <div class="pk-layout">
-            <div class="pk-side is-you">
-              <h4>{{ L.p1 }}</h4>
-              <TransitionGroup name="pk-kept" tag="div" class="pk-kept">
-                <img
-                  v-for="card in keptYou"
-                  :key="card.id"
-                  :src="abs(card.image)"
-                  :alt="card.name"
-                />
-              </TransitionGroup>
-            </div>
-
-            <TransitionGroup name="pk" tag="div" class="pk-grid">
-              <PackCard
-                v-for="card in packCards"
-                :key="card.id"
-                :card="{ ...card, image: abs(card.image) }"
-                :mark="packMarks[card.id] || ''"
-              />
-            </TransitionGroup>
-
-            <div class="pk-side is-foe">
-              <h4>{{ L.p2 }}</h4>
-              <TransitionGroup name="pk-kept" tag="div" class="pk-kept">
-                <img
-                  v-for="card in keptFoe"
-                  :key="card.id"
-                  :src="abs(card.image)"
-                  :alt="card.name"
-                />
-              </TransitionGroup>
-            </div>
-          </div>
-        </div>
-
-        <div class="home-show-cta" data-reveal>
-          <router-link
-            :to="{ name: 'pack-draft' }"
-            class="home-btn home-btn-primary"
-          >
-            {{ L.packs.cta }}
-          </router-link>
-        </div>
-      </div>
-    </section>
-
-    <section class="home-band home-rogue">
-      <div
-        class="home-band-glow is-gold"
-        data-parallax
-        aria-hidden="true"
-      ></div>
-      <div class="home-wrap">
-        <span class="home-tag" data-reveal>{{ L.rogue.tag }}</span>
-        <h2 class="home-h2" data-reveal>{{ L.rogue.title }}</h2>
-        <p class="home-lead" data-reveal>{{ L.rogue.text }}</p>
-        <ul class="rg-legend" data-reveal>
-          <li v-for="item in rogueLegend" :key="item.type">
-            <RogueIcon :name="item.icon" :metal="item.metal" size="1.3em" />
-            {{ item.label }}
-          </li>
-        </ul>
-      </div>
-
-      <div class="rg-wide" data-reveal>
-        <div class="rg-track">
-          <svg
-            class="rg-lines"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <line
-              v-for="edge in rogueWideEdges"
-              :key="edge.key"
-              :x1="edge.x1"
-              :y1="edge.y1"
-              :x2="edge.x2"
-              :y2="edge.y2"
-            />
-          </svg>
-          <div
-            v-for="node in rogueWideNodes"
-            :key="node.id"
-            class="rg-node"
-            :class="{ 'is-boss': node.boss }"
-            :style="{
-              left: node.x + '%',
-              top: node.y + '%',
-              '--c': node.color,
-              '--d': node.step * 90 + 'ms',
-            }"
-          >
-            <RogueIcon :name="node.icon" :metal="node.metal" size="60%" />
-          </div>
-        </div>
-      </div>
-
-      <div class="home-wrap rg-narrow">
-        <div class="rg-map" data-reveal="zoom">
-          <svg
-            class="rg-lines"
-            viewBox="0 0 100 120"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <line
-              v-for="edge in rogueEdges"
-              :key="edge.key"
-              :x1="edge.x1"
-              :y1="edge.y1"
-              :x2="edge.x2"
-              :y2="edge.y2"
-            />
-          </svg>
-          <div
-            v-for="node in rogueNodes"
-            :key="node.id"
-            class="rg-node"
-            :style="{
-              left: node.x + '%',
-              top: (node.y / 120) * 100 + '%',
-              '--c': node.color,
-            }"
-          >
-            <RogueIcon :name="node.icon" :metal="node.metal" size="60%" />
-          </div>
-        </div>
-      </div>
-
-      <div class="home-show-cta" data-reveal>
-        <router-link :to="{ name: 'rogue' }" class="home-btn home-btn-primary">
-          {{ L.rogue.cta }}
-        </router-link>
-      </div>
-    </section>
-
     <section class="home-section">
       <h2 class="home-h2" data-reveal>{{ L.featuresTitle }}</h2>
       <div class="home-grid">
@@ -653,8 +342,6 @@
       </div>
     </section>
 
-    <SupportBanner />
-
     <SiteFooter />
   </div>
 </template>
@@ -671,13 +358,8 @@ import {
 } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { banPresets } from "../../draftFormats.js";
-import { buildAllCards } from "../../packDraftData.js";
-import { nodeTypes } from "../../rogueNodeTypes.js";
-import PackCard from "../PackCard.vue";
 import RogueIcon from "../RogueIcon.vue";
 import SiteFooter from "../SiteFooter.vue";
-import SupportBanner from "../SupportBanner.vue";
-import { user } from "../../cloud/useAuth";
 
 const { lang, characters, maps, getWinrate } = useDraftState();
 
@@ -685,7 +367,7 @@ const dict = {
   en: {
     eyebrow: "Draft simulator for the Unmatched board game",
     tagline:
-      "Draft heroes with Elo ratings and matchup stats, play ranked or training matches online and against a bot, draft card packs or run a roguelike — all in your browser.",
+      "Draft heroes with Elo ratings and matchup stats, pick the best map and study every hero with guides and matchups — all in your browser.",
     newLabel: "New",
     stats: {
       tools: "tools",
@@ -695,23 +377,9 @@ const dict = {
     },
     p1: "Player 1",
     p2: "Player 2",
-    chapters: {
-      learn: {
-        title: "Get better",
-        text: "Stats, guides and matchups that help you read every game.",
-      },
-      play: {
-        title: "Play",
-        text: "Ranked or training: online, on one screen or against a bot.",
-      },
-      fun: {
-        title: "Have fun",
-        text: "Custom modes for when you want something new.",
-      },
-    },
     aboutTitle: "What is this?",
     aboutText:
-      "Unmatched Draftsim is a fan-made platform that helps you play better and grow in your favorite game. For tournament formats there is a draft simulator with Elo ratings and matchup stats, and for every game there are guides to heroes, maps and matchups, plus a place to practice it all against a bot or a live opponent.",
+      "Unmatched Draftsim is a fan-made platform that helps you play better and grow in your favorite game. For tournament formats there is a draft simulator with Elo ratings and matchup stats, and for every game there are guides to heroes, maps and matchups.",
     proof: ["Elo ratings", "Matchup win rates", "Map statistics"],
     mu: {
       elo: "Elo",
@@ -754,78 +422,6 @@ const dict = {
         collection: "My collection",
       },
     },
-    play: {
-      ranked: {
-        kicker: "Ranked",
-        title: "Ranked match",
-        text: "An online duel for Elo. The first 10 games calibrate you, a new season starts every month and the best players get plates.",
-        tags: ["Elo", "Monthly seasons", "Leaderboard"],
-      },
-      training: {
-        kicker: "Training",
-        title: "Training match",
-        text: "Pick two heroes and a map and play against a bot, a friend on one screen or a player online. No Elo at stake.",
-        tags: ["Vs bot", "One screen", "Online"],
-      },
-    },
-    account: {
-      title: "Free player account",
-      text: "Ranked play, your own profile and progress that follows you from phone to computer.",
-      perks: [
-        "Elo and seasons",
-        "Profile and levels",
-        "Match history",
-        "Players online",
-        "UM League stats",
-      ],
-      signup: "Create account",
-      profile: "Open profile",
-    },
-    packs: {
-      tag: "Pack Draft",
-      title: "Draft the cards, then play",
-      text: "Two players, four characters, one shared pool. Each turn you keep one card, discard another openly and pass the pack on — and only then the match begins.",
-      round: "Round",
-      inPack: "Cards in pack",
-      kept: "Kept (you / opponent)",
-      you: "Your turn — keep 1, discard 1",
-      foe: "Opponent's turn",
-      cta: "Try Pack Draft",
-    },
-    online: {
-      tag: "Online",
-      title: "Online, on one screen or vs a bot",
-      text: "Create a room and send the code or the link — your friend joins from any device. Or share one screen, or take on the bot.",
-      points: [
-        "Room code or a direct link",
-        "See who is online and send a challenge",
-        "One screen for two or a game against the bot",
-      ],
-      cta: "Open the game",
-      room: "Room code",
-      copy: "Copy link",
-      creating: "Creating room…",
-      ready: "Room ready",
-      waiting: "Waiting…",
-      joining: "Joining…",
-      connected: "Connected",
-    },
-    rogue: {
-      tag: "Roguelike",
-      title: "Fight through the map",
-      text: "Choose your route through battles, elites and events, collect gold and cards, reshape your deck and face a custom boss.",
-      cta: "Start the roguelike",
-      fight: "Fight",
-      elite: "Elite",
-      mystery: "Unknown",
-      rest: "Campfire",
-      shop: "Shop",
-      boss: "Boss",
-      forest: "Forest",
-      mountains: "Mountains",
-      ruins: "Ruins",
-      citadel: "Citadel",
-    },
     featuresTitle: "Everything in one place",
     open: "Open",
     features: {
@@ -849,28 +445,12 @@ const dict = {
         title: "Character guides",
         text: "Tactical tips, deep meta insights and matchup breakdowns for your favorite fighters.",
       },
-      "pack-draft": {
-        title: "Pack Draft",
-        text: "A 2-player, 4-hero format: all cards go into one pool, get split into packs and drafted — and only then played.",
-      },
-      play: {
-        title: "Ranked and training",
-        text: "Ranked online duels for Elo with monthly seasons, or training matches against a bot, on one screen or online.",
-      },
-      game: {
-        title: "Game",
-        text: "Play your decks against a bot, on one screen or online with a room code: hand, deck, attacks, maneuvers and a battle log.",
-      },
-      rogue: {
-        title: "Roguelike",
-        text: "Fight through a map of battles, elites and events, collect gold and cards and face custom bosses.",
-      },
     },
   },
   ua: {
     eyebrow: "Драфт-симулятор для настільної гри Unmatched",
     tagline:
-      "Драфтіть героїв за рейтингом Elo та статистикою матчапів, грайте рейтингові й тренувальні матчі онлайн і проти бота, драфтіть паки карт чи проходьте роглайк — усе в браузері.",
+      "Драфтіть героїв за рейтингом Elo та статистикою матчапів, обирайте найкращу мапу й вивчайте кожного героя за гайдами та матчапами — усе в браузері.",
     newLabel: "Нове",
     stats: {
       tools: "інструментів",
@@ -880,23 +460,9 @@ const dict = {
     },
     p1: "Гравець 1",
     p2: "Гравець 2",
-    chapters: {
-      learn: {
-        title: "Ставай кращим",
-        text: "Статистика, гайди й матчапи, які допомагають читати кожну партію.",
-      },
-      play: {
-        title: "Грай",
-        text: "Рейтинг чи тренування: онлайн, на одному екрані або проти бота.",
-      },
-      fun: {
-        title: "Розважайся",
-        text: "Кастомні режими, коли хочеться чогось нового.",
-      },
-    },
     aboutTitle: "Що це?",
     aboutText:
-      "Unmatched Draftsim — фанатська платформа, яка допомагає грати краще й розвиватися в улюбленій грі. Для турнірних форматів є симулятор драфту з рейтингом Elo та статистикою матчапів, а для будь-якої гри — гайди по героях, мапах і матчапах і місце, де все це можна відточити проти бота чи живого суперника.",
+      "Unmatched Draftsim — фанатська платформа, яка допомагає грати краще й розвиватися в улюбленій грі. Для турнірних форматів є симулятор драфту з рейтингом Elo та статистикою матчапів, а для будь-якої гри — гайди по героях, мапах і матчапах.",
     proof: ["Рейтинг Elo", "Вінрейт у матчапах", "Статистика мап"],
     mu: {
       elo: "Elo",
@@ -939,78 +505,6 @@ const dict = {
         collection: "Моя колекція",
       },
     },
-    play: {
-      ranked: {
-        kicker: "Рейтинг",
-        title: "Рейтинговий матч",
-        text: "Онлайн-дуель за Elo. Перші 10 ігор калібрують рейтинг, щомісяця новий сезон, найкращі отримують плашки.",
-        tags: ["Elo", "Сезон щомісяця", "Таблиця лідерів"],
-      },
-      training: {
-        kicker: "Тренування",
-        title: "Тренувальний матч",
-        text: "Оберіть двох героїв і мапу та грайте проти бота, з другом на одному екрані або з гравцем онлайн. Elo не змінюється.",
-        tags: ["Проти бота", "Один екран", "Онлайн"],
-      },
-    },
-    account: {
-      title: "Безкоштовний акаунт гравця",
-      text: "Рейтингові ігри, власний профіль і прогрес, що переходить з телефона на комп'ютер.",
-      perks: [
-        "Elo і сезони",
-        "Профіль і рівні",
-        "Історія партій",
-        "Гравці онлайн",
-        "Статистика UM League",
-      ],
-      signup: "Створити акаунт",
-      profile: "Відкрити профіль",
-    },
-    packs: {
-      tag: "Pack Draft",
-      title: "Драфтіть карти, а потім грайте",
-      text: "Двоє гравців, чотири персонажі, один спільний пул. Кожен хід ви залишаєте одну карту, іншу відкрито скидаєте й передаєте пак далі — і лише потім починається матч.",
-      round: "Раунд",
-      inPack: "Карт у паку",
-      kept: "Залишено (ви / суперник)",
-      you: "Ваш хід — залишіть 1, скиньте 1",
-      foe: "Хід суперника",
-      cta: "Спробувати Pack Draft",
-    },
-    online: {
-      tag: "Онлайн",
-      title: "Онлайн, на одному екрані або з ботом",
-      text: "Створіть кімнату й надішліть код або посилання — друг приєднається з будь-якого пристрою. Або грайте вдвох на одному екрані чи проти бота.",
-      points: [
-        "Код кімнати або пряме посилання",
-        "Дивіться, хто онлайн, і кидайте виклик",
-        "Один екран на двох або гра проти бота",
-      ],
-      cta: "Відкрити гру",
-      room: "Код кімнати",
-      copy: "Копіювати посилання",
-      creating: "Створення кімнати…",
-      ready: "Кімната готова",
-      waiting: "Очікування…",
-      joining: "Приєднується…",
-      connected: "Підключено",
-    },
-    rogue: {
-      tag: "Роуглайк",
-      title: "Пройдіть мапу боїв",
-      text: "Обирайте маршрут крізь бої, еліт і події, збирайте золото й карти, перебудовуйте колоду та зустрічайте кастомного боса.",
-      cta: "Почати роуглайк",
-      fight: "Бій",
-      elite: "Еліта",
-      mystery: "Невідоме",
-      rest: "Багаття",
-      shop: "Магазин",
-      boss: "Бос",
-      forest: "Ліс",
-      mountains: "Гори",
-      ruins: "Руїни",
-      citadel: "Цитадель",
-    },
     featuresTitle: "Усе в одному місці",
     open: "Відкрити",
     features: {
@@ -1034,22 +528,6 @@ const dict = {
         title: "Гайди по персонажах",
         text: "Тактичні поради, глибокий мета-аналіз і розбір матчапів для ваших улюблених бійців.",
       },
-      "pack-draft": {
-        title: "Pack Draft",
-        text: "Формат для 2 гравців і 4 героїв: усі карти йдуть в один пул, діляться на паки й драфтяться — і лише потім грають.",
-      },
-      play: {
-        title: "Рейтинг і тренування",
-        text: "Рейтингові онлайн-дуелі за Elo зі щомісячними сезонами або тренувальні матчі проти бота, на одному екрані чи онлайн.",
-      },
-      game: {
-        title: "Гра",
-        text: "Грайте колодами проти бота, на одному екрані або онлайн за кодом кімнати: рука, колода, атаки, маневри та журнал бою.",
-      },
-      rogue: {
-        title: "Роуглайк",
-        text: "Проходьте мапу з боїв, еліт і подій, збирайте золото й карти та зустрічайте кастомних босів.",
-      },
     },
   },
 };
@@ -1062,45 +540,7 @@ const proofIcons = [
   { name: "treasureMap", metal: "silver" },
 ];
 
-const playCards = [
-  {
-    key: "ranked",
-    duel: ["images/arthur.webp", "images/achilles.webp"],
-    icon: "laurels",
-    metal: "gold",
-  },
-  {
-    key: "training",
-    duel: ["images/bruce_lee.webp", "images/ali.webp"],
-    icon: "crossedSwords",
-    metal: "silver",
-  },
-];
-
-const perkIcons = [
-  { name: "laurels", metal: "gold" },
-  { name: "pentacle", metal: "silver" },
-  { name: "scrollUnfurled", metal: "bronze" },
-  { name: "crossedSwords", metal: "silver" },
-  { name: "shakingHands", metal: "gold" },
-];
-
 const features = [
-  {
-    key: "play",
-    route: "play",
-    icon: "laurels",
-    metal: "gold",
-    art: "hero",
-    isNew: true,
-  },
-  {
-    key: "game",
-    route: "game",
-    icon: "rollingDices",
-    metal: "ruby",
-    art: "hero",
-  },
   {
     key: "draft",
     route: "main",
@@ -1136,33 +576,9 @@ const features = [
     metal: "gold",
     art: "hero",
   },
-  {
-    key: "pack-draft",
-    route: "pack-draft",
-    icon: "cardPlay",
-    metal: "gold",
-    art: "hero",
-  },
-  {
-    key: "rogue",
-    route: "rogue",
-    icon: "swordman",
-    metal: "bronze",
-    art: "hero",
-  },
 ];
 
 const abs = (path) => new URL(path, document.baseURI).href;
-const pick = (list) => list[Math.floor(Math.random() * list.length)];
-const shuffle = (list) => {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-};
-
 const heroPool = computed(() =>
   [...characters.value]
     .filter((c) => c.image)
@@ -1364,166 +780,6 @@ const tlPairs = computed(() => {
   );
 });
 
-const PACK_CARDS = 8;
-const PACK_ROUNDS = 3;
-const cardPool = buildAllCards().filter((c) => c.image && c.type);
-const packCards = ref([]);
-const packMarks = reactive({});
-const keptYou = ref([]);
-const keptFoe = ref([]);
-const packTurn = ref("you");
-const packPhase = ref(0);
-const packRound = ref(1);
-let packPicked = { keep: null, discard: null };
-
-function newPack() {
-  packCards.value = shuffle(cardPool).slice(0, PACK_CARDS);
-}
-
-function clearMarks() {
-  for (const key of Object.keys(packMarks)) delete packMarks[key];
-}
-
-function packTick() {
-  if (!packCards.value.length) newPack();
-  if (packPhase.value === 0) {
-    clearMarks();
-    const keep = pick(packCards.value);
-    packPicked = { keep, discard: null };
-    packMarks[keep.id] = "keep";
-    packPhase.value = 1;
-  } else if (packPhase.value === 1) {
-    const rest = packCards.value.filter((c) => c.id !== packPicked.keep.id);
-    packPicked.discard = pick(rest);
-    packMarks[packPicked.discard.id] = "discard";
-    packPhase.value = 2;
-  } else {
-    const { keep, discard } = packPicked;
-    packCards.value = packCards.value.filter(
-      (c) => c.id !== keep.id && c.id !== discard.id,
-    );
-    clearMarks();
-    const target = packTurn.value === "you" ? keptYou : keptFoe;
-    target.value = [...target.value, keep].slice(-8);
-    packTurn.value = packTurn.value === "you" ? "foe" : "you";
-    packPhase.value = 0;
-    if (!packCards.value.length) {
-      packRound.value += 1;
-      if (packRound.value > PACK_ROUNDS) {
-        packRound.value = 1;
-        keptYou.value = [];
-        keptFoe.value = [];
-      }
-      newPack();
-    }
-  }
-}
-
-const onlineCode = "K7QX".split("");
-const onlineStep = ref(0);
-
-function onlineTick() {
-  onlineStep.value = (onlineStep.value + 1) % 6;
-}
-
-const rogueLabels = computed(() => {
-  const r = L.value.rogue;
-  return {
-    fight: r.fight,
-    elite: r.elite,
-    mystery: r.mystery,
-    rest: r.rest,
-    shop: r.shop,
-    boss: r.boss,
-  };
-});
-const rogueLegend = computed(() =>
-  ["fight", "elite", "mystery", "rest", "shop", "boss"].map((type) => ({
-    type,
-    icon: nodeTypes[type].icon,
-    metal: nodeTypes[type].metal,
-    label: rogueLabels.value[type],
-  })),
-);
-
-const rogueLayout = [
-  { id: "a", type: "boss", lane: 1, row: 0, next: [] },
-  { id: "b", type: "rest", lane: 1, row: 1, next: ["a"] },
-  { id: "c", type: "elite", lane: 0, row: 2, next: ["b"] },
-  { id: "d", type: "mystery", lane: 2, row: 2, next: ["b"] },
-  { id: "e", type: "fight", lane: 0, row: 3, next: ["c"] },
-  { id: "f", type: "shop", lane: 1, row: 3, next: ["c", "d"] },
-  { id: "g", type: "fight", lane: 2, row: 3, next: ["d"] },
-  { id: "h", type: "mystery", lane: 0, row: 4, next: ["e", "f"] },
-  { id: "i", type: "fight", lane: 2, row: 4, next: ["f", "g"] },
-  { id: "j", type: "fight", lane: 1, row: 5, next: ["h", "i"] },
-];
-const rogueNodes = rogueLayout.map((node) => ({
-  id: node.id,
-  x: 20 + node.lane * 30,
-  y: 10 + node.row * 20,
-  icon: nodeTypes[node.type].icon,
-  metal: nodeTypes[node.type].metal,
-  color: nodeTypes[node.type].color,
-}));
-const rogueEdges = rogueLayout.flatMap((node) =>
-  node.next.map((id) => {
-    const to = rogueLayout.find((item) => item.id === id);
-    return {
-      key: node.id + id,
-      x1: 20 + node.lane * 30,
-      y1: 10 + node.row * 20,
-      x2: 20 + to.lane * 30,
-      y2: 10 + to.row * 20,
-    };
-  }),
-);
-
-const rogueWide = [
-  { id: "a", type: "fight", col: 0, lane: 1, next: ["c", "d"] },
-  { id: "b", type: "fight", col: 0, lane: 2, next: ["d", "e"] },
-  { id: "c", type: "mystery", col: 1, lane: 0, next: ["f"] },
-  { id: "d", type: "fight", col: 1, lane: 1.5, next: ["f", "g"] },
-  { id: "e", type: "fight", col: 1, lane: 3, next: ["g"] },
-  { id: "f", type: "shop", col: 2, lane: 0.75, next: ["h", "i"] },
-  { id: "g", type: "elite", col: 2, lane: 2.25, next: ["i", "j"] },
-  { id: "h", type: "fight", col: 3, lane: 0, next: ["k"] },
-  { id: "i", type: "mystery", col: 3, lane: 1.5, next: ["k", "l"] },
-  { id: "j", type: "fight", col: 3, lane: 3, next: ["l"] },
-  { id: "k", type: "rest", col: 4, lane: 0.75, next: ["m", "n"] },
-  { id: "l", type: "fight", col: 4, lane: 2.25, next: ["n"] },
-  { id: "m", type: "elite", col: 5, lane: 0, next: ["o"] },
-  { id: "n", type: "mystery", col: 5, lane: 2, next: ["o", "p"] },
-  { id: "o", type: "shop", col: 6, lane: 0.75, next: ["q"] },
-  { id: "p", type: "fight", col: 6, lane: 2.5, next: ["q"] },
-  { id: "q", type: "rest", col: 7, lane: 1.5, next: ["r"] },
-  { id: "r", type: "boss", col: 8, lane: 1.5, next: [] },
-];
-const wideX = (col) => 4 + col * 11.5;
-const wideY = (lane) => 14 + lane * 24;
-const rogueWideNodes = rogueWide.map((node) => ({
-  id: node.id,
-  step: node.col,
-  boss: node.type === "boss",
-  x: wideX(node.col),
-  y: wideY(node.lane),
-  icon: nodeTypes[node.type].icon,
-  metal: nodeTypes[node.type].metal,
-  color: nodeTypes[node.type].color,
-}));
-const rogueWideEdges = rogueWide.flatMap((node) =>
-  node.next.map((id) => {
-    const to = rogueWide.find((item) => item.id === id);
-    return {
-      key: node.id + id,
-      x1: wideX(node.col),
-      y1: wideY(node.lane),
-      x2: wideX(to.col),
-      y2: wideY(to.lane),
-    };
-  }),
-);
-
 const stats = ["tools", "schemes", "guides", "langs"];
 const guidesCount = ref(15);
 
@@ -1628,24 +884,16 @@ function cardLeave(e) {
   e.currentTarget.style.setProperty("--ry", "0deg");
 }
 
-newPack();
-
 const timers = [];
 
 onMounted(async () => {
   countUp();
   loadGuides();
 
-  if (prefersReduced()) {
-    for (let i = 0; i < 6; i++) packTick();
-    onlineStep.value = 5;
-    return;
-  }
+  if (prefersReduced()) return;
 
   timers.push(
     setInterval(() => (muIndex.value += 1), 4800),
-    setInterval(packTick, 2000),
-    setInterval(onlineTick, 1100),
     setInterval(nextTool, 6000),
   );
 
@@ -1866,226 +1114,6 @@ onBeforeUnmount(() => {
   font-size: 1.1rem;
   color: var(--text-light, #f1f5f9);
 }
-.home-btn {
-  display: inline-block;
-  padding: 12px 26px;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: 10px;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    background 0.15s ease;
-}
-.home-btn:hover {
-  transform: translateY(-2px);
-}
-.home-btn-primary {
-  color: #fff;
-  background: linear-gradient(
-    90deg,
-    var(--color-player, #4f7cff),
-    var(--color-player-dark, #3b60d1)
-  );
-  box-shadow: 0 8px 24px rgba(var(--color-player-rgb, 79, 124, 255), 0.4);
-}
-.home-btn-ghost {
-  color: var(--text-light, #f1f5f9);
-  border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.15));
-  background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.55);
-  backdrop-filter: blur(6px);
-}
-.home-btn-ghost:hover {
-  background: var(--bg-slate-hover, #27374d);
-}
-.home-btn-light {
-  color: #0b0f19;
-  background: #fff;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-}
-
-.home-btn-gold {
-  color: #1a1203;
-  background: linear-gradient(
-    90deg,
-    var(--color-warning, #facc15),
-    var(--color-warning-dark, #eab308)
-  );
-  box-shadow: 0 8px 24px rgba(250, 204, 21, 0.3);
-}
-
-.home-play {
-  padding-top: 72px;
-}
-.hp-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-}
-.hp-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  color: var(--text-main);
-  text-decoration: none;
-  background: var(--bg-card);
-  border: 1px solid var(--border-medium);
-  border-radius: 18px;
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.hp-card:hover {
-  color: var(--text-main);
-  transform: translateY(-4px);
-  border-color: rgba(var(--color-player-rgb), 0.6);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
-}
-.hp-card.is-ranked {
-  border-color: rgba(250, 204, 21, 0.35);
-}
-.hp-card.is-ranked:hover {
-  border-color: rgba(250, 204, 21, 0.8);
-}
-.hp-art {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  height: 170px;
-  overflow: hidden;
-}
-.hp-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 25%;
-}
-.hp-art img.is-0 {
-  clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
-  width: 112%;
-}
-.hp-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 45%, var(--bg-card));
-}
-.hp-badge {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: rgba(var(--bg-dark-rgb), 0.85);
-  border: 2px solid var(--border-strong);
-}
-.is-ranked .hp-badge {
-  border-color: var(--color-warning);
-}
-.hp-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 4px 22px 22px;
-}
-.hp-kicker {
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.is-ranked .hp-kicker {
-  color: var(--color-warning);
-}
-.hp-body h3 {
-  margin: 0;
-  color: var(--text-white);
-  font-size: 1.4rem;
-  font-weight: 800;
-}
-.hp-body p {
-  margin: 0;
-  color: var(--text-muted);
-  line-height: 1.55;
-}
-.hp-tags,
-.hp-perks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  margin: 4px 0 0;
-  list-style: none;
-}
-.hp-tags li {
-  padding: 3px 10px;
-  color: var(--text-light);
-  font-size: 0.8rem;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 999px;
-}
-.hp-account {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 18px;
-  padding: 22px 24px;
-  background:
-    radial-gradient(circle at 0% 0%, rgba(250, 204, 21, 0.12), transparent 60%),
-    var(--bg-card);
-  border: 1px solid rgba(250, 204, 21, 0.3);
-  border-radius: 18px;
-}
-.hp-account-text {
-  flex: 1;
-  min-width: 0;
-}
-.hp-account h3 {
-  margin: 0 0 4px;
-  color: var(--text-white);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-.hp-account p {
-  margin: 0 0 10px;
-  color: var(--text-muted);
-}
-.hp-perks li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  color: var(--text-light);
-  font-size: 0.82rem;
-  font-weight: 700;
-  background: rgba(var(--bg-slate-rgb), 0.7);
-  border: 1px solid var(--border-light);
-  border-radius: 999px;
-}
-.hp-account .home-btn {
-  flex: none;
-}
-@media (max-width: 760px) {
-  .hp-grid {
-    grid-template-columns: 1fr;
-  }
-  .hp-account {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: left;
-  }
-  .hp-account .home-btn {
-    text-align: center;
-  }
-}
 
 .home-stats {
   display: grid;
@@ -2202,23 +1230,6 @@ onBeforeUnmount(() => {
   color: var(--text-muted, #cbd5e1);
 }
 
-.home-step-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 10px;
-  font-weight: 800;
-  color: #fff;
-  background: linear-gradient(
-    135deg,
-    var(--color-player, #4f7cff),
-    var(--color-opponent, #ff4f6d)
-  );
-  border-radius: 50%;
-}
-
 /* ---------- FEATURE CARDS ---------- */
 .home-grid {
   display: grid;
@@ -2312,18 +1323,6 @@ onBeforeUnmount(() => {
   background: var(--bg-slate, #1e293b);
   border-radius: 12px;
 }
-.home-card-badge {
-  position: absolute;
-  top: 18px;
-  right: 16px;
-  padding: 2px 9px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--color-warning, #facc15);
-  background: rgba(11, 15, 25, 0.7);
-  border: 1px solid var(--color-warning, #facc15);
-  border-radius: 999px;
-}
 .home-card h3 {
   margin: 0 0 6px;
   font-size: 1.15rem;
@@ -2349,54 +1348,8 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 0 16px;
 }
-.home-chapter {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 96px 16px 0;
-  text-align: center;
-}
-.home-chapter-num {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--text-dim, #94a3b8);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.3em;
-}
-.home-chapter-title {
-  margin: 0;
-  font-size: clamp(2.6rem, 7vw, 4.6rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  background: linear-gradient(
-    90deg,
-    var(--color-player, #4f7cff),
-    #c084fc 50%,
-    var(--color-opponent, #ff4f6d)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.home-chapter-text {
-  max-width: 560px;
-  margin: 14px auto 0;
-  color: var(--text-muted, #cbd5e1);
-  font-size: 1.05rem;
-}
-.home-online + .home-chapter {
-  padding-top: 148px;
-}
 .home-section + .home-tools {
   margin-top: 52px;
-}
-.home-chapter + .home-section {
-  padding-top: 40px;
-}
-.home-chapter + .home-band {
-  margin-top: 8px;
 }
 .home-band + .home-band {
   margin-top: 0;
@@ -2429,17 +1382,6 @@ onBeforeUnmount(() => {
   );
   transform: translate(calc(var(--p, 0) * -320px), calc(var(--p, 0) * 140px));
 }
-.home-band-glow.is-red {
-  background: radial-gradient(
-    circle,
-    rgba(var(--color-opponent-rgb, 255, 79, 109), 0.26),
-    transparent 65%
-  );
-  transform: translate(calc(var(--p, 0) * 320px), calc(var(--p, 0) * 140px));
-}
-.home-band-glow.is-gold {
-  background: radial-gradient(circle, rgba(246, 201, 69, 0.2), transparent 65%);
-}
 .home-tag {
   display: block;
   width: max-content;
@@ -2453,20 +1395,6 @@ onBeforeUnmount(() => {
   background: rgba(var(--color-player-rgb, 79, 124, 255), 0.12);
   border: 1px solid rgba(var(--color-player-rgb, 79, 124, 255), 0.4);
   border-radius: 999px;
-}
-.home-tag.is-left,
-.home-h2.is-left,
-.home-lead.is-left {
-  margin-left: 0;
-  text-align: left;
-}
-.home-h2.is-left::after {
-  margin-left: 0;
-}
-.home-show-cta {
-  display: flex;
-  justify-content: center;
-  margin-top: 32px;
 }
 .home-caption {
   max-width: 620px;
@@ -2657,424 +1585,9 @@ onBeforeUnmount(() => {
   background: var(--color-opponent, #ff4f6d);
 }
 
-.mu-swap-enter-active,
-.mu-swap-leave-active {
-  transition: opacity 0.6s ease;
-}
-.mu-swap-enter-from,
-.mu-swap-leave-to {
-  opacity: 0;
-}
-.mu-swap-enter-active .mu-foe {
-  animation: tl-rise 0.5s ease both;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-.pk-board {
-  max-width: 980px;
-  padding: 18px;
-  margin: 36px auto 0;
-  background: rgba(var(--bg-slate-rgb, 30, 41, 59), 0.55);
-  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.12));
-  border-radius: 22px;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
-}
-.pk-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.pk-stats div {
-  padding: 8px 12px;
-  background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.8);
-  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.08));
-  border-radius: 10px;
-}
-.pk-stats span {
-  display: block;
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted, #94a3b8);
-}
-.pk-stats b {
-  font-size: 1.15rem;
-}
-.pk-stats small {
-  color: var(--text-muted, #94a3b8);
-}
-.pk-banner {
-  padding: 10px 14px;
-  margin: 22px 0 18px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  text-align: center;
-  border-radius: 10px;
-  transition:
-    background 0.8s ease,
-    border-color 0.8s ease;
-}
-.pk-banner.is-you {
-  background: rgba(var(--color-player-rgb, 79, 124, 255), 0.18);
-  border: 1px solid rgba(var(--color-player-rgb, 79, 124, 255), 0.6);
-}
-.pk-banner.is-foe {
-  background: rgba(var(--color-opponent-rgb, 255, 79, 109), 0.18);
-  border: 1px solid rgba(var(--color-opponent-rgb, 255, 79, 109), 0.6);
-}
-.pk-layout {
-  display: grid;
-  grid-template-columns: 110px 1fr 110px;
-  gap: 14px;
-  align-items: start;
-}
-.pk-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  grid-template-rows: repeat(2, auto);
-  aspect-ratio: 4 / 3.1;
-  align-content: start;
-}
-.pk-grid :deep(.pack-card) {
-  min-height: 0;
-  pointer-events: none;
-}
-.pk-side h4 {
-  margin: 0 0 8px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-align: center;
-  text-transform: uppercase;
-}
-.pk-side.is-you h4 {
-  color: var(--color-player, #4f7cff);
-}
-.pk-side.is-foe h4 {
-  color: var(--color-opponent, #ff4f6d);
-}
-.pk-kept {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  height: 330px;
-  padding: 6px;
-  overflow: hidden;
-  border: 1px dashed var(--border-medium, rgba(255, 255, 255, 0.2));
-  border-radius: 10px;
-  align-content: start;
-}
-.pk-kept img {
-  width: 100%;
-  border-radius: 6px;
-}
-.pk-enter-active,
-.pk-leave-active {
-  transition:
-    opacity 0.9s ease,
-    transform 0.9s ease;
-}
-.pk-enter-from {
-  opacity: 0;
-  transform: translateY(14px) scale(0.96);
-}
-.pk-leave-active {
-  position: absolute;
-  z-index: 2;
-  width: calc((100% - 30px) / 4);
-}
-.pk-leave-to {
-  opacity: 0;
-  transform: translateY(-12px) scale(0.96);
-}
-.pk-move {
-  transition: transform 0.9s ease;
-}
-.pk-kept-enter-active {
-  transition:
-    opacity 0.9s ease,
-    transform 0.9s ease;
-}
-.pk-kept-enter-from {
-  opacity: 0;
-  transform: scale(0.85);
-}
-
 /* online */
-.home-online {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  align-items: center;
-  padding-top: 96px;
-}
-.home-online.is-flip .on-text {
-  order: 2;
-}
-.on-points {
-  padding: 0;
-  margin: 18px 0 24px;
-  list-style: none;
-}
-.on-points li {
-  position: relative;
-  padding-left: 24px;
-  margin-bottom: 8px;
-  color: var(--text-muted, #cbd5e1);
-}
-.on-points li::before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  font-weight: 900;
-  color: var(--color-proceed, #10b981);
-}
-.on-stage {
-  position: relative;
-  padding: 26px;
-  background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.85);
-  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.1));
-  border-radius: 24px;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
-  transform: translateY(calc(var(--p, 0) * -26px));
-}
-.on-room {
-  text-align: center;
-}
-.on-room > span:first-child {
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-muted, #94a3b8);
-}
-.on-code {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin: 8px 0;
-}
-.on-code b {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 66px;
-  font-size: 2rem;
-  color: transparent;
-  background: rgba(var(--bg-slate-rgb, 30, 41, 59), 0.9);
-  border: 2px solid var(--border-medium, rgba(255, 255, 255, 0.15));
-  border-radius: 12px;
-  transition:
-    color 0.4s ease calc(var(--i) * 140ms),
-    border-color 0.4s ease calc(var(--i) * 140ms),
-    transform 0.4s ease calc(var(--i) * 140ms);
-}
-.on-code b.on {
-  color: var(--color-warning, #facc15);
-  border-color: var(--color-warning, #facc15);
-  transform: translateY(-4px);
-}
-.on-copy {
-  display: inline-block;
-  padding: 4px 14px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.2));
-  border-radius: 999px;
-  opacity: 0.3;
-  transition: opacity 0.4s ease;
-}
-.on-copy.on {
-  opacity: 1;
-}
-.on-peers {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 10px;
-  align-items: center;
-  margin-top: 26px;
-}
-.on-peer {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: center;
-  padding: 16px 8px;
-  text-align: center;
-  background: rgba(var(--bg-slate-rgb, 30, 41, 59), 0.6);
-  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.12));
-  border-radius: 16px;
-  opacity: 0.35;
-  transition:
-    opacity 0.5s ease,
-    border-color 0.5s ease,
-    box-shadow 0.5s ease;
-}
-.on-peer.on {
-  opacity: 1;
-}
-.on-peer i {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-}
-.on-peer.is-you i {
-  background: var(--color-player, #4f7cff);
-}
-.on-peer.is-foe i {
-  background: var(--color-opponent, #ff4f6d);
-}
-.on-peer.is-you.on {
-  border-color: var(--color-player, #4f7cff);
-  box-shadow: 0 0 22px rgba(var(--color-player-rgb, 79, 124, 255), 0.4);
-}
-.on-peer.is-foe.on {
-  border-color: var(--color-opponent, #ff4f6d);
-  box-shadow: 0 0 22px rgba(var(--color-opponent-rgb, 255, 79, 109), 0.4);
-}
-.on-peer span {
-  font-weight: 800;
-}
-.on-peer small {
-  font-size: 0.72rem;
-  color: var(--text-muted, #94a3b8);
-}
-.on-link {
-  display: flex;
-  gap: 5px;
-}
-.on-link i {
-  width: 8px;
-  height: 8px;
-  background: var(--border-medium, rgba(255, 255, 255, 0.2));
-  border-radius: 50%;
-  transition: background 0.3s ease;
-}
-.on-link.on i {
-  background: var(--color-proceed, #10b981);
-  animation: on-blink 1s ease-in-out infinite;
-}
-.on-link.on i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.on-link.on i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-.on-link.on i:nth-child(4) {
-  animation-delay: 0.45s;
-}
-.on-link.on i:nth-child(5) {
-  animation-delay: 0.6s;
-}
-@keyframes on-blink {
-  50% {
-    opacity: 0.25;
-    transform: scale(0.6);
-  }
-}
 
 /* roguelike */
-.rg-map {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 100 / 120;
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(255, 77, 109, 0.28),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 50% 100%,
-      rgba(63, 160, 90, 0.28),
-      transparent 55%
-    ),
-    rgba(var(--bg-dark-rgb, 15, 23, 42), 0.9);
-  border: 2px solid #8a6c43;
-  border-radius: 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-.rg-narrow {
-  display: none;
-}
-.rg-wide {
-  position: relative;
-  margin: 40px 0 8px;
-}
-.rg-track {
-  position: relative;
-  height: clamp(260px, 26vw, 360px);
-  background:
-    radial-gradient(
-      circle at 100% 50%,
-      rgba(255, 77, 109, 0.3),
-      transparent 40%
-    ),
-    radial-gradient(circle at 0% 50%, rgba(63, 160, 90, 0.26), transparent 40%),
-    rgba(var(--bg-dark-rgb, 15, 23, 42), 0.9);
-  border-top: 2px solid #8a6c43;
-  border-bottom: 2px solid #8a6c43;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-.rg-track .rg-node {
-  width: clamp(44px, 4.4vw, 64px);
-  transition:
-    transform 0.4s ease,
-    opacity 0.4s ease;
-  transition-delay: var(--d, 0ms);
-}
-.rg-track .rg-node.is-boss {
-  width: clamp(64px, 6.4vw, 96px);
-  border-width: 4px;
-  box-shadow:
-    0 0 0 6px rgba(255, 77, 109, 0.18),
-    0 0 40px rgba(255, 77, 109, 0.5);
-}
-.reveal-on .rg-wide:not(.is-in) .rg-node {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.4);
-}
-.rg-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.rg-lines line {
-  stroke: rgba(255, 255, 255, 0.55);
-  stroke-width: 2;
-  stroke-dasharray: 2 2;
-  vector-effect: non-scaling-stroke;
-}
-.rg-node {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 17%;
-  aspect-ratio: 1;
-  background: #1c1710;
-  border: 3px solid var(--c, #d9843f);
-  border-radius: 50%;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-  transform: translate(-50%, -50%);
-}
-.rg-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  justify-content: center;
-  padding: 0;
-  margin: 14px 0 0;
-  font-size: 0.82rem;
-  color: var(--text-muted, #cbd5e1);
-  list-style: none;
-}
-.rg-legend li {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
 
 /* tools */
 .tl-grid {
@@ -3151,30 +1664,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   justify-content: center;
   padding: 22px;
-}
-.tl-swap-enter-active,
-.tl-swap-leave-active {
-  transition:
-    opacity 0.45s ease,
-    transform 0.45s ease;
-}
-.tl-swap-enter-from {
-  opacity: 0;
-  transform: translateX(24px);
-}
-.tl-swap-leave-to {
-  opacity: 0;
-  transform: translateX(-24px);
-}
-.tl-swap-enter-active .tl-pop {
-  animation: tl-rise 0.5s ease both;
-  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
-}
-@keyframes tl-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
 }
 .tl-stats,
 .tl-guide,
@@ -3472,52 +1961,16 @@ onBeforeUnmount(() => {
   .mu-foes {
     grid-template-columns: minmax(0, 1fr);
   }
-  .tl-grid,
-  .home-online {
+  .tl-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
-  .tl-grid > *,
-  .home-online > * {
+  .tl-grid > * {
     min-width: 0;
   }
   .tl-stage {
     aspect-ratio: auto;
     min-height: 420px;
-  }
-  .pk-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .pk-side {
-    order: 2;
-  }
-  .pk-kept {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .pk-leave-active {
-    width: calc((100% - 10px) / 2);
-  }
-  .pk-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: none;
-    aspect-ratio: auto;
-  }
-  .pk-kept {
-    height: auto;
-  }
-  .rg-map {
-    max-width: 360px;
-    margin: 0 auto;
-  }
-  .rg-wide {
-    display: none;
-  }
-  .rg-narrow {
-    display: block;
-    margin-top: 28px;
-  }
-  .home-online.is-flip .on-text {
-    order: 0;
   }
   .tl-stage {
     max-width: 480px;
@@ -3525,9 +1978,6 @@ onBeforeUnmount(() => {
   }
   .home-band {
     padding: 64px 0;
-  }
-  .home-online + .home-chapter {
-    padding-top: 124px;
   }
 }
 
@@ -3554,17 +2004,14 @@ onBeforeUnmount(() => {
   .home-track,
   .home-title-accent,
   .home-slide,
-  .mu-vs span,
-  .on-link i {
+  .mu-vs span {
     animation: none;
   }
   .home-slide:first-child {
     opacity: 0.5;
   }
-  .home-btn,
   .home-card,
   .home-card-art,
-  .home-chip,
   .mu-foe-bar i {
     transition: none;
   }

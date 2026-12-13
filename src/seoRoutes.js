@@ -1,6 +1,6 @@
 export const SITE_URL = "https://unmatched-draft.github.io";
 export const SITE_NAME = "Unmatched Draftsim";
-export const OG_IMAGE = `${SITE_URL}/og-image-v2.jpg`;
+export const OG_IMAGE = `${SITE_URL}/og-image-v3.jpg`;
 
 export const seoPages = [
   {

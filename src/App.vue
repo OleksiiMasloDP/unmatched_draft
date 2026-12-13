@@ -13,7 +13,6 @@
 
     <ScrollToTop />
     <FeedbackModal />
-    <SupportModal />
     <AuthModal />
     <ChallengeLayer />
   </div>
@@ -28,7 +27,6 @@ import { useDraftState } from "./composables/useDraftState";
 import Header from "./components/Header.vue";
 import ScrollToTop from "./components/ScrollToTop.vue";
 import FeedbackModal from "./components/FeedbackModal.vue";
-import SupportModal from "./components/SupportModal.vue";
 import AuthModal from "./components/AuthModal.vue";
 import ChallengeLayer from "./components/ChallengeLayer.vue";
 import { startPresence } from "./lobby/presence";
