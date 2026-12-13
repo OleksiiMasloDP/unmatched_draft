@@ -3403,6 +3403,7 @@ const api = {
   askConfirm,
   askSpace,
   askCards,
+  askCardsSecret: (...args) => ({ ...askCards(...args), secret: true }),
   askChoice,
   swapPlaces,
   adjacentSpaces,
@@ -3525,6 +3526,8 @@ const api = {
     if (deck.length > 1) deck.push(deck.shift());
   },
   logCoilKeep: (player) => log("logCoilKeep", { player }),
+  logLookFoeTop: (player, n) => log("logLookFoeTop", { player, n }),
+  logLookOwnTop: (player, n) => log("logLookTop", { player, n }),
   logRevealTop: (player, id) => {
     noteReveal(player, id);
     log("logRevealTop", {

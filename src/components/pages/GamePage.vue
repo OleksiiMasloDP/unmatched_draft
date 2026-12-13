@@ -4848,8 +4848,10 @@ const effectPromptRaw = computed(() => {
   const prompt = game.prompt;
   if (!["confirm", "choice", "cards"].includes(prompt.kind)) return null;
   if (prompt.kind === "cards" && mine(prompt) && handPrompt.value) return null;
+  const hidden = prompt.secret && !mine(prompt);
   return {
     ...prompt,
+    ...(hidden ? { options: [], choices: [], shown: undefined } : {}),
     title: promptTitle(prompt),
   };
 });

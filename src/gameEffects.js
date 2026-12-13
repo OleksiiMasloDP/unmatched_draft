@@ -397,14 +397,17 @@ function* placeInZone(c) {
   if (space) c.g.place(c.me, space);
 }
 
-function* arrangeCards(c, ids, where = "top") {
+const secret = (prompt) => ({ ...prompt, secret: true });
+
+function* arrangeCards(c, ids, where = "top", hidden = false) {
   if (ids.length <= 1) return [...ids];
-  const picked = yield c.g.askCards(
+  const prompt = c.g.askCards(
     c.me,
     where === "top" ? "promptOrderTop" : "promptOrderBottom",
     ids,
     { min: ids.length, max: ids.length, ordered: where },
   );
+  const picked = yield hidden ? secret(prompt) : prompt;
   const valid =
     Array.isArray(picked) &&
     picked.length === ids.length &&
@@ -1331,8 +1334,8 @@ export const cardEffects = {
       if (!top.length) return;
       const ok = yield c.g.askConfirm(c.me, "promptPartILike");
       if (!ok) return;
-      for (const id of top) c.g.logRevealTop(c.me, id);
-      const [dropped] = yield c.g.askCards(
+      c.g.logLookFoeTop(c.me, top.length);
+      const [dropped] = yield c.g.askCardsSecret(
         c.me,
         "promptPartILikeDiscard",
         top,
@@ -1343,7 +1346,7 @@ export const cardEffects = {
       );
       c.g.discardDeckCard(c.foe, dropped);
       const rest = top.filter((id) => id !== dropped);
-      const order = yield* arrangeCards(c, rest, "top");
+      const order = yield* arrangeCards(c, rest, "top", true);
       c.g.reorderTop(c.foe, order.length, null, order);
     },
   },
@@ -1506,9 +1509,9 @@ export const cardEffects = {
     *after(c) {
       const top = c.g.topCards(c.foe, 3);
       if (!top.length) return;
-      for (const id of top) c.g.logRevealTop(c.me, id);
+      c.g.logLookFoeTop(c.me, top.length);
       const rest = [...top];
-      const order = yield* arrangeCards(c, rest, "top");
+      const order = yield* arrangeCards(c, rest, "top", true);
       c.g.reorderTop(c.foe, top.length, null, order);
     },
   },
@@ -2220,12 +2223,12 @@ export const cardEffects = {
       const n = Math.max(0, Math.min(max, Number(pick || 0)));
       if (!n) return;
       const top = c.g.topCards(c.me, n);
-      const [keep] = yield c.g.askCards(c.me, "promptResearchKeep", top, {
+      const [keep] = yield c.g.askCardsSecret(c.me, "promptResearchKeep", top, {
         min: 1,
         max: 1,
       });
       const rest = top.filter((id) => id !== keep);
-      const order = yield* arrangeCards(c, rest, "bottom");
+      const order = yield* arrangeCards(c, rest, "bottom", true);
       c.g.arrangeTop(c.me, n, keep || top[0], [...order].reverse());
     },
   },
@@ -3585,7 +3588,7 @@ export const cardEffects = {
     *after(c) {
       const top = c.g.peekTop(c.me);
       if (!top) return;
-      const keep = yield c.g.askCards(c.me, "promptHackerTop", [top], {
+      const keep = yield c.g.askCardsSecret(c.me, "promptHackerTop", [top], {
         min: 0,
         max: 1,
         skip: "gameHackerBottom",
@@ -5279,14 +5282,16 @@ export const cardEffects = {
       const id = c.g.topOfDeck(c.me);
       if (!id) return;
       const pick =
-        (yield c.g.askChoice(c.me, "promptAllSeeing", [
-          {
-            value: "hand",
-            label: "gameAllSeeingHand",
-            image: c.g.cardImage(id),
-          },
-          { value: "pot", label: "gameAllSeeingPot" },
-        ])) || "hand";
+        (yield secret(
+          c.g.askChoice(c.me, "promptAllSeeing", [
+            {
+              value: "hand",
+              label: "gameAllSeeingHand",
+              image: c.g.cardImage(id),
+            },
+            { value: "pot", label: "gameAllSeeingPot" },
+          ]),
+        )) || "hand";
       c.g.deckTopTo(c.me, pick === "pot" ? "pot" : "hand");
     },
   },
@@ -7486,7 +7491,7 @@ export const cardEffects = {
     *after(c) {
       const top = c.g.deckTop(c.me, 5);
       if (!top.length) return;
-      const [id] = yield c.g.askCards(c.me, "promptReadBones", top, {
+      const [id] = yield c.g.askCardsSecret(c.me, "promptReadBones", top, {
         min: 1,
         max: 1,
       });
@@ -8056,11 +8061,16 @@ export const cardEffects = {
         const [owner, kind] = pick.split(":");
         const top =
           kind === "main" ? c.g.topOfDeck(owner) : c.g.sideTop(owner, kind);
-        const ids = yield c.g.askCards(c.me, "promptNinjutsuBottom", [top], {
-          min: 0,
-          max: 1,
-          skip: "gameNinjutsuKeep",
-        });
+        const ids = yield c.g.askCardsSecret(
+          c.me,
+          "promptNinjutsuBottom",
+          [top],
+          {
+            min: 0,
+            max: 1,
+            skip: "gameNinjutsuKeep",
+          },
+        );
         if (ids?.length) {
           if (kind === "main") c.g.topToBottom(owner);
           else c.g.sideTopToBottom(owner, kind);
@@ -11037,14 +11047,14 @@ export const cardEffects = {
     *scheme(c) {
       const top = c.g.topCards(c.me, 4);
       if (!top.length) return;
-      for (const id of top) c.g.logRevealOwn(c.me, id);
+      c.g.logLookOwnTop(c.me, top.length);
       const take = Math.min(2, top.length);
-      const picked = yield c.g.askCards(c.me, "promptProphecyTake", top, {
+      const picked = yield c.g.askCardsSecret(c.me, "promptProphecyTake", top, {
         min: take,
         max: take,
       });
       const rest = top.filter((id) => !picked.includes(id));
-      const order = yield* arrangeCards(c, rest, "top");
+      const order = yield* arrangeCards(c, rest, "top", true);
       c.g.prophecyTake(c.me, picked, order);
     },
   },
