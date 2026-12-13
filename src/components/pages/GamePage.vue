@@ -1753,8 +1753,11 @@
         :hero-name="heroOf(game.winner).name"
         :image="heroOf(game.winner).image"
         :action-label="resultActionLabel"
+        :extra-label="resultExtraLabel"
+        :hint="rematchHint"
         :close-label="t('gameResultBoard')"
         @action="onResultAction"
+        @extra="goTables"
         @close="resultOpen = false"
       />
 
@@ -3358,6 +3361,7 @@ import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
 import { lastRated, matchStats, recordMatch } from "../../profile/matchStats";
+import { DAILY_PAIR_LIMIT, rankedTodayWith } from "../../profile/rating";
 import VersusIntro from "../VersusIntro.vue";
 import RankedDraft from "../RankedDraft.vue";
 import {
@@ -5837,12 +5841,83 @@ const resultSubtitle = computed(() =>
     .replace("{n}", game.turnNo),
 );
 
+const rematch = reactive({ me: false, foe: false });
+const rankedOver = computed(
+  () =>
+    online.value &&
+    game.phase === "over" &&
+    Boolean(game.match?.ranked) &&
+    Boolean(netState.role),
+);
+const rematchLeft = computed(() => {
+  const foe = rivalInfo.value?.id;
+  if (!foe) return 0;
+  let used = rankedTodayWith(matchStats.history, foe);
+  const id = game.match?.id;
+  if (id && !matchStats.history.some((row) => row.matchId === id)) used += 1;
+  return Math.max(0, DAILY_PAIR_LIMIT - used);
+});
+
+const tryRematch = () => {
+  if (!rematch.me || !rematch.foe || netState.role !== "host") return;
+  rematch.me = false;
+  rematch.foe = false;
+  resultOpen.value = false;
+  resetGame();
+};
+
+const offRematch = onOnline("rematch", (want) => {
+  rematch.foe = Boolean(want);
+  tryRematch();
+});
+onBeforeUnmount(offRematch);
+
+watch(
+  () => game.phase,
+  (phase) => {
+    if (phase === "over") return;
+    rematch.me = false;
+    rematch.foe = false;
+  },
+);
+
+function askRematch() {
+  rematch.me = true;
+  sendOnline("rematch", true);
+  tryRematch();
+}
+
+function goTables() {
+  resultOpen.value = false;
+  if (netState.role) leaveRoom();
+  resetGame();
+}
+
+const rematchHint = computed(() =>
+  rankedOver.value && rematch.foe && !rematch.me ? t("gameRematchAsked") : "",
+);
+
+const resultExtraLabel = computed(() =>
+  rankedOver.value && rematchLeft.value > 0 ? t("gameToTables") : "",
+);
+
 const resultActionLabel = computed(() => {
   if (props.resultLabel) return props.resultLabel;
+  if (rankedOver.value) {
+    if (!rematchLeft.value) return t("gameToTables");
+    return rematch.me
+      ? t("gameRematchWait")
+      : t("gameRematch").replace("{n}", rematchLeft.value);
+  }
   return isGuest.value ? "" : t("gameNewGame");
 });
 
 function onResultAction() {
+  if (rankedOver.value) {
+    if (!rematchLeft.value) goTables();
+    else if (!rematch.me) askRematch();
+    return;
+  }
   resultOpen.value = false;
   if (props.resultLabel) emit("result-action");
   else onNewGame();

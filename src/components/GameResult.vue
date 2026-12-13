@@ -70,12 +70,20 @@
             {{ actionLabel }}
           </button>
           <button
+            v-if="extraLabel"
+            class="btn action-btn gr-btn gr-btn-ghost"
+            @click="$emit('extra')"
+          >
+            {{ extraLabel }}
+          </button>
+          <button
             class="btn action-btn gr-btn gr-btn-ghost"
             @click="$emit('close')"
           >
             {{ closeLabel }}
           </button>
         </div>
+        <div v-if="hint" class="gr-hint">{{ hint }}</div>
       </div>
     </div>
   </Teleport>
@@ -94,6 +102,8 @@ const props = defineProps({
   heroName: { type: String, default: "" },
   image: { type: String, default: "" },
   actionLabel: { type: String, default: "" },
+  extraLabel: { type: String, default: "" },
+  hint: { type: String, default: "" },
   closeLabel: { type: String, default: "" },
 });
 
@@ -485,5 +495,18 @@ const confetti = computed(() =>
   font-family: "Comic Sans MS", "Comic Neue", cursive;
   font-size: 16px;
   transform: rotate(-2deg);
+}
+
+.gr-hint {
+  margin-top: 12px;
+  font-weight: 800;
+  color: #fde68a;
+  animation: gr-hint-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes gr-hint-pulse {
+  50% {
+    opacity: 0.6;
+  }
 }
 </style>

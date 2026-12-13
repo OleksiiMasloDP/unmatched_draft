@@ -21,7 +21,11 @@ export const gameText = {
     gameRankedLimit:
       "3 ranked games with this rival today: this one is training",
     gameRankedDeck: "Ranked needs standard hero decks: this one is training",
-    gameRatedPending: "Waiting for the result from both players…",
+    gameRatedPending: "Calculating rating…",
+    gameRematch: "Rematch ({n} left today)",
+    gameRematchWait: "Waiting for the rival…",
+    gameRematchAsked: "Your rival wants a rematch",
+    gameToTables: "Back to tables",
     gameRatedFailed: "The result was not confirmed, rating unchanged",
     gameRatedLimit: "Daily limit with this rival reached, rating unchanged",
     gameRankedOnlyBase: "Ranked: standard decks only",
@@ -201,7 +205,11 @@ export const gameText = {
       "Сьогодні вже 3 рейтингові гри з цим суперником: ця гра тренувальна",
     gameRankedDeck:
       "Для рейтингу потрібні стандартні колоди героїв: ця гра тренувальна",
-    gameRatedPending: "Чекаємо результат від обох гравців…",
+    gameRatedPending: "Рахуємо рейтинг…",
+    gameRematch: "Реванш (сьогодні ще {n})",
+    gameRematchWait: "Чекаємо на суперника…",
+    gameRematchAsked: "Суперник хоче реванш",
+    gameToTables: "До столів",
     gameRatedFailed: "Результат не підтверджено, рейтинг не змінився",
     gameRatedLimit:
       "Ліміт ігор з цим суперником на сьогодні, рейтинг не змінився",
