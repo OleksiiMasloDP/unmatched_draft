@@ -191,7 +191,7 @@
 
 <script setup>
 import AppIcon from "./AppIcon.vue";
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { getCard, getHero } from "../gameDecks";
 import { coverImage } from "../packDraftData";
@@ -222,8 +222,11 @@ const { t } = useDraftState();
 const open = ref(true);
 
 const heroOf = (player) => getHero(props.players[player].heroId);
+const seatLabel = inject("seatLabel", null);
 const playerLabel = (player) =>
-  t(player === "p1" ? "packPlayer1" : "packPlayer2");
+  seatLabel
+    ? seatLabel(player)
+    : t(player === "p1" ? "packPlayer1" : "packPlayer2");
 
 // Хто саме б'ється: герой або помічник (combat.fighters[player]).
 function fighterOf(player) {

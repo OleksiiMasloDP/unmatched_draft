@@ -104,7 +104,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { getCard } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
 
@@ -116,8 +116,11 @@ const emit = defineEmits(["close", "card"]);
 
 const { t } = useDraftState();
 
+const seatLabel = inject("seatLabel", null);
 const playerLabel = (player) =>
-  t(player === "p1" ? "packPlayer1" : "packPlayer2");
+  seatLabel
+    ? seatLabel(player)
+    : t(player === "p1" ? "packPlayer1" : "packPlayer2");
 
 const cardOf = (entry) =>
   entry?.params?.cardId ? getCard(entry.params.cardId) : null;

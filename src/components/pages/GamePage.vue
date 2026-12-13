@@ -3319,7 +3319,15 @@
 
 <script setup>
 import AppIcon from "../AppIcon.vue";
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  provide,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import GameHistory from "../GameHistory.vue";
 import GameChat from "../GameChat.vue";
 
@@ -3800,8 +3808,17 @@ const canBoost = computed(() =>
   Boolean(spacePrompt.value?.boostOptions?.length),
 );
 
-const playerLabel = (player) =>
+const seatTitle = (player) =>
   t(player === "p1" ? "packPlayer1" : "packPlayer2");
+
+const playerLabel = (player) => {
+  if (online.value) {
+    if (player === mySeat.value && myProfile.nick) return myProfile.nick;
+    if (player !== mySeat.value && netState.foe?.nick) return netState.foe.nick;
+  }
+  return seatTitle(player);
+};
+provide("seatLabel", playerLabel);
 
 const replacePlayer = (key, player) =>
   t(key).replace("{player}", playerLabel(player));
@@ -4114,7 +4131,7 @@ const seatNick = (seat) => {
   if (online.value && seat !== mySeat.value && netState.foe?.nick) {
     return netState.foe.nick;
   }
-  return playerLabel(seat);
+  return seatTitle(seat);
 };
 
 function publishSeats() {
