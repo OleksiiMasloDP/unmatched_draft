@@ -14,13 +14,31 @@ const reloadOnce = (target) => {
     if (Date.now() - last < 15000) return false;
     sessionStorage.setItem("chunkReloadAt", String(Date.now()));
   } catch {}
-  if (target) window.location.assign(target);
-  else window.location.reload();
+  const url = new URL(target || window.location.href, window.location.href);
+  url.searchParams.set("_r", String(Date.now()));
+  window.location.assign(url.href);
   return true;
 };
 
+router.isReady().then(() => {
+  const route = router.currentRoute.value;
+  if (!("_r" in route.query)) return;
+  const query = { ...route.query };
+  delete query._r;
+  router.replace({ path: route.path, query, hash: route.hash });
+});
+
 window.addEventListener("vite:preloadError", (event) => {
   if (reloadOnce()) event.preventDefault();
+});
+
+const staleChunk = (error) =>
+  /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(
+    String(error?.message || error),
+  );
+
+window.addEventListener("unhandledrejection", (event) => {
+  if (staleChunk(event.reason) && reloadOnce()) event.preventDefault();
 });
 
 router.onError((error, to) => {
