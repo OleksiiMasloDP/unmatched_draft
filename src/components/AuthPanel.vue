@@ -162,15 +162,6 @@
       </template>
     </div>
 
-    <div v-if="variant === 11" class="pn-league">
-      <span class="pn-league-ico">
-        <RogueIcon name="shakingHands" metal="gold" size="28px" />
-      </span>
-      <span>
-        <strong>{{ C.leagueTitle }}</strong>
-        <small>{{ C.leagueText }}</small>
-      </span>
-    </div>
     <div v-if="variant === 11" class="pn-foot">
       <img :src="hero" alt="" />
       <div class="pn-bubble">{{ C.quote }}</div>
@@ -210,9 +201,6 @@ const dict = {
         ["pentacle", "Профіль гравця", "Аватар, банер, титули й рамки карток"],
         ["padlock", "Приватно", "Ваші дані бачите лише ви"],
       ],
-      leagueTitle: "Статистика з UM League",
-      leagueText:
-        "Вставте посилання на свій профіль у Tabletop League, і ми підтягнемо вашу статистику по героях.",
       quote:
         "Я пройшов сім подорожей і жодного разу не загубив мапу. А ви свій драфт на телефоні — запросто. Зробіть акаунт!",
     },
@@ -367,9 +355,6 @@ const dict = {
         ],
         ["padlock", "Private", "Only you can see your data"],
       ],
-      leagueTitle: "UM League stats",
-      leagueText:
-        "Paste a link to your Tabletop League profile and we pull in your per-hero stats.",
       quote:
         "I survived seven voyages and never lost my map. Your draft on a phone? Gone in a blink. Make an account!",
     },
@@ -995,26 +980,6 @@ small {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-}
-
-.pn-league {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid rgba(250, 204, 21, 0.35);
-  border-radius: 14px;
-  background: rgba(250, 204, 21, 0.08);
-}
-
-.pn-league-ico {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(250, 204, 21, 0.14);
 }
 
 .pn-foot {
