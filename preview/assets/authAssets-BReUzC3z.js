@@ -1,0 +1,1 @@
+var e=`/unmatched_draft/preview/`,t=[`arthur`,`medusa`,`sinbad`,`dracula`,`loki`,`black_panther`,`doctor_strange`,`luke_cage`,`annie_christmas`,`blackbeard`,`chupacabra`,`hamlet`,`invisible_man`,`krang`,`donatello`,`deadpool`,`she_hulk`,`sun_wukong`].map(t=>`${e}images/${t}.webp`),n=(e,t,n=0)=>Array.from({length:t},(t,r)=>e[(r+n)%e.length]);export{t as n,n as t};
