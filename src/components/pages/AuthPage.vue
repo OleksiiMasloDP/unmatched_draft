@@ -1,10 +1,10 @@
 <template>
   <div class="ap">
-    <AuthBackdrop :variant="bg" />
+    <AuthBackdrop />
 
     <div class="ap-card">
       <aside class="ap-brand">
-        <AuthPanel :variant="panel" />
+        <AuthPanel />
       </aside>
 
       <form class="ap-form" novalidate @submit.prevent="submit">
@@ -277,13 +277,6 @@ const dict = {
   },
 };
 const L = computed(() => dict[lang.value] || dict.en);
-
-const choice = (name, max, fallback) => {
-  const value = Number(route.query[name]);
-  return value >= 1 && value <= max ? value : fallback;
-};
-const bg = computed(() => choice("bg", 10, 4));
-const panel = computed(() => choice("panel", 11, 11));
 
 const modes = ["signin", "signup", "forgot"];
 const mode = ref(

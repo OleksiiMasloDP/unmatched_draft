@@ -22,7 +22,6 @@ const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
-const AuthStyles = () => import("./components/pages/AuthStyles.vue");
 
 export const routes = [
   { path: "/", name: "home", component: HomePage },
@@ -84,7 +83,6 @@ export const routes = [
     props: (route) => ({ kind: "map", slug: String(route.params.slug) }),
   },
   { path: "/login", name: "auth", component: AuthPage },
-  { path: "/login-styles", name: "auth-styles", component: AuthStyles },
   { path: "/map-editor", name: "map-editor", component: MapEditor },
   { path: "/bot-train", name: "bot-train", component: BotTrainPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
