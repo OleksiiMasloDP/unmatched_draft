@@ -1,14 +1,7 @@
 <template>
   <div class="rev" :style="{ '--tint': tint }">
     <div class="rev-backdrop"></div>
-    <img
-      v-if="art && !artFailed"
-      class="rev-art"
-      :src="art"
-      alt=""
-      @error="artFailed = true"
-    />
-    <span v-else-if="icon" class="rev-glyph">
+    <span v-if="icon" class="rev-glyph">
       <RogueIcon :name="icon" metal="gold" size="100%" />
     </span>
     <div class="rev-body">
@@ -58,14 +51,12 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
 import RogueIcon from "./RogueIcon.vue";
 
-const props = defineProps({
+defineProps({
   title: { type: String, required: true },
   text: { type: String, required: true },
   icon: { type: String, default: "" },
-  art: { type: String, default: "" },
   tint: { type: String, default: "#c98a2b" },
   choices: { type: Array, default: () => [] },
   result: { type: String, default: "" },
@@ -73,12 +64,6 @@ const props = defineProps({
   gold: { type: Number, default: 0 },
   hp: { type: Number, default: 0 },
 });
-
-const artFailed = ref(false);
-watch(
-  () => props.art,
-  () => (artFailed.value = false),
-);
 
 const emit = defineEmits(["choose"]);
 </script>
@@ -105,31 +90,25 @@ const emit = defineEmits(["choose"]);
   z-index: -2;
   background:
     radial-gradient(
-      ellipse at 85% 45%,
-      color-mix(in srgb, var(--tint) 55%, transparent),
-      transparent 60%
+      ellipse at 85% 35%,
+      color-mix(in srgb, var(--tint) 75%, transparent),
+      transparent 62%
     ),
     radial-gradient(
-      ellipse at 15% 100%,
-      rgba(40, 70, 120, 0.45),
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--tint) 45%, transparent),
       transparent 55%
     ),
-    linear-gradient(160deg, #0f1522, #07080d 70%);
-}
-
-.rev-art {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  width: 62%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transform: scale(1.12);
-  transform-origin: right center;
-  -webkit-mask-image: linear-gradient(to left, #000 45%, transparent);
-  mask-image: linear-gradient(to left, #000 45%, transparent);
+    radial-gradient(
+      ellipse at 10% 110%,
+      color-mix(in srgb, var(--tint) 30%, transparent),
+      transparent 50%
+    ),
+    linear-gradient(
+      125deg,
+      #07080d 25%,
+      color-mix(in srgb, var(--tint) 35%, #0b0f1a) 100%
+    );
 }
 
 .rev-glyph {
@@ -358,11 +337,6 @@ const emit = defineEmits(["choose"]);
     height: 110px;
     transform: none;
     opacity: 0.55;
-  }
-
-  .rev-art {
-    width: 100%;
-    opacity: 0.4;
   }
 }
 </style>

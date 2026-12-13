@@ -61,7 +61,6 @@ import { lokiEvents } from "./heroes/loki.js";
 import { waywardEvents } from "./heroes/wayward.js";
 import { squirrelGirlEvents } from "./heroes/squirrelGirl.js";
 export { events } from "./common.js";
-export { eventArts } from "./arts.js";
 
 export const heroEvents = [
   ...she_hulkEvents,

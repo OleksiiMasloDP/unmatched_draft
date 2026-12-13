@@ -445,8 +445,7 @@
           :title="eventText(eventData.title)"
           :text="eventText(eventData.text)"
           :icon="eventData.icon || ''"
-          :art="eventArt"
-          :tint="eventData.tint"
+          :tint="eventTint"
           :choices="run.event.step === 'choose' ? eventChoices : []"
           :result="
             run.event.step === 'result' ? eventText(run.event.result) : ''
@@ -577,7 +576,7 @@ import DiceRoll from "../DiceRoll.vue";
 import RogueIcon from "../RogueIcon.vue";
 import RogueMap from "../RogueMap.vue";
 import RoguePack from "../RoguePack.vue";
-import { eventArts } from "../../rogueEvents.js";
+import { heroColor } from "../../heroColors.js";
 import { levels } from "../../rogueData.js";
 
 const { t, lang } = useDraftState();
@@ -677,12 +676,7 @@ const eventText = (value) =>
     "{hero}",
     run.event?.hero ? heroName(run.event.hero) : "",
   );
-const eventArt = computed(() => {
-  const id = run.event?.id;
-  if (id && eventArts[id]) return assetUrl(`images/rogue/events/${id}.webp`);
-  if (eventHero.value) return assetUrl(eventHero.value.image);
-  return "";
-});
+const eventTint = computed(() => heroColor(eventHero.value?.id || run.heroId));
 const eventChoices = computed(() =>
   (eventData.value?.choices || []).map((choice) => ({
     icon: choice.icon,
