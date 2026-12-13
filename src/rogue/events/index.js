@@ -61,6 +61,7 @@ import { lokiEvents } from "./heroes/loki.js";
 import { waywardEvents } from "./heroes/wayward.js";
 import { squirrelGirlEvents } from "./heroes/squirrelGirl.js";
 export { events } from "./common.js";
+import { thirdChoices } from "./thirdChoices.js";
 
 export const heroEvents = [
   ...she_hulkEvents,
@@ -126,3 +127,8 @@ export const heroEvents = [
   ...waywardEvents,
   ...squirrelGirlEvents,
 ];
+
+for (const event of heroEvents) {
+  const extra = thirdChoices[event.id];
+  if (extra && event.choices.length < 3) event.choices.push(extra);
+}

@@ -1,7 +1,14 @@
 <template>
   <div class="rev" :style="{ '--tint': tint }">
     <div class="rev-backdrop"></div>
-    <span v-if="icon" class="rev-glyph">
+    <img
+      v-if="art && !artFailed"
+      class="rev-art"
+      :src="art"
+      alt=""
+      @error="artFailed = true"
+    />
+    <span v-else-if="icon" class="rev-glyph">
       <RogueIcon :name="icon" metal="gold" size="100%" />
     </span>
     <div class="rev-body">
@@ -51,12 +58,14 @@
 </template>
 
 <script setup>
+import { ref, watch } from "vue";
 import RogueIcon from "./RogueIcon.vue";
 
-defineProps({
+const props = defineProps({
   title: { type: String, required: true },
   text: { type: String, required: true },
   icon: { type: String, default: "" },
+  art: { type: String, default: "" },
   tint: { type: String, default: "#c98a2b" },
   choices: { type: Array, default: () => [] },
   result: { type: String, default: "" },
@@ -64,6 +73,12 @@ defineProps({
   gold: { type: Number, default: 0 },
   hp: { type: Number, default: 0 },
 });
+
+const artFailed = ref(false);
+watch(
+  () => props.art,
+  () => (artFailed.value = false),
+);
 
 const emit = defineEmits(["choose"]);
 </script>
@@ -109,6 +124,19 @@ const emit = defineEmits(["choose"]);
       #07080d 25%,
       color-mix(in srgb, var(--tint) 35%, #0b0f1a) 100%
     );
+}
+
+.rev-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 58%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  -webkit-mask-image: linear-gradient(to left, #000 50%, transparent);
+  mask-image: linear-gradient(to left, #000 50%, transparent);
 }
 
 .rev-glyph {
@@ -337,6 +365,13 @@ const emit = defineEmits(["choose"]);
     height: 110px;
     transform: none;
     opacity: 0.55;
+  }
+}
+
+@media (max-width: 720px) {
+  .rev-art {
+    width: 100%;
+    opacity: 0.35;
   }
 }
 </style>

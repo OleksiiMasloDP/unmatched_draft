@@ -445,6 +445,7 @@
           :title="eventText(eventData.title)"
           :text="eventText(eventData.text)"
           :icon="eventData.icon || ''"
+          :art="eventArt"
           :tint="eventTint"
           :choices="run.event.step === 'choose' ? eventChoices : []"
           :result="
@@ -577,6 +578,7 @@ import RogueIcon from "../RogueIcon.vue";
 import RogueMap from "../RogueMap.vue";
 import RoguePack from "../RoguePack.vue";
 import { heroColor } from "../../heroColors.js";
+import { heroArt } from "../../rogue/heroArts.js";
 import { levels } from "../../rogueData.js";
 
 const { t, lang } = useDraftState();
@@ -676,6 +678,12 @@ const eventText = (value) =>
     "{hero}",
     run.event?.hero ? heroName(run.event.hero) : "",
   );
+const eventArt = computed(() => {
+  const hero = eventHero.value || myHero.value;
+  if (!hero) return "";
+  const path = heroArt(hero.id, run.event?.id || "") || hero.image;
+  return path ? assetUrl(path) : "";
+});
 const eventTint = computed(() => heroColor(eventHero.value?.id || run.heroId));
 const eventChoices = computed(() =>
   (eventData.value?.choices || []).map((choice) => ({
