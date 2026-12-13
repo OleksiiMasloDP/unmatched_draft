@@ -25,8 +25,9 @@
     </div>
     <p class="fc-stats">
       {{ characters.length }} {{ T.heroes }} · {{ maps.length }}
-      {{ T.mapsWord }} · {{ T.disclaimer }} · © {{ year }}
+      {{ T.mapsWord }}
     </p>
+    <p class="fc-legal">{{ T.disclaimer }}</p>
   </footer>
 </template>
 
@@ -39,7 +40,6 @@ const { lang, characters, maps } = useDraftState();
 const { openFeedback } = useFeedback();
 
 const ua = computed(() => lang.value === "ua");
-const year = new Date().getFullYear();
 
 const T = computed(() =>
   ua.value
@@ -48,14 +48,14 @@ const T = computed(() =>
         mapsWord: "мап",
         report: "Повідомити про баг",
         disclaimer:
-          "Неофіційний некомерційний фанатський проєкт, не пов'язаний з Restoration Games. Unmatched, герої та їхні зображення належать їхнім правовласникам",
+          "Неофіційний фанатський проєкт — не пов'язаний з Restoration Games і не схвалений нею. Unmatched і весь ігровий контент © Restoration Games, LLC та її ліцензіари. Усі права захищені.",
       }
     : {
         heroes: "heroes",
         mapsWord: "maps",
         report: "Report a bug",
         disclaimer:
-          "Unofficial non-commercial fan project, not affiliated with Restoration Games. Unmatched, its heroes and artwork belong to their respective owners",
+          "Unofficial fan project — not affiliated with or endorsed by Restoration Games. Unmatched and all game content © Restoration Games, LLC and its licensors. All rights reserved.",
       },
 );
 
@@ -176,8 +176,18 @@ const roster = computed(() => characters.value.filter((c) => c.image));
 .fc-stats {
   max-width: 1080px;
   margin: 0 auto;
+  padding: 0 16px 6px;
+  font-size: 0.75rem;
+  color: var(--text-dim, #94a3b8);
+  opacity: 0.7;
+}
+
+.fc-legal {
+  max-width: 1080px;
+  margin: 0 auto;
   padding: 0 16px 20px;
   font-size: 0.75rem;
+  line-height: 1.5;
   color: var(--text-dim, #94a3b8);
   opacity: 0.7;
 }
