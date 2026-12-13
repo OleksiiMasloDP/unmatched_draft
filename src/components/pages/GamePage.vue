@@ -3370,6 +3370,7 @@ import { deckForHero, LEAVE_SECONDS } from "../../profile/rankedFormat";
 import { rankedText } from "../../profile/rankedText";
 import { serverRanked, voidRanked } from "../../profile/rankedServer";
 import { heroImage } from "../../profile/profileStore";
+import { foeAvatar } from "../../profile/foeAvatars";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
 import { loadPlayer } from "../../profile/leaderboard";
@@ -4161,7 +4162,7 @@ const draftFoe = computed(() => {
   const foe = rivalInfo.value || {};
   return {
     nick: foe.nick || playerLabel(meSeat.value === "p1" ? "p2" : "p1"),
-    avatar: foe.avatar ? heroImage(foe.avatar) : heroImage("medusa"),
+    avatar: (foe.id && foeAvatar(foe.id)) || heroImage(foe.avatar || "sinbad"),
     elo: eloLabel(foe),
   };
 });

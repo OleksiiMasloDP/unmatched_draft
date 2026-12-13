@@ -139,7 +139,7 @@ import { needAccount } from "../cloud/useAuth";
 import { rankedOn } from "../composables/useOnline";
 import { matchStats } from "../profile/matchStats";
 import { stakeFor } from "../profile/rating";
-import { heroImage, heroKeys } from "../profile/profileStore";
+import { playerPicture } from "../profile/foeAvatars";
 import {
   createTable,
   joinTable,
@@ -152,8 +152,7 @@ const props = defineProps({ kind: { type: String, default: "game" } });
 const { lang, t } = useDraftState();
 const L = computed(() => lobbyDict[lang.value === "ua" ? "ua" : "en"]);
 
-const avatarOf = (item) =>
-  heroKeys.includes(item.hostAvatar) ? heroImage(item.hostAvatar) : "";
+const avatarOf = (item) => playerPicture(item.hostId, item.hostAvatar);
 
 const query = ref("");
 const filter = ref("all");

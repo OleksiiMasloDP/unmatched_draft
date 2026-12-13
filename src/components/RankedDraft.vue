@@ -22,6 +22,7 @@
 
     <div class="rd-board">
       <aside class="rd-side is-me" :class="{ active: myTurn }">
+        <span v-if="myTurn" class="rd-turn">{{ L.turnMine }}</span>
         <div class="rd-who">
           <img :src="me.avatar" alt="" />
           <div>
@@ -29,7 +30,9 @@
             <small>{{ me.elo }}</small>
           </div>
           <span v-if="draft.rolls[seat]" class="rd-roll"
-            ><AppIcon name="rolling-dices" />{{ draft.rolls[seat] }}</span
+            ><AppIcon name="rolling-dices" size="18px" />{{
+              draft.rolls[seat]
+            }}</span
           >
         </div>
         <div v-if="roleOf(seat).length" class="rd-roles">
@@ -52,7 +55,13 @@
 
       <section class="rd-center">
         <p v-if="draftFoul" class="rd-foul">{{ L.foul }}</p>
-        <div class="rd-banner">
+        <div
+          class="rd-banner"
+          :class="{
+            'turn-me': myTurn && !foeTurn,
+            'turn-foe': foeTurn && !myTurn,
+          }"
+        >
           <div>
             <b>{{ bannerTitle }}</b>
             <span v-if="bannerText">{{ bannerText }}</span>
@@ -76,7 +85,7 @@
           </div>
         </div>
 
-        <div v-if="draft.phase === 'roll'" class="rd-dice">
+        <div v-if="draft.phase === 'roll' || replay" class="rd-dice">
           <DiceRoll
             :rolls="diceRolls"
             :roll-key="draft.rollKey"
@@ -232,6 +241,7 @@
       </section>
 
       <aside class="rd-side is-foe" :class="{ active: foeTurn }">
+        <span v-if="foeTurn" class="rd-turn">{{ L.turnFoe }}</span>
         <div class="rd-who">
           <img :src="foe.avatar" alt="" />
           <div>
@@ -239,7 +249,9 @@
             <small>{{ foe.elo }}</small>
           </div>
           <span v-if="draft.rolls[foeSeat]" class="rd-roll"
-            ><AppIcon name="rolling-dices" />{{ draft.rolls[foeSeat] }}</span
+            ><AppIcon name="rolling-dices" size="18px" />{{
+              draft.rolls[foeSeat]
+            }}</span
           >
         </div>
         <div v-if="roleOf(foeSeat).length" class="rd-roles">
@@ -382,6 +394,22 @@ const foeReady = computed(
 );
 
 const selected = ref("");
+const replay = ref(false);
+let seenRoll = 0;
+let replayTimer = null;
+watch(
+  () => draft.rollKey,
+  (key) => {
+    if (!key || key === seenRoll) return;
+    seenRoll = key;
+    if (draft.phase === "roll") return;
+    replay.value = true;
+    clearTimeout(replayTimer);
+    replayTimer = setTimeout(() => (replay.value = false), 3200);
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => clearTimeout(replayTimer));
 const sentId = ref("");
 watch(
   () => [draft.phase, draft.turnIndex, draft.turnPicked],
@@ -725,10 +753,66 @@ const logLine = (line) =>
 
 .rd-roll {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 4px;
   margin-left: auto;
   font-weight: 800;
+}
+
+.rd-who > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.rd-who > div b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rd-turn {
+  display: block;
+  margin: -2px 0 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  animation: rd-turn-pulse 1.4s ease-in-out infinite;
+}
+
+.is-me .rd-turn {
+  background: #2563eb;
+}
+
+.is-foe .rd-turn {
+  background: #dc2626;
+}
+
+@keyframes rd-turn-pulse {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+.rd-banner.turn-me,
+.rd-banner.turn-foe {
+  padding: 10px 14px;
+  border-radius: 14px;
+}
+
+.rd-banner.turn-me {
+  background: rgba(37, 99, 235, 0.18);
+  box-shadow: inset 4px 0 0 #3b82f6;
+}
+
+.rd-banner.turn-foe {
+  background: rgba(220, 38, 38, 0.16);
+  box-shadow: inset 4px 0 0 #ef4444;
 }
 
 .rd-slots {

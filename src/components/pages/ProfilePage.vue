@@ -1638,6 +1638,13 @@ const toggleShowcase = (id) => {
   padding: 6px;
 }
 
+@media (min-width: 861px) {
+  .pf-compact .pf-ov-card {
+    position: sticky;
+    top: 84px;
+  }
+}
+
 .pf-cardlab {
   display: grid;
   grid-template-columns: 280px 1fr;

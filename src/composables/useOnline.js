@@ -429,6 +429,7 @@ function sendWho() {
       ? {
           id: user.value.id,
           nick: profile.nick || "",
+          avatar: profile.avatar || "",
           r: matchStats.rating?.r,
           cal: matchStats.rating?.cal,
           ranked: net.role === "host" ? net.ranked : undefined,
@@ -442,6 +443,7 @@ on("who", (info) => {
     net.foe = {
       id: info.id.slice(0, 64),
       nick: String(info.nick || "").slice(0, 40),
+      avatar: String(info.avatar || "").slice(0, 40),
       r: Number.isFinite(Number(info.r)) ? Number(info.r) : null,
       cal: Number.isFinite(Number(info.cal)) ? Number(info.cal) : 0,
     };

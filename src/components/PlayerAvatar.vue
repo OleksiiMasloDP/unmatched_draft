@@ -18,7 +18,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { heroImage, heroKeys } from "../profile/profileStore";
+import { playerPicture } from "../profile/foeAvatars";
 
 const props = defineProps({
   player: { type: Object, required: true },
@@ -26,9 +26,7 @@ const props = defineProps({
   status: { type: String, default: "" },
 });
 
-const src = computed(() =>
-  heroKeys.includes(props.player.avatar) ? heroImage(props.player.avatar) : "",
-);
+const src = computed(() => playerPicture(props.player.id, props.player.avatar));
 const initial = computed(() =>
   String(props.player.nick || "?")
     .slice(0, 1)

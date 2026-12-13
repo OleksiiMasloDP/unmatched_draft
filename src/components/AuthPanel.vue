@@ -133,7 +133,8 @@ const C = computed(() => dict[lang.value] || dict.en);
   flex: 1;
   flex-direction: column;
   gap: 14px;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 18px;
 }
 
 strong {
