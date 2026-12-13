@@ -199,36 +199,22 @@ const dict = {
   ua: {
     11: {
       titleA: "Ваші",
-      words: ["рейтинг", "драфти", "колоди", "забіги"],
-      lead: "Безкоштовний акаунт відкриває рейтингові матчі, профіль гравця й синхронізацію між телефоном і комп'ютером.",
+      words: ["драфти", "формати", "колоди", "профіль"],
+      lead: "Безкоштовний акаунт зберігає ваш профіль і синхронізує драфти між телефоном і комп'ютером.",
       rows: [
-        [
-          "laurels",
-          "Рейтингові матчі",
-          "Elo, калібрування, щомісячні сезони й таблиця лідерів",
-        ],
-        [
-          "scrollUnfurled",
-          "Статистика та історія",
-          "Історія партій і статистика по кожному герою",
-        ],
-        [
-          "pentacle",
-          "Профіль і рівні",
-          "Досвід, рівні, титули, рамки й ефекти карт",
-        ],
-        ["trophy", "Ачивки", "Нагороди за забіги, героїв і серії перемог"],
         [
           "lockedChest",
           "Хмарна синхронізація",
-          "Драфти, формати, колоди й забіги на будь-якому пристрої",
+          "Драфти, формати й колоди на будь-якому пристрої",
         ],
+        ["pentacle", "Профіль гравця", "Аватар, банер, титули й рамки карток"],
+        ["padlock", "Приватно", "Ваші дані бачите лише ви"],
       ],
       leagueTitle: "Статистика з UM League",
       leagueText:
         "Вставте посилання на свій профіль у Tabletop League, і ми підтягнемо вашу статистику по героях.",
       quote:
-        "Я пройшов сім подорожей, але свій забіг у Роуглайку з телефона вперше загубив. Не повторюйте моєї помилки: зробіть акаунт!",
+        "Я пройшов сім подорожей і жодного разу не загубив мапу. А ви свій драфт на телефоні — запросто. Зробіть акаунт!",
     },
     1: {
       title: "Ваші драфти скрізь",
@@ -366,36 +352,26 @@ const dict = {
   en: {
     11: {
       titleA: "Your",
-      words: ["rating", "drafts", "decks", "runs"],
-      lead: "A free account unlocks ranked matches, a player profile and sync between phone and computer.",
+      words: ["drafts", "formats", "decks", "profile"],
+      lead: "A free account keeps your player profile and syncs your drafts between phone and computer.",
       rows: [
-        [
-          "laurels",
-          "Ranked matches",
-          "Elo, calibration, monthly seasons and a leaderboard",
-        ],
-        [
-          "scrollUnfurled",
-          "Stats and history",
-          "Your match history and stats for every hero",
-        ],
-        [
-          "pentacle",
-          "Profile and levels",
-          "XP, levels, titles, card frames and effects",
-        ],
-        ["trophy", "Achievements", "Rewards for runs, heroes and win streaks"],
         [
           "lockedChest",
           "Cloud sync",
-          "Drafts, formats, decks and runs on any device",
+          "Drafts, formats and decks on any device",
         ],
+        [
+          "pentacle",
+          "Player profile",
+          "Avatar, banner, titles and card frames",
+        ],
+        ["padlock", "Private", "Only you can see your data"],
       ],
       leagueTitle: "UM League stats",
       leagueText:
         "Paste a link to your Tabletop League profile and we pull in your per-hero stats.",
       quote:
-        "I survived seven voyages, yet I once lost a roguelike run on my phone. Don't repeat my mistake: make an account!",
+        "I survived seven voyages and never lost my map. Your draft on a phone? Gone in a blink. Make an account!",
     },
     1: {
       title: "Your drafts, everywhere",

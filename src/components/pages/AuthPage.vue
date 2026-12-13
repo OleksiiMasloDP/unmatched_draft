@@ -196,21 +196,6 @@ const router = useRouter();
 const dict = {
   en: {
     demo: "Preview mode: no real accounts yet",
-    headline: "Your drafts, everywhere",
-    lead: "One free account keeps your progress safe and in sync between phone and computer.",
-    perks: [
-      {
-        icon: "cloud-upload",
-        title: "Cloud sync",
-        text: "Drafts, formats and decks on any device",
-      },
-      {
-        icon: "plain-dagger",
-        title: "Roguelike runs",
-        text: "Continue a run where you stopped",
-      },
-      { icon: "padlock", title: "Private", text: "Only you can see your data" },
-    ],
     tabSignin: "Sign in",
     tabSignup: "Sign up",
     signinTitle: "Welcome back",
@@ -253,21 +238,6 @@ const dict = {
   },
   ua: {
     demo: "Режим перегляду: справжніх акаунтів ще немає",
-    headline: "Ваші драфти скрізь",
-    lead: "Один безкоштовний акаунт зберігає прогрес і синхронізує його між телефоном і комп'ютером.",
-    perks: [
-      {
-        icon: "cloud-upload",
-        title: "Хмарна синхронізація",
-        text: "Драфти, формати й колоди на будь-якому пристрої",
-      },
-      {
-        icon: "plain-dagger",
-        title: "Забіги Роуглайку",
-        text: "Продовжуйте забіг з того ж місця",
-      },
-      { icon: "padlock", title: "Приватно", text: "Ваші дані бачите лише ви" },
-    ],
     tabSignin: "Вхід",
     tabSignup: "Реєстрація",
     signinTitle: "З поверненням",
