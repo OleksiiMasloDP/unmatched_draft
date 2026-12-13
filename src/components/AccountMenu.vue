@@ -23,7 +23,8 @@
         :title="user.email"
         @click="goProfile"
       >
-        {{ initial }}
+        <img v-if="avatarSrc" :src="avatarSrc" alt="" class="acc-img" />
+        <template v-else>{{ initial }}</template>
         <span class="acc-dot"></span>
       </button>
     </template>
@@ -36,6 +37,7 @@ import { useRouter } from "vue-router";
 import { cloudEnabled } from "../cloud/client";
 import { authReady, openAuth, user } from "../cloud/useAuth";
 import { syncStatus } from "../cloud/sync";
+import { heroImage, profile } from "../profile/profileStore";
 
 const router = useRouter();
 const goProfile = () => {
@@ -69,6 +71,10 @@ const dict = {
   },
 };
 const L = computed(() => dict[props.lang] || dict.en);
+
+const avatarSrc = computed(
+  () => profile.avatarImg || (profile.avatar ? heroImage(profile.avatar) : ""),
+);
 
 const initial = computed(() =>
   user.value && user.value.email ? user.value.email[0].toUpperCase() : "?",
@@ -120,6 +126,13 @@ const initial = computed(() =>
   border: 2px solid rgba(255, 255, 255, 0.2);
   border-radius: 50%;
   cursor: pointer;
+}
+
+.acc-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .acc-dot {

@@ -248,7 +248,7 @@ export class Lobby {
     return this.sql
       .exec(
         `SELECT id, nick, avatar, account, last_seen AS lastSeen FROM players
-         WHERE last_seen > ? ORDER BY account DESC, last_seen DESC LIMIT ?`,
+         WHERE last_seen > ? AND account = 1 ORDER BY last_seen DESC LIMIT ?`,
         since,
         OFFLINE_LIMIT + online.size,
       )

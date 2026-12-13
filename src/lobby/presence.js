@@ -114,7 +114,7 @@ const handle = (data) => {
   } else if (data.t === "offline") {
     const ids = new Set(presence.list.map((item) => item.id));
     presence.offline = (Array.isArray(data.list) ? data.list : []).filter(
-      (item) => !ids.has(item.id),
+      (item) => item.account && !ids.has(item.id),
     );
     presence.offlineLoaded = true;
   } else if (data.t === "challenge" && data.from && data.code) {

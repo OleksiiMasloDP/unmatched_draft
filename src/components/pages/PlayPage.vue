@@ -126,8 +126,6 @@
           </div>
         </router-link>
       </div>
-
-      <RankedRules :lang="lang" />
     </div>
   </div>
 </template>
@@ -136,7 +134,6 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
-import RankedRules from "../RankedRules.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { setRankedPref, useOnline } from "../../composables/useOnline";
 import { openAuth, user } from "../../cloud/useAuth";
