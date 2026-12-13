@@ -236,6 +236,8 @@ const dict = {
     confirmSent:
       "Almost done! Check your inbox and confirm your email to finish signing up.",
     resetSent: "If this email is registered, a reset link is on its way.",
+    membersSub:
+      "Game modes are open to registered players. Sign in or create a free account to play.",
     strength: ["Too short", "Weak", "Okay", "Good", "Strong"],
     errors: {
       invalid_credentials: "Wrong email or password.",
@@ -291,6 +293,8 @@ const dict = {
     confirmSent:
       "Майже готово! Перевірте пошту й підтвердьте адресу, щоб завершити реєстрацію.",
     resetSent: "Якщо ця пошта зареєстрована, посилання вже в дорозі.",
+    membersSub:
+      "Ігрові режими доступні зареєстрованим гравцям. Увійдіть або створіть безкоштовний акаунт, щоб грати.",
     strength: ["Закороткий", "Слабкий", "Непоганий", "Добрий", "Надійний"],
     errors: {
       invalid_credentials: "Невірна пошта або пароль.",
@@ -355,13 +359,14 @@ const title = computed(
       forgot: L.value.forgotTitle,
     })[mode.value],
 );
-const subtitle = computed(
-  () =>
-    ({
-      signin: L.value.signinSub,
-      signup: L.value.signupSub,
-      forgot: L.value.forgotSub,
-    })[mode.value],
+const subtitle = computed(() =>
+  route.query.next && mode.value !== "forgot"
+    ? L.value.membersSub
+    : {
+        signin: L.value.signinSub,
+        signup: L.value.signupSub,
+        forgot: L.value.forgotSub,
+      }[mode.value],
 );
 const submitLabel = computed(
   () =>
@@ -389,7 +394,9 @@ function go(next) {
 }
 
 function finish() {
-  router.replace({ name: "home" });
+  const next = String(route.query.next || "");
+  if (next.startsWith("/") && !next.startsWith("//")) router.replace(next);
+  else router.replace({ name: "home" });
 }
 
 async function submit() {
@@ -422,6 +429,9 @@ async function submit() {
 
 async function google() {
   error.value = "";
+  try {
+    if (route.query.next) sessionStorage.setItem("authNext", route.query.next);
+  } catch {}
   const result = await signInWithGoogle();
   if (!result.ok) error.value = explain(result);
   else if (demo) finish();

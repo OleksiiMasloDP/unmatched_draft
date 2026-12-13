@@ -14,12 +14,23 @@ let initialized = false;
 function setUser(next) {
   const previousId = user.value ? user.value.id : null;
   user.value = next;
+  if (next && !previousId) resumeAfterSignIn();
   if (next && next.id !== previousId) {
     // не викликаємо Supabase прямо всередині колбека зміни стану
     if (!authDemo) setTimeout(() => startSync(next.id), 0);
   } else if (!next && previousId && !authDemo) {
     stopSync();
   }
+}
+
+function resumeAfterSignIn() {
+  let target = null;
+  try {
+    target = sessionStorage.getItem("authNext");
+    sessionStorage.removeItem("authNext");
+  } catch {}
+  if (!target || !target.startsWith("/") || target.startsWith("//")) return;
+  import("../router.js").then(({ default: router }) => router.replace(target));
 }
 
 export async function initAuth() {

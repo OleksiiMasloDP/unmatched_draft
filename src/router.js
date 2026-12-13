@@ -1,4 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { watch } from "vue";
+import { cloudEnabled } from "./cloud/client.js";
+import { authReady, user } from "./cloud/useAuth.js";
 const DraftPage = () => import("./components/pages/DraftPage.vue");
 const HeroMapGuide = () => import("./components/pages/HeroMapGuide.vue");
 const MatchupExplorer = () => import("./components/pages/MatchupExplorer.vue");
@@ -112,6 +115,34 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 }),
+});
+
+const MEMBER_ROUTES = new Set([
+  "play",
+  "game",
+  "pack-draft",
+  "rogue",
+  "bot-coach",
+]);
+
+const whenAuthReady = () =>
+  authReady.value
+    ? Promise.resolve()
+    : new Promise((resolve) => {
+        const timer = setTimeout(done, 5000);
+        const stop = watch(authReady, (ready) => ready && done());
+        function done() {
+          clearTimeout(timer);
+          stop();
+          resolve();
+        }
+      });
+
+router.beforeEach(async (to) => {
+  if (!cloudEnabled || !MEMBER_ROUTES.has(to.name)) return true;
+  await whenAuthReady();
+  if (user.value) return true;
+  return { name: "auth", query: { mode: "signin", next: to.fullPath } };
 });
 
 router.afterEach((to) => {

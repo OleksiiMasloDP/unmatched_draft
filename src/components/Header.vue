@@ -272,7 +272,7 @@ const icons = {
 
 const nav = computed(() => {
   const ua = props.lang === "ua";
-  return [
+  const items = [
     {
       type: "menu",
       id: "draft",
@@ -323,6 +323,9 @@ const nav = computed(() => {
       also: ["game", "pack-draft", "rogue", "leaderboard"],
     },
   ];
+  return cloudEnabled && !user.value
+    ? items.filter((item) => item.id !== "play")
+    : items;
 });
 
 function closeAll() {
