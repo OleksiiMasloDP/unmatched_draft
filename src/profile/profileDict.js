@@ -58,6 +58,7 @@ export const profileDict = {
     uploadBanner: "Upload profile background",
     ownImage: "Your image",
     orHero: "Or pick a hero",
+    orMap: "Or pick a map",
     resetImg: "Reset",
     uploadFail: "Could not read this image.",
     styleTabs: {
@@ -418,6 +419,7 @@ export const profileDict = {
     uploadBanner: "Завантажити фон профілю",
     ownImage: "Своє зображення",
     orHero: "Або оберіть героя",
+    orMap: "Або оберіть мапу",
     resetImg: "Скинути",
     uploadFail: "Не вдалося прочитати це зображення.",
     styleTabs: {

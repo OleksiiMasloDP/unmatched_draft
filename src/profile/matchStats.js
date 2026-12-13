@@ -13,6 +13,7 @@ import {
 } from "./rating.js";
 import { loadRatingOf, reportRanked, serverRanked } from "./rankedServer.js";
 import { rememberAchievements } from "./achievements.js";
+import { announceAchievements, seedAchievements } from "./achievementAlerts.js";
 
 const prefix = "matchstats:";
 const STORE_KEY = "unmatched_matchstats";
@@ -240,6 +241,7 @@ const loadFor = (account) => {
   backfillFromHistory(matchStats);
   matchStats.rating = normalizeRating(matchStats.rating);
   const rolled = rollSeason(matchStats.rating);
+  seedAchievements(matchStats, loadedFor);
   if (account && saved && (rolled || !localStorage.getItem(STORE_KEY))) save();
 };
 
@@ -264,6 +266,7 @@ registerSyncable({
 function save() {
   if (!loadedFor) return;
   rememberAchievements(matchStats);
+  announceAchievements(matchStats, loadedFor);
   try {
     localStorage.setItem(
       STORE_KEY,

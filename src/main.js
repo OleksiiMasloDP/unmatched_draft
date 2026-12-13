@@ -8,6 +8,31 @@ import { installErrorLog } from "./errorLog";
 // Старий механізм запамʼятовування вкладки замінено роутингом
 localStorage.removeItem("active_screen");
 
+const reloadOnce = (target) => {
+  try {
+    const last = Number(sessionStorage.getItem("chunkReloadAt") || 0);
+    if (Date.now() - last < 15000) return false;
+    sessionStorage.setItem("chunkReloadAt", String(Date.now()));
+  } catch {}
+  if (target) window.location.assign(target);
+  else window.location.reload();
+  return true;
+};
+
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadOnce()) event.preventDefault();
+});
+
+router.onError((error, to) => {
+  const text = String(error?.message || error);
+  if (
+    /dynamically imported module|Importing a module script failed|Failed to fetch|error loading/i.test(
+      text,
+    )
+  )
+    reloadOnce(to?.fullPath ? router.resolve(to.fullPath).href : null);
+});
+
 const app = createApp(App);
 
 app.component("Header", Header);

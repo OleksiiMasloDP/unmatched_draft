@@ -15,11 +15,12 @@
     <FeedbackModal />
     <AuthModal />
     <ChallengeLayer />
+    <AchievementAlert />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref, nextTick, watch } from "vue";
+import { defineAsyncComponent, onMounted, ref, nextTick, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { isLocalized } from "./router";
 import { applySeo } from "./seo.js";
@@ -28,6 +29,9 @@ import Header from "./components/Header.vue";
 import ScrollToTop from "./components/ScrollToTop.vue";
 import FeedbackModal from "./components/FeedbackModal.vue";
 import AuthModal from "./components/AuthModal.vue";
+const AchievementAlert = defineAsyncComponent(
+  () => import("./components/AchievementAlert.vue"),
+);
 import ChallengeLayer from "./components/ChallengeLayer.vue";
 import { startPresence } from "./lobby/presence";
 import { initAuth } from "./cloud/useAuth";

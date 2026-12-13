@@ -140,6 +140,7 @@ const defaults = (account) => ({
   showcase: ["win1", "heroes5", "run1"],
   avatarImg: "",
   bannerImg: "",
+  bannerMap: "",
   cardImg: "",
   cardFrame: "art-filigree",
   callMe: [],

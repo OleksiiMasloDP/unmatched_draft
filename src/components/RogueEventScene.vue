@@ -125,7 +125,9 @@ const emit = defineEmits(["choose"]);
   width: 62%;
   height: 100%;
   object-fit: cover;
-  object-position: top;
+  object-position: center;
+  transform: scale(1.12);
+  transform-origin: right center;
   -webkit-mask-image: linear-gradient(to left, #000 45%, transparent);
   mask-image: linear-gradient(to left, #000 45%, transparent);
 }

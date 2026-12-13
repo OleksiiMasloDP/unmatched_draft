@@ -3,7 +3,7 @@
     <div
       v-if="state !== 'loading' && state !== 'missing'"
       class="pp-bg"
-      :class="{ 'is-wide': card.bannerImg }"
+      :class="{ 'is-wide': card.bannerImg || mapBanner(card.bannerMap) }"
     >
       <img class="pp-bg-blur" :src="bannerSrc" alt="" />
       <img class="pp-bg-main" :src="bannerSrc" alt="" />
@@ -109,6 +109,7 @@ import {
   seasonBoard,
 } from "../../profile/leaderboard";
 import { heroImage } from "../../profile/profileStore";
+import { mapBanner } from "../../profile/bannerMaps";
 import { profileDict } from "../../profile/profileDict";
 import { achName, buildAchievements } from "../../profile/achievements";
 import { empty } from "../../profile/matchStats";
@@ -170,7 +171,10 @@ const badges = computed(() =>
 );
 
 const bannerSrc = computed(
-  () => card.value.bannerImg || heroImage(card.value.favHero),
+  () =>
+    card.value.bannerImg ||
+    mapBanner(card.value.bannerMap) ||
+    heroImage(card.value.favHero),
 );
 
 const goBack = () => {

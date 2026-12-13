@@ -8,7 +8,12 @@
     </div>
 
     <template v-else>
-      <div class="pf-bg" :class="{ 'is-wide': profile.bannerImg }">
+      <div
+        class="pf-bg"
+        :class="{
+          'is-wide': profile.bannerImg || mapBanner(profile.bannerMap),
+        }"
+      >
         <img class="pf-bg-blur" :src="bannerSrc" alt="" />
         <img class="pf-bg-main" :src="bannerSrc" alt="" />
         <span class="pf-bg-shade"></span>
@@ -23,10 +28,10 @@
             <input type="file" accept="image/*" @change="uploadBanner" />
           </label>
           <button
-            v-if="profile.bannerImg"
+            v-if="profile.bannerImg || profile.bannerMap"
             type="button"
             class="pf-edit-btn"
-            @click="profile.bannerImg = ''"
+            @click="resetBanner"
           >
             {{ L.resetImg }}
           </button>
@@ -472,28 +477,30 @@
                         />
                       </label>
                       <button
-                        v-if="profile.bannerImg"
+                        v-if="profile.bannerImg || profile.bannerMap"
                         type="button"
                         class="pf-btn ghost"
-                        @click="profile.bannerImg = ''"
+                        @click="resetBanner"
                       >
                         {{ L.resetImg }}
                       </button>
                     </div>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
-                    <label class="pf-label">{{ L.orHero }}</label>
-                    <div class="pf-picker">
+                    <label class="pf-label">{{ L.orMap }}</label>
+                    <div class="pf-picker pf-picker-wide">
                       <button
-                        v-for="key in heroKeys"
-                        :key="key"
+                        v-for="map in bannerMaps"
+                        :key="map.id"
                         type="button"
                         class="pf-pick"
                         :class="{
-                          on: !profile.bannerImg && profile.favHero === key,
+                          on:
+                            !profile.bannerImg && profile.bannerMap === map.id,
                         }"
-                        @click="pickBanner(key)"
+                        :title="map.name"
+                        @click="pickBannerMap(map.id)"
                       >
-                        <img :src="heroImage(key)" alt="" />
+                        <img :src="map.image" :alt="map.name" loading="lazy" />
                       </button>
                     </div>
                   </template>
@@ -597,6 +604,7 @@ import {
   profile,
 } from "../../profile/profileStore";
 import { matchStats } from "../../profile/matchStats";
+import { bannerMaps, mapBanner } from "../../profile/bannerMaps";
 import { rogueHistory } from "../../composables/useRogue";
 import { buildStatsData, mainTotals } from "../../profile/publicProfile";
 import {
@@ -699,7 +707,10 @@ const avatarSrc = computed(
   () => profile.avatarImg || heroImage(profile.avatar),
 );
 const bannerSrc = computed(
-  () => profile.bannerImg || heroImage(profile.favHero),
+  () =>
+    profile.bannerImg ||
+    mapBanner(profile.bannerMap) ||
+    heroImage(profile.favHero),
 );
 const cardHeroKey = computed(() => profile.cardHero || profile.favHero);
 const artSrc = computed(() => profile.cardImg || heroImage(cardHeroKey.value));
@@ -707,9 +718,13 @@ const pickAvatar = (key) => {
   profile.avatar = key;
   profile.avatarImg = "";
 };
-const pickBanner = (key) => {
-  profile.favHero = key;
+const pickBannerMap = (id) => {
+  profile.bannerMap = id;
   profile.bannerImg = "";
+};
+const resetBanner = () => {
+  profile.bannerImg = "";
+  profile.bannerMap = "";
 };
 const pickCard = (key) => {
   profile.cardHero = key;
@@ -1148,6 +1163,15 @@ const toggleShowcase = (id) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
   gap: 6px;
+}
+
+.pf-picker-wide {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.pf-picker-wide .pf-pick {
+  aspect-ratio: 16 / 9;
 }
 
 .pf-pick {
