@@ -23,7 +23,7 @@ const lang = ref(uaInUrl() ? "ua" : "en");
 const search = ref("");
 const sortMode = ref("elo");
 const firstPicker = ref("player");
-const currentFormat = ref("summer_of_legends_2026");
+const currentFormat = ref("ladder_season_58");
 const DEFAULT_FORMAT = "all_heroes";
 
 // Власні формати користувача (localStorage, окремий ключ — "Рестарт" їх не чіпає)
@@ -562,7 +562,7 @@ const filteredMaps = computed(() => {
   let list = [...(maps.value || [])];
 
   // 1. ФІЛЬТРАЦІЯ ЗА ФОРМАТОМ ТУРНІРУ
-  // Припускаємо, що currentFormatKey.value зберігає рядок-ключ (наприклад, 'summer_of_legends_2026')
+  // Припускаємо, що currentFormatKey.value зберігає рядок-ключ (наприклад, 'ladder_season_58')
   const activeFormat = availableFormats.value[currentFormat.value];
 
   if (activeFormat && activeFormat.allowedMapIds) {
