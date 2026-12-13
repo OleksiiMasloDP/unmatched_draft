@@ -1,6 +1,6 @@
 # Unmatched Draft
 
-Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work branch: claude/all-changes. Prod: https://unmatched-draft.github.io/ (repo unmatched-draft/unmatched-draft.github.io, clone /home/claude/site). Preview: gh-pages of this repo, clone /home/claude/ghp, served at oleksiimaslodp.github.io/unmatched_draft/preview/; the gh-pages root only redirects old links to the new site.
+Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work branch: claude/all-changes. Prod is live at https://oleksiimaslodp.github.io/unmatched_draft/ (gh-pages root, clone /home/claude/ghp), built from branch prod-live = claude/all-changes plus one commit that sets SITE_URL and the analytics host to that address (build with --base=/unmatched_draft/, keep preview/ and .gitignore, keep old assets). Preview: gh-pages preview/. Planned move to https://unmatched-draft.github.io/ (org repo not created yet; work branch already targets it, scripts/legacy-redirect.html and public/migrate.html carry local data over).
 
 ## Rules
 
@@ -15,9 +15,9 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 - Never paste the database password.
 - Reply to the user briefly, in Russian.
 
-## Preview-only features (not on prod)
+## Release state
 
-Accounts (game modes /play, /game, /pack-draft, /roguelike, /bot-coach-1ac6 need an account; Play hidden in the menu for guests), profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, secret-link pages, not in the menu: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, players list and challenges (presence via relay /lobby), players stats page (/insights-7q4m, secret link, not in menu), ranked Elo and seasons (server logic in supabase/ranked.sql), ranked lobby and draft on /game. There is no demo or fake data mode: accounts, players, tables and stats are always real.
+Everything on claude/all-changes went live on 2026-12-13. Game modes need an account; secret-link pages: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, players stats /insights-7q4m. There is no demo or fake data mode.
 
 ## Tools
 
