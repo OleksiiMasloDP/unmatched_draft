@@ -1,4 +1,4 @@
-export const SITE_URL = "https://unmatched-draft.github.io";
+export const SITE_URL = "https://oleksiimaslodp.github.io/unmatched_draft";
 export const SITE_NAME = "Unmatched Draftsim";
 export const OG_IMAGE = `${SITE_URL}/og-image-v3.jpg`;
 
