@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Unmatched Draftsim</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #111;
+        color: #eee;
+        font-family: system-ui, sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Переносимо ваші дані… / Moving your data…</p>
+    <script>
+      (async () => {
+        const params = new URLSearchParams(location.search);
+        let to = params.get("to") || "/";
+        if (!to.startsWith("/") || to.startsWith("//")) to = "/";
+        const data = location.hash.slice(1);
+        try {
+          if (data && !localStorage.getItem("unmatched_migrated_v1")) {
+            const b64 = data.replace(/-/g, "+").replace(/_/g, "/");
+            const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const stream = new Blob([bytes])
+              .stream()
+              .pipeThrough(new DecompressionStream("gzip"));
+            const entries = JSON.parse(await new Response(stream).text());
+            for (const [key, value] of Object.entries(entries)) {
+              if (localStorage.getItem(key) === null) {
+                localStorage.setItem(key, value);
+              }
+            }
+            localStorage.setItem("unmatched_migrated_v1", "1");
+          }
+        } catch (error) {}
+        location.replace(to);
+      })();
+    </script>
+  </body>
+</html>

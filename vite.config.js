@@ -159,7 +159,7 @@ function seoPrerender() {
 
 export default defineConfig({
   plugins: [vue(), seoPrerender(), spa404Fallback()],
-  base: "/unmatched_draft/",
+  base: "/",
   server: {
     port: 5173,
   },

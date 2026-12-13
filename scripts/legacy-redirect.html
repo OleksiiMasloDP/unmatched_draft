@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://unmatched-draft.github.io/" />
+    <title>Unmatched Draftsim переїхав / has moved</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #111;
+        color: #eee;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      a {
+        color: #f5c542;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      Сайт переїхав / The site has moved:<br />
+      <a id="link" href="https://unmatched-draft.github.io/">unmatched-draft.github.io</a>
+    </p>
+    <script>
+      (async () => {
+        const NEW = "https://unmatched-draft.github.io";
+        const OLD = "/unmatched_draft";
+        const path = location.pathname;
+        if (path.startsWith(OLD + "/preview/")) {
+          location.replace(OLD + "/preview/");
+          return;
+        }
+        const rest = path.startsWith(OLD) ? path.slice(OLD.length) : "/";
+        const to = (rest || "/") + location.search;
+        const target = NEW + "/migrate.html?to=" + encodeURIComponent(to);
+        document.getElementById("link").href = NEW + to;
+        if ("serviceWorker" in navigator) {
+          try {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            regs
+              .filter((reg) => reg.scope.includes(OLD + "/") && !reg.scope.includes("/preview/"))
+              .forEach((reg) => reg.unregister());
+          } catch (error) {}
+        }
+        let hash = "";
+        try {
+          const entries = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (/^(authDemo|fakeData)/.test(key)) continue;
+            entries[key] = localStorage.getItem(key);
+          }
+          const pack = async (obj) => {
+            const stream = new Blob([JSON.stringify(obj)])
+              .stream()
+              .pipeThrough(new CompressionStream("gzip"));
+            const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+            let bin = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+              bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+          };
+          let packed = await pack(entries);
+          const bySize = Object.keys(entries).sort(
+            (a, b) => entries[b].length - entries[a].length,
+          );
+          while (packed.length > 1500000 && bySize.length) {
+            delete entries[bySize.shift()];
+            packed = await pack(entries);
+          }
+          if (Object.keys(entries).length) hash = "#" + packed;
+        } catch (error) {}
+        location.replace(target + hash);
+      })();
+    </script>
+  </body>
+</html>

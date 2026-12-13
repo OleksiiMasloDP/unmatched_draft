@@ -1,6 +1,6 @@
 # Unmatched Draft
 
-Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work branch: claude/all-changes. gh-pages clone: /home/claude/ghp (root = prod, preview/ = preview).
+Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work branch: claude/all-changes. Prod: https://unmatched-draft.github.io/ (repo unmatched-draft/unmatched-draft.github.io, clone /home/claude/site). Preview: gh-pages of this repo, clone /home/claude/ghp, served at oleksiimaslodp.github.io/unmatched_draft/preview/; the gh-pages root only redirects old links to the new site.
 
 ## Rules
 
@@ -23,4 +23,4 @@ Accounts, profile, leaderboards, sync, Tabletop import, stats tabs, public playe
 
 - `scripts/preview.sh "message"`: commit, push work branch, build preview, push gh-pages.
 - `npm run sprt -- --a='{...}' --b='{...}'`: bot A vs bot B on identical deals (duplicate pairs) with SPRT; weights override DEFAULT_WEIGHTS in botSearch.js. `npm run arena` is the raw runner.
-- `npx vite --port 5199`, then open `/unmatched_draft/playground.html?view=cards|stats&lang=en|ua` to check profile cards and StatsPanel with fake data.
+- `npx vite --port 5199`, then open `/playground.html?view=cards|stats&lang=en|ua` to check profile cards and StatsPanel with fake data.

@@ -23,10 +23,11 @@
 
 ## 3. Адреси сайту
 **Authentication -> URL Configuration**
-- **Site URL**: `https://oleksiimaslodp.github.io/unmatched_draft/`
+- **Site URL**: `https://unmatched-draft.github.io/`
 - **Redirect URLs** (додайте обидві):
-  - `https://oleksiimaslodp.github.io/unmatched_draft/**`
-  - `http://localhost:5173/unmatched_draft/**`
+  - `https://unmatched-draft.github.io/**`
+  - `https://oleksiimaslodp.github.io/unmatched_draft/preview/**`
+  - `http://localhost:5173/**`
 
 Без цього посилання з листів і вхід через Google не повернуть користувача на сайт.
 
