@@ -17,7 +17,7 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 
 ## Preview-only features (not on prod)
 
-Accounts (game modes /play, /game, /pack-draft, /roguelike, /bot-coach need an account; Play hidden in the menu for guests), profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, rate page (/rate, link only, not in menu), map rate page (/map-rate, link only, not in menu), bot coach page (/bot-coach, link only, not in menu), players list and challenges (presence via relay /lobby), players stats page (/insights-7q4m, secret link, not in menu), ranked Elo and seasons (server logic in supabase/ranked.sql), ranked lobby and draft on /game. There is no demo or fake data mode: accounts, players, tables and stats are always real.
+Accounts (game modes /play, /game, /pack-draft, /roguelike, /bot-coach-1ac6 need an account; Play hidden in the menu for guests), profile, leaderboards, sync, Tabletop import, stats tabs, public player page, VS intro, card frames and effects, rogue events update, match history, mobile fixes, secret-link pages, not in the menu: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, players list and challenges (presence via relay /lobby), players stats page (/insights-7q4m, secret link, not in menu), ranked Elo and seasons (server logic in supabase/ranked.sql), ranked lobby and draft on /game. There is no demo or fake data mode: accounts, players, tables and stats are always real.
 
 ## Tools
 

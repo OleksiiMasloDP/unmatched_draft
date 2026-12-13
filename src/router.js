@@ -31,8 +31,8 @@ export const routes = [
   { path: "/draft", name: "main", component: DraftPage },
   { path: "/maps", name: "maps", component: HeroMapGuide },
   { path: "/matchups", name: "matchups", component: MatchupExplorer },
-  { path: "/rate", name: "rate", component: RatePage },
-  { path: "/map-rate", name: "map-rate", component: MapRatePage },
+  { path: "/rate-kl40", name: "rate", component: RatePage },
+  { path: "/map-rate-vwwa", name: "map-rate", component: MapRatePage },
   { path: "/insights-7q4m", name: "stats", component: StatsAdminPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
@@ -52,7 +52,7 @@ export const routes = [
   { path: "/game", name: "game", component: GamePage },
   { path: "/ranked", name: "ranked", redirect: { name: "game" } },
   {
-    path: "/bot-coach",
+    path: "/bot-coach-1ac6",
     name: "bot-coach",
     component: GamePage,
     props: { coach: true },
@@ -83,8 +83,8 @@ export const routes = [
     props: (route) => ({ kind: "map", slug: String(route.params.slug) }),
   },
   { path: "/login", name: "auth", component: AuthPage },
-  { path: "/map-editor", name: "map-editor", component: MapEditor },
-  { path: "/bot-train", name: "bot-train", component: BotTrainPage },
+  { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
+  { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
 ];
 

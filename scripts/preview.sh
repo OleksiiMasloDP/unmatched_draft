@@ -25,7 +25,7 @@ git fetch -q origin gh-pages
 git reset -q --hard origin/gh-pages
 rm -rf preview/*
 cp -r /tmp/pv/* preview/
-for route in rate map-rate insights-7q4m leaderboard profile bot-train bot-coach map-editor game ranked play; do
+for route in rate-kl40 map-rate-vwwa insights-7q4m leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g game ranked play login pack-draft roguelike; do
   mkdir -p "preview/${route}"
   cp preview/index.html "preview/${route}/index.html"
 done
