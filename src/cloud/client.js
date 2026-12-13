@@ -6,41 +6,20 @@ const KEY = env.VITE_SUPABASE_ANON_KEY;
 
 const hasKeys = Boolean(URL && KEY);
 
-const readDemoFlag = () => {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const param = params.get("authdemo") ?? params.get("fakedata");
-    if (param === "1") localStorage.setItem("authDemo", "1");
-    if (param === "0") localStorage.setItem("authDemo", "0");
-    const stored = localStorage.getItem("authDemo");
-    if (stored === "1") return true;
-    return (
-      !hasKeys &&
-      stored === null &&
-      String(env.BASE_URL || "").includes("/preview/")
-    );
-  } catch {
-    return false;
-  }
-};
+try {
+  ["authDemo", "authDemoUser", "fakeData"].forEach((key) =>
+    localStorage.removeItem(key),
+  );
+  sessionStorage.removeItem("unmatchedFakeData");
+} catch {}
 
-export const authDemo = readDemoFlag();
-
-export const cloudEnabled = hasKeys || authDemo;
+export const cloudEnabled = hasKeys;
 
 let clientPromise = null;
 let testClient = null;
 
 export function getClient() {
   if (testClient) return Promise.resolve(testClient);
-  if (authDemo) {
-    if (!clientPromise) {
-      clientPromise = import("./demoClient.js").then(({ createDemoClient }) =>
-        createDemoClient(),
-      );
-    }
-    return clientPromise;
-  }
   if (!cloudEnabled) return Promise.resolve(null);
   if (!clientPromise) {
     clientPromise = import("@supabase/supabase-js").then(({ createClient }) =>

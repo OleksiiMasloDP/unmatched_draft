@@ -1,7 +1,7 @@
 // Стан користувача та дії входу/реєстрації (Supabase Auth).
 // Без ключів у .env (cloudEnabled = false) нічого не робить, а кнопки входу не показуються.
 import { reactive, ref } from "vue";
-import { authDemo, cloudEnabled, getClient, redirectUrl } from "./client.js";
+import { cloudEnabled, getClient, redirectUrl } from "./client.js";
 import { startSync, stopSync, clearLocalData } from "./sync.js";
 
 export const user = ref(null);
@@ -17,8 +17,8 @@ function setUser(next) {
   if (next && !previousId) resumeAfterSignIn();
   if (next && next.id !== previousId) {
     // не викликаємо Supabase прямо всередині колбека зміни стану
-    if (!authDemo) setTimeout(() => startSync(next.id), 0);
-  } else if (!next && previousId && !authDemo) {
+    setTimeout(() => startSync(next.id), 0);
+  } else if (!next && previousId) {
     stopSync();
   }
 }
@@ -162,9 +162,7 @@ export function updatePassword(password) {
 export async function signOut() {
   const client = await getClient();
   if (client) await client.auth.signOut();
-  if (!authDemo) {
-    stopSync();
-    clearLocalData();
-  }
+  stopSync();
+  clearLocalData();
   user.value = null;
 }

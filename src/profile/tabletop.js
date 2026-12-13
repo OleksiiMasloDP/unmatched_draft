@@ -4,7 +4,6 @@ import { getClient } from "../cloud/client.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
 import { heroKeys, heroName } from "./profileStore.js";
 import { parseProfile, usernameFrom } from "./tabletopParse.js";
-import { fakeData, fakeLeague } from "./fakeData.js";
 
 const prefix = "tabletop:";
 const STORE_KEY = "unmatched_tabletop";
@@ -51,7 +50,6 @@ const loadFor = (account) => {
   loadedFor = account ? account.id : null;
   const saved = account ? read(account.id) : null;
   Object.assign(tabletop, empty(), saved || {});
-  if (account && fakeData && !tabletop.current) tabletop.current = fakeLeague();
   delete tabletop.owner;
 };
 

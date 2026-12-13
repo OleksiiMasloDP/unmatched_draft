@@ -1,6 +1,6 @@
-import { authDemo, cloudEnabled, getClient } from "../cloud/client.js";
+import { cloudEnabled, getClient } from "../cloud/client.js";
 
-export const serverRanked = cloudEnabled && !authDemo;
+export const serverRanked = cloudEnabled;
 
 const call = async (name, args) => {
   const client = await getClient();

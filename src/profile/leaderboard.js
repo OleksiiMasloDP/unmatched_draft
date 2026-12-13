@@ -1,5 +1,5 @@
 import { ref, watch } from "vue";
-import { authDemo, cloudEnabled, getClient } from "../cloud/client.js";
+import { cloudEnabled, getClient } from "../cloud/client.js";
 import { user } from "../cloud/useAuth.js";
 import {
   matchStats,
@@ -20,9 +20,8 @@ import {
   seasonKey,
   standings,
 } from "./rating.js";
-import { fakeData } from "./fakeData.js";
-import { profile, heroKeys } from "./profileStore.js";
-import { achievementDefs, buildAchievements, levelOf } from "./achievements.js";
+import { profile } from "./profileStore.js";
+import { buildAchievements, levelOf } from "./achievements.js";
 import { tabletop } from "./tabletop.js";
 import { buildCard, buildStatsData } from "./publicProfile.js";
 
@@ -112,146 +111,12 @@ export const ownRow = () => {
   };
 };
 
-const names = [
-  "Kraken",
-  "NightFox",
-  "Valkyra",
-  "IronMoth",
-  "Sable",
-  "Rook",
-  "Marlowe",
-  "Ember",
-  "Quill",
-  "Brandt",
-  "Nyx",
-  "Tatsu",
-  "Odette",
-  "Hex",
-  "Mirage",
-  "Bishop",
-  "Cinder",
-  "Lynx",
-  "Orion",
-  "Wraith",
-  "Zephyr",
-  "Pike",
-  "Raven",
-  "Dagger",
-];
-
-const rngOf = (seed) => {
-  let state = seed;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-};
-
-const demoCard = (index, stats, heroes, level) => ({
-  bio: "",
-  frame: "gold",
-  favHero: heroKeys[index % heroKeys.length],
-  cardFrame: "art-filigree",
-  cardEffect: "shine",
-  showcase: [],
-  leaguePrimary: false,
-  leagueMerge: false,
-  level: { level, xp: 80, need: 200 + (level - 1) * 100 },
-  done: [],
-  data: {
-    players: {
-      games: stats.games,
-      wins: stats.wins,
-      losses: stats.losses,
-      dealt: stats.dealt,
-      heroes: Object.entries(heroes).map(([key, row]) => ({
-        key,
-        played: row.played,
-        wins: row.wins,
-      })),
-    },
-    modes: {
-      games: 0,
-      wins: 0,
-      losses: 0,
-      dealt: 0,
-      heroes: [],
-      runs: stats.runs,
-      runsWon: stats.runsWon,
-      sub: {
-        packDraft: { played: 0, wins: 0, heroes: [] },
-        roguelike: { played: 0, wins: 0, heroes: [] },
-      },
-    },
-    league: null,
-  },
-});
-
-const demoRows = () =>
-  names.map((nick, index) => {
-    const random = rngOf(index * 7919 + 13);
-    const games = 12 + Math.floor(random() * 260);
-    const wins = Math.floor(games * (0.3 + random() * 0.45));
-    const heroes = {};
-    let left = games;
-    heroKeys.slice(0, 12).forEach((hero) => {
-      const played = Math.min(left, Math.floor(random() * (games / 4)));
-      left -= played;
-      if (played)
-        heroes[hero] = { played, wins: Math.floor(played * random()) };
-    });
-    const stats = {
-      games,
-      wins,
-      losses: games - wins,
-      dealt: Math.floor(games * (9 + random() * 14)),
-      healed: Math.floor(games * (2 + random() * 9)),
-      bestStreak: 2 + Math.floor(random() * 11),
-      bestDealt: 12 + Math.floor(random() * 30),
-      bestHealed: 6 + Math.floor(random() * 16),
-      flawless: Math.floor(random() * 9),
-      onlineWins: Math.floor(wins * random() * 0.6),
-      runsWon: Math.floor(random() * 12),
-      runs: 10 + Math.floor(random() * 30),
-    };
-    const prev = (() => {
-      const date = new Date();
-      date.setDate(1);
-      date.setMonth(date.getMonth() - 1);
-      return seasonKey(date.getTime());
-    })();
-    const rating = {
-      season: seasonKey(),
-      r: 820 + Math.floor(random() * 700),
-      games: 6 + (index % 9) * 3,
-      wins: 3 + (index % 9),
-      cal: 10,
-      peak: 0,
-      hist: {
-        [prev]: { r: 800 + Math.floor(random() * 700), games: 12, wins: 6 },
-      },
-      badges: [],
-    };
-    return {
-      id: `demo-${index}`,
-      nick,
-      rating,
-      avatar: heroKeys[index % heroKeys.length],
-      title: "duelist",
-      level: 1 + Math.floor(wins / 8),
-      ach: Math.min(achievementDefs.length, Math.floor(wins / 3)),
-      stats,
-      heroes,
-      card: demoCard(index, stats, heroes, 1 + Math.floor(wins / 8)),
-    };
-  });
-
 export const board = ref([]);
 
 export const ratingRows = ref([]);
 
 async function checkPlates() {
-  if (!user.value || fakeData) return;
+  if (!user.value) return;
   if (serverRanked) {
     await closeSeason();
     await refreshServerRating();
@@ -261,48 +126,9 @@ async function checkPlates() {
     persistStats();
 }
 
-const extraNames = [
-  "Ash",
-  "Bolt",
-  "Crow",
-  "Dune",
-  "Echo",
-  "Frost",
-  "Gale",
-  "Haze",
-  "Iris",
-  "Jinx",
-  "Knot",
-  "Lark",
-];
-
-const demoRatingRows = () =>
-  Array.from({ length: 236 }, (_, index) => {
-    const random = rngOf(index * 104729 + 7);
-    const games = 1 + Math.floor(random() * 40);
-    const wins = Math.floor(games * (0.25 + random() * 0.5));
-    return {
-      id: `demo-x-${index}`,
-      nick: `${extraNames[index % extraNames.length]}${100 + index}`,
-      avatar: heroKeys[(index * 7) % heroKeys.length],
-      rating: {
-        season: seasonKey(),
-        r: 700 + Math.floor(random() * 650),
-        games,
-        wins,
-        cal: random() < 0.85 ? 10 : Math.floor(random() * 10),
-        peak: 0,
-        hist: {},
-        badges: [],
-      },
-    };
-  });
-
 async function loadRatings() {
   if (!serverRanked) {
-    ratingRows.value = fakeData
-      ? [...board.value, ...demoRatingRows()]
-      : board.value;
+    ratingRows.value = board.value;
     return;
   }
   try {
@@ -329,8 +155,8 @@ export const boardState = ref("idle");
 export async function loadBoard() {
   boardState.value = "loading";
   const mine = ownRow();
-  if (authDemo || !cloudEnabled) {
-    board.value = [...demoRows(), ...(mine ? [mine] : [])];
+  if (!cloudEnabled) {
+    board.value = mine && mine.stats.games ? [mine] : [];
     await loadRatings();
     boardState.value = "ready";
     checkPlates();
@@ -361,7 +187,7 @@ let pushTimer = null;
 
 async function pushNow() {
   const row = ownRow();
-  if (!row || !row.stats.games || authDemo || !cloudEnabled) return;
+  if (!row || !row.stats.games || !cloudEnabled) return;
   try {
     const client = await getClient();
     const record = {
@@ -394,14 +220,7 @@ onStatsChange(schedulePush);
 export async function loadPlayer(id) {
   const mine = ownRow();
   if (mine && mine.id === id) return mine;
-  if (authDemo || !cloudEnabled) {
-    if (id.startsWith("demo-x-")) {
-      const extra = demoRatingRows().find((row) => row.id === id);
-      const base = demoRows()[Number(id.slice(7)) % names.length];
-      return extra ? { ...base, ...extra, card: base.card } : null;
-    }
-    return demoRows().find((row) => row.id === id) || null;
-  }
+  if (!cloudEnabled) return null;
   try {
     const client = await getClient();
     let result = await client

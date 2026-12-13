@@ -29,7 +29,6 @@ import {
 } from "../rogueData.js";
 import { useGame } from "./useGame.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
-import { fakeData, fakeRogueHistory } from "../profile/fakeData.js";
 
 const STORAGE_KEY = "unmatched-rogue-run-v2";
 
@@ -134,9 +133,7 @@ function loadHistory() {
   }
 }
 
-const history = reactive(
-  fakeData && !loadHistory().length ? fakeRogueHistory() : loadHistory(),
-);
+const history = reactive(loadHistory());
 export const rogueHistory = history;
 
 const run = reactive(load());
@@ -315,7 +312,7 @@ export function useRogue() {
     }
     Object.assign(run, emptyRun(), { best: run.best });
     save();
-    if (!finished || fakeData) return;
+    if (!finished) return;
     try {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
       notifyChanged("rogueHistory");

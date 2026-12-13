@@ -4,7 +4,6 @@
       <div>
         <h1>
           {{ S.title }}
-          <em v-if="fake" class="sa-fake">{{ S.fake }}</em>
         </h1>
         <p v-if="data" class="sa-dim">
           {{ S.since }} {{ date(data.since) }} · {{ S.updated }}
@@ -142,8 +141,6 @@
 import { computed, defineComponent, h, onMounted, ref } from "vue";
 import { RELAY_URL } from "../../relayConfig.js";
 import { useDraftState } from "../../composables/useDraftState";
-import { fakeMode } from "../../lobby/fakeMode";
-import { fakeStats } from "../../lobby/fakeStats";
 
 const C = { back: "#3b82f6", fresh: "#bd8c0c" };
 
@@ -156,7 +153,6 @@ const dict = {
     d: "d",
     noServer: "The stats server is unavailable.",
     loading: "Loading…",
-    fake: "demo data",
     online: "Online now",
     players: "Players total",
     today: "Today",
@@ -196,7 +192,6 @@ const dict = {
     d: "д",
     noServer: "Сервер статистики недоступний.",
     loading: "Завантаження…",
-    fake: "демо-дані",
     online: "Онлайн зараз",
     players: "Усього гравців",
     today: "Сьогодні",
@@ -231,7 +226,6 @@ const dict = {
 };
 
 const { lang } = useDraftState();
-const fake = fakeMode;
 const S = computed(() => dict[lang.value === "ua" ? "ua" : "en"]);
 
 const data = ref(null);
@@ -245,12 +239,6 @@ const base = () => RELAY_URL.replace(/^ws/, "http").replace(/\/+$/, "");
 async function load() {
   busy.value = true;
   error.value = "";
-  if (fakeMode) {
-    data.value = fakeStats();
-    loadedAt.value = Date.now();
-    busy.value = false;
-    return;
-  }
   try {
     const response = await fetch(`${base()}/stats`);
     if (!response.ok) throw new Error("stats");
@@ -508,19 +496,6 @@ onMounted(load);
   margin: 0;
   font-size: 1.6rem;
   font-weight: 900;
-}
-
-.sa-fake {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgba(189, 140, 12, 0.2);
-  color: #facc15;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 800;
-  vertical-align: middle;
-  text-transform: uppercase;
 }
 
 .sa-dim {

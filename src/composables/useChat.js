@@ -1,6 +1,5 @@
 import { computed, reactive, ref } from "vue";
 import { useOnline } from "./useOnline";
-import { fakeChat, fakeData, fakeReplies } from "../profile/fakeData";
 
 const MAX_LENGTH = 200;
 const MAX_MESSAGES = 100;
@@ -24,7 +23,6 @@ function wire() {
   if (wired) return;
   wired = true;
   const net = useOnline();
-  if (fakeData) fakeChat.forEach((row) => push(row.own, row.text));
   net.on("chat", (payload) => {
     const text = String(payload?.text ?? "")
       .trim()
@@ -51,11 +49,6 @@ export function useChat() {
     lastSent = now;
     net.send("chat", { text });
     push(true, text);
-    if (fakeData)
-      setTimeout(
-        () => push(false, fakeReplies[counter % fakeReplies.length]),
-        1200,
-      );
     return true;
   }
 

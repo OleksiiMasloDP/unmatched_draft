@@ -34,7 +34,6 @@ export const playersDict = {
     declined: "The challenge was declined.",
     busy: "This player cannot play right now.",
     timeout: "No answer to the challenge.",
-    demo: "This is a demo player.",
     unavailable: "The players list is unavailable right now.",
   },
   ua: {
@@ -72,7 +71,6 @@ export const playersDict = {
     declined: "Виклик відхилено.",
     busy: "Цей гравець зараз не може грати.",
     timeout: "Немає відповіді на виклик.",
-    demo: "Це демо-гравець.",
     unavailable: "Список гравців зараз недоступний.",
   },
 };

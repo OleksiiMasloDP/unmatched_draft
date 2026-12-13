@@ -2,8 +2,6 @@
   <div class="ap">
     <AuthBackdrop :variant="bg" />
 
-    <div v-if="demo" class="ap-demo">{{ L.demo }}</div>
-
     <div class="ap-card">
       <aside class="ap-brand">
         <AuthPanel :variant="panel" />
@@ -179,7 +177,6 @@ import { useRoute, useRouter } from "vue-router";
 import AuthBackdrop from "../AuthBackdrop.vue";
 import AuthPanel from "../AuthPanel.vue";
 import { useDraftState } from "../../composables/useDraftState";
-import { authDemo as demo } from "../../cloud/client";
 import {
   authBusy,
   sendPasswordReset,
@@ -195,7 +192,6 @@ const router = useRouter();
 
 const dict = {
   en: {
-    demo: "Preview mode: no real accounts yet",
     tabSignin: "Sign in",
     tabSignup: "Sign up",
     signinTitle: "Welcome back",
@@ -237,7 +233,6 @@ const dict = {
     },
   },
   ua: {
-    demo: "Режим перегляду: справжніх акаунтів ще немає",
     tabSignin: "Вхід",
     tabSignup: "Реєстрація",
     signinTitle: "З поверненням",
@@ -404,7 +399,6 @@ async function google() {
   } catch {}
   const result = await signInWithGoogle();
   if (!result.ok) error.value = explain(result);
-  else if (demo) finish();
 }
 
 watch(user, (value) => {
@@ -425,22 +419,6 @@ onMounted(() => {
   min-height: calc(100vh - 80px);
   padding: 32px 16px 56px;
   overflow: hidden;
-}
-
-.ap-demo {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  z-index: 2;
-  padding: 5px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #facc15;
-  white-space: nowrap;
-  background: rgba(250, 204, 21, 0.12);
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  border-radius: 999px;
-  transform: translateX(-50%);
 }
 
 .ap-card {

@@ -1,6 +1,5 @@
 import { computed, reactive, ref, watch } from "vue";
 import { rankedOn, useOnline } from "../composables/useOnline";
-import { authDemo } from "../cloud/client";
 import { user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
 import { matchStats } from "../profile/matchStats";
@@ -14,44 +13,6 @@ const { net, host, join, leave, setMode } = useOnline();
 
 export const lobby = reactive({ list: [] });
 export const mine = ref(null);
-
-const demoEnabled = () => {
-  try {
-    return (
-      authDemo ||
-      new URLSearchParams(window.location.search).get("lobbydemo") === "1"
-    );
-  } catch {
-    return false;
-  }
-};
-
-const demoTables = () => {
-  const now = Date.now();
-  return [
-    ["Evening duels", "Mira", false, "open", 2, "medusa"],
-    ["Newbies welcome", "Oleh", false, "open", 5, "arthur"],
-    ["Roguelike warmup", "Kate", true, "open", 9, "black_panther"],
-    ["Ranked practice", "Dmytro", true, "playing", 14, "loki"],
-    ["Sinbad vs everyone", "Anton", false, "open", 1, "sinbad"],
-    ["Late night draft", "Sofia", true, "open", 22, "dracula"],
-  ].map(([name, hostName, hasPassword, status, minutes, avatar], index) => ({
-    id: `demo-${index}`,
-    code: "DEMO",
-    name,
-    hostName,
-    hostAvatar: avatar,
-    hasPassword,
-    passHash: "",
-    status,
-    ranked: index % 2 === 0,
-    hostR: [1180, 940, 1320, 1010, 1265, 870][index],
-    hostCal: index === 1 ? 4 : 10,
-    demo: true,
-    createdAt: now - minutes * 60000,
-    updatedAt: now,
-  }));
-};
 
 const read = () => {
   try {
@@ -79,9 +40,7 @@ try {
 }
 
 export const refresh = () => {
-  const real = read();
-  const all = demoEnabled() ? [...real, ...demoTables()] : real;
-  lobby.list = all.sort((a, b) => b.createdAt - a.createdAt);
+  lobby.list = read().sort((a, b) => b.createdAt - a.createdAt);
 };
 
 const commit = (list) => {
@@ -174,7 +133,6 @@ export const closeMine = () => {
 };
 
 export const joinTable = async (table, password) => {
-  if (table.demo) return { ok: false, reason: "demo" };
   if (table.status !== "open") return { ok: false, reason: "closed" };
   if (table.hasPassword) {
     const attempt = await hash(String(password || ""), table.id);

@@ -1,7 +1,6 @@
 import { reactive, ref, watch } from "vue";
 import { user } from "../cloud/useAuth.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
-import { fakeData, fakeMatchStats } from "./fakeData.js";
 import {
   CALIBRATION_GAMES,
   DAILY_PAIR_LIMIT,
@@ -230,11 +229,7 @@ export const onStatsChange = (listener) => {
 
 const loadFor = (account) => {
   loadedFor = account ? account.id : null;
-  const saved = account
-    ? fakeData
-      ? fakeMatchStats()
-      : read(account.id)
-    : null;
+  const saved = account ? read(account.id) : null;
   Object.assign(matchStats, empty(), saved || {});
   if (saved && !saved.rogueSplit) matchStats.rogueSplit = false;
   if (saved && !saved.botSplit) matchStats.botSplit = false;
@@ -245,13 +240,7 @@ const loadFor = (account) => {
   backfillFromHistory(matchStats);
   matchStats.rating = normalizeRating(matchStats.rating);
   const rolled = rollSeason(matchStats.rating);
-  if (
-    account &&
-    saved &&
-    !fakeData &&
-    (rolled || !localStorage.getItem(STORE_KEY))
-  )
-    save();
+  if (account && saved && (rolled || !localStorage.getItem(STORE_KEY))) save();
 };
 
 watch(user, loadFor, { immediate: true });
@@ -273,7 +262,7 @@ registerSyncable({
 });
 
 function save() {
-  if (!loadedFor || fakeData) return;
+  if (!loadedFor) return;
   rememberAchievements(matchStats);
   try {
     localStorage.setItem(

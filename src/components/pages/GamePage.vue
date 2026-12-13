@@ -54,18 +54,7 @@
       :seat="draftSeat"
       :me="draftMe"
       :foe="draftFoe"
-    >
-      <template #foe-extra>
-        <button
-          v-if="draft.demo"
-          type="button"
-          class="btn btn-sm btn-outline-secondary action-btn game-sim-leave"
-          @click="simulateLeave"
-        >
-          {{ rankedL.simulateLeave }}
-        </button>
-      </template>
-    </RankedDraft>
+    />
 
     <GameResult
       v-if="voidShown"
@@ -3369,7 +3358,6 @@ import RankedDraft from "../RankedDraft.vue";
 import {
   draft,
   draftSeat,
-  fakeRival,
   joinAsGuest,
   restoreDraft,
   savedDraftCode,
@@ -3377,7 +3365,6 @@ import {
   startDraft,
   stopDraft,
   stopRemote,
-  demoRequest,
 } from "../../composables/useRankedDraft";
 import { deckForHero, LEAVE_SECONDS } from "../../profile/rankedFormat";
 import { rankedText } from "../../profile/rankedText";
@@ -3386,7 +3373,6 @@ import { heroImage } from "../../profile/profileStore";
 import SeatCardModal from "../SeatCardModal.vue";
 import { user } from "../../cloud/useAuth";
 import { loadPlayer } from "../../profile/leaderboard";
-import { fakeData } from "../../profile/fakeData";
 import { profileDict } from "../../profile/profileDict";
 import {
   ownSeatCard,
@@ -3533,15 +3519,9 @@ const seatModal = ref(null);
 async function seatCard(seat) {
   const hero = heroOf(seat);
   const L = profileL.value;
-  if ((solo.value || fakeData) && seat === meSeat.value && user.value) {
+  if (solo.value && seat === meSeat.value && user.value) {
     const own = ownSeatCard(L.titles);
     if (own) return own;
-  }
-  if (game.match?.demo && seat !== meSeat.value && demoRequest.value)
-    return plainSeatCard(demoRequest.value.nick, "", hero.image);
-  if (fakeData && !online.value && seat !== meSeat.value && !game.bot) {
-    const row = await loadPlayer("demo-1");
-    if (row && row.card) return rowSeatCard(row, L.titles);
   }
   if (online.value && seat !== meSeat.value && netState.foe) {
     const row = await loadPlayer(netState.foe.id);
@@ -3572,7 +3552,7 @@ async function showVersus() {
 }
 
 function versusMatch() {
-  if (!online.value && !game.match?.demo) return null;
+  if (!online.value) return null;
   const ranked = Boolean(game.match?.ranked);
   const reason = game.match?.reason || "";
   const chip = (info) => {
@@ -4176,9 +4156,7 @@ const draftMe = computed(() => ({
   avatar: myProfile.avatarImg || heroImage(myProfile.avatar),
   elo: eloLabel(matchStats.rating),
 }));
-const rivalInfo = computed(() =>
-  draft.demo || game.match?.demo ? demoRequest.value : netState.foe,
-);
+const rivalInfo = computed(() => netState.foe);
 const draftFoe = computed(() => {
   const foe = rivalInfo.value || {};
   return {
@@ -4197,14 +4175,13 @@ function launchRanked(state) {
   const deckA = deckForHero(state.final.p1);
   const deckB = deckForHero(state.final.p2);
   if (!deckA || !deckB) return;
-  const demo = state.demo;
   stopRemote();
   stopDraft();
   startRankedGame(deckA, deckB, {
     mapId: state.map,
     first: state.start || state.first,
-    bot: demo ? "p2" : null,
-    match: { id: state.matchId, ranked: true, reason: "", demo },
+    bot: null,
+    match: { id: state.matchId, ranked: true, reason: "" },
   });
 }
 
@@ -4238,18 +4215,6 @@ watch(
   { immediate: true },
 );
 
-watch(demoRequest, (foe) => {
-  if (!foe) return;
-  if (netState.role) leaveRoom();
-  setMode("bot");
-  startDraft({
-    demo: true,
-    matchId: newMatchId(),
-    done: launchRanked,
-    bot: fakeRival("p2"),
-  });
-});
-
 const TURN_SECONDS = 60;
 const PICK_PHASES = {
   kidpick: "kidPick",
@@ -4272,7 +4237,7 @@ const turnClockShown = computed(
     !["setup", "over"].includes(game.phase) &&
     !game.winner &&
     Boolean(clockActor.value) &&
-    Boolean(game.match?.ranked || game.match?.demo),
+    Boolean(game.match?.ranked),
 );
 const clockMine = computed(() => clockActor.value === meSeat.value);
 const clockKey = computed(() =>
@@ -4443,8 +4408,7 @@ function startLeaveCount(seconds) {
 function claimForfeit() {
   const me = meSeat.value;
   const foe = me === "p1" ? "p2" : "p1";
-  const demo = draft.demo || game.match?.demo;
-  if (game.phase !== "setup" && (isHost.value || demo)) {
+  if (game.phase !== "setup" && isHost.value) {
     concede(foe);
     return;
   }
@@ -4456,33 +4420,31 @@ function claimForfeit() {
     ? getHero(myHero)?.image || ""
     : draftMe.value.avatar;
   stopDraft();
-  if (!demo)
-    recordMatch({
-      mode: "online",
-      win: true,
-      forfeit: true,
-      hero: myHero || "",
-      enemy: foeHero || "",
-      turns: game.turnNo || 0,
-      hpLeft: 0,
-      foeHpLeft: 0,
-      map: game.mapId,
-      foeId: info.id || "",
-      foeNick: info.nick || "",
-      foeRating: info,
-      ranked: true,
-      matchId,
-      myNick: myProfile.nick || "",
-      dealt: 0,
-      healed: 0,
-      taken: 0,
-    });
+  recordMatch({
+    mode: "online",
+    win: true,
+    forfeit: true,
+    hero: myHero || "",
+    enemy: foeHero || "",
+    turns: game.turnNo || 0,
+    hpLeft: 0,
+    foeHpLeft: 0,
+    map: game.mapId,
+    foeId: info.id || "",
+    foeNick: info.nick || "",
+    foeRating: info,
+    ranked: true,
+    matchId,
+    myNick: myProfile.nick || "",
+    dealt: 0,
+    healed: 0,
+    taken: 0,
+  });
   forfeitResult.value = true;
 }
 
 function closeForfeit() {
   forfeitResult.value = false;
-  demoRequest.value = null;
   if (netState.role) leaveRoom();
   resetGame();
 }
@@ -4514,15 +4476,11 @@ function recordOwnLeave() {
 }
 
 const offClosed = onEvent("closed", ({ remote }) => {
-  if (remote || draft.demo || !rankedLive_()) return;
+  if (remote || !rankedLive_()) return;
   if (!forfeitResult.value) recordOwnLeave();
   stopDraft();
 });
 onBeforeUnmount(offClosed);
-
-function simulateLeave() {
-  startLeaveCount(10);
-}
 
 watch(
   () => netState.status,
@@ -4538,7 +4496,6 @@ watch(
 
 onBeforeUnmount(() => {
   stopLeaveCount();
-  if (draft.active && draft.demo) stopDraft();
 });
 
 const ratedNote = computed(() => {
@@ -5782,7 +5739,7 @@ function onSurrender() {
   surrenderOpen.value = false;
   boostOpen.value = false;
   selection.value = [];
-  if (game.match?.ranked || game.match?.demo) concede(viewer.value);
+  if (game.match?.ranked) concede(viewer.value);
   else surrender(viewer.value);
 }
 
@@ -6140,12 +6097,6 @@ function onResultAction() {
   background: rgba(239, 68, 68, 0.12);
   color: #fecaca;
   font-weight: 700;
-}
-
-.game-sim-leave {
-  margin-top: 12px;
-  width: 100%;
-  font-size: 11px;
 }
 
 .gs-ranked-note {

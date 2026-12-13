@@ -38,7 +38,6 @@
           <div class="tb-main">
             <b class="tb-name">
               {{ item.name }}
-              <em v-if="item.demo" class="tb-demo">{{ L.demo }}</em>
               <em class="tb-type" :class="{ 'is-ranked': item.ranked }">{{
                 item.ranked ? t("matchRanked") : t("matchTraining")
               }}</em>
@@ -139,7 +138,6 @@ import { useDraftState } from "../composables/useDraftState";
 import { lobbyDict } from "../lobby/lobbyDict";
 import { needAccount } from "../cloud/useAuth";
 import { rankedOn } from "../composables/useOnline";
-import { demoRequest } from "../composables/useRankedDraft";
 import { matchStats } from "../profile/matchStats";
 import { stakeFor } from "../profile/rating";
 import { heroImage, heroKeys } from "../profile/profileStore";
@@ -206,7 +204,6 @@ const enter = async (item, password) => {
     return;
   }
   if (result.reason === "password") error.value = L.value.wrongPass;
-  else if (result.reason === "demo") error.value = L.value.demoNote;
   else error.value = L.value.closed;
   if (result.reason !== "password" && dialog.value === "") {
     target.value = null;
@@ -216,20 +213,10 @@ const enter = async (item, password) => {
 
 const tryJoin = async (item) => {
   if (needAccount()) return;
-  if (item.demo && item.ranked) {
-    demoRequest.value = {
-      id: item.id,
-      nick: item.hostName,
-      avatar: item.hostAvatar,
-      r: item.hostR,
-      cal: item.hostCal,
-    };
-    return;
-  }
   error.value = "";
   target.value = item;
   form.password = "";
-  if (item.hasPassword && !item.demo) {
+  if (item.hasPassword) {
     dialog.value = "join";
     return;
   }
@@ -470,17 +457,6 @@ onMounted(refresh);
 .tb-type.is-ranked {
   background: linear-gradient(135deg, #b45309, #f59e0b, #fde68a);
   color: #1c1003;
-}
-
-.tb-demo {
-  margin-left: 6px;
-  padding: 0 6px;
-  border-radius: 6px;
-  background: rgba(148, 163, 184, 0.2);
-  color: #94a3b8;
-  font-size: 10px;
-  font-style: normal;
-  text-transform: uppercase;
 }
 
 .tb-dim {

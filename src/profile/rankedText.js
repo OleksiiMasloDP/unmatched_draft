@@ -89,7 +89,6 @@ export const rankedText = {
     foeLeft:
       "The rival left. If they do not return in {s} s, the win is yours.",
     foeLeftWin: "The rival left the ranked game: the win is yours.",
-    simulateLeave: "Simulate rival leaving",
     demoNote: "Demo: the rival is simulated",
     startDemo: "Join",
   },
@@ -183,7 +182,6 @@ export const rankedText = {
     foeLeft:
       "Суперник вийшов. Якщо він не повернеться за {s} с, перемога ваша.",
     foeLeftWin: "Суперник покинув рейтингову гру: перемога ваша.",
-    simulateLeave: "Симулювати вихід суперника",
     demoNote: "Демо: суперника імітовано",
     startDemo: "Приєднатися",
   },

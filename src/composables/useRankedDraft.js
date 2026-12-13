@@ -22,7 +22,6 @@ const other = (seat) => (seat === "p1" ? "p2" : "p1");
 
 const blank = () => ({
   active: false,
-  demo: false,
   matchId: "",
   season: "",
   phase: "idle",
@@ -46,7 +45,6 @@ const blank = () => ({
 export const draft = reactive(blank());
 export const draftDeadline = ref(0);
 export const draftSeat = ref("p1");
-export const demoRequest = ref(null);
 export const draftFoul = ref(false);
 export const draftVoided = ref(false);
 
@@ -54,7 +52,6 @@ const net = useOnline();
 let hostMode = false;
 let timers = [];
 let onDone = null;
-let foeBot = null;
 let real = { p1: "", p2: "" };
 let hostSecret = null;
 let foeCommit = "";
@@ -125,11 +122,6 @@ export const optionsFor = (seat, state = draft) => {
   return [];
 };
 
-export const actorOf = (state = draft) => {
-  if (state.phase === "draft") return turn()?.who || "";
-  return "";
-};
-
 export const mapChooser = (state = draft) => other(state.first);
 export const orderChooser = (state = draft) => state.first;
 
@@ -140,7 +132,7 @@ const viewFor = () => {
 };
 
 const save = () => {
-  if (!hostMode || draft.demo || !draft.active) return;
+  if (!hostMode || !draft.active) return;
   write(SAVE_KEY, {
     code: net.net.code,
     at: Date.now(),
@@ -153,10 +145,8 @@ const save = () => {
 
 const publish = () => {
   draft.left = Math.max(0, draftDeadline.value - Date.now());
-  if (hostMode && !draft.demo && net.online.value)
-    net.send("rd:view", viewFor());
+  if (hostMode && net.online.value) net.send("rd:view", viewFor());
   save();
-  if (foeBot) foeBot();
 };
 
 const setDeadline = (seconds) => {
@@ -314,15 +304,6 @@ const applyPick = (seat, id) => {
   return true;
 };
 
-const applyPlain = (seat, id) => {
-  if (!SIMULTANEOUS.includes(draft.phase) || draft.choice[seat]) return false;
-  if (!optionsFor(seat).includes(id)) return false;
-  draft.choice[seat] = "ready";
-  real[seat] = id;
-  settle();
-  return true;
-};
-
 const applyCommit = (seat, commit, secret) => {
   if (!SIMULTANEOUS.includes(draft.phase) || draft.choice[seat]) return false;
   if (typeof commit !== "string" || commit.length !== 64) return false;
@@ -397,11 +378,10 @@ const continueAfterRestore = () => {
   else if (phase === "reveal-order" || phase === "done") later(finishAll, 600);
 };
 
-export function startDraft({ demo = false, matchId, done, bot = null }) {
+export function startDraft({ matchId, done }) {
   clearTimers();
   Object.assign(draft, blank(), {
     active: true,
-    demo,
     matchId,
     season: seasonKey(),
   });
@@ -412,7 +392,6 @@ export function startDraft({ demo = false, matchId, done, bot = null }) {
   draftFoul.value = false;
   draftVoided.value = false;
   onDone = done || null;
-  foeBot = bot ? () => bot(draft) : null;
   startTicker();
   roll();
 }
@@ -437,7 +416,6 @@ export function restoreDraft({ done }) {
   hostMode = true;
   draftSeat.value = "p1";
   onDone = done || null;
-  foeBot = null;
   draftDeadline.value = saved.left ? Date.now() + saved.left : 0;
   startTicker();
   continueAfterRestore();
@@ -452,7 +430,6 @@ export function stopDraft() {
   if (hostMode) write(SAVE_KEY, null);
   write(SECRET_KEY, null);
   hostMode = false;
-  foeBot = null;
   onDone = null;
   real = { p1: "", p2: "" };
   hostSecret = null;
@@ -487,7 +464,6 @@ const checkProof = async () => {
 
 export async function act(cmd) {
   if (SIMULTANEOUS.includes(draft.phase) && cmd.t === "choose") {
-    if (draft.demo) return applyPlain(draftSeat.value, cmd.id);
     const salt = randomHex();
     const commit = await digest(cmd.id, salt);
     if (hostMode) return applyCommit("p1", commit, { id: cmd.id, salt });
@@ -507,12 +483,6 @@ export async function act(cmd) {
   return true;
 }
 
-export function botAct(seat, cmd) {
-  if (!hostMode) return;
-  if (cmd.t === "choose") applyPlain(seat, cmd.id);
-  else apply(seat, cmd);
-}
-
 export function joinAsGuest() {
   hostMode = false;
   draftSeat.value = "p2";
@@ -522,11 +492,11 @@ export function joinAsGuest() {
 }
 
 net.on("rd:cmd", (cmd) => {
-  if (hostMode && !draft.demo) apply("p2", cmd);
+  if (hostMode) apply("p2", cmd);
 });
 
 net.on("rd:sync", () => {
-  if (hostMode && draft.active && !draft.demo) publish();
+  if (hostMode && draft.active) publish();
 });
 
 net.on("rd:view", (view) => {
@@ -552,42 +522,12 @@ net.on("rd:stop", () => {
 watch(
   () => net.net.status,
   (status) => {
-    if (status !== "connected" || !draft.active || draft.demo) return;
+    if (status !== "connected" || !draft.active) return;
     if (hostMode) publish();
     else net.send("rd:sync");
   },
 );
 
 export const stopRemote = () => {
-  if (hostMode && !draft.demo && net.online.value) net.send("rd:stop");
-};
-
-export const fakeRival = (seat = "p2") => {
-  let pending = false;
-  const needs = (state) =>
-    (state.phase === "draft" && actorOf(state) === seat) ||
-    (SIMULTANEOUS.includes(state.phase) && !state.choice[seat]) ||
-    (state.phase === "map" && mapChooser(state) === seat) ||
-    (state.phase === "order" && orderChooser(state) === seat);
-  return (state) => {
-    if (pending || !needs(state)) return;
-    pending = true;
-    setTimeout(
-      () => {
-        pending = false;
-        if (!draft.active || !needs(draft)) return;
-        if (draft.phase === "map")
-          return botAct(seat, { t: "map", id: randomOf(maps()).id });
-        if (draft.phase === "order")
-          return botAct(seat, { t: "order", first: Math.random() < 0.5 });
-        const options = optionsFor(seat);
-        if (!options.length) return;
-        botAct(seat, {
-          t: draft.phase === "draft" ? "pick" : "choose",
-          id: randomOf(options),
-        });
-      },
-      1200 + Math.random() * 1800,
-    );
-  };
+  if (hostMode && net.online.value) net.send("rd:stop");
 };
