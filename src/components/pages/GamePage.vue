@@ -1613,6 +1613,11 @@
             :options="
               spacePrompt && !boostOpen ? spacePrompt.options : startPickOptions
             "
+            :costs="
+              spacePrompt && !boostOpen && spacePrompt.left > 1
+                ? spacePrompt.costs || {}
+                : {}
+            "
             :active="activeFighter"
             :fx="game.fx"
             :tokens="game.tokens"
@@ -3418,6 +3423,7 @@ const {
   setSeatInfo,
   setBot,
   liveValue,
+  previewValue,
   startRankedGame,
   concede,
 } = useGame();
@@ -4860,7 +4866,9 @@ const effectMine = computed(
 
 const effectCards = computed(() =>
   effectPrompt.value && effectMine.value && effectPrompt.value.kind === "cards"
-    ? effectPrompt.value.options.map(getCard).filter(Boolean)
+    ? (effectPrompt.value.shown || effectPrompt.value.options)
+        .map(getCard)
+        .filter(Boolean)
     : [],
 );
 
@@ -5115,6 +5123,8 @@ function toggleSelection(cardId) {
   const prompt = blockingPrompt.value;
   if (!prompt) return;
   const index = selection.value.indexOf(cardId);
+  if (index === -1 && prompt.options && !prompt.options.includes(cardId))
+    return;
   if (index !== -1) {
     selection.value.splice(index, 1);
   } else if (prompt.max === 1) {
@@ -5469,7 +5479,12 @@ const hubSides = computed(() => {
       terrain: combat.attacker === player ? (combat.terrain ?? 0) : 0,
       total: combat.values?.[player] ?? 0,
       live:
-        !known && live && cardId && !preview ? liveValue(player, cardId) : null,
+        !known && live && cardId && !preview
+          ? (liveValue(player, cardId) ??
+            (combat.cardIds?.[player] === cardId || combat.shown?.[player]
+              ? previewValue(player, cardId)
+              : null))
+          : null,
     };
   });
 });

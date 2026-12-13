@@ -5089,6 +5089,7 @@ export const cardEffects = {
       const [id] = yield c.g.askCards(c.me, "promptLookingTrouble", unique, {
         min: 1,
         max: 1,
+        shown: [...new Set([theirs.id, ...hand])],
       });
       const chosen = unique.includes(id) ? id : theirs.id;
       if (chosen === theirs.id) return;

@@ -68,7 +68,11 @@
                   :card="option"
                   :selected="selection.includes(option.id)"
                   :order="prompt.ordered ? selection.indexOf(option.id) + 1 : 0"
-                  :clickable="mine"
+                  :clickable="mine && prompt.options.includes(option.id)"
+                  :class="{
+                    'fx-unpickable':
+                      prompt.shown && !prompt.options.includes(option.id),
+                  }"
                   @select="emit('toggle', $event)"
                 />
               </div>
@@ -430,6 +434,11 @@ const waitText = computed(() =>
   color: var(--text-white);
   font-size: 14px;
   font-weight: 800;
+}
+
+.fx-unpickable {
+  opacity: 0.45;
+  filter: grayscale(0.6);
 }
 
 .fx-cards {

@@ -25,6 +25,16 @@
         :cy="space.y"
         :r="map.radius + 4"
       />
+      <g
+        v-if="options.includes(space.id) && costs[space.id]"
+        class="cost-badge"
+        :transform="`translate(${space.x + map.radius * 0.72} ${space.y - map.radius * 0.72})`"
+      >
+        <circle :r="map.radius * 0.36" />
+        <text text-anchor="middle" dominant-baseline="central">
+          {{ costs[space.id] }}
+        </text>
+      </g>
       <circle
         v-if="marks[space.id]"
         class="mark-ring"
@@ -443,6 +453,10 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
+  costs: {
+    type: Object,
+    default: () => ({}),
+  },
   active: {
     type: Object,
     default: null,
@@ -796,6 +810,22 @@ const initials = (heroId) =>
 
 .mark-ring.is-both {
   stroke: #f6c945;
+}
+
+.cost-badge {
+  pointer-events: none;
+}
+
+.cost-badge circle {
+  fill: #0f172a;
+  stroke: #facc15;
+  stroke-width: 3;
+}
+
+.cost-badge text {
+  fill: #facc15;
+  font-size: 22px;
+  font-weight: 900;
 }
 
 .board-space.is-option {

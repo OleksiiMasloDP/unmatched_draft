@@ -2450,7 +2450,7 @@ const askCards = (
   player,
   title,
   options,
-  { min = 1, max = 1, skip, ordered } = {},
+  { min = 1, max = 1, skip, ordered, shown } = {},
 ) => ({
   kind: "cards",
   player,
@@ -2460,6 +2460,7 @@ const askCards = (
   max,
   skip: skip || "gameSkip",
   ...(ordered ? { ordered } : {}),
+  ...(shown ? { shown } : {}),
 });
 const askChoice = (player, title, choices) => ({
   kind: "choice",
@@ -2862,6 +2863,7 @@ function* walkSteps(
     if (!hops.size && !ways.size) break;
     const prompt = askSpace(chooser, title, [...hops.keys(), ...ways.keys()]);
     prompt.left = left;
+    prompt.costs = Object.fromEntries([...hops, ...ways]);
     if (midway) prompt.required = true;
     if (fighter) prompt.fighter = fighter;
     let space = yield prompt;
@@ -5233,6 +5235,7 @@ function* maneuverMoves(me, resume = null) {
       );
       prompt.fighter = fighter;
       prompt.left = left;
+      prompt.costs = Object.fromEntries(hops);
       prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
       if (cycling(fighter)) {
         const foe = other(me);
