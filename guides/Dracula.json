@@ -1,0 +1,78 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "beastform.webp" },
+    { "image": "mistform.webp" },
+    { "image": "ravening_seduction.webp" },
+    { "image": "do_my_bidding.webp" }
+  ],
+  "style": {
+    "en": "Attrition / Chip damage / Burst finish",
+    "ua": "Виснаження / Дрібна шкода / Сильне добивання"
+  },
+  "features": {
+    "en": [
+      "Chips away at health and defenses, then finishes with a huge Beastform",
+      "At the start of each turn he can deal 1 damage to an adjacent fighter and draw a card",
+      "Three Sisters add chip damage and pin opponents next to Dracula",
+      "Mistform delivers Dracula for the finishing blow or helps him escape a pin",
+      "Do My Bidding and Ambush strip key defenses before Beastform"
+    ],
+    "ua": [
+      "Поступово знімає здоров'я і захисти, а потім добиває величезною Beastform",
+      "На початку кожного ходу може завдати 1 шкоди сусідньому бійцю і добрати карту",
+      "Три Сестри додають дрібної шкоди і затискають суперника біля Дракули",
+      "Mistform доставляє Дракулу для добивання або допомагає вийти із затискання",
+      "Do My Bidding і Ambush вибивають ключові захисти перед Beastform"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Repeated attacks drain the hand that Beastform needs",
+      "Area damage can wipe out the Sisters at once",
+      "Extra draws from his ability can reverse an exhaustion lead near the end of the deck",
+      "Ranged fighters and hand disruption make saving Beastform unreliable",
+      "Arriving next to the opponent with Mistform advertises Beastform"
+    ],
+    "ua": [
+      "Повторні атаки виснажують руку, потрібну для Beastform",
+      "Шкода по площі може знищити всіх Сестер одразу",
+      "Додатковий добір від здібності може зламати перевагу на виснаженні наприкінці колоди",
+      "Стрільці та тиск на руку роблять збереження Beastform ненадійним",
+      "Поява поруч із суперником через Mistform видає Beastform"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents, make them approach: spend schemes instead of trading attacks, chip with Ravening Seduction and prepare Beastform with Do My Bidding and Ambush",
+      "Against ranged fighters or hand disruption, chase them: close with Mistform or a boosted maneuver and play Beastform early if holding it is risky",
+      "Commit fully to Beastform only after their cancels are gone, and calculate lethal against their best remaining defense first",
+      "Feed Beastform with Feeding Frenzy and Thirst for Sustenance, and keep a defense unless the opponent dies",
+      "Hold Mistform for a finishing opportunity or for escaping a pin when your hand cannot defend",
+      "Use Do My Bidding to make them spend Feint or another strong defense before Beastform",
+      "Play Ravening Seduction early while the Sisters can still deal damage; pull the opponent into a pin beside Dracula",
+      "Attack with a Sister using Ambush to strip resources without advertising Beastform",
+      "Keep Exploit as your most reliable Sister block, or as bait after Mistform when you can afford it",
+      "Spend Feeding Frenzy early while several Sisters support it",
+      "Wait for clustered fighters before Prey Upon, and consider it for healing before a non-lethal Beastform",
+      "Use Baptism of Blood to revive a Sister where Ravening Seduction can follow right away",
+      "Save Dash and Feint for Dracula's defense, not for the Sisters"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою змушуйте їх підходити: грайте схеми замість обміну атаками, знімайте здоров'я Ravening Seduction і готуйте Beastform через Do My Bidding та Ambush",
+      "Проти стрільців або тиску на руку наздоганяйте їх: наближайтеся через Mistform або бустований маневр і грайте Beastform рано, якщо тримати її ризиковано",
+      "Вкладайтеся в Beastform повністю лише тоді, коли скасувань у суперника вже немає, і спершу порахуйте смертельну шкоду проти його найкращого захисту",
+      "Скидайте на Beastform карти Feeding Frenzy і Thirst for Sustenance і лишайте собі захист, якщо суперник не гине",
+      "Тримайте Mistform для добивання або для виходу із затискання, коли рука не може захиститися",
+      "Використовуйте Do My Bidding, щоб змусити суперника витратити Feint або інший сильний захист до Beastform",
+      "Грайте Ravening Seduction рано, поки Сестри ще можуть завдавати шкоди; затягуйте суперника в затискання біля Дракули",
+      "Атакуйте Сестрою через Ambush, щоб вибити ресурси, не видаючи Beastform",
+      "Тримайте Exploit як найнадійніший захист для Сестри або як приманку після Mistform, коли можете собі це дозволити",
+      "Витрачайте Feeding Frenzy рано, поки її підтримують кілька Сестер",
+      "Чекайте скупчення бійців для Prey Upon і подумайте про неї заради лікування перед несмертельною Beastform",
+      "Використовуйте Baptism of Blood, щоб повернути Сестру туди, звідки одразу можна зіграти Ravening Seduction",
+      "Бережіть Dash і Feint для захисту Дракули, а не Сестер"
+    ]
+  },
+  "matchups": {}
+}

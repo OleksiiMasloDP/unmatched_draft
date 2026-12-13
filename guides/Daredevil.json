@@ -1,0 +1,74 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "devil_of_hells_kitchen.webp" },
+    { "image": "take_a_knee.webp" },
+    { "image": "breather.webp" },
+    { "image": "son_of_a_boxer.webp" }
+  ],
+  "style": {
+    "en": "Sustain / Recycling / Melee",
+    "ua": "Живучість / Повернення карт / Ближній бій"
+  },
+  "features": {
+    "en": [
+      "A resilient melee fighter who wins by recycling the answers the opponent struggles to beat",
+      "With 2 or fewer cards in hand he can blind boost his attack or defense",
+      "Devil of Hell's Kitchen returns key cards from the discard pile and builds a recovery loop",
+      "Take A Knee heals repeatedly once it is part of the loop",
+      "Son Of A Boxer and Through Adversity deal chip damage that turns into a finish"
+    ],
+    "ua": [
+      "Живучий боєць ближнього бою, який перемагає, повертаючи відповіді, які суперник не може пробити",
+      "Коли в руці 2 карти або менше, він може робити сліпий буст атаки чи захисту",
+      "Devil of Hell's Kitchen повертає ключові карти зі скиду і будує цикл відновлення",
+      "Take A Knee лікує знову і знову, коли входить у цикл",
+      "Son Of A Boxer і Through Adversity завдають дрібної шкоди, яка перетворюється на добивання"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Cancels together with forced discards can break the recycling loop",
+      "Repeated attacks drain his defenses when his hand is low",
+      "Pins by multiple fighters shut off his retreat",
+      "Ranged attacks from outside adjacency deny Son Of A Boxer's retaliation",
+      "Blind boosting is risky and can throw away important cards"
+    ],
+    "ua": [
+      "Скасування разом із примусовим скиданням можуть зламати цикл повернення",
+      "Повторні атаки виснажують його захисти, коли рука мала",
+      "Затискання кількома бійцями відрізає йому шлях до відступу",
+      "Атаки на відстані позбавляють Son Of A Boxer можливості відповісти",
+      "Сліпий буст ризикований і може викинути важливі карти"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against opponents with few cancels or weak sustained pressure, outlast them by recycling Take A Knee and the defenses this matchup demands",
+      "Play Devil of Hell's Kitchen early once useful cards are in the discard, with Breather as insurance; prefer attacking a sidekick that cannot cancel",
+      "Recover Take A Knee and defenses for survival, or Through Adversity when you might get pinned",
+      "Use Take A Knee on defense; if the hit would kill you before healing, blind boost instead",
+      "Keep Breather before risking Devil of Hell's Kitchen; take the deepest copy of a card so newer ones stay for the next recursion",
+      "Keep at least one Through Adversity against fighters that can surround you, and include the hero in its route when chip damage is building",
+      "Set up adjacency before the opponent attacks so Son Of A Boxer can punish them",
+      "Hold Grappling Hook for the first attack of a possible double attack; against a ranged attacker, move closer instead",
+      "Recycle Feint only against effect-heavy opponents; leaving it discarded makes blind boosts and Take A Knee more reliable",
+      "Offer Man Without Fear as cancel bait when Devil of Hell's Kitchen looks imminent",
+      "Against ranged attackers with weak defenses, press close and make them spend cards defending"
+    ],
+    "ua": [
+      "Проти суперників з малою кількістю скасувань або слабким постійним тиском пересиджуйте їх, повертаючи Take A Knee і захисти, потрібні в цьому матчапі",
+      "Грайте Devil of Hell's Kitchen рано, щойно в скиді є корисні карти, тримаючи Breather як страховку; краще атакуйте помічника, який не може скасувати",
+      "Повертайте Take A Knee і захисти для виживання або Through Adversity, коли вас можуть затиснути",
+      "Грайте Take A Knee у захисті; якщо удар уб'є вас раніше за лікування, краще зробіть сліпий буст",
+      "Тримайте Breather, перш ніж ризикувати Devil of Hell's Kitchen; беріть найглибшу копію карти, щоб новіші лишилися для наступного повернення",
+      "Тримайте хоча б одну Through Adversity проти бійців, які можуть вас оточити, і проводьте маршрут через героя, коли накопичується дрібна шкода",
+      "Ставайте поруч із суперником до його атаки, щоб Son Of A Boxer могла його покарати",
+      "Тримайте Grappling Hook проти першої атаки з можливих двох; проти стрільця краще наблизьтеся",
+      "Повертайте Feint лише проти суперників на ефектах; якщо лишити її в скиді, сліпі бусти і Take A Knee стають надійнішими",
+      "Підставляйте Man Without Fear як приманку для скасування, коли Devil of Hell's Kitchen от-от з'явиться",
+      "Проти стрільців зі слабкими захистами тисніть зблизька і змушуйте їх витрачати карти на захист"
+    ]
+  },
+  "matchups": {}
+}

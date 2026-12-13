@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "owlform.webp"
+    },
+    {
+      "image": "do_my_bidding.webp"
+    },
+    {
+      "image": "regicide.webp"
+    },
+    {
+      "image": "spymasters_ruse.webp"
+    }
+  ],
+  "style": {
+    "en": "Hand pressure / Refill / Disruption",
+    "ua": "Тиск на руку / Поповнення / Зрив планів"
+  },
+  "features": {
+    "en": [
+      "Pressures the opponent's hand with repeated attacks while refilling her own",
+      "At the end of each turn she may draw up to 4 cards in hand",
+      "Do my bidding reveals the opponent's hand to plan a big Owlform push",
+      "Regicide pressures the hero without a big hand commitment",
+      "Dijkstra's Spymaster's ruse strips resources and gives information"
+    ],
+    "ua": [
+      "Тисне на руку суперника постійними атаками, поповнюючи власну",
+      "Наприкінці кожного ходу може добрати карти до 4 у руці",
+      "Do my bidding розкриває руку суперника, щоб спланувати великий натиск через Owlform",
+      "Regicide тисне на героя без великих вкладень з руки",
+      "Spymaster's ruse від Дейкстри вибиває ресурси і дає інформацію"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Heavy attacks can outrun her counterpressure",
+      "If Dijkstra dies before contributing, the slower disruption plan falls apart",
+      "Refilling after every push can bring exhaustion too soon",
+      "Retaliation from Blinding dust does not repair the damage she takes",
+      "Two valid plans make it easy to pick the wrong one"
+    ],
+    "ua": [
+      "Важкі атаки можуть випередити її контртиск",
+      "Якщо Дейкстра загине раніше, ніж принесе користь, повільний план зриву розвалюється",
+      "Поповнення після кожного натиску може надто рано привести до виснаження",
+      "Відповідь від Blinding dust не повертає отриману шкоду",
+      "Два робочі плани — легко обрати не той"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against opponents who struggle to replenish, keep their hand under pressure with cheap attacks and Regicide, then prepare Owlform with Do my bidding",
+      "Against opponents whose draw keeps pace, play the slower resource game with Spymaster's ruse, Polymorphy and well-timed Spellbreaker attacks",
+      "Save Do my bidding for an attack before a planned Owlform push",
+      "Commit Owlform when you know the investment can get through, and use the end-of-turn refill to rebuild",
+      "Use Polymorphy to keep distance, placing Dijkstra so the opponent needs two maneuvers to reach Philippa",
+      "Use Spymaster's ruse before Dijkstra dies",
+      "Attack with Spellbreaker as a deliberate end to your turn when you already lead on value",
+      "Play Backup plan for late recovery before waiting becomes fatal",
+      "Hold Paralyzing fetters for attacks powered by boosts, abilities or map bonuses",
+      "Attack with Lightning bolt from an established ranged position without maneuvering first",
+      "Use Chain lightning on a zone with several enemy fighters"
+    ],
+    "ua": [
+      "Проти суперників, яким важко поповнювати руку, тримайте тиск дешевими атаками і Regicide, а потім готуйте Owlform через Do my bidding",
+      "Проти суперників, чий добір не відстає, грайте повільну гру на ресурси через Spymaster's ruse, Polymorphy і вчасні атаки Spellbreaker",
+      "Бережіть Do my bidding для атаки перед запланованим натиском Owlform",
+      "Вкладайтеся в Owlform, коли знаєте, що він пройде, і відновлюйтеся добором наприкінці ходу",
+      "Використовуйте Polymorphy, щоб тримати дистанцію, ставлячи Дейкстру так, щоб супернику знадобилося два маневри до Філіппи",
+      "Грайте Spymaster's ruse до загибелі Дейкстри",
+      "Атакуйте Spellbreaker як свідоме завершення ходу, коли вже попереду на цінності",
+      "Грайте Backup plan для пізнього відновлення, поки очікування не стало смертельним",
+      "Тримайте Paralyzing fetters проти атак, посилених бустами, здібностями чи бонусами мапи",
+      "Атакуйте Lightning bolt зі зручної позиції на відстані без попереднього маневру",
+      "Використовуйте Chain lightning на зоні з кількома бійцями суперника"
+    ]
+  },
+  "matchups": {}
+}

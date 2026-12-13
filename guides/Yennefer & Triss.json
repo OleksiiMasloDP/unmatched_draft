@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "incinerate.webp"
+    },
+    {
+      "image": "echoing_blast.webp"
+    },
+    {
+      "image": "portal_to_anywhere.webp"
+    },
+    {
+      "image": "magical_barrier.webp"
+    }
+  ],
+  "style": {
+    "en": "Ranged pressure / Hand pressure / Choice of hero",
+    "ua": "Тиск на відстані / Тиск на руку / Вибір героїні"
+  },
+  "features": {
+    "en": [
+      "Pressures hands from range so opponents spend turns recovering instead of attacking",
+      "Choose Yennefer or Triss as the hero; the other becomes the sidekick",
+      "Yennefer can boost her attacks, turning weak blocks into damage",
+      "Triss deals 2 damage to an adjacent fighter after each scheme",
+      "Portal to anywhere repositions enemies to set up attacks or escapes"
+    ],
+    "ua": [
+      "Тисне на руку з відстані, тож суперники витрачають ходи на відновлення замість атак",
+      "Оберіть героїнею Йеннефер або Трісс; інша стає помічницею",
+      "Йеннефер може бустити свої атаки, перетворюючи слабкі захисти на шкоду",
+      "Трісс завдає 2 шкоди сусідньому бійцю після кожної схеми",
+      "Portal to anywhere переміщує суперників, щоб підготувати атаку або втечу"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Relentless attackers with plenty of draw can shrug off Incinerate",
+      "Losing her partner removes attack options",
+      "Feeding defenses into boosts eventually leaves her with no blocks",
+      "Merigold's Hailstorm can be cancelled",
+      "Lodge of sorceresses deals damage to herself"
+    ],
+    "ua": [
+      "Безупинні суперники з великим добором можуть ігнорувати Incinerate",
+      "Втрата напарниці позбавляє варіантів атаки",
+      "Витрата захистів на бусти зрештою залишає її без захисту",
+      "Merigold's Hailstorm можна скасувати",
+      "Lodge of sorceresses завдає шкоди їй самій"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Pick Yennefer against slower card-value fighters: lead with Portal to anywhere, then punish depleted defenses with Incinerate or boosted Echoing blast",
+      "Pick Triss against heavy-hitting melee fighters: poke with Echoing blast and save Advisor to the king and Lodge of sorceresses for enemies ending adjacent",
+      "Play Incinerate after bait attacks; usually leave it unboosted against blocks of four or less",
+      "Use Echoing blast for repeated ranged pressure and to clear 1-health sidekicks",
+      "Aim Merigold's Hailstorm at an opposing hand of three to five cards",
+      "Lead with Portal to anywhere to draw a block or move a pursuer into your hero's reach",
+      "Preserve Magical barrier under sustained pressure and against big printed attacks",
+      "With Yennefer, play Advisor to the king before attacking when a target is available",
+      "Save Paralyzing fetters for attacks whose danger comes from value increases",
+      "Defend with Quick and ready to escape a second attack",
+      "Stop feeding defenses into marginal boosts under pressure"
+    ],
+    "ua": [
+      "Обирайте Йеннефер проти повільніших бійців на цінності карт: починайте з Portal to anywhere, а потім карайте вичерпані захисти Incinerate або бустованим Echoing blast",
+      "Обирайте Трісс проти важких бійців ближнього бою: колупайте Echoing blast і бережіть Advisor to the king та Lodge of sorceresses для суперників, що закінчують хід поруч",
+      "Грайте Incinerate після атак-приманок; зазвичай не бустіть її проти захистів зі значенням до чотирьох",
+      "Використовуйте Echoing blast для постійного тиску на відстані і щоб прибирати помічників з 1 здоров'ям",
+      "Цільтеся Merigold's Hailstorm у руку суперника з трьох-п'яти карт",
+      "Починайте з Portal to anywhere, щоб виманити захист або перемістити переслідувача в зону ураження героїні",
+      "Бережіть Magical barrier під постійним тиском і проти великих друкованих атак",
+      "З Йеннефер грайте Advisor to the king перед атакою, коли є ціль",
+      "Бережіть Paralyzing fetters проти атак, небезпечних збільшенням значення",
+      "Захищайтеся Quick and ready, щоб утекти від другої атаки",
+      "Під тиском не витрачайте захисти на невигідні бусти"
+    ]
+  },
+  "matchups": {}
+}

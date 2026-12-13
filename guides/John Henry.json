@@ -1,0 +1,78 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "striking_fire.webp" },
+    { "image": "bring_down_the_mountain.webp" },
+    { "image": "eighteen_pound_hammer.webp" },
+    { "image": "deeds_of_valor.webp" }
+  ],
+  "style": {
+    "en": "Track building / Route planning / Heavy hits",
+    "ua": "Будівництво колії / Планування маршруту / Важкі удари"
+  },
+  "features": {
+    "en": [
+      "Builds a railway into the fight: each turn he places a track token in his zone, and spaces with tracks do not count when he moves",
+      "Hammer attacks get extra payoffs when he crosses enough different paths before attacking",
+      "Striking Fire prepares the route for a hammer turn",
+      "Bring Down The Mountain becomes a finisher once several hammers are in the discard pile",
+      "Larger Than Life is a straightforward heavy hit when no route is available"
+    ],
+    "ua": [
+      "Будує залізницю до бою: щоходу ставить жетон колії у своїй зоні, а клітинки з коліями не рахуються при його русі",
+      "Атаки молотами дають додатковий ефект, якщо перед атакою він перетнув достатньо різних шляхів",
+      "Striking Fire готує маршрут для ходу з молотом",
+      "Bring Down The Mountain стає добиванням, коли в скиді вже кілька молотів",
+      "Larger Than Life — простий важкий удар, коли маршруту немає"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Reaching the opponent is not enough: an incomplete route wastes the hammer's payoff",
+      "Healing with Cool Drink Of Water into a heavy hit can leave him worse off",
+      "Holding Bring Down The Mountain for offense can leave him without defenses",
+      "Cancels undermine Deeds Of Valor and his healing",
+      "Requires careful route counting every turn"
+    ],
+    "ua": [
+      "Дістатися до суперника мало: незавершений маршрут марнує ефект молота",
+      "Лікування Cool Drink Of Water проти важкого удару може погіршити становище",
+      "Збереження Bring Down The Mountain для атаки може залишити його без захистів",
+      "Скасування послаблюють Deeds Of Valor і лікування",
+      "Потребує уважного підрахунку маршруту щоходу"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Build a route into a hammer turn: cross four different paths before attacking, especially against fighters grouped in one zone",
+      "Once several hammers are discarded and the opponent is low, finish with Bring Down The Mountain, protected by Deeds Of Valor",
+      "Sketch the whole route before Striking Fire, and place tracks along approaches you will reuse",
+      "Prioritize Eighteen-pound Hammer when the defense's effects matter and the route is ready",
+      "Choose Nine-pound Hammer when several opposing fighters share your zone",
+      "Check the discard pile before counting on Bring Down The Mountain as a finisher",
+      "Lead with Hear That Cold Steel Ring only when you have another attack ready and can keep it in reach",
+      "Use Twelve-pound Hammer when an existing track destination improves your next approach",
+      "Reserve Deeds Of Valor for heavy incoming attacks and Cool Drink Of Water for smaller ones",
+      "Use Power Through to fix an awkward next approach",
+      "Attack with Momentous Shift only after changing spaces that turn",
+      "Pick Knock Them Silly when winning combat denies an important after-combat effect",
+      "Attack with Larger Than Life when you cannot prepare a hammer route"
+    ],
+    "ua": [
+      "Будуйте маршрут під хід із молотом: перетніть чотири різні шляхи перед атакою, особливо проти бійців, що зібралися в одній зоні",
+      "Коли в скиді кілька молотів, а суперник ослаб, добивайте Bring Down The Mountain, прикриваючись Deeds Of Valor",
+      "Накресліть весь маршрут перед Striking Fire і кладіть колії на шляхах, які використаєте знову",
+      "Пріоритезуйте Eighteen-pound Hammer, коли важливі ефекти захисту і маршрут готовий",
+      "Обирайте Nine-pound Hammer, коли кілька бійців суперника в одній зоні з вами",
+      "Перевірте скид, перш ніж розраховувати на Bring Down The Mountain як добивання",
+      "Починайте з Hear That Cold Steel Ring, лише якщо маєте ще одну атаку і зможете дотягнутися",
+      "Використовуйте Twelve-pound Hammer, коли наявна колія як точка призначення покращує наступне наближення",
+      "Бережіть Deeds Of Valor проти важких атак, а Cool Drink Of Water — проти слабших",
+      "Використовуйте Power Through, щоб виправити незручне наступне наближення",
+      "Атакуйте Momentous Shift лише після того, як змінили клітинку в цьому ході",
+      "Обирайте Knock Them Silly, коли перемога в бою скасовує важливий ефект суперника після бою",
+      "Атакуйте Larger Than Life, коли не можете підготувати маршрут для молота"
+    ]
+  },
+  "matchups": {}
+}

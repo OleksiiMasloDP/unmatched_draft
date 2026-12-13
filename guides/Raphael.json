@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    {
+      "image": "unbridled_rage.webp"
+    },
+    {
+      "image": "lets_do_this.webp"
+    },
+    {
+      "image": "payback_time.webp"
+    },
+    {
+      "image": "relentless.webp"
+    }
+  ],
+  "style": {
+    "en": "Aggro / Losing on purpose / Burst finish",
+    "ua": "Агро / Програш навмисно / Сильне добивання"
+  },
+  "features": {
+    "en": [
+      "Pressures the opponent into spending defenses, then punishes a depleted hand with a heavy attack",
+      "The first time each turn he loses a combat, he gains an action",
+      "Unbridled rage is a powerful finisher",
+      "Relentless keeps returning as a defense",
+      "Casey Jones adds ranged attacks and clears sidekick crowds"
+    ],
+    "ua": [
+      "Змушує суперника витрачати захисти, а потім карає порожню руку важкою атакою",
+      "Першого разу за хід, коли він програє бій, отримує дію",
+      "Unbridled rage — потужне добивання",
+      "Relentless постійно повертається як захист",
+      "Кейсі Джонс додає атаки на відстані і розчищає натовпи помічників"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "A fuller opposing hand can turn his attack sequence against him",
+      "Cancels can remove Relentless permanently",
+      "Emptying defenses for damage that does not finish leaves him exposed",
+      "Predictable weak openers can be taken as harmless bait",
+      "Break something is a poor trade against a large plain attack"
+    ],
+    "ua": [
+      "Повніша рука суперника може обернути його ланцюжок атак проти нього",
+      "Скасування можуть назавжди прибрати Relentless",
+      "Витрата захистів на шкоду, яка не добиває, залишає його відкритим",
+      "Передбачувані слабкі перші атаки суперник може просто пропускати",
+      "Break something — поганий обмін проти великої атаки без ефектів"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Drain their hand until they have two or three cards, then commit: support with Let's do this!, follow a loss with Payback time! and finish with Unbridled rage",
+      "Against clustered sidekicks, position for Raphael is cool but rude and Crowd control",
+      "Keep your opener unpredictable so the opponent cannot safely let it through",
+      "Keep a defense or two after Unbridled rage if the opponent might survive",
+      "Play Relentless on defense promptly so it can keep returning",
+      "Hold Payback time! for after a lost combat",
+      "Start Casey's contribution with Batter up! from range",
+      "Save Slapshot for adjacent combat",
+      "Reserve Heroes in a half shell for serious incoming pressure",
+      "Favor defense with Sai so other cards stay free for pressure",
+      "When counterpressured, retreat behind Casey and rebuild"
+    ],
+    "ua": [
+      "Виснажуйте руку суперника до двох-трьох карт, а потім ідіть у натиск: підтримка Let's do this!, після програшу Payback time!, добивання Unbridled rage",
+      "Проти скупчених помічників займайте позицію для Raphael is cool but rude і Crowd control",
+      "Робіть першу атаку непередбачуваною, щоб суперник не міг безпечно її пропускати",
+      "Лишайте один-два захисти після Unbridled rage, якщо суперник може вижити",
+      "Грайте Relentless у захисті якомога раніше, щоб вона поверталася",
+      "Тримайте Payback time! на момент після програного бою",
+      "Починайте внесок Кейсі з Batter up! здалеку",
+      "Бережіть Slapshot для бою впритул",
+      "Бережіть Heroes in a half shell проти серйозного тиску",
+      "Захищайтеся переважно Sai, щоб інші карти лишалися для тиску",
+      "Під контртиском відступайте за Кейсі і відновлюйтеся"
+    ]
+  },
+  "matchups": {}
+}

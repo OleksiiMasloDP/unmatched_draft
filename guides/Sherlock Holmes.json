@@ -1,0 +1,82 @@
+{
+  "complexity": 4.5,
+  "keyCards": [
+    {
+      "image": "eliminate_the_impossible.webp"
+    },
+    {
+      "image": "confirm_suspicion.webp"
+    },
+    {
+      "image": "elementary.webp"
+    },
+    {
+      "image": "counterpunch.webp"
+    }
+  ],
+  "style": {
+    "en": "Hand disruption / Information / Control",
+    "ua": "Зрив руки / Інформація / Контроль"
+  },
+  "features": {
+    "en": [
+      "Wins through hand disruption and damage outside combat while making opponents chase him",
+      "Effects on Holmes and Dr. Watson cards cannot be cancelled by the opponent",
+      "Eliminate the Impossible into Confirm Suspicion destroys the opponent's plan",
+      "Elementary and Deduce Strategy answer dangerous attacks with hand knowledge",
+      "Dr. Watson heals and shoots from range with Service Revolver"
+    ],
+    "ua": [
+      "Перемагає зривом руки і шкодою поза боєм, змушуючи суперників за ним гнатися",
+      "Ефекти на картах Холмса і Доктора Ватсона суперник не може скасувати",
+      "Eliminate the Impossible разом із Confirm Suspicion руйнують план суперника",
+      "Elementary і Deduce Strategy відповідають на небезпечні атаки, знаючи руку суперника",
+      "Доктор Ватсон лікує і стріляє здалеку через Service Revolver"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Repeated attacks, extra actions and pins can exhaust his defenses",
+      "Ranged pressure denies Counterpunch's retaliation",
+      "Value increases later in combat punish the wrong defense",
+      "Losing Dr. Watson strands several cards",
+      "One of the hardest heroes: it needs careful tracking of the opponent's hand"
+    ],
+    "ua": [
+      "Повторні атаки, додаткові дії і затискання можуть виснажити його захисти",
+      "Тиск на відстані позбавляє Counterpunch відповіді",
+      "Збільшення значення пізніше в бою карає за неправильний захист",
+      "Втрата Доктора Ватсона робить кілька карт мертвими",
+      "Один із найскладніших героїв: потребує уважного відстеження руки суперника"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against decks relying on crucial cards, double maneuver away, then use Eliminate the Impossible into Confirm Suspicion; keep versatile cards for defense",
+      "Against melee opponents who must stay adjacent, save Counterpunch for retaliation and punish exposed defenses with The Game is Afoot or Master of Disguise into Service Revolver",
+      "Play Eliminate the Impossible first, removing a cheap alternative that shares your target's value",
+      "Spend Confirm Suspicion with fresh hand knowledge whenever possible",
+      "Commit Elementary after seeing their hand; use Feint when uncertain",
+      "Use Deduce Strategy against attacks whose strength is their printed number",
+      "Attack with The Game is Afoot when the opponent ended adjacent, then maneuver away",
+      "Hold Master of Disguise to break a pin or set up Service Revolver",
+      "Keep Dr. Watson alive long enough to fire Service Revolver at least once",
+      "Defend Dr. Watson beside Sherlock with Fixed Point in a Changing Age, and reunite them with Administer Aid",
+      "Defend the first attack of a sequence with Education Never Ends to refill before the next"
+    ],
+    "ua": [
+      "Проти колод, що покладаються на ключові карти, відходьте подвійним маневром, а потім грайте Eliminate the Impossible і Confirm Suspicion; універсальні карти бережіть для захисту",
+      "Проти бійців ближнього бою, яким треба стояти поруч, бережіть Counterpunch для відповіді і карайте відкриті захисти через The Game is Afoot або Master of Disguise з подальшим Service Revolver",
+      "Грайте Eliminate the Impossible першою, прибираючи дешеву альтернативу з тим самим значенням, що й ваша ціль",
+      "Грайте Confirm Suspicion, коли маєте свіжу інформацію про руку",
+      "Грайте Elementary, побачивши руку суперника; за невизначеності беріть Feint",
+      "Використовуйте Deduce Strategy проти атак, сила яких у друкованому значенні",
+      "Атакуйте The Game is Afoot, коли суперник закінчив хід поруч, а потім відходьте",
+      "Тримайте Master of Disguise, щоб вийти із затискання або підготувати Service Revolver",
+      "Тримайте Доктора Ватсона живим достатньо довго, щоб хоча б раз вистрілити Service Revolver",
+      "Захищайте Доктора Ватсона поруч із Шерлоком через Fixed Point in a Changing Age і з'єднуйте їх Administer Aid",
+      "Захищайтеся Education Never Ends від першої атаки серії, щоб поповнити руку перед наступною"
+    ]
+  },
+  "matchups": {}
+}

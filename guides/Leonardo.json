@@ -1,0 +1,80 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    { "image": "turtle_power.webp" },
+    { "image": "katana.webp" },
+    { "image": "i_have_a_plan.webp" },
+    { "image": "fearless_leader.webp" }
+  ],
+  "style": {
+    "en": "Control / Positioning / Bluff",
+    "ua": "Контроль / Позиціонування / Блеф"
+  },
+  "features": {
+    "en": [
+      "Wins efficient trades by disguising heavy attacks and making opponents fight from awkward positions",
+      "At the start of each turn he can move any fighter up to 1 space",
+      "Katana and Turtle power! form a heavy-attack bluff that punishes cancels",
+      "I have a plan can stop heavy attacks by discarding cards",
+      "Splinter is a sturdy sidekick who supports Fearless leader and heals through Protective father"
+    ],
+    "ua": [
+      "Виграє вигідні обміни, маскуючи важкі атаки і змушуючи суперника битися з незручних позицій",
+      "На початку кожного ходу може перемістити будь-якого бійця на 1 клітинку",
+      "Katana і Turtle power! утворюють блеф важкими атаками, що карає за скасування",
+      "I have a plan може зупинити важкі атаки ціною скидання карт",
+      "Сплінтер — міцний помічник, який підтримує Fearless leader і лікується через Protective father"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Boosts, extra actions and opposing discard all drain the same hand",
+      "If Splinter dies without contributing, you lose healing and Fearless leader support",
+      "Wise beyond his years is a poor block against big hits",
+      "Moving both fighters next to the target advertises Fearless leader",
+      "Positioning tricks depend on the map and on the opponent engaging into them"
+    ],
+    "ua": [
+      "Бусти, додаткові дії і скидання від суперника виснажують одну й ту саму руку",
+      "Якщо Сплінтер загине без користі, ви втратите лікування і підтримку Fearless leader",
+      "Wise beyond his years — поганий захист від великих ударів",
+      "Переміщення обох бійців до цілі видає Fearless leader",
+      "Трюки з позицією залежать від мапи і від того, чи піде суперник у них"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against decks with cancels, threaten Fearless leader, punish the answer with Katana and bait with Wise beyond his years before committing Turtle power!",
+      "Against melee opponents approaching through awkward terrain, use Wise beyond his years and Spatial awareness from good positions and For Sensei to separate combatants",
+      "Attack with Katana when the opponent expects an effect worth cancelling, and keep one copy as a threat",
+      "Commit Turtle power! after tracking their remaining cancels; boost it with Leonardo leads or Quick strike",
+      "Save I have a plan and its discard fuel for heavy attacks you cannot afford to take",
+      "Attack with Wise beyond his years from a position touching several zones; do not rely on it as a block",
+      "Buy For Sensei's follow-up attack only when the next attack is worth the discard",
+      "Attack with Fearless leader while Splinter supports the fight, alternating the setup with Katana",
+      "Use Eat, Sleep, and Breathe Ninjutsu to stop a second swing or send Leonardo past a sidekick screen",
+      "Keep Spatial awareness mostly for Splinter's defense from a good zone position",
+      "Protect Splinter until Protective father can heal him, and use it to swap a cornered Leonardo away",
+      "Defend with Quick strike to make your hand last",
+      "Hold Heroes in a half shell for the opponent's expected heavy attack",
+      "Use Leonardo leads to boost Turtle power! rather than playing it as a scheme"
+    ],
+    "ua": [
+      "Проти колод зі скасуваннями погрожуйте Fearless leader, карайте відповідь через Katana і виманюйте Wise beyond his years, перш ніж грати Turtle power!",
+      "Проти бійців ближнього бою, що підходять через незручну місцевість, грайте Wise beyond his years і Spatial awareness з хороших позицій і розводьте бійців через For Sensei",
+      "Атакуйте Katana, коли суперник чекає ефекту, який варто скасувати, і тримайте одну копію як загрозу",
+      "Грайте Turtle power! після підрахунку скасувань суперника; бустіть її Leonardo leads або Quick strike",
+      "Бережіть I have a plan і карти для скидання проти важких атак, які не можете пропустити",
+      "Атакуйте Wise beyond his years з позиції на межі кількох зон; не покладайтеся на неї як на захист",
+      "Купуйте додаткову атаку від For Sensei лише тоді, коли наступна атака варта скидання",
+      "Атакуйте Fearless leader, поки Сплінтер підтримує бій, чергуючи підготовку з Katana",
+      "Використовуйте Eat, Sleep, and Breathe Ninjutsu, щоб зупинити другу атаку або відправити Леонардо за ширму з помічників",
+      "Тримайте Spatial awareness переважно для захисту Сплінтера з вигідної позиції",
+      "Бережіть Сплінтера, поки Protective father не вилікує його, і використовуйте її, щоб забрати загнаного в кут Леонардо",
+      "Захищайтеся Quick strike, щоб рука трималася довше",
+      "Тримайте Heroes in a half shell проти очікуваної важкої атаки суперника",
+      "Використовуйте Leonardo leads для бусту Turtle power!, а не як схему"
+    ]
+  },
+  "matchups": {}
+}

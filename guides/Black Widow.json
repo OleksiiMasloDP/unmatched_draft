@@ -1,0 +1,78 @@
+{
+  "complexity": 4.5,
+  "keyCards": [
+    { "image": "the_moscow_protocol.webp" },
+    { "image": "the_budapest_gambit.webp" },
+    { "image": "acting_director_of_shield.webp" },
+    { "image": "double_identity.webp" }
+  ],
+  "style": {
+    "en": "Tempo / Missions / Ranged control",
+    "ua": "Темп / Місії / Контроль на відстані"
+  },
+  "features": {
+    "en": [
+      "Controls the tempo with ranged pressure, mission cards and Maria Hill's survival",
+      "Starts with The Moscow Protocol in hand, so the opening hand has 6 cards",
+      "Three ways to win: overwhelm an empty hand, outlast the opponent in exhaustion, or finish with mission damage",
+      "Maria Hill recycles discarded missions with Acting Director of S.H.I.E.L.D., keeping the best mission available",
+      "Plenty of tools that move fighters, letting you escape pins and reach mission spaces"
+    ],
+    "ua": [
+      "Контролює темп тиском на відстані, картами місій і виживанням Марії Гілл",
+      "Починає з The Moscow Protocol у руці, тож стартова рука має 6 карт",
+      "Три шляхи до перемоги: задавити порожню руку, пересидіти суперника на виснаженні або добити шкодою від місій",
+      "Марія Гілл повертає скинуті місії через Acting Director of S.H.I.E.L.D., зберігаючи найкращу місію доступною",
+      "Багато інструментів переміщення, щоб виходити із затискань і діставатися до місць місій"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Relentless heavy attacks can overwhelm your defenses",
+      "If Maria Hill dies early, offensive cancels shut down the mission engine",
+      "Searching for missions reveals your plan and your missing defenses to the opponent",
+      "Defended attacks rarely finish the opponent on their own",
+      "One of the hardest heroes: you must pick the right win condition and mission for each game"
+    ],
+    "ua": [
+      "Постійні важкі атаки можуть задавити ваші захисти",
+      "Якщо Марія Гілл рано загине, атакувальні скасування зупиняють двигун місій",
+      "Пошук місій розкриває супернику ваш план і нестачу захистів",
+      "Захищені атаки рідко добивають суперника самі по собі",
+      "Одна з найскладніших героїнь: треба щоразу обирати правильний шлях до перемоги і правильну місію"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Decide early whether undefended attacks, exhaustion or repeated mission damage will win, and recycle missions that serve that plan",
+      "Start with another mission if you have one; for The Moscow Protocol, attack first, complete the mission after damage, then attack again",
+      "Use The Budapest Gambit aggressively early, playing it first with an attack ready afterwards; late in the game avoid it if they can retreat until you exhaust",
+      "After The Budapest Gambit, lead with Fake Out against a real defense and chain into Widow's Bite or Widow's Sting",
+      "Open with The Kinshasa Directive when drawn; later recycle it when denying attacks lets you survive to exhaustion, and keep Maria Hill on your starting space to return with Double Identity",
+      "Play The Firenze Agenda before retreating from an approaching solo hero, and check that the hero is really adjacent across zone borders",
+      "Pick The Madripoor Sanction against scattered fragile sidekicks; clear a guarded starting space with Widow's Line",
+      "Wait for a discarded mission before using Acting Director of S.H.I.E.L.D., then recycle the one that fits your current plan",
+      "Hold Double Identity to rescue Maria Hill or to redirect a lethal attack away from Black Widow after you see it",
+      "Use Life Model Decoy when Maria Hill would certainly die; watch out for offensive cancels",
+      "Attack with Widow's Sting for pressure and positioning, retreating so the opponent cannot attack twice",
+      "Defend with Widow's Kiss against hit-and-run attackers, and with Widow's Line against a late attack; plan Widow's Line before Widow's Kiss when you need to move them",
+      "Use Caught in a Web against draw, escape or after-combat damage effects, and save Feint for Maria Hill"
+    ],
+    "ua": [
+      "Рано вирішіть, що принесе перемогу — незахищені атаки, виснаження чи повторна шкода від місій, і повертайте місії під цей план",
+      "Починайте з іншої місії, якщо вона є; з The Moscow Protocol спершу атакуйте, виконайте місію після шкоди і атакуйте ще раз",
+      "Грайте The Budapest Gambit агресивно на початку, першою дією з атакою після неї; пізно в грі уникайте її, якщо суперник може відступати, поки ви не вичерпаєте колоду",
+      "Після The Budapest Gambit починайте з Fake Out проти справжнього захисту і продовжуйте Widow's Bite або Widow's Sting",
+      "Відкривайтеся The Kinshasa Directive, якщо вона прийшла; пізніше повертайте її, коли заборона атак дозволить дожити до виснаження, і тримайте Марію Гілл на стартовому місці для повернення через Double Identity",
+      "Грайте The Firenze Agenda перед відступом від соло-героя, що наближається, і перевіряйте, чи герой справді поруч через межу зон",
+      "Обирайте The Madripoor Sanction проти розкиданих крихких помічників; звільняйте заблоковане стартове місце через Widow's Line",
+      "Чекайте скинутої місії, перш ніж грати Acting Director of S.H.I.E.L.D., і повертайте ту, що відповідає поточному плану",
+      "Тримайте Double Identity, щоб врятувати Марію Гілл або перенаправити смертельну атаку з Чорної Вдови, побачивши її",
+      "Використовуйте Life Model Decoy, коли Марія Гілл точно загинула б; остерігайтеся атакувальних скасувань",
+      "Атакуйте Widow's Sting для тиску і позиції, відступаючи так, щоб суперник не міг атакувати двічі",
+      "Захищайтеся Widow's Kiss від атак «удар-відхід», а Widow's Line — від пізньої атаки; якщо треба зсунути суперника, плануйте Widow's Line раніше за Widow's Kiss",
+      "Використовуйте Caught in a Web проти добору, втечі чи шкоди після бою, а Feint бережіть для Марії Гілл"
+    ]
+  },
+  "matchups": {}
+}

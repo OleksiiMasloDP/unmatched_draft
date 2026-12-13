@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "command_the_forest.webp" },
+    { "image": "flock_of_birds.webp" },
+    { "image": "vanish_into_murder.webp" },
+    { "image": "strength_of_the_pack.webp" }
+  ],
+  "style": {
+    "en": "Control / Harass / Burst finish",
+    "ua": "Контроль / Тиск Вовками / Сильне добивання"
+  },
+  "features": {
+    "en": [
+      "Ranged hero who hides behind a screen of Wolves and makes the opponent pay for every step toward him",
+      "Wolves keep harassing and draining the opponent's hand, so their escape cards and best blocks run out before the real attack",
+      "Strength of the pack turns chip damage into nothing over time while the Wolves keep fighting",
+      "Can attack twice in a turn: Flock of birds and Command the forest together make a strong finishing turn",
+      "Vanish into murder and Flock of birds give real escapes when the pressure gets too high"
+    ],
+    "ua": [
+      "Герой дальнього бою, який ховається за ширмою з Вовків і змушує суперника платити за кожен крок до нього",
+      "Вовки постійно тиснуть і виснажують руку суперника, тож його карти втечі й найкращі захисти закінчуються ще до справжньої атаки",
+      "Strength of the pack з часом зводить дрібну шкоду нанівець, поки Вовки продовжують битися",
+      "Може атакувати двічі за хід: Flock of birds разом із Command the forest дають сильний хід добивання",
+      "Vanish into murder і Flock of birds — справжні способи втекти, коли тиск стає занадто сильним"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Burst damage and chains of actions can break through the Wolves before healing has time to work",
+      "Movement that goes around or through the Wolves takes away the protection of the screen",
+      "Feint and other cancels break your setups, especially Disturbing howls and Nature abounds",
+      "Few defenses: spending versatile cards on attacks quickly leaves the hero open",
+      "Camping from the start lets the opponent keep a full hand of answers for your finishing turn",
+      "Very hard to play: positioning the Wolves and timing the double attack both matter a lot"
+    ],
+    "ua": [
+      "Сильна разова шкода та ланцюжки дій можуть пробити Вовків раніше, ніж лікування встигне спрацювати",
+      "Рух в обхід або крізь Вовків позбавляє вас захисту ширми",
+      "Feint та інші скасування ламають ваші задуми, особливо Disturbing howls і Nature abounds",
+      "Мало захистів: якщо витрачати універсальні карти на атаки, герой швидко лишається відкритим",
+      "Якщо з самого початку лише чекати, суперник збереже повну руку відповідей на ваш хід добивання",
+      "Дуже складний у грі: важливі і розстановка Вовків, і момент для подвійної атаки"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Play in three stages: let the Wolves drain the opponent's answers, heal away small damage, then cash in the double attack when their health is low and their movement defenses and best blocks are gone",
+      "Send a Wolf with Command the forest early while the opponent still has strong blocks; save the hero's own use of it for the finishing turn",
+      "Attack from the same Wolf formation with Harrying strike and Nature abounds, so the opponent has to guess whether to block the heavy hit or stop your draw",
+      "Play Nature abounds when your hand needs refilling and Wolves already surround the target; in exhaustion the opponent can move next to more fighters to make you overdraw",
+      "Use Disturbing howls to pull the opponent into the hero's reach or push them away, and alternate it with Command the forest so ignoring Wolf attacks stays costly",
+      "Attack with Primeval slam when you need to replace a fallen Wolf or repair your screen, then reposition on purpose: protect a Wolf, block the route to the hero or pin the opponent",
+      "Set up Strength of the pack early against melee pressure and chip damage; when the healing matters, hide a Wolf behind the hero in the same zone",
+      "Defend a vital Wolf with Planted feet or Harrying strike when you have no replacement; if a summon is ready, it can be better to let the Wolf die and keep the card",
+      "Primeval guardian is best against attacks that set their value during combat; use the Wolf move to prepare Harrying strike or Nature abounds for your next turn",
+      "Keep Wily Fighting for the hero against an adjacent attacker, especially when its damage puts your finishing turn within reach",
+      "Lead with Flock of birds when following a movement defense secures a second attack, then finish with Command the forest; if they cannot escape anyway, finish with Flock of birds and retreat afterwards",
+      "Hold Vanish into murder for a midgame escape or a late return when their answers are thin, and come back ready to attack twice; budget the remaining action and the return draw",
+      "When the opponent builds pressure, retreat with Flock of birds or Vanish into murder before committing another attack, because healing needs time",
+      "Do not camp from the start: pressure first with the Wolves, then slow down when you need breathing room"
+    ],
+    "ua": [
+      "Грайте у три етапи: Вовки виснажують відповіді суперника, лікування прибирає дрібну шкоду, а потім подвійна атака, коли в суперника мало здоров'я і вже немає карт руху та найкращих захистів",
+      "Рано відправляйте Вовка через Command the forest, поки в суперника ще є сильні захисти; власну атаку героя цією картою бережіть для ходу добивання",
+      "Атакуйте з однієї розстановки Вовків картами Harrying strike і Nature abounds, щоб суперник мусив вгадувати: блокувати важкий удар чи зупиняти ваш добір",
+      "Грайте Nature abounds, коли руку треба поповнити, а Вовки вже оточили ціль; у фазі виснаження суперник може підійти до більшої кількості бійців, щоб змусити вас брати забагато карт",
+      "Використовуйте Disturbing howls, щоб підтягнути суперника до героя або відштовхнути його, і чергуйте з Command the forest, щоб ігнорувати атаки Вовків було дорого",
+      "Атакуйте Primeval slam, коли треба замінити загиблого Вовка чи відновити ширму, а потім переставляйте свідомо: захистіть Вовка, перекрийте шлях до героя або затисніть суперника",
+      "Рано ставте Strength of the pack проти тиску в ближньому бою та дрібної шкоди; коли лікування важливе, сховайте Вовка за героєм у тій самій зоні",
+      "Захищайте важливого Вовка картами Planted feet або Harrying strike, якщо заміни немає; якщо призов уже готовий, краще дати Вовку загинути й зберегти карту",
+      "Primeval guardian найкраща проти атак, значення яких визначається під час бою; переставте Вовка так, щоб підготувати Harrying strike або Nature abounds на наступний хід",
+      "Тримайте Wily Fighting для героя проти суперника поруч, особливо коли її шкода наближає ваш хід добивання",
+      "Починайте з Flock of birds, якщо погоня за захистом із рухом дає другу атаку, і добивайте Command the forest; якщо суперник і так не втече, добивайте Flock of birds і відступайте після неї",
+      "Бережіть Vanish into murder для втечі в середині гри або пізнього повернення, коли відповідей у суперника мало, і повертайтеся готовим атакувати двічі; врахуйте дію, що лишилася, і добір при поверненні",
+      "Коли суперник нарощує тиск, відступайте з Flock of birds або Vanish into murder, перш ніж знову атакувати, бо лікуванню потрібен час",
+      "Не стійте на місці з самого початку: спершу тисніть Вовками, а вже потім сповільнюйтеся, коли потрібен перепочинок"
+    ]
+  },
+  "matchups": {}
+}

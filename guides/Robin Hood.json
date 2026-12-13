@@ -1,0 +1,82 @@
+{
+  "complexity": 2.5,
+  "keyCards": [
+    {
+      "image": "a_hunters_eye.webp"
+    },
+    {
+      "image": "highway_robbery.webp"
+    },
+    {
+      "image": "piercing_shot.webp"
+    },
+    {
+      "image": "defenders_of_sherwood.webp"
+    }
+  ],
+  "style": {
+    "en": "Ranged pressure / Hit and run / Sidekick screen",
+    "ua": "Тиск на відстані / Удар і відхід / Ширма помічників"
+  },
+  "features": {
+    "en": [
+      "A ranged pressure fighter who survives by making opponents chase",
+      "After attacking, the attacking fighter may move up to 2 spaces",
+      "Four Outlaws buy the space his defenses cannot",
+      "Plenty of card draw keeps the pressure coming",
+      "Highway Robbery punishes defenses that rely on effects"
+    ],
+    "ua": [
+      "Боєць тиску на відстані, який виживає, змушуючи суперників за ним гнатися",
+      "Після атаки атакувальний боєць може переміститися на 2 клітинки",
+      "Четверо розбійників дають простір, якого не забезпечують його захисти",
+      "Багато добору підтримує постійний тиск",
+      "Highway Robbery карає захисти, що покладаються на ефекти"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Ranged attacks and extra actions bypass the chase",
+      "Spending blocks on Outlaws leaves Robin exposed",
+      "His draw makes a long game dangerous",
+      "Heavy hitters punish him if he trades hits",
+      "Outlaws die easily to area damage"
+    ],
+    "ua": [
+      "Атаки на відстані і додаткові дії обходять погоню",
+      "Витрата захистів на розбійників залишає Робіна відкритим",
+      "Його добір робить довгу гру небезпечною",
+      "Сильні бійці карають його, якщо він обмінюється ударами",
+      "Розбійники легко гинуть від шкоди по площі"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents, make every attack cost them a chase: draw out defenses with Piercing Shot, follow with A Hunter's Eye and retreat behind Outlaws",
+      "Mix Regroup and Ambush into Outlaw attacks so the opponent cannot read Highway Robbery",
+      "Attack with Highway Robbery against opponents whose defenses need their effects",
+      "Fire A Hunter's Eye without waiting for elaborate setups",
+      "Play Disarming Shot when you have room in hand for the refill; reconsider it near exhaustion",
+      "Hold Defenders of Sherwood until an Outlaw has fallen",
+      "Choose Ambush's attacker by how the opponent treats Outlaws",
+      "Save Wily Fighting and Snark mainly for Robin's defense against adjacent attackers",
+      "Keep Feint for Robin against important attack effects",
+      "Use Steal From the Rich to boost movement when positioning matters more than drawing",
+      "Press for the finish before exhaustion turns your draws against you"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою робіть кожну атаку погонею для них: виманюйте захисти Piercing Shot, продовжуйте A Hunter's Eye і відступайте за розбійників",
+      "Змішуйте Regroup і Ambush з атаками розбійників, щоб суперник не міг вгадати Highway Robbery",
+      "Атакуйте Highway Robbery проти суперників, чиї захисти покладаються на ефекти",
+      "Стріляйте A Hunter's Eye, не чекаючи складної підготовки",
+      "Грайте Disarming Shot, коли в руці є місце для добору; пізно в грі подумайте двічі",
+      "Тримайте Defenders of Sherwood, поки не загине розбійник",
+      "Обирайте атакувальника для Ambush залежно від того, як суперник ставиться до розбійників",
+      "Бережіть Wily Fighting і Snark переважно для захисту Робіна від сусідніх атакувальників",
+      "Тримайте Feint для Робіна проти важливих ефектів атак",
+      "Використовуйте Steal From the Rich для бусту руху, коли позиція важливіша за добір",
+      "Тисніть до добивання, поки виснаження не обернуло добір проти вас"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,76 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    { "image": "foul_purpose.webp" },
+    { "image": "backhand.webp" },
+    { "image": "wild_hunt.webp" },
+    { "image": "close_for_the_kill.webp" }
+  ],
+  "style": {
+    "en": "Aggro / Rush / Sidekick sacrifice",
+    "ua": "Агро / Натиск / Жертва помічників"
+  },
+  "features": {
+    "en": [
+      "An aggressive melee fighter who turns sacrificed Red Riders into sustained pressure",
+      "When all Red Riders are defeated, Eredin becomes Enraged: +1 to his combat cards and move 3",
+      "Wild hunt deals damage even on the opponent's turn during melee exchanges",
+      "Two clear plans: rush to Enraged for a quick kill, or use the Riders to wear down defenses first",
+      "Might of the Aen Elle protects him against scheme and effect damage"
+    ],
+    "ua": [
+      "Агресивний боєць ближнього бою, який перетворює пожертвуваних Червоних Вершників на постійний тиск",
+      "Коли всі Червоні Вершники переможені, Ередін стає Розлюченим: +1 до бойових карт і рух 3",
+      "Wild hunt завдає шкоди навіть на ході суперника в ближньому бою",
+      "Два чіткі плани: швидко стати Розлюченим для раннього вбивства або спершу виснажити захисти суперника Вершниками",
+      "Might of the Aen Elle захищає від шкоди схем і ефектів"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Becoming Enraged with no attacks left in hand is a real failure case",
+      "Sacrificing the last Rider can leave him with a stranded, defenceless hand",
+      "Healing, discard and deck recycling opponents can outlast a quick rush",
+      "Heavy combat hits still threaten him even with Might of the Aen Elle",
+      "Wild hunt does nothing against attacks from outside adjacency"
+    ],
+    "ua": [
+      "Стати Розлюченим без атак у руці — справжня поразка",
+      "Жертва останнього Вершника може залишити його з рукою без захистів",
+      "Суперники з лікуванням, скиданням чи поверненням колоди можуть пережити швидкий натиск",
+      "Важкі удари в бою загрожують йому навіть з Might of the Aen Elle",
+      "Wild hunt не діє проти атак не з сусідньої клітинки"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "For a quick kill, spend Riders through Foul purpose and Icy guile, then press with Backhand and Implacable while Wild hunt punishes melee retaliation",
+      "Against healing, discard or deck recycling, lead with Foul purpose and Unyielding hordes to draw out defenses before the final push",
+      "Assemble the finishing hand (Backhand, Foul purpose, Close for the kill, Might of the Aen Elle) before sacrificing the last Rider",
+      "Attack with Brutal strike against defenses with immediate effects, including Feint",
+      "Play Foul purpose early through a Rider to spend bodies, and keep one for the endgame against a retreating opponent",
+      "Use Unyielding hordes only if an extra Rider phase fits your plan, and surround the target instead of sending a lone Rider",
+      "Keep Portal defense while a Rider is adjacent to Eredin; a distant Rider is not protection",
+      "Spend Icy guile offensively for a quick kill, but keep it against healing or discard decks",
+      "Treat Implacable as defense before Enraged and as an attack afterwards",
+      "Hold Wild hunt for melee exchanges during the Enraged damage race",
+      "Skirmish is much more dependable once Eredin is Enraged",
+      "Play Might of the Aen Elle on a turn you will attack, then keep attacking to maintain it"
+    ],
+    "ua": [
+      "Для швидкого вбивства витрачайте Вершників через Foul purpose і Icy guile, а потім тисніть Backhand та Implacable, поки Wild hunt карає за відповідь у ближньому бою",
+      "Проти лікування, скидання чи повернення колоди починайте з Foul purpose і Unyielding hordes, щоб виманити захисти до фінального натиску",
+      "Зберіть руку для добивання (Backhand, Foul purpose, Close for the kill, Might of the Aen Elle) до того, як пожертвувати останнім Вершником",
+      "Атакуйте Brutal strike проти захистів із миттєвими ефектами, включно з Feint",
+      "Грайте Foul purpose рано через Вершника, щоб витратити бійців, і залиште одну на кінець проти суперника, що відступає",
+      "Використовуйте Unyielding hordes, лише якщо додаткова фаза Вершників відповідає плану, і оточуйте ціль, а не відправляйте Вершника самого",
+      "Тримайте Portal defense, поки Вершник стоїть поруч з Ередіном; далекий Вершник — не захист",
+      "Витрачайте Icy guile в атаці для швидкого вбивства, але бережіть її проти колод з лікуванням чи скиданням",
+      "Вважайте Implacable захистом до Розлюченості і атакою після неї",
+      "Тримайте Wild hunt для ближнього бою під час гонки шкоди в стані Розлюченості",
+      "Skirmish стає набагато надійнішою, коли Ередін Розлючений",
+      "Грайте Might of the Aen Elle на хід, коли атакуватимете, і продовжуйте атакувати, щоб її підтримувати"
+    ]
+  },
+  "matchups": {}
+}

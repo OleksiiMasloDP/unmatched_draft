@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    {
+      "image": "travelers_of_the_night.webp"
+    },
+    {
+      "image": "past_and_present_intermingle.webp"
+    },
+    {
+      "image": "thats_why_i_always_win.webp"
+    },
+    {
+      "image": "im_not_real.webp"
+    }
+  ],
+  "style": {
+    "en": "Burst / Identity cycle / Double attack",
+    "ua": "Сплеск шкоди / Цикл особистостей / Подвійна атака"
+  },
+  "features": {
+    "en": [
+      "A melee burst fighter who cycles through three identities: Moon Knight, Khonshu and Mr. Knight",
+      "Moon Knight moves 2 at the start of the turn, Khonshu adds +2 to attacks and ignores non-combat damage, Mr. Knight adds +1 to defense",
+      "Builds toward Khonshu double attacks",
+      "Travelers of The Night bypasses sidekick screens to reach the hero",
+      "Can switch to a value game with That's The Part I Like when the burst stalls"
+    ],
+    "ua": [
+      "Боєць ближнього бою зі сплеском шкоди, що змінює три особистості: Місячний Лицар, Хонсу і Містер Найт",
+      "Місячний Лицар рухається на 2 на початку ходу, Хонсу додає +2 до атак і ігнорує шкоду не від бою, Містер Найт додає +1 до захисту",
+      "Готує подвійні атаки в образі Хонсу",
+      "Travelers of The Night обходить ширми з помічників, щоб дістатися героя",
+      "Може перейти на гру на цінності через That's The Part I Like, коли сплеск не вдається"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Pressure strips the hand he needs for the burst",
+      "Opponents can time retreats around his predictable cycle",
+      "Self-damage outside Khonshu can lose the health race",
+      "Feint and escape defenses can stop his double attack",
+      "Hard to play: you must plan a turn or two ahead"
+    ],
+    "ua": [
+      "Тиск вибиває руку, потрібну для сплеску",
+      "Суперники можуть підлаштовувати відступи під його передбачуваний цикл",
+      "Шкода по собі поза Хонсу може програти гонку здоров'я",
+      "Feint і захисти з утечею можуть зупинити подвійну атаку",
+      "Складний у грі: треба планувати на хід-два вперед"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Hold Travelers of The Night for Khonshu, follow it with Past and Present Intermingle, then attack with That's Why I Always Win",
+      "If the burst stalls and your health, hand and deck allow it, switch to the value game with That's The Part I Like and Madness Will Keep You Alive",
+      "Play Madness Will Keep You Alive late in Mr. Knight's turn to prepare your next defense",
+      "Use I'm Not Real to change the identity schedule and sustain another Khonshu turn",
+      "Boost That's Why I Always Win with Let Your Insanity Guide You against weak defenses",
+      "Attack with That's The Part I Like as Khonshu",
+      "Defend with Good Enough For Us to refill your hand before the next Khonshu turn",
+      "Hold Fist of Khonshu for Mr. Knight after your burst to break adjacency",
+      "Play A Totally Sane Thing To Do mainly as Khonshu, and decline the exchange when behind",
+      "Use We're All In This Together as Mr. Knight against bait attacks",
+      "As Khonshu, lead with Feint against escape defenses to protect the second swing"
+    ],
+    "ua": [
+      "Тримайте Travelers of The Night для Хонсу, продовжуйте Past and Present Intermingle, а потім атакуйте That's Why I Always Win",
+      "Якщо сплеск не вдається, а здоров'я, рука і колода дозволяють, переходьте на гру на цінності через That's The Part I Like і Madness Will Keep You Alive",
+      "Грайте Madness Will Keep You Alive наприкінці ходу Містера Найта, щоб підготувати наступний захист",
+      "Використовуйте I'm Not Real, щоб змінити розклад особистостей і отримати ще один хід Хонсу",
+      "Бустіть That's Why I Always Win картою Let Your Insanity Guide You проти слабких захистів",
+      "Атакуйте That's The Part I Like в образі Хонсу",
+      "Захищайтеся Good Enough For Us, щоб поповнити руку перед наступним ходом Хонсу",
+      "Тримайте Fist of Khonshu для Містера Найта після сплеску, щоб розірвати контакт",
+      "Грайте A Totally Sane Thing To Do переважно в образі Хонсу і відмовляйтеся від обміну, коли відстаєте",
+      "Використовуйте We're All In This Together Містером Найтом проти атак-приманок",
+      "У образі Хонсу починайте з Feint проти захистів з утечею, щоб уберегти другий удар"
+    ]
+  },
+  "matchups": {}
+}

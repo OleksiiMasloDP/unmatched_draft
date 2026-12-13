@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    { "image": "eat_me.webp" },
+    { "image": "the_other_side_of_the_mushroom.webp" },
+    { "image": "snicker_snack.webp" },
+    { "image": "claws_that_catch.webp" }
+  ],
+  "style": {
+    "en": "Aggro / Tempo / Two fighters",
+    "ua": "Агро / Темпо / Два бійці"
+  },
+  "features": {
+    "en": [
+      "Aggressive melee fighter who turns the hand she has into pressure right away instead of waiting for a perfect combo",
+      "Size switching gives a clear rhythm: hit hard while BIG, defend comfortably while SMALL",
+      "The Jabberwock is a real second threat, so the opponent has to answer both fighters",
+      "Lots of versatile cards with movement and size-change effects let Alice attack and slip away in the same turn",
+      "Snicker-Snack and Feint let you strip key cards from the opponent's hand and catch their strongest effects"
+    ],
+    "ua": [
+      "Агресивна бійчиня ближнього бою, яка одразу перетворює наявну руку на тиск, а не чекає ідеального комбо",
+      "Зміна розміру задає чіткий ритм: сильно бити у ВЕЛИКІЙ формі, зручно захищатися в МАЛЕНЬКІЙ",
+      "Бармаглот — справжня друга загроза, тож супернику доводиться відповідати обом бійцям",
+      "Багато універсальних карт із рухом і зміною розміру дозволяють Алісі атакувати й відійти за один хід",
+      "Snicker-Snack і Feint допомагають вибивати ключові карти з руки суперника та ловити його найсильніші ефекти"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Faster and ranged opponents control the distance and keep both fighters from joining the fight",
+      "Fragile sidekick screens make it hard to reach the hero",
+      "Cancels can catch Looking Glass and deny your recovery",
+      "Spending every versatile card on attacks leaves Alice with nothing to survive the counterattack",
+      "Losing the Jabberwock early turns its dedicated attacks into dead draws"
+    ],
+    "ua": [
+      "Швидкі суперники та стрільці контролюють дистанцію і не дають обом бійцям вступити в бій",
+      "Ширми з крихких помічників заважають дістатися до героя",
+      "Скасування можуть зловити Looking Glass і позбавити вас відновлення",
+      "Якщо витратити всі універсальні карти на атаки, Алісі нічим пережити контратаку",
+      "Рання втрата Бармаглота перетворює його особливі атаки на мертві карти в руці"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Treat BIG as your default attacking stance, but always end your turn with a believable defense in hand",
+      "From SMALL, play Eat Me first when it puts you in range, then attack while BIG; from BIG, use it after attacking to retreat into SMALL",
+      "Use The Other Side of the Mushroom while BIG as your second action: attack, then drop into SMALL so the opponent has to chase your defensive stance",
+      "O Frabjous Day! fits at the end of a BIG turn, or first while SMALL only if another attack is ready; you stay adjacent afterwards, so keep a defense",
+      "Play Snicker-Snack while BIG against a full hand, remove the card that matters most for your next turn, and remember what is left when you plan your Feint",
+      "Keep Feint mostly for SMALL defense; Alice has better cards for damage",
+      "Hold Mad as a Hatter and I'm Late, I'm Late for SMALL defense: they set up Alice's next BIG attack, and I'm Late, I'm Late is your main tool for closing on ranged attackers",
+      "Looking Glass is best as a SMALL defense after taking damage; usually take the healing and draw, but pick the move when it lets you catch a fleeing, nearly defeated opponent",
+      "Count the opponent's cancels so your recovery does not rely only on Looking Glass",
+      "Manxome Foe forces you to discard if it resolves, so losing Looking Glass or a unique attack is a real cost; save it for a likely finishing blow or a huge incoming attack",
+      "Attack with Momentous Shift after a maneuver while BIG, but only if the rest of your hand can still defend",
+      "Save Skirmish to defend the Jabberwock while its attacks are still in your deck",
+      "Use Jaws That Bite against sidekick crowds and keep Claws That Catch for the hero; against an opponent holding cancels, bait with Regroup first when the Jabberwock can survive the reply",
+      "Keep the Jabberwock near Alice but out of needless fights, and use both fighters to surround a mobile opponent instead of chasing with Alice alone",
+      "When your hand runs low and you need a different size, use Drink Me to rebuild before committing again"
+    ],
+    "ua": [
+      "Вважайте ВЕЛИКУ форму основною для атак, але завжди закінчуйте хід із правдоподібним захистом у руці",
+      "З МАЛЕНЬКОЇ форми спершу грайте Eat Me, якщо вона виводить вас на дистанцію атаки, а потім атакуйте у ВЕЛИКІЙ; з ВЕЛИКОЇ — грайте її після атаки, щоб відступити в МАЛЕНЬКУ",
+      "Грайте The Other Side of the Mushroom у ВЕЛИКІЙ формі другою дією: атакуйте, а потім станьте МАЛЕНЬКОЮ, щоб суперник мусив наздоганяти вашу захисну форму",
+      "O Frabjous Day! добре завершує ВЕЛИКИЙ хід, а в МАЛЕНЬКІЙ формі грайте її першою, лише якщо є ще одна атака; після неї ви лишаєтеся поруч, тож тримайте захист",
+      "Грайте Snicker-Snack у ВЕЛИКІЙ формі проти повної руки, прибирайте карту, найважливішу для вашого наступного ходу, і пам'ятайте, що лишилося, плануючи Feint",
+      "Тримайте Feint переважно для захисту в МАЛЕНЬКІЙ формі; для шкоди в Аліси є кращі карти",
+      "Бережіть Mad as a Hatter та I'm Late, I'm Late для захисту в МАЛЕНЬКІЙ формі: вони готують наступну ВЕЛИКУ атаку Аліси, а I'm Late, I'm Late — головний спосіб наблизитися до стрільців",
+      "Looking Glass найкраща як захист у МАЛЕНЬКІЙ формі після отриманої шкоди; зазвичай обирайте лікування й добір, але рух — коли він дозволяє наздогнати майже переможеного суперника, що тікає",
+      "Рахуйте скасування суперника, щоб відновлення не трималося лише на Looking Glass",
+      "Manxome Foe змушує скинути карту, якщо ефект спрацював, тож втрата Looking Glass чи унікальної атаки — реальна ціна; бережіть її для ймовірного добивання або проти дуже сильної атаки",
+      "Атакуйте Momentous Shift у ВЕЛИКІЙ формі після маневру, але лише якщо решта руки ще може захищатися",
+      "Бережіть Skirmish для захисту Бармаглота, поки його атаки ще лишаються в колоді",
+      "Jaws That Bite грайте проти натовпу помічників, а Claws That Catch бережіть для героя; якщо в суперника є скасування, спершу підставте Regroup як приманку, коли Бармаглот переживе відповідь",
+      "Тримайте Бармаглота поруч з Алісою, але поза зайвими боями, і оточуйте рухливого суперника обома бійцями, а не женіться за ним самою Алісою",
+      "Коли рука закінчується і потрібен інший розмір, зіграйте Drink Me, щоб відновитися, перш ніж знову йти в атаку"
+    ]
+  },
+  "matchups": {}
+}

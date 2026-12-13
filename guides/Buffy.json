@@ -1,0 +1,78 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    { "image": "cartwheel_kick.webp" },
+    { "image": "mr_pointy.webp" },
+    { "image": "slayers_strength.webp" },
+    { "image": "right_hand_man.webp" }
+  ],
+  "style": {
+    "en": "Counterattack / Mobile / Choice of sidekick",
+    "ua": "Контратака / Мобільність / Вибір помічника"
+  },
+  "features": {
+    "en": [
+      "Makes the opponent spend actions reaching her, then punishes the approach with a counterattack and slips away again",
+      "Can move through spaces with opposing fighters, even when moved by effects",
+      "Choose your sidekick: Giles helps assemble and plan the exchange, Xander adds early attacking pressure",
+      "Cartwheel Kick, Mr. Pointy and Slayer's Strength form a strong counterattack sequence",
+      "Lots of movement effects let her pick where each fight ends"
+    ],
+    "ua": [
+      "Змушує суперника витрачати дії на наближення, а потім карає за це контратакою і знову відходить",
+      "Може проходити крізь клітинки з бійцями суперника, навіть коли її переміщують ефекти",
+      "Вибір помічника: Джайлз допомагає зібрати руку і спланувати обмін, Ксандер додає ранній тиск",
+      "Cartwheel Kick, Mr. Pointy і Slayer's Strength утворюють сильну зв'язку для контратаки",
+      "Багато ефектів руху дозволяють обирати, де закінчиться кожен бій"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Frequent cancels of after-combat effects take away her escape",
+      "Staying adjacent lets opponents skip the approach and burns through her limited health",
+      "Ranged opponents can punish the invitation to approach",
+      "Losing Giles before his schemes are used wastes the reason you picked him",
+      "Daring Strike costs extra health when it fails"
+    ],
+    "ua": [
+      "Часті скасування ефектів після бою позбавляють її шляху до відступу",
+      "Якщо лишатися поруч із суперником, йому не треба наближатися, а її невелике здоров'я швидко тане",
+      "Стрільці можуть покарати за запрошення підійти",
+      "Втрата Джайлза до того, як зіграно його схеми, нівелює причину його вибору",
+      "Daring Strike забирає додаткове здоров'я, якщо атака невдала"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Pick Giles to prepare with Training and Insight, or Xander when you want extra attacks and can fight with Buffy beside him",
+      "Hold Cartwheel Kick for the opponent's second-action attack and plan the landing so you can attack next turn without approaching first",
+      "Count ranged reach as well as movement before inviting the opponent to approach",
+      "Save Mr. Pointy for the opening attack after Cartwheel Kick; it is the best lead when the opponent might defend with Feint",
+      "Finish with Slayer's Strength and choose the separation with the opponent's next turn in mind; with only one good attack, lead with it and maneuver away",
+      "Do not rely on an unprotected Slayer's Strength as your only exit against decks with many cancels",
+      "Use Insight and Training while preparing Buffy's engagement, and keep Giles alive until his schemes are spent",
+      "With Xander, play Right-hand Man early as soon as you can set up the fight; do not save it for a late game that may never come",
+      "Attack with Xander's Military Knowledge for extra pressure; it does not replace Giles's card access",
+      "Attack with Daring Strike only when you expect to win",
+      "Use Swift Strike when the attack can also set up separation, and plan Buffy's route through enemy fighters",
+      "Play Rapid Recovery after taking damage, but do not treat the healing as permission to stay adjacent",
+      "Keep Feint for exchanges where the opponent's effect really matters"
+    ],
+    "ua": [
+      "Обирайте Джайлза, щоб готуватися через Training та Insight, або Ксандера, коли потрібні додаткові атаки і можна битися поруч із ним",
+      "Тримайте Cartwheel Kick проти атаки суперника другою дією і плануйте приземлення так, щоб наступного ходу атакувати без наближення",
+      "Перш ніж запрошувати суперника підійти, рахуйте не лише його рух, а й дальність атак",
+      "Бережіть Mr. Pointy для першої атаки після Cartwheel Kick; це найкращий початок, коли суперник може захиститися Feint",
+      "Добивайте Slayer's Strength і обирайте відступ з думкою про наступний хід суперника; якщо хороша атака лише одна, починайте з неї і маневруйте геть",
+      "Не покладайтеся на незахищену Slayer's Strength як єдиний вихід проти колод з багатьма скасуваннями",
+      "Грайте Insight і Training під час підготовки бою Баффі і бережіть Джайлза, поки його схеми не зіграні",
+      "З Ксандером грайте Right-hand Man рано, щойно можете організувати бій; не бережіть її для пізньої гри, до якої можна не дожити",
+      "Атакуйте Military Knowledge Ксандера для додаткового тиску; вона не замінює доступ до карт від Джайлза",
+      "Атакуйте Daring Strike лише тоді, коли очікуєте перемогти",
+      "Використовуйте Swift Strike, коли атака ще й готує відступ, і плануйте маршрут Баффі крізь бійців суперника",
+      "Грайте Rapid Recovery після отриманої шкоди, але не сприймайте лікування як дозвіл лишатися поруч",
+      "Бережіть Feint для обмінів, де ефект суперника справді важливий"
+    ]
+  },
+  "matchups": {}
+}

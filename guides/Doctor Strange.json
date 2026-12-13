@@ -1,0 +1,78 @@
+{
+  "complexity": 4.5,
+  "keyCards": [
+    { "image": "the_rings_of_raggadorr.webp" },
+    { "image": "cloak_of_levitation.webp" },
+    { "image": "no_really_im_a_doctor.webp" },
+    { "image": "bolts_of_balthakk.webp" }
+  ],
+  "style": {
+    "en": "Ranged / Attrition / Card recursion",
+    "ua": "Дальній бій / Виснаження / Повернення карт"
+  },
+  "features": {
+    "en": [
+      "A ranged attrition fighter who makes opponents spend resources reaching him",
+      "After each combat he may take 1 damage to put his played card on the bottom of the deck and draw, so he keeps reusing his best cards",
+      "The Rings of Raggadorr and Cloak of Levitation form the core of a long, grinding game",
+      "No Really, I'm a Doctor and Eye of Agamotto let him spend quiet turns without eating his deck",
+      "Bolts of Balthakk and Seven Suns of Cinnibus can chain into a finishing turn against a depleted hand"
+    ],
+    "ua": [
+      "Боєць на виснаження з дальньою атакою, який змушує суперника витрачати ресурси, щоб до нього дістатися",
+      "Після кожного бою може отримати 1 шкоди, щоб покласти зіграну карту під низ колоди і добрати, тож постійно використовує найкращі карти знову",
+      "The Rings of Raggadorr і Cloak of Levitation — основа довгої виснажливої гри",
+      "No Really, I'm a Doctor і Eye of Agamotto дозволяють проводити тихі ходи, не з'їдаючи колоду",
+      "Bolts of Balthakk і Seven Suns of Cinnibus можуть скластися в хід добивання проти порожньої руки"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Pressure stacks with his self-damage: repeated attacks force expensive replacement defenses",
+      "Protecting Wong eats cards that cannot be recycled",
+      "Blind boosts can throw away the healing cards his long game needs",
+      "Offensive cancels punish Cloak of Levitation and deny The Rings of Raggadorr's healing",
+      "Very hard to play: you must manage health, deck order and recursion every turn"
+    ],
+    "ua": [
+      "Тиск складається з його шкодою по собі: повторні атаки змушують платити за дорогі нові захисти",
+      "Захист Вонга з'їдає карти, які не можна повернути",
+      "Сліпі бусти можуть викинути лікувальні карти, потрібні для довгої гри",
+      "Атакувальні скасування карають Cloak of Levitation і позбавляють лікування від The Rings of Raggadorr",
+      "Дуже складний у грі: щоходу треба керувати здоров'ям, порядком колоди і поверненням карт"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who must boost to chase you, aim for exhaustion: build around Cloak of Levitation and The Rings of Raggadorr and pass with No Really, I'm a Doctor and Eye of Agamotto",
+      "When the opponent lacks defenses, prepare Bolts of Balthakk with No Really, I'm a Doctor, chain into Seven Suns of Cinnibus and land The Rings of Raggadorr after their blocks run out",
+      "Attack exposed low-health sidekicks with The Rings of Raggadorr, keep Wong adjacent so both heal, and return it almost every time",
+      "Hold Cloak of Levitation for melee pressure: defend, then attack and retreat next turn so the opponent has to approach again",
+      "In an exhaustion game, play No Really, I'm a Doctor first and maneuver second to recover the reserved card",
+      "Use Eye of Agamotto when your hand is depleted or you urgently need a different defense",
+      "Hold Bolts of Balthakk for a depleted opposing hand rather than gambling your best cards early",
+      "Keep Seven Suns of Cinnibus as a flexible defense with zero or one boost; two boosts only when desperate",
+      "Attack with The Winds of Watoomb to escape an impending double attack, but hold it if The Mists of Munnopor has buried an important opposing card",
+      "Keep The Mists of Munnopor for a read on a dangerous attack, not as your default defense",
+      "Save Feint for attacks whose effects do the real work",
+      "Use Master of Kamar-Taj early while Wong stays beside Doctor Strange",
+      "Use Steadfast Disciple to defend Wong against an adjacent attacker, but do not spend your whole hand keeping Wong alive"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, яким доводиться бустити рух, щоб вас наздогнати, грайте на виснаження: будуйте гру навколо Cloak of Levitation і The Rings of Raggadorr, а пасуйте через No Really, I'm a Doctor та Eye of Agamotto",
+      "Коли в суперника бракує захистів, готуйте Bolts of Balthakk через No Really, I'm a Doctor, продовжуйте Seven Suns of Cinnibus і добивайте The Rings of Raggadorr, коли захисти закінчаться",
+      "Атакуйте The Rings of Raggadorr відкритих помічників з малим здоров'ям, тримайте Вонга поруч, щоб лікувалися обидва, і повертайте карту майже щоразу",
+      "Тримайте Cloak of Levitation проти тиску в ближньому бою: захистіться, а наступного ходу атакуйте і відступіть, щоб суперник знову мусив підходити",
+      "У грі на виснаження грайте No Really, I'm a Doctor першою дією, а маневр — другою, щоб повернути відкладену карту",
+      "Грайте Eye of Agamotto, коли рука порожня або терміново потрібен інший захист",
+      "Бережіть Bolts of Balthakk для порожньої руки суперника, а не ризикуйте найкращими картами на початку",
+      "Тримайте Seven Suns of Cinnibus як гнучкий захист без бусту або з одним бустом; два бусти — лише в безвиході",
+      "Атакуйте The Winds of Watoomb, щоб уникнути подвійної атаки, але тримайте її, якщо The Mists of Munnopor закопала важливу карту суперника",
+      "Тримайте The Mists of Munnopor, коли передбачаєте небезпечну атаку, а не як звичайний захист",
+      "Бережіть Feint для атак, де головну роботу роблять ефекти",
+      "Грайте Master of Kamar-Taj рано, поки Вонг стоїть поруч із Доктором Стренджем",
+      "Використовуйте Steadfast Disciple, щоб захистити Вонга від суперника поруч, але не витрачайте всю руку на його порятунок"
+    ]
+  },
+  "matchups": {}
+}

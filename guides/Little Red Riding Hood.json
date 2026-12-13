@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "what_large_hands_you_have.webp"
+    },
+    {
+      "image": "once_upon_a_time.webp"
+    },
+    {
+      "image": "a_grimm_tale.webp"
+    },
+    {
+      "image": "never_leave_the_path.webp"
+    }
+  ],
+  "style": {
+    "en": "Effects / Basket symbols / Healing",
+    "ua": "Ефекти / Символи кошика / Лікування"
+  },
+  "features": {
+    "en": [
+      "Card effects resolve only when their symbol matches the item in Little Red's basket, so planning the next symbol is the core of her game",
+      "Makes the opponent pay both for attacking and for defending",
+      "The Huntsman is a sturdy ranged sidekick who can heal her with A Grimm Tale or pressure up close",
+      "What Large Hands You Have can loop itself to keep attacking without spending cards",
+      "Once Upon a Time and Never Leave the Path deal damage through strong blocks"
+    ],
+    "ua": [
+      "Ефекти карт спрацьовують лише тоді, коли їхній символ збігається з предметом у кошику Червоної Шапочки, тож планування наступного символу — основа її гри",
+      "Змушує суперника платити і за атаку, і за захист",
+      "Мисливець — міцний помічник дальнього бою, який може лікувати її через A Grimm Tale або тиснути зблизька",
+      "What Large Hands You Have може повертати саму себе, щоб атакувати без витрати карт",
+      "Once Upon a Time і Never Leave the Path завдають шкоди крізь сильні захисти"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Frequent cancels dismantle prepared effects",
+      "A random discard can change the basket symbol you were relying on",
+      "Losing the Huntsman early loses her healing",
+      "Drawing too much leads to exhaustion",
+      "Hard to play: you must plan symbols a turn ahead"
+    ],
+    "ua": [
+      "Часті скасування руйнують підготовлені ефекти",
+      "Випадкове скидання може змінити символ у кошику, на який ви розраховували",
+      "Рання втрата Мисливця позбавляє її лікування",
+      "Надмірний добір веде до виснаження",
+      "Складна в грі: символи треба планувати на хід наперед"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Before boosting a maneuver, choose the effect you want next and discard its matching symbol",
+      "Against strong blocks, attack with Once Upon a Time with knives showing and Never Leave the Path into multiple targets, and punish big printed attacks with What a Terrible Big Mouth You Have",
+      "When the Huntsman can survive, let Red take early hits and heal later with A Grimm Tale, retrieving it with What Large Hands You Have",
+      "Loop What Large Hands You Have to force the opponent to spend defenses or take chip damage",
+      "Defend the Huntsman with Stones in the Belly when knives are showing",
+      "Use What's That In My Basket? to fix an awkward symbol sequence instead of waiting for a perfect turn",
+      "Keep the second What Big Eyes You Have late so its threat stays credible",
+      "Keep the Huntsman near Red and away from enemies if you want his healing",
+      "Attack with Long Have I Sought You when the Huntsman's damage can end the game sooner than healing matters",
+      "Use the knives copy of Into the Woods to set up an attack, the pelt copy to retreat and rebuild",
+      "Check the basket again after any forced discard before your next play"
+    ],
+    "ua": [
+      "Перед бустом маневру оберіть, який ефект потрібен далі, і скиньте карту з відповідним символом",
+      "Проти сильних захистів атакуйте Once Upon a Time з ножами в кошику і Never Leave the Path по кількох цілях, а великі друковані атаки карайте What a Terrible Big Mouth You Have",
+      "Коли Мисливець може вижити, дозвольте Шапочці приймати ранні удари і лікуйтеся пізніше через A Grimm Tale, повертаючи її What Large Hands You Have",
+      "Повертайте What Large Hands You Have, щоб змусити суперника витрачати захисти або приймати дрібну шкоду",
+      "Захищайте Мисливця Stones in the Belly, коли в кошику ножі",
+      "Використовуйте What's That In My Basket?, щоб виправити незручну послідовність символів, а не чекати ідеального ходу",
+      "Тримайте другу What Big Eyes You Have на пізню гру, щоб її загроза лишалася реальною",
+      "Тримайте Мисливця біля Шапочки і подалі від суперників, якщо хочете його лікування",
+      "Атакуйте Long Have I Sought You, коли шкода Мисливця може завершити гру раніше, ніж знадобиться лікування",
+      "Використовуйте Into the Woods з ножем, щоб підготувати атаку, а з хутром — щоб відступити й відновитися",
+      "Після будь-якого примусового скидання знову перевірте кошик перед наступним ходом"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,78 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    { "image": "alpine_fortress.webp" },
+    { "image": "super_strength.webp" },
+    { "image": "like_a_flash_of_golden_light.webp" },
+    { "image": "arrive_just_in_time.webp" }
+  ],
+  "style": {
+    "en": "Counterattack / Keepaway / Exhaustion",
+    "ua": "Контратака / Тримання дистанції / Виснаження"
+  },
+  "features": {
+    "en": [
+      "A melee fighter who makes opponents pay to approach, then punishes their arrival",
+      "Gets +2 to his attacks if he has not taken a Maneuver action this turn",
+      "Alpine Fortress and Arrive Just in Time move him without losing that bonus",
+      "Like a Flash of Golden Light lets him hit and retreat far away",
+      "Can also win on exhaustion by making the opponent spend boosts chasing him"
+    ],
+    "ua": [
+      "Боєць ближнього бою, який змушує суперника платити за наближення, а потім карає за прихід",
+      "Отримує +2 до атак, якщо в цьому ході не робив дію маневру",
+      "Alpine Fortress і Arrive Just in Time переміщують його без втрати цього бонусу",
+      "Like a Flash of Golden Light дозволяє вдарити і відступити далеко",
+      "Може перемогти і на виснаженні, змушуючи суперника витрачати бусти на погоню"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Fast attackers with draw and extra actions can drain his defenses and counterattack at once",
+      "Effect damage gets through He Laughs at Your Feebleness",
+      "A premature Terrifying Roar shuts off his own escapes against repeated attacks",
+      "Value reduction or effects that ignore attack value undermine Super Strength",
+      "The Alpine Fortress loop still eats his deck"
+    ],
+    "ua": [
+      "Швидкі суперники з добором і додатковими діями можуть виснажити його захисти й одразу контратакувати",
+      "Шкода від ефектів проходить крізь He Laughs at Your Feebleness",
+      "Передчасний Terrifying Roar відрізає йому власні втечі проти повторних атак",
+      "Зменшення значення або ефекти, що ігнорують значення атаки, послаблюють Super Strength",
+      "Цикл Alpine Fortress усе одно з'їдає колоду"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who must come to you, punish the approach: set up Super Strength and Like a Flash of Golden Light with Alpine Fortress",
+      "When you lead on exhaustion, make pursuit expensive: trade spare cards for distance, recycle Alpine Fortress and recover Arrive Just in Time for the finish",
+      "Play Alpine Fortress before attacking to close distance without losing the bonus; first recover Skirmish, later loop Alpine Fortress",
+      "Attack with Like a Flash of Golden Light after leaving your starting zones, then retreat far enough that chasing needs a boost",
+      "Keep Skirmish for defense when you need to disengage",
+      "Attack with Vaporizing Eyebeams when the opponent's hand is low",
+      "Save Super Strength to punish an opponent who finishes adjacent",
+      "Defend with Terrifying Roar against movement that would break adjacency, but only when you plan to stay",
+      "Use Imposing Presence against effect-driven attacks and He Laughs at Your Feebleness against big raw values",
+      "Use Arrive Just in Time to start a boosted attack, or to escape when you already win by avoiding contact",
+      "Attack with Insight of the Ancients only when you can spare the defense",
+      "Keep A Punch to Shake the Earth against clustered 1-health sidekicks; otherwise it is boost fodder",
+      "Usually discard Sight Beyond Sight while retreating, or keep it as a fallback block"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, яким треба підходити, карайте за наближення: готуйте Super Strength і Like a Flash of Golden Light через Alpine Fortress",
+      "Коли ви попереду на виснаженні, робіть погоню дорогою: обмінюйте зайві карти на дистанцію, повертайте Alpine Fortress і забирайте Arrive Just in Time для фіналу",
+      "Грайте Alpine Fortress перед атакою, щоб скоротити дистанцію без втрати бонусу; спершу повертайте Skirmish, пізніше — саму Alpine Fortress",
+      "Атакуйте Like a Flash of Golden Light після виходу зі стартових зон і відступайте так далеко, щоб погоня вимагала бусту",
+      "Тримайте Skirmish для захисту, коли треба розірвати контакт",
+      "Атакуйте Vaporizing Eyebeams, коли в суперника мала рука",
+      "Бережіть Super Strength, щоб покарати суперника, який закінчив хід поруч",
+      "Захищайтеся Terrifying Roar від руху, що розірвав би контакт, але лише якщо плануєте лишитися поруч",
+      "Використовуйте Imposing Presence проти атак на ефектах, а He Laughs at Your Feebleness — проти великих значень",
+      "Використовуйте Arrive Just in Time, щоб почати атаку з бонусом, або щоб утекти, коли ви вже виграєте без контакту",
+      "Атакуйте Insight of the Ancients лише тоді, коли можете дозволити собі втратити захист",
+      "Бережіть A Punch to Shake the Earth проти скупчення помічників з 1 здоров'ям; інакше це карта для бусту",
+      "Зазвичай скидайте Sight Beyond Sight під час відступу або тримайте її як запасний захист"
+    ]
+  },
+  "matchups": {}
+}

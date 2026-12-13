@@ -1,0 +1,69 @@
+{
+  "complexity": 2.5,
+  "keyCards": [],
+  "style": {
+    "en": "Relentless attacker / Large fighter / Race",
+    "ua": "Безупинний натиск / Великий боєць / Гонка"
+  },
+  "features": {
+    "en": [
+      "A relentless attacker racing her own exhaustion and self-damage",
+      "A large fighter: occupies two spaces and attacks up to 2 spaces away, even over other fighters",
+      "Draws a card at the end of every turn",
+      "When Dinosaurs Ruled the Earth keeps attacks going after winning combat",
+      "Terrifying Roar holds a retreating opponent in place for a double attack"
+    ],
+    "ua": [
+      "Безупинна атакувальниця, що мчить наввипередки з власним виснаженням і шкодою по собі",
+      "Великий боєць: займає дві клітинки і атакує на 2 клітинки, навіть через інших бійців",
+      "Добирає карту наприкінці кожного ходу",
+      "When Dinosaurs Ruled the Earth продовжує атаки після виграного бою",
+      "Terrifying Roar утримує суперника, що тікає, для подвійної атаки"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Keep-away opponents burn her deck through chases",
+      "Self-damage cards wear her health down fast",
+      "A thin hand after overextending invites a counter-burst",
+      "Healing opponents make small hits poor trades",
+      "Few dependable defenses"
+    ],
+    "ua": [
+      "Суперники, що тримають дистанцію, спалюють її колоду погонями",
+      "Карти зі шкодою по собі швидко знімають її здоров'я",
+      "Тонка рука після надмірного натиску провокує контрсплеск",
+      "Проти суперників з лікуванням дрібні удари — поганий обмін",
+      "Мало надійних захистів"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against evasive or ranged heroes, spend Reckless Lunge on movement and use Closer Than She Appears to keep double attacks; keep hitting the hero rather than the whole screen",
+      "Against melee opponents, attack from two spaces away, hold them with Terrifying Roar and extend pressure with When Dinosaurs Ruled the Earth",
+      "Lead with When Dinosaurs Ruled the Earth when you can win combat and keep attacking; decide on a boost after seeing the defense",
+      "Hold Reckless Lunge for chasing; it is also the premium combat boost",
+      "Defend with Terrifying Roar against a first-action attack when the opponent plans to retreat",
+      "Keep Thrash for clusters of 1-health sidekicks",
+      "Mix Commanding Impact into attacks against cancel-heavy decks",
+      "Attack with 15,000 Pounds of Muscle into big defensive values",
+      "Play Ripples in the Water before attacking to strip their best defense",
+      "Recover the right answer with 65 Million Years of Gut Instinct later in the game",
+      "Keep Thrash or Terrifying Roar for defense instead of spending every versatile card on attacks"
+    ],
+    "ua": [
+      "Проти невловимих героїв або стрільців витрачайте Reckless Lunge на рух і використовуйте Closer Than She Appears, щоб зберегти подвійні атаки; бийте героя, а не всю ширму",
+      "Проти бійців ближнього бою атакуйте з відстані двох клітинок, утримуйте їх Terrifying Roar і продовжуйте тиск When Dinosaurs Ruled the Earth",
+      "Починайте з When Dinosaurs Ruled the Earth, коли можете виграти бій і атакувати далі; про буст вирішуйте, побачивши захист",
+      "Тримайте Reckless Lunge для погоні; це також найкращий буст у бою",
+      "Захищайтеся Terrifying Roar від атаки першою дією, коли суперник планує відступити",
+      "Тримайте Thrash проти скупчення помічників з 1 здоров'ям",
+      "Додавайте Commanding Impact до атак проти колод з багатьма скасуваннями",
+      "Атакуйте 15,000 Pounds of Muscle проти захистів із великим значенням",
+      "Грайте Ripples in the Water перед атакою, щоб вибити найкращий захист",
+      "Повертайте потрібну відповідь через 65 Million Years of Gut Instinct пізніше в грі",
+      "Лишайте Thrash або Terrifying Roar для захисту, а не витрачайте всі універсальні карти на атаки"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,78 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "helpful_assistant.webp" },
+    { "image": "energizing_spray.webp" },
+    { "image": "insightful_deduction.webp" },
+    { "image": "ace_fighter.webp" }
+  ],
+  "style": {
+    "en": "Defensive value / Gadgets / Exhaustion",
+    "ua": "Оборона на цінності / Гаджети / Виснаження"
+  },
+  "features": {
+    "en": [
+      "A defensive value fighter whose endurance depends on keeping Daisy alive",
+      "Activates one gadget each turn: Hypnoray Blaster boosts weak attacks with the top card of the opponent's deck, Ultrabiotic Tonic heals after winning combat",
+      "Helpful Assistant returns key cards and extends her deck for the exhaustion game",
+      "Energizing Spray into Ace Fighter gives a burst turn when waiting is bad",
+      "Insightful Deduction arranges the opponent's deck to set up her attacks"
+    ],
+    "ua": [
+      "Оборонна бійчиня на цінності, чия витривалість залежить від того, чи жива Дейзі",
+      "Щоходу вмикає один гаджет: Hypnoray Blaster посилює слабкі атаки верхньою картою колоди суперника, Ultrabiotic Tonic лікує після виграного бою",
+      "Helpful Assistant повертає ключові карти і подовжує колоду для гри на виснаження",
+      "Energizing Spray разом з Ace Fighter дають хід-сплеск, коли чекати невигідно",
+      "Insightful Deduction упорядковує колоду суперника під її атаки"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Jill has low health and relies on Daisy staying alive",
+      "Daisy cannot cancel, so opponents target her with decisive effects",
+      "Predictable Battle of Wits attacks run into Feint",
+      "Switching to Ultrabiotic Tonic too early removes Jill's cancel threat",
+      "Hard to play: deck arrangement and gadget timing take practice"
+    ],
+    "ua": [
+      "У Джилл мало здоров'я, і вона залежить від виживання Дейзі",
+      "Дейзі не може скасовувати, тож суперники б'ють її вирішальними ефектами",
+      "Передбачувані атаки Battle of Wits натрапляють на Feint",
+      "Занадто раннє перемикання на Ultrabiotic Tonic прибирає загрозу скасування від Джилл",
+      "Складна в грі: упорядкування колоди і момент для гаджетів потребують практики"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "If Daisy can survive both Helpful Assistant plays and you win the deck race, outlast the opponent while still pressuring with Laser Pen and Battle of Wits",
+      "Against better exhaustion decks or when Daisy will not last, go for a burst: Energizing Spray into Energizing Spray, then Ace Fighter into Ace Fighter",
+      "Play Helpful Assistant before Daisy dies, returning Battle of Wits, Hypnotist or Utility Belt",
+      "Hold Ace Fighter for defense when keeping Daisy alive enables Helpful Assistant",
+      "Use Energizing Spray for a brief attack and retreat, or as the start of a burst",
+      "Attack with Battle of Wits under Hypnoray Blaster, setting up the top card with Insightful Deduction",
+      "Use Insightful Deduction early on defense; arrange a high boost for Caught Red-Handed or a low one for Battle of Wits",
+      "Keep Hypnotist against important attack effects, and keep Hypnoray Blaster active while you need that threat",
+      "Save Indestructible Cloth for effect damage, especially at Daisy, and Stasis Diffuser for attacks built on value increases",
+      "Defend with Gyroscopic Jetpack against the first melee attack of a turn or when pinned",
+      "Under hand pressure, take the draw from Utility Belt rather than the healing",
+      "Attack with Laser Pen under Hypnoray Blaster, or use it to remove a 1-health blocker",
+      "Usually defend Daisy with Sisters in Arms, and discard it first when forced"
+    ],
+    "ua": [
+      "Якщо Дейзі переживе обидва розіграші Helpful Assistant, а ви виграєте гонку колод, пересиджуйте суперника, продовжуючи тиснути Laser Pen і Battle of Wits",
+      "Проти сильніших колод на виснаження або коли Дейзі довго не протримається, йдіть у сплеск: Energizing Spray, ще одна Energizing Spray, потім Ace Fighter і ще одна Ace Fighter",
+      "Грайте Helpful Assistant до загибелі Дейзі, повертаючи Battle of Wits, Hypnotist або Utility Belt",
+      "Тримайте Ace Fighter для захисту, коли порятунок Дейзі відкриває Helpful Assistant",
+      "Використовуйте Energizing Spray для короткої атаки з відступом або як початок сплеску",
+      "Атакуйте Battle of Wits під Hypnoray Blaster, готуючи верхню карту через Insightful Deduction",
+      "Грайте Insightful Deduction рано в захисті; кладіть високий буст для Caught Red-Handed або низький для Battle of Wits",
+      "Тримайте Hypnotist проти важливих ефектів атак і не вимикайте Hypnoray Blaster, поки потрібна ця загроза",
+      "Бережіть Indestructible Cloth проти шкоди від ефектів, особливо по Дейзі, а Stasis Diffuser — проти атак зі збільшенням значення",
+      "Захищайтеся Gyroscopic Jetpack від першої атаки ближнього бою за хід або коли вас затиснули",
+      "Під тиском на руку беріть з Utility Belt добір, а не лікування",
+      "Атакуйте Laser Pen під Hypnoray Blaster або використовуйте її, щоб прибрати блокувальника з 1 здоров'ям",
+      "Зазвичай захищайте Дейзі картою Sisters in Arms і скидайте її першою, коли доводиться"
+    ]
+  },
+  "matchups": {}
+}

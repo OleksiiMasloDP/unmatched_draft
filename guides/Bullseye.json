@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "i_never_miss.webp" },
+    { "image": "worlds_greatest_assassin.webp" },
+    { "image": "study_the_target.webp" },
+    { "image": "tactical_retreat.webp" }
+  ],
+  "style": {
+    "en": "Ranged aggro / Combo / Hit and run",
+    "ua": "Агро на відстані / Комбо / Удар і відхід"
+  },
+  "features": {
+    "en": [
+      "A fragile ranged aggressor who wins by forcing more attacks than the opponent's defenses can handle",
+      "Can attack from up to 5 spaces away, ignoring zones",
+      "Many cards trigger on a won combat, so a first win opens a powerful payoff attack",
+      "Study The Target refills the hand in the middle of an attack sequence",
+      "Tactical Retreat and Master Strategist escape repeat attacks while keeping the target in range"
+    ],
+    "ua": [
+      "Крихкий агресор на відстані, який перемагає, змушуючи суперника відбивати більше атак, ніж витримують його захисти",
+      "Може атакувати з відстані до 5 клітинок, ігноруючи зони",
+      "Багато карт спрацьовують після виграного бою, тож перша перемога відкриває сильну фінальну атаку",
+      "Study The Target поповнює руку посеред ланцюжка атак",
+      "Tactical Retreat і Master Strategist допомагають утекти від повторних атак, не втрачаючи ціль з поля зору"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "A cancelled opening attack strands the whole payoff",
+      "Close pressure quickly eats his low health",
+      "Constant shooting empties his own hand",
+      "Feint and effects that fix attacks at printed value punish the big finishers",
+      "Effect-heavy opponents win long exchanges because he has few cancels"
+    ],
+    "ua": [
+      "Скасована перша атака зриває весь подальший ланцюжок",
+      "Тиск зблизька швидко з'їдає його невелике здоров'я",
+      "Постійна стрільба спустошує його власну руку",
+      "Feint і ефекти, що фіксують друковане значення атаки, карають великі добивання",
+      "Суперники на ефектах виграють довгі обміни, бо скасувань у нього мало"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against slow melee fighters, make them approach while you attack twice; set up a shooting position and escape with Tactical Retreat or Master Strategist",
+      "When their defenses run low, start with I Never Miss or Arrogant But Effective, refill with Study The Target, then play For My Next Trick before your finisher",
+      "Lead with I Never Miss when you suspect a Feint and have a payoff waiting; boost it only when winning unlocks a worthwhile follow-up",
+      "Hold Study The Target for a combat win and play it between your opener and finisher; spend your hand down first",
+      "Open with Arrogant But Effective against high-value defenses when the opponent cannot cancel it",
+      "Hold World's Greatest Assassin until an earlier win lets you punish big value defenses",
+      "Save I'm Better And I'll Prove It for the attack after your first win; if the opener fails, rebuild instead of forcing it",
+      "Insert For My Next Trick after an opening win to bait a high-value block onto the weaker attack",
+      "Open with I Planned To Be Here from an established shooting position when you expect a value defense rather than Feint",
+      "Save Tactical Retreat for the first attack of a possible double attack or for escaping a pin",
+      "Keep Master Strategist for pins and repeat attacks, and check that the destination still covers your target",
+      "Use Ricochet against important 1-health sidekicks in the hero's zone",
+      "Right Between The Eyes is a block or a boost for I Never Miss; the risky discard line only works when you can afford the damage",
+      "Keep Feint for game-swinging effects; use your escapes against ordinary repeat attacks",
+      "When your hand runs dry, double maneuver to rebuild and come back with a full sequence"
+    ],
+    "ua": [
+      "Проти повільних бійців ближнього бою змушуйте їх наближатися, поки ви атакуєте двічі; займіть позицію для стрільби і тікайте через Tactical Retreat або Master Strategist",
+      "Коли захисти суперника закінчуються, починайте з I Never Miss або Arrogant But Effective, поповнюйте руку Study The Target і грайте For My Next Trick перед добиванням",
+      "Починайте з I Never Miss, коли підозрюєте Feint і маєте готове продовження; бустіть її лише тоді, коли перемога відкриває варте продовження",
+      "Тримайте Study The Target для виграного бою і грайте її між першою атакою і добиванням; спершу витратьте руку",
+      "Відкривайтеся Arrogant But Effective проти захистів з високим значенням, коли суперник не може її скасувати",
+      "Тримайте World's Greatest Assassin, поки попередня перемога не дозволить покарати великі захисти",
+      "Бережіть I'm Better And I'll Prove It для атаки після першої перемоги; якщо перша атака не вдалася, відновлюйтеся, а не форсуйте",
+      "Вставляйте For My Next Trick після першої перемоги, щоб виманити сильний захист на слабшу атаку",
+      "Починайте з I Planned To Be Here зі зручної позиції для стрільби, коли чекаєте захист на значенні, а не Feint",
+      "Бережіть Tactical Retreat проти першої атаки з можливих двох або для виходу із затискання",
+      "Тримайте Master Strategist проти затискань і повторних атак і перевіряйте, що з нової позиції ціль усе ще в зоні ураження",
+      "Використовуйте Ricochet проти важливих помічників з 1 здоров'ям у зоні героя",
+      "Right Between The Eyes — це захист або буст для I Never Miss; ризикована лінія зі скиданням працює лише тоді, коли ви можете дозволити собі шкоду",
+      "Бережіть Feint для ефектів, що вирішують гру; проти звичайних повторних атак використовуйте втечі",
+      "Коли рука порожніє, зробіть подвійний маневр, щоб відновитися, і поверніться з повним ланцюжком"
+    ]
+  },
+  "matchups": {}
+}

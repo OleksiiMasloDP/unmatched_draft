@@ -1,0 +1,82 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    {
+      "image": "second_shot.webp"
+    },
+    {
+      "image": "gaze_of_stone.webp"
+    },
+    {
+      "image": "hiss_and_slither.webp"
+    },
+    {
+      "image": "clutching_claws.webp"
+    }
+  ],
+  "style": {
+    "en": "Ranged control / Screen / Hand pressure",
+    "ua": "Контроль на відстані / Ширма / Тиск на руку"
+  },
+  "features": {
+    "en": [
+      "A ranged control fighter who makes opponents spend actions reaching her and cards surviving her",
+      "At the start of each turn she can deal 1 damage to an opposing fighter in her zone",
+      "Three Harpies form a screen across chokepoints",
+      "Second Shot boosted with extra cards is her main damage, and Gaze of Stone is a deadly threat",
+      "Hiss and Slither and Clutching Claws strip the opponent's hand"
+    ],
+    "ua": [
+      "Бійчиня контролю на відстані, яка змушує суперників витрачати дії на наближення і карти на виживання",
+      "На початку кожного ходу може завдати 1 шкоди бійцю суперника у своїй зоні",
+      "Три Гарпії утворюють ширму на вузьких проходах",
+      "Second Shot з бустом — її головна шкода, а Gaze of Stone — смертельна загроза",
+      "Hiss and Slither і Clutching Claws вибивають карти з руки суперника"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Direct and area damage can kill the Harpies before their cards are used",
+      "Heavy hitters who reach her repeatedly can win the damage race",
+      "Mobile opponents give her fewer openings",
+      "Opponents who refuse to chase deny her zone damage",
+      "Feint spoils boosted Second Shot"
+    ],
+    "ua": [
+      "Пряма шкода і шкода по площі можуть убити Гарпій раніше, ніж їхні карти будуть зіграні",
+      "Сильні бійці, що раз за разом до неї добираються, можуть виграти гонку шкоди",
+      "Мобільні суперники дають їй менше можливостей",
+      "Суперники, які не женуться, позбавляють її шкоди в зоні",
+      "Feint псує посилену Second Shot"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against slow melee fighters, set Harpies across chokepoints from a multizone position and carry the damage with Second Shot",
+      "When their hand thins, use Regroup to consume defenses and Clutching Claws to strip cards, counting defenses before Gaze of Stone",
+      "Look at the revealed defense before deciding whether to boost Second Shot",
+      "Hold Gaze of Stone as a threat; if they keep defending, use it as fuel for Second Shot",
+      "Keep Hiss and Slither for Medusa when opponents finally reach her, and exploit the discard next turn",
+      "Defend with Clutching Claws when the opponent works through your screen",
+      "Use The Hounds of Mighty Zeus to keep a blocking Harpy alive",
+      "Rebuild the screen with Winged Frenzy right after a Harpy dies",
+      "Attack with Regroup from Medusa as bait while Gaze of Stone keeps them afraid",
+      "Use Snipe for ordinary blocks and keep Feint for threatening effects",
+      "Spread the Harpies against area damage"
+    ],
+    "ua": [
+      "Проти повільних бійців ближнього бою ставте Гарпій на вузьких проходах з позиції на межі кількох зон і завдавайте шкоди Second Shot",
+      "Коли рука суперника тоншає, витягуйте захисти через Regroup і вибивайте карти Clutching Claws, рахуючи захисти перед Gaze of Stone",
+      "Подивіться на відкритий захист, перш ніж вирішувати, чи бустити Second Shot",
+      "Тримайте Gaze of Stone як загрозу; якщо суперник постійно захищається, використайте її як паливо для Second Shot",
+      "Бережіть Hiss and Slither для Медузи, коли суперник нарешті до неї дістанеться, і користуйтеся скиданням наступного ходу",
+      "Захищайтеся Clutching Claws, коли суперник пробивається крізь ширму",
+      "Використовуйте The Hounds of Mighty Zeus, щоб зберегти Гарпію-блокувальницю",
+      "Відновлюйте ширму через Winged Frenzy одразу після загибелі Гарпії",
+      "Атакуйте Regroup Медузою як приманкою, поки Gaze of Stone тримає суперника в страху",
+      "Використовуйте Snipe для звичайних захистів, а Feint бережіть для небезпечних ефектів",
+      "Розставляйте Гарпій окремо проти шкоди по площі"
+    ]
+  },
+  "matchups": {}
+}

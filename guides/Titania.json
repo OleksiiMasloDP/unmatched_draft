@@ -1,0 +1,82 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    {
+      "image": "gift_of_the_fair_folk.webp"
+    },
+    {
+      "image": "but_a_dream.webp"
+    },
+    {
+      "image": "met_by_moonlight.webp"
+    },
+    {
+      "image": "queen_of_the_fairies.webp"
+    }
+  ],
+  "style": {
+    "en": "Ranged pressure / Glamours / Adaptive",
+    "ua": "Тиск на відстані / Чари / Гнучкість"
+  },
+  "features": {
+    "en": [
+      "A ranged pressure fighter who makes opponents spend cards approaching and defending",
+      "Each turn without an active glamour she flips the next glamour face-up, gaining its ongoing effect",
+      "Glamours like Greed, Rhyme and Sleep support very different plans",
+      "But A Dream cancels the opponent's key action at the critical moment",
+      "Oberon adds melee attacks with Met By Moonlight"
+    ],
+    "ua": [
+      "Бійчиня тиску на відстані, яка змушує суперників витрачати карти на наближення і захист",
+      "Щоходу без активних чар вона відкриває наступні чари і отримує їхній постійний ефект",
+      "Чари на кшталт Greed, Rhyme і Sleep підтримують дуже різні плани",
+      "But A Dream скасовує ключову дію суперника в критичний момент",
+      "Оберон додає атаки ближнього бою через Met By Moonlight"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Repeated attacks and discard drain her defenses",
+      "Heavy combat hitters bypass the Glamour of Sleep endgame",
+      "Losing Oberon strands his attacks",
+      "A full-strength Queen Of The Fairies is easy to predict and cancel",
+      "Hard to play: you must adapt to whichever glamour shows up"
+    ],
+    "ua": [
+      "Повторні атаки і скидання виснажують її захисти",
+      "Сильні бійці в ближньому бою обходять фінал із Glamour of Sleep",
+      "Втрата Оберона робить його атаки мертвими",
+      "Queen Of The Fairies на повній силі легко передбачити і скасувати",
+      "Складна в грі: треба підлаштовуватися під чари, що випали"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against a low hand with Glamour of Greed early, run them out of defenses: lead with As Wise As Beautiful and keep Oberon attacking with Met By Moonlight",
+      "With Glamour of Rhyme and schemes in hand, cash in a scheme turn with Gift Of The Fair Folk, What Fools These Mortals Be and A Momentary Glance before attacking",
+      "Against effect damage, prepare Glamour of Sleep through The Moon Looks Down and outlast them",
+      "Use Gift Of The Fair Folk to heal and escape or to set up an attack turn",
+      "Hold But A Dream for a lethal attack or the opponent's key turn",
+      "Spend Met By Moonlight while Oberon is alive, bringing him back behind Titania",
+      "Defend with Whisked Away against the first attack of a double attack turn",
+      "Do not wait forever to max out Queen Of The Fairies; strip their key defense with What Fools These Mortals Be first",
+      "Play What Fools These Mortals Be before attacking a thin defensive hand",
+      "Keep Protection Of The Fairy Woods for effects you really need to stop",
+      "Use Parting Gift as Oberon's final defense when he will die anyway"
+    ],
+    "ua": [
+      "Проти малої руки з ранніми Glamour of Greed виснажуйте захисти: починайте з As Wise As Beautiful і атакуйте Обероном через Met By Moonlight",
+      "З Glamour of Rhyme і схемами в руці влаштуйте хід схем: Gift Of The Fair Folk, What Fools These Mortals Be і A Momentary Glance перед атаками",
+      "Проти шкоди від ефектів готуйте Glamour of Sleep через The Moon Looks Down і пересиджуйте суперника",
+      "Використовуйте Gift Of The Fair Folk, щоб лікуватися й тікати або готувати атакувальний хід",
+      "Тримайте But A Dream проти смертельної атаки або ключового ходу суперника",
+      "Грайте Met By Moonlight, поки Оберон живий, повертаючи його за Титанію",
+      "Захищайтеся Whisked Away від першої атаки в ході з двома атаками",
+      "Не чекайте вічно, щоб Queen Of The Fairies стала максимальною; спершу вибийте ключовий захист через What Fools These Mortals Be",
+      "Грайте What Fools These Mortals Be перед атакою на руку з малою кількістю захистів",
+      "Бережіть Protection Of The Fairy Woods для ефектів, які справді треба зупинити",
+      "Використовуйте Parting Gift як останній захист Оберона, коли він однаково загине"
+    ]
+  },
+  "matchups": {}
+}

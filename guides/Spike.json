@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "seek_the_shadows.webp"
+    },
+    {
+      "image": "the_sight.webp"
+    },
+    {
+      "image": "bloody_hell.webp"
+    },
+    {
+      "image": "the_rush.webp"
+    }
+  ],
+  "style": {
+    "en": "Positional melee / Shadows / Ambush",
+    "ua": "Позиційний ближній бій / Тіні / Засідка"
+  },
+  "features": {
+    "en": [
+      "A positional melee fighter who wants opponents to cross his shadows before they can fight him",
+      "At the start of each turn he may place a Shadow token next to Spike or Drusilla",
+      "The Rush and Let's Dance hit hard when the fight happens in his shadows",
+      "The Sight and Bloody Hell! punish an enemy trapped among shadows",
+      "Leap Away and Skirmish reset the approach after a successful defense"
+    ],
+    "ua": [
+      "Позиційний боєць ближнього бою, який хоче, щоб суперник пройшов через його тіні, перш ніж битися",
+      "На початку кожного ходу може покласти жетон Тіні поруч зі Спайком або Друзиллою",
+      "The Rush і Let's Dance сильно б'ють, коли бій відбувається в його тінях",
+      "The Sight і Bloody Hell! карають суперника, затиснутого серед тіней",
+      "Leap Away і Skirmish змушують суперника знову підходити після вдалого захисту"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Patient ranged opponents can simply refuse to enter the shadows",
+      "Overspending on Arrogance or Empathy wastes resources",
+      "Only three shadows to reposition, not an ever-growing field",
+      "Very little game data: few played matches so far",
+      "Hard to force an approach"
+    ],
+    "ua": [
+      "Терплячі стрільці можуть просто не заходити в тіні",
+      "Надмірні витрати на Arrogance чи Empathy марнують ресурси",
+      "Лише три тіні для переміщення, а не поле, що росте",
+      "Дуже мало даних: зіграно небагато матчів",
+      "Важко змусити суперника підійти"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents coming to you, set up the ground with Seek the Shadows, test their defense with Regroup and pressure with The Rush and Let's Dance",
+      "When an opponent is pinned, keep shadows around them with both fighters, then prioritize The Sight and prepare Bloody Hell!",
+      "Play Seek the Shadows after moving Spike to a space with several neighbors",
+      "Save Leap Away and Skirmish mainly for defense once the opponent reaches your ground",
+      "Attack with Regroup when an opponent first enters a shadow and looks ready to cancel",
+      "Commit The Rush once combat is taking place in your shadows",
+      "Boost Let's Dance with Seek the Shadows when the immediate fight matters more",
+      "Prepare Drusilla's own shadow position before relying on Always Surprising",
+      "Accept an ordinary opportunity for Empathy instead of waiting for the biggest draw",
+      "Do not sacrifice a big hand for Arrogance",
+      "Keep Feint for opposing effects and use the movement defenses for repositioning"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, які йдуть до вас, готуйте поле через Seek the Shadows, перевіряйте захист Regroup і тисніть The Rush та Let's Dance",
+      "Коли суперника затиснуто, тримайте тіні навколо нього обома бійцями, а потім грайте The Sight і готуйте Bloody Hell!",
+      "Грайте Seek the Shadows після переміщення Спайка на клітинку з багатьма сусідами",
+      "Бережіть Leap Away і Skirmish переважно для захисту, коли суперник дістанеться вашого поля",
+      "Атакуйте Regroup, коли суперник уперше заходить у тінь і, схоже, готовий скасовувати",
+      "Грайте The Rush, коли бій уже відбувається в ваших тінях",
+      "Бустіть Let's Dance картою Seek the Shadows, коли поточний бій важливіший",
+      "Підготуйте Друзиллі позицію в тіні, перш ніж розраховувати на Always Surprising",
+      "Грайте Empathy за звичайної нагоди, а не чекайте найбільшого добору",
+      "Не жертвуйте великою рукою заради Arrogance",
+      "Тримайте Feint для ефектів суперника, а захисти з рухом — для зміни позиції"
+    ]
+  },
+  "matchups": {}
+}

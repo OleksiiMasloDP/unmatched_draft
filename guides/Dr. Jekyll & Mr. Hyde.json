@@ -1,0 +1,76 @@
+{
+  "complexity": 4.0,
+  "keyCards": [
+    { "image": "forever_hyde.webp" },
+    { "image": "pure_evil.webp" },
+    { "image": "recoiling_blow.webp" },
+    { "image": "madness_relents.webp" }
+  ],
+  "style": {
+    "en": "Burst / Transformation / Counterattack",
+    "ua": "Сплеск шкоди / Перетворення / Контратака"
+  },
+  "features": {
+    "en": [
+      "A burst attacker who builds a hand and protects health as Dr. Jekyll, then commits to short Mr. Hyde turns",
+      "Can switch between Dr. Jekyll and Mr. Hyde at the start of every turn",
+      "Forever Hyde turns a hand full of Dr. Jekyll cards into a big finishing hit",
+      "Pure Evil places Mr. Hyde right beside the target without chasing",
+      "Recoiling Blow and With Haste! let him hit and reset the approach"
+    ],
+    "ua": [
+      "Боєць зі сплесками шкоди, який збирає руку і береже здоров'я як Доктор Джекіл, а потім переходить у короткі ходи Містера Гайда",
+      "Може перетворюватися між Джекілом і Гайдом на початку кожного ходу",
+      "Forever Hyde перетворює руку, повну карт Джекіла, на великий удар-добивання",
+      "Pure Evil ставить Гайда прямо біля цілі без погоні",
+      "Recoiling Blow і With Haste! дозволяють ударити і знову змусити суперника підходити"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Early pressure burns the Dr. Jekyll cards that Forever Hyde needs",
+      "Mr. Hyde takes 1 damage after every maneuver, so chasing is painful",
+      "An escaping defender or a cancelled Recoiling Blow can leave Mr. Hyde stranded and exposed",
+      "Opponents can retreat instead of approaching a full hand",
+      "Feint makes Duality of Man and Recoiling Blow disappointing"
+    ],
+    "ua": [
+      "Ранній тиск спалює карти Джекіла, потрібні для Forever Hyde",
+      "Гайд отримує 1 шкоди після кожного маневру, тож погоня болюча",
+      "Втеча захисника або скасована Recoiling Blow можуть залишити Гайда відкритим",
+      "Суперник може відступати, замість того щоб підходити до повної руки",
+      "Feint робить Duality of Man і Recoiling Blow розчаруванням"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Make the opponent approach: start adjacent, transform, and spend both actions on attacks or Strange Case before Forever Hyde",
+      "Hold Forever Hyde for a hand with Dr. Jekyll fuel; feed it Succumb to Compulsion and Distracted Triage first and keep survival cards unless it ends the game",
+      "Play Pure Evil first when its landing space puts you beside the target, then follow with Forever Hyde or Recoiling Blow; if it cannot reach, use it as a movement boost",
+      "End an offensive turn with Recoiling Blow when you need Dr. Jekyll's defenses next turn",
+      "Hold Madness Relents when you finish beside an opponent as Mr. Hyde, especially if Recoiling Blow might be cancelled",
+      "Against ranged opponents, save With Haste! for their last attack to close the gap; against attack chains, use it earlier to escape",
+      "Defend with Scientific Method against a suspected big swing when you have health to spare and Forever Hyde needs fuel",
+      "Keep Duality of Man for a serious Jekyll defense or Hyde attack, not a small incoming hit",
+      "Play Strange Case first when already adjacent to refill before choosing your second action",
+      "Use Calming Research to recover while rebuilding, usually with a modest draw",
+      "Save Skirmish for Mr. Hyde's defense",
+      "Preserve Feint for Mr. Hyde against effect-heavy attacks"
+    ],
+    "ua": [
+      "Змушуйте суперника підходити: почніть поруч, перетворіться і витратьте обидві дії на атаки або Strange Case перед Forever Hyde",
+      "Тримайте Forever Hyde для руки з картами Джекіла як паливом; спершу віддавайте Succumb to Compulsion і Distracted Triage, а карти для виживання бережіть, якщо це не завершує гру",
+      "Грайте Pure Evil першою, коли місце приземлення ставить вас поруч із ціллю, а далі Forever Hyde або Recoiling Blow; якщо не дістає — використайте її як буст руху",
+      "Завершуйте атакувальний хід Recoiling Blow, коли наступного ходу потрібні захисти Джекіла",
+      "Тримайте Madness Relents, коли закінчуєте хід Гайдом поруч із суперником, особливо якщо Recoiling Blow можуть скасувати",
+      "Проти стрільців бережіть With Haste! до їхньої останньої атаки, щоб скоротити дистанцію; проти ланцюжків атак використовуйте її раніше для втечі",
+      "Захищайтеся Scientific Method від очікуваного сильного удару, коли маєте запас здоров'я, а Forever Hyde потрібне паливо",
+      "Тримайте Duality of Man для серйозного захисту Джекілом або атаки Гайдом, а не проти слабкого удару",
+      "Грайте Strange Case першою, коли вже стоїте поруч, щоб поповнити руку перед вибором другої дії",
+      "Використовуйте Calming Research, щоб відновитися під час перебудови руки, зазвичай зі скромним добором",
+      "Бережіть Skirmish для захисту Гайда",
+      "Зберігайте Feint для Гайда проти атак на ефектах"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,76 @@
+{
+  "complexity": 3.0,
+  "keyCards": [
+    { "image": "brothers_in_arms.webp" },
+    { "image": "the_day_of_your_doom.webp" },
+    { "image": "battle_hardened.webp" },
+    { "image": "test_for_weakness.webp" }
+  ],
+  "style": {
+    "en": "Aggro / Pressure / Two-phase",
+    "ua": "Агро / Тиск / Дві фази"
+  },
+  "features": {
+    "en": [
+      "Plays in two phases: Patroclus wears the opponent down, then Achilles takes over and keeps up relentless melee pressure",
+      "Very durable in melee and hard to trade with once Achilles is alone",
+      "Self-damage attacks with Patroclus let you choose the moment of the handover instead of waiting for the opponent",
+      "Battle Hardened recovers key cards from the discard, so Spear Throw, Skirmish or Feint can be used again",
+      "Strong against solo heroes who cannot handle constant pressure, especially on small maps"
+    ],
+    "ua": [
+      "Грає у дві фази: Патрокл виснажує суперника, після чого Ахіллес бере гру на себе і безперервно тисне в ближньому бою",
+      "Дуже живучий у ближньому бою, з ним важко розмінюватися, коли Ахіллес залишається сам",
+      "Атаки з шкодою по собі через Патрокла дозволяють самому обрати момент передачі, а не чекати на суперника",
+      "Battle Hardened повертає ключові карти зі скиду, тож Spear Throw, Skirmish або Feint можна зіграти ще раз",
+      "Сильний проти соло-героїв, які не витримують постійного тиску, особливо на малих мапах"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Long chases are a problem: every card spent reaching the opponent and every won fight brings exhaustion closer",
+      "The opponent can time Patroclus's death to leave you with an empty hand and no defenses",
+      "Struggles against ranged fighters, sidekick screens and large maps that keep Achilles out of melee",
+      "Heavy attacks can force you to spend several defenses in a row and drain your hand",
+      "Decks with lots of cancels can stop your self-damage attacks before they matter"
+    ],
+    "ua": [
+      "Довгі погоні — проблема: кожна карта на наближення і кожен виграний бій наближають виснаження колоди",
+      "Суперник може підгадати смерть Патрокла так, щоб ви лишилися з порожньою рукою і без захисту",
+      "Важко проти стрільців, ширм із помічників і великих мап, де Ахіллес не дістає до ближнього бою",
+      "Важкі атаки змушують витрачати кілька захистів поспіль і спустошують руку",
+      "Колоди з великою кількістю скасувань можуть зупинити ваші атаки з шкодою по собі до того, як вони спрацюють"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Plan the handover: switch to Achilles for a fight you can actually finish, and build up your hand before Patroclus falls",
+      "Open a pressure turn with Brothers In Arms while Patroclus is alive, then follow up with The Day of Your Doom and only after that Battle Frenzy, so cancels are spent on the earlier attacks",
+      "With The Day of Your Doom, decide whether to hurt Patroclus only after you see the defense; with Battle Frenzy there is no such choice, so check your hand first",
+      "Do not try to play every self-damage card before switching; spare Patroclus cards are still useful as movement boosts",
+      "Keep one Under Achilles' Helm for the handover and use the rest as boosts for chasing; after Patroclus is gone, a boost is usually better than a weak defense",
+      "Save Test For Weakness and Skirmish for Achilles after the switch; Skirmish is your safe defense against heavy attacks that would beat Achilles' Heel",
+      "When Patroclus is about to die anyway, defend him with Battle Hardened so you can recover a valuable card afterwards",
+      "Use Battle Hardened to bring back Spear Throw for damage without extra draws, Skirmish or Test For Weakness for pressure, or Feint against effect-heavy decks",
+      "Hold Blessed By Hermes to defend against ranged attackers: it lets you end next to them instead of wasting a turn closing the distance",
+      "Wily Fighting is a reliable defense against adjacent melee attackers; attack with it only when several fragile sidekicks are next to you",
+      "Spear Throw is not only a finisher: throw it during the chase whenever melee is out of reach",
+      "Do not attack with every versatile card; Achilles needs defenses left in hand, and late in the game even won fights can speed up your exhaustion"
+    ],
+    "ua": [
+      "Плануйте передачу: переходьте на Ахіллеса під бій, який реально можна завершити, і наберіть руку до загибелі Патрокла",
+      "Починайте хід тиску з Brothers In Arms, поки Патрокл живий, далі The Day of Your Doom і лише потім Battle Frenzy, щоб скасування пішли на попередні атаки",
+      "З The Day of Your Doom вирішуйте, чи бити Патрокла, лише після того, як побачите захист; з Battle Frenzy такого вибору немає, тож спершу перевірте руку",
+      "Не намагайтеся зіграти всі карти з шкодою по собі до передачі; зайві карти Патрокла все одно корисні як бусти руху",
+      "Залиште одну Under Achilles' Helm для передачі, а решту використовуйте як бусти для погоні; після загибелі Патрокла буст зазвичай кращий за слабкий захист",
+      "Бережіть Test For Weakness і Skirmish для Ахіллеса після передачі; Skirmish — ваш надійний захист від важких атак, які пробивають Achilles' Heel",
+      "Якщо Патрокл однаково загине, захищайте його через Battle Hardened, щоб потім повернути цінну карту",
+      "Через Battle Hardened повертайте Spear Throw для шкоди без зайвого добору, Skirmish або Test For Weakness для тиску, або Feint проти колод на ефектах",
+      "Тримайте Blessed By Hermes для захисту від стрільців: вона дозволяє опинитися поруч із ними, а не витрачати хід на наближення",
+      "Wily Fighting — надійний захист від сусідів ближнього бою; атакуйте нею лише тоді, коли поруч кілька крихких помічників",
+      "Spear Throw — не лише добивання: кидайте її під час погоні, коли до ближнього бою не дістати",
+      "Не атакуйте всіма універсальними картами; Ахіллесу потрібні захисти в руці, а пізно в грі навіть виграні бої прискорюють виснаження"
+    ]
+  },
+  "matchups": {}
+}

@@ -1,0 +1,82 @@
+{
+  "complexity": 3.5,
+  "keyCards": [
+    {
+      "image": "get_em_tippy_toe.webp"
+    },
+    {
+      "image": "nutwork_of_spies.webp"
+    },
+    {
+      "image": "kick_butts.webp"
+    },
+    {
+      "image": "unbeatable_squirrel_girl.webp"
+    }
+  ],
+  "style": {
+    "en": "Swarm / Burst / Setup",
+    "ua": "Рій / Сплеск / Підготовка"
+  },
+  "features": {
+    "en": [
+      "Turns a scattered squirrel army into sudden pressure",
+      "Summons a squirrel next to Squirrel Girl at the start of each turn, up to 8",
+      "Get 'Em Tippy-Toe! sets up a burst during the opponent's turn",
+      "Nutwork of Spies strips cancels before Kick Butts or Unbeatable Squirrel Girl",
+      "Squirrels can attack through sidekick screens with Bite of Steel"
+    ],
+    "ua": [
+      "Перетворює розкидану армію білок на раптовий тиск",
+      "Викликає білку поруч з Дівчиною-білкою на початку кожного ходу, до 8",
+      "Get 'Em Tippy-Toe! готує сплеск під час ходу суперника",
+      "Nutwork of Spies прибирає скасування перед Kick Butts або Unbeatable Squirrel Girl",
+      "Білки можуть атакувати крізь ширми з помічників через Bite of Steel"
+    ]
+  },
+  "weaknesses": {
+    "en": [
+      "Area damage can wipe out a clustered army",
+      "Heavy attacks win a prolonged brawl",
+      "Opponents who retreat strand her pressure",
+      "Cancels can waste Kick Butts",
+      "Little game data so far"
+    ],
+    "ua": [
+      "Шкода по площі може знищити скупчену армію",
+      "Важкі атаки виграють затяжну бійку",
+      "Суперники, що відступають, залишають її тиск без цілі",
+      "Скасування можуть змарнувати Kick Butts",
+      "Поки що мало даних про ігри"
+    ]
+  },
+  "generalTips": {
+    "en": [
+      "Against melee opponents who come to you, defend with Get 'Em Tippy-Toe!, then cash in with Kick Butts or Unbeatable Squirrel Girl; against cancels, lead with Nutwork of Spies",
+      "Against opponents behind sidekicks or at range, drain defenses through the screen with Bite of Steel and Call of the Mild, then use Squirgility to turn their ranged attack into your double attack",
+      "Dig for Get 'Em Tippy-Toe! early",
+      "Play Nutwork of Spies first with your army already in place",
+      "Commit Kick Butts when squirrels surround the target, especially against decks without cancels",
+      "Prefer Unbeatable Squirrel Girl on offense, keeping one for defense against effect-heavy opponents",
+      "Use Fuzzball Special first action to prepare your payoff for the second",
+      "Hold Squirgility for ranged attacks when the opponent expects you to spend your turn approaching",
+      "Use Squirmish and Dash to disengage or prepare a surprise approach",
+      "Send squirrels ahead with Horde of Squirrels while Squirrel Girl stays safe",
+      "Concentrate squirrels only for an immediate payoff"
+    ],
+    "ua": [
+      "Проти бійців ближнього бою, що йдуть до вас, захищайтеся Get 'Em Tippy-Toe!, а потім бийте Kick Butts або Unbeatable Squirrel Girl; проти скасувань починайте з Nutwork of Spies",
+      "Проти суперників за помічниками або на відстані виснажуйте захисти крізь ширму через Bite of Steel і Call of the Mild, а потім Squirgility перетворить їхню атаку на вашу подвійну",
+      "Шукайте Get 'Em Tippy-Toe! на початку",
+      "Грайте Nutwork of Spies першою, коли армія вже на позиціях",
+      "Грайте Kick Butts, коли білки оточили ціль, особливо проти колод без скасувань",
+      "Атакуйте переважно Unbeatable Squirrel Girl, тримаючи одну проти суперників на ефектах",
+      "Використовуйте Fuzzball Special першою дією, щоб підготувати головну атаку другою",
+      "Тримайте Squirgility проти атак на відстані, коли суперник чекає, що ви витратите хід на наближення",
+      "Використовуйте Squirmish і Dash, щоб відійти або підготувати несподіване наближення",
+      "Відправляйте білок уперед через Horde of Squirrels, поки Дівчина-білка в безпеці",
+      "Збирайте білок разом лише під негайну атаку"
+    ]
+  },
+  "matchups": {}
+}
