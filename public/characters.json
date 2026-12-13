@@ -517,6 +517,34 @@
       "elo": 1550,
       "image": "images/loki.webp",
       "set": "Battle of Legends, Volume Three"
+    },
+    {
+      "id": 75,
+      "name": "Hellboy",
+      "elo": null,
+      "image": "images/hellboy.webp",
+      "set": "Hellboy"
+    },
+    {
+      "id": 76,
+      "name": "Abe Sapien",
+      "elo": null,
+      "image": "images/abe-sapien.webp",
+      "set": "Hellboy"
+    },
+    {
+      "id": 77,
+      "name": "Liz Sherman",
+      "elo": null,
+      "image": "images/liz-sherman.webp",
+      "set": "Hellboy"
+    },
+    {
+      "id": 78,
+      "name": "Baba Yaga",
+      "elo": null,
+      "image": "images/baba-yaga.webp",
+      "set": "Hellboy"
     }
   ],
   "matchups": [

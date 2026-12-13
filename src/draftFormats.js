@@ -217,7 +217,7 @@ export const formats = {
   },
   ladder_season_58: {
     name: "Ladder Season 58",
-    allowedHeroIds: [1, 6, 22, 23, 41, 44, 63, 73],
+    allowedHeroIds: [1, 6, 22, 23, 41, 44, 63, 73, 75, 77, 78],
     allowedMapIds: [7, 19, 25, 36, 37],
     mode: MODE_SIMULTANEOUS,
     banPreset: LADDER_KEY,

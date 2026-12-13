@@ -6,6 +6,8 @@ const LABELS = {
     heroTitle: "{name} Unmatched Guide: tips, best maps, matchups",
     heroIntro:
       "{name} is an Unmatched hero from {set}. Elo rating {elo}, ranked #{rank} of {total} heroes.",
+    heroIntroNew:
+      "{name} is an Unmatched hero from {set}. There is not enough data for an Elo rating yet.",
     style: "Playstyle: {style}.",
     complexity: "Complexity: {n}/5.",
     strengths: "Strengths",
@@ -20,6 +22,7 @@ const LABELS = {
     sameSet: "More heroes from {set}",
     winrate: "{n}% win rate",
     heroDescBase: "Unmatched {name} guide: Elo {elo}",
+    heroDescNew: "Unmatched {name} guide",
     heroDescMaps: ", best maps ({list})",
     heroDescMatchups: ", strongest and toughest matchups",
     heroDescGuide: ", tips and key cards",
@@ -44,6 +47,7 @@ const LABELS = {
     mapsH1: "All Unmatched Maps",
     mapsIntro: "{n} maps with the heroes that prefer and avoid them.",
     elo: "Elo {n}",
+    eloNone: "Not enough data",
     cardsAlt: "{card} card, {name}",
     heroAlt: "{name}, Unmatched hero",
     mapAlt: "{name} map, Unmatched",
@@ -52,6 +56,8 @@ const LABELS = {
     heroTitle: "{name}: гайд Unmatched, поради, мапи, матчапи",
     heroIntro:
       "{name} - герой Unmatched із набору {set}. Рейтинг Elo {elo}, місце #{rank} із {total} героїв.",
+    heroIntroNew:
+      "{name} - герой Unmatched із набору {set}. Для рейтингу Elo поки недостатньо даних.",
     style: "Стиль гри: {style}.",
     complexity: "Складність: {n}/5.",
     strengths: "Сильні сторони",
@@ -66,6 +72,7 @@ const LABELS = {
     sameSet: "Інші герої з набору {set}",
     winrate: "вінрейт {n}%",
     heroDescBase: "Гайд на {name} в Unmatched: рейтинг Elo {elo}",
+    heroDescNew: "Гайд на {name} в Unmatched",
     heroDescMaps: ", найкращі мапи ({list})",
     heroDescMatchups: ", найсильніші й найскладніші матчапи",
     heroDescGuide: ", поради та ключові карти",
@@ -90,6 +97,7 @@ const LABELS = {
     mapsH1: "Усі мапи Unmatched",
     mapsIntro: "{n} мап та герої, яким вони підходять або заважають.",
     elo: "Elo {n}",
+    eloNone: "Недостатньо даних",
     cardsAlt: "карта {card}, {name}",
     heroAlt: "{name}, герой Unmatched",
     mapAlt: "Мапа {name}, Unmatched",
@@ -138,8 +146,10 @@ function withSlugs(items) {
 
 // characters: [{id,name,elo,image,set}], matchups: [{a,b,winrate_a}], maps: [...]
 export function buildSeoModel({ characters, matchups, maps }) {
-  const heroes = withSlugs(characters).sort((a, b) => b.elo - a.elo);
-  heroes.forEach((hero, index) => (hero.rank = index + 1));
+  const heroes = withSlugs(characters).sort(
+    (a, b) => (b.elo || 0) - (a.elo || 0),
+  );
+  heroes.forEach((hero, index) => (hero.rank = hero.elo ? index + 1 : 0));
   const mapList = withSlugs(maps);
 
   const heroByNorm = new Map(heroes.map((hero) => [normName(hero.name), hero]));
@@ -188,17 +198,22 @@ export function buildSeoModel({ characters, matchups, maps }) {
   };
 }
 
+const eloNote = (key, elo) =>
+  elo ? tt(key, "elo", { n: elo }) : tt(key, "eloNone");
+
 // ---------- сторінка героя ----------
 export function heroContent(model, hero, guide, lang = "en") {
   const key = lang === "ua" ? "ua" : "en";
   const vars = { name: hero.name, set: hero.set, elo: hero.elo };
   const blocks = [];
   const intro = [
-    tt(key, "heroIntro", {
-      ...vars,
-      rank: hero.rank,
-      total: model.heroes.length,
-    }),
+    hero.elo
+      ? tt(key, "heroIntro", {
+          ...vars,
+          rank: hero.rank,
+          total: model.heroes.filter((item) => item.elo).length,
+        })
+      : tt(key, "heroIntroNew", vars),
   ];
   if (guide?.style?.[key])
     intro.push(tt(key, "style", { style: guide.style[key] }));
@@ -292,7 +307,7 @@ export function heroContent(model, hero, guide, lang = "en") {
         text: other.name,
         path: `/heroes/${other.slug}`,
         image: other.image,
-        note: tt(key, "elo", { n: other.elo }),
+        note: eloNote(key, other.elo),
       })),
     "hero",
   );
@@ -305,7 +320,7 @@ export function heroContent(model, hero, guide, lang = "en") {
     path: `/heroes/${hero.slug}`,
     title: clip(tt(key, "heroTitle", vars), 70),
     description: clip(
-      tt(key, "heroDescBase", vars) +
+      tt(key, hero.elo ? "heroDescBase" : "heroDescNew", vars) +
         (mapNames ? tt(key, "heroDescMaps", { list: mapNames }) : "") +
         (hero.matchups.length ? tt(key, "heroDescMatchups") : "") +
         (guide ? tt(key, "heroDescGuide") : "") +
@@ -321,7 +336,7 @@ export function heroContent(model, hero, guide, lang = "en") {
       set: hero.set,
       elo: hero.elo,
       rank: hero.rank,
-      total: model.heroes.length,
+      total: model.heroes.filter((item) => item.elo).length,
       style: guide?.style?.[key] || "",
       complexity: guide?.complexity || 0,
     },
@@ -429,9 +444,9 @@ export function heroesHubContent(model, lang = "en") {
       items: heroes.map((hero) => ({
         text: hero.name,
         path: `/heroes/${hero.slug}`,
-        note: tt(key, "elo", { n: hero.elo }),
+        note: eloNote(key, hero.elo),
         image: hero.image,
-        value: hero.elo,
+        value: hero.elo || 0,
       })),
     })),
   };

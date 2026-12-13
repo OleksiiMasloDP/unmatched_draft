@@ -84,7 +84,7 @@
           class="entity-tier-row"
         >
           <div class="entity-tier-label" :class="'t-' + row.tier">
-            {{ row.tier }}
+            {{ row.tier === "new" ? "?" : row.tier }}
           </div>
           <div class="entity-tiles is-hero">
             <router-link
@@ -95,7 +95,7 @@
             >
               <img :src="hero.image" :alt="hero.name" loading="lazy" />
               <b>{{ hero.name }}</b>
-              <small>Elo {{ hero.elo }}</small>
+              <small>{{ hero.elo ? `Elo ${hero.elo}` : crumbs.noData }}</small>
             </router-link>
           </div>
         </section>
@@ -260,6 +260,7 @@ const crumbs = computed(() =>
         tier: "Тір",
         complexity: "Складність",
         byTier: "За тірами",
+        noData: "Недостатньо даних",
         bySet: "За наборами",
       }
     : {
@@ -269,6 +270,7 @@ const crumbs = computed(() =>
         tier: "Tier",
         complexity: "Complexity",
         byTier: "By tier",
+        noData: "Not enough data",
         bySet: "By set",
       },
 );
@@ -283,7 +285,7 @@ const TIERS = [
 ];
 
 const tierOf = (rank) => {
-  const total = model.value?.heroes.length || 0;
+  const total = model.value?.heroes.filter((hero) => hero.elo).length || 0;
   if (!rank || !total) return "";
   const share = rank / total;
   return TIERS.find(([, limit]) => share <= limit)?.[0] || "D";
@@ -294,7 +296,12 @@ const tierRows = computed(() => {
   return TIERS.map(([tier]) => ({
     tier,
     heroes: model.value.heroes.filter((hero) => tierOf(hero.rank) === tier),
-  })).filter((row) => row.heroes.length);
+  }))
+    .concat({
+      tier: "new",
+      heroes: model.value.heroes.filter((hero) => !hero.elo),
+    })
+    .filter((row) => row.heroes.length);
 });
 
 const heroStyle = computed(() =>
@@ -525,6 +532,10 @@ watch(
 
 .t-D {
   background: #94a3b8;
+}
+
+.t-new {
+  background: #475569;
 }
 
 .entity-intro {
