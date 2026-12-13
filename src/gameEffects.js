@@ -1147,25 +1147,6 @@ export const cardEffects = {
     },
   },
 
-  "confront-any-demon-or-god": {
-    *after(c) {
-      c.g.draw(c.me, 1);
-      if (
-        c.combat.won[c.foe] &&
-        c.g.handSize(c.foe) &&
-        (yield* lookAtFoeHand(c))
-      ) {
-        const ids = yield c.g.askCards(
-          c.me,
-          "promptConfrontPick",
-          c.g.handOf(c.foe),
-          { min: 1, max: 1 },
-        );
-        c.g.discardFromHand(c.foe, ids[0]);
-      }
-    },
-  },
-
   "looking-glass": {
     *after(c) {
       const who = yield* c.g.actor(c);

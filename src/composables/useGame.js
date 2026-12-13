@@ -4381,6 +4381,7 @@ function basketHas(player, symbol) {
 function attackReaches(player, card, combat) {
   const mine = combat.fighters[player];
   const theirs = combat.fighters[other(player)];
+  if (combat.attacker === player && combat.declaredInRange) return true;
   if (game.combat?.anyRange || inRange(player, mine, theirs)) return true;
   if (footReach(player, theirs)) return true;
   if (mine !== "hero") return false;
@@ -5980,6 +5981,7 @@ function* attack(me, forced = null) {
     boosts: { p1: 0, p2: 0 },
     boostCardIds: { p1: null, p2: null },
     boostLists: { p1: [], p2: [] },
+    declaredInRange: inRange(me, mine, theirs),
   };
   liveCombat = combat;
 
