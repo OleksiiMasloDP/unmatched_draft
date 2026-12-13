@@ -96,6 +96,26 @@ const kyivDay = (time) =>
 
 const text = (value, max) => String(value ?? "").slice(0, max);
 
+const cleanTable = (raw, prev) => {
+  if (!raw || typeof raw !== "object") return null;
+  const id = text(raw.id, 16);
+  const code = text(raw.code, 12);
+  const name = text(raw.name, 32).trim();
+  if (!id || !code || !name) return null;
+  return {
+    id,
+    code,
+    name,
+    kind: raw.kind === "packDraft" ? "packDraft" : "game",
+    ranked: Boolean(raw.ranked),
+    hostR: Number(raw.hostR) || 1000,
+    hostCal: Number(raw.hostCal) || 0,
+    passHash: text(raw.passHash, 128),
+    status: raw.status === "playing" ? "playing" : "open",
+    createdAt: prev && prev.id === id ? prev.createdAt : Date.now(),
+  };
+};
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type",
@@ -157,8 +177,31 @@ export class Lobby {
     return [...byId.values()];
   }
 
+  tables() {
+    return this.live()
+      .filter(({ info }) => info.table)
+      .map(({ info }) => ({
+        id: info.table.id,
+        name: info.table.name,
+        kind: info.table.kind,
+        ranked: info.table.ranked,
+        hostR: info.table.hostR,
+        hostCal: info.table.hostCal,
+        hasPassword: Boolean(info.table.passHash),
+        status: info.table.status,
+        createdAt: info.table.createdAt,
+        hostId: info.id,
+        hostName: info.nick,
+        hostAvatar: info.avatar,
+      }));
+  }
+
   broadcast() {
-    const message = JSON.stringify({ t: "online", list: this.roster() });
+    const message = JSON.stringify({
+      t: "online",
+      list: this.roster(),
+      tables: this.tables(),
+    });
     for (const { socket } of this.live()) {
       try {
         socket.send(message);
@@ -294,6 +337,7 @@ export class Lobby {
           : "idle",
         kind: data.kind === "packDraft" ? "packDraft" : "game",
         since: info && info.id === id ? info.since : Date.now(),
+        table: info && info.id === id ? info.table || null : null,
       };
       socket.serializeAttachment(next);
       if (!info || info.id !== id) this.seen(next);
@@ -338,6 +382,24 @@ export class Lobby {
       if (!sent && data.t === "answer" && data.ok) {
         socket.send(JSON.stringify({ t: "challenge-fail", to }));
       }
+    } else if (data.t === "table") {
+      info.table = cleanTable(data.table, info.table);
+      socket.serializeAttachment(info);
+      this.broadcast();
+    } else if (data.t === "join-table") {
+      const id = text(data.id, 16);
+      const owner = this.live().find(
+        (item) => item.info.table && item.info.table.id === id,
+      );
+      const table = owner && owner.info.table;
+      let reply = { t: "table-join", id, ok: false, reason: "closed" };
+      if (table && table.status === "open") {
+        reply =
+          table.passHash && text(data.hash, 128) !== table.passHash
+            ? { t: "table-join", id, ok: false, reason: "password" }
+            : { t: "table-join", id, ok: true, code: table.code };
+      }
+      socket.send(JSON.stringify(reply));
     } else if (data.t === "match") {
       this.bump("matches");
     }

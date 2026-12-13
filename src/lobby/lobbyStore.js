@@ -3,70 +3,38 @@ import { rankedOn, useOnline } from "../composables/useOnline";
 import { user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
 import { matchStats } from "../profile/matchStats";
+import { publishTable, requestTable } from "./presence";
 
-const KEY = "unmatchedLobbyTables";
 const GUEST_KEY = "unmatchedGuestName";
-const TTL = 30000;
-const BEAT = 10000;
 
 const { net, host, join, leave, setMode } = useOnline();
 
 export const lobby = reactive({ list: [] });
 export const mine = ref(null);
 
-const read = () => {
-  try {
-    const list = JSON.parse(localStorage.getItem(KEY)) || [];
-    const now = Date.now();
-    return list.filter((item) => now - item.updatedAt < TTL);
-  } catch {
-    return [];
-  }
+export const setTables = (list) => {
+  lobby.list = (Array.isArray(list) ? list : []).sort(
+    (a, b) => b.createdAt - a.createdAt,
+  );
 };
 
-const write = (list) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch {
-    return;
-  }
+export const tableRecord = () => {
+  const table = mine.value;
+  if (!table || !table.code) return null;
+  return {
+    id: table.id,
+    code: table.code,
+    name: table.name,
+    kind: table.kind,
+    ranked: table.ranked,
+    hostR: table.hostR,
+    hostCal: table.hostCal,
+    passHash: table.passHash,
+    status: table.status,
+  };
 };
 
-let channel = null;
-try {
-  channel = new BroadcastChannel("unmatched-lobby");
-} catch {
-  channel = null;
-}
-
-export const refresh = () => {
-  lobby.list = read().sort((a, b) => b.createdAt - a.createdAt);
-};
-
-const commit = (list) => {
-  write(list);
-  if (channel) channel.postMessage("changed");
-  refresh();
-};
-
-const upsert = (record) => {
-  const list = read().filter((item) => item.id !== record.id);
-  list.push(record);
-  commit(list);
-};
-
-const drop = (id) => {
-  commit(read().filter((item) => item.id !== id));
-};
-
-if (channel) channel.onmessage = refresh;
-try {
-  window.addEventListener("storage", (event) => {
-    if (event.key === KEY) refresh();
-  });
-} catch {
-  channel = null;
-}
+const announce = () => publishTable(tableRecord());
 
 const hash = async (text, salt) => {
   const raw = `${salt}:${text}`;
@@ -119,7 +87,6 @@ export const createTable = async ({ name, password, kind }) => {
     passHash: pass ? await hash(pass, id) : "",
     status: "open",
     createdAt: Date.now(),
-    updatedAt: Date.now(),
   };
   setMode("online");
   await host();
@@ -127,19 +94,20 @@ export const createTable = async ({ name, password, kind }) => {
 };
 
 export const closeMine = () => {
-  if (mine.value) drop(mine.value.id);
+  if (mine.value) publishTable(null);
   mine.value = null;
   leave();
 };
 
 export const joinTable = async (table, password) => {
   if (table.status !== "open") return { ok: false, reason: "closed" };
-  if (table.hasPassword) {
-    const attempt = await hash(String(password || ""), table.id);
-    if (attempt !== table.passHash) return { ok: false, reason: "password" };
-  }
+  const attempt = table.hasPassword
+    ? await hash(String(password || ""), table.id)
+    : "";
+  const result = await requestTable(table.id, attempt);
+  if (!result.ok) return result;
   setMode("online");
-  await join(table.code);
+  await join(result.code);
   return { ok: true };
 };
 
@@ -151,35 +119,13 @@ watch(
     if (status === "hosting" && code) {
       table.code = code;
       table.status = "open";
-      table.updatedAt = Date.now();
-      upsert({ ...table });
+      announce();
     } else if (status === "connected") {
       table.status = "playing";
-      table.updatedAt = Date.now();
-      upsert({ ...table });
+      announce();
     } else if (["idle", "closed", "error"].includes(status)) {
-      drop(table.id);
       mine.value = null;
+      publishTable(null);
     }
   },
 );
-
-setInterval(() => {
-  const table = mine.value;
-  if (table && table.code) {
-    table.updatedAt = Date.now();
-    upsert({ ...table });
-  } else {
-    refresh();
-  }
-}, BEAT);
-
-try {
-  window.addEventListener("beforeunload", () => {
-    if (mine.value) drop(mine.value.id);
-  });
-} catch {
-  channel = null;
-}
-
-refresh();

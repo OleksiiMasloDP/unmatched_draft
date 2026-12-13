@@ -3,7 +3,13 @@ import { RELAY_URL } from "../relayConfig.js";
 import { useOnline } from "../composables/useOnline";
 import { needAccount, user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
-import { closeMine, mine, playerName } from "./lobbyStore";
+import {
+  closeMine,
+  mine,
+  playerName,
+  setTables,
+  tableRecord,
+} from "./lobbyStore";
 
 const VISITOR_KEY = "unmatchedVisitorId";
 const CHALLENGE_TTL = 60000;
@@ -82,6 +88,26 @@ const hello = () =>
     kind: myKind(),
   });
 
+const pendingJoins = new Map();
+
+export const publishTable = (table) => send({ t: "table", table });
+
+export const requestTable = (id, hash) =>
+  new Promise((resolve) => {
+    if (!socket || socket.readyState !== 1) {
+      resolve({ ok: false, reason: "closed" });
+      return;
+    }
+    const done = (result) => {
+      clearTimeout(timer);
+      pendingJoins.delete(id);
+      resolve(result);
+    };
+    const timer = setTimeout(() => done({ ok: false, reason: "closed" }), 8000);
+    pendingJoins.set(id, done);
+    send({ t: "join-table", id, hash });
+  });
+
 const flash = (text) => {
   presence.notice = text;
   setTimeout(() => {
@@ -106,6 +132,7 @@ const finishOutgoing = (cancelRoom) => {
 const handle = (data) => {
   if (data.t === "online") {
     presence.list = Array.isArray(data.list) ? data.list : [];
+    setTables(data.tables);
     const ids = new Set(presence.list.map((item) => item.id));
     presence.offline = presence.offline.filter((item) => !ids.has(item.id));
     presence.incoming = presence.incoming.filter((item) =>
@@ -138,6 +165,12 @@ const handle = (data) => {
       flash("declined");
       finishOutgoing(true);
     }
+  } else if (data.t === "table-join" && pendingJoins.has(data.id)) {
+    pendingJoins.get(data.id)(
+      data.ok
+        ? { ok: true, code: data.code }
+        : { ok: false, reason: data.reason || "closed" },
+    );
   } else if (data.t === "challenge-fail") {
     if (presence.outgoing && presence.outgoing.to.id === data.to) {
       flash("busy");
@@ -160,6 +193,7 @@ const connect = () => {
     retry = 0;
     presence.ready = true;
     hello();
+    if (tableRecord()) publishTable(tableRecord());
     if (presence.offlineLoaded) send({ t: "offline" });
     clearInterval(pingTimer);
     pingTimer = setInterval(() => send({ t: "ping" }), 25000);
@@ -176,6 +210,7 @@ const connect = () => {
     socket = null;
     presence.ready = false;
     presence.list = [];
+    setTables([]);
     clearInterval(pingTimer);
     retry += 1;
     retryTimer = setTimeout(connect, Math.min(60000, 3000 * 2 ** retry));

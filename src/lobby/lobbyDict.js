@@ -19,8 +19,6 @@ export const lobbyDict = {
     now: "just now",
     empty: "No tables yet. Create the first one!",
     noMatch: "Nothing found for this search.",
-    scope:
-      "For now you only see tables opened in this browser. Tables from other devices will appear once the online server is connected.",
     yours: "Your table",
     waiting: "Waiting for an opponent…",
     code: "Room code",
@@ -57,8 +55,6 @@ export const lobbyDict = {
     now: "щойно",
     empty: "Столів ще немає. Створіть перший!",
     noMatch: "За цим запитом нічого не знайдено.",
-    scope:
-      "Поки що ви бачите лише столи, відкриті в цьому браузері. Столи з інших пристроїв з'являться, коли підключимо онлайн-сервер.",
     yours: "Ваш стіл",
     waiting: "Чекаємо на суперника…",
     code: "Код кімнати",

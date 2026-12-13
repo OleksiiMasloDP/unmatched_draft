@@ -91,7 +91,6 @@
       </li>
     </ul>
     <p v-else class="tb-empty">{{ query ? L.noMatch : L.empty }}</p>
-    <p class="tb-scope">{{ L.scope }}</p>
 
     <div v-if="dialog" class="tb-modal" @click.self="dialog = ''">
       <form class="tb-dialog" @submit.prevent="submit">
@@ -133,7 +132,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { lobbyDict } from "../lobby/lobbyDict";
 import { needAccount } from "../cloud/useAuth";
@@ -145,8 +144,8 @@ import {
   createTable,
   joinTable,
   lobby,
+  mine,
   playerName,
-  refresh,
 } from "../lobby/lobbyStore";
 
 const props = defineProps({ kind: { type: String, default: "game" } });
@@ -167,6 +166,7 @@ const form = reactive({ name: "", password: "" });
 const shown = computed(() => {
   const text = query.value.trim().toLowerCase();
   return lobby.list.filter((item) => {
+    if (mine.value && item.id === mine.value.id) return false;
     if (item.kind && item.kind !== props.kind) return false;
     if (props.kind === "game" && Boolean(item.ranked) !== rankedOn.value)
       return false;
@@ -176,7 +176,7 @@ const shown = computed(() => {
     if (!text) return true;
     return (
       item.name.toLowerCase().includes(text) ||
-      item.hostName.toLowerCase().includes(text)
+      (item.hostName || "").toLowerCase().includes(text)
     );
   });
 });
@@ -235,8 +235,6 @@ const submit = async () => {
   }
   await enter(target.value, form.password);
 };
-
-onMounted(refresh);
 </script>
 
 <style scoped>
@@ -510,12 +508,6 @@ onMounted(refresh);
   padding: 40px 0;
   text-align: center;
   color: #94a3b8;
-}
-
-.tb-scope {
-  margin-top: 16px;
-  font-size: 12px;
-  color: #64748b;
 }
 
 .tb-modal {
