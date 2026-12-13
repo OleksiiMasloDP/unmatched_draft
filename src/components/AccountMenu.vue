@@ -18,13 +18,12 @@
       <button
         type="button"
         class="acc-avatar"
-        :class="'is-' + syncStatus"
+        :class="['is-' + syncStatus, 'fr-' + profile.frame]"
         :aria-label="L.profile"
         :title="user.email"
         @click="goProfile"
       >
-        <img v-if="avatarSrc" :src="avatarSrc" alt="" class="acc-img" />
-        <template v-else>{{ initial }}</template>
+        <img :src="avatarSrc" alt="" class="acc-img" />
         <span class="acc-dot"></span>
       </button>
     </template>
@@ -73,11 +72,7 @@ const dict = {
 const L = computed(() => dict[props.lang] || dict.en);
 
 const avatarSrc = computed(
-  () => profile.avatarImg || (profile.avatar ? heroImage(profile.avatar) : ""),
-);
-
-const initial = computed(() =>
-  user.value && user.value.email ? user.value.email[0].toUpperCase() : "?",
+  () => profile.avatarImg || heroImage(profile.avatar),
 );
 </script>
 
@@ -114,25 +109,22 @@ const initial = computed(() =>
 
 .acc-avatar {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  font-size: 14px;
-  font-weight: 800;
-  color: #fff;
-  background: linear-gradient(135deg, #4f7cff, #ff4f6d);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
+  display: block;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
   cursor: pointer;
 }
 
 .acc-img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 50%;
+  border-radius: 8px;
 }
 
 .acc-dot {
