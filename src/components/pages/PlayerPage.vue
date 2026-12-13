@@ -2,11 +2,17 @@
   <div class="pp">
     <div
       v-if="state !== 'loading' && state !== 'missing'"
-      class="pp-bg"
-      :class="{ 'is-wide': card.bannerImg || mapBanner(card.bannerMap) }"
+      class="pp-bg is-wide"
     >
-      <img class="pp-bg-blur" :src="bannerSrc" alt="" />
-      <img class="pp-bg-main" :src="bannerSrc" alt="" />
+      <template v-if="card.bannerImg">
+        <img class="pp-bg-blur" :src="card.bannerImg" alt="" />
+        <img class="pp-bg-main" :src="card.bannerImg" alt="" />
+      </template>
+      <span
+        v-else
+        class="pp-bg-fill"
+        :style="{ background: bannerStyleCss(card.bannerStyle) }"
+      ></span>
       <span class="pp-shade"></span>
     </div>
     <div class="pp-wrap">
@@ -109,7 +115,7 @@ import {
   seasonBoard,
 } from "../../profile/leaderboard";
 import { heroImage } from "../../profile/profileStore";
-import { mapBanner } from "../../profile/bannerMaps";
+import { bannerStyleCss } from "../../profile/bannerStyles";
 import { profileDict } from "../../profile/profileDict";
 import { achName, buildAchievements } from "../../profile/achievements";
 import { empty } from "../../profile/matchStats";
@@ -170,13 +176,6 @@ const badges = computed(() =>
     })),
 );
 
-const bannerSrc = computed(
-  () =>
-    card.value.bannerImg ||
-    mapBanner(card.value.bannerMap) ||
-    heroImage(card.value.favHero),
-);
-
 const goBack = () => {
   if (window.history.length > 1) router.back();
   else router.push({ name: "leaderboard" });
@@ -226,6 +225,11 @@ const goBack = () => {
   height: 430px;
   overflow: hidden;
   pointer-events: none;
+}
+
+.pp-bg-fill {
+  position: absolute;
+  inset: 0;
 }
 
 .pp-bg img {

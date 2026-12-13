@@ -49,7 +49,7 @@ export const buildCard = (profile, level, done, data) => ({
   showcase: profile.showcase,
   avatarImg: profile.avatarImg || "",
   bannerImg: profile.bannerImg || "",
-  bannerMap: profile.bannerMap || "",
+  bannerStyle: profile.bannerStyle || "",
   cardImg: profile.cardImg || "",
   leaguePrimary: profile.leaguePrimary,
   leagueMerge: profile.leagueMerge,

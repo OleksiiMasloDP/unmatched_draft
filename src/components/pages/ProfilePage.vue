@@ -8,14 +8,16 @@
     </div>
 
     <template v-else>
-      <div
-        class="pf-bg"
-        :class="{
-          'is-wide': profile.bannerImg || mapBanner(profile.bannerMap),
-        }"
-      >
-        <img class="pf-bg-blur" :src="bannerSrc" alt="" />
-        <img class="pf-bg-main" :src="bannerSrc" alt="" />
+      <div class="pf-bg is-wide">
+        <template v-if="profile.bannerImg">
+          <img class="pf-bg-blur" :src="profile.bannerImg" alt="" />
+          <img class="pf-bg-main" :src="profile.bannerImg" alt="" />
+        </template>
+        <span
+          v-else
+          class="pf-bg-fill"
+          :style="{ background: bannerStyleCss(profile.bannerStyle) }"
+        ></span>
         <span class="pf-bg-shade"></span>
         <div class="pf-edit">
           <label class="pf-edit-btn">
@@ -28,10 +30,10 @@
             <input type="file" accept="image/*" @change="uploadBanner" />
           </label>
           <button
-            v-if="profile.bannerImg || profile.bannerMap"
+            v-if="profile.bannerImg"
             type="button"
             class="pf-edit-btn"
-            @click="resetBanner"
+            @click="profile.bannerImg = ''"
           >
             {{ L.resetImg }}
           </button>
@@ -477,30 +479,31 @@
                         />
                       </label>
                       <button
-                        v-if="profile.bannerImg || profile.bannerMap"
+                        v-if="profile.bannerImg"
                         type="button"
                         class="pf-btn ghost"
-                        @click="resetBanner"
+                        @click="profile.bannerImg = ''"
                       >
                         {{ L.resetImg }}
                       </button>
                     </div>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
-                    <label class="pf-label">{{ L.orMap }}</label>
+                    <label class="pf-label">{{ L.orStyle }}</label>
                     <div class="pf-picker pf-picker-wide">
                       <button
-                        v-for="map in bannerMaps"
-                        :key="map.id"
+                        v-for="style in bannerStyles"
+                        :key="style.id"
                         type="button"
-                        class="pf-pick"
+                        class="pf-pick pf-bnr"
                         :class="{
                           on:
-                            !profile.bannerImg && profile.bannerMap === map.id,
+                            !profile.bannerImg &&
+                            profile.bannerStyle === style.id,
                         }"
-                        :title="map.name"
-                        @click="pickBannerMap(map.id)"
+                        @click="pickBannerStyle(style.id)"
                       >
-                        <img :src="map.image" :alt="map.name" loading="lazy" />
+                        <span :style="{ background: style.css }"></span>
+                        <b>{{ style.name[lang === "ua" ? "ua" : "en"] }}</b>
                       </button>
                     </div>
                   </template>
@@ -604,7 +607,7 @@ import {
   profile,
 } from "../../profile/profileStore";
 import { matchStats } from "../../profile/matchStats";
-import { bannerMaps, mapBanner } from "../../profile/bannerMaps";
+import { bannerStyleCss, bannerStyles } from "../../profile/bannerStyles";
 import { rogueHistory } from "../../composables/useRogue";
 import { buildStatsData, mainTotals } from "../../profile/publicProfile";
 import {
@@ -706,25 +709,15 @@ const showcaseItems = computed(() =>
 const avatarSrc = computed(
   () => profile.avatarImg || heroImage(profile.avatar),
 );
-const bannerSrc = computed(
-  () =>
-    profile.bannerImg ||
-    mapBanner(profile.bannerMap) ||
-    heroImage(profile.favHero),
-);
 const cardHeroKey = computed(() => profile.cardHero || profile.favHero);
 const artSrc = computed(() => profile.cardImg || heroImage(cardHeroKey.value));
 const pickAvatar = (key) => {
   profile.avatar = key;
   profile.avatarImg = "";
 };
-const pickBannerMap = (id) => {
-  profile.bannerMap = id;
+const pickBannerStyle = (id) => {
+  profile.bannerStyle = id;
   profile.bannerImg = "";
-};
-const resetBanner = () => {
-  profile.bannerImg = "";
-  profile.bannerMap = "";
 };
 const pickCard = (key) => {
   profile.cardHero = key;
@@ -1165,13 +1158,29 @@ const toggleShowcase = (id) => {
   gap: 6px;
 }
 
-.pf-picker-wide {
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
+.pf-bnr {
+  position: relative;
+  width: 100%;
+  cursor: pointer;
 }
 
-.pf-picker-wide .pf-pick {
-  aspect-ratio: 16 / 9;
+.pf-bnr span {
+  position: absolute;
+  inset: 0;
+}
+
+.pf-bnr b {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-size: 0.75rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.pf-bg-fill {
+  position: absolute;
+  inset: 0;
 }
 
 .pf-pick {
@@ -1566,6 +1575,16 @@ const toggleShowcase = (id) => {
   gap: 4px;
   max-height: 84px;
   overflow-y: auto;
+}
+
+.pf-compact .pf-picker.pf-picker-wide {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  max-height: none;
+}
+
+.pf-compact .pf-picker-wide .pf-pick {
+  aspect-ratio: 16 / 9;
 }
 
 .pf-compact .pf-pick {
