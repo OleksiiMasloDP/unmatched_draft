@@ -243,75 +243,64 @@
             class="active-halo"
             :cx="byId.get(players[player].space).x"
             :cy="byId.get(players[player].space).y"
-            r="44"
+            :r="isLarge(player) ? map.radius : 44"
           />
           <circle
             class="active-halo is-late"
             :cx="byId.get(players[player].space).x"
             :cy="byId.get(players[player].space).y"
-            r="44"
+            :r="isLarge(player) ? map.radius : 44"
           />
           <polygon
             class="active-arrow"
+            :transform="isLarge(player) ? 'translate(0 -24)' : null"
             :points="`${byId.get(players[player].space).x - 16},${byId.get(players[player].space).y - 80} ${byId.get(players[player].space).x + 16},${byId.get(players[player].space).y - 80} ${byId.get(players[player].space).x},${byId.get(players[player].space).y - 58}`"
           />
         </g>
-        <g v-if="bodyOf(player)" class="rex-body">
+        <RexFigure
+          v-if="isLarge(player)"
+          v-show="!recast || ghostBody.owner !== player"
+          variant="token"
+          :head="byId.get(players[player].space)"
+          :tail="byId.get(players[player].tail)"
+          :radius="map.radius"
+          :owner="player"
+          :hp="players[player].hp"
+        />
+        <template v-else>
           <circle
-            class="rex-pad"
-            :cx="bodyOf(player).tail.x"
-            :cy="bodyOf(player).tail.y"
-            :r="map.radius * 0.62"
+            :cx="byId.get(players[player].space).x"
+            :cy="byId.get(players[player].space).y"
+            r="38"
           />
-          <ellipse
-            v-for="(leg, index) in bodyOf(player).legs"
-            :key="'leg-' + index"
-            class="rex-skin"
-            rx="20"
-            ry="11"
-            :transform="`translate(${leg.x} ${leg.y}) rotate(${leg.turn})`"
-          />
-          <path class="rex-edge" :d="bodyOf(player).outline" />
-          <path class="rex-skin" :d="bodyOf(player).outline" />
-          <path
-            v-for="(stripe, index) in bodyOf(player).stripes"
-            :key="index"
-            class="rex-stripe"
-            :d="stripe"
-          />
-        </g>
-        <circle
-          :cx="byId.get(players[player].space).x"
-          :cy="byId.get(players[player].space).y"
-          r="38"
-        />
-        <text
-          class="hero-initials"
-          :x="byId.get(players[player].space).x"
-          :y="byId.get(players[player].space).y + 9"
-          text-anchor="middle"
-        >
-          {{ initials(players[player].heroId) }}
-        </text>
-        <image
-          v-if="heroImage(players[player].heroId, players[player].skin)"
-          :href="heroImage(players[player].heroId, players[player].skin)"
-          :x="byId.get(players[player].space).x - 38"
-          :y="byId.get(players[player].space).y - 38"
-          width="76"
-          height="76"
-          preserveAspectRatio="xMidYMin slice"
-          :clip-path="`url(#token-${player})`"
-          @error="failedImages[players[player].heroId] = true"
-        />
-        <g
-          :transform="`translate(${byId.get(players[player].space).x + 30}, ${byId.get(players[player].space).y + 34})`"
-        >
-          <circle class="hp-badge" r="22" />
-          <text class="hp-label" y="8" text-anchor="middle">
-            {{ players[player].hp }}
+          <text
+            class="hero-initials"
+            :x="byId.get(players[player].space).x"
+            :y="byId.get(players[player].space).y + 9"
+            text-anchor="middle"
+          >
+            {{ initials(players[player].heroId) }}
           </text>
-        </g>
+          <image
+            v-if="heroImage(players[player].heroId, players[player].skin)"
+            :href="heroImage(players[player].heroId, players[player].skin)"
+            :x="byId.get(players[player].space).x - 38"
+            :y="byId.get(players[player].space).y - 38"
+            width="76"
+            height="76"
+            preserveAspectRatio="xMidYMin slice"
+            :clip-path="`url(#token-${player})`"
+            @error="failedImages[players[player].heroId] = true"
+          />
+          <g
+            :transform="`translate(${byId.get(players[player].space).x + 30}, ${byId.get(players[player].space).y + 34})`"
+          >
+            <circle class="hp-badge" r="22" />
+            <text class="hp-label" y="8" text-anchor="middle">
+              {{ players[player].hp }}
+            </text>
+          </g>
+        </template>
       </g>
     </g>
 
@@ -422,15 +411,15 @@
       <circle class="path-ring" :r="footSize * 0.6" />
     </g>
 
-    <g v-if="ghostBody" class="board-ghost rex-ghost">
-      <path class="rex-skin" :d="ghostBody.outline" />
-      <path
-        v-for="(stripe, index) in ghostBody.stripes"
-        :key="index"
-        class="rex-stripe"
-        :d="stripe"
+    <g v-if="ghostBody" class="rex-ghost" :class="{ 'is-solid': recast }">
+      <RexFigure
+        variant="token"
+        :head="ghostBody.head"
+        :tail="ghostBody.tail"
+        :radius="map.radius"
+        :owner="ghostBody.owner"
+        :hp="recast ? players[ghostBody.owner].hp : null"
       />
-      <circle :cx="ghostBody.head.x" :cy="ghostBody.head.y" r="38" />
     </g>
 
     <g v-if="ghostSpace" class="board-ghost">
@@ -486,6 +475,7 @@ import { boardCount } from "../composables/useBoardActive";
 import { getHero } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
 import { TOKENS } from "../gameTokens";
+import RexFigure from "./RexFigure.vue";
 import BoardDoors from "./BoardDoors.vue";
 import BoardDanger from "./BoardDanger.vue";
 import { STRIKE_AT } from "../boardFx";
@@ -593,58 +583,26 @@ const optionAt = (id) => {
   return null;
 };
 
-function bodyShape(head, tail) {
-  if (!head || !tail) return null;
-  const dx = tail.x - head.x;
-  const dy = tail.y - head.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const ux = dx / length;
-  const uy = dy / length;
-  const full = length + 30;
-  const bend = 16;
-  const at = (part, side) => {
-    const along = full * part;
-    const sway = Math.sin(part * Math.PI * 1.5) * bend * part;
-    const half =
-      2 +
-      36 * Math.pow(Math.cos((Math.max(0, part - 0.12) * Math.PI) / 1.76), 1.7);
-    const off = sway + side * half;
-    return `${(head.x + ux * along - uy * off).toFixed(1)} ${(head.y + uy * along + ux * off).toFixed(1)}`;
-  };
-  const parts = Array.from({ length: 13 }, (_, index) => index / 12);
-  const left = parts.map((part) => at(part, 1));
-  const right = parts.map((part) => at(part, -1)).reverse();
-  return {
-    head,
-    tail,
-    outline: `M${[...left, ...right].join(" L")} Z`,
-    legs: [1, -1].map((side) => {
-      const [x, y] = at(0.36, side * 1.02).split(" ");
-      const turn = (Math.atan2(dy, dx) * 180) / Math.PI - side * 28;
-      return { x, y, turn };
-    }),
-    stripes: [0.36, 0.48, 0.6, 0.72, 0.84].map(
-      (part) => `M${at(part, 0.95)} Q${at(part + 0.07, 0)} ${at(part, -0.95)}`,
-    ),
-  };
-}
-
-const bodyOf = (player) => {
-  const state = props.players[player];
-  if (!state?.tail) return null;
-  return bodyShape(byId.value.get(state.space), byId.value.get(state.tail));
-};
+const isLarge = (player) =>
+  Boolean(getHero(props.players[player]?.heroId)?.large);
 
 const ghostBody = computed(() => {
   const plan = props.largeMove;
   const id = hoverId.value;
   if (!plan || !id || !props.options.includes(id)) return null;
+  const at = (space) => byId.value.get(space);
   if (plan.head)
-    return bodyShape(byId.value.get(plan.head), byId.value.get(id));
-  const links = byId.value.get(id)?.links || [];
+    return { head: at(plan.head), tail: at(id), owner: plan.owner };
+  const links = at(id)?.links || [];
   const from = plan.ends.find((end) => links.includes(end));
-  return from ? bodyShape(byId.value.get(id), byId.value.get(from)) : null;
+  return from ? { head: at(id), tail: at(from), owner: plan.owner } : null;
 });
+
+const recast = computed(
+  () =>
+    Boolean(ghostBody.value) &&
+    props.players[ghostBody.value.owner]?.space === ghostBody.value.head.id,
+);
 
 const hoverId = ref(null);
 
@@ -1201,45 +1159,13 @@ const initials = (heroId) =>
   pointer-events: none;
 }
 
-.rex-pad {
-  fill: rgba(0, 0, 0, 0.28);
-  stroke: var(--color-player);
-  stroke-width: 5;
-  stroke-dasharray: 10 7;
+.rex-ghost {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
-.is-p2 .rex-pad {
-  stroke: var(--color-opponent);
-}
-
-.rex-edge {
-  fill: var(--color-player);
-  stroke: var(--color-player);
-  stroke-width: 12;
-  stroke-linejoin: round;
-}
-
-.is-p2 .rex-edge {
-  fill: var(--color-opponent);
-  stroke: var(--color-opponent);
-}
-
-.rex-skin {
-  fill: #6b4632;
-  stroke: #24150e;
-  stroke-width: 4;
-  stroke-linejoin: round;
-}
-
-.rex-stripe {
-  fill: none;
-  stroke: #3a2318;
-  stroke-width: 6;
-  stroke-linecap: round;
-}
-
-.is-active .rex-edge {
-  stroke: #ffe14d;
+.rex-ghost.is-solid {
+  opacity: 0.9;
 }
 
 .board-hero > circle {

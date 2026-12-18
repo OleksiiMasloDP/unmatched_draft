@@ -4029,14 +4029,14 @@ const placingKid = computed(
 const largeMove = computed(() => {
   const prompt = spacePrompt.value;
   if (!prompt || coachBoard.value) return null;
-  if (prompt.title === "promptTail") return { head: prompt.tailOf };
   const owner = prompt.owner || prompt.player;
+  if (prompt.title === "promptTail") return { head: prompt.tailOf, owner };
   const state = game.players[owner];
   if (!state?.tail || !getHero(state.heroId)?.large) return null;
-  if (prompt.title === "promptTailStay") return { head: prompt.tailOf };
+  if (prompt.title === "promptTailStay") return { head: prompt.tailOf, owner };
   if (prompt.fighter !== "hero" || !/^promptMove/.test(prompt.title))
     return null;
-  return { ends: [state.space, state.tail] };
+  return { ends: [state.space, state.tail], owner };
 });
 
 const kidGhost = computed(() => {

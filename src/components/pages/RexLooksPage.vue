@@ -21,6 +21,7 @@
             :variant="id"
             :owner="owner"
             :size="size"
+            :hp="27"
           />
         </svg>
         <strong>{{ index + 1 }}. {{ t("rexLook_" + id) }}</strong>
@@ -94,6 +95,7 @@
         :variant="variant"
         :owner="owner"
         :size="size"
+        :hp="27"
       />
     </svg>
   </div>
@@ -109,7 +111,7 @@ const { t } = useDraftState();
 
 const variants = ["live", "token", "stand", "base", "flat"];
 const rivalArt = `${import.meta.env.BASE_URL}images/medusa.webp`;
-const variant = ref("live");
+const variant = ref("token");
 const owner = ref("p1");
 const size = ref(1);
 const mapId = ref("azuchi-castle");

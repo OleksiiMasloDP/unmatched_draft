@@ -52,7 +52,13 @@
       :d="pill"
     />
     <template v-else>
-      <circle class="rex-spot" :cx="tail.x" :cy="tail.y" :r="radius - 8" />
+      <circle
+        v-if="tail"
+        class="rex-spot"
+        :cx="tail.x"
+        :cy="tail.y"
+        :r="radius - 8"
+      />
       <circle
         v-if="variant !== 'token'"
         class="rex-spot"
@@ -104,7 +110,7 @@
     </g>
     <path v-if="variant === 'base'" class="rex-lip" :d="pill" />
 
-    <g :transform="`translate(${badge.x} ${badge.y})`">
+    <g v-if="hp !== null" :transform="`translate(${badge.x} ${badge.y})`">
       <circle class="rex-hp" r="21" />
       <text
         class="rex-hp-text"
@@ -122,12 +128,12 @@ import { computed, useId } from "vue";
 
 const props = defineProps({
   head: { type: Object, required: true },
-  tail: { type: Object, required: true },
+  tail: { type: Object, default: null },
   radius: { type: Number, default: 62 },
   variant: { type: String, default: "live" },
   owner: { type: String, default: "p1" },
   size: { type: Number, default: 1 },
-  hp: { type: Number, default: 27 },
+  hp: { type: Number, default: null },
 });
 
 const SLICES = 30;
@@ -137,8 +143,9 @@ const uid = "rex" + useId().replace(/[^\w-]/g, "");
 const art = (name) => `${base}images/tokens/${name}.webp`;
 
 const roars = computed(() => ["base", "token"].includes(props.variant));
-const hasTail = computed(() =>
-  ["live", "flat", "token"].includes(props.variant),
+const hasTail = computed(
+  () =>
+    Boolean(props.tail) && ["live", "flat", "token"].includes(props.variant),
 );
 const bodyImage = computed(() =>
   art(roars.value ? "rex_roar" : hasTail.value ? "rex_body" : "rex_stand"),
@@ -154,15 +161,17 @@ const filter = computed(() => {
   return ["live", "stand"].includes(props.variant) ? `url(#${uid}-rim)` : null;
 });
 
-const dx = computed(() => props.tail.x - props.head.x);
-const dy = computed(() => props.tail.y - props.head.y);
+const rear = computed(() => props.tail || props.head);
+const dx = computed(() => rear.value.x - props.head.x);
+const dy = computed(() => rear.value.y - props.head.y);
 const span = computed(() => Math.hypot(dx.value, dy.value) || 1);
 const side = computed(() => (dx.value < -span.value * 0.12 ? -1 : 1));
 const steep = computed(() => Math.abs(dy.value) / span.value);
 const unit = computed(() => (props.radius / 62) * props.size);
 
 const pose = computed(() => {
-  const { head, tail, radius, variant } = props;
+  const { head, radius, variant } = props;
+  const tail = rear.value;
   const k = unit.value;
   const middle = { x: (head.x + tail.x) / 2, y: (head.y + tail.y) / 2 };
   if (variant === "stand") {
@@ -210,22 +219,35 @@ const body = computed(() => {
 
 const curve = computed(() => {
   const { x, y, ax, ay, s } = pose.value;
-  const { tail, radius, variant } = props;
+  const { head, radius, variant } = props;
+  const tail = rear.value;
   const onBody = (px, py) => ({
     x: x + (px - ax) * s * side.value,
     y: y + (py - ay) * s,
   });
-  const start =
-    variant === "token"
-      ? { x: props.head.x, y: props.head.y }
-      : onBody(540, 372);
+  if (variant === "token") {
+    const ux = dx.value / span.value;
+    const uy = dy.value / span.value;
+    const turn = ux < 0 ? -1 : 1;
+    const go = (from, forth, up) => ({
+      x: from.x + (ux * forth + uy * turn * up) * radius,
+      y: from.y + (uy * forth - ux * turn * up) * radius,
+    });
+    const lead = (span.value / radius) * 0.4;
+    return [
+      go(head, 0.4, 0),
+      go(head, 0.4 + lead, -0.1),
+      go(tail, 0.75, -0.85),
+      go(tail, 0.34, 0.6),
+    ];
+  }
+  const start = onBody(540, 372);
   const end = {
     x: tail.x + side.value * radius * 0.3 * (1 - steep.value),
     y: tail.y + Math.sign(dy.value || 1) * radius * 0.3 * steep.value + 6,
   };
   const reach = Math.hypot(end.x - start.x, end.y - start.y);
-  const flat =
-    variant === "token" ? reach * 0.25 : Math.max(62 * s * 5.6, reach * 0.42);
+  const flat = Math.max(62 * s * 5.6, reach * 0.42);
   return [
     start,
     {
@@ -270,7 +292,7 @@ const cuts = computed(() => {
       y: dense[i - 1].y + (dense[i].y - dense[i - 1].y) * t,
     };
   };
-  const thick = pose.value.s * (props.variant === "token" ? 1.25 : 1.42);
+  const thick = pose.value.s * (props.variant === "token" ? 1.55 : 1.42);
   const step = STRIP / SLICES;
   const stretch = total / STRIP;
   return Array.from({ length: SLICES }, (_, i) => {
@@ -301,7 +323,7 @@ const pill = computed(() => {
   const ux = dx.value / span.value;
   const uy = dy.value / span.value;
   const at = (p, n) => `${p.x - uy * r * n} ${p.y + ux * r * n}`;
-  return `M${at(props.head, -1)} L${at(props.tail, -1)} A${r} ${r} 0 0 1 ${at(props.tail, 1)} L${at(props.head, 1)} A${r} ${r} 0 0 1 ${at(props.head, -1)} Z`;
+  return `M${at(props.head, -1)} L${at(rear.value, -1)} A${r} ${r} 0 0 1 ${at(rear.value, 1)} L${at(props.head, 1)} A${r} ${r} 0 0 1 ${at(props.head, -1)} Z`;
 });
 
 const frontClip = computed(() => {
@@ -310,13 +332,14 @@ const frontClip = computed(() => {
     const r = radius - 8;
     return `M${head.x - r} ${head.y} a${r} ${r} 0 1 1 ${2 * r} 0 a${r} ${r} 0 1 1 ${-2 * r} 0 Z`;
   }
-  const y = (head.y + props.tail.y) / 2;
-  const x = (head.x + props.tail.x) / 2;
+  const y = (head.y + rear.value.y) / 2;
+  const x = (head.x + rear.value.x) / 2;
   return `${pill.value} M${x - 500} ${y - 600} H${x + 500} V${y} H${x - 500} Z`;
 });
 
 const badge = computed(() => {
-  const { head, tail, radius, variant } = props;
+  const { head, radius, variant } = props;
+  const tail = rear.value;
   if (variant === "stand" || variant === "base") {
     const low = dy.value > span.value * 0.35 ? tail : head;
     return { x: low.x + side.value * -radius * 0.45, y: low.y + radius * 0.66 };
@@ -362,6 +385,11 @@ const badge = computed(() => {
   fill: none;
   stroke: var(--tint);
   stroke-width: 7;
+}
+
+.is-active .rex-ring {
+  stroke: #ffe14d;
+  filter: drop-shadow(0 0 8px #ffd400);
 }
 
 .rex-hp {
