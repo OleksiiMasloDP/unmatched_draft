@@ -5,19 +5,28 @@
         <rect :x="cut.x" y="-150" :width="cut.w" height="300" />
       </clipPath>
       <clipPath :id="uid + '-front'">
-        <circle :cx="head.x" :cy="head.y" :r="disc" />
+        <circle :cx="head.x" :cy="head.y" :r="disc - 3" />
         <rect
-          :x="side > 0 ? -400 : -radius * 0.1"
+          :x="side > 0 ? -400 : 0"
           y="-400"
-          :width="400 + radius * 0.1"
+          width="400"
           :height="400 + radius * 0.25"
           :transform="`translate(${head.x} ${head.y}) rotate(${spin})`"
         />
       </clipPath>
     </defs>
 
+    <circle
+      v-if="tail"
+      class="rex-spot"
+      :cx="tail.x"
+      :cy="tail.y"
+      :r="radius - 8"
+    />
+    <circle class="rex-disc" :cx="head.x" :cy="head.y" :r="disc" />
+    <circle class="rex-ring" :cx="head.x" :cy="head.y" :r="disc" />
+
     <template v-if="tail">
-      <circle class="rex-spot" :cx="tail.x" :cy="tail.y" :r="disc" />
       <g v-for="(cut, i) in cuts" :key="i" :transform="cut.matrix">
         <image
           :href="art('rex_tail')"
@@ -31,14 +40,11 @@
       </g>
     </template>
 
-    <circle class="rex-disc" :cx="head.x" :cy="head.y" :r="disc" />
     <g :clip-path="`url(#${uid}-front)`">
       <g :transform="body">
         <image :href="art('rex_roar')" width="948" height="1008" />
       </g>
     </g>
-    <circle class="rex-ring" :cx="head.x" :cy="head.y" :r="disc" />
-
     <g v-if="hp !== null" :transform="`translate(${badge.x} ${badge.y})`">
       <circle class="rex-hp" r="21" />
       <text
@@ -70,11 +76,16 @@ const base = import.meta.env.BASE_URL;
 const uid = "rex" + useId().replace(/[^\w-]/g, "");
 const art = (name) => `${base}images/tokens/${name}.webp`;
 
-const disc = computed(() => props.radius - 8);
-const scale = computed(() => (props.radius / 62) * 0.225);
 const dx = computed(() => (props.tail ? props.tail.x - props.head.x : 1));
 const dy = computed(() => (props.tail ? props.tail.y - props.head.y : 0));
 const span = computed(() => Math.hypot(dx.value, dy.value) || 1);
+const grow = computed(() =>
+  props.tail
+    ? Math.min(1.4, Math.max(0.92, span.value / (props.radius * 2.8)))
+    : 1,
+);
+const disc = computed(() => (props.radius - 8) * grow.value);
+const scale = computed(() => (props.radius / 62) * 0.225 * grow.value);
 const side = computed(() => (dx.value < 0 ? -1 : 1));
 
 const spin = computed(() => {
@@ -90,19 +101,19 @@ const body = computed(
 );
 
 const curve = computed(() => {
-  const { head, tail, radius } = props;
+  const { head, radius } = props;
   const ux = dx.value / span.value;
   const uy = dy.value / span.value;
-  const go = (from, forth, up) => ({
-    x: from.x + (ux * forth + uy * side.value * up) * radius,
-    y: from.y + (uy * forth - ux * side.value * up) * radius,
+  const at = (forth, up) => ({
+    x: head.x + ux * forth + uy * side.value * up,
+    y: head.y + uy * forth - ux * side.value * up,
   });
-  const lead = (span.value / radius) * 0.4;
+  const reach = Math.min(span.value, radius * 5) + radius * 0.3;
   return [
-    go(head, 0.4, 0),
-    go(head, 0.4 + lead, -0.1),
-    go(tail, 0.75, -0.85),
-    go(tail, 0.34, 0.6),
+    at(0, 0),
+    at(reach * 0.25, reach * -0.055),
+    at(reach * 0.88, reach * -0.2 - 6),
+    at(reach, -6),
   ];
 });
 
@@ -137,7 +148,7 @@ const cuts = computed(() => {
       y: dense[i - 1].y + (dense[i].y - dense[i - 1].y) * t,
     };
   };
-  const thick = scale.value * 1.55;
+  const thick = scale.value * 1.25;
   const step = STRIP / SLICES;
   const stretch = total / STRIP;
   return Array.from({ length: SLICES }, (_, i) => {
@@ -167,8 +178,8 @@ const badge = computed(() => {
   const { head, radius } = props;
   const faceLeft = props.tail ? dx.value >= 0 : true;
   return {
-    x: head.x + radius * (faceLeft ? 0.58 : -0.58),
-    y: head.y + radius * 0.6,
+    x: head.x + radius * grow.value * (faceLeft ? 0.58 : -0.58),
+    y: head.y + radius * grow.value * 0.6,
   };
 });
 </script>
