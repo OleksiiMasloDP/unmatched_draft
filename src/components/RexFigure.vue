@@ -5,110 +5,39 @@
         <rect :x="cut.x" y="-150" :width="cut.w" height="300" />
       </clipPath>
       <clipPath :id="uid + '-front'">
-        <path :d="frontClip" />
+        <circle :cx="head.x" :cy="head.y" :r="disc" />
         <rect
-          v-if="variant === 'token'"
-          :x="side > 0 ? head.x - 400 : head.x"
-          :y="head.y - 500"
-          width="400"
-          :height="500 + radius * 0.25"
+          :x="side > 0 ? -400 : -radius * 0.1"
+          y="-400"
+          :width="400 + radius * 0.1"
+          :height="400 + radius * 0.25"
+          :transform="`translate(${head.x} ${head.y}) rotate(${spin})`"
         />
       </clipPath>
-      <filter :id="uid + '-flat'" x="-20%" y="-20%" width="140%" height="140%">
-        <feMorphology
-          in="SourceAlpha"
-          operator="dilate"
-          radius="4"
-          result="wide"
-        />
-        <feFlood flood-color="#f7ead8" />
-        <feComposite in2="wide" operator="in" result="rim" />
-        <feFlood :flood-color="tint" />
-        <feComposite in2="SourceAlpha" operator="in" result="fill" />
-        <feMerge>
-          <feMergeNode in="rim" />
-          <feMergeNode in="fill" />
-        </feMerge>
-      </filter>
-      <filter :id="uid + '-rim'" x="-20%" y="-20%" width="140%" height="140%">
-        <feMorphology
-          in="SourceAlpha"
-          operator="dilate"
-          radius="3"
-          result="wide"
-        />
-        <feFlood :flood-color="tint" />
-        <feComposite in2="wide" operator="in" result="rim" />
-        <feMerge>
-          <feMergeNode in="rim" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
     </defs>
 
-    <path
-      v-if="variant === 'base' || variant === 'stand'"
-      class="rex-base"
-      :d="pill"
-    />
-    <template v-else>
-      <circle
-        v-if="tail"
-        class="rex-spot"
-        :cx="tail.x"
-        :cy="tail.y"
-        :r="radius - 8"
-      />
-      <circle
-        v-if="variant !== 'token'"
-        class="rex-spot"
-        :cx="head.x"
-        :cy="head.y"
-        :r="radius - 8"
-      />
+    <template v-if="tail">
+      <circle class="rex-spot" :cx="tail.x" :cy="tail.y" :r="disc" />
+      <g v-for="(cut, i) in cuts" :key="i" :transform="cut.matrix">
+        <image
+          :href="art('rex_tail')"
+          :clip-path="`url(#${uid}-c${i})`"
+          x="0"
+          y="-135"
+          width="1152"
+          height="270"
+          preserveAspectRatio="none"
+        />
+      </g>
     </template>
 
-    <g :filter="filter">
-      <g v-if="hasTail">
-        <g v-for="(cut, i) in cuts" :key="i" :transform="cut.matrix">
-          <image
-            :href="tailImage"
-            :clip-path="`url(#${uid}-c${i})`"
-            x="0"
-            y="-135"
-            width="1152"
-            height="270"
-            preserveAspectRatio="none"
-          />
-        </g>
+    <circle class="rex-disc" :cx="head.x" :cy="head.y" :r="disc" />
+    <g :clip-path="`url(#${uid}-front)`">
+      <g :transform="body">
+        <image :href="art('rex_roar')" width="948" height="1008" />
       </g>
-      <circle
-        v-if="variant === 'token'"
-        class="rex-disc"
-        :cx="head.x"
-        :cy="head.y"
-        :r="radius - 8"
-      />
-      <g
-        :clip-path="
-          variant === 'base' || variant === 'token'
-            ? `url(#${uid}-front)`
-            : null
-        "
-      >
-        <g :transform="body">
-          <image :href="bodyImage" width="948" height="1008" />
-        </g>
-      </g>
-      <circle
-        v-if="variant === 'token'"
-        class="rex-ring"
-        :cx="head.x"
-        :cy="head.y"
-        :r="radius - 8"
-      />
     </g>
-    <path v-if="variant === 'base'" class="rex-lip" :d="pill" />
+    <circle class="rex-ring" :cx="head.x" :cy="head.y" :r="disc" />
 
     <g v-if="hp !== null" :transform="`translate(${badge.x} ${badge.y})`">
       <circle class="rex-hp" r="21" />
@@ -130,135 +59,50 @@ const props = defineProps({
   head: { type: Object, required: true },
   tail: { type: Object, default: null },
   radius: { type: Number, default: 62 },
-  variant: { type: String, default: "live" },
   owner: { type: String, default: "p1" },
-  size: { type: Number, default: 1 },
   hp: { type: Number, default: null },
 });
 
 const SLICES = 30;
 const STRIP = 1152;
+const RUMP = 24;
 const base = import.meta.env.BASE_URL;
 const uid = "rex" + useId().replace(/[^\w-]/g, "");
 const art = (name) => `${base}images/tokens/${name}.webp`;
 
-const roars = computed(() => ["base", "token"].includes(props.variant));
-const hasTail = computed(
-  () =>
-    Boolean(props.tail) && ["live", "flat", "token"].includes(props.variant),
-);
-const bodyImage = computed(() =>
-  art(roars.value ? "rex_roar" : hasTail.value ? "rex_body" : "rex_stand"),
-);
-const tailImage = computed(() =>
-  art(roars.value ? "rex_tail_tan" : "rex_tail"),
-);
-const tint = computed(() =>
-  props.owner === "p1" ? "var(--color-player)" : "var(--color-opponent)",
-);
-const filter = computed(() => {
-  if (props.variant === "flat") return `url(#${uid}-flat)`;
-  return ["live", "stand"].includes(props.variant) ? `url(#${uid}-rim)` : null;
-});
-
-const rear = computed(() => props.tail || props.head);
-const dx = computed(() => rear.value.x - props.head.x);
-const dy = computed(() => rear.value.y - props.head.y);
+const disc = computed(() => props.radius - 8);
+const scale = computed(() => (props.radius / 62) * 0.225);
+const dx = computed(() => (props.tail ? props.tail.x - props.head.x : 1));
+const dy = computed(() => (props.tail ? props.tail.y - props.head.y : 0));
 const span = computed(() => Math.hypot(dx.value, dy.value) || 1);
-const side = computed(() => (dx.value < -span.value * 0.12 ? -1 : 1));
-const steep = computed(() => Math.abs(dy.value) / span.value);
-const unit = computed(() => (props.radius / 62) * props.size);
+const side = computed(() => (dx.value < 0 ? -1 : 1));
 
-const pose = computed(() => {
-  const { head, radius, variant } = props;
-  const tail = rear.value;
-  const k = unit.value;
-  const middle = { x: (head.x + tail.x) / 2, y: (head.y + tail.y) / 2 };
-  if (variant === "stand") {
-    return {
-      x: middle.x,
-      y: middle.y + radius * 0.55,
-      ax: 470,
-      ay: 930,
-      s: 0.2 * k,
-    };
-  }
-  if (variant === "base") {
-    return {
-      x: middle.x,
-      y:
-        middle.y +
-        Math.min(1.9, span.value / (Math.abs(dx.value) || 1)) * (radius - 6),
-      ax: 490,
-      ay: 775,
-      s: (0.225 - steep.value * 0.02) * k,
-    };
-  }
-  if (variant === "token") {
-    return {
-      x: head.x,
-      y: head.y,
-      ax: 265,
-      ay: 350,
-      s: 0.225 * k,
-    };
-  }
-  return {
-    x: head.x,
-    y: head.y + radius * 0.62,
-    ax: 400,
-    ay: 880,
-    s: 0.178 * k,
-  };
+const spin = computed(() => {
+  if (!props.tail) return 0;
+  const angle = (Math.atan2(dy.value, dx.value) * 180) / Math.PI;
+  const turn = angle - (side.value > 0 ? RUMP : 180 - RUMP);
+  return ((((turn + 180) % 360) + 360) % 360) - 180;
 });
 
-const body = computed(() => {
-  const { x, y, ax, ay, s } = pose.value;
-  return `translate(${x} ${y}) scale(${s * side.value} ${s}) translate(${-ax} ${-ay})`;
-});
+const body = computed(
+  () =>
+    `translate(${props.head.x} ${props.head.y}) rotate(${spin.value}) scale(${scale.value * side.value} ${scale.value}) translate(-265 -350)`,
+);
 
 const curve = computed(() => {
-  const { x, y, ax, ay, s } = pose.value;
-  const { head, radius, variant } = props;
-  const tail = rear.value;
-  const onBody = (px, py) => ({
-    x: x + (px - ax) * s * side.value,
-    y: y + (py - ay) * s,
+  const { head, tail, radius } = props;
+  const ux = dx.value / span.value;
+  const uy = dy.value / span.value;
+  const go = (from, forth, up) => ({
+    x: from.x + (ux * forth + uy * side.value * up) * radius,
+    y: from.y + (uy * forth - ux * side.value * up) * radius,
   });
-  if (variant === "token") {
-    const ux = dx.value / span.value;
-    const uy = dy.value / span.value;
-    const turn = ux < 0 ? -1 : 1;
-    const go = (from, forth, up) => ({
-      x: from.x + (ux * forth + uy * turn * up) * radius,
-      y: from.y + (uy * forth - ux * turn * up) * radius,
-    });
-    const lead = (span.value / radius) * 0.4;
-    return [
-      go(head, 0.4, 0),
-      go(head, 0.4 + lead, -0.1),
-      go(tail, 0.75, -0.85),
-      go(tail, 0.34, 0.6),
-    ];
-  }
-  const start = onBody(540, 372);
-  const end = {
-    x: tail.x + side.value * radius * 0.3 * (1 - steep.value),
-    y: tail.y + Math.sign(dy.value || 1) * radius * 0.3 * steep.value + 6,
-  };
-  const reach = Math.hypot(end.x - start.x, end.y - start.y);
-  const flat = Math.max(62 * s * 5.6, reach * 0.42);
+  const lead = (span.value / radius) * 0.4;
   return [
-    start,
-    {
-      x: start.x + side.value * flat,
-      y: start.y + flat * (0.22 + (0.5 * dy.value) / span.value),
-    },
-    {
-      x: end.x - side.value * reach * 0.12 * (1 - steep.value * 2),
-      y: end.y + reach * (0.2 - steep.value * 0.2 * Math.sign(dy.value || 1)),
-    },
-    end,
+    go(head, 0.4, 0),
+    go(head, 0.4 + lead, -0.1),
+    go(tail, 0.75, -0.85),
+    go(tail, 0.34, 0.6),
   ];
 });
 
@@ -274,6 +118,7 @@ const pointAt = (t) => {
 };
 
 const cuts = computed(() => {
+  if (!props.tail) return [];
   const dense = Array.from({ length: 121 }, (_, i) => pointAt(i / 120));
   const sums = [0];
   for (let i = 1; i < dense.length; i += 1)
@@ -292,7 +137,7 @@ const cuts = computed(() => {
       y: dense[i - 1].y + (dense[i].y - dense[i - 1].y) * t,
     };
   };
-  const thick = pose.value.s * (props.variant === "token" ? 1.55 : 1.42);
+  const thick = scale.value * 1.55;
   const step = STRIP / SLICES;
   const stretch = total / STRIP;
   return Array.from({ length: SLICES }, (_, i) => {
@@ -318,33 +163,13 @@ const cuts = computed(() => {
   });
 });
 
-const pill = computed(() => {
-  const r = props.radius - 8;
-  const ux = dx.value / span.value;
-  const uy = dy.value / span.value;
-  const at = (p, n) => `${p.x - uy * r * n} ${p.y + ux * r * n}`;
-  return `M${at(props.head, -1)} L${at(rear.value, -1)} A${r} ${r} 0 0 1 ${at(rear.value, 1)} L${at(props.head, 1)} A${r} ${r} 0 0 1 ${at(props.head, -1)} Z`;
-});
-
-const frontClip = computed(() => {
-  const { head, variant, radius } = props;
-  if (variant === "token") {
-    const r = radius - 8;
-    return `M${head.x - r} ${head.y} a${r} ${r} 0 1 1 ${2 * r} 0 a${r} ${r} 0 1 1 ${-2 * r} 0 Z`;
-  }
-  const y = (head.y + rear.value.y) / 2;
-  const x = (head.x + rear.value.x) / 2;
-  return `${pill.value} M${x - 500} ${y - 600} H${x + 500} V${y} H${x - 500} Z`;
-});
-
 const badge = computed(() => {
-  const { head, radius, variant } = props;
-  const tail = rear.value;
-  if (variant === "stand" || variant === "base") {
-    const low = dy.value > span.value * 0.35 ? tail : head;
-    return { x: low.x + side.value * -radius * 0.45, y: low.y + radius * 0.66 };
-  }
-  return { x: head.x - side.value * radius * 0.6, y: head.y + radius * 0.55 };
+  const { head, radius } = props;
+  const faceLeft = props.tail ? dx.value >= 0 : true;
+  return {
+    x: head.x + radius * (faceLeft ? 0.58 : -0.58),
+    y: head.y + radius * 0.6,
+  };
 });
 </script>
 
@@ -363,18 +188,6 @@ const badge = computed(() => {
   stroke: var(--tint);
   stroke-width: 5;
   stroke-dasharray: 12 8;
-}
-
-.rex-base {
-  fill: rgba(18, 16, 26, 0.72);
-  stroke: var(--tint);
-  stroke-width: 6;
-}
-
-.rex-lip {
-  fill: none;
-  stroke: var(--tint);
-  stroke-width: 6;
 }
 
 .rex-disc {

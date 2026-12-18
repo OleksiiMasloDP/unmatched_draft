@@ -260,7 +260,6 @@
         <RexFigure
           v-if="isLarge(player)"
           v-show="!recast || ghostBody.owner !== player"
-          variant="token"
           :head="byId.get(players[player].space)"
           :tail="byId.get(players[player].tail)"
           :radius="map.radius"
@@ -413,7 +412,6 @@
 
     <g v-if="ghostBody" class="rex-ghost" :class="{ 'is-solid': recast }">
       <RexFigure
-        variant="token"
         :head="ghostBody.head"
         :tail="ghostBody.tail"
         :radius="map.radius"
