@@ -244,8 +244,7 @@ const bossScale = (omen) => {
   const scale = (1.15 + (run.level - 1) * 0.25) * omen;
   if (!run.bossCut) return scale;
   const { hp } = getHero(levels[run.bossIdx || 0].boss);
-  const full = Math.ceil(hp * scale);
-  return (Math.min(full - 1, Math.ceil(full * BOSS_CUT)) - 0.5) / hp;
+  return (Math.ceil(hp * scale) - BOSS_CUT - 0.5) / hp;
 };
 
 const foeScale = (node) => {
