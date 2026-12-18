@@ -28,8 +28,8 @@ import {
   themes,
 } from "../rogueData.js";
 import {
-  ASHES_GOLD,
   ASHES_HP,
+  ASHES_LOSS,
   ASHES_STEPS,
   BOSS_CUT,
   CHAOS_GOLD,
@@ -870,12 +870,12 @@ export function useRogue() {
       makePacks();
       fate.packs = run.packs;
       run.packs = [];
-    } else if (fate.id === "tears" || fate.id === "ashes") {
-      const price = fate.id === "tears" ? TEARS_GOLD : ASHES_GOLD;
-      fate.lost = Math.min(run.gold, price);
+    } else if (fate.id === "tears") {
+      fate.lost = Math.min(run.gold, TEARS_GOLD);
       run.gold -= fate.lost;
-    } else if (fate.id === "flame") {
-      fate.lost = Math.min(run.hp - 1, FLAME_HP);
+    } else if (fate.id === "flame" || fate.id === "ashes") {
+      const price = fate.id === "flame" ? FLAME_HP : ASHES_LOSS;
+      fate.lost = Math.min(run.hp - 1, price);
       run.hp -= fate.lost;
     }
   }

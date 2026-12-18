@@ -80,7 +80,7 @@ const story = computed(() =>
 const outcome = computed(() => {
   if (!fate.value.kept) {
     return t(
-      fate.value.id === "flame" ? "oracleLostHealth" : "oracleLostGold",
+      fate.value.id === "tears" ? "oracleLostGold" : "oracleLostHealth",
     ).replace("{n}", fate.value.lost);
   }
   if (fate.value.id === "void") return t("oracle_void");
