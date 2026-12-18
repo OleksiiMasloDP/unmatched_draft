@@ -24,7 +24,8 @@ import {
   cardPrice,
   events,
   heroEvents,
-  levels,
+  OLD_BOSSES,
+  bosses,
   themes,
 } from "../rogueData.js";
 import {
@@ -92,7 +93,7 @@ const pickMany = (list, count) => {
 const emptyRun = () => ({
   phase: "idle",
   level: 1,
-  bossIdx: 0,
+  bossId: null,
   heroOptions: [],
   heroId: null,
   deck: [],
@@ -137,10 +138,11 @@ function load() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && saved.phase) {
       const loaded = { ...emptyRun(), ...saved };
-      if (saved.bossIdx === undefined) {
-        loaded.bossIdx = Math.max(0, (saved.level || 1) - 1);
-        loaded.level = 1;
+      if (!saved.bossId && loaded.map.length) {
+        loaded.bossId = OLD_BOSSES[saved.bossIdx || 0] || OLD_BOSSES[0];
+        if (saved.bossIdx === undefined) loaded.level = 1;
       }
+      delete loaded.bossIdx;
       if (loaded.phase === "level") loaded.phase = "map";
       if (loaded.phase === "over") return { ...emptyRun(), best: loaded.best };
       if (loaded.heroId && loaded.deck.length && loaded.hp == null) {
@@ -240,17 +242,10 @@ const depthOf = (node) => (node.row * 10) / (run.map.length - 2);
 const hpScale = (node) =>
   Math.min(1, 0.5 + 0.05 * depthOf(node)) + (run.level - 1) * 0.25 - 0.1;
 
-const bossScale = (omen) => {
-  const scale = (1.15 + (run.level - 1) * 0.25) * omen;
-  if (!run.bossCut) return scale;
-  const { hp } = getHero(levels[run.bossIdx || 0].boss);
-  return (Math.ceil(hp * scale) - BOSS_CUT - 0.5) / hp;
-};
-
 const foeScale = (node) => {
   const kind = kindOf(node);
   const omen = run.omen?.foe || 1;
-  if (kind === "boss") return bossScale(omen);
+  if (kind === "boss") return (1.15 + (run.level - 1) * 0.25) * omen;
   if (kind === "elite") return hpScale(node) * 1.5 * omen;
   return hpScale(node) * omen;
 };
@@ -316,17 +311,29 @@ const randomMapId = () =>
 
 function randomFoe(except = []) {
   const heroes = packDraftHeroes.filter(
-    (item) => item.id !== run.heroId && !except.includes(item.id),
+    (item) =>
+      item.id !== run.heroId &&
+      item.id !== run.bossId &&
+      !except.includes(item.id),
   );
   return heroes[Math.floor(Math.random() * heroes.length)].id;
 }
 
+const pickBoss = () =>
+  pickMany(
+    bosses.filter((id) => id !== run.heroId),
+    1,
+  )[0];
+
+const bossCutNow = () => (run.bossCut ? BOSS_CUT : 0);
+
 function makeEnemy(node) {
   const kind = kindOf(node);
   const seen = kind === "boss" ? null : run.foreseen.shift();
-  const bossId = levels[run.bossIdx || 0].boss;
   const hero =
-    kind === "boss" ? getHero(bossId) : getHero(seen?.heroId || randomFoe());
+    kind === "boss"
+      ? getHero(run.bossId)
+      : getHero(seen?.heroId || randomFoe());
   const pool = [...allCards, ...bossCards]
     .filter((card) => card.heroId === hero.id)
     .map((card) => card.id);
@@ -432,7 +439,7 @@ export function useRogue() {
     run.visited = [];
     run.wins = 0;
     run.level = 1;
-    run.bossIdx = Math.floor(Math.random() * levels.length);
+    run.bossId = pickBoss();
     run.seenEvents = [];
     run.oracle = null;
     run.prophecies = [];
@@ -511,6 +518,7 @@ export function useRogue() {
         heroHp: run.hp,
         heroMaxHp: run.maxHp,
         foeScale: foeScale(node),
+        boss: run.enemy.kind === "boss" ? { cut: bossCutNow() } : null,
         botLevel: botLevelFor(node),
         first:
           run.omen?.first ||
@@ -885,6 +893,7 @@ export function useRogue() {
     Object.assign(run, emptyRun(), {
       phase: "map",
       heroId,
+      bossId: pickBoss(),
       deck: heroCards(heroId)
         .slice(0, BASE_DECK)
         .map((card) => card.id),
@@ -1248,6 +1257,7 @@ export function useRogue() {
     kindOf,
     hpScale,
     foeScale,
+    bossCutNow,
     botLevelFor,
     constants: { BASE_DECK, MIN_DECK, REROLL_PRICE, SUPPLIES_GOLD, DICE_PRICE },
     startRun,

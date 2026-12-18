@@ -9,7 +9,6 @@
       v-else
       class="rogue-page container"
       :class="{ 'is-map': run.phase === 'map' || run.oracle }"
-      :style="{ '--lvl': level.accent, '--lvl-glow': level.glow }"
       ref="root"
     >
       <div class="rogue-title-row page-title-row">
@@ -199,7 +198,7 @@
               :hero="enemyHero"
               side="foe"
               :tag="t('rogueEnemy')"
-              :hp-value="scaledHp(enemyHero.hp, foePercent)"
+              :hp-value="foeHp"
             />
           </div>
         </div>
@@ -595,7 +594,6 @@ import RogueOmens from "../RogueOmens.vue";
 import RogueFate from "../RogueFate.vue";
 import { heroColor } from "../../heroColors.js";
 import { heroArt } from "../../rogue/heroArts.js";
-import { levels } from "../../rogueData.js";
 
 const { t, lang } = useDraftState();
 const engine = useGame();
@@ -619,6 +617,7 @@ const {
   nodeById,
   kindOf,
   foeScale,
+  bossCutNow,
   botLevelFor,
   constants,
   startRun,
@@ -674,7 +673,6 @@ const step = computed(() =>
 );
 const heroOptions = computed(() => run.heroOptions.map(heroOf).filter(Boolean));
 const myHero = computed(() => heroOf(run.heroId));
-const level = computed(() => levels[run.bossIdx || 0]);
 const enemyHero = computed(() => heroOf(run.enemy?.heroId));
 const deckPool = computed(() => (run.heroId ? heroCards(run.heroId) : []));
 const myDeck = computed(() => cardsOf(run.deck));
@@ -684,6 +682,10 @@ const enemyKind = computed(() => run.enemy?.kind || "fight");
 const foePercent = computed(() =>
   currentNode.value ? foeScale(currentNode.value) : 1,
 );
+const foeHp = computed(() => {
+  const full = scaledHp(enemyHero.value?.hp || 1, foePercent.value);
+  return enemyKind.value === "boss" ? Math.max(1, full - bossCutNow()) : full;
+});
 const eventData = computed(() => (run.event ? currentEvent() : null));
 const eventHero = computed(() =>
   run.event?.hero ? heroOf(run.event.hero) : null,

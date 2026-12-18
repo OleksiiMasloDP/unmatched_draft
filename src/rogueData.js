@@ -10,19 +10,19 @@ export const GOLD_BONUS = 1.25;
 export const bonusGold = (n) => (n > 0 ? Math.round(n * GOLD_BONUS) : n);
 export const BATTLE_GOLD = { fight: 14, elite: 62, boss: 100 };
 
-export const levels = [
-  {
-    id: 1,
-    boss: "agent-venom",
-    accent: "#ff4d8d",
-    glow: "rgba(255, 77, 141, 0.22)",
-  },
-  {
-    id: 2,
-    boss: "deadman-danny",
-    accent: "#ff9a2e",
-    glow: "rgba(255, 154, 46, 0.22)",
-  },
+export const OLD_BOSSES = ["agent-venom", "deadman-danny"];
+
+export const bosses = [
+  "john-henry",
+  "eredin",
+  "yennenga",
+  "nikola-tesla",
+  "blackbeard",
+  "yennefer-triss",
+  "tomoe-gozen",
+  "shredder",
+  "achilles",
+  "medusa",
 ];
 
 export { nodeTypes } from "./rogueNodeTypes.js";
