@@ -4036,7 +4036,11 @@ const largeMove = computed(() => {
   if (prompt.title === "promptTailStay") return { head: prompt.tailOf, owner };
   if (prompt.fighter !== "hero" || !/^promptMove/.test(prompt.title))
     return null;
-  return { ends: [state.space, state.tail].filter(Boolean), owner };
+  return {
+    ends: [state.space, state.tail].filter(Boolean),
+    transit: prompt.transit || [],
+    owner,
+  };
 });
 
 const kidGhost = computed(() => {

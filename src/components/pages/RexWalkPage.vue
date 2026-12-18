@@ -2,7 +2,9 @@
   <div class="rw container">
     <h1 class="page-main-title">{{ t("rexWalkTitle") }}</h1>
     <p class="rw-note" aria-live="polite">
-      {{ t(target ? "rexWalkStay" : "rexWalkNote") }}
+      {{
+        t(target ? "rexWalkStay" : crossing ? "rexWalkCross" : "rexWalkNote")
+      }}
     </p>
     <p class="rw-note is-pin">{{ t("rexPinNote") }}</p>
 
@@ -88,6 +90,9 @@ const reset = () => {
 reset();
 watch(mapId, reset, { flush: "sync" });
 
+const crossing = computed(
+  () => Boolean(tail.value) && pinned(head.value, tail.value),
+);
 const ends = computed(() => [head.value, tail.value].filter(Boolean));
 const marked = computed(() =>
   target.value
@@ -97,7 +102,7 @@ const marked = computed(() =>
 
 const move = (id, from) => {
   head.value = id;
-  tail.value = from && !pinned(id, from) ? from : null;
+  tail.value = from || null;
   target.value = null;
 };
 const swap = () => move(tail.value, head.value);

@@ -10,7 +10,9 @@ export const tRexText = {
     rexWalkMap: "Map",
     rexWalkTurn: "Swap head and tail",
     rexPinNote:
-      "Footprint mark: this path is too long for her base. After stepping along it she stands only in the space of her head, and her tail cannot lie across it.",
+      "Footprint mark: this path is too long for her to stand on. She can cross it, but she cannot stop there, so she needs at least one more step to move off.",
+    rexWalkCross:
+      "She is crossing a marked path and cannot stop here. Take one more step.",
   },
   ua: {
     promptTail: "Оберіть клітинку для хвоста",
@@ -23,6 +25,8 @@ export const tRexText = {
     rexWalkMap: "Мапа",
     rexWalkTurn: "Поміняти голову і хвіст",
     rexPinNote:
-      "Позначка зі слідом: цей шлях задовгий для її підставки. Після кроку по ньому вона стоїть лише на клітинці голови, а хвіст не може лежати через нього.",
+      "Позначка зі слідом: цей шлях задовгий, щоб на ньому стояти. Пройти ним можна, а зупинитися - ні, тож потрібен ще принаймні один крок, щоб зійти.",
+    rexWalkCross:
+      "Вона проходить позначений шлях і не може тут зупинитися. Зробіть ще один крок.",
   },
 };

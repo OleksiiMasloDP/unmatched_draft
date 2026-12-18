@@ -15,6 +15,7 @@
       :class="{
         'is-option': optionAt(space.id),
         'is-hazard': options.includes(space.id) && hazard.includes(space.id),
+        'is-transit': largeMove?.transit?.includes(space.id),
       }"
       @click="optionAt(space.id) && emit('select', optionAt(space.id))"
       @mouseenter="hoverId = space.id"
@@ -600,10 +601,11 @@ const ghostBody = computed(() => {
   if (plan.head)
     return { head: at(plan.head), tail: at(id), owner: plan.owner };
   const links = at(id)?.links || [];
-  const from = plan.ends.find((end) => links.includes(end));
+  const near = plan.ends.filter((end) => links.includes(end));
+  const from =
+    near.find((end) => !isPinnedLink(props.map.id, end, id)) || near[0];
   if (!from) return null;
-  const tail = isPinnedLink(props.map.id, from, id) ? null : at(from);
-  return { head: at(id), tail, owner: plan.owner };
+  return { head: at(id), tail: at(from), owner: plan.owner };
 });
 
 const recast = computed(
@@ -995,6 +997,10 @@ const initials = (heroId) =>
   stroke: var(--color-proceed);
   stroke-width: 6;
   stroke-dasharray: 14 8;
+}
+
+.is-transit .option-ring {
+  stroke: #ff7a1a;
 }
 
 .game-board .board-space.is-hazard .space-hit,

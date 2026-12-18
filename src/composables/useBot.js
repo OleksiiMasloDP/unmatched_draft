@@ -5,6 +5,7 @@ import { tempoOf } from "../botTempo";
 import { guideCard } from "../botGuides";
 import { onBeforeUnmount, onMounted, reactive, toRaw } from "vue";
 import { getMap } from "../gameMaps.js";
+import { isPinnedLink } from "../rexPins.js";
 import { getCard, getHero } from "../gameDecks.js";
 import { botProfiles } from "../botProfiles.js";
 import {
@@ -529,6 +530,7 @@ export function useBot(options = {}) {
   const reachSet = (from, steps) => {
     const key = `${mapIdNow()}|${from}|${steps}|${bodyKey()}`;
     if (reachCache.has(key)) return reachCache.get(key);
+    const large = bodies().some((body) => body[0] === from);
     const queue = [...endsOf(from)];
     const seen = new Map(queue.map((id) => [id, 0]));
     while (queue.length) {
@@ -536,6 +538,12 @@ export function useBot(options = {}) {
       if (seen.get(id) >= steps) continue;
       const node = spaceOf(id);
       for (const next of [...(node?.moves || []), ...(node?.secret || [])]) {
+        if (
+          large &&
+          seen.get(id) + 1 >= steps &&
+          isPinnedLink(mapIdNow(), id, next)
+        )
+          continue;
         if (!seen.has(next)) {
           seen.set(next, seen.get(id) + 1);
           queue.push(next);
@@ -1588,7 +1596,10 @@ export function useBot(options = {}) {
   };
 
   const answerSpace = (prompt, bot) => {
-    const options = prompt.options;
+    const steady = prompt.transit?.length
+      ? prompt.options.filter((id) => !prompt.transit.includes(id))
+      : prompt.options;
+    const options = !steady.length && prompt.required ? prompt.options : steady;
     if (!options.length) return null;
     const title = prompt.title;
     const state = plan(bot);

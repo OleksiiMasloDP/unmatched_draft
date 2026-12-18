@@ -2182,11 +2182,56 @@ function tailOptions(player) {
   return bodyLinks(head).filter((id) => !busy.includes(id));
 }
 
+const fitsTail = (player, tail) =>
+  Boolean(tail) &&
+  active.spaceById.get(pl(player).space).links.includes(tail) &&
+  !busyFor(player).includes(tail);
+
+const pinnedPair = (a, b) => isPinnedLink(active.map.id, a, b);
+
+const astride = (player) =>
+  isLarge(player, cur[player]) &&
+  Boolean(pl(player).tail) &&
+  pinnedPair(pl(player).space, pl(player).tail);
+
+function canSettle(player, head, tail, left, seen = new Map()) {
+  if (!pinnedPair(head, tail)) return true;
+  if (left < 1) return false;
+  const key = `${head}|${tail}`;
+  if ((seen.get(key) ?? -1) >= left) return false;
+  seen.set(key, left);
+  const busy = busyFor(player);
+  return [head, tail].some((end) =>
+    stepsFor(player, end).some(
+      (next) =>
+        next !== head &&
+        next !== tail &&
+        !busy.includes(next) &&
+        canSettle(player, next, end, left - 1, seen),
+    ),
+  );
+}
+
+const transitOf = (player, hops) =>
+  isLarge(player, cur[player])
+    ? [...hops.keys()].filter((id) =>
+        spacesNow(player).every(
+          (end) => !stepsFor(player, end).includes(id) || pinnedPair(end, id),
+        ),
+      )
+    : [];
+
+function leavePin(chooser, player) {
+  if (game.phase !== "play" || actorGone(player) || !astride(player)) return;
+  pl(player).tail = tailOptions(player)[0] || null;
+  tailAsk[player] = chooser;
+}
+
 function settleOverlaps() {
   for (const player of ["p1", "p2"]) {
     if (!pl(player) || !isLarge(player, "hero") || !pl(player).tail) continue;
     const options = tailOptions(player);
-    if (options.includes(pl(player).tail)) continue;
+    if (fitsTail(player, pl(player).tail)) continue;
     pl(player).tail = options[0] || null;
     if (!tailAsk[player]) tailAsk[player] = effectOwner || game.turn;
   }
@@ -2204,7 +2249,7 @@ function setSpace(player, fighter, spaceId, tail) {
           old.find((id) => options.includes(id)) || options[0] || null;
         tailAsk[player] = effectOwner || game.turn;
       } else {
-        state.tail = options.includes(tail) ? tail : null;
+        state.tail = fitsTail(player, tail) ? tail : null;
         tailAsk[player] = null;
       }
     }
@@ -2250,10 +2295,11 @@ function* tailSettled(generator) {
   }
 }
 
-function* leaveFrom(chooser, player, to, undo = false) {
+function* leaveFrom(chooser, player, to, undo = false, left = 1) {
   if (!isLarge(player, cur[player])) return undefined;
-  const ends = spacesNow(player).filter((id) =>
-    stepsFor(player, id).includes(to),
+  const ends = spacesNow(player).filter(
+    (id) =>
+      stepsFor(player, id).includes(to) && canSettle(player, to, id, left - 1),
   );
   if (ends.length < 2) return ends[0] || null;
   const prompt = askSpace(chooser, "promptTailStay", ends);
@@ -2828,6 +2874,7 @@ function stepOptions(
       : null;
   const queue = origin ? [origin] : [...seedsFrom(player, start)];
   const seen = new Map(queue.map((id) => [id, 0]));
+  const large = isLarge(player, cur[player]);
   while (queue.length) {
     const current = queue.shift();
     const depth = seen.get(current);
@@ -2836,6 +2883,17 @@ function stepOptions(
       if (foes.includes(next)) continue;
       const cost = depth + (free?.has(next) ? 0 : 1);
       if (seen.has(next) && seen.get(next) <= cost) continue;
+      if (
+        large &&
+        !busy.includes(next) &&
+        !canSettle(
+          player,
+          next,
+          current,
+          self.includes(current) ? left - cost : 0,
+        )
+      )
+        continue;
       seen.set(next, cost);
       if (busy.includes(next)) queue.push(next);
       else hops.set(next, cost);
@@ -3257,13 +3315,15 @@ function* walkSteps(
     const prompt = askSpace(chooser, title, [...hops.keys(), ...ways.keys()]);
     prompt.left = left;
     prompt.costs = Object.fromEntries([...hops, ...ways]);
-    if (midway) prompt.required = true;
+    const crossing = !midway && astride(player);
+    if (midway || crossing) prompt.required = true;
+    prompt.transit = transitOf(player, hops);
     if (fighter) prompt.fighter = fighter;
     prompt.hazard = dangerOptions(player, prompt.options, (id) =>
       hopRoute(player, at, id, through),
     );
     let space = yield prompt;
-    if (!space && midway) space = [...hops.keys()][0] || null;
+    if (!space && (midway || crossing)) space = [...hops.keys()][0] || null;
     if (!space) break;
     if (ways.has(space)) {
       if (trail) {
@@ -3284,7 +3344,9 @@ function* walkSteps(
       hitTrap(player, id);
       if (game.phase !== "play" || actorGone(player)) return;
     }
-    const end = midway ? null : yield* leaveFrom(chooser, player, space);
+    const end = midway
+      ? null
+      : yield* leaveFrom(chooser, player, space, false, left);
     const route = end ? [end, space] : hopRoute(player, at, space, through);
     place(player, space, end);
     if (!actorGone(player)) crossDanger(player, route);
@@ -3299,6 +3361,7 @@ function* walkSteps(
       break;
     }
   }
+  leavePin(chooser, player);
 }
 
 const suitOf = (player) =>
@@ -5704,7 +5767,8 @@ function* maneuverMoves(me, resume = null) {
     let halted = false;
     while (!escapeReady(me, boosted) && game.phase === "play") {
       const left = halted ? 0 : limitOf(fighter) - moved;
-      const doors = doorMoves(me, left);
+      const crossing = astride(me);
+      const doors = crossing ? [] : doorMoves(me, left);
       if (left <= 0 && !doors.length) break;
       const rails = railsFor(me);
       const hops =
@@ -5726,6 +5790,8 @@ function* maneuverMoves(me, resume = null) {
       prompt.left = left;
       if (doors.length) prompt.doors = doors;
       prompt.costs = Object.fromEntries(hops);
+      if (crossing) prompt.required = true;
+      prompt.transit = transitOf(me, hops);
       prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
       if (cycling(fighter)) {
         const foe = other(me);
@@ -5749,7 +5815,8 @@ function* maneuverMoves(me, resume = null) {
           ? burnRoute(me, spaceOf(me), id)
           : hopRoute(me, spaceOf(me), id, false);
       prompt.hazard = dangerOptions(me, prompt.options, routeTo);
-      const answer = yield prompt;
+      let answer = yield prompt;
+      if (!answer && crossing) answer = [...hops.keys()][0];
       if (answer?.door) {
         moved += toggleDoor(me, answer.door);
         started = true;
@@ -5773,7 +5840,7 @@ function* maneuverMoves(me, resume = null) {
       const fromSpace = spaceOf(me);
       const end = cycling(fighter)
         ? undefined
-        : yield* leaveFrom(me, me, answer, true);
+        : yield* leaveFrom(me, me, answer, true, left);
       const route = end ? [end, answer] : routeTo(answer);
       place(me, answer, end);
       if (!actorGone(me)) crossDanger(me, route);
@@ -5788,6 +5855,7 @@ function* maneuverMoves(me, resume = null) {
         halted = true;
       }
     }
+    leavePin(me, me);
     if (
       pl(me).insight &&
       fightersOf(me).includes(fighter) &&
