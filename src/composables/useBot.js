@@ -819,6 +819,56 @@ export function useBot(options = {}) {
     return covered.length / Math.max(spots.length, 1);
   };
 
+  const threatSet = (fighter, space) => {
+    const key = [
+      "threat",
+      mapIdNow(),
+      fighter.seat,
+      fighter.attack,
+      fighter.reach || 0,
+      fighter.move,
+      space,
+      bodyKey(),
+    ].join("|");
+    if (reachCache.has(key)) return reachCache.get(key);
+    const from = [...reachSet(space, fighter.move)];
+    const result = new Set(
+      [...byId().keys()].filter((id) =>
+        from.some((spot) => canHit(fighter, spot, id)),
+      ),
+    );
+    reachCache.set(key, result);
+    return result;
+  };
+
+  const exits = (foe, walls) => {
+    const queue = [...endsOf(foe.space)];
+    const seen = new Map(queue.map((id) => [id, 0]));
+    while (queue.length) {
+      const id = queue.shift();
+      if (seen.get(id) >= foe.move) continue;
+      const node = spaceOf(id);
+      for (const next of [...(node?.moves || []), ...(node?.secret || [])]) {
+        if (seen.has(next) || walls.has(next)) continue;
+        seen.set(next, seen.get(id) + 1);
+        queue.push(next);
+      }
+    }
+    return [...seen.keys()];
+  };
+
+  const trapScore = (fighter, space, lead, bot) => {
+    const walls = new Set(
+      fightersOf(bot)
+        .filter((item) => item.id !== fighter.id)
+        .flatMap(cellsOf),
+    );
+    walls.add(space);
+    const threat = threatSet(fighter, space);
+    const safe = exits(lead, walls).filter((id) => !threat.has(id)).length;
+    return 1 - safe / Math.max(1, reachSet(lead.space, lead.move).size);
+  };
+
   const runnerScore = (fighter, space, bot) => {
     if (
       !fighter.isHero ||
@@ -900,11 +950,15 @@ export function useBot(options = {}) {
     }
     if (turtle)
       return -fear(fighter, true) * exposure + 0.2 * Math.min(dist, 8);
-    const pace = weightsOf(bot).tempoMove || 0;
+    const knobs = weightsOf(bot);
+    const pace = knobs.tempoMove || 0;
+    const mood = pace || knobs.tempoCover || knobs.tempoTrap ? tempo(bot) : 0;
+    const slow = (knobs.tempoCover || 0) * Math.max(0, -mood);
+    const rush = (knobs.tempoTrap || 0) * Math.max(0, mood);
     const aggro =
       (profile.aggro ?? 1) *
       (styleOf() === BOT_STYLES.PRESSURE ? 1.25 : 1) *
-      (pace ? Math.exp(pace * tempo(bot)) : 1);
+      (pace ? Math.exp(pace * mood) : 1);
     const early = game.turnNo <= 3;
     const cards = handOf(bot);
     const noDefense = !cards.some(fitDefense);
@@ -940,7 +994,8 @@ export function useBot(options = {}) {
           : 0.3 * Math.min(dist, 6)
         : 0;
     let escort = 0;
-    const escortWeight = weightsOf(bot).escort ?? 0;
+    const escortWeight =
+      (knobs.escort ?? 0) + (fighter.block > 0 ? 0.5 * slow : 0);
     if (!fighter.isHero && escortWeight) {
       const own = fightersOf(bot).find((item) => item.isHero);
       if (own) {
@@ -959,7 +1014,8 @@ export function useBot(options = {}) {
       escort +
       approach +
       (hugging ? -1.5 : 0) +
-      (blocked * (fighter.block || 0) * 1.5) / 10 +
+      (blocked * (fighter.block || 0) * 1.5 * (1 + slow)) / 10 +
+      (rush && lead ? rush * trapScore(fighter, space, lead, bot) : 0) +
       (careful ? 1 : 2) * aggro * strike +
       0.8 * aggro * reachStrike * (careful ? 0.5 : 1) +
       contain -

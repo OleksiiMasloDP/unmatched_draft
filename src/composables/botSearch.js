@@ -62,6 +62,8 @@ export const DEFAULT_WEIGHTS = {
   archetypes: false,
   tempoAct: 0,
   tempoMove: 0,
+  tempoCover: 0,
+  tempoTrap: 0,
 };
 
 const ACTION_PICKS = [
