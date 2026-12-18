@@ -633,11 +633,11 @@ const footReach = (player, theirs) =>
   isShredder(player) &&
   footAround(fighterSpace(other(player), theirs), player) > 0;
 
+const RANGED_KEYS = ["xavier-institute-faculty", "android-arms-missiles"];
+
 const facultyReach = (player, mine, theirs) =>
   mine === "hero" &&
-  pl(player).hand.some(
-    (id) => getCard(id)?.key === "xavier-institute-faculty",
-  ) &&
+  pl(player).hand.some((id) => RANGED_KEYS.includes(getCard(id)?.key)) &&
   rangedReach(player, mine, theirs);
 
 function attackPairs(player) {
@@ -2381,6 +2381,73 @@ const enraged = (player) =>
   !(pl(player)?.sidekicks || []).some((kid) => !kid.down);
 let exhausting = false;
 
+const MACHINE_COUNT = 3;
+const DOOM_FACES = 6;
+const dieBoosts = new Map();
+let previewing = false;
+
+const machineCount = (player) => pl(player)?.machines || 0;
+
+function activateMachine(player) {
+  const target = pl(player);
+  if (!Number.isInteger(target?.machines)) return false;
+  if (target.machines >= MACHINE_COUNT) return false;
+  target.machines += 1;
+  log("logMachineOn", { player, n: target.machines });
+  return true;
+}
+
+function deactivateMachine(player) {
+  if (!machineCount(player)) return false;
+  pl(player).machines -= 1;
+  log("logMachineOff", { player, n: pl(player).machines });
+  return true;
+}
+
+function throwDoom(player) {
+  const n = Math.floor(rand() * DOOM_FACES);
+  fx("die", player, { n });
+  log("logDoomRoll", { player, n: n || "X" });
+  return n;
+}
+
+function* rollDoom(player, goal = "max") {
+  let n = throwDoom(player);
+  while (
+    game.phase === "play" &&
+    machineCount(player) > 0 &&
+    (goal !== "max" || n < DOOM_FACES - 1)
+  ) {
+    const prompt = askConfirm(player, "promptDoomReroll");
+    prompt.params = { n: n || "X", left: machineCount(player) };
+    prompt.roll = n;
+    prompt.goal = goal;
+    if (!(yield prompt)) break;
+    deactivateMachine(player);
+    n = throwDoom(player);
+  }
+  return n;
+}
+
+function* boostValue(player, card) {
+  if (!card?.boostDie) return boostOf(player, card);
+  const n = yield* rollDoom(player);
+  dieBoosts.set(card.id, n);
+  return n + boostOf(player, card) - card.boost;
+}
+
+function readBoost(id) {
+  const card = getCard(id);
+  if (!card?.boostDie) return card?.boost;
+  if (dieBoosts.has(id)) return dieBoosts.get(id);
+  if (previewing) return card.boost;
+  const n = throwDoom(effectOwner || game.turn);
+  dieBoosts.set(id, n);
+  return n;
+}
+
+const shownBoost = (id) => dieBoosts.get(id) ?? getCard(id).boost;
+
 const upgradeOn = (player, id) =>
   Boolean(pl(player)?.upgrades?.some((item) => item.id === id && item.active));
 const upgradeCount = (player) =>
@@ -2663,7 +2730,7 @@ function* hellboyStart(me) {
       max: 1,
     });
     const pick = pl(me).hand.includes(id) ? id : pl(me).hand[0];
-    const steps = getCard(pick)?.boost || 0;
+    const steps = readBoost(pick) || 0;
     voluntaryDiscard = true;
     discardFromHand(me, pick);
     voluntaryDiscard = false;
@@ -3126,7 +3193,7 @@ function* offerBoost(player, combat) {
   });
   if (!ids.length) return;
   const boostCard = spendBoostCard(player, ids[0]);
-  combat.boosts[player] += boostOf(player, boostCard);
+  combat.boosts[player] += yield* boostValue(player, boostCard);
   combat.boostCardIds[player] = boostCard.id;
   combat.boostLists[player].push(boostCard.id);
   game.combat.boost[player] = true;
@@ -3543,7 +3610,23 @@ const api = {
   occupiedSpaces: () => occupied(),
   spaceOf,
   fighterSpace,
-  cardBoost: (id) => getCard(id).boost,
+  cardBoost: (id) => readBoost(id),
+  rollDoom,
+  activateMachine,
+  machineCount,
+  canActivateMachine: (player) =>
+    Number.isInteger(pl(player).machines) &&
+    pl(player).machines < MACHINE_COUNT,
+  handToBottom: (player, count) => {
+    const target = pl(player);
+    let n = 0;
+    while (n < count && target.hand.length) {
+      const index = Math.floor(rand() * target.hand.length);
+      target.deck.push(...target.hand.splice(index, 1));
+      n += 1;
+    }
+    if (n) log("logHandBottom", { player, n });
+  },
   cardType: (id) => getCard(id)?.type || null,
   cardValue: (id) => {
     const card = getCard(id);
@@ -4454,7 +4537,8 @@ const api = {
     log("logReturnKid", { who: kid.name, n: kid.hp });
     return true;
   },
-  boostOf: (player, id) => boostOf(player, getCard(id)),
+  boostOf: (player, id) =>
+    readBoost(id) + boostOf(player, getCard(id)) - (getCard(id).boost || 0),
   spaceColors: (id) => [...colorsAt(id)],
   spaceZones: (id) => [...(active.spaceById.get(id)?.zones || [])],
   discardTopCards: (player, n) => {
@@ -4572,7 +4656,7 @@ function attackReaches(player, card, combat) {
   if (footReach(player, theirs)) return true;
   if (mine !== "hero") return false;
   if (card.key === "foul-purpose") return enraged(player);
-  if (card.key === "xavier-institute-faculty") {
+  if (RANGED_KEYS.includes(card.key)) {
     return rangedReach(player, mine, theirs);
   }
   return false;
@@ -4621,23 +4705,27 @@ function liveValue(player, cardId) {
   if (!card || card.id !== cardId || !game.combat) return null;
   if (combat.canceled?.[player]) return combat.boosts[player] ?? 0;
   const effect = cardEffects[card.key];
-  let value = card.value ?? 0;
+  let value = Math.max(0, (card.value ?? 0) - (combat.shrink?.[player] || 0));
   if (effect?.value) {
+    const before = previewing;
+    previewing = true;
     try {
       const next = effect.value(context(player, card, combat), value);
       if (Number.isFinite(next)) value = next;
     } catch {
       value = card.value ?? 0;
+    } finally {
+      previewing = before;
     }
   }
   return value + (combat.boosts?.[player] ?? 0);
 }
 
-function previewValue(player, cardId) {
+function previewValue(player, cardId, expected = false) {
   const card = getCard(cardId);
   if (!card) return 0;
-  const base = card.value ?? 0;
   const effect = cardEffects[card.key];
+  const base = (card.value ?? 0) + ((expected && effect?.expected) || 0);
   if (!effect?.value || game.phase !== "play" || !pl(player)) return base;
   const foe = other(player);
   const now = game.combat;
@@ -4654,11 +4742,15 @@ function previewValue(player, cardId) {
     ...(now || {}),
   };
   combat.cards = { ...(combat.cards || {}), [player]: card };
+  const before = previewing;
+  previewing = true;
   try {
     const value = effect.value(context(player, card, combat), base);
     return Number.isFinite(value) ? value : base;
   } catch {
     return base;
+  } finally {
+    previewing = before;
   }
 }
 
@@ -4975,7 +5067,7 @@ function* startTurn() {
             ) || target;
         }
         const id = ids[0];
-        const power = getCard(id).boost;
+        const power = readBoost(id);
         discardFromHand(me, id);
         noteReveal(me, id, "discard");
         log("logThrow", { player: me, n: power });
@@ -5347,13 +5439,13 @@ function* maneuverMoves(me, resume = null) {
           .length
       : 0;
   const commitBoost = (boostCard) => {
-    if (!cardEffects[boostCard.key]?.boosted) return;
+    if (!cardEffects[boostCard.key]?.boosted && !boostCard.boostDie) return;
     maneuverBase = snapshotString();
     maneuverState = { boosted: true, boostSteps };
   };
   const applyBoost = function* (cardId) {
     const boostCard = spendBoostCard(me, cardId);
-    boostSteps += boostOf(me, boostCard);
+    boostSteps += yield* boostValue(me, boostCard);
     afterBoost(me);
     boosted = true;
     yield* boostedWith(me, boostCard);
@@ -5382,6 +5474,7 @@ function* maneuverMoves(me, resume = null) {
             : hero(me).move) +
         (fighter === "hero" && upgradeOn(me, "merlin") ? 1 : 0) +
         (fighter === "hero" && enraged(me) ? 1 : 0) +
+        machineCount(me) +
         (hero(me).id === "loki"
           ? pl(other(me)).hand.filter((id) => isTrick(getCard(id))).length
           : 0) +
@@ -5972,7 +6065,7 @@ function* chooseAttack(me) {
     : attackCardsFor(me, mine).filter(
         (id) =>
           (getCard(id)?.key === "foul-purpose" && foulReach(me, mine)) ||
-          (getCard(id)?.key === "xavier-institute-faculty" &&
+          (RANGED_KEYS.includes(getCard(id)?.key) &&
             facultyReach(me, mine, theirs)),
       );
   const attackIds = yield askCards(me, "promptAttackCard", options, {
@@ -6097,7 +6190,8 @@ function* attack(me, forced = null) {
   }
   const faceUp =
     Boolean(cardEffects[attackCard.key]?.faceUp) ||
-    (attackCard.key === "foul-purpose" && !inRange(me, mine, theirs)) ||
+    (["foul-purpose", "android-arms-missiles"].includes(attackCard.key) &&
+      !inRange(me, mine, theirs)) ||
     attackPredict !== null ||
     sensed;
   game.combat = {
@@ -6300,7 +6394,10 @@ function* attack(me, forced = null) {
     if (combat.canceled[me]) {
       log("logArthurBoostLost", { player: me });
     } else {
-      boosts[me] += down.boost;
+      const downBoost = down.boostDie
+        ? yield* boostValue(me, down)
+        : down.boost;
+      boosts[me] += downBoost;
       game.combat.boostTotal[me] = boosts[me];
       boostCardIds[me] = faceDownId;
       boostLists[me].push(faceDownId);
@@ -6310,7 +6407,7 @@ function* attack(me, forced = null) {
         player: me,
         card: down.name,
         cardId: faceDownId,
-        n: down.boost,
+        n: downBoost,
       });
       yield* boostedWith(me, down, combat);
     }
@@ -6335,7 +6432,7 @@ function* attack(me, forced = null) {
           break;
         }
         const boostCard = spendBoostCard(player, ids[0]);
-        boosts[player] += boostOf(player, boostCard);
+        boosts[player] += yield* boostValue(player, boostCard);
         game.combat.boostTotal[player] = boosts[player];
         boostCardIds[player] = boostCard.id;
         boostLists[player].push(boostCard.id);
@@ -6376,7 +6473,10 @@ function* attack(me, forced = null) {
       const id = pl(player).deck.shift();
       pl(player).discard.push(id);
       const boostCard = getCard(id);
-      boosts[player] += boostCard.boost;
+      const blindValue = boostCard.boostDie
+        ? yield* boostValue(player, boostCard)
+        : boostCard.boost;
+      boosts[player] += blindValue;
       boostCardIds[player] = id;
       boostLists[player].push(id);
       game.combat.boost[player] = true;
@@ -6384,7 +6484,7 @@ function* attack(me, forced = null) {
         player,
         card: boostCard.name,
         cardId: id,
-        n: boostCard.boost,
+        n: blindValue,
       });
       fx("discard", player, { cardId: id });
     }
@@ -6420,7 +6520,7 @@ function* attack(me, forced = null) {
         card: getCard(top).name,
         cardId: top,
       });
-      boosts[me] += getCard(top).boost;
+      boosts[me] += readBoost(top);
       game.combat.boost[me] = true;
     }
   }
@@ -6500,6 +6600,12 @@ function* attack(me, forced = null) {
         card,
       );
       if (base !== null && base !== undefined) step(otherCard, base);
+    }
+    if (combat.shrink?.[player]) {
+      step(
+        otherCard || { name: card.name },
+        Math.max(0, value - combat.shrink[player]),
+      );
     }
     const applyFoeValue = () => {
       if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
@@ -6818,7 +6924,7 @@ function* attack(me, forced = null) {
         player,
         card: getCard(id).name,
         cardId: id,
-        n: getCard(id).boost,
+        n: shownBoost(id),
       });
     }
   }
@@ -7252,6 +7358,7 @@ function advance(answer) {
     answer = undefined;
     if (step.done) {
       flow = null;
+      dieBoosts.clear();
       maneuverBase = null;
       maneuverState = null;
       pruneFreeAttacks();
@@ -7405,6 +7512,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
               active: false,
             }))
           : null,
+      machines: deck.heroId === "krang" ? 1 : null,
       nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
@@ -8339,11 +8447,14 @@ function simulate(fn) {
   const before = simulating;
   const keep = game.announce;
   const note = currentNote;
+  const rolled = [...dieBoosts];
   simulating = true;
   try {
     return fn();
   } finally {
     simulating = before;
+    dieBoosts.clear();
+    for (const [id, n] of rolled) dieBoosts.set(id, n);
     game.announce = keep;
     currentNote = note;
   }

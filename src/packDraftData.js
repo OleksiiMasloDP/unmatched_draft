@@ -60,6 +60,8 @@ import {
   ciriCards,
   hellboyCards,
   shredderCards,
+  krangCards,
+  DIE_BOOST,
   rosieCards,
   eredinCards,
   yenneferTrissCards,
@@ -1426,6 +1428,23 @@ export const packDraftHeroes = [
     cards: shredderCards,
   },
   {
+    id: "krang",
+    name: "Krang",
+    hp: 16,
+    move: 1,
+    attack: "melee",
+    image: "images/krang.webp",
+    sidekick: null,
+    passive: {
+      name: "DOOOOOM!",
+      text: {
+        en: "You have 3 doomsday machines. Start with one machine active. After you roll the Dice of Ultimate Destruction (🎲: X, 1, 2, 3, 4, 5; X counts as 0), you can deactivate an active machine to reroll the die. Add +1 to your move value for each active machine.",
+        ua: "У вас 3 машини судного дня. Почніть гру з однією активною машиною. Після кидка Кубика остаточного знищення (🎲: X, 1, 2, 3, 4, 5; X рахується як 0) ви можете вимкнути активну машину, щоб перекинути кубик. Додайте +1 до свого значення руху за кожну активну машину.",
+      },
+    },
+    cards: krangCards,
+  },
+  {
     id: "rosie-the-riveter",
     name: "Rosie the Riveter",
     hp: 15,
@@ -2062,6 +2081,21 @@ const CARD_IMAGES = {
       d_day: "attack",
       overrun: "attack",
       we_can_do_it: "attack",
+    },
+  },
+  krang: {
+    dir: "Krang",
+    files: {
+      android_arms_wings: "scheme",
+      iq: "scheme",
+      minimizer: "defense",
+      welcome_to_the_technodrome: "versatile",
+      molecular_amplification_unit: "versatile",
+      pan_dimension_portal: "versatile",
+      warlord_of_dimension_x: "versatile",
+      android_arms_missiles: "attack",
+      android_arms_chain_flail: "attack",
+      android_arms_powerbomb: "attack",
     },
   },
   shredder: {
@@ -3171,6 +3205,10 @@ CARD_IMAGES["agent-venom"] = {
 };
 
 const CARD_IMAGE_ALIASES = {
+  krang: {
+    "iq of 968": "iq",
+    "pan-dimensional portal": "pan_dimension_portal",
+  },
   "tomoe-gozen": { "confront any demon or god": "demon" },
   blackbeard: { "queen anne's revenge": "queen_annes_revenge" },
   "wyatt-earp": { "you're a daisy if you do": "youre_a_daisy" },
@@ -3198,6 +3236,8 @@ export function coverImage(heroId) {
   if (typeof entry.cover === "string") return encodeURI(entry.cover);
   return encodeURI(`images/cards/${entry.dir}/cover.webp`);
 }
+
+const DIE_BOOST_AVERAGE = 3;
 
 function slug(value) {
   return value
@@ -3231,7 +3271,8 @@ function expandDeck(hero) {
         name,
         type: value === null ? "scheme" : art?.type || cardType || null,
         value,
-        boost,
+        boost: boost === DIE_BOOST ? DIE_BOOST_AVERAGE : boost,
+        boostDie: boost === DIE_BOOST,
         text: { en, ua },
         image:
           hero.arts?.[slug(name)] && art?.image && index % hero.arts[slug(name)]

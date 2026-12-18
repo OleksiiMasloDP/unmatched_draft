@@ -18,7 +18,7 @@ import { mapView, useGame } from "./useGame.js";
 import { createSearch, validReply, DEFAULT_WEIGHTS } from "./botSearch.js";
 
 const TICK = 650;
-export const botPace = { hold: false };
+export const botPace = { hold: false, die: false };
 export const botCoach = reactive({
   on: false,
   ask: null,
@@ -549,7 +549,8 @@ export function useBot(options = {}) {
           (data.id === "eredin" &&
           !(state.sidekicks || []).some((kid) => !kid.down)
             ? 1
-            : 0),
+            : 0) +
+          (state.machines || 0),
       });
     }
     for (const kid of state.sidekicks || []) {
@@ -1209,7 +1210,7 @@ export function useBot(options = {}) {
 
   const liveCard = (card, bot) => {
     if (weightsOf(bot).live === false || inSim) return card;
-    const value = engine.previewValue(bot, card.id);
+    const value = engine.previewValue(bot, card.id, true);
     return value === (card.value ?? 0) ? card : { ...card, value };
   };
 
@@ -2123,7 +2124,7 @@ export function useBot(options = {}) {
       }
       if (weightsOf(bot).live !== false) {
         options = options.map((card) => {
-          const value = engine.previewValue(bot, card.id);
+          const value = engine.previewValue(bot, card.id, true);
           return value === (card.value ?? 0) ? card : { ...card, value };
         });
       }
@@ -2694,6 +2695,9 @@ export function useBot(options = {}) {
   const answerConfirm = (prompt, bot) => {
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptDoomReroll":
+        if (prompt.goal === "swap") return false;
+        return prompt.roll <= ((prompt.params?.left ?? 0) >= 2 ? 2 : 1);
       case "promptBlindBoost":
         if (devilRules(bot) && weightsOf(bot).devilBlind === true)
           return devilBlind(bot);
@@ -2861,6 +2865,14 @@ export function useBot(options = {}) {
     const missing = missingHp(bot);
     const hand = handOf(bot).length;
     switch (prompt.title) {
+      case "promptTechnodrome": {
+        const text = foeCombatCard(bot)?.text?.en || "";
+        const fresh = (game.players[bot].machines || 0) < 2;
+        if (!/after combat|during combat/i.test(text)) return "machine";
+        return fresh && /^after combat: draw 1 card/i.test(text)
+          ? "machine"
+          : "cancel";
+      }
       case "promptLokiReturn":
         return "hand";
       case "promptWhichFighter": {
@@ -4513,7 +4525,7 @@ export function useBot(options = {}) {
       unstick(bot, level);
     };
     timer = setInterval(() => {
-      if (botPace.hold && !options.manual) {
+      if ((botPace.hold || botPace.die) && !options.manual) {
         same = 0;
         return;
       }

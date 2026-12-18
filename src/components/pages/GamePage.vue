@@ -1,5 +1,5 @@
 <template>
-  <div class="game-page container">
+  <div class="game-page container" :class="{ 'is-rolling': dieNow }">
     <template v-if="game.phase === 'setup'">
       <div class="game-title-row page-title-row">
         <h1 class="page-main-title">{{ t("gameTitle") }}</h1>
@@ -1289,6 +1289,31 @@
           <div v-else-if="heroOf(player).id === 'sinbad'" class="game-sidekick">
             <span class="game-sidekick-name">{{ t("gameVoyageCount") }}</span>
             <span class="game-sidekick-hp">{{ voyageCount(player) }}</span>
+          </div>
+          <div v-else-if="heroOf(player).id === 'krang'" class="game-machines">
+            <span class="game-upgrades-head">
+              {{ t("gameMachines") }}
+              <b>{{ game.players[player].machines || 0 }}/3</b>
+            </span>
+            <span class="game-machines-row">
+              <img
+                v-for="n in 3"
+                :key="n"
+                class="game-machine"
+                :src="
+                  n <= (game.players[player].machines || 0)
+                    ? 'images/tokens/krang_machine_on.webp'
+                    : 'images/tokens/krang_machine_off.webp'
+                "
+                :alt="
+                  t(
+                    n <= (game.players[player].machines || 0)
+                      ? 'gameMachineOn'
+                      : 'gameMachineOff',
+                  )
+                "
+              />
+            </span>
           </div>
           <div
             v-else-if="heroOf(player).id === 'shredder'"
@@ -3326,6 +3351,15 @@
       </div>
     </template>
     <GameChat v-if="online && game.phase !== 'setup'" />
+    <Teleport to="body">
+      <DoomDie
+        v-if="dieNow"
+        :key="dieNow.id"
+        :value="dieNow.n"
+        :from-top="dieNow.player !== viewer"
+        @done="nextDie"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -3340,6 +3374,7 @@ import {
   ref,
   watch,
 } from "vue";
+import DoomDie from "../DoomDie.vue";
 import GameHistory from "../GameHistory.vue";
 import GameChat from "../GameChat.vue";
 
@@ -3512,6 +3547,7 @@ const lokiTricks = (player) =>
     return card?.key?.startsWith("trick-") && /^trick:/i.test(card.name || "");
   });
 const moveBonus = (player) =>
+  (game.players[player].machines || 0) +
   (enraged(player) ? 1 : 0) +
   (heroOf(player).id === "sinbad"
     ? game.players[player].discard.filter((id) =>
@@ -3652,7 +3688,7 @@ const armWait = () => {
   clearTimeout(waitTimer);
   waitTimer = setTimeout(() => {
     if (!game.bot || game.phase !== "play") return stopWait();
-    if (botPace.hold || botCoach.ask) return armWait();
+    if (botPace.hold || botPace.die || botCoach.ask) return armWait();
     waitLevel += 1;
     botControl.unstick(game.bot, waitLevel);
     armWait();
@@ -5359,6 +5395,44 @@ const combatEventCards = computed(() =>
 const combatEventLines = computed(() =>
   combatEvents.value.filter((item) => !item.card),
 );
+
+const dieQueue = ref([]);
+const dieNow = computed(() => dieQueue.value[0] || null);
+let lastDie = Math.max(0, ...game.fx.map((item) => item.id));
+
+function nextDie() {
+  dieQueue.value = dieQueue.value.slice(1);
+}
+
+watch(
+  () => game.fx[game.fx.length - 1]?.id ?? 0,
+  () => {
+    const fresh = game.fx.filter(
+      (item) => item.type === "die" && item.id > lastDie,
+    );
+    lastDie = Math.max(0, ...game.fx.map((item) => item.id));
+    if (fresh.length) dieQueue.value = [...dieQueue.value, ...fresh];
+  },
+);
+
+watch(
+  () => Boolean(dieNow.value),
+  (rolling) => {
+    botPace.die = rolling;
+  },
+);
+
+watch(
+  () => game.phase,
+  () => {
+    lastDie = Math.max(0, ...game.fx.map((item) => item.id));
+    if (game.phase !== "over") dieQueue.value = [];
+  },
+);
+
+onBeforeUnmount(() => {
+  botPace.die = false;
+});
 
 const eventGroup = ref(null);
 let eventQueue = [];
@@ -7665,6 +7739,34 @@ function onResultAction() {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.85;
+}
+
+.game-page.is-rolling .game-modal,
+.game-page.is-rolling .fx-wrap {
+  visibility: hidden;
+}
+
+.game-machines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+}
+
+.game-machines-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.game-machine {
+  display: block;
+  width: 100%;
+  max-width: 90px;
+  margin: 0 auto;
 }
 
 .game-upgrades-row {

@@ -526,7 +526,195 @@ function* blindPick(c, owner) {
   return id;
 }
 
+function foeCardBoost(c) {
+  const card = c.combat.cards[c.foe];
+  if (!card) return 0;
+  return (card.boostDie ? c.g.cardBoost(card.id) : card.boost) || 0;
+}
+
+const letterCount = (id, g) => g.cardName(id).replace(/[^a-z0-9]/gi, "").length;
+
+const doomValue = (c, value) => value + (c.combat.doom?.[c.me] || 0);
+
+function* rollIntoValue(c) {
+  const n = yield* c.g.rollDoom(c.me);
+  c.combat.doom = { ...(c.combat.doom || {}), [c.me]: n };
+}
+
+function* portalFighter(c) {
+  const options = [c.me, c.foe]
+    .map((owner) => ({ owner, fighter: c.combat.fighters[owner] }))
+    .filter(
+      (item) => item.fighter && !c.g.fighterDefeated(item.owner, item.fighter),
+    );
+  const spaces = c.g.freeSpaces();
+  if (!options.length || !spaces.length) return;
+  let pick = options[0];
+  if (options.length > 1) {
+    const prompt = c.g.askSpace(
+      c.me,
+      "promptPortalWho",
+      options.map((item) => c.g.fighterSpace(item.owner, item.fighter)),
+    );
+    prompt.required = true;
+    const from = yield prompt;
+    pick =
+      options.find(
+        (item) => c.g.fighterSpace(item.owner, item.fighter) === from,
+      ) || pick;
+  }
+  const prompt = c.g.askSpace(c.me, "promptPortalWhere", spaces);
+  prompt.owner = pick.owner;
+  prompt.fighter = pick.fighter;
+  prompt.required = true;
+  const space = yield prompt;
+  c.g.placeFighter(
+    pick.owner,
+    pick.fighter,
+    spaces.includes(space) ? space : spaces[0],
+  );
+  if (!c.g.fighterDefeated(pick.owner, pick.fighter)) {
+    c.g.pin(pick.owner, pick.fighter);
+  }
+}
+
 export const cardEffects = {
+  "android-arms-wings": {
+    *scheme(c) {
+      const n = yield* c.g.rollDoom(c.me);
+      if (n && !c.g.fighterDefeated(c.me, "hero")) {
+        const previous = c.g.fighterNow(c.me);
+        c.g.setFighter(c.me, "hero");
+        const trail = [];
+        yield* c.g.walk(c.me, c.me, n, "promptMoveSpace", {
+          through: true,
+          fighter: "hero",
+          trail,
+        });
+        c.g.setFighter(c.me, previous);
+        const end = c.g.fighterSpace(c.me, "hero");
+        const hit = c.g.fightersOf(c.foe).filter((fighter) => {
+          const space = c.g.fighterSpace(c.foe, fighter);
+          return space !== end && trail.includes(space);
+        });
+        for (const fighter of hit) {
+          if (!c.g.fighterDefeated(c.foe, fighter)) {
+            c.g.damage(c.foe, 1, fighter);
+          }
+        }
+      }
+      c.g.gainAction(1);
+    },
+  },
+
+  "iq-of-968": {
+    *scheme(c) {
+      while (c.g.activateMachine(c.me));
+      const cards = yield* c.g.rollDoom(c.me, "draw");
+      if (cards) c.g.draw(c.me, cards);
+      if (c.g.fighterDefeated(c.me, "hero")) return;
+      const health = yield* c.g.rollDoom(c.me);
+      if (health) c.g.heal(c.me, health, "hero");
+    },
+  },
+
+  minimizer: {
+    endsTurn: true,
+    *immediate(c) {
+      if (!c.combat.cards[c.foe]) return;
+      c.combat.shrink = {
+        ...(c.combat.shrink || {}),
+        [c.foe]: (c.combat.shrink?.[c.foe] || 0) + 4,
+      };
+    },
+    *after(c) {
+      c.g.endTurnNow();
+    },
+  },
+
+  "welcome-to-the-technodrome": {
+    *immediate(c) {
+      const canCancel = Boolean(c.combat.cards[c.foe]);
+      const canActivate = c.g.canActivateMachine(c.me);
+      if (!canCancel && !canActivate) return;
+      let pick = canCancel ? "cancel" : "machine";
+      if (canCancel && canActivate) {
+        pick = yield c.g.askChoice(c.me, "promptTechnodrome", [
+          { value: "cancel", label: "gameTechnodromeCancel" },
+          { value: "machine", label: "gameTechnodromeMachine" },
+        ]);
+      }
+      if (pick === "machine") c.g.activateMachine(c.me);
+      else cancelOpponentCard(c);
+    },
+  },
+
+  "molecular-amplification-unit": {
+    expected: 3,
+    *immediate(c) {
+      c.g.activateMachine(c.me);
+    },
+    during: rollIntoValue,
+    value: doomValue,
+  },
+
+  "pan-dimensional-portal": {
+    *after(c) {
+      yield* portalFighter(c);
+      const n = yield* c.g.rollDoom(c.me, "swap");
+      const order = c.g.isTurnOf(c.me) ? [c.me, c.foe] : [c.foe, c.me];
+      if (n) for (const player of order) c.g.handToBottom(player, n);
+      for (const player of order) c.g.draw(player, 2);
+    },
+  },
+
+  "warlord-of-dimension-x": {
+    *after(c) {
+      const mine = c.g.topOfDeck(c.me);
+      const theirs = c.g.topOfDeck(c.foe);
+      if (mine) c.g.logRevealOwn(c.me, mine);
+      if (theirs) c.g.logRevealOwn(c.foe, theirs);
+      if (!mine) return;
+      if (!theirs || letterCount(mine, c.g) > letterCount(theirs, c.g)) {
+        c.g.draw(c.me, 1);
+      }
+    },
+  },
+
+  "android-arms-missiles": {
+    expected: 3,
+    during: rollIntoValue,
+    value: doomValue,
+  },
+
+  "android-arms-chain-flail": {
+    *after(c) {
+      const card = c.combat.cards[c.foe];
+      if (card) {
+        const n = yield* c.g.rollDoom(c.me);
+        if ((card.value ?? 0) >= n) return;
+      }
+      const hand = c.g.handOf(c.foe);
+      const count = Math.min(2, hand.length);
+      if (!count) return;
+      const ids = yield c.g.askCards(c.foe, "promptDiscardTwo", hand, {
+        min: count,
+        max: count,
+      });
+      for (const id of ids) c.g.discardFromHand(c.foe, id);
+    },
+  },
+
+  "android-arms-powerbomb": {
+    canBoost: () => true,
+    *after(c) {
+      const steps = c.combat.taken?.[c.foe] || 0;
+      const target = c.combat.fighters[c.foe];
+      if (!steps || c.g.fighterDefeated(c.foe, target)) return;
+      yield* c.g.walk(c.me, c.foe, steps, "promptMoveFoe", { fighter: target });
+    },
+  },
+
   "back-to-work": {
     *scheme(c) {
       const kid = c.g.shredderKid(c.me);
@@ -647,7 +835,7 @@ export const cardEffects = {
   },
 
   "anti-metal-claws": {
-    value: (c, value) => value + (c.combat.cards[c.foe]?.boost || 0),
+    value: (c, value) => value + foeCardBoost(c),
     canBoost: () => true,
   },
 
@@ -1772,7 +1960,7 @@ export const cardEffects = {
       }
     },
     value: (c, value) => {
-      const boost = c.combat.cards[c.foe]?.boost || 0;
+      const boost = foeCardBoost(c);
       return value + boost * (c.combat.penance?.[c.me] ? 2 : 1);
     },
   },
@@ -2396,7 +2584,7 @@ export const cardEffects = {
   },
 
   "this-is-no-parlor-trick": {
-    foeValue: (c, card) => card.boost || 0,
+    foeValue: (c) => foeCardBoost(c),
   },
 
   "i-grant-you-death": {
@@ -3011,9 +3199,9 @@ export const cardEffects = {
       c.combat.deduce = { ...(c.combat.deduce || {}), [c.me]: true };
     },
     foeBase: (c, card) =>
-      c.combat.deduce?.[c.me] && !c.g.isTurnOf(c.me) ? card.boost || 0 : null,
+      c.combat.deduce?.[c.me] && !c.g.isTurnOf(c.me) ? foeCardBoost(c) : null,
     foeValue: (c, card, value) =>
-      c.combat.deduce?.[c.me] && c.g.isTurnOf(c.me) ? card.boost || 0 : value,
+      c.combat.deduce?.[c.me] && c.g.isTurnOf(c.me) ? foeCardBoost(c) : value,
   },
 
   "education-never-ends": {
@@ -10238,7 +10426,7 @@ export const cardEffects = {
   },
 
   "look-into-my-eyes": {
-    value: (c, value) => value + (c.combat.cards[c.foe]?.boost || 0),
+    value: (c, value) => value + foeCardBoost(c),
   },
 
   "prey-upon": {
