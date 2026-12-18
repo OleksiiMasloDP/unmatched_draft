@@ -1617,6 +1617,16 @@ export function useBot(options = {}) {
         return bestBy(options, (id) => spread(id, null) + 0.5 * far(id));
       }
     }
+    if (title === "promptTrackPlace") {
+      const empty = options.filter(
+        (id) => !foeAt(id, bot) && !fighterAt(id, bot),
+      );
+      const lead = heroOf(bot);
+      if (!lead) return options[0];
+      return bestBy(empty.length ? empty : options, (id) =>
+        positionScore(lead, id, bot, state.turtle),
+      );
+    }
     const foes = options.filter((id) => foeAt(id, bot));
     if (title === "promptAttackTarget" || foes.length === options.length) {
       const pick = bestTarget(foes, bot);

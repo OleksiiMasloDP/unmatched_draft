@@ -2564,7 +2564,7 @@ const TRACK_SUPPLY = 10;
 function trackTargets(player) {
   const home = active.spaceById.get(fighterSpace(player, "hero"));
   if (!home) return [];
-  const taken = new Set([...trackSpaces(), ...occupied()]);
+  const taken = new Set(trackSpaces());
   return active.map.spaces
     .filter(
       (space) =>

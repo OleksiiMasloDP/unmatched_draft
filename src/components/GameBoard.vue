@@ -664,11 +664,25 @@ const pathOptions = computed(() =>
   props.options.map((id) => pathById.value.get(id)).filter(Boolean),
 );
 
+const standing = computed(() => {
+  const spaces = new Set();
+  if (props.hideHeroes) return spaces;
+  for (const player of ["p1", "p2"]) {
+    const state = props.players[player];
+    if (!state) continue;
+    if (!state.hidden) spaces.add(state.space);
+    for (const kid of visibleKids(player)) spaces.add(kid.space);
+  }
+  return spaces;
+});
+
 const trackViews = computed(() =>
   props.tracks
     .map((track) => {
       const space = byId.value.get(track.space);
-      return space ? { space: track.space, x: space.x, y: space.y } : null;
+      if (!space) return null;
+      const shift = standing.value.has(track.space) ? 44 : 0;
+      return { space: track.space, x: space.x - shift, y: space.y };
     })
     .filter(Boolean),
 );
