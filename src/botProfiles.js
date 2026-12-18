@@ -209,6 +209,15 @@ export const botProfiles = {
     keep: ["brutal-strike", "backhand", "foul-purpose"],
     boostHand: 3,
   },
+  "t-rex": {
+    style: BOT_STYLES.PRESSURE,
+    keep: [
+      "when-dinosaurs-ruled-the-earth",
+      "commanding-impact",
+      "closer-than-she-appears",
+    ],
+    boostHand: 3,
+  },
   krang: {
     style: BOT_STYLES.PRESSURE,
     keep: ["iq-of-968", "molecular-amplification-unit", "minimizer"],

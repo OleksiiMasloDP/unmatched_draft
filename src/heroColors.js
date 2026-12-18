@@ -41,6 +41,7 @@ export const heroColors = {
   "john-henry": "#b43437",
   "king-arthur": "#c23a34",
   krang: "#e28bad",
+  "t-rex": "#6b4a8f",
   leonardo: "#388ac3",
   "little-red": "#ce7136",
   "liz-sherman": "#d06d2a",

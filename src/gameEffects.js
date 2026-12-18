@@ -315,11 +315,10 @@ function* summonWolf(c) {
 function foesNearCombat(c) {
   const theirs = c.combat.fighters[c.foe];
   if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return 0;
-  const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+  const links = c.g.linksOf(c.foe, theirs);
   return c.g
     .friends(c.me)
-    .filter((fighter) => links.includes(c.g.fighterSpace(c.me, fighter)))
-    .length;
+    .filter((fighter) => c.g.standsIn(links, c.me, fighter)).length;
 }
 
 function* throughMove(c, fighter, steps) {
@@ -353,11 +352,11 @@ function spikeShadowed(c) {
   const spikeHere =
     c.g.hero(c.me).id === "spike" &&
     !c.g.fighterDefeated(c.me, "hero") &&
-    c.g.shadowAt(c.me, c.g.fighterSpace(c.me, "hero"));
+    c.g.shadowUnder(c.me, c.me, "hero");
   const foeHere =
     theirs &&
     !c.g.fighterDefeated(c.foe, theirs) &&
-    c.g.shadowAt(c.me, c.g.fighterSpace(c.foe, theirs));
+    c.g.shadowUnder(c.me, c.foe, theirs);
   return Boolean(spikeHere || foeHere);
 }
 
@@ -579,6 +578,94 @@ function* portalFighter(c) {
 }
 
 export const cardEffects = {
+  thrash: {
+    canBoost: () => true,
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      const who = c.combat.fighters[c.me];
+      if (!c.g.friends(c.me).includes(who)) return;
+      for (const item of c.g.fightersInHeroZone(c.me, who)) {
+        if (item.owner !== c.foe) continue;
+        if (c.g.fighterDefeated(c.foe, item.fighter)) continue;
+        c.g.damage(c.foe, 1, item.fighter);
+      }
+    },
+  },
+
+  "reckless-lunge": {
+    *after(c) {
+      const theirs = c.combat.fighters[c.foe];
+      if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+        c.g.damage(c.foe, 3, theirs);
+      }
+      c.g.damage(c.me, 3, c.combat.fighters[c.me]);
+    },
+  },
+
+  "when-dinosaurs-ruled-the-earth": {
+    canBoost: () => true,
+    *after(c) {
+      if (!c.combat.won[c.me]) return;
+      c.g.draw(c.me, 1);
+      c.g.gainAction(1);
+      c.g.damage(c.me, 2, c.combat.fighters[c.me]);
+    },
+  },
+
+  "65-million-years-of-gut-instinct": {
+    *scheme(c) {
+      const pile = c.g
+        .discardOf(c.me)
+        .filter((id) => c.g.cardKey(id) !== "65-million-years-of-gut-instinct");
+      if (!pile.length) return;
+      const ids = yield c.g.askCards(c.me, "promptReturnDiscard", pile, {
+        min: 1,
+        max: 1,
+      });
+      c.g.takeFromDiscard(c.me, pile.includes(ids[0]) ? ids[0] : pile[0]);
+    },
+  },
+
+  "15-000-pounds-of-muscle": {
+    ignoreFoeValue: () => true,
+    *after(c) {
+      c.g.damage(c.me, 2, c.combat.fighters[c.me]);
+    },
+  },
+
+  "ripples-in-the-water": {
+    *scheme(c) {
+      const who = yield* c.g.actor(c);
+      if (c.g.fighterDefeated(c.me, who)) return;
+      const own = c.g.spacesOfFighter(c.me, who);
+      const options = [
+        ...own,
+        ...c.g.zoneSpacesFor(c.me, who).filter((id) => !own.includes(id)),
+      ];
+      const prompt = c.g.askSpace(c.me, "promptPlaceZone", options);
+      prompt.fighter = who;
+      prompt.skip = "gameSkip";
+      const space = yield prompt;
+      if (space && options.includes(space)) {
+        c.g.placeFighter(c.me, who, space);
+        yield* c.g.settleTails();
+      }
+      const near = c.g
+        .fightersOf(c.foe)
+        .some((fighter) =>
+          c.g.standsIn(c.g.linksOf(c.me, who), c.foe, fighter),
+        );
+      if (near) c.g.discardRandom(c.foe, 1);
+    },
+  },
+
+  "you-re-just-making-her-angry": {
+    canBoost: () => true,
+    *after(c) {
+      if (c.combat.won[c.me]) c.combat.returnToHand[c.me] = true;
+    },
+  },
+
   "android-arms-wings": {
     *scheme(c) {
       const n = yield* c.g.rollDoom(c.me);
@@ -594,8 +681,11 @@ export const cardEffects = {
         c.g.setFighter(c.me, previous);
         const end = c.g.fighterSpace(c.me, "hero");
         const hit = c.g.fightersOf(c.foe).filter((fighter) => {
-          const space = c.g.fighterSpace(c.foe, fighter);
-          return space !== end && trail.includes(space);
+          return c.g.standsIn(
+            trail.filter((id) => id !== end),
+            c.foe,
+            fighter,
+          );
         });
         for (const fighter of hit) {
           if (!c.g.fighterDefeated(c.foe, fighter)) {
@@ -742,7 +832,7 @@ export const cardEffects = {
   "obedient-subjects": {
     *scheme(c) {
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const count = c.g.footAround(c.g.fighterSpace(c.me, "hero"), c.me);
+      const count = c.g.footNear(c.me, "hero", c.me);
       if (count) c.g.gainAction(count);
     },
   },
@@ -750,7 +840,7 @@ export const cardEffects = {
   "masterful-defense": {
     *after(c) {
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const count = c.g.footAround(c.g.fighterSpace(c.me, "hero"), c.me);
+      const count = c.g.footNear(c.me, "hero", c.me);
       if (count) c.g.heal(c.me, count, "hero");
     },
   },
@@ -775,7 +865,7 @@ export const cardEffects = {
       const spots = new Set(c.g.footSpaces(c.me));
       for (const fighter of c.g.fightersOf(c.foe)) {
         if (c.g.fighterDefeated(c.foe, fighter)) continue;
-        if (spots.has(c.g.fighterSpace(c.foe, fighter)))
+        if (c.g.standsIn([...spots], c.foe, fighter))
           c.g.damage(c.foe, 1, fighter);
       }
     },
@@ -785,7 +875,7 @@ export const cardEffects = {
     *after(c) {
       const target = c.combat.fighters[c.foe];
       if (c.g.fighterDefeated(c.foe, target)) return;
-      const count = c.g.footAround(c.g.fighterSpace(c.foe, target), c.me);
+      const count = c.g.footNear(c.foe, target, c.me);
       if (count) c.g.draw(c.me, count);
     },
   },
@@ -799,9 +889,7 @@ export const cardEffects = {
     value: (c, value) => {
       const target = c.combat?.fighters?.[c.foe];
       if (!target) return value;
-      return c.g.footAround(c.g.fighterSpace(c.foe, target), c.me) >= 2
-        ? 6
-        : value;
+      return c.g.footNear(c.foe, target, c.me) >= 2 ? 6 : value;
     },
   },
 
@@ -820,7 +908,7 @@ export const cardEffects = {
     value: (c, value) =>
       c.g.fighterDefeated(c.me, "hero")
         ? value
-        : value + c.g.footAround(c.g.fighterSpace(c.me, "hero"), c.me),
+        : value + c.g.footNear(c.me, "hero", c.me),
   },
   "analyze-and-adjust": {
     *after(c) {
@@ -1835,13 +1923,10 @@ export const cardEffects = {
   "fearless-leader": {
     value: (c, value) => {
       const mine = c.combat.fighters[c.me];
-      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
-      const links = c.g.spaceLinks(target);
+      const links = c.g.linksOf(c.foe, c.combat.fighters[c.foe]);
       const near = c.g
         .fightersOf(c.me)
-        .filter(
-          (f) => f !== mine && links.includes(c.g.fighterSpace(c.me, f)),
-        ).length;
+        .filter((f) => f !== mine && c.g.standsIn(links, c.me, f)).length;
       return value + near * 2;
     },
   },
@@ -2225,11 +2310,9 @@ export const cardEffects = {
       const cloak = pairMember(c, "Cloak");
       const dagger = pairMember(c, "Dagger");
       if (!cloak || !dagger) return value;
-      const links = c.g.spaceLinks(
-        c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]),
-      );
-      return links.includes(c.g.fighterSpace(c.me, cloak)) &&
-        links.includes(c.g.fighterSpace(c.me, dagger))
+      const links = c.g.linksOf(c.foe, c.combat.fighters[c.foe]);
+      return c.g.standsIn(links, c.me, cloak) &&
+        c.g.standsIn(links, c.me, dagger)
         ? 6
         : value;
     },
@@ -2247,7 +2330,7 @@ export const cardEffects = {
       if (dagger && !c.g.fighterDefeated(c.foe, theirs)) {
         const busy = c.g.occupiedSpaces();
         const options = c.g
-          .spaceLinks(c.g.fighterSpace(c.me, dagger))
+          .linksOf(c.me, dagger)
           .filter((id) => !busy.includes(id));
         if (options.length) {
           const space = yield c.g.askSpace(c.me, "promptPlaceFoe", options);
@@ -2294,8 +2377,7 @@ export const cardEffects = {
 
   "they-should-all-be-destroyed": {
     value: (c, value) => {
-      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
-      const links = c.g.spaceLinks(target);
+      const links = c.g.linksOf(c.foe, c.combat.fighters[c.foe]);
       return (
         value + c.g.trapsOf(c.me).filter((id) => links.includes(id)).length
       );
@@ -2386,7 +2468,7 @@ export const cardEffects = {
       const links = c.g.spaceLinks(space);
       const targets = c.g
         .foeFighterIds(c.me)
-        .filter((fighter) => links.includes(c.g.fighterSpace(c.foe, fighter)));
+        .filter((fighter) => c.g.standsIn(links, c.foe, fighter));
       for (const fighter of targets) {
         if (c.g.fighterDefeated(c.foe, fighter)) continue;
         c.g.damage(c.foe, 1, fighter);
@@ -2685,7 +2767,7 @@ export const cardEffects = {
       const targets = [];
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
-          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(zone, owner, fighter)) {
             targets.push({ owner, fighter });
           }
         }
@@ -2786,10 +2868,10 @@ export const cardEffects = {
     *scheme(c) {
       const faith = c.g.sidekicksOf(c.me)[0];
       if (!faith || c.g.fighterDefeated(c.me, faith)) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, faith));
+      const links = c.g.linksOf(c.me, faith);
       const near = c.g
         .foeFighterIds(c.me)
-        .filter((f) => links.includes(c.g.fighterSpace(c.foe, f)));
+        .filter((f) => c.g.standsIn(links, c.foe, f));
       if (!near.length) return;
       let target = near[0];
       if (near.length > 1) {
@@ -2810,10 +2892,10 @@ export const cardEffects = {
       const mine = c.combat.fighters[c.me];
       const faith = mine !== "hero" ? mine : c.g.sidekicksOf(c.me)[0];
       if (!faith || c.g.fighterDefeated(c.me, faith)) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, faith));
+      const links = c.g.linksOf(c.me, faith);
       const near = c.g
         .foeFighterIds(c.me)
-        .filter((f) => links.includes(c.g.fighterSpace(c.foe, f)));
+        .filter((f) => c.g.standsIn(links, c.foe, f));
       for (const fighter of near) {
         if (c.g.fighterDefeated(c.foe, fighter)) continue;
         c.g.damage(c.foe, 1, fighter);
@@ -3080,7 +3162,7 @@ export const cardEffects = {
       ) {
         const busy = c.g.occupiedSpaces();
         const options = c.g
-          .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+          .linksOf(c.me, "hero")
           .filter((id) => !busy.includes(id));
         if (options.length) {
           const space =
@@ -3216,8 +3298,8 @@ export const cardEffects = {
       const watson = c.g.sidekicksOf(c.me)[0];
       if (!watson || c.g.fighterDefeated(c.me, watson)) return;
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
-      if (!links.includes(c.g.fighterSpace(c.me, watson))) return;
+      const links = c.g.linksOf(c.me, "hero");
+      if (!c.g.standsIn(links, c.me, watson)) return;
       c.g.heal(c.me, 1, "hero");
       c.g.heal(c.me, 1, watson);
     },
@@ -3228,8 +3310,8 @@ export const cardEffects = {
       if (c.g.fighterDefeated(c.me, "hero")) return;
       const theirs = c.combat.fighters[c.foe];
       if (c.g.fighterDefeated(c.foe, theirs)) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
-      if (links.includes(c.g.fighterSpace(c.foe, theirs))) {
+      const links = c.g.linksOf(c.me, "hero");
+      if (c.g.standsIn(links, c.foe, theirs)) {
         c.g.damage(c.foe, 2, theirs);
       }
     },
@@ -3247,7 +3329,7 @@ export const cardEffects = {
         const zone = c.g.zoneSpaceIds(c.me, "hero");
         const foes = c.g
           .foeFighterIds(c.me)
-          .filter((f) => zone.includes(c.g.fighterSpace(c.foe, f)));
+          .filter((f) => c.g.standsIn(zone, c.foe, f));
         if (foes.length) {
           let target = foes[0];
           if (foes.length > 1) {
@@ -3261,7 +3343,7 @@ export const cardEffects = {
           }
           const busy = c.g.occupiedSpaces();
           const options = c.g
-            .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+            .linksOf(c.me, "hero")
             .filter((id) => !busy.includes(id));
           if (options.length) {
             const space =
@@ -3426,7 +3508,7 @@ export const cardEffects = {
         const zone = c.g.zoneSpaceIds(c.me, "hero");
         const targets = c.g
           .foeFighterIds(c.me)
-          .filter((f) => zone.includes(c.g.fighterSpace(c.foe, f)));
+          .filter((f) => c.g.standsIn(zone, c.foe, f));
         for (const fighter of targets) {
           if (!c.g.fighterDefeated(c.foe, fighter)) {
             c.g.damage(c.foe, 2, fighter);
@@ -3505,10 +3587,8 @@ export const cardEffects = {
     value: (c, value) => {
       const huntsman = c.g.sidekicksOf(c.me)[0];
       if (!huntsman || c.g.fighterDefeated(c.me, huntsman)) return value;
-      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
-      return c.g.spaceLinks(target).includes(c.g.fighterSpace(c.me, huntsman))
-        ? 6
-        : value;
+      const links = c.g.linksOf(c.foe, c.combat.fighters[c.foe]);
+      return c.g.standsIn(links, c.me, huntsman) ? 6 : value;
     },
   },
 
@@ -3516,8 +3596,10 @@ export const cardEffects = {
     *scheme(c) {
       c.g.draw(c.me, 2);
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const here = c.g.fighterSpace(c.me, "hero");
-      const spots = [here, ...c.g.spaceLinks(here)];
+      const spots = [
+        ...c.g.spacesOfFighter(c.me, "hero"),
+        ...c.g.linksOf(c.me, "hero"),
+      ];
       for (const id of spots) c.g.placeShadow(c.me, id, spots);
     },
   },
@@ -3529,7 +3611,7 @@ export const cardEffects = {
       if (!(yield* lookAtFoeHand(c))) return;
       const shadowed = c.g
         .foeFighterIds(c.me)
-        .some((f) => c.g.shadowAt(c.me, c.g.fighterSpace(c.foe, f)));
+        .some((f) => c.g.shadowUnder(c.me, c.foe, f));
       const n = Math.min(shadowed ? 2 : 1, hand.length);
       const ids = yield c.g.askCards(c.me, "promptSightPick", hand, {
         min: n,
@@ -3549,7 +3631,7 @@ export const cardEffects = {
       const mine = c.combat.fighters[c.me];
       if (
         c.g.memberName(c.me, mine) === "Drusilla" &&
-        c.g.shadowAt(c.me, c.g.fighterSpace(c.me, mine))
+        c.g.shadowUnder(c.me, c.me, mine)
       ) {
         boost *= 2;
       }
@@ -3563,7 +3645,7 @@ export const cardEffects = {
       const theirs = c.combat.fighters[c.foe];
       const shadowed =
         !c.g.fighterDefeated(c.foe, theirs) &&
-        c.g.shadowAt(c.me, c.g.fighterSpace(c.foe, theirs));
+        c.g.shadowUnder(c.me, c.foe, theirs);
       c.g.draw(c.me, shadowed ? 3 : 1);
     },
   },
@@ -3575,7 +3657,7 @@ export const cardEffects = {
       c.g.damage(c.foe, 1, theirs);
       if (c.g.fighterDefeated(c.foe, theirs)) return;
       const extra = c.g
-        .spaceLinks(c.g.fighterSpace(c.foe, theirs))
+        .linksOf(c.foe, theirs)
         .filter((id) => c.g.shadowAt(c.me, id)).length;
       if (extra) c.g.damage(c.foe, extra, theirs);
     },
@@ -3602,9 +3684,9 @@ export const cardEffects = {
     *scheme(c) {
       const friends = c.g
         .fightersOf(c.me)
-        .map((f) => c.g.fighterSpace(c.me, f));
+        .flatMap((f) => c.g.spacesOfFighter(c.me, f));
       const targets = c.g.foeFighterIds(c.me).filter((f) => {
-        const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, f));
+        const links = c.g.linksOf(c.foe, f);
         return friends.some((id) => links.includes(id));
       });
       for (const fighter of targets) {
@@ -3618,10 +3700,8 @@ export const cardEffects = {
     value: (c, value) => {
       const casey = c.g.sidekicksOf(c.me)[0];
       if (!casey || c.g.fighterDefeated(c.me, casey)) return value;
-      const target = c.g.fighterSpace(c.foe, c.combat.fighters[c.foe]);
-      return c.g.spaceLinks(target).includes(c.g.fighterSpace(c.me, casey))
-        ? 6
-        : value;
+      const links = c.g.linksOf(c.foe, c.combat.fighters[c.foe]);
+      return c.g.standsIn(links, c.me, casey) ? 6 : value;
     },
   },
 
@@ -3744,7 +3824,7 @@ export const cardEffects = {
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
           if (fighter === "hero") continue;
-          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(zone, owner, fighter)) {
             targets.push({ owner, fighter });
           }
         }
@@ -3848,7 +3928,7 @@ export const cardEffects = {
       if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
       const free = c.g.freeSpaces();
       const options = c.g
-        .spaceLinks(c.g.fighterSpace(c.foe, theirs))
+        .linksOf(c.foe, theirs)
         .filter((id) => free.includes(id));
       if (!options.length) return;
       const space = yield c.g.askSpace(c.me, "promptPouchMove", options);
@@ -3865,10 +3945,10 @@ export const cardEffects = {
       if (!c.combat.won[c.me]) return;
       const theirs = c.combat.fighters[c.foe];
       if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      const links = c.g.linksOf(c.foe, theirs);
       for (const fighter of c.g.fightersOf(c.foe)) {
         if (fighter === theirs || c.g.fighterDefeated(c.foe, fighter)) continue;
-        if (links.includes(c.g.fighterSpace(c.foe, fighter))) {
+        if (c.g.standsIn(links, c.foe, fighter)) {
           c.g.damage(c.foe, 3, fighter);
         }
       }
@@ -4157,10 +4237,10 @@ export const cardEffects = {
       if (!c.g.resurrected(c.me)) return;
       if (!c.g.friends(c.me).includes("hero")) return;
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      const links = c.g.linksOf(c.me, "hero");
       for (const fighter of c.g.fightersOf(c.foe)) {
         if (c.g.fighterDefeated(c.foe, fighter)) continue;
-        if (links.includes(c.g.fighterSpace(c.foe, fighter))) {
+        if (c.g.standsIn(links, c.foe, fighter)) {
           c.g.damage(c.foe, 1, fighter);
         }
       }
@@ -4344,13 +4424,13 @@ export const cardEffects = {
       const who = c.combat.fighters[c.me];
       if (!who || !c.g.friends(c.me).includes(who)) return;
       if (c.g.fighterDefeated(c.me, who)) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, who));
+      const links = c.g.linksOf(c.me, who);
       const hits = [];
       for (const owner of [c.foe, c.me]) {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === who) continue;
           if (c.g.fighterDefeated(owner, fighter)) continue;
-          if (links.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(links, owner, fighter)) {
             hits.push([owner, fighter]);
           }
         }
@@ -4489,7 +4569,7 @@ export const cardEffects = {
     value: (c, value) => {
       const theirs = c.combat?.fighters?.[c.foe];
       if (!theirs || !c.g.friends(c.foe).includes(theirs)) return value;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      const links = c.g.linksOf(c.foe, theirs);
       return (
         value +
         c.g
@@ -4497,7 +4577,7 @@ export const cardEffects = {
           .filter(
             (fighter) =>
               !c.g.fighterDefeated(c.me, fighter) &&
-              links.includes(c.g.fighterSpace(c.me, fighter)),
+              c.g.standsIn(links, c.me, fighter),
           ).length
       );
     },
@@ -4695,7 +4775,7 @@ export const cardEffects = {
       const theirs = c.combat?.fighters?.[c.foe];
       const mine = c.combat?.fighters?.[c.me];
       if (!theirs || !c.g.friends(c.foe).includes(theirs)) return value;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      const links = c.g.linksOf(c.foe, theirs);
       return (
         value +
         c.g
@@ -4704,7 +4784,7 @@ export const cardEffects = {
             (fighter) =>
               fighter !== mine &&
               !c.g.fighterDefeated(c.me, fighter) &&
-              links.includes(c.g.fighterSpace(c.me, fighter)),
+              c.g.standsIn(links, c.me, fighter),
           ).length
       );
     },
@@ -4748,7 +4828,7 @@ export const cardEffects = {
       if (!c.g.friends(c.me).includes("hero")) return;
       const free = c.g.freeSpaces();
       const options = c.g
-        .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+        .linksOf(c.me, "hero")
         .filter((space) => free.includes(space));
       if (!options.length) return;
       const space = yield c.g.askSpace(c.me, "promptMoonlight", options);
@@ -5080,7 +5160,7 @@ export const cardEffects = {
         .filter(
           (fighter) =>
             !c.g.fighterDefeated(c.foe, fighter) &&
-            near.has(c.g.fighterSpace(c.foe, fighter)),
+            c.g.standsIn([...near], c.foe, fighter),
         );
       for (const fighter of hits) c.g.damage(c.foe, 2, fighter);
     },
@@ -5147,7 +5227,7 @@ export const cardEffects = {
           .filter((fighter) => !c.g.fighterDefeated(c.foe, fighter));
         const free = c.g.freeSpaces();
         const spots = c.g
-          .spaceLinks(c.g.fighterSpace(c.me, "hero"))
+          .linksOf(c.me, "hero")
           .filter((space) => free.includes(space));
         if (!foes.length || !spots.length) return;
         let who = foes[0];
@@ -5580,7 +5660,7 @@ export const cardEffects = {
       const space = widowSpace(c);
       if (!space || !c.g.friends(c.foe).includes("hero")) return false;
       if (c.g.fighterDefeated(c.foe, "hero")) return false;
-      return c.g.spaceLinks(space).includes(c.g.fighterSpace(c.foe, "hero"));
+      return c.g.standsIn(c.g.linksOf(c.me, "hero"), c.foe, "hero");
     },
     *scheme(c) {
       const zones = c.g.zoneIdsOf(c.me, "hero");
@@ -5733,8 +5813,8 @@ export const cardEffects = {
       const end = c.g.fighterSpace(c.me, "hero");
       for (const foe of c.g.fightersOf(c.foe)) {
         if (c.g.fighterDefeated(c.foe, foe)) continue;
-        const space = c.g.fighterSpace(c.foe, foe);
-        if (space !== end && trail.includes(space)) c.g.damage(c.foe, 1, foe);
+        const crossed = trail.filter((id) => id !== end);
+        if (c.g.standsIn(crossed, c.foe, foe)) c.g.damage(c.foe, 1, foe);
       }
     },
   },
@@ -5990,10 +6070,10 @@ export const cardEffects = {
     *immediate(c) {
       if (c.combat.fighters[c.me] !== "hero") return;
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      const links = c.g.linksOf(c.me, "hero");
       const near = c.g
         .livingKids(c.me)
-        .filter((id) => links.includes(c.g.fighterSpace(c.me, id)));
+        .filter((id) => c.g.standsIn(links, c.me, id));
       if (!near.length) return;
       let kid = near[0];
       if (near.length > 1) {
@@ -6033,7 +6113,7 @@ export const cardEffects = {
         .map((fighter) => c.g.fighterSpace(c.me, fighter));
       for (const foe of c.g.fightersOf(c.foe)) {
         if (c.g.fighterDefeated(c.foe, foe)) continue;
-        const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, foe));
+        const links = c.g.linksOf(c.foe, foe);
         if (mine.some((space) => links.includes(space))) {
           c.g.damage(c.foe, n, foe);
         }
@@ -6053,14 +6133,14 @@ export const cardEffects = {
       const mine = c.combat.fighters[c.me];
       const theirs = c.combat.fighters[c.foe];
       if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return value;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.foe, theirs));
+      const links = c.g.linksOf(c.foe, theirs);
       const n = c.g
         .friends(c.me)
         .filter(
           (fighter) =>
             fighter !== mine &&
             !c.g.fighterDefeated(c.me, fighter) &&
-            links.includes(c.g.fighterSpace(c.me, fighter)),
+            c.g.standsIn(links, c.me, fighter),
         ).length;
       return value + n;
     },
@@ -6196,8 +6276,8 @@ export const cardEffects = {
       const end = c.g.fighterSpace(c.me, "hero");
       for (const foe of c.g.fightersOf(c.foe)) {
         if (c.g.fighterDefeated(c.foe, foe)) continue;
-        const space = c.g.fighterSpace(c.foe, foe);
-        if (space !== end && trail.includes(space)) c.g.damage(c.foe, 1, foe);
+        const crossed = trail.filter((id) => id !== end);
+        if (c.g.standsIn(crossed, c.foe, foe)) c.g.damage(c.foe, 1, foe);
       }
     },
   },
@@ -6500,13 +6580,12 @@ export const cardEffects = {
           c.g.damage(c.foe, 1, theirs);
         }
       } else if (tier === 7 && !c.g.fighterDefeated(c.me, "hero")) {
-        const from = c.g.fighterSpace(c.me, "hero");
         const targets = c.g
           .fightersOf(c.foe)
           .filter(
             (fighter) =>
               !c.g.fighterDefeated(c.foe, fighter) &&
-              c.g.spaceDistance(from, c.g.fighterSpace(c.foe, fighter)) <= 3,
+              c.g.fighterGap(c.me, "hero", c.foe, fighter) <= 3,
           );
         if (!targets.length) return;
         let target = targets[0];
@@ -6578,8 +6657,11 @@ export const cardEffects = {
       const end = c.g.fighterSpace(c.me, kid);
       const hit = c.g.fightersOf(c.foe).filter((foe) => {
         if (c.g.fighterDefeated(c.foe, foe)) return false;
-        const space = c.g.fighterSpace(c.foe, foe);
-        return space !== end && trail.includes(space);
+        return c.g.standsIn(
+          trail.filter((id) => id !== end),
+          c.foe,
+          foe,
+        );
       });
       if (!hit.length) return;
       let target = hit[0];
@@ -6645,12 +6727,12 @@ export const cardEffects = {
     value: (c, value) => {
       const mine = c.combat.fighters[c.me];
       if (mine !== "hero" || c.g.fighterDefeated(c.me, mine)) return value;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      const links = c.g.linksOf(c.me, "hero");
       let n = 0;
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === "hero") continue;
-          if (links.includes(c.g.fighterSpace(owner, fighter))) n += 1;
+          if (c.g.standsIn(links, owner, fighter)) n += 1;
         }
       }
       return value + n;
@@ -6667,9 +6749,7 @@ export const cardEffects = {
     ignoreFoeValue: (c) => {
       const theirs = c.combat.fighters[c.foe];
       if (!theirs || c.g.fighterDefeated(c.me, "hero")) return false;
-      return !c.g
-        .spaceLinks(c.g.fighterSpace(c.me, "hero"))
-        .includes(c.g.fighterSpace(c.foe, theirs));
+      return !c.g.standsIn(c.g.linksOf(c.me, "hero"), c.foe, theirs);
     },
   },
 
@@ -6756,13 +6836,13 @@ export const cardEffects = {
         c.g.damage(c.foe, 2, theirs);
       }
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const links = c.g.spaceLinks(c.g.fighterSpace(c.me, "hero"));
+      const links = c.g.linksOf(c.me, "hero");
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === "hero") continue;
           if (owner === c.foe && fighter === theirs) continue;
           if (c.g.fighterDefeated(owner, fighter)) continue;
-          if (links.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(links, owner, fighter)) {
             c.g.damage(owner, 1, fighter);
           }
         }
@@ -7141,9 +7221,7 @@ export const cardEffects = {
       c.g.setFighter(c.foe, theirs);
       const home = c.g.fighterSpace(c.me, mine);
       const near = c.g.freeSpacesNearFoe(c.me);
-      const options = c.g
-        .spaceLinks(c.g.fighterSpace(c.foe, theirs))
-        .includes(home)
+      const options = c.g.linksOf(c.foe, theirs).includes(home)
         ? [home, ...near.filter((id) => id !== home)]
         : near;
       if (options.length) {
@@ -7302,7 +7380,7 @@ export const cardEffects = {
       const zone = c.g.zoneSpaceIds(c.me, "hero");
       const hit = c.g
         .fightersOf(c.foe)
-        .filter((fighter) => zone.includes(c.g.fighterSpace(c.foe, fighter)));
+        .filter((fighter) => c.g.standsIn(zone, c.foe, fighter));
       for (const fighter of hit) {
         if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 2, fighter);
       }
@@ -7315,7 +7393,7 @@ export const cardEffects = {
       const busy = [];
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
-          busy.push(c.g.fighterSpace(owner, fighter));
+          busy.push(...c.g.spacesOfFighter(owner, fighter));
         }
       }
       const spaces = c.g.trackSpaces().filter((id) => !busy.includes(id));
@@ -7405,7 +7483,7 @@ export const cardEffects = {
       const zone = c.g.zoneSpaceIds(c.me, "hero");
       const hit = c.g
         .fightersOf(c.foe)
-        .filter((fighter) => zone.includes(c.g.fighterSpace(c.foe, fighter)));
+        .filter((fighter) => c.g.standsIn(zone, c.foe, fighter));
       for (const fighter of hit) {
         if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
       }
@@ -7465,8 +7543,7 @@ export const cardEffects = {
         .fightersOf(c.foe)
         .filter(
           (fighter) =>
-            fighter !== target &&
-            links.includes(c.g.fighterSpace(c.foe, fighter)),
+            fighter !== target && c.g.standsIn(links, c.foe, fighter),
         );
       for (const fighter of hit) {
         if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
@@ -7576,7 +7653,7 @@ export const cardEffects = {
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === "hero") continue;
-          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(zone, owner, fighter)) {
             hits.push({ owner, fighter });
           }
         }
@@ -7755,7 +7832,7 @@ export const cardEffects = {
         const near = [];
         for (const owner of [c.foe, c.me]) {
           for (const fighter of c.g.fightersOf(owner)) {
-            if (links.includes(c.g.fighterSpace(owner, fighter))) {
+            if (c.g.standsIn(links, owner, fighter)) {
               near.push({ owner, fighter });
             }
           }
@@ -7790,7 +7867,7 @@ export const cardEffects = {
       for (const owner of [c.me, c.foe]) {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === "hero") continue;
-          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(zone, owner, fighter)) {
             hits.push({ owner, fighter });
           }
         }
@@ -7842,7 +7919,7 @@ export const cardEffects = {
       if (!(yield* lookAtFoeHand(c))) return;
       const foeSpaces = c.g
         .fightersOf(c.foe)
-        .map((fighter) => c.g.fighterSpace(c.foe, fighter));
+        .flatMap((fighter) => c.g.spacesOfFighter(c.foe, fighter));
       const spyNear = c.g
         .fightersOf(c.me)
         .filter((fighter) => fighter !== "hero")
@@ -7867,9 +7944,7 @@ export const cardEffects = {
       const spies = c.g
         .fightersOf(c.me)
         .filter(
-          (fighter) =>
-            fighter !== "hero" &&
-            links.includes(c.g.fighterSpace(c.me, fighter)),
+          (fighter) => fighter !== "hero" && c.g.standsIn(links, c.me, fighter),
         );
       if (!spies.length) return;
       const prompt = c.g.askSpace(
@@ -7897,7 +7972,7 @@ export const cardEffects = {
           (fighter) =>
             fighter !== "hero" &&
             fighter !== mine &&
-            zone.includes(c.g.fighterSpace(c.me, fighter)),
+            c.g.standsIn(zone, c.me, fighter),
         ).length;
       const heroOther = mine !== "hero" ? 1 : 0;
       return value + others + heroOther;
@@ -8054,7 +8129,7 @@ export const cardEffects = {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === "hero") continue;
           if (c.g.fighterDefeated(owner, fighter)) continue;
-          if (zone.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(zone, owner, fighter)) {
             options.push({ owner, fighter });
           }
         }
@@ -8105,9 +8180,7 @@ export const cardEffects = {
         const links = c.g.linksOf(c.me, "hero");
         const near = c.g
           .fightersOf(c.foe)
-          .filter((fighter) =>
-            links.includes(c.g.fighterSpace(c.foe, fighter)),
-          );
+          .filter((fighter) => c.g.standsIn(links, c.foe, fighter));
         if (near.length) {
           let target = near[0];
           if (near.length > 1) {
@@ -8163,8 +8236,11 @@ export const cardEffects = {
       c.g.setFighter(c.me, previous);
       const end = c.g.fighterSpace(c.me, fighter);
       const hit = c.g.fightersOf(c.foe).filter((foe) => {
-        const space = c.g.fighterSpace(c.foe, foe);
-        return space !== end && trail.includes(space);
+        return c.g.standsIn(
+          trail.filter((id) => id !== end),
+          c.foe,
+          foe,
+        );
       });
       if (!hit.length) return;
       let target = hit[0];
@@ -8284,8 +8360,7 @@ export const cardEffects = {
       const mine = c.combat.fighters[c.me];
       if (!target || c.g.fighterDefeated(c.foe, target)) return;
       if (!mine || c.g.fighterDefeated(c.me, mine)) return;
-      if (!c.g.linksOf(c.me, mine).includes(c.g.fighterSpace(c.foe, target)))
-        return;
+      if (!c.g.standsIn(c.g.linksOf(c.me, mine), c.foe, target)) return;
       yield* lookAtFoeHand(c);
     },
   },
@@ -8344,7 +8419,7 @@ export const cardEffects = {
       if (!target || !mine) return;
       if (c.g.fighterDefeated(c.me, mine) || c.g.fighterDefeated(c.foe, target))
         return;
-      if (c.g.linksOf(c.me, mine).includes(c.g.fighterSpace(c.foe, target))) {
+      if (c.g.standsIn(c.g.linksOf(c.me, mine), c.foe, target)) {
         c.combat.dampen = { ...(c.combat.dampen || {}), [c.me]: true };
       }
     },
@@ -8479,11 +8554,11 @@ export const cardEffects = {
       const target = c.combat.fighters[c.foe];
       if (!target || c.g.fighterDefeated(c.foe, target)) return;
       const busy = [...c.g.fightersOf(c.me)]
-        .map((fighter) => c.g.fighterSpace(c.me, fighter))
+        .flatMap((fighter) => c.g.spacesOfFighter(c.me, fighter))
         .concat(
           c.g
             .fightersOf(c.foe)
-            .map((fighter) => c.g.fighterSpace(c.foe, fighter)),
+            .flatMap((fighter) => c.g.spacesOfFighter(c.foe, fighter)),
         );
       const spaces = c.g
         .linksOf(c.foe, target)
@@ -8683,8 +8758,7 @@ export const cardEffects = {
       const fighter = c.combat.fighters[c.foe];
       if (!fighter || c.g.fighterDefeated(c.foe, fighter)) return;
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      if (!c.g.linksOf(c.me, "hero").includes(c.g.fighterSpace(c.foe, fighter)))
-        return;
+      if (!c.g.standsIn(c.g.linksOf(c.me, "hero"), c.foe, fighter)) return;
       c.g.damage(c.foe, 2, fighter);
     },
   },
@@ -8695,7 +8769,7 @@ export const cardEffects = {
       if (!mine || c.g.fighterDefeated(c.me, "hero")) return value;
       if (mine === "hero") return value;
       const zone = c.g.zoneSpaceIds(c.me, "hero");
-      return zone.includes(c.g.fighterSpace(c.me, mine)) ? value : 4;
+      return c.g.standsIn(zone, c.me, mine) ? value : 4;
     },
   },
 
@@ -8713,8 +8787,11 @@ export const cardEffects = {
       c.g.setFighter(c.me, previous);
       const end = c.g.fighterSpace(c.me, "hero");
       const hit = c.g.fightersOf(c.foe).filter((fighter) => {
-        const space = c.g.fighterSpace(c.foe, fighter);
-        return space !== end && trail.includes(space);
+        return c.g.standsIn(
+          trail.filter((id) => id !== end),
+          c.foe,
+          fighter,
+        );
       });
       for (const fighter of hit) {
         if (!c.g.fighterDefeated(c.foe, fighter)) c.g.damage(c.foe, 1, fighter);
@@ -8766,7 +8843,7 @@ export const cardEffects = {
       const zone = c.g.zoneSpaceIds(c.me, "hero");
       const targets = c.g
         .fightersOf(c.foe)
-        .filter((fighter) => zone.includes(c.g.fighterSpace(c.foe, fighter)));
+        .filter((fighter) => c.g.standsIn(zone, c.foe, fighter));
       if (!targets.length) return;
       let target = targets[0];
       if (targets.length > 1) {
@@ -8907,9 +8984,7 @@ export const cardEffects = {
       const mine = c.combat.fighters[c.me];
       if (!mine || mine === "hero") return value;
       if (c.g.fighterDefeated(c.me, "hero")) return value;
-      return c.g.linksOf(c.me, "hero").includes(c.g.fighterSpace(c.me, mine))
-        ? 6
-        : value;
+      return c.g.standsIn(c.g.linksOf(c.me, "hero"), c.me, mine) ? 6 : value;
     },
   },
 
@@ -8928,7 +9003,7 @@ export const cardEffects = {
         for (const fighter of c.g.fightersOf(owner)) {
           if (owner === c.me && fighter === "hero") continue;
           if (c.g.fighterDefeated(owner, fighter)) continue;
-          if (links.includes(c.g.fighterSpace(owner, fighter))) {
+          if (c.g.standsIn(links, owner, fighter)) {
             near.push({ owner, fighter });
           }
         }
@@ -9242,9 +9317,7 @@ export const cardEffects = {
       const links = c.g.linksOf(c.me, actor);
       const fighters = c.g
         .fightersOf(c.me)
-        .filter(
-          (f) => f === actor || links.includes(c.g.fighterSpace(c.me, f)),
-        );
+        .filter((f) => f === actor || c.g.standsIn(links, c.me, f));
       let who = actor;
       if (fighters.length > 1) {
         const spaces = fighters.map((f) => c.g.fighterSpace(c.me, f));
@@ -10504,7 +10577,7 @@ export const cardEffects = {
         .filter(
           (fighter) =>
             !(target.owner === c.me && fighter === target.fighter) &&
-            links.includes(c.g.fighterSpace(c.me, fighter)),
+            c.g.standsIn(links, c.me, fighter),
         ).length;
       if (sisters) c.g.damage(target.owner, sisters, target.fighter);
     },
@@ -10651,9 +10724,11 @@ export const cardEffects = {
   "daughter-of-the-dragon": {
     value: (c, value) => {
       const mine = c.combat.fighters[c.me];
-      const near = c.g
-        .linksOf(c.foe, c.combat.fighters[c.foe])
-        .includes(c.g.fighterSpace(c.me, mine));
+      const near = c.g.standsIn(
+        c.g.linksOf(c.foe, c.combat.fighters[c.foe]),
+        c.me,
+        mine,
+      );
       return near ? 6 : value;
     },
   },
@@ -10686,8 +10761,7 @@ export const cardEffects = {
       const hit = c.g
         .fightersOf(c.foe)
         .filter(
-          (other) =>
-            other !== fighter && trail.includes(c.g.fighterSpace(c.foe, other)),
+          (other) => other !== fighter && c.g.standsIn(trail, c.foe, other),
         );
       for (const other of [fighter, ...hit]) c.g.damage(c.foe, 1, other);
     },
@@ -10897,8 +10971,7 @@ export const cardEffects = {
       if (!all.includes(fighter)) return;
       const links = c.g.linksOf(c.me, fighter);
       const mates = all.filter(
-        (item) =>
-          item !== fighter && links.includes(c.g.fighterSpace(c.me, item)),
+        (item) => item !== fighter && c.g.standsIn(links, c.me, item),
       );
       if (!mates.length) return;
       c.g.heal(c.me, 1, fighter);
@@ -11392,9 +11465,7 @@ export const cardEffects = {
       const targets = [c.foe, c.me].flatMap((owner) =>
         c.g
           .fightersOf(owner)
-          .filter(
-            (fighter) => c.g.smallNear(c.g.fighterSpace(owner, fighter)) >= 4,
-          )
+          .filter((fighter) => c.g.squirrelsNearFighter(owner, fighter) >= 4)
           .map((fighter) => ({
             owner,
             fighter,

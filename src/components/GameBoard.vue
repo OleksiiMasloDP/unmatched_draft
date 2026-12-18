@@ -13,16 +13,16 @@
       :key="space.id"
       class="board-space"
       :class="{
-        'is-option': options.includes(space.id),
+        'is-option': optionAt(space.id),
         'is-hazard': options.includes(space.id) && hazard.includes(space.id),
       }"
-      @click="options.includes(space.id) && emit('select', space.id)"
+      @click="optionAt(space.id) && emit('select', optionAt(space.id))"
       @mouseenter="hoverId = space.id"
       @mouseleave="hoverId = null"
     >
       <circle class="space-hit" :cx="space.x" :cy="space.y" :r="map.radius" />
       <circle
-        v-if="options.includes(space.id)"
+        v-if="optionAt(space.id)"
         class="option-ring"
         :cx="space.x"
         :cy="space.y"
@@ -256,6 +256,30 @@
             :points="`${byId.get(players[player].space).x - 16},${byId.get(players[player].space).y - 80} ${byId.get(players[player].space).x + 16},${byId.get(players[player].space).y - 80} ${byId.get(players[player].space).x},${byId.get(players[player].space).y - 58}`"
           />
         </g>
+        <g v-if="bodyOf(player)" class="rex-body">
+          <circle
+            class="rex-pad"
+            :cx="bodyOf(player).tail.x"
+            :cy="bodyOf(player).tail.y"
+            :r="map.radius * 0.62"
+          />
+          <ellipse
+            v-for="(leg, index) in bodyOf(player).legs"
+            :key="'leg-' + index"
+            class="rex-skin"
+            rx="20"
+            ry="11"
+            :transform="`translate(${leg.x} ${leg.y}) rotate(${leg.turn})`"
+          />
+          <path class="rex-edge" :d="bodyOf(player).outline" />
+          <path class="rex-skin" :d="bodyOf(player).outline" />
+          <path
+            v-for="(stripe, index) in bodyOf(player).stripes"
+            :key="index"
+            class="rex-stripe"
+            :d="stripe"
+          />
+        </g>
         <circle
           :cx="byId.get(players[player].space).x"
           :cy="byId.get(players[player].space).y"
@@ -398,6 +422,17 @@
       <circle class="path-ring" :r="footSize * 0.6" />
     </g>
 
+    <g v-if="ghostBody" class="board-ghost rex-ghost">
+      <path class="rex-skin" :d="ghostBody.outline" />
+      <path
+        v-for="(stripe, index) in ghostBody.stripes"
+        :key="index"
+        class="rex-stripe"
+        :d="stripe"
+      />
+      <circle :cx="ghostBody.head.x" :cy="ghostBody.head.y" r="38" />
+    </g>
+
     <g v-if="ghostSpace" class="board-ghost">
       <circle :cx="ghostSpace.x" :cy="ghostSpace.y" r="30" />
       <image
@@ -538,6 +573,77 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  largeMove: {
+    type: Object,
+    default: null,
+  },
+});
+
+const optionAt = (id) => {
+  if (props.options.includes(id)) return id;
+  for (const player of ["p1", "p2"]) {
+    const state = props.players[player];
+    if (
+      state?.tail === id &&
+      !state.hidden &&
+      props.options.includes(state.space)
+    )
+      return state.space;
+  }
+  return null;
+};
+
+function bodyShape(head, tail) {
+  if (!head || !tail) return null;
+  const dx = tail.x - head.x;
+  const dy = tail.y - head.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const ux = dx / length;
+  const uy = dy / length;
+  const full = length + 30;
+  const bend = 16;
+  const at = (part, side) => {
+    const along = full * part;
+    const sway = Math.sin(part * Math.PI * 1.5) * bend * part;
+    const half =
+      2 +
+      36 * Math.pow(Math.cos((Math.max(0, part - 0.12) * Math.PI) / 1.76), 1.7);
+    const off = sway + side * half;
+    return `${(head.x + ux * along - uy * off).toFixed(1)} ${(head.y + uy * along + ux * off).toFixed(1)}`;
+  };
+  const parts = Array.from({ length: 13 }, (_, index) => index / 12);
+  const left = parts.map((part) => at(part, 1));
+  const right = parts.map((part) => at(part, -1)).reverse();
+  return {
+    head,
+    tail,
+    outline: `M${[...left, ...right].join(" L")} Z`,
+    legs: [1, -1].map((side) => {
+      const [x, y] = at(0.36, side * 1.02).split(" ");
+      const turn = (Math.atan2(dy, dx) * 180) / Math.PI - side * 28;
+      return { x, y, turn };
+    }),
+    stripes: [0.36, 0.48, 0.6, 0.72, 0.84].map(
+      (part) => `M${at(part, 0.95)} Q${at(part + 0.07, 0)} ${at(part, -0.95)}`,
+    ),
+  };
+}
+
+const bodyOf = (player) => {
+  const state = props.players[player];
+  if (!state?.tail) return null;
+  return bodyShape(byId.value.get(state.space), byId.value.get(state.tail));
+};
+
+const ghostBody = computed(() => {
+  const plan = props.largeMove;
+  const id = hoverId.value;
+  if (!plan || !id || !props.options.includes(id)) return null;
+  if (plan.head)
+    return bodyShape(byId.value.get(plan.head), byId.value.get(id));
+  const links = byId.value.get(id)?.links || [];
+  const from = plan.ends.find((end) => links.includes(end));
+  return from ? bodyShape(byId.value.get(id), byId.value.get(from)) : null;
 });
 
 const hoverId = ref(null);
@@ -559,7 +665,10 @@ const kidSpots = computed(() => {
   for (const player of ["p1", "p2"]) {
     const data = props.players[player];
     if (!data) continue;
-    if (!data.hidden) crowd.add(data.space);
+    if (!data.hidden) {
+      crowd.add(data.space);
+      if (data.tail) crowd.add(data.tail);
+    }
     for (const kid of data.sidekicks || []) {
       if (kid.unplaced || !kid.space) continue;
       if (!kid.small) {
@@ -696,7 +805,10 @@ const standing = computed(() => {
   for (const player of ["p1", "p2"]) {
     const state = props.players[player];
     if (!state) continue;
-    if (!state.hidden) spaces.add(state.space);
+    if (!state.hidden) {
+      spaces.add(state.space);
+      if (state.tail) spaces.add(state.tail);
+    }
     for (const kid of visibleKids(player)) spaces.add(kid.space);
   }
   return spaces;
@@ -1087,6 +1199,47 @@ const initials = (heroId) =>
 
 .board-hero {
   pointer-events: none;
+}
+
+.rex-pad {
+  fill: rgba(0, 0, 0, 0.28);
+  stroke: var(--color-player);
+  stroke-width: 5;
+  stroke-dasharray: 10 7;
+}
+
+.is-p2 .rex-pad {
+  stroke: var(--color-opponent);
+}
+
+.rex-edge {
+  fill: var(--color-player);
+  stroke: var(--color-player);
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+
+.is-p2 .rex-edge {
+  fill: var(--color-opponent);
+  stroke: var(--color-opponent);
+}
+
+.rex-skin {
+  fill: #6b4632;
+  stroke: #24150e;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.rex-stripe {
+  fill: none;
+  stroke: #3a2318;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.is-active .rex-edge {
+  stroke: #ffe14d;
 }
 
 .board-hero > circle {

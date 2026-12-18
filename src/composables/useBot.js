@@ -462,11 +462,36 @@ export function useBot(options = {}) {
   };
   const spaceOf = (id) => byId().get(id);
 
+  const bodies = () => {
+    const players = toRaw(game).players;
+    const list = [];
+    for (const seat of ["p1", "p2"]) {
+      const state = players[seat];
+      if (state?.tail && !state.hidden && state.hp > 0)
+        list.push([state.space, state.tail]);
+    }
+    return list;
+  };
+  const bodyKey = () => bodies().join(";");
+  const endsOf = (id) => bodies().find((body) => body[0] === id) || [id];
+  const cellsOf = (item) =>
+    item.tail ? [item.space, item.tail] : [item.space];
+  const foldBodies = (dist) => {
+    for (const [head, tail] of bodies()) {
+      const near = Math.min(
+        dist.get(head) ?? Infinity,
+        dist.get(tail) ?? Infinity,
+      );
+      if (near < Infinity) dist.set(head, near);
+    }
+    return dist;
+  };
+
   const distances = (from) => {
-    const cacheKey = `${mapIdNow()}|${from}`;
+    const cacheKey = `${mapIdNow()}|${from}|${bodyKey()}`;
     if (distCache.has(cacheKey)) return distCache.get(cacheKey);
-    const dist = new Map([[from, 0]]);
-    const queue = [from];
+    const queue = [...endsOf(from)];
+    const dist = new Map(queue.map((id) => [id, 0]));
     let head = 0;
     while (head < queue.length) {
       const id = queue[head++];
@@ -478,15 +503,15 @@ export function useBot(options = {}) {
         }
       }
     }
-    distCache.set(cacheKey, dist);
+    distCache.set(cacheKey, foldBodies(dist));
     return dist;
   };
 
   const reachSet = (from, steps) => {
-    const key = `${mapIdNow()}|${from}|${steps}`;
+    const key = `${mapIdNow()}|${from}|${steps}|${bodyKey()}`;
     if (reachCache.has(key)) return reachCache.get(key);
-    const seen = new Map([[from, 0]]);
-    const queue = [from];
+    const queue = [...endsOf(from)];
+    const seen = new Map(queue.map((id) => [id, 0]));
     while (queue.length) {
       const id = queue.shift();
       if (seen.get(id) >= steps) continue;
@@ -503,13 +528,18 @@ export function useBot(options = {}) {
     return result;
   };
 
-  const linked = (a, b) => (spaceOf(a)?.links || []).includes(b);
+  const linked = (a, b) => {
+    const ends = endsOf(b);
+    return endsOf(a).some((id) =>
+      (spaceOf(id)?.links || []).some((next) => ends.includes(next)),
+    );
+  };
 
   const linkDistances = (from) => {
-    const cacheKey = `links|${mapIdNow()}|${from}`;
+    const cacheKey = `links|${mapIdNow()}|${from}|${bodyKey()}`;
     if (distCache.has(cacheKey)) return distCache.get(cacheKey);
-    const dist = new Map([[from, 0]]);
-    const queue = [from];
+    const queue = [...endsOf(from)];
+    const dist = new Map(queue.map((id) => [id, 0]));
     let head = 0;
     while (head < queue.length) {
       const id = queue[head++];
@@ -520,22 +550,23 @@ export function useBot(options = {}) {
         }
       }
     }
-    distCache.set(cacheKey, dist);
+    distCache.set(cacheKey, foldBodies(dist));
     return dist;
   };
 
   const sharesZone = (a, b) => {
-    const zones = spaceOf(a)?.zones;
-    if (!zones) return false;
-    const other = spaceOf(b)?.zones;
-    if (!other) return false;
-    for (const zone of other) if (zones.includes(zone)) return true;
-    return false;
+    const others = endsOf(b);
+    return endsOf(a).some((from) => {
+      const zones = spaceOf(from)?.zones || [];
+      return others.some((to) =>
+        (spaceOf(to)?.zones || []).some((zone) => zones.includes(zone)),
+      );
+    });
   };
 
   const attackPositions = (attack, target) => {
     if (attack === "range") {
-      const key = `${mapIdNow()}|${target}`;
+      const key = `${mapIdNow()}|${target}|${bodyKey()}`;
       let list = rangeCache.get(key);
       if (!list) {
         list = [...byId().keys()].filter((id) => sharesZone(id, target));
@@ -543,7 +574,17 @@ export function useBot(options = {}) {
       }
       return list;
     }
-    return spaceOf(target)?.links || [];
+    if (attack === "reach") {
+      const near = linkDistances(target);
+      return [...near.keys()].filter(
+        (id) => near.get(id) > 0 && near.get(id) <= 2,
+      );
+    }
+    const ends = endsOf(target);
+    if (ends.length < 2) return spaceOf(target)?.links || [];
+    return [...new Set(ends.flatMap((id) => spaceOf(id)?.links || []))].filter(
+      (id) => !ends.includes(id),
+    );
   };
 
   const fightersOf = (seat) => {
@@ -558,6 +599,8 @@ export function useBot(options = {}) {
         isHero: true,
         core: true,
         space: state.space,
+        tail: state.tail || null,
+        strike: data.large ? "reach" : null,
         hp: state.hp,
         max: state.maxHp || state.hp,
         attack: state.upgrades?.some(
@@ -769,7 +812,7 @@ export function useBot(options = {}) {
     const occupied = new Set(
       [...fightersOf(bot), ...foes]
         .filter((item) => item.space !== fighter.space)
-        .map((item) => item.space),
+        .flatMap(cellsOf),
     );
     const reachMine = reachSet(space, fighter.move);
     let exposure = 0;
@@ -778,25 +821,30 @@ export function useBot(options = {}) {
     for (const foe of foes) {
       const weight = foe.isHero ? 1 : foe.core ? 0.8 : 0.25;
       const reachFoe = reachSet(foe.space, foe.move);
-      for (const spot of attackPositions(foe.attack, space)) {
+      const spots = attackPositions(foe.strike || foe.attack, space);
+      const spread = foe.strike
+        ? Math.min(1, attackPositions("melee", space).length / spots.length)
+        : 1;
+      for (const spot of spots) {
         if (spot === space || !reachFoe.has(spot)) continue;
         if (spot !== foe.space && occupied.has(spot)) continue;
         const near = linked(spot, space);
         let cost;
         if (fighter.attack === "range") cost = near ? 1.2 : 1;
         else cost = near ? 0.35 : 1.6;
-        const retaliate = attackPositions(fighter.attack, spot).some(
-          (id) => id === space || reachMine.has(id),
-        );
-        exposure += cost * weight * (retaliate ? 1 : 1.4);
+        const retaliate = attackPositions(
+          fighter.strike || fighter.attack,
+          spot,
+        ).some((id) => id === space || reachMine.has(id));
+        exposure += cost * weight * spread * (retaliate ? 1 : 1.4);
       }
       const prize = foe.isHero
         ? weight * (1 + Math.max(0, 1 - foe.hp / Math.max(foe.max || 14, 1)))
         : weight;
       if (canHit(fighter, space, foe.space)) strike += prize;
       else if (
-        attackPositions(fighter.attack, foe.space).some((id) =>
-          reachMine.has(id),
+        attackPositions(fighter.strike || fighter.attack, foe.space).some(
+          (id) => reachMine.has(id),
         )
       ) {
         reachStrike = Math.max(reachStrike, prize);
@@ -809,7 +857,10 @@ export function useBot(options = {}) {
         for (const foe of foes) {
           if (foe.attack === "range") continue;
           const reachFoe = reachSet(foe.space, foe.move);
-          for (const spot of attackPositions(foe.attack, lead.space)) {
+          for (const spot of attackPositions(
+            foe.strike || foe.attack,
+            lead.space,
+          )) {
             if (spot === space && reachFoe.has(spot)) blocked += 1;
           }
         }
@@ -1348,7 +1399,7 @@ export function useBot(options = {}) {
     new Set(
       [...fightersOf(bot), ...fightersOf(other(bot))]
         .filter((item) => item.space !== me.space)
-        .map((item) => item.space),
+        .flatMap(cellsOf),
     );
 
   const extraAction = (bot) => {
@@ -1595,6 +1646,16 @@ export function useBot(options = {}) {
     if (title === "promptSummonWolf") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
+    if (title === "promptTail" || title === "promptTailStay") {
+      const mine = (prompt?.owner || bot) === bot;
+      const foes = fightersOf(prompt?.owner ? other(prompt.owner) : other(bot));
+      const gap = (id) =>
+        foes.reduce(
+          (sum, foe) => sum + Math.min(6, distances(foe.space).get(id) ?? 9),
+          0,
+        );
+      return bestBy(options, (id) => (mine ? gap(id) : -gap(id)));
+    }
     if (title === "promptPlaceTrap") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
     }
@@ -1810,7 +1871,7 @@ export function useBot(options = {}) {
         const taken = new Set(
           [...fightersOf(bot), ...foes]
             .filter((item) => item.space !== me.space)
-            .map((item) => item.space),
+            .flatMap(cellsOf),
         );
         const strikes = (spot) =>
           !taken.has(spot) && foes.some((foe) => canHit(me, spot, foe.space));
@@ -1836,7 +1897,7 @@ export function useBot(options = {}) {
       const blockers = new Set(
         [...fightersOf(bot), ...foesNow]
           .filter((item) => item.space !== me.space)
-          .map((item) => item.space),
+          .flatMap(cellsOf),
       );
       const danger = (spot) =>
         foesNow.filter((foe) =>
@@ -1882,7 +1943,7 @@ export function useBot(options = {}) {
     const taken = new Set(
       [...fightersOf(bot), ...foes]
         .filter((item) => item.space !== me.space)
-        .map((item) => item.space),
+        .flatMap(cellsOf),
     );
     for (const spot of reachSet(me.space, steps)) {
       if (taken.has(spot)) continue;

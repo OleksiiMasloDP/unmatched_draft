@@ -737,7 +737,7 @@
                     ? "packAttackMelee"
                     : "packAttackRange",
                 )
-              }}
+              }}<template v-if="heroOf(player).large"> · 2</template>
             </span>
           </div>
           <div v-if="heroOf(player).sidekick" class="game-sidekick game-kids">
@@ -1668,6 +1668,7 @@
             :fog="game.fog"
             :hide-heroes="game.phase === 'startpick'"
             :ghost="coachGhost || kidGhost"
+            :large-move="largeMove"
             :pending="coachBoard ? coachBoard.bot : kidPending"
             @select="onBoardSelect"
             @door="toggleDoor"
@@ -4024,6 +4025,19 @@ const kidPending = ref(null);
 const placingKid = computed(
   () => spacePrompt.value?.title === "promptPlaceKid",
 );
+
+const largeMove = computed(() => {
+  const prompt = spacePrompt.value;
+  if (!prompt || coachBoard.value) return null;
+  if (prompt.title === "promptTail") return { head: prompt.tailOf };
+  const owner = prompt.owner || prompt.player;
+  const state = game.players[owner];
+  if (!state?.tail || !getHero(state.heroId)?.large) return null;
+  if (prompt.title === "promptTailStay") return { head: prompt.tailOf };
+  if (prompt.fighter !== "hero" || !/^promptMove/.test(prompt.title))
+    return null;
+  return { ends: [state.space, state.tail] };
+});
 
 const kidGhost = computed(() => {
   if (!placingKid.value) return null;
