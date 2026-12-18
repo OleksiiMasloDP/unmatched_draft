@@ -1,4 +1,5 @@
 import { BOT_STYLES } from "../botStyles.js";
+import { archetypeWeight } from "../botArchetypes.js";
 import { getCard } from "../gameDecks.js";
 
 const other = (seat) => (seat === "p1" ? "p2" : "p1");
@@ -58,6 +59,7 @@ export const DEFAULT_WEIGHTS = {
   riderRules: true,
   guardMin: 1,
   rounds: 1,
+  archetypes: false,
 };
 
 const ACTION_PICKS = [
@@ -173,8 +175,11 @@ export function createSearch(api) {
     if (game.phase === "over") return game.winner === bot ? 1000 : -1000;
     const w = api.weightsOf(bot);
     const f = features(bot);
+    const kind = w.archetypeEval === false ? null : api.archetype(bot);
     let score = 0;
-    for (const name of Object.keys(f)) score += f[name] * (w[name] ?? 0);
+    for (const name of Object.keys(f)) {
+      score += f[name] * (w[name] ?? 0) * archetypeWeight(kind, name);
+    }
     return score;
   };
 

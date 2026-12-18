@@ -1,5 +1,6 @@
 import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
+import { archetypeLean, archetypeOf } from "../botArchetypes";
 import { guideCard } from "../botGuides";
 import { onBeforeUnmount, onMounted, reactive, toRaw } from "vue";
 import { getMap } from "../gameMaps.js";
@@ -292,6 +293,30 @@ export function useBot(options = {}) {
     ...(game.weights?.[seat] || game.weights?.all || {}),
   });
   const honest = (bot) => weightsOf(bot).honest === true;
+  const archetype = (bot) => {
+    const use = weightsOf(bot).archetypes;
+    const kind = use ? archetypeOf(game.players[bot]?.heroId) : null;
+    return kind && (use === true || use.includes(kind)) ? kind : null;
+  };
+  const leanOf = (bot, hand) => {
+    const kind = archetype(bot);
+    if (!kind || weightsOf(bot).archetypeLean === false) return null;
+    const foe = other(bot);
+    const top = hand
+      .filter(fitAttack)
+      .reduce((best, card) => Math.max(best, card.value ?? 0), 0);
+    return archetypeLean(kind, {
+      hand: hand.length,
+      foeHand: handOf(foe).length,
+      deck: (game.players[bot].deck || []).length,
+      foeDeck: (game.players[foe].deck || []).length,
+      attackers: hand.filter(fitAttack).length,
+      defenders: hand.filter(fitDefense).length,
+      fuel: hand.filter((card) => /gain \d+ (free )?action/i.test(textOf(card)))
+        .length,
+      beats: top >= 4,
+    });
+  };
 
   const peek = (bot) => {
     const hand = handOf(other(bot));
@@ -3995,6 +4020,10 @@ export function useBot(options = {}) {
       if (!inSim && !dry) engine.forceEndTurn();
       return;
     }
+    const leaning = leanOf(bot, hand);
+    if (leaning) {
+      for (const row of options) row[1] += leaning[row[0]];
+    }
     if (
       !inSim &&
       game.botLevel !== "easy" &&
@@ -4003,7 +4032,7 @@ export function useBot(options = {}) {
       const prior = Object.fromEntries(options);
       const floor = Math.min(
         weightsOf(bot).handCap ?? 5,
-        Math.max(3, profile.boostHand ?? 4),
+        Math.max(3, profile.boostHand ?? 4) + (leaning?.floor ?? 0),
       );
       const short = Math.max(0, floor - hand.length);
       const lean = weightsOf(bot).handPlan ?? 0;
@@ -4071,6 +4100,7 @@ export function useBot(options = {}) {
     threatOn,
     ruled,
     weightsOf,
+    archetype,
     fightersOf,
     handOf,
     fatigueEdge,
