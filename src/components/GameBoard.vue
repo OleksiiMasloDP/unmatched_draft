@@ -48,6 +48,8 @@
       />
     </g>
 
+    <RexPins v-if="pins.length" :pins="pins" :radius="map.radius" />
+
     <BoardDoors
       v-if="map.doors?.length"
       :map="map"
@@ -473,7 +475,9 @@ import { boardCount } from "../composables/useBoardActive";
 import { getHero } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
 import { TOKENS } from "../gameTokens";
+import { isPinnedLink, pinSpots } from "../rexPins";
 import RexFigure from "./RexFigure.vue";
+import RexPins from "./RexPins.vue";
 import BoardDoors from "./BoardDoors.vue";
 import BoardDanger from "./BoardDanger.vue";
 import { STRIKE_AT } from "../boardFx";
@@ -584,6 +588,10 @@ const optionAt = (id) => {
 const isLarge = (player) =>
   Boolean(getHero(props.players[player]?.heroId)?.large);
 
+const pins = computed(() =>
+  ["p1", "p2"].some(isLarge) ? pinSpots(props.map) : [],
+);
+
 const ghostBody = computed(() => {
   const plan = props.largeMove;
   const id = hoverId.value;
@@ -593,7 +601,9 @@ const ghostBody = computed(() => {
     return { head: at(plan.head), tail: at(id), owner: plan.owner };
   const links = at(id)?.links || [];
   const from = plan.ends.find((end) => links.includes(end));
-  return from ? { head: at(id), tail: at(from), owner: plan.owner } : null;
+  if (!from) return null;
+  const tail = isPinnedLink(props.map.id, from, id) ? null : at(from);
+  return { head: at(id), tail, owner: plan.owner };
 });
 
 const recast = computed(

@@ -1,5 +1,6 @@
 import { reactive, computed, toRaw } from "vue";
 import { gameMaps, getMap } from "../gameMaps.js";
+import { isPinnedLink } from "../rexPins.js";
 import { getCard, getHero, testDecks } from "../gameDecks.js";
 import { coverImage } from "../packDraftData.js";
 import { cardEffects, lookAtFoeHand } from "../gameEffects.js";
@@ -2169,11 +2170,16 @@ const busyFor = (player) => [
     .map((fighter) => fighterSpace(player, fighter)),
 ];
 
+const bodyLinks = (id) =>
+  active.spaceById
+    .get(id)
+    .links.filter((next) => !isPinnedLink(active.map.id, id, next));
+
 function tailOptions(player) {
   const head = pl(player).space;
   if (!head) return [];
   const busy = busyFor(player);
-  return active.spaceById.get(head).links.filter((id) => !busy.includes(id));
+  return bodyLinks(head).filter((id) => !busy.includes(id));
 }
 
 function settleOverlaps() {
@@ -8013,9 +8019,7 @@ function* largeFlow() {
   for (const player of [game.turn, other(game.turn)]) {
     if (!isLarge(player, "hero")) continue;
     const foeHero = pl(other(player)).space;
-    const options = active.spaceById
-      .get(pl(player).space)
-      .links.filter((id) => id !== foeHero);
+    const options = bodyLinks(pl(player).space).filter((id) => id !== foeHero);
     if (!options.length) continue;
     let pick = options[0];
     if (options.length > 1) {

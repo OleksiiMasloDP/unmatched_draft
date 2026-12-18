@@ -4032,11 +4032,11 @@ const largeMove = computed(() => {
   const owner = prompt.owner || prompt.player;
   if (prompt.title === "promptTail") return { head: prompt.tailOf, owner };
   const state = game.players[owner];
-  if (!state?.tail || !getHero(state.heroId)?.large) return null;
+  if (!state || !getHero(state.heroId)?.large) return null;
   if (prompt.title === "promptTailStay") return { head: prompt.tailOf, owner };
   if (prompt.fighter !== "hero" || !/^promptMove/.test(prompt.title))
     return null;
-  return { ends: [state.space, state.tail], owner };
+  return { ends: [state.space, state.tail].filter(Boolean), owner };
 });
 
 const kidGhost = computed(() => {

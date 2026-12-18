@@ -23,7 +23,7 @@
     <circle class="rex-disc" :cx="head.x" :cy="head.y" :r="disc" />
     <circle class="rex-ring" :cx="head.x" :cy="head.y" :r="disc" />
 
-    <template v-if="tail">
+    <template v-if="cuts.length">
       <g v-for="(cut, i) in cuts" :key="i" :transform="cut.matrix">
         <image
           :href="art('rex_tail')"
@@ -75,20 +75,32 @@ const base = import.meta.env.BASE_URL;
 const uid = "rex" + useId().replace(/[^\w-]/g, "");
 const art = (name) => `${base}images/tokens/${name}.webp`;
 
-const dx = computed(() => (props.tail ? props.tail.x - props.head.x : 1));
-const dy = computed(() => (props.tail ? props.tail.y - props.head.y : 0));
+const SHORT = 0.58;
+const spot = computed(() =>
+  props.tail
+    ? props.head
+    : { x: props.head.x - props.radius * 0.12, y: props.head.y },
+);
+const rear = computed(
+  () =>
+    props.tail || {
+      x: props.head.x + props.radius * 0.72,
+      y: props.head.y + props.radius * 0.1,
+    },
+);
+const dx = computed(() => rear.value.x - spot.value.x);
+const dy = computed(() => rear.value.y - spot.value.y);
 const span = computed(() => Math.hypot(dx.value, dy.value) || 1);
 const grow = computed(() =>
   props.tail
     ? Math.min(1.4, Math.max(0.82, span.value / (props.radius * 2.8)))
-    : 1,
+    : SHORT,
 );
-const disc = computed(() => (props.radius - 8) * grow.value);
+const disc = computed(() => (props.radius - 8) * (props.tail ? grow.value : 1));
 const scale = computed(() => (props.radius / 62) * 0.215 * grow.value);
 const side = computed(() => (dx.value < 0 ? -1 : 1));
 
 const spin = computed(() => {
-  if (!props.tail) return 0;
   const angle = (Math.atan2(dy.value, dx.value) * 180) / Math.PI;
   const turn = angle - (side.value > 0 ? RUMP : 180 - RUMP);
   return ((((turn + 180) % 360) + 360) % 360) - 180;
@@ -96,11 +108,12 @@ const spin = computed(() => {
 
 const body = computed(
   () =>
-    `translate(${props.head.x} ${props.head.y}) rotate(${spin.value}) scale(${scale.value * side.value} ${scale.value}) translate(${-CENTER.x} ${-CENTER.y})`,
+    `translate(${spot.value.x} ${spot.value.y}) rotate(${spin.value}) scale(${scale.value * side.value} ${scale.value}) translate(${-CENTER.x} ${-CENTER.y})`,
 );
 
 const curve = computed(() => {
-  const { head, radius } = props;
+  const { radius } = props;
+  const head = spot.value;
   const ux = dx.value / span.value;
   const uy = dy.value / span.value;
   const tilt = (spin.value * Math.PI) / 180;
@@ -144,7 +157,6 @@ const pointAt = (t) => {
 };
 
 const cuts = computed(() => {
-  if (!props.tail) return [];
   const dense = Array.from({ length: 121 }, (_, i) => pointAt(i / 120));
   const sums = [0];
   for (let i = 1; i < dense.length; i += 1)
@@ -193,8 +205,10 @@ const badge = computed(() => {
   const { head, radius } = props;
   const faceLeft = props.tail ? dx.value >= 0 : true;
   return {
-    x: head.x + radius * grow.value * (faceLeft ? 0.58 : -0.58),
-    y: head.y + radius * grow.value * 0.6,
+    x:
+      head.x +
+      radius * (props.tail ? grow.value : 1) * (faceLeft ? 0.58 : -0.58),
+    y: head.y + radius * (props.tail ? grow.value : 1) * 0.6,
   };
 });
 </script>

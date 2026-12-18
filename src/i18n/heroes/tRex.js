@@ -9,6 +9,8 @@ export const tRexText = {
       "Both ends reach this space. Click the end that stays in place: the tail will be there.",
     rexWalkMap: "Map",
     rexWalkTurn: "Swap head and tail",
+    rexPinNote:
+      "Footprint mark: this path is too long for her base. After stepping along it she stands only in the space of her head, and her tail cannot lie across it.",
   },
   ua: {
     promptTail: "Оберіть клітинку для хвоста",
@@ -20,5 +22,7 @@ export const tRexText = {
       "До цієї клітинки дістають обидва кінці. Натисніть той, що лишається на місці: там буде хвіст.",
     rexWalkMap: "Мапа",
     rexWalkTurn: "Поміняти голову і хвіст",
+    rexPinNote:
+      "Позначка зі слідом: цей шлях задовгий для її підставки. Після кроку по ньому вона стоїть лише на клітинці голови, а хвіст не може лежати через нього.",
   },
 };

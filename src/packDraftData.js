@@ -1735,8 +1735,8 @@ export const packDraftHeroes = [
     passive: {
       name: "Large Fighter",
       text: {
-        en: "T. Rex is a large fighter: she occupies up to two spaces, head and tail. She is in the zones of both spaces and adjacent to everything next to either of them. She can attack up to 2 spaces away from either space, even over other fighters. She may start moving from either end; her tail follows into the space her head left. She ignores one-way arrows and cannot use secret passages. At the end of your turn, draw a card.",
-        ua: "T. Rex - великий боєць: вона займає до двох клітинок, головою та хвостом. Вона перебуває в зонах обох клітинок і сусідить з усім, що поруч із будь-якою з них. Вона може атакувати на відстань до 2 клітинок від будь-якої зі своїх, навіть через інших бійців. Рух можна почати з будь-якого кінця; хвіст стає на клітинку, яку залишила голова. Вона ігнорує стрілки одностороннього руху й не може користуватися таємними ходами. Наприкінці свого ходу візьміть карту.",
+        en: "T. Rex is a large fighter: she occupies up to two spaces, head and tail. She is in the zones of both spaces and adjacent to everything next to either of them. She can attack up to 2 spaces away from either space, even over other fighters. She may start moving from either end; her tail follows into the space her head left. Paths with a footprint mark are too long for her base: after stepping along one she occupies only one space. She ignores one-way arrows and cannot use secret passages. At the end of your turn, draw a card.",
+        ua: "T. Rex - великий боєць: вона займає до двох клітинок, головою та хвостом. Вона перебуває в зонах обох клітинок і сусідить з усім, що поруч із будь-якою з них. Вона може атакувати на відстань до 2 клітинок від будь-якої зі своїх, навіть через інших бійців. Рух можна почати з будь-якого кінця; хвіст стає на клітинку, яку залишила голова. Шляхи з позначкою сліду задовгі для її підставки: після кроку по такому шляху вона займає лише одну клітинку. Вона ігнорує стрілки одностороннього руху й не може користуватися таємними ходами. Наприкінці свого ходу візьміть карту.",
       },
     },
     cards: tRexCards,

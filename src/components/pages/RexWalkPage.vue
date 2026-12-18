@@ -4,6 +4,7 @@
     <p class="rw-note" aria-live="polite">
       {{ t(target ? "rexWalkStay" : "rexWalkNote") }}
     </p>
+    <p class="rw-note is-pin">{{ t("rexPinNote") }}</p>
 
     <div class="rw-tools">
       <label>
@@ -14,7 +15,12 @@
           </option>
         </select>
       </label>
-      <button type="button" class="btn btn-outline-light" @click="swap">
+      <button
+        type="button"
+        class="btn btn-outline-light"
+        :disabled="!tail"
+        @click="swap"
+      >
         {{ t("rexWalkTurn") }}
       </button>
     </div>
@@ -34,6 +40,7 @@
         :r="map.radius + 3"
         @click="go(space.id)"
       />
+      <RexPins :pins="pins" :radius="map.radius" />
       <RexFigure
         :head="byId.get(head)"
         :tail="byId.get(tail)"
@@ -48,7 +55,9 @@
 import { computed, ref, watch } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { gameMaps } from "../../gameMaps";
+import { isPinnedLink, pinSpots } from "../../rexPins";
 import RexFigure from "../RexFigure.vue";
+import RexPins from "../RexPins.vue";
 
 const { t } = useDraftState();
 
@@ -58,6 +67,10 @@ const byId = computed(
   () => new Map(map.value.spaces.map((space) => [space.id, space])),
 );
 const links = (id) => byId.value.get(id).links;
+
+const pinned = (a, b) => isPinnedLink(map.value.id, a, b);
+const pins = computed(() => pinSpots(map.value));
+const bodyLinks = (id) => links(id).filter((next) => !pinned(id, next));
 
 const head = ref(null);
 const tail = ref(null);
@@ -69,13 +82,13 @@ const reset = () => {
     Math.hypot(space.x - width / 2, space.y - height / 2);
   const start = [...spaces].sort((a, b) => middle(a) - middle(b))[0];
   head.value = start.id;
-  tail.value = start.links[0];
+  tail.value = bodyLinks(start.id)[0] || null;
   target.value = null;
 };
 reset();
 watch(mapId, reset, { flush: "sync" });
 
-const ends = computed(() => [head.value, tail.value]);
+const ends = computed(() => [head.value, tail.value].filter(Boolean));
 const marked = computed(() =>
   target.value
     ? ends.value
@@ -84,7 +97,7 @@ const marked = computed(() =>
 
 const move = (id, from) => {
   head.value = id;
-  tail.value = from;
+  tail.value = from && !pinned(id, from) ? from : null;
   target.value = null;
 };
 const swap = () => move(tail.value, head.value);
@@ -92,11 +105,12 @@ const swap = () => move(tail.value, head.value);
 const go = (id) => {
   if (ends.value.includes(id)) {
     if (target.value) move(target.value, id);
+    else if (tail.value) swap();
     return;
   }
   const from = ends.value.filter((end) => links(end).includes(id));
   if (from.length > 1) target.value = id;
-  else move(id, from[0] || links(id)[0]);
+  else move(id, from[0] || bodyLinks(id)[0]);
 };
 </script>
 
@@ -109,6 +123,12 @@ const go = (id) => {
   max-width: 70ch;
   min-height: 3em;
   opacity: 0.85;
+}
+
+.rw-note.is-pin {
+  min-height: 0;
+  padding-left: 12px;
+  border-left: 3px solid #ff7a1a;
 }
 
 .rw-tools {
