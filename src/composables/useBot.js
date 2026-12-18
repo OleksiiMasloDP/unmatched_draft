@@ -1387,6 +1387,28 @@ export function useBot(options = {}) {
     return pick.score > now + 0.2 ? pick.id : null;
   };
 
+  const spent = (me, bot) =>
+    Boolean(profile.retreat ?? weightsOf(bot).retreat) &&
+    me.isHero &&
+    game.turnNo > 2 &&
+    game.turn === bot &&
+    game.actions + extraAction(bot) <= 0 &&
+    handOf(other(bot)).length > 0;
+
+  const retreatSpot = (me, options, prompt, bot) => {
+    const left = prompt.left ?? me.move;
+    const worth = (spot) =>
+      -10 * threatAt(me, spot, bot) +
+      Math.min(nearestFoe(spot, bot), 5) -
+      (leavesTomoe(me, spot, bot) ? 4 : 0);
+    const ahead = (id) =>
+      Math.max(
+        ...spotsVia(me, id, left - (prompt.costs?.[id] ?? 1), bot).map(worth),
+      );
+    const pick = bestBy(options, (id) => ahead(id) + 0.01 * worth(id));
+    return ahead(pick) > worth(me.space) ? pick : null;
+  };
+
   const freeWithin = (me, steps, bot) => {
     const taken = occupiedBut(me, bot);
     return [...reachSet(me.space, steps)].filter(
@@ -1671,6 +1693,7 @@ export function useBot(options = {}) {
       const left = prompt.left ?? me.move;
       if (underFire(bot))
         return dodgeSpot(me, options, left, bot, state.turtle);
+      if (spent(me, bot)) return retreatSpot(me, options, prompt, bot);
       if (handOf(bot).some(fitAttack) && canPress(bot)) {
         const foes = fightersOf(other(bot));
         const taken = new Set(
