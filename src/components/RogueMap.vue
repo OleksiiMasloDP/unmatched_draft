@@ -195,6 +195,7 @@
               'is-current': node.current,
               'is-locked': !node.live && !node.visited,
               'is-boss': node.type === 'boss',
+              'is-marked': node.id === marked,
             },
           ]"
           :style="{
@@ -240,6 +241,7 @@ import {
 } from "vue";
 import gsap from "gsap";
 import { nodeTypes } from "../rogueData";
+import { shownType } from "../rogue/oracle.js";
 import RogueIcon from "./RogueIcon.vue";
 import SceneNode from "./SceneNode.js";
 import { sceneTiles, TILE } from "../rogueScenes.js";
@@ -249,6 +251,8 @@ const props = defineProps({
   pos: { type: String, default: null },
   visited: { type: Array, default: () => [] },
   reachable: { type: Array, default: () => [] },
+  targets: { type: Array, default: null },
+  marked: { type: String, default: null },
   labels: { type: Object, default: () => ({}) },
   heroImage: { type: String, default: "" },
   theme: { type: String, default: "" },
@@ -322,17 +326,18 @@ const bossSpot = computed(() => {
 const nodes = computed(() =>
   flat.value.map((node) => {
     const at = spot(node);
-    const meta = nodeTypes[node.type];
+    const type = shownType(node);
+    const meta = nodeTypes[type];
     return {
       id: node.id,
       type: node.type,
       icon: meta.icon,
       metal: meta.metal,
       color: meta.color,
-      label: props.labels[node.type] || "",
+      label: props.labels[type] || "",
       left: (at.x / W.value) * 100,
       top: (at.y / H.value) * 100,
-      live: props.reachable.includes(node.id),
+      live: (props.targets || props.reachable).includes(node.id),
       visited: props.visited.includes(node.id),
       current: props.pos === node.id,
     };
@@ -583,7 +588,13 @@ function animate() {
 }
 
 watch(
-  () => [props.pos, props.reachable.join(), wide.value],
+  () => [
+    props.pos,
+    props.reachable.join(),
+    props.targets?.join(),
+    props.marked,
+    wide.value,
+  ],
   async () => {
     await nextTick();
     animate();
@@ -701,6 +712,10 @@ onBeforeUnmount(() => {
   --ring: linear-gradient(150deg, #fff3b0, #d9a520 45%, #7a5208 75%, #f7dc7a);
 }
 
+.m-jade {
+  --ring: linear-gradient(150deg, #dcffe9, #2fc07d 45%, #0a5132 75%, #8affc4);
+}
+
 .m-silver {
   --ring: linear-gradient(150deg, #ffffff, #b9c2cc 45%, #5b6573 75%, #e3e8ee);
 }
@@ -743,6 +758,11 @@ onBeforeUnmount(() => {
     inset 0 0 8px rgba(0, 0, 0, 0.9),
     0 0 0 3px rgba(255, 255, 255, 0.14),
     0 0 24px var(--c);
+}
+
+.rmap-node.is-marked .rmap-medal {
+  outline: 3px dashed #7dffc0;
+  outline-offset: 5px;
 }
 
 .rmap-node.is-live:hover .rmap-medal {

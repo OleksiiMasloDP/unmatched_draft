@@ -54,6 +54,16 @@ const mask = computed(() => {
   );
 }
 
+.m-jade {
+  background: linear-gradient(
+    160deg,
+    #e6ffef 0%,
+    #4fe39a 32%,
+    #0d7a4c 68%,
+    #a8ffd2 100%
+  );
+}
+
 .m-silver {
   background: linear-gradient(
     160deg,

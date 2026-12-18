@@ -99,6 +99,18 @@ function attempt(rng) {
   return { present, out };
 }
 
+function placeOracle(rng, rows, from, to) {
+  const spots = rows.slice(from, to + 1).flat();
+  const unknown = spots.filter((node) => node.type === "mystery");
+  const pool = unknown.length
+    ? unknown
+    : spots.filter((node) => node.type === "fight");
+  if (!pool.length) return;
+  const node = pool[Math.floor(rng() * pool.length)];
+  node.type = "oracle";
+  node.secret = null;
+}
+
 export function generateMap(rng) {
   let layout = null;
   for (let i = 0; i < 80 && !layout; i += 1) layout = attempt(rng);
@@ -160,5 +172,7 @@ export function generateMap(rng) {
     node.type = "shop";
     node.secret = null;
   }
+  placeOracle(rng, rows, 3, 5);
+  if (rng() < 0.5) placeOracle(rng, rows, 6, 8);
   return rows;
 }

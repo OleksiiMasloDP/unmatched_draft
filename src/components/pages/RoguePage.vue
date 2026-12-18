@@ -8,7 +8,7 @@
     <div
       v-else
       class="rogue-page container"
-      :class="{ 'is-map': run.phase === 'map' }"
+      :class="{ 'is-map': run.phase === 'map' || run.oracle }"
       :style="{ '--lvl': level.accent, '--lvl-glow': level.glow }"
       ref="root"
     >
@@ -160,6 +160,7 @@
             {{ run.hp }} / {{ run.maxHp }}
           </span>
         </div>
+        <RogueOmens />
         <RogueMap
           :map="run.map"
           :pos="run.pos"
@@ -178,6 +179,7 @@
         <p v-if="enemyKind !== 'fight'" class="rogue-hint rogue-center-text">
           {{ enemyKind === "boss" ? t("rogueBossHint") : t("rogueEliteHint") }}
         </p>
+        <RogueOmens class="rogue-encounter-omens" />
         <div class="rogue-duel">
           <div class="rogue-anim">
             <RogueHeroTile
@@ -381,6 +383,14 @@
         </template>
       </section>
 
+      <RogueOracle
+        v-else-if="run.phase === 'oracle' && run.oracle"
+        :labels="nodeLabels"
+        :hero-image="myHero ? assetUrl(myHero.image) : ''"
+      />
+
+      <RogueFate v-else-if="run.phase === 'fate' && run.fates.length" />
+
       <section v-else-if="run.phase === 'shop'" class="rogue-shop">
         <div class="rogue-shop-head">
           <div class="rogue-shopkeeper">
@@ -578,6 +588,9 @@ import DiceRoll from "../DiceRoll.vue";
 import RogueIcon from "../RogueIcon.vue";
 import RogueMap from "../RogueMap.vue";
 import RoguePack from "../RoguePack.vue";
+import RogueOracle from "../RogueOracle.vue";
+import RogueOmens from "../RogueOmens.vue";
+import RogueFate from "../RogueFate.vue";
 import { heroColor } from "../../heroColors.js";
 import { heroArt } from "../../rogue/heroArts.js";
 import { levels } from "../../rogueData.js";
@@ -742,6 +755,8 @@ const nodeLabels = computed(() => ({
   mystery: t("rogueNodeMystery"),
   rest: t("rogueNodeRest"),
   shop: t("rogueNodeShop"),
+  event: t("rogueNodeEvent"),
+  oracle: t("rogueNodeOracle"),
   boss: t("rogueNodeBoss"),
   forest: t("rogueZoneForest"),
   mountains: t("rogueZoneMountains"),
@@ -819,7 +834,13 @@ function animate() {
 }
 
 watch(
-  () => [run.phase, run.rest?.mode, run.event?.step, run.shop?.picking],
+  () => [
+    run.phase,
+    run.rest?.mode,
+    run.event?.step,
+    run.shop?.picking,
+    run.oracle?.active,
+  ],
   async ([phase]) => {
     if (phase === "deck") picked.value = [];
     await nextTick();
@@ -1286,6 +1307,10 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(246, 201, 69, 0.6);
   color: #f6c945;
   font-weight: 800;
+}
+
+.rogue-encounter-omens {
+  justify-content: center;
 }
 
 .rogue-center {

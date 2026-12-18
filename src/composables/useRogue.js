@@ -27,6 +27,25 @@ import {
   levels,
   themes,
 } from "../rogueData.js";
+import {
+  FLAME_HP,
+  FLAME_STEPS,
+  FORESEEN_COUNT,
+  SACRIFICE_CHOICES,
+  SECOND_GESTURE_HP,
+  TEARS_CHOICES,
+  TEARS_GOLD,
+  TEARS_LOSS,
+  addTrail,
+  crossTargets,
+  cutNode,
+  cutTargets,
+  eliteNear,
+  gestures,
+  hiddenAhead,
+  swapNodes,
+  trailTargets,
+} from "../rogue/oracle.js";
 import { useGame } from "./useGame.js";
 import { notifyChanged, registerSyncable } from "../cloud/sync.js";
 
@@ -82,6 +101,10 @@ const emptyRun = () => ({
   battleSave: null,
   seenEvents: [],
   omen: { foe: 1, first: "" },
+  oracle: null,
+  prophecies: [],
+  fates: [],
+  foreseen: [],
 });
 
 const teamSize = (heroId) => {
@@ -244,14 +267,22 @@ function makePacks() {
   run.packs = packs;
 }
 
+const randomMapId = () =>
+  gameMaps[Math.floor(Math.random() * gameMaps.length)].id;
+
+function randomFoe(except = []) {
+  const heroes = packDraftHeroes.filter(
+    (item) => item.id !== run.heroId && !except.includes(item.id),
+  );
+  return heroes[Math.floor(Math.random() * heroes.length)].id;
+}
+
 function makeEnemy(node) {
   const kind = kindOf(node);
-  const heroes = packDraftHeroes.filter((item) => item.id !== run.heroId);
+  const seen = kind === "boss" ? null : run.foreseen.shift();
   const bossId = levels[run.bossIdx || 0].boss;
   const hero =
-    kind === "boss"
-      ? getHero(bossId)
-      : heroes[Math.floor(Math.random() * heroes.length)];
+    kind === "boss" ? getHero(bossId) : getHero(seen?.heroId || randomFoe());
   const pool = [...allCards, ...bossCards]
     .filter((card) => card.heroId === hero.id)
     .map((card) => card.id);
@@ -264,7 +295,7 @@ function makeEnemy(node) {
     heroId: hero.id,
     cardIds: pickMany(pool, size),
     kind,
-    mapId: gameMaps[Math.floor(Math.random() * gameMaps.length)].id,
+    mapId: seen?.mapId || randomMapId(),
   };
 }
 
@@ -354,6 +385,10 @@ export function useRogue() {
     run.level = 1;
     run.bossIdx = Math.floor(Math.random() * levels.length);
     run.seenEvents = [];
+    run.oracle = null;
+    run.prophecies = [];
+    run.fates = [];
+    run.foreseen = [];
     run.phase = "map";
     save();
   }
@@ -376,7 +411,10 @@ export function useRogue() {
     run.shop = null;
     run.event = null;
     run.rest = null;
-    run.phase = "map";
+    run.oracle = null;
+    ageProphecies();
+    run.phase = run.fates.length ? "fate" : "map";
+    if (run.phase === "fate") openFate();
     save();
   }
 
@@ -394,6 +432,9 @@ export function useRogue() {
     } else if (kind === "shop") {
       makeShop();
       run.phase = "shop";
+    } else if (kind === "oracle") {
+      openOracle();
+      run.phase = "oracle";
     } else {
       startEvent();
       run.phase = "event";
@@ -453,6 +494,7 @@ export function useRogue() {
       run.battleSave = null;
       if (game.winner === "p1") {
         const mine = game.players.p1;
+        const hpBefore = run.hp;
         const members = getHero(run.heroId)?.team
           ? [mine, ...mine.sidekicks.filter((kid) => !kid.down)]
           : [mine];
@@ -464,6 +506,7 @@ export function useRogue() {
           ),
         );
         const kind = run.enemy?.kind || "fight";
+        judgeBattle(kind, hpBefore - run.hp);
         run.wins += 1;
         run.omen = { foe: 1, first: "" };
         run.gold += BATTLE_GOLD[kind] ?? BATTLE_GOLD.fight;
@@ -506,6 +549,241 @@ export function useRogue() {
 
   function leavePacks() {
     if (run.phase === "packs") finishNode();
+  }
+
+  const hasProphecy = (id) => run.prophecies.some((item) => item.id === id);
+
+  const gestureChecks = {
+    trail: () => trailTargets(run.map, run.node).length > 0,
+    cross: () => crossTargets(run.map, run.node).length > 0,
+    cut: () => cutTargets(run.map, run.node).length > 0,
+    eye: () => hiddenAhead(run.map, run.node).length > 0,
+    foe: () => !run.foreseen.length,
+    tears: () => !hasProphecy("tears"),
+    flame: () => !hasProphecy("flame") && eliteNear(run.map, run.node),
+    sacrifice: () => run.deck.length > 0,
+  };
+
+  const gestureFits = (id) => gestureChecks[id]();
+
+  function openOracle() {
+    const ids = Object.keys(gestures).filter(gestureFits);
+    const ofKind = (...kinds) =>
+      pickMany(
+        ids.filter((id) => kinds.includes(gestures[id].kind)),
+        1,
+      );
+    const offers = [
+      ...ofKind("path"),
+      ...ofKind("vision"),
+      ...ofKind("prophecy", "deal"),
+    ];
+    const rest = ids.filter((id) => !offers.includes(id));
+    offers.push(...pickMany(rest, 3 - offers.length));
+    run.oracle = {
+      offers,
+      taken: [],
+      active: null,
+      first: null,
+      options: [],
+      given: null,
+      swapped: false,
+    };
+  }
+
+  const gesturePrice = () => (run.oracle?.taken.length ? SECOND_GESTURE_HP : 0);
+
+  function gestureState(id) {
+    if (!run.oracle) return "gone";
+    if (run.oracle.taken.includes(id)) return "taken";
+    if (run.oracle.taken.length >= 2) return "closed";
+    if (!gestureFits(id)) return "empty";
+    if (run.hp <= gesturePrice()) return "weak";
+    return "open";
+  }
+
+  function sealGesture(id) {
+    run.hp -= gesturePrice();
+    run.oracle.taken.push(id);
+  }
+
+  function closeGesture() {
+    Object.assign(run.oracle, {
+      active: null,
+      first: null,
+      options: [],
+      given: null,
+    });
+    save();
+  }
+
+  function chooseGesture(id) {
+    if (run.phase !== "oracle" || run.oracle.active) return;
+    if (!run.oracle.offers.includes(id) || gestureState(id) !== "open") return;
+    const { mode } = gestures[id];
+    if (mode === "instant") {
+      sealGesture(id);
+      if (id === "eye") {
+        hiddenAhead(run.map, run.node).forEach((node) => {
+          node.known = true;
+        });
+      } else {
+        run.prophecies.push({ id, left: id === "flame" ? FLAME_STEPS + 1 : 0 });
+      }
+    } else {
+      run.oracle.active = id;
+      if (mode === "foes") {
+        sealGesture(id);
+        const first = randomFoe();
+        const foes = [first, randomFoe([first])].slice(0, FORESEEN_COUNT);
+        run.foreseen = foes.map((heroId) => ({
+          heroId,
+          mapId: randomMapId(),
+        }));
+        run.oracle.swapped = false;
+      }
+    }
+    save();
+  }
+
+  function gestureTargets() {
+    const { active: id, first } = run.oracle || {};
+    if (id === "trail") return trailTargets(run.map, run.node);
+    if (id === "cut") return cutTargets(run.map, run.node);
+    if (id === "cross") {
+      const list = crossTargets(run.map, run.node, first);
+      return first ? [first, ...list] : list;
+    }
+    return [];
+  }
+
+  function pickGestureNode(nodeId) {
+    if (run.phase !== "oracle" || !gestureTargets().includes(nodeId)) return;
+    const { active: id, first } = run.oracle;
+    if (id === "cross" && first === nodeId) {
+      run.oracle.first = null;
+      save();
+      return;
+    }
+    if (id === "cross" && !first) {
+      run.oracle.first = nodeId;
+      save();
+      return;
+    }
+    sealGesture(id);
+    if (id === "trail") addTrail(run.map, run.node, nodeId);
+    else if (id === "cut") cutNode(run.map, nodeId);
+    else swapNodes(run.map, first, nodeId);
+    closeGesture();
+  }
+
+  function cancelGesture() {
+    if (run.phase !== "oracle" || !run.oracle.active) return;
+    if (run.oracle.taken.includes(run.oracle.active)) return;
+    closeGesture();
+  }
+
+  function swapForeseen(index) {
+    if (run.oracle?.active !== "foe" || run.oracle.swapped) return;
+    const item = run.foreseen[index];
+    if (!item) return;
+    item.heroId = randomFoe(run.foreseen.map((foe) => foe.heroId));
+    run.oracle.swapped = true;
+    save();
+  }
+
+  function cardsLike(cardId) {
+    const type = getCard(cardId)?.type;
+    const keys = ownedKeys();
+    return pickMany(
+      uniqueByKey(freshPool()).filter(
+        (card) => card.type === type && !keys.has(card.key),
+      ),
+      SACRIFICE_CHOICES,
+    ).map((card) => card.id);
+  }
+
+  function giveCard(cardId) {
+    if (run.oracle?.active !== "sacrifice" || run.oracle.given) return;
+    const index = run.deck.indexOf(cardId);
+    if (index < 0) return;
+    const options = cardsLike(cardId);
+    if (!options.length) return;
+    sealGesture("sacrifice");
+    run.deck.splice(index, 1);
+    run.oracle.given = cardId;
+    run.oracle.options = options;
+    save();
+  }
+
+  function takeGift(cardId) {
+    if (run.oracle?.active !== "sacrifice") return;
+    if (!run.oracle.options.includes(cardId)) return;
+    run.deck.push(cardId);
+    closeGesture();
+  }
+
+  function settleProphecy(id, kept) {
+    run.prophecies = run.prophecies.filter((item) => item.id !== id);
+    run.fates.push({ id, kept, lost: 0, options: [], packs: [], got: null });
+  }
+
+  function judgeBattle(kind, lost) {
+    if (hasProphecy("tears")) settleProphecy("tears", lost <= TEARS_LOSS);
+    if (kind === "elite" && hasProphecy("flame")) {
+      settleProphecy("flame", true);
+    }
+  }
+
+  function ageProphecies() {
+    const flame = run.prophecies.find((item) => item.id === "flame");
+    if (!flame) return;
+    flame.left -= 1;
+    if (flame.left <= 0) settleProphecy("flame", false);
+  }
+
+  function openFate() {
+    const fate = run.fates[0];
+    if (fate.kept && fate.id === "tears") {
+      const keys = ownedKeys();
+      fate.options = pickMany(
+        uniqueByKey(freshPool()).filter((card) => !keys.has(card.key)),
+        TEARS_CHOICES,
+      ).map((card) => card.id);
+    } else if (fate.kept) {
+      makePacks();
+      fate.packs = run.packs;
+      run.packs = [];
+    } else if (fate.id === "tears") {
+      fate.lost = Math.min(run.gold, TEARS_GOLD);
+      run.gold -= fate.lost;
+    } else {
+      fate.lost = Math.min(run.hp - 1, FLAME_HP);
+      run.hp -= fate.lost;
+    }
+  }
+
+  function pickFate(id) {
+    const fate = run.fates[0];
+    if (run.phase !== "fate" || !fate?.kept || fate.got) return;
+    const pack = fate.packs.find((item) => item.id === id);
+    if (pack) run.deck.push(...pack.cards);
+    else if (fate.options.includes(id)) run.deck.push(id);
+    else return;
+    fate.got = id;
+    save();
+  }
+
+  function leaveFate() {
+    const fate = run.fates[0];
+    if (run.phase !== "fate") return;
+    if (fate?.kept && !fate.got && (fate.options.length || fate.packs.length)) {
+      return;
+    }
+    run.fates.shift();
+    if (run.fates.length) openFate();
+    else run.phase = "map";
+    save();
   }
 
   const healAmount = () => Math.ceil((run.maxHp || 0) * 0.25);
@@ -776,7 +1054,8 @@ export function useRogue() {
   }
 
   function leave() {
-    if (["shop", "event", "rest"].includes(run.phase)) finishNode();
+    if (run.phase === "oracle" && run.oracle.active) return;
+    if (["shop", "event", "rest", "oracle"].includes(run.phase)) finishNode();
   }
 
   function abandon() {
@@ -827,6 +1106,18 @@ export function useRogue() {
     chooseEvent,
     eventPick,
     skipEventPick,
+    gesturePrice,
+    gestureState,
+    chooseGesture,
+    gestureTargets,
+    pickGestureNode,
+    cancelGesture,
+    closeGesture,
+    swapForeseen,
+    giveCard,
+    takeGift,
+    pickFate,
+    leaveFate,
     leave,
     abandon,
     reset,
