@@ -143,6 +143,7 @@ const turnFlags = {
   noGain: { p1: false, p2: false },
   heroAttacked: { p1: false, p2: false },
   paths: { p1: [], p2: [] },
+  scorched: { p1: [], p2: [] },
   bonusSrc: { p1: [], p2: [] },
   combatDealt: { p1: 0, p2: 0 },
   heroAttacks: { p1: 0, p2: 0 },
@@ -168,6 +169,7 @@ function resetTurnFlags() {
   turnFlags.noGain = { p1: false, p2: false };
   turnFlags.heroAttacked = { p1: false, p2: false };
   turnFlags.paths = { p1: [], p2: [] };
+  turnFlags.scorched = { p1: [], p2: [] };
   for (const player of ["p1", "p2"]) {
     if (game.players?.[player]) game.players[player].paths = 0;
   }
@@ -1514,7 +1516,7 @@ function adjacentSidekicks(player) {
 const actorGone = (player) =>
   cur[player] === "hero"
     ? Boolean(pl(player).dormant)
-    : Boolean(kidOf(player, cur[player])?.down);
+    : (kidOf(player, cur[player])?.down ?? true);
 
 function adjacentToFoe(player) {
   if (actorGone(player)) return false;
@@ -2719,6 +2721,71 @@ function* summonTrack(player) {
   activeCard = null;
 }
 
+function isDangerPath(a, b) {
+  return (active.map.danger || []).includes([a, b].sort().join("|"));
+}
+
+function hopRoute(player, from, to, through) {
+  if (!from || !to || from === to) return [];
+  through = through || dannyThrough(player);
+  const foes = through ? [] : occupiedBy(other(player));
+  const busy = occupied();
+  const best = new Map([[from, { cost: 0, route: [from] }]]);
+  let layer = [from];
+  while (layer.length && !best.has(to)) {
+    const next = new Map();
+    for (const node of layer) {
+      const { cost, route } = best.get(node);
+      for (const id of stepsFor(player, node)) {
+        if (best.has(id) || foes.includes(id)) continue;
+        if (id !== to && !busy.includes(id)) continue;
+        const total = cost + (isDangerPath(node, id) ? 1 : 0);
+        if (next.has(id) && next.get(id).cost <= total) continue;
+        next.set(id, { cost: total, route: [...route, id] });
+      }
+    }
+    for (const [id, entry] of next) best.set(id, entry);
+    layer = [...next.keys()];
+  }
+  return best.get(to)?.route || [];
+}
+
+const burnRoute = (player, from, to) => [
+  from,
+  ...burnPath(player, from, to),
+  to,
+];
+
+function dangerAhead(player, route) {
+  if (!active.map.danger?.length) return false;
+  if (turnFlags.scorched?.[player]?.includes(cur[player])) return false;
+  return route.some((id, i) => i > 0 && isDangerPath(route[i - 1], id));
+}
+
+function crossDanger(player, route) {
+  if (game.phase !== "play" || !dangerAhead(player, route)) return;
+  const fighter = cur[player];
+  if (!turnFlags.scorched) turnFlags.scorched = { p1: [], p2: [] };
+  turnFlags.scorched[player].push(fighter);
+  log("logDangerPath", {
+    player,
+    who: fighterName(player, fighter),
+  });
+  const kid = fighter === "hero" ? null : kidOf(player, fighter);
+  const small = kid?.small;
+  if (small) kid.small = false;
+  const saved = activeCard;
+  activeCard = active.map.name;
+  damage(player, 1, fighter);
+  activeCard = saved;
+  if (small) kid.small = small;
+}
+
+function dangerOptions(player, options, routeTo) {
+  if (!active.map.danger?.length) return undefined;
+  return options.filter((id) => dangerAhead(player, routeTo(id)));
+}
+
 function notePaths(player, from, to, through) {
   if (hero(player)?.id !== "john-henry" || cur[player] !== "hero") return;
   if (!from || !to || from === to) return;
@@ -2883,6 +2950,9 @@ function* walkSteps(
     prompt.costs = Object.fromEntries([...hops, ...ways]);
     if (midway) prompt.required = true;
     if (fighter) prompt.fighter = fighter;
+    prompt.hazard = dangerOptions(player, prompt.options, (id) =>
+      hopRoute(player, at, id, through),
+    );
     let space = yield prompt;
     if (!space && midway) space = [...hops.keys()][0] || null;
     if (!space) break;
@@ -2891,6 +2961,8 @@ function* walkSteps(
         trail.push(...pathBetween(player, at, space, through), space);
       }
       left -= ways.get(space);
+      crossDanger(player, hopRoute(player, at, space, through));
+      if (game.phase !== "play" || actorGone(player)) return;
       at = space;
       midway = true;
       continue;
@@ -2903,7 +2975,10 @@ function* walkSteps(
       hitTrap(player, id);
       if (game.phase !== "play" || actorGone(player)) return;
     }
+    const route = hopRoute(player, at, space, through);
     place(player, space);
+    if (!actorGone(player)) crossDanger(player, route);
+    if (game.phase !== "play" || actorGone(player)) return;
     if (chooser === player) notePaths(player, fromSpace, space, through);
     visited.add(space);
     left -= hops.get(space);
@@ -4993,7 +5068,11 @@ function* endTurn() {
     prompt.fighter = "hero";
     prompt.skip = "gameSkip";
     const space = yield prompt;
-    if (space) place(me, space);
+    if (space) {
+      const route = hopRoute(me, spaceOf(me), space, false);
+      place(me, space);
+      crossDanger(me, route);
+    }
     activeCard = null;
     cur[me] = saved;
   }
@@ -5276,6 +5355,11 @@ function* maneuverMoves(me, resume = null) {
         );
       }
       prompt.undo = true;
+      const routeTo = (id) =>
+        cycling(fighter)
+          ? burnRoute(me, spaceOf(me), id)
+          : hopRoute(me, spaceOf(me), id, false);
+      prompt.hazard = dangerOptions(me, prompt.options, routeTo);
       const answer = yield prompt;
       if (answer && typeof answer === "object") {
         yield* applyBoost(answer.boost);
@@ -5293,12 +5377,15 @@ function* maneuverMoves(me, resume = null) {
       }
       trapStopped = false;
       const fromSpace = spaceOf(me);
+      const route = routeTo(answer);
       place(me, answer);
+      if (!actorGone(me)) crossDanger(me, route);
       notePaths(me, fromSpace, answer, cycling(fighter));
       if (boosted) clearFoot(me, fromSpace, answer, cycling(fighter));
       railVisited.add(answer);
       moved += hops.get(answer);
       started = true;
+      if (game.phase !== "play" || actorGone(me)) break;
       if (trapStopped) {
         trapStopped = false;
         break;
@@ -7842,6 +7929,7 @@ function restoreSnapshot(snap) {
   turnFlags.lastStand = snap.flags.lastStand;
   turnFlags.played = snap.flags.played;
   turnFlags.paths = snap.flags.paths || { p1: [], p2: [] };
+  turnFlags.scorched = snap.flags.scorched || { p1: [], p2: [] };
   turnFlags.heroBonus = snap.flags.heroBonus;
   turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
   turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };

@@ -12,7 +12,10 @@
       v-for="space in map.spaces"
       :key="space.id"
       class="board-space"
-      :class="{ 'is-option': options.includes(space.id) }"
+      :class="{
+        'is-option': options.includes(space.id),
+        'is-hazard': options.includes(space.id) && hazard.includes(space.id),
+      }"
       @click="options.includes(space.id) && emit('select', space.id)"
       @mouseenter="hoverId = space.id"
       @mouseleave="hoverId = null"
@@ -453,6 +456,10 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
+  hazard: {
+    type: Array,
+    default: () => [],
+  },
   costs: {
     type: Object,
     default: () => ({}),
@@ -843,10 +850,12 @@ const initials = (heroId) =>
   stroke-dasharray: 14 8;
 }
 
+.game-board .board-space.is-hazard .space-hit,
 .game-board.is-danger .board-space.is-option .space-hit {
   fill: rgba(231, 76, 60, 0.28);
 }
 
+.game-board .board-space.is-hazard .option-ring,
 .game-board.is-danger .option-ring {
   stroke: #e74c3c;
 }

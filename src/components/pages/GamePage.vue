@@ -1618,6 +1618,7 @@
                 ? spacePrompt.costs || {}
                 : {}
             "
+            :hazard="(!boostOpen && spacePrompt?.hazard) || []"
             :active="activeFighter"
             :fx="game.fx"
             :tokens="game.tokens"

@@ -3020,6 +3020,39 @@ export function useBot(options = {}) {
     }
   };
 
+  const aroundDanger = (prompt, bot) => {
+    const reply = answerSpace(prompt, bot);
+    const hazard = prompt.hazard || [];
+    if (!hazard.length) return reply;
+    if (prompt.title === "promptMoveFoe") {
+      const inner = answerSpace({ ...prompt, options: hazard }, bot);
+      return inner || hazard[0];
+    }
+    if (typeof reply !== "string" || !hazard.includes(reply)) return reply;
+    const me = fightersOf(bot).find(
+      (item) => item.id === (prompt.fighter || "hero"),
+    );
+    if (!me) return reply;
+    const safe = prompt.options.filter((id) => !hazard.includes(id));
+    const left = prompt.left ?? 1;
+    const foes = fightersOf(other(bot));
+    const strikes = (id) =>
+      spotsVia(me, id, left - (prompt.costs?.[id] ?? 1), bot).some((spot) =>
+        foes.some((foe) => canHit(me, spot, foe.space)),
+      );
+    const worth =
+      me.hp > (me.isHero ? 4 : 1) &&
+      (underFire(bot) ||
+        prompt.burn?.[reply] > 0 ||
+        (canPress(bot) &&
+          handOf(bot).some(fitAttack) &&
+          strikes(reply) &&
+          !safe.some(strikes)));
+    if (worth) return reply;
+    if (safe.length) return answerSpace({ ...prompt, options: safe }, bot);
+    return prompt.required && me.hp > 1 ? reply : null;
+  };
+
   const applyLessons = (prompt, reply, bot) => {
     if (!Array.isArray(reply) || !(store.lessons || []).length) return reply;
     const hero = game.players[bot]?.heroId;
@@ -3061,7 +3094,7 @@ export function useBot(options = {}) {
   };
 
   const answer = (prompt, bot) => {
-    if (prompt.kind === "space") return answerSpace(prompt, bot);
+    if (prompt.kind === "space") return aroundDanger(prompt, bot);
     if (prompt.kind === "cards") {
       return applyLessons(prompt, answerCards(prompt, bot), bot);
     }

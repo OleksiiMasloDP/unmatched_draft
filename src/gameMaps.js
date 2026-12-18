@@ -81,6 +81,7 @@ export function makeMap({
   bonus = [],
   tokenSlots = [],
   oneWay = [],
+  danger = [],
   pathSlots = [],
   starts,
 }) {
@@ -96,7 +97,7 @@ export function makeMap({
     bonusTo: [],
   }));
   const byId = new Map(list.map((space) => [space.id, space]));
-  for (const [a, b] of links) {
+  for (const [a, b] of [...links, ...danger]) {
     byId.get(a).links.push(b);
     byId.get(b).links.push(a);
     byId.get(a).moves.push(b);
@@ -126,7 +127,7 @@ export function makeMap({
   );
   const seen = new Set();
   const paths = [];
-  for (const [a, b] of [...links, ...oneWay]) {
+  for (const [a, b] of [...links, ...danger, ...oneWay]) {
     const key = pathKey(a, b);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -149,6 +150,7 @@ export function makeMap({
     starts,
     tokenSlots: tokens,
     paths,
+    danger: danger.map(([a, b]) => pathKey(a, b)),
   };
 }
 
@@ -4351,6 +4353,127 @@ export const newYorkCity = {
   rankedFrom: "2027-01",
 };
 
+const PANDEMONIUM_SPACES = [
+  ["A1", 106, 119, ["ice"]],
+  ["A2", 255, 178, ["ice", "brown"]],
+  ["A3", 141, 304, ["ice", "navy"]],
+  ["A4", 204, 483, ["ice", "navy"]],
+  ["N1", 136, 643, ["navy"]],
+  ["N2", 318, 664, ["navy"]],
+  ["N3", 206, 791, ["navy"]],
+  ["B1", 423, 110, ["brown"]],
+  ["B2", 619, 66, ["brown"]],
+  ["B3", 405, 340, ["brown"]],
+  ["C1", 568, 307, ["brown", "orange", "cream"]],
+  ["C2", 400, 524, ["cream"]],
+  ["C3", 632, 494, ["cream", "orange"]],
+  ["C4", 583, 644, ["cream", "orange"]],
+  ["C5", 499, 786, ["cream"]],
+  ["C6", 699, 795, ["cream", "slate"]],
+  ["Y1", 800, 86, ["brown", "orange", "yellow"]],
+  ["Y2", 756, 247, ["yellow"]],
+  ["Y3", 905, 272, ["yellow", "slate", "orange"]],
+  ["Y4", 834, 424, ["slate", "yellow"]],
+  ["Y5", 1009, 393, ["yellow", "slate", "orange"]],
+  ["Y6", 1012, 590, ["yellow", "slate", "orange"]],
+  ["S1", 769, 619, ["slate"]],
+  ["S2", 880, 772, ["slate", "orange"]],
+  ["O1", 1072, 142, ["orange"]],
+  ["O2", 1118, 296, ["orange", "red"]],
+  ["O3", 1064, 758, ["orange"]],
+  ["O4", 1209, 629, ["orange", "red"]],
+  ["R1", 1213, 66, ["red"]],
+  ["R2", 1269, 254, ["red"]],
+  ["R3", 1255, 439, ["red"]],
+  ["R4", 1259, 795, ["red"]],
+];
+
+const PANDEMONIUM_LINKS = [
+  ["A1", "A2"],
+  ["A1", "A3"],
+  ["A2", "B3"],
+  ["A3", "A4"],
+  ["A4", "N1"],
+  ["A4", "N2"],
+  ["N1", "N3"],
+  ["N2", "N3"],
+  ["N2", "C2"],
+  ["B1", "B2"],
+  ["B1", "B3"],
+  ["B3", "C1"],
+  ["B3", "C2"],
+  ["C2", "C5"],
+  ["C1", "C3"],
+  ["C3", "C4"],
+  ["C4", "C5"],
+  ["C5", "C6"],
+  ["C6", "S1"],
+  ["B2", "Y1"],
+  ["B2", "Y2"],
+  ["Y1", "Y2"],
+  ["Y2", "Y4"],
+  ["Y4", "Y3"],
+  ["Y3", "Y5"],
+  ["Y4", "Y5"],
+  ["Y4", "S1"],
+  ["Y4", "Y6"],
+  ["Y3", "O1"],
+  ["S1", "S2"],
+  ["S2", "Y6"],
+  ["Y6", "O3"],
+  ["O1", "O2"],
+  ["O1", "R1"],
+  ["O2", "R2"],
+  ["R1", "R2"],
+  ["R2", "R3"],
+  ["R3", "O4"],
+  ["O4", "O3"],
+  ["O4", "R4"],
+  ["O3", "R4"],
+];
+
+const PANDEMONIUM_DANGER = [
+  ["A4", "B3"],
+  ["B1", "C1"],
+  ["B2", "C1"],
+  ["N3", "C5"],
+  ["Y1", "O1"],
+  ["Y5", "R3"],
+  ["Y6", "R3"],
+];
+
+export const pandemonium = {
+  ...makeMap({
+    id: "pandemonium",
+    pathSlots: [
+      ["A4", "B3", 319, 435],
+      ["B1", "C1", 474, 224],
+      ["B2", "C1", 638, 191],
+      ["N3", "C5", 353, 783],
+      ["Y1", "O1", 936, 115],
+      ["Y5", "R3", 1132, 417],
+      ["Y6", "R3", 1141, 530],
+      ["A4", "N1", 190, 570],
+      ["B1", "B2", 520, 81],
+      ["B3", "C2", 424, 432],
+      ["C5", "C6", 600, 835],
+      ["C6", "S1", 761, 709],
+      ["B2", "Y2", 702, 143],
+      ["S1", "S2", 810, 707],
+    ],
+    name: "Pandemonium",
+    image: "maps/pandemonium.webp",
+    width: 1337,
+    height: 866,
+    radius: 62,
+    spaces: PANDEMONIUM_SPACES,
+    links: PANDEMONIUM_LINKS,
+    danger: PANDEMONIUM_DANGER,
+    starts: { p1: "R3", p2: "B2", p3: "C5", p4: "A3" },
+  }),
+  rankedFrom: "2027-01",
+};
+
 export const gameMaps = [
   azuchiCastle,
   alamo,
@@ -4365,6 +4488,7 @@ export const gameMaps = [
   naglfar,
   navyPier,
   newYorkCity,
+  pandemonium,
   kaerMorhen,
   kingSolomonsMine,
   marmoreal,
