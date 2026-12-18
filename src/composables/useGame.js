@@ -2497,6 +2497,8 @@ function trackSpaces() {
   return (game.tracks || []).map((track) => track.space);
 }
 
+const avoidsLoops = (player) => simulating || game.bot === player;
+
 function railsFor(player, chooser = player) {
   return (
     chooser === player &&
@@ -2939,7 +2941,7 @@ function* walkSteps(
   let midway = false;
   while (left > 0 && game.phase === "play") {
     const hops = stepOptions(player, through, left, onRails, at);
-    if (onRails || nimbleMover === player) {
+    if ((onRails && avoidsLoops(chooser)) || nimbleMover === player) {
       for (const id of visited) hops.delete(id);
     }
     const ways = passing ? throughWaypoints(player, left, at) : new Map();
@@ -5325,7 +5327,9 @@ function* maneuverMoves(me, resume = null) {
       const left = limitOf(fighter) - moved;
       const rails = railsFor(me);
       const hops = stepOptions(me, cycling(fighter), left, rails);
-      if (rails) for (const id of railVisited) hops.delete(id);
+      if (rails && avoidsLoops(me)) {
+        for (const id of railVisited) hops.delete(id);
+      }
       if (!hops.size) break;
       const prompt = askSpace(
         me,
