@@ -177,7 +177,7 @@ export const botProfiles = {
     boostHand: 3,
   },
   elektra: {
-    style: BOT_STYLES.PRESSURE,
+    style: BOT_STYLES.PASS,
     keep: ["cloaked-in-shadow", "sai"],
     boostHand: 3,
   },
@@ -192,7 +192,7 @@ export const botProfiles = {
     boostHand: 3,
   },
   daredevil: {
-    style: BOT_STYLES.PRESSURE,
+    style: BOT_STYLES.PASS,
     keep: ["devil-of-hell-s-kitchen", "man-without-fear"],
     boostHand: 2,
     retreat: true,
@@ -429,7 +429,7 @@ export const botProfiles = {
   "doctor-strange": { style: BOT_STYLES.PASS },
   "dr-jill-trent": { style: BOT_STYLES.PASS },
   "black-panther": {
-    style: BOT_STYLES.PASS,
+    style: BOT_STYLES.PRESSURE,
     aggro: 0.8,
     kidFear: 2,
     safeMove: 1,
