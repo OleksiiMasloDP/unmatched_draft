@@ -8737,7 +8737,7 @@ function onResultAction() {
 
 @media (max-width: 991px) {
   .game-layout {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .game-layout .slot-p1 {
@@ -8765,9 +8765,72 @@ function onResultAction() {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 12px 8px;
   text-align: center;
+  overflow-wrap: break-word;
+}
+
+.game-layout .game-player > * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-layout .game-sidekick,
+.game-layout .game-hellboy,
+.game-layout .game-inventions,
+.game-layout .game-size {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.game-layout .game-sidekick > *,
+.game-layout .game-hero-chip {
+  max-width: 100%;
+}
+
+.game-layout .game-sidekick {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 2px;
+}
+
+.game-layout .game-sidekick-hp {
+  white-space: nowrap;
+}
+
+.game-layout .cauldron-panel,
+.game-layout .game-suit {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.game-layout .cauldron-side {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-layout .cauldron-icons {
+  flex-wrap: wrap;
+}
+
+.game-layout .game-suit-title {
+  flex: 1 1 auto;
+}
+
+.game-layout .game-sidekick-name.game-hellfire-row {
+  flex-wrap: wrap;
+}
+
+.game-layout .game-kids .game-sidekick-name {
+  overflow: visible;
+  white-space: normal;
 }
 
 .game-layout .game-player-avatar {
@@ -8790,6 +8853,8 @@ function onResultAction() {
 }
 
 .game-layout .game-counter {
+  box-sizing: border-box;
+  min-width: 0;
   flex-direction: row;
   justify-content: space-between;
   gap: 6px;
@@ -8801,7 +8866,8 @@ function onResultAction() {
 }
 
 .game-layout .game-counter-label {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
   text-align: left;
 }
 
@@ -9075,10 +9141,9 @@ function onResultAction() {
   transform: translateX(40px) scale(0.96);
 }
 
-/* активний герой виділений, неактивний - менший і приглушений */
+/* активний герой виділений, неактивний - приглушений */
 .game-layout .game-player {
   transition:
-    transform 0.3s ease,
     opacity 0.3s ease,
     filter 0.3s ease,
     box-shadow 0.3s ease;
@@ -9089,7 +9154,6 @@ function onResultAction() {
 }
 
 .game-layout .game-player.is-idle {
-  transform: scale(0.94);
   opacity: 0.5;
   filter: grayscale(0.55) brightness(0.7);
 }
