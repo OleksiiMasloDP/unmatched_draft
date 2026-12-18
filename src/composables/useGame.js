@@ -1303,6 +1303,21 @@ function buryKids(player) {
 
 let combatHit = false;
 
+function noteCombatHit(player, fighter) {
+  if (!combatHit || !game.combat) return;
+  if (!game.combat.hits) game.combat.hits = [];
+  game.combat.hits.push({ player, space: fighterSpace(player, fighter) });
+}
+
+function hitNextTo(player) {
+  const from = fighterSpace(player, "hero");
+  const near = active.spaceById.get(from)?.links || [];
+  return (game.combat?.hits || []).some(
+    (hit) =>
+      hit.player !== player && (hit.space === from || near.includes(hit.space)),
+  );
+}
+
 const IDENTITIES = ["moon", "khonshu", "mr"];
 
 function changeIdentity(player) {
@@ -1382,6 +1397,7 @@ function damage(player, amount, fighter = cur[player]) {
         }
       }
     }
+    noteCombatHit(player, fighter);
     tallyDamage(player, Math.min(amount, kid.hp));
     kid.hp = Math.max(0, kid.hp - amount);
     darken(player);
@@ -1409,6 +1425,7 @@ function damage(player, amount, fighter = cur[player]) {
     amount = Math.min(amount, Math.max(0, target.hp - 1));
     if (amount <= 0) return;
   }
+  noteCombatHit(player, "hero");
   tallyDamage(player, Math.min(amount, target.hp));
   target.hp = Math.max(0, target.hp - amount);
   if (amount > 0) turnFlags.hurt[player] = true;
@@ -2243,19 +2260,26 @@ function* offerTrap(player, title = "promptPlaceTrap") {
   return placeTrap(player, space);
 }
 
+function gainBlocked() {
+  const player = game.turn;
+  const block = (key, id) => {
+    log(key, { player, card: getCard(id)?.name, cardId: id });
+    return true;
+  };
+  const pactOwner = ["p1", "p2"].find((side) =>
+    ongoingIs(side, "pact-of-time"),
+  );
+  if (pactOwner) return block("logPactTime", pl(pactOwner).ongoing);
+  if (turnFlags.noGain[player]) {
+    return block("logNoGain", turnFlags.noGain[player]);
+  }
+  const foe = other(player);
+  if (blizzardOn(foe)) return block("logBlizzard", pl(foe).ongoing);
+  return false;
+}
+
 function gainAction(count) {
-  if (count > 0 && pactActive("pact-of-time")) {
-    log("logPactTime");
-    return;
-  }
-  if (count > 0 && turnFlags.noGain[game.turn]) {
-    log("logNoGain", { player: game.turn });
-    return;
-  }
-  if (count > 0 && blizzardOn(other(game.turn))) {
-    log("logBlizzard", { player: game.turn });
-    return;
-  }
+  if (count > 0 && gainBlocked()) return;
   game.actions += count;
   log("logAction", { n: count });
 }
@@ -2419,14 +2443,7 @@ function gainHeat(player, amount) {
 }
 
 function gainAttackAction(target = null) {
-  if (pactActive("pact-of-time")) {
-    log("logPactTime");
-    return;
-  }
-  if (blizzardOn(other(game.turn))) {
-    log("logBlizzard", { player: game.turn });
-    return;
-  }
+  if (gainBlocked()) return;
   game.actions += 1;
   game.freeAttacks.push(target);
   log("logAttackAction");
@@ -4024,8 +4041,8 @@ const api = {
       ];
     }
   },
-  blockGain: (player) => {
-    turnFlags.noGain[player] = true;
+  blockGain: (player, cardId) => {
+    turnFlags.noGain[player] = cardId;
   },
   shuffleHandCardIntoDeck: (player, id) => {
     const index = pl(player).hand.indexOf(id);
@@ -6599,18 +6616,6 @@ function* attack(me, forced = null) {
   const shownReveals = (game.combat?.reveals || []).length;
   yield revealInfo();
 
-  if (
-    dealt > 0 &&
-    hero(me).id === "abe-sapien" &&
-    combat.fighters[me] === "hero" &&
-    (pl(me).intuition || 0) < 2 &&
-    active.spaceById
-      .get(pl(me).space)
-      ?.links.includes(fighterSpace(foe, combat.fighters[foe]))
-  ) {
-    pl(me).intuition = (pl(me).intuition || 0) + 1;
-    log("logIntuitionGain", { player: me, n: pl(me).intuition });
-  }
   if (dealt > 0) {
     turnFlags.combatDealt[me] += dealt;
     damageSrc = combat.cards[me] ? combat.cards[me].name : null;
@@ -6628,6 +6633,16 @@ function* attack(me, forced = null) {
     combatHit = false;
     damageSrc = null;
     if (game.shield?.length) yield* resolveShield();
+    if (
+      game.phase === "play" &&
+      hero(me).id === "abe-sapien" &&
+      combat.fighters[me] === "hero" &&
+      (pl(me).intuition || 0) < 2 &&
+      hitNextTo(me)
+    ) {
+      pl(me).intuition = (pl(me).intuition || 0) + 1;
+      log("logIntuitionGain", { player: me, n: pl(me).intuition });
+    }
   } else log("logNoDamage");
   if (
     dealt > 0 &&

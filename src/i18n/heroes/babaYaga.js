@@ -1,6 +1,6 @@
 export const babaYagaText = {
   en: {
-    logPactTime: "Pact of Time: no one can gain actions",
+    logPactTime: "No one can gain actions ({card})",
     promptKoscheiTake:
       "Have Koschei take this {n} damage instead of Baba Yaga?",
     promptPactTime:
@@ -25,7 +25,7 @@ export const babaYagaText = {
     promptDeathsRelease: "You may place Koschei in any space",
   },
   ua: {
-    logPactTime: "Угода часу: ніхто не може отримувати дії",
+    logPactTime: "Ніхто не може отримувати дії ({card})",
     promptKoscheiTake: "Нехай ці {n} шкоди отримає Koschei замість Baba Yaga?",
     promptPactTime: "Замішайте в колоду до 2 карт зі свого скиду",
     promptFreedomHero: "Оберіть героя, щоб поставити",

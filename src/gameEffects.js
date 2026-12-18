@@ -8131,7 +8131,7 @@ export const cardEffects = {
   "cold-iron-and-holy-water": {
     *immediate(c) {
       c.g.blockDraw(c.foe);
-      c.g.blockGain(c.foe);
+      c.g.blockGain(c.foe, c.card.id);
       c.g.log("logColdIron", { player: c.foe });
     },
   },
