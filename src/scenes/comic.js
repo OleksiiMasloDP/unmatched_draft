@@ -246,14 +246,17 @@ const trace = (g, points, rough = 0, seed = 1) => {
 const SIDES = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
 
 export const panel = (g, s, t, options, paint) => {
-  const { q, at = 0, from = "left", turn = 0, seed = 3 } = options;
+  const { q, at = 0, from = "left", turn = 0, seed = 3, rough = 7 } = options;
+  const small = options.points ? 0.72 : 1;
   if (t < at) return;
   const k = easeOut(seg(t, at, at + 150));
   const thud = gate(t, at + 120, at + 135, at + 150, at + 300);
-  const points = q.map(([x, y]) => ({
-    x: (x / 100) * s.width,
-    y: (y / 100) * s.height,
-  }));
+  const points =
+    options.points ||
+    q.map(([x, y]) => ({
+      x: (x / 100) * s.width,
+      y: (y / 100) * s.height,
+    }));
   const xs = points.map((point) => point.x);
   const ys = points.map((point) => point.y);
   const box = { x: Math.min(...xs), y: Math.min(...ys) };
@@ -273,15 +276,15 @@ export const panel = (g, s, t, options, paint) => {
   g.translate(-box.cx, -box.cy);
   if (!side) g.globalAlpha *= Math.min(1, k * 2);
   g.save();
-  g.translate(13, 15);
+  g.translate(13 * small, 15 * small);
   trace(g, points);
   g.fillStyle = "rgba(0,0,0,0.75)";
   g.fill();
   g.restore();
-  trace(g, points, 5, seed);
+  trace(g, points, rough * 0.7, seed);
   g.lineJoin = "miter";
   g.strokeStyle = PAPER;
-  g.lineWidth = 25;
+  g.lineWidth = 25 * small;
   g.stroke();
   g.fillStyle = INK;
   g.fill();
@@ -293,9 +296,9 @@ export const panel = (g, s, t, options, paint) => {
     [11, 0],
     [4, 40],
   ].forEach(([width, shift]) => {
-    trace(g, points, 7, seed + shift);
+    trace(g, points, rough, seed + shift);
     g.strokeStyle = INK;
-    g.lineWidth = width;
+    g.lineWidth = width * small;
     g.stroke();
   });
   g.restore();
@@ -696,7 +699,7 @@ export const shards = (g, at, k, seed, options = {}) => {
 };
 
 export const still = (s, key, draw) => {
-  if (s.stills?.[key]) return s.stills[key];
+  if (s.stills[key]) return s.stills[key];
   const canvas = document.createElement("canvas");
   const scale = Math.min(1, 1000 / s.width);
   canvas.width = Math.round(s.width * scale);
@@ -704,7 +707,7 @@ export const still = (s, key, draw) => {
   const g = canvas.getContext("2d");
   g.scale(scale, scale);
   draw(g);
-  s.stills = { ...s.stills, [key]: canvas };
+  s.stills[key] = canvas;
   return canvas;
 };
 
@@ -804,4 +807,111 @@ export const dash = (g, s, unit, from, to, t, start, end, options = {}) => {
       spin * eased,
       1,
     );
+};
+
+const OUTLINES = {
+  strip: [
+    [0.02, 0.1],
+    [1, 0],
+    [0.97, 1],
+    [0, 0.9],
+  ],
+  slant: [
+    [0.16, 0],
+    [1, 0.03],
+    [0.84, 1],
+    [0, 0.96],
+  ],
+  wedge: [
+    [0, 0.16],
+    [1, 0],
+    [0.86, 1],
+    [0.1, 0.8],
+  ],
+  kite: [
+    [0.5, 0],
+    [1, 0.42],
+    [0.56, 1],
+    [0, 0.5],
+  ],
+  eye: Array.from({ length: 22 }, (_, i) => {
+    const u = i < 11 ? i / 11 : (22 - i) / 11;
+    const lift = Math.sin(u * Math.PI) * 0.5;
+    return [u, i < 11 ? 0.5 - lift : 0.5 + lift];
+  }),
+  round: Array.from({ length: 26 }, (_, i) => [
+    0.5 + Math.cos((i / 26) * TAU) * 0.5,
+    0.5 + Math.sin((i / 26) * TAU) * 0.5,
+  ]),
+  torn: [
+    ...Array.from({ length: 13 }, (_, i) => [i / 12, 0.03 + 0.06 * rnd(i)]),
+    ...Array.from({ length: 13 }, (_, i) => [
+      1 - i / 12,
+      0.9 + 0.1 * rnd(i + 20),
+    ]),
+  ],
+  spiky: Array.from({ length: 30 }, (_, i) => {
+    const far = i % 2 ? 0.37 : 0.44 + 0.07 * rnd(i);
+    return [
+      0.5 + Math.cos((i / 30) * TAU) * far,
+      0.5 + Math.sin((i / 30) * TAU) * far,
+    ];
+  }),
+};
+
+export const beside = (s, unit, w, h, side = "up", gap = 20) => {
+  const far = unit.r + gap;
+  const spots = {
+    up: [0, -far - h / 2],
+    down: [0, far + h / 2],
+    left: [-far - w / 2, 0],
+    right: [far + w / 2, 0],
+  };
+  const fits = ([x, y]) =>
+    unit.x + x - w / 2 > 12 &&
+    unit.x + x + w / 2 < s.width - 12 &&
+    unit.y + y - h / 2 > 12 &&
+    unit.y + y + h / 2 < s.height - 12;
+  const slides = ([x, y]) =>
+    x
+      ? unit.x + x - w / 2 > 12 && unit.x + x + w / 2 < s.width - 12
+      : unit.y + y - h / 2 > 12 && unit.y + y + h / 2 < s.height - 12;
+  const order = [side, "up", "down", "right", "left"];
+  const pick =
+    order.find((name) => fits(spots[name])) ||
+    order.find((name) => slides(spots[name])) ||
+    side;
+  return {
+    x: clamp(unit.x + spots[pick][0], w / 2 + 14, s.width - w / 2 - 14),
+    y: clamp(unit.y + spots[pick][1], h / 2 + 14, s.height - h / 2 - 14),
+  };
+};
+
+export const inset = (g, s, t, options, paint) => {
+  const { at, w, h, shape = "strip", end = 9e9, leave = 140, flip } = options;
+  if (t < (options.start || 0) || t > end + leave) return;
+  const off = easeIn(seg(t, end, end + leave));
+  const wide = flip ? Math.max(0.04, Math.abs(Math.cos(flip))) : 1;
+  const points = OUTLINES[shape].map(([x, y]) => ({
+    x: (x - 0.5) * w,
+    y: (y - 0.5) * h,
+  }));
+  layer(g, 1 - off, () => {
+    g.translate(at.x, at.y);
+    g.scale((1 - off * 0.4) * wide, 1 - off * 0.4);
+    panel(
+      g,
+      s,
+      t,
+      {
+        points,
+        at: options.start || 0,
+        from: options.from || "punch",
+        turn: options.turn,
+        seed: options.seed,
+        rough: ["eye", "round", "torn", "spiky"].includes(shape) ? 0 : 6,
+      },
+      paint,
+    );
+  });
 };

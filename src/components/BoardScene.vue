@@ -169,6 +169,7 @@ const build = (event) => {
     ),
     tile: slot ? { x: slot.x, y: slot.y } : { x: me.x, y: me.y },
     me,
+    stills: {},
     mode: event.mode,
     count: event.count,
     to: event.to ? spot(event.to) : null,

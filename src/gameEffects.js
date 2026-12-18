@@ -375,7 +375,7 @@ function* blindBoostSelf(c) {
 function cancelOpponentCard(c) {
   const target = c.foe;
   const targetCard = c.combat.cards[target];
-  if (!targetCard) return;
+  if (!targetCard) return false;
   if (
     c.g.hero(target).id === "winter-soldier" ||
     c.g.ciriLocked(target) ||
@@ -383,10 +383,11 @@ function cancelOpponentCard(c) {
     cardEffects[targetCard.key]?.uncancelable
   ) {
     c.g.log("logCantCancel", { card: targetCard.name });
-    return;
+    return false;
   }
   c.combat.canceled[target] = true;
   c.g.log("logCancel", { card: targetCard.name });
+  return true;
 }
 
 function* placeInZone(c) {
@@ -1082,8 +1083,7 @@ export const cardEffects = {
 
   feint: {
     *immediate(c) {
-      c.show();
-      cancelOpponentCard(c);
+      if (cancelOpponentCard(c)) c.show();
     },
   },
 
@@ -4004,8 +4004,7 @@ export const cardEffects = {
   "super-feint": {
     uncancelable: true,
     *immediate(c) {
-      c.show();
-      cancelOpponentCard(c);
+      if (cancelOpponentCard(c)) c.show();
     },
     *after(c) {
       c.g.draw(c.me, 1);
