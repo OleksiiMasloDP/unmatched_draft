@@ -33,7 +33,7 @@
       @click="emit('take', id)"
     >
       <span>{{ label }}</span>
-      <span class="rgest-price">
+      <span v-if="price" class="rgest-price">
         −{{ price }}
         <RogueIcon name="heartPlus" metal="ruby" size="1.15em" />
       </span>
@@ -64,9 +64,11 @@ const art = computed(
 const kind = computed(() => gestures[props.id].kind);
 const label = computed(() =>
   t(
-    { open: "oracleTake", empty: "oracleEmpty", weak: "oracleWeak" }[
-      props.state
-    ],
+    {
+      open: props.price ? "oracleTake" : "oracleFree",
+      empty: "oracleEmpty",
+      weak: "oracleWeak",
+    }[props.state],
   ),
 );
 </script>

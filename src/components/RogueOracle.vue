@@ -4,7 +4,7 @@
       <div
         class="rorc-stage"
         :class="{
-          'is-many': oracle.offers.length > 3,
+          'is-many': oracle.offers.length > 4,
           'is-mapped': mapOpen,
         }"
       >
@@ -13,7 +13,7 @@
         </figure>
         <header class="rorc-talk">
           <h2>{{ t("oracleTitle") }}</h2>
-          <p>{{ speech }}</p>
+          <p>{{ t("oracleGreeting") }}</p>
           <span class="rorc-health">
             <RogueIcon name="heartPlus" metal="ruby" size="1.3em" />
             {{ run.hp }} / {{ run.maxHp }}
@@ -31,17 +31,10 @@
             class="rogue-anim"
             :state="gestureState(id)"
             :compact="mapOpen"
-            :price="GESTURE_HP"
+            :price="gesturePrice(id)"
             @take="chooseGesture"
           />
         </div>
-        <button
-          type="button"
-          class="btn btn-outline-light rorc-leave"
-          @click="leave"
-        >
-          {{ t("oracleLeave") }}
-        </button>
       </div>
     </template>
 
@@ -121,7 +114,7 @@ import { useDraftState } from "../composables/useDraftState";
 import { useRogue } from "../composables/useRogue";
 import { getHero } from "../gameDecks";
 import { getMap } from "../gameMaps.js";
-import { gestures, GESTURE_HP } from "../rogue/oracle.js";
+import { gestures, gesturePrice } from "../rogue/oracle.js";
 import PackCard from "./PackCard.vue";
 import RogueGesture from "./RogueGesture.vue";
 import RogueIcon from "./RogueIcon.vue";
@@ -147,7 +140,6 @@ const {
   swapForeseen,
   giveCard,
   takeGift,
-  leave,
 } = useRogue();
 
 const url = (path) => `${import.meta.env.BASE_URL}${path}`;
@@ -163,31 +155,6 @@ const mapProps = computed(() => ({
 }));
 const oracle = computed(() => run.oracle);
 const mode = computed(() => gestures[oracle.value.active]?.mode);
-
-const speech = computed(() => t("oracleGreeting").replace("{n}", GESTURE_HP));
-
-const prompt = computed(() => {
-  const { active, first, given, swapped } = oracle.value;
-  if (active === "cross" && first) return t("oracle_cross_second");
-  if (active === "sacrifice" && given) return t("oracle_sacrifice_take");
-  if (active === "foe" && swapped) return t("oracle_foe_done");
-  return t(`oracle_${active}_pick`);
-});
-
-const canCancel = computed(() => !oracle.value.paid);
-
-const foes = computed(() =>
-  run.foreseen.map((foe) => {
-    const hero = getHero(foe.heroId);
-    const map = getMap(foe.mapId);
-    return {
-      name: hero.name,
-      image: url(hero.image),
-      mapName: map.name,
-      mapImage: url(map.image),
-    };
-  }),
-);
 
 const cards = computed(() =>
   (oracle.value.given ? oracle.value.options : run.deck)
@@ -205,7 +172,7 @@ function pickCard(id) {
 .rorc-stage {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(260px, 34%) minmax(0, 1fr);
+  grid-template-columns: minmax(240px, 27%) minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   column-gap: 26px;
   row-gap: 18px;
@@ -323,16 +290,8 @@ function pickCard(id) {
 .rorc-gestures {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-}
-
-.rorc-leave {
-  position: relative;
-  justify-self: start;
-  min-width: 150px;
-  min-height: 44px;
-  font-weight: 800;
 }
 
 .rorc-bar {
@@ -469,6 +428,13 @@ function pickCard(id) {
   }
 }
 
+@media (max-width: 960px) {
+  .rorc-gestures,
+  .rorc-stage.is-mapped .rorc-gestures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
   .rorc-stage.is-mapped {
     padding: 14px 12px 16px;
@@ -491,12 +457,9 @@ function pickCard(id) {
     margin: 0 -12px -60px;
   }
 
-  .rorc-gestures {
+  .rorc-gestures,
+  .rorc-stage.is-mapped .rorc-gestures {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rorc-leave {
-    justify-self: stretch;
   }
 
   .rorc-cards {

@@ -17,7 +17,7 @@
       </div>
       <div class="rfx-name">
         <b>{{ t("oracle_" + fx.id) }}</b>
-        <span>
+        <span v-if="fx.price">
           −{{ fx.price }}
           <RogueIcon name="heartPlus" metal="ruby" size="1.2em" />
         </span>

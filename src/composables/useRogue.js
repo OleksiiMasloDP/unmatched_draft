@@ -36,7 +36,6 @@ import {
   FLAME_HP,
   FLAME_STEPS,
   FORESEEN_COUNT,
-  GESTURE_HP,
   LIFE_FIGHTS,
   VOID_HP,
   SACRIFICE_CHOICES,
@@ -55,6 +54,7 @@ import {
   cutTargets,
   elitesNear,
   ensureOracle,
+  gesturePrice,
   gestures,
   hiddenAhead,
   nextFights,
@@ -637,24 +637,17 @@ export function useRogue() {
 
   const gestureFits = (id) => gestureChecks[id]();
 
+  function pickWeighted(ids) {
+    const weightOf = (id) => gestures[id].weight || 1;
+    let roll = Math.random() * ids.reduce((sum, id) => sum + weightOf(id), 0);
+    return ids.filter((id) => (roll -= weightOf(id)) < 0).slice(0, 1);
+  }
+
   function openOracle() {
     const ids = Object.keys(gestures).filter(gestureFits);
-    const ofKind = (...kinds) =>
-      pickMany(
-        ids.filter(
-          (id) =>
-            kinds.includes(gestures[id].kind) &&
-            Math.random() < (gestures[id].weight || 1),
-        ),
-        1,
-      );
-    const offers = [
-      ...ofKind("path"),
-      ...ofKind("vision"),
-      ...ofKind("prophecy", "deal"),
-    ];
-    const rest = ids.filter((id) => !offers.includes(id));
-    offers.push(...pickMany(rest, 3 - offers.length));
+    const offers = ["path", "vision", "prophecy", "deal"].flatMap((kind) =>
+      pickWeighted(ids.filter((id) => gestures[id].kind === kind)),
+    );
     run.oracle = {
       offers,
       paid: false,
@@ -668,12 +661,12 @@ export function useRogue() {
 
   function gestureState(id) {
     if (!gestureFits(id)) return "empty";
-    if (run.hp <= GESTURE_HP) return "weak";
+    if (run.hp <= gesturePrice(id)) return "weak";
     return "open";
   }
 
   function payGesture() {
-    run.hp -= GESTURE_HP;
+    run.hp -= gesturePrice(run.oracle.active);
     run.oracle.paid = true;
   }
 
@@ -681,7 +674,7 @@ export function useRogue() {
     mapFx.value = {
       id: run.oracle.active,
       from: run.node,
-      price: GESTURE_HP,
+      price: gesturePrice(run.oracle.active),
       before: null,
       ids: [],
       ...effect,
@@ -1224,8 +1217,7 @@ export function useRogue() {
   }
 
   function leave() {
-    if (run.phase === "oracle" && run.oracle.active) return;
-    if (["shop", "event", "rest", "oracle"].includes(run.phase)) finishNode();
+    if (["shop", "event", "rest"].includes(run.phase)) finishNode();
   }
 
   function abandon() {

@@ -1,4 +1,4 @@
-export const GESTURE_HP = 3;
+const KIND_PRICES = { path: 0, vision: 1, prophecy: 2, deal: 3 };
 export const TEARS_LOSS = 5;
 export const TEARS_CHOICES = 5;
 export const TEARS_GOLD = 25;
@@ -32,6 +32,8 @@ export const gestures = {
   life: { kind: "deal", mode: "instant" },
   void: { kind: "deal", mode: "instant", weight: 0.35 },
 };
+
+export const gesturePrice = (id) => KIND_PRICES[gestures[id].kind];
 
 const lastRow = (map) => map.length - 2;
 
