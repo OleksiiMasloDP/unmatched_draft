@@ -60,10 +60,10 @@ export const DEFAULT_WEIGHTS = {
   guardMin: 1,
   rounds: 1,
   archetypes: false,
-  tempoAct: 0,
-  tempoMove: 0,
-  tempoCover: 0,
-  tempoTrap: 0,
+  tempoAct: 2,
+  tempoMove: 1,
+  tempoCover: 2,
+  tempoTrap: 4,
 };
 
 const ACTION_PICKS = [
