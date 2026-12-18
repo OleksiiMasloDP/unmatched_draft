@@ -6,12 +6,9 @@
       </clipPath>
       <clipPath :id="uid + '-front'">
         <circle :cx="head.x" :cy="head.y" :r="disc - 3" />
-        <rect
-          :x="side > 0 ? -400 : 0"
-          y="-400"
-          width="400"
-          :height="400 + radius * 0.25"
-          :transform="`translate(${head.x} ${head.y}) rotate(${spin})`"
+        <path
+          :transform="body"
+          d="M0 0H948V1008H760L600 720L500 640L330 520L240 560L0 560Z"
         />
       </clipPath>
     </defs>
@@ -71,7 +68,9 @@ const props = defineProps({
 
 const SLICES = 30;
 const STRIP = 1152;
-const RUMP = 24;
+const RUMP = 36;
+const JOINT = { x: 655, y: 580, turn: 50 };
+const CENTER = { x: 400, y: 420 };
 const base = import.meta.env.BASE_URL;
 const uid = "rex" + useId().replace(/[^\w-]/g, "");
 const art = (name) => `${base}images/tokens/${name}.webp`;
@@ -81,11 +80,11 @@ const dy = computed(() => (props.tail ? props.tail.y - props.head.y : 0));
 const span = computed(() => Math.hypot(dx.value, dy.value) || 1);
 const grow = computed(() =>
   props.tail
-    ? Math.min(1.4, Math.max(0.92, span.value / (props.radius * 2.8)))
+    ? Math.min(1.4, Math.max(0.82, span.value / (props.radius * 2.8)))
     : 1,
 );
 const disc = computed(() => (props.radius - 8) * grow.value);
-const scale = computed(() => (props.radius / 62) * 0.225 * grow.value);
+const scale = computed(() => (props.radius / 62) * 0.215 * grow.value);
 const side = computed(() => (dx.value < 0 ? -1 : 1));
 
 const spin = computed(() => {
@@ -97,23 +96,39 @@ const spin = computed(() => {
 
 const body = computed(
   () =>
-    `translate(${props.head.x} ${props.head.y}) rotate(${spin.value}) scale(${scale.value * side.value} ${scale.value}) translate(-265 -350)`,
+    `translate(${props.head.x} ${props.head.y}) rotate(${spin.value}) scale(${scale.value * side.value} ${scale.value}) translate(${-CENTER.x} ${-CENTER.y})`,
 );
 
 const curve = computed(() => {
   const { head, radius } = props;
   const ux = dx.value / span.value;
   const uy = dy.value / span.value;
-  const at = (forth, up) => ({
-    x: head.x + ux * forth + uy * side.value * up,
-    y: head.y + uy * forth - ux * side.value * up,
+  const tilt = (spin.value * Math.PI) / 180;
+  const turned = (x, y) => ({
+    x: Math.cos(tilt) * x * side.value - Math.sin(tilt) * y,
+    y: Math.sin(tilt) * x * side.value + Math.cos(tilt) * y,
   });
+  const root = turned(
+    (JOINT.x - CENTER.x) * scale.value,
+    (JOINT.y - CENTER.y) * scale.value,
+  );
+  const start = { x: head.x + root.x, y: head.y + root.y };
   const reach = Math.min(span.value, radius * 5) + radius * 0.3;
+  const end = {
+    x: head.x + ux * reach + uy * side.value * radius * 0.1,
+    y: head.y + uy * reach - ux * side.value * radius * 0.1,
+  };
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  const angle = (JOINT.turn * Math.PI) / 180;
+  const lead = turned(Math.cos(angle), Math.sin(angle));
   return [
-    at(0, 0),
-    at(reach * 0.25, reach * -0.055),
-    at(reach * 0.88, reach * -0.2 - 6),
-    at(reach, -6),
+    start,
+    { x: start.x + lead.x * length * 0.3, y: start.y + lead.y * length * 0.3 },
+    {
+      x: end.x - ux * length * 0.3 - uy * side.value * length * 0.16,
+      y: end.y - uy * length * 0.3 + ux * side.value * length * 0.16,
+    },
+    end,
   ];
 });
 
@@ -148,7 +163,7 @@ const cuts = computed(() => {
       y: dense[i - 1].y + (dense[i].y - dense[i - 1].y) * t,
     };
   };
-  const thick = scale.value * 1.25;
+  const thick = scale.value * 1.1;
   const step = STRIP / SLICES;
   const stretch = total / STRIP;
   return Array.from({ length: SLICES }, (_, i) => {
