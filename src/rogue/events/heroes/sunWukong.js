@@ -14,8 +14,8 @@ export const sunWukongEvents = [
     ),
     choices: [
       {
-        icon: "heartPlus",
-        label: both("Stand in the falling embers", "Стати під жар"),
+        icon: "sun",
+        label: both("Stand in the falling embers", "Стати під падаючі жарини"),
         outcomes: [
           out(
             3,
@@ -45,7 +45,7 @@ export const sunWukongEvents = [
             2,
             "The rider jumps down and teaches you some manners.",
             "Вершник зістрибує й навчає тебе манер.",
-            { health: -7 },
+            { health: -5 },
           ),
         ],
       },
@@ -161,7 +161,7 @@ export const sunWukongEvents = [
             2,
             "The sleeper wakes up and knocks you down with the staff.",
             "Сплячий прокидається й збиває тебе палицею.",
-            { health: -6 },
+            { health: -4 },
           ),
         ],
       },
@@ -194,7 +194,7 @@ export const sunWukongEvents = [
             3,
             "It takes a whole day, but you are well rested.",
             "Минає цілий день, зате ти добре відпочив.",
-            { health: 7 },
+            { first: "p1" },
           ),
           out(
             2,

@@ -14,7 +14,7 @@ export const waywardEvents = [
     ),
     choices: [
       {
-        icon: "heartPlus",
+        icon: "uncertainty",
         label: both("Drink from the cauldron", "Випити з казана"),
         outcomes: [
           out(
@@ -67,7 +67,7 @@ export const waywardEvents = [
             2,
             "Three witches, one curse each.",
             "Три відьми, по одному прокляттю від кожної.",
-            { health: -8 },
+            { foe: 1 },
           ),
         ],
       },
@@ -117,7 +117,7 @@ export const waywardEvents = [
             2,
             "The cat decides you are prey.",
             "Кіт вирішує, що ти здобич.",
-            { health: -6 },
+            { health: -4 },
           ),
         ],
       },
@@ -167,7 +167,7 @@ export const waywardEvents = [
             2,
             "The last name it croaks is yours.",
             "Останнє ім'я, яке він каркає, — твоє.",
-            { health: -6 },
+            { foe: 1 },
           ),
         ],
       },
@@ -185,13 +185,13 @@ export const waywardEvents = [
             2,
             "The whole flock comes back for revenge.",
             "Уся зграя повертається помститися.",
-            { health: -7 },
+            { health: -5 },
           ),
         ],
       },
       {
-        icon: "bread",
-        label: both("Feed it", "Нагодувати його"),
+        icon: "openBook",
+        label: both("Tell it your name", "Назвати йому своє ім'я"),
         outcomes: [
           out(
             3,
@@ -201,9 +201,9 @@ export const waywardEvents = [
           ),
           out(
             2,
-            "It eats everything and asks for more.",
-            "Він з'їдає все й просить ще.",
-            { health: -3, gold: -10 },
+            "It repeats your name all night to everyone who will listen.",
+            "Він усю ніч повторює твоє ім'я кожному, хто слухає.",
+            { foe: 1 },
           ),
         ],
       },

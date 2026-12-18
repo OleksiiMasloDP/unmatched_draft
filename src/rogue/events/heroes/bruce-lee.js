@@ -37,14 +37,14 @@ export const bruce_leeEvents = [
         outcomes: [
           out(
             3,
-            "Be like water, he says. Somehow, your wounds hurt less after that.",
-            "Будь як вода, каже він. Чомусь після цього рани болять менше.",
-            { health: 6 },
+            "Be like water, he says. One of your hard moves gives way to a soft one.",
+            "Будь як вода, каже він. Один із твоїх жорстких прийомів поступається м'якому.",
+            { lose: true, card: "own" },
           ),
           out(
             2,
-            "You do not fully understand, but you rethink one of your habits.",
-            "Ти не все розумієш, але переосмислюєш одну зі своїх звичок.",
+            "You do not fully understand, but you rethink one of your moves.",
+            "Ти не все розумієш, але переосмислюєш один зі своїх прийомів.",
             { card: "own" },
           ),
         ],
@@ -55,8 +55,8 @@ export const bruce_leeEvents = [
         remove: true,
         gold: 0,
         text: both(
-          "Discard what is useless, he says. You leave one old habit on the mat.",
-          "Відкинь непотрібне, каже він. Ти залишаєш одну стару звичку на маті.",
+          "Discard what is useless, he says. You leave one old move on the mat.",
+          "Відкинь непотрібне, каже він. Ти залишаєш один старий прийом на маті.",
         ),
       },
     ],

@@ -14,8 +14,11 @@ export const oda_nobunagaEvents = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Drink the tea", "Випити чаю"),
+        icon: "hourglass",
+        label: both(
+          "Accept the cup with both hands",
+          "Прийняти чашку обома руками",
+        ),
         outcomes: [
           out(
             3,
@@ -27,7 +30,7 @@ export const oda_nobunagaEvents = [
             1,
             "The tea is bitter. So is his silence. You leave steadier than you came.",
             "Чай гіркий. Мовчання теж. Ти йдеш твердішим, ніж прийшов.",
-            { health: 3 },
+            { first: "p1" },
           ),
         ],
       },
@@ -106,7 +109,7 @@ export const oda_nobunagaEvents = [
             2,
             "One volley kicks up the mud at your feet. You decide to withdraw.",
             "Один залп здіймає багнюку біля твоїх ніг. Ти вирішуєш відступити.",
-            { health: -3 },
+            { first: "p2" },
           ),
         ],
       },
@@ -202,9 +205,9 @@ export const oda_nobunagaEvents = [
         outcomes: [
           out(
             2,
-            "A bucket chain, a lot of shouting, and finally some respect from the watcher.",
-            "Ланцюжок відер, багато крику й нарешті трохи поваги від воїна.",
-            { health: 3 },
+            "A bucket chain, a lot of shouting, and finally some respect. The watcher tells you who passed through before you.",
+            "Ланцюг із відер, багато крику й нарешті трохи поваги. Спостерігач каже, хто пройшов тут перед тобою.",
+            { foe: -1 },
           ),
           out(
             2,

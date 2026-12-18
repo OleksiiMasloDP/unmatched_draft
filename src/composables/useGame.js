@@ -7660,6 +7660,12 @@ function startRogueBattle(deckA, deckB, options) {
       kid.maxHp = kid.hp;
     }
     if (seat === "p1" && options.heroHp) {
+      if (options.heroMaxHp) {
+        const size = hero(seat)?.team ? 1 + state.sidekicks.length : 1;
+        state.maxHp = Math.max(1, Math.ceil(options.heroMaxHp / size));
+        if (size > 1)
+          for (const kid of state.sidekicks) kid.maxHp = state.maxHp;
+      }
       if (hero(seat)?.team) {
         const members = [state, ...state.sidekicks];
         const each = Math.max(

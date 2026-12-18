@@ -74,7 +74,7 @@ export const bloodyMaryEvents = [
             { card: "ally" },
           ),
           out(2, "The lights go out one last time.", "Світло гасне востаннє.", {
-            health: -7,
+            maxHp: -2,
           }),
         ],
       },
@@ -86,7 +86,7 @@ export const bloodyMaryEvents = [
             3,
             "You hold your candle steady until dawn. She never reaches you, and you rest.",
             "Ти тримаєш свічку до світанку. Вона так і не дістається до тебе, і ти відпочиваєш.",
-            { health: 4 },
+            { first: "p1" },
           ),
           out(
             2,
@@ -142,7 +142,7 @@ export const bloodyMaryEvents = [
             2,
             "The silence never comes. You leave shaken.",
             "Тиша так і не настає. Ти йдеш приголомшений.",
-            { health: -3 },
+            { lose: true },
           ),
         ],
       },

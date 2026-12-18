@@ -32,15 +32,15 @@ export const aliceEvents = [
         ],
       },
       {
-        icon: "twoCoins",
-        label: both("Pay for a cup of tea", "Заплатити за чашку чаю"),
+        icon: "hourglass",
+        label: both("Buy an empty cup", "Купити порожню чашку"),
         cost: 15,
         outcomes: [
           out(
             3,
-            "It is the best tea you have ever tasted. Your wounds feel like someone else's problem.",
-            "Це найсмачніший чай у твоєму житті. Рани тепер здаються чужою проблемою.",
-            { health: 5 },
+            "Inside it is always six o'clock. Wherever you go next, you will be a little early.",
+            "Усередині завжди шоста година. Куди б ти не йшов далі, ти будеш трохи зарано.",
+            { first: "p1" },
           ),
           out(
             2,
@@ -105,7 +105,7 @@ export const aliceEvents = [
             2,
             "The other side is quiet and cool. You rest there for what feels like a minute and was a whole night.",
             "По той бік тихо й прохолодно. Ти відпочиваєш там, як тобі здається, хвилину, а минула ціла ніч.",
-            { health: 4 },
+            { first: "p1" },
           ),
         ],
       },
@@ -124,9 +124,9 @@ export const aliceEvents = [
           ),
           out(
             2,
-            "It tells you that you are the reflection. You decide to think about this later, and feel oddly refreshed.",
-            "Воно каже, що це ти відображення. Ти вирішуєш подумати над цим пізніше й дивно бадьорішаєш.",
-            { health: 2 },
+            "It tells you that you are the reflection. Since then one of your moves goes the other way round.",
+            "Воно каже, що відображення тут ти. Відтоді один із твоїх прийомів виходить навпаки.",
+            { lose: true, card: "any" },
           ),
         ],
       },
@@ -144,7 +144,7 @@ export const aliceEvents = [
             3,
             "A thousand shards all look at you at once. You decide never to do that again.",
             "Тисяча уламків одночасно дивиться на тебе. Ти вирішуєш більше так не робити.",
-            { health: -3 },
+            { foe: 1 },
           ),
         ],
       },
@@ -202,10 +202,10 @@ export const aliceEvents = [
         ],
       },
       {
-        icon: "bread",
+        icon: "twoCoins",
         label: both(
-          "Offer the creature a snack",
-          "Запропонувати створінню перекусити",
+          "Roll a coin toward the creature",
+          "Покотити монету до істоти",
         ),
         cost: 10,
         outcomes: [
@@ -217,8 +217,8 @@ export const aliceEvents = [
           ),
           out(
             3,
-            "It eats the snack and your hand briefly. You keep the hand, but not all of the peace of mind.",
-            "Воно з'їдає перекус і ненадовго твою руку. Руку ти зберігаєш, а от спокій не весь.",
+            "It swallows the coin and, briefly, your hand. You keep the hand, but not all of your peace of mind.",
+            "Вона ковтає монету й ненадовго твою руку. Рука лишається при тобі, а от спокій не весь.",
             { health: -2 },
           ),
         ],

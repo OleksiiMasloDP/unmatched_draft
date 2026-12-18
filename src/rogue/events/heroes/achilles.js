@@ -27,24 +27,27 @@ export const achillesEvents = [
             2,
             "Your arm will remember this for a week.",
             "Твоя рука пам'ятатиме це ще тиждень.",
-            { health: -4 },
+            { first: "p2" },
           ),
         ],
       },
       {
-        icon: "bread",
-        label: both("Share their meal", "Розділити з ними трапезу"),
+        icon: "rollingDices",
+        label: both(
+          "Sit down at their dice game",
+          "Підсісти до їхньої гри в кості",
+        ),
         outcomes: [
           out(
             3,
-            "Roasted meat, strong wine and old war stories. You sleep well.",
-            "Смажене м'ясо, міцне вино й старі воєнні історії. Ти добре висипаєшся.",
-            { health: 6 },
+            "Between throws they argue about how to break a shield wall. You listen.",
+            "Між кидками вони сперечаються, як проломити стіну щитів. Ти слухаєш.",
+            { foe: -1 },
           ),
           out(
             2,
-            "They drink you under the table and win your purse at dice.",
-            "Вони тебе перепивають і виграють твій гаманець у кості.",
+            "They have played together since childhood. Your purse never had a chance.",
+            "Вони грають разом із дитинства. Твій гаманець не мав жодного шансу.",
             { gold: -15 },
           ),
         ],
@@ -78,7 +81,7 @@ export const achillesEvents = [
             2,
             "Nothing happens, but the walk ahead is easy and you rest well.",
             "Нічого не стається, зате дорога легка, і ти добре відпочиваєш.",
-            { health: 4 },
+            { first: "p1" },
           ),
         ],
       },
@@ -136,7 +139,7 @@ export const achillesEvents = [
     ),
     choices: [
       {
-        icon: "firstAidKit",
+        icon: "bowArrow",
         label: both("Pull the arrow out", "Витягти стрілу"),
         outcomes: [
           out(

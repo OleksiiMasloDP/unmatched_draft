@@ -109,8 +109,8 @@ export const spikeEvents = [
         remove: true,
         gold: 0,
         text: both(
-          "She plucks one bad habit from your mind like a flower and wanders off humming.",
-          "Вона зриває з твоєї голови одну погану звичку, мов квітку, і йде, наспівуючи.",
+          "She plucks one move from your mind like a flower and wanders off humming.",
+          "Вона зриває з твоєї голови один прийом, мов квітку, і йде, наспівуючи.",
         ),
       },
       {
@@ -119,9 +119,9 @@ export const spikeEvents = [
         outcomes: [
           out(
             3,
-            "Her strange waltz is oddly calming. Your wounds stop aching.",
-            "Її дивний вальс якось заспокоює. Рани перестають нити.",
-            { health: 6 },
+            "She leads in this strange waltz. Afterwards your feet do one thing differently.",
+            "У цьому дивному вальсі веде вона. Після нього твої ноги дещо роблять інакше.",
+            { lose: true, card: "any" },
           ),
           out(
             2,
@@ -171,7 +171,7 @@ export const spikeEvents = [
             3,
             "Nobody notices you. You rest until the street goes quiet.",
             "Ніхто тебе не помічає. Ти відпочиваєш, доки вулиця не стихає.",
-            { health: 5 },
+            { first: "p1" },
           ),
           out(
             2,

@@ -64,19 +64,22 @@ export const luke_cageEvents = [
             1,
             'He shrugs. "Pay first, talk later." Then he talks, and his advice saves you a beating later.',
             "Він знизує плечима. «Спершу плати, потім говори». А потім говорить, і його порада згодом рятує тебе від побоїв.",
-            { health: 4 },
+            { foe: -1 },
           ),
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Patch him up anyway", "Все одно перев'язати його"),
+        icon: "shakingHands",
+        label: both(
+          "Offer him a bandage anyway",
+          "Усе одно запропонувати йому бинт",
+        ),
         outcomes: [
           out(
             1,
             "There is nothing to patch. He thanks you for the thought and offers a lift to the next town.",
             "Перев'язувати нічого. Він дякує за турботу й підвозить до наступного міста.",
-            { health: 4 },
+            { first: "p1" },
           ),
         ],
       },
@@ -102,7 +105,7 @@ export const luke_cageEvents = [
             3,
             "After a long wait you get a trim and the best gossip on the block.",
             "Після довгого очікування ти отримуєш стрижку й найкращі плітки кварталу.",
-            { health: 3 },
+            { foe: -1 },
           ),
           out(
             1,
@@ -186,9 +189,9 @@ export const luke_cageEvents = [
         outcomes: [
           out(
             2,
-            "The shopkeeper is grateful, and the neighbourhood remembers. A friend returns the favour later.",
-            "Крамар вдячний, а квартал пам'ятає. Друг повертає послугу пізніше.",
-            { card: "ally" },
+            "The shopkeeper has nothing to pay with, so he tells the whole street whose friend you are.",
+            "Крамареві нічим платити, тож він розповідає всій вулиці, чий ти друг.",
+            { foe: -1 },
           ),
           out(
             2,
@@ -204,9 +207,9 @@ export const luke_cageEvents = [
         outcomes: [
           out(
             2,
-            "The shopkeeper sighs and offers you a drink for the road.",
-            "Крамар зітхає й пропонує напій на дорогу.",
-            { health: 1 },
+            "The shopkeeper only sighs. You keep hearing that sigh all the next day.",
+            "Крамар лише зітхає. Це зітхання ти чуєш увесь наступний день.",
+            { first: "p2" },
           ),
           out(
             2,

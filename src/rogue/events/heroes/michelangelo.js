@@ -14,20 +14,20 @@ export const michelangeloEvents = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Dig in right now", "Одразу взятися за піцу"),
+        icon: "uncertainty",
+        label: both("Open the box", "Відкрити коробку"),
         outcomes: [
           out(
             3,
-            "It is the best slice of your life. You feel ready for anything, and the voice below tosses up a quick tip as a bonus.",
-            "Це найкращий шматок у твоєму житті. Ти почуваєшся готовим до всього, а голос знизу гукає ще й швидку пораду на додачу.",
-            { health: 4, card: "ally" },
+            "Still warm, with a note: do not share. The voice below tosses up a quick tip as a bonus.",
+            "Ще тепла, із запискою: ні з ким не ділитися. Голос знизу докидає швидку пораду.",
+            { card: "ally" },
           ),
           out(
             2,
-            "You are far too enthusiastic. There is cheese on your armor for the rest of the journey.",
-            "Ти надто завзятий. Решту подорожі на твоїх латах лишається сир.",
-            { health: 2 },
+            "The lid was glued down on purpose. Somebody below is laughing, and the cheese stays on your armor for the rest of the journey.",
+            "Кришку приклеїли навмисно. Унизу хтось регоче, а сир лишається на обладунках до кінця подорожі.",
+            { first: "p2" },
           ),
         ],
       },
@@ -62,9 +62,9 @@ export const michelangeloEvents = [
           ),
           out(
             2,
-            "The box turns out to hold only the box. It is delicious cardboard, apparently, and you do feel fuller.",
-            "У коробці виявляється лише коробка. Це смачний картон, схоже, і ти справді почуваєшся ситішим.",
-            { health: 3 },
+            "The box turns out to hold only the box. You spend an hour looking for the catch.",
+            "У коробці виявляється лише коробка. Ти годину шукаєш підступ.",
+            { first: "p2" },
           ),
         ],
       },
@@ -103,15 +103,15 @@ export const michelangeloEvents = [
       {
         icon: "robberHand",
         label: both(
-          "Borrow a pizza slice from the table",
-          "Позичити шматок піци зі столу",
+          "Take something from the table while nobody looks",
+          "Узяти щось зі столу, поки ніхто не бачить",
         ),
         outcomes: [
           out(
             3,
-            "Nobody saw you. The slice was still warm. Nobody saw you.",
-            "Ніхто тебе не бачив. Шматок був ще теплий. Ніхто тебе не бачив.",
-            { health: 3, gold: 20 },
+            "Nobody saw you. It was a coin jar. Nobody saw you.",
+            "Ніхто тебе не бачив. Це була банка з монетами. Ніхто тебе не бачив.",
+            { gold: 30 },
           ),
           out(
             2,
@@ -122,10 +122,10 @@ export const michelangeloEvents = [
         ],
       },
       {
-        icon: "shakingHands",
+        icon: "torch",
         label: both(
-          "Trade stories over a snack",
-          "Обмінятися історіями за перекусом",
+          "Trade stories by the tunnel lamp",
+          "Обмінятися історіями біля лампи в тунелі",
         ),
         cost: 10,
         outcomes: [

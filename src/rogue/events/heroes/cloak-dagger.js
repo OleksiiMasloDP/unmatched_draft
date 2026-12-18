@@ -50,16 +50,16 @@ export const cloak_daggerEvents = [
         ],
       },
       {
-        icon: "monkFace",
+        icon: "ghost",
         label: both(
-          "Feed the darkness a bad habit",
-          "Віддати темряві погану звичку",
+          "Let the darkness touch you",
+          "Дозволити темряві торкнутися тебе",
         ),
         remove: true,
         gold: 0,
         text: both(
-          "The darkness swallows it whole. You do not miss it at all.",
-          "Темрява ковтає її цілком. Ти зовсім за нею не сумуєш.",
+          "It takes one of your moves and swallows it whole. You do not miss it at all.",
+          "Вона забирає один із твоїх прийомів і ковтає його цілком. Ти зовсім за ним не сумуєш.",
         ),
       },
     ],
@@ -77,8 +77,8 @@ export const cloak_daggerEvents = [
     ),
     choices: [
       {
-        icon: "firstAidKit",
-        label: both("Accept the healing", "Прийняти зцілення"),
+        icon: "sun",
+        label: both("Step into the light", "Ступити у світло"),
         outcomes: [
           out(
             3,
@@ -88,9 +88,9 @@ export const cloak_daggerEvents = [
           ),
           out(
             2,
-            "The light burns a little on the way out, but it leaves you stronger.",
-            "Світло трохи пече, коли виходить, але залишає тебе сильнішим.",
-            { health: 3, card: "own" },
+            "The light burns a little on the way out, but it shows you what you were doing wrong.",
+            "Світло трохи пече на виході, зате показує, що ти робив не так.",
+            { card: "own" },
           ),
         ],
       },
@@ -127,7 +127,7 @@ export const cloak_daggerEvents = [
             2,
             "You feel lighter in your purse and in your heart.",
             "Тобі стає легше і в гаманці, і на серці.",
-            { health: 5 },
+            { maxHp: 2 },
           ),
         ],
       },
@@ -195,7 +195,7 @@ export const cloak_daggerEvents = [
             2,
             "Nothing happens. You rest by the fire and feel better for it.",
             "Нічого не стається. Ти відпочиваєш біля вогню, і тобі стає краще.",
-            { health: 4 },
+            { first: "p1" },
           ),
         ],
       },

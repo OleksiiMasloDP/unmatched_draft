@@ -27,7 +27,7 @@ export const elektraEvents = [
             2,
             "The eye looks back much deeper than you wanted.",
             "Око дивиться у відповідь значно глибше, ніж ти хотів.",
-            { health: -5 },
+            { lose: true },
           ),
         ],
       },
@@ -45,7 +45,7 @@ export const elektraEvents = [
             2,
             "The whisper only repeats your fears.",
             "Шепіт лише повторює твої страхи.",
-            { health: -3 },
+            { first: "p2" },
           ),
         ],
       },
@@ -77,7 +77,7 @@ export const elektraEvents = [
             2,
             "The initiation is a fight to the first blood. Yours.",
             "Посвята виявляється бійкою до першої крові. Твоєї.",
-            { health: -6 },
+            { health: -4 },
           ),
         ],
       },
@@ -92,7 +92,7 @@ export const elektraEvents = [
             { gold: 45 },
           ),
           out(2, "The warrior was not alone.", "Воїн був не сам.", {
-            health: -7,
+            fight: "any",
           }),
         ],
       },
@@ -129,8 +129,8 @@ export const elektraEvents = [
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Ask about the ritual", "Розпитати про ритуал"),
+        icon: "candleFlame",
+        label: both("Ask about the ritual", "Спитати про ритуал"),
         outcomes: [
           out(
             3,

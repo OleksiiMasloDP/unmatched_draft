@@ -81,6 +81,7 @@ const emptyRun = () => ({
   best: 0,
   battleSave: null,
   seenEvents: [],
+  omen: { foe: 1, first: "" },
 });
 
 const teamSize = (heroId) => {
@@ -182,9 +183,10 @@ const hpScale = (node) =>
 
 const foeScale = (node) => {
   const kind = kindOf(node);
-  if (kind === "boss") return 1.15 + (run.level - 1) * 0.25;
-  if (kind === "elite") return hpScale(node) * 1.5;
-  return hpScale(node);
+  const omen = run.omen?.foe || 1;
+  if (kind === "boss") return (1.15 + (run.level - 1) * 0.25) * omen;
+  if (kind === "elite") return hpScale(node) * 1.5 * omen;
+  return hpScale(node) * omen;
 };
 
 const botLevelFor = (node) => {
@@ -242,14 +244,15 @@ function makePacks() {
   run.packs = packs;
 }
 
-function makeEnemy(node) {
-  const kind = kindOf(node);
+function makeEnemy(node, ambush = null) {
+  const kind = ambush ? "fight" : kindOf(node);
   const heroes = packDraftHeroes.filter((item) => item.id !== run.heroId);
   const bossId = levels[run.bossIdx || 0].boss;
   const hero =
     kind === "boss"
       ? getHero(bossId)
-      : heroes[Math.floor(Math.random() * heroes.length)];
+      : heroes.find((item) => item.id === ambush?.heroId) ||
+        heroes[Math.floor(Math.random() * heroes.length)];
   const pool = [...allCards, ...bossCards]
     .filter((card) => card.heroId === hero.id)
     .map((card) => card.id);
@@ -417,9 +420,10 @@ export function useRogue() {
         mapId: run.enemy.mapId,
         scale: 1,
         heroHp: run.hp,
+        heroMaxHp: run.maxHp,
         foeScale: foeScale(node),
         botLevel: botLevelFor(node),
-        first: Math.random() < 0.5 ? "p1" : "p2",
+        first: run.omen?.first || (Math.random() < 0.5 ? "p1" : "p2"),
       },
     );
     run.phase = "battle";
@@ -462,6 +466,7 @@ export function useRogue() {
         );
         const kind = run.enemy?.kind || "fight";
         run.wins += 1;
+        run.omen = { foe: 1, first: "" };
         run.gold += BATTLE_GOLD[kind] ?? BATTLE_GOLD.fight;
         if (kind === "boss") {
           endRun(true);
@@ -566,7 +571,9 @@ export function useRogue() {
 
   function removeCard(cardId) {
     const index = run.deck.indexOf(cardId);
-    if (index >= 0 && run.deck.length > MIN_DECK) run.deck.splice(index, 1);
+    if (index < 0 || run.deck.length <= MIN_DECK) return false;
+    run.deck.splice(index, 1);
+    return true;
   }
 
   function buy(index) {
@@ -664,6 +671,35 @@ export function useRogue() {
         run.event.gold += bonus;
       }
     }
+    if (outcome.maxHp) {
+      const size = teamSize(run.heroId);
+      const maxBefore = run.maxHp;
+      run.maxHp = Math.max(size, run.maxHp + outcome.maxHp * size);
+      const change = run.maxHp - maxBefore;
+      run.event.maxHp = change;
+      run.hp = Math.max(1, Math.min(run.maxHp, run.hp + Math.max(0, change)));
+    }
+    if (outcome.foe) {
+      const foe = (run.omen?.foe || 1) * (outcome.foe > 0 ? 1.15 : 0.85);
+      run.omen = {
+        ...run.omen,
+        foe: Math.max(0.7, Math.min(1.35, foe)),
+      };
+      run.event.foe = outcome.foe;
+    }
+    if (outcome.first) {
+      run.omen = { foe: 1, ...run.omen, first: outcome.first };
+      run.event.first = outcome.first;
+    }
+    if (outcome.fight) {
+      run.event.fight = {
+        heroId: outcome.fight === "host" ? run.event.hero : null,
+      };
+    }
+    if (outcome.lose) {
+      const [lost] = pickMany(run.deck, 1);
+      if (removeCard(lost)) run.event.removed = lost;
+    }
     if (outcome.card) {
       const card = eventCardFor(outcome.card);
       if (card) {
@@ -746,6 +782,13 @@ export function useRogue() {
   }
 
   function leave() {
+    if (run.phase === "event" && run.event?.fight) {
+      makeEnemy(nodeById(run.node), run.event.fight);
+      run.event = null;
+      run.phase = "encounter";
+      save();
+      return;
+    }
     if (["shop", "event", "rest"].includes(run.phase)) finishNode();
   }
 

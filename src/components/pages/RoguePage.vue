@@ -454,6 +454,7 @@
           :result-label="t('rogueEventResult')"
           :gold="run.event.step === 'result' ? run.event.gold : 0"
           :hp="run.event.step === 'result' ? run.event.hp || 0 : 0"
+          :signs="run.event.step === 'result' ? eventSigns : []"
           @choose="chooseEvent"
         />
         <template v-if="run.event.step === 'result'">
@@ -475,7 +476,7 @@
           </div>
           <div class="rogue-toolbar">
             <button class="btn btn-success" @click="leave">
-              {{ t("rogueLeave") }}
+              {{ t(run.event.fight ? "rogueEventToFight" : "rogueLeave") }}
             </button>
           </div>
         </template>
@@ -693,6 +694,42 @@ const eventChoices = computed(() =>
     tip: choiceTip(choice),
   })),
 );
+const eventSigns = computed(() => {
+  const { maxHp, foe, first, fight } = run.event || {};
+  const signs = [];
+  if (maxHp) {
+    signs.push({
+      icon: "heartPlus",
+      good: maxHp > 0,
+      text: t("rogueSignMaxHp").replace(
+        "{n}",
+        `${maxHp > 0 ? "+" : ""}${maxHp}`,
+      ),
+    });
+  }
+  if (foe) {
+    signs.push({
+      icon: "hornedSkull",
+      good: foe < 0,
+      text: t(foe < 0 ? "rogueSignFoeWeak" : "rogueSignFoeStrong"),
+    });
+  }
+  if (first) {
+    signs.push({
+      icon: "hourglass",
+      good: first === "p1",
+      text: t(first === "p1" ? "rogueSignFirst" : "rogueSignSecond"),
+    });
+  }
+  if (fight) {
+    signs.push({
+      icon: "crossedSwords",
+      good: false,
+      text: t("rogueSignFight"),
+    });
+  }
+  return signs;
+});
 const eventCards = computed(() => cardsOf(run.event?.cards || []));
 const eventPickList = computed(() => {
   const stepName = run.event?.step;

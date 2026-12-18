@@ -77,7 +77,7 @@ export const yennengaEvents = [
             2,
             "The cat decides you are the prey.",
             "Звір вирішує, що здобич — це ти.",
-            { health: -6 },
+            { health: -4 },
           ),
         ],
       },
@@ -87,9 +87,9 @@ export const yennengaEvents = [
         outcomes: [
           out(
             3,
-            "They return with plenty. You eat well and sleep under the stars.",
-            "Вони повертаються з багатою здобиччю. Ти добре їси й спиш під зорями.",
-            { health: 6 },
+            "They return at dawn and rub the ash of your fire into your skin. It is an honor, and it holds.",
+            "Вони повертаються на світанку й втирають попіл твого вогнища тобі в шкіру. Це честь, і вона тримається.",
+            { maxHp: 3 },
           ),
           out(
             2,
@@ -127,7 +127,7 @@ export const yennengaEvents = [
             2,
             "Whatever was on the far bank reaches your side first.",
             "Те, що було на протилежному березі, першим дістається до тебе.",
-            { health: -6 },
+            { fight: "any" },
           ),
         ],
       },

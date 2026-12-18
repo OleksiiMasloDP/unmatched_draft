@@ -39,7 +39,7 @@ export const beowulfEvents = [
             3,
             "He tells of a monster torn apart with bare hands. You feel braver just hearing it.",
             "Він розповідає про чудовисько, розірване голими руками. Від самої розповіді ти стаєш хоробрішим.",
-            { health: 5 },
+            { maxHp: 2 },
           ),
           out(
             2,
@@ -66,7 +66,7 @@ export const beowulfEvents = [
             2,
             "Your arm will recover. Probably.",
             "Твоя рука одужає. Мабуть.",
-            { health: -4 },
+            { first: "p2" },
           ),
         ],
       },
@@ -126,9 +126,9 @@ export const beowulfEvents = [
         outcomes: [
           out(
             3,
-            "The villagers feed you well for your work.",
-            "Селяни добре годують тебе за роботу.",
-            { health: 6 },
+            "A week of carrying logs, and your back no longer bends before anyone.",
+            "Тиждень із колодами на плечах, і твоя спина більше ні перед ким не гнеться.",
+            { maxHp: 3 },
           ),
           out(
             2,
@@ -188,7 +188,7 @@ export const beowulfEvents = [
             2,
             "The verse is mediocre, but it lifts your spirits.",
             "Рядок посередній, але піднімає тобі настрій.",
-            { health: 4 },
+            { first: "p1" },
           ),
         ],
       },

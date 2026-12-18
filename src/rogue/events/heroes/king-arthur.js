@@ -69,17 +69,23 @@ export const king_arthurEvents = [
         ],
       },
       {
-        icon: "firstAidKit",
+        icon: "hourglass",
         label: both(
-          "Rest in the shade of the blade",
-          "Відпочити в тіні клинка",
+          "Sit by the stone until sunset",
+          "Просидіти біля каменя до заходу сонця",
         ),
         outcomes: [
           out(
             3,
-            "The light off the steel is oddly warm. You wake stronger than you lay down.",
-            "Світло від сталі дивно тепле. Ти прокидаєшся міцнішим, ніж ліг.",
-            { health: 4 },
+            "In the blade's reflection you see your own stance from the side. You will never hold it that way again.",
+            "У відблиску клинка ти бачиш свою стійку збоку. Більше ти так не стоятимеш.",
+            { card: "own" },
+          ),
+          out(
+            1,
+            "Pilgrims take you for the keeper and leave you a few coins.",
+            "Паломники мають тебе за сторожа й лишають кілька монет.",
+            { gold: 20 },
           ),
         ],
       },
@@ -109,9 +115,9 @@ export const king_arthurEvents = [
           ),
           out(
             1,
-            "You sit in the wrong chair. The table goes quiet, then someone slides a plate your way.",
-            "Ти сідаєш не на те місце. Стіл замовкає, потім хтось підсуває тобі тарілку.",
-            { health: 2 },
+            "You sit in the wrong chair. In the silence that follows, you forget half of what you knew.",
+            "Ти сідаєш не на той стілець. У тиші, що настає, ти забуваєш половину того, що вмів.",
+            { lose: true },
           ),
         ],
       },
@@ -139,8 +145,8 @@ export const king_arthurEvents = [
         remove: true,
         gold: 20,
         text: both(
-          "You swear to leave an old, unworthy habit behind. The king nods and has the treasurer pay you for it.",
-          "Ти присягаєшся залишити старий негідний звичай. Король киває й велить скарбнику заплатити тобі.",
+          "You swear never to use an old, unworthy move again. The king nods and has the treasurer pay you for it.",
+          "Ти присягаєшся більше не вживати старого негідного прийому. Король киває й велить скарбнику заплатити тобі.",
         ),
       },
       {
@@ -149,9 +155,9 @@ export const king_arthurEvents = [
         outcomes: [
           out(
             2,
-            "A cook feeds you stew and asks no questions.",
-            "Кухар годує тебе юшкою й не ставить запитань.",
-            { health: 3 },
+            "The cooks know everything about everyone, including whoever is waiting for you.",
+            "Кухарі знають усе про всіх, зокрема й про того, хто на тебе чекає.",
+            { foe: -1 },
           ),
           out(
             2,
@@ -213,19 +219,19 @@ export const king_arthurEvents = [
         ],
       },
       {
-        icon: "waterDrop",
-        label: both("Drink from the pot", "Випити з казанка"),
+        icon: "pentacle",
+        label: both("Stir the pot three times", "Тричі помішати в казані"),
         outcomes: [
           out(
             3,
-            "It tastes of rain and iron. You feel mended.",
-            "Смак як у дощу із залізом. Ти почуваєшся зціленим.",
-            { health: 5 },
+            "It smells of rain and iron. The steam settles on your skin and stays there.",
+            "Пахне дощем і залізом. Пара осідає на шкірі й залишається там.",
+            { maxHp: 3 },
           ),
           out(
             1,
-            "It tastes of nothing. A little later, your purse feels lighter.",
-            "Смаку немає. Трохи згодом гаманець стає легшим.",
+            "Nothing happens. A little later your purse feels lighter.",
+            "Нічого не стається. Трохи згодом гаманець здається легшим.",
             { gold: -15 },
           ),
         ],

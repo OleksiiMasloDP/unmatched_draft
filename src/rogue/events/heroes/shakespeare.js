@@ -27,7 +27,7 @@ export const shakespeareEvents = [
             2,
             "The smoke horse throws you into the flames.",
             "Кінь із диму скидає тебе у вогонь.",
-            { health: -7 },
+            { health: -5 },
           ),
         ],
       },
@@ -50,10 +50,10 @@ export const shakespeareEvents = [
         ],
       },
       {
-        icon: "firstAidKit",
+        icon: "torch",
         label: both(
-          "Pull survivors from the castle",
-          "Витягати вцілілих із замку",
+          "Run into the burning castle",
+          "Забігти в охоплений полум'ям замок",
         ),
         outcomes: [
           out(
@@ -100,8 +100,8 @@ export const shakespeareEvents = [
         ],
       },
       {
-        icon: "heartPlus",
-        label: both("Answer her call", "Відгукнутися"),
+        icon: "shakingHands",
+        label: both("Answer her call", "Відповісти на її поклик"),
         outcomes: [
           out(
             3,
@@ -163,7 +163,7 @@ export const shakespeareEvents = [
             2,
             "The ink crawls up your arm and bites.",
             "Чорнило повзе твоєю рукою й кусає.",
-            { health: -6 },
+            { lose: true },
           ),
         ],
       },
@@ -175,7 +175,7 @@ export const shakespeareEvents = [
             3,
             "With the cursed pages gone, you sleep well for the first time in days.",
             "Коли прокляті аркуші згоріли, ти вперше за кілька днів добре спиш.",
-            { health: 7 },
+            { first: "p1" },
           ),
           out(
             2,

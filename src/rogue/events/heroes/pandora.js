@@ -45,7 +45,7 @@ export const pandoraEvents = [
             2,
             "The god finds your prayer funny. The lightning does not.",
             "Богові смішна твоя молитва. Блискавці — ні.",
-            { health: -5 },
+            { maxHp: -1 },
           ),
         ],
       },
@@ -101,14 +101,17 @@ export const pandoraEvents = [
         ],
       },
       {
-        icon: "bread",
-        label: both("Eat the offering", "З'їсти підношення"),
+        icon: "robberHand",
+        label: both(
+          "Take what lies on the altar",
+          "Узяти те, що лежить на вівтарі",
+        ),
         outcomes: [
           out(
             3,
-            "The fruit of the gods heals you completely.",
-            "Плоди богів зцілюють тебе.",
-            { health: 8 },
+            "Someone chuckles behind you. The fruit turns to bronze in your hands, and so does your skin, a little.",
+            "Позаду хтось тихо сміється. Плід у руках стає бронзовим, і твоя шкіра теж трохи.",
+            { maxHp: 4 },
           ),
           out(
             2,
@@ -164,7 +167,7 @@ export const pandoraEvents = [
             2,
             "The thread snaps back like a whip.",
             "Нитка відскакує, наче батіг.",
-            { health: -6 },
+            { maxHp: -2 },
           ),
         ],
       },
@@ -195,9 +198,9 @@ export const pandoraEvents = [
         outcomes: [
           out(
             3,
-            "Longer than you feared. Relief heals better than any potion.",
-            "Довше, ніж ти боявся. Полегшення лікує краще за будь-яке зілля.",
-            { health: 6 },
+            "Longer than you feared. Death now has to wait for you.",
+            "Більше, ніж ти боявся. Тепер смерті доведеться почекати.",
+            { maxHp: 3 },
           ),
           out(
             2,

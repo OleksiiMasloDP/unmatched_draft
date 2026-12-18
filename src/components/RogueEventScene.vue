@@ -34,6 +34,15 @@
           <RogueIcon name="heartPlus" metal="gold" size="1.1em" />
           {{ hp > 0 ? "+" : "" }}{{ hp }}
         </span>
+        <span
+          v-for="sign in signs"
+          :key="sign.text"
+          class="rev-gold"
+          :class="sign.good ? 'is-up' : 'is-down'"
+        >
+          <RogueIcon :name="sign.icon" metal="gold" size="1.1em" />
+          {{ sign.text }}
+        </span>
       </div>
       <ul v-if="choices.length" class="rev-choices">
         <li v-for="(choice, i) in choices" :key="i">
@@ -72,6 +81,7 @@ const props = defineProps({
   resultLabel: { type: String, default: "" },
   gold: { type: Number, default: 0 },
   hp: { type: Number, default: 0 },
+  signs: { type: Array, default: () => [] },
 });
 
 const artFailed = ref(false);
