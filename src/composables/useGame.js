@@ -5451,8 +5451,10 @@ function* useSchemeToken(me, fighter) {
         pl(me).deck = shuffle(pl(me).deck);
         log("logScheme", { player: me, card: card.name, cardId: card.id });
         removeToken(token);
+        schemeBack = false;
+        schemeDeck = false;
         yield* runEffect(me, card, "scheme", null);
-        pl(me).discard.push(card.id);
+        settleScheme(me, card);
         return;
       }
     }
@@ -5495,6 +5497,22 @@ function pizzaParty(me) {
   activeCard = hero(me).passive.name;
   draw(me, 1);
   activeCard = null;
+}
+
+function settleScheme(me, card) {
+  if (schemeBack) {
+    pl(me).hand.push(card.id);
+    log("logAddToHand", { player: me, card: card.name, cardId: card.id });
+  } else if (schemeDeck) shuffleIntoDeck(me, [card.id]);
+  else if (tuckInvention(me, card) || routeTrick(me, card)) {
+    schemeBack = false;
+  } else if (cardEffects[card.key]?.ongoing) {
+    discardOngoing(me);
+    pl(me).ongoing = card.id;
+    log("logOngoingStart", { player: me, card: card.name, cardId: card.id });
+  } else pl(me).discard.push(card.id);
+  schemeBack = false;
+  schemeDeck = false;
 }
 
 function* scheme(me) {
@@ -5553,22 +5571,7 @@ function* scheme(me) {
   schemeBack = false;
   schemeDeck = false;
   yield* runEffect(me, card, "scheme", null);
-  if (schemeBack) {
-    pl(me).hand.push(card.id);
-    log("logAddToHand", { player: me, card: card.name, cardId: card.id });
-  } else if (schemeDeck) {
-    schemeDeck = false;
-    shuffleIntoDeck(me, [card.id]);
-  } else if (tuckInvention(me, card)) {
-    schemeBack = false;
-  } else if (routeTrick(me, card)) {
-    schemeBack = false;
-  } else if (cardEffects[card.key]?.ongoing) {
-    discardOngoing(me);
-    pl(me).ongoing = card.id;
-    log("logOngoingStart", { player: me, card: card.name, cardId: card.id });
-  } else pl(me).discard.push(card.id);
-  schemeBack = false;
+  settleScheme(me, card);
   if (
     game.phase === "play" &&
     inventionOf(me, "smoke-bomb") &&
