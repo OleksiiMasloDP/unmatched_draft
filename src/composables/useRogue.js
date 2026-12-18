@@ -240,11 +240,18 @@ const depthOf = (node) => (node.row * 10) / (run.map.length - 2);
 const hpScale = (node) =>
   Math.min(1, 0.5 + 0.05 * depthOf(node)) + (run.level - 1) * 0.25 - 0.1;
 
+const bossScale = (omen) => {
+  const scale = (1.15 + (run.level - 1) * 0.25) * omen;
+  if (!run.bossCut) return scale;
+  const { hp } = getHero(levels[run.bossIdx || 0].boss);
+  const full = Math.ceil(hp * scale);
+  return (Math.min(full - 1, Math.ceil(full * BOSS_CUT)) - 0.5) / hp;
+};
+
 const foeScale = (node) => {
   const kind = kindOf(node);
   const omen = run.omen?.foe || 1;
-  const cut = run.bossCut ? BOSS_CUT : 1;
-  if (kind === "boss") return (1.15 + (run.level - 1) * 0.25) * omen * cut;
+  if (kind === "boss") return bossScale(omen);
   if (kind === "elite") return hpScale(node) * 1.5 * omen;
   return hpScale(node) * omen;
 };

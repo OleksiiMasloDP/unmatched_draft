@@ -99,7 +99,7 @@ export const rogueText = {
     oracle_chaos_text:
       "Shuffles every node ahead, except the last campfires and the boss. You get 40 gold.",
     oracle_boss: "Eye on the Boss",
-    oracle_boss_text: "The boss starts the final fight with 15% less health.",
+    oracle_boss_text: "The boss starts the final fight with 5% less health.",
     oracle_ashes: "Ashes",
     oracle_ashes_goal: "Do not visit a campfire within the next 4 nodes",
     oracle_ashes_reward: "+4 max health",
@@ -341,7 +341,7 @@ export const rogueText = {
     oracle_chaos_text:
       "Перемішує всі клітинки попереду, крім останніх багать і боса. Ви отримуєте 40 золота.",
     oracle_boss: "Око на боса",
-    oracle_boss_text: "Бос почне останній бій, маючи на 15% менше здоров'я.",
+    oracle_boss_text: "Бос почне останній бій, маючи на 5% менше здоров'я.",
     oracle_ashes: "Попіл",
     oracle_ashes_goal: "Не заходити до багаття в найближчих 4 клітинках",
     oracle_ashes_reward: "+4 до максимального здоров'я",
