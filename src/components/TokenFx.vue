@@ -1,0 +1,231 @@
+<template>
+  <canvas
+    ref="canvas"
+    class="token-fx"
+    :style="{ aspectRatio: `${map.width} / ${map.height}` }"
+    aria-hidden="true"
+  />
+</template>
+
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useDraftState } from "../composables/useDraftState";
+import { getHero } from "../gameDecks";
+import { TOKENS } from "../gameTokens";
+import { SCENES } from "../tokenFx/scenes.js";
+
+const props = defineProps({
+  map: { type: Object, required: true },
+  players: { type: Object, required: true },
+  event: { type: Object, default: null },
+  speed: { type: Number, default: 1 },
+});
+
+const { t } = useDraftState();
+const canvas = ref(null);
+const images = new Map();
+let frame = 0;
+let scene = null;
+let clock = 0;
+let last = 0;
+
+const load = (src) => {
+  if (!src) return null;
+  if (!images.has(src)) {
+    const image = new Image();
+    image.src = src;
+    images.set(src, image);
+  }
+  return images.get(src);
+};
+
+watch(
+  () => props.map.id,
+  (id) => {
+    for (const token of Object.values(TOKENS))
+      if (token.map === id && token.kind === "scheme") load(token.image);
+  },
+  { immediate: true },
+);
+
+const spot = (id) => props.map.spaces.find((space) => space.id === id);
+
+const unitOf = (owner, fighter, space) => {
+  const player = props.players[owner];
+  const hero = getHero(player?.heroId);
+  const kid =
+    fighter === "hero"
+      ? null
+      : player?.sidekicks?.find((item) => item.id === fighter);
+  const at = spot(space || (kid ? kid.space : player?.space));
+  if (!at) return null;
+  return {
+    owner,
+    x: at.x,
+    y: at.y,
+    r: fighter === "hero" ? 38 : kid?.small ? 20 : 30,
+    flies: !hero?.large || fighter !== "hero",
+    image: load(
+      fighter === "hero"
+        ? player?.skin || hero?.image
+        : kid?.image || hero?.sidekick?.image,
+    ),
+  };
+};
+
+const routeOf = (id) => {
+  const level = new Map([[id, 0]]);
+  const edges = [];
+  const queue = [id];
+  while (queue.length) {
+    const from = queue.shift();
+    for (const to of spot(from)?.links || []) {
+      if (level.has(to)) continue;
+      level.set(to, level.get(from) + 1);
+      edges.push({ from: spot(from), to: spot(to), level: level.get(from) });
+      queue.push(to);
+    }
+  }
+  return {
+    edges,
+    depth: Math.max(...level.values()),
+    stops: [...level].map(([space, far]) => ({
+      x: spot(space).x,
+      y: spot(space).y,
+      level: far,
+    })),
+  };
+};
+
+const zoneOf = (ids = []) => ({
+  spots: ids.map(spot).filter(Boolean),
+  links: ids.flatMap((id) =>
+    (spot(id)?.links || [])
+      .filter((to) => id < to && ids.includes(to))
+      .map((to) => [spot(id), spot(to)]),
+  ),
+});
+
+const build = (event) => {
+  const me = unitOf(event.player, event.fighter, event.space);
+  const slot = props.map.tokenSlots?.find(
+    (item) => item.kind === "scheme" && item.space === event.at,
+  );
+  if (!me || !slot || !SCENES[event.token]) return null;
+  const fighters = ["p1", "p2"].flatMap((owner) => {
+    const player = props.players[owner];
+    if (!player) return [];
+    return [
+      ...(player.hidden ? [] : ["hero"]),
+      ...(player.sidekicks || [])
+        .filter((kid) => !kid.unplaced && kid.space)
+        .map((kid) => kid.id),
+    ]
+      .map((fighter) => unitOf(owner, fighter))
+      .filter(Boolean);
+  });
+  const foe = event.player === "p1" ? "p2" : "p1";
+  const heroes = ["p1", "p2"]
+    .filter((owner) => props.players[owner] && !props.players[owner].hidden)
+    .map((owner) => unitOf(owner, "hero"))
+    .filter(Boolean);
+  const hurt = (event.targets || [])
+    .map((item) => unitOf(item.owner, item.fighter, item.space))
+    .filter(Boolean);
+  return {
+    ...SCENES[event.token],
+    width: props.map.width,
+    height: props.map.height,
+    radius: props.map.radius,
+    art: load(TOKENS[event.token].image),
+    tile: { x: slot.x, y: slot.y },
+    me,
+    to: event.to ? spot(event.to) : null,
+    target: hurt[0] || heroes.find((unit) => unit.owner === foe) || null,
+    hurt,
+    heroes,
+    fighters,
+    route: event.token === "map-token" ? routeOf(event.space) : null,
+    zone: zoneOf(event.zone),
+    words: { extra: t("tokenFxExtra"), secret: t("tokenFxSecret") },
+  };
+};
+
+const wipe = () => {
+  const view = canvas.value;
+  view?.getContext("2d").setTransform(1, 0, 0, 1, 0, 0);
+  view?.getContext("2d").clearRect(0, 0, view.width, view.height);
+};
+
+const paint = (time) => {
+  const view = canvas.value;
+  if (!view || !scene) return;
+  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.min(
+    props.map.width * 1.5,
+    Math.round(view.clientWidth * ratio),
+  );
+  const height = Math.round((width * props.map.height) / props.map.width);
+  if (view.width !== width || view.height !== height) {
+    view.width = width;
+    view.height = height;
+  }
+  const g = view.getContext("2d");
+  wipe();
+  const scale = width / props.map.width;
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  scene.draw(g, scene, time);
+};
+
+const stop = () => {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  scene = null;
+  wipe();
+};
+
+const tick = (now) => {
+  clock += Math.min(64, now - last) * props.speed;
+  last = now;
+  if (!scene || clock >= scene.ms) return stop();
+  paint(clock);
+  frame = requestAnimationFrame(tick);
+};
+
+const start = (event) => {
+  stop();
+  if (!event || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    return;
+  scene = build(event);
+  if (!scene) return;
+  clock = 0;
+  last = performance.now();
+  frame = requestAnimationFrame(tick);
+};
+
+const seek = (event, time) => {
+  stop();
+  scene = build(event);
+  paint(time);
+};
+defineExpose({ seek });
+
+watch(
+  () => props.event?.id,
+  () => start(props.event),
+);
+onMounted(() => start(props.event));
+onBeforeUnmount(() => cancelAnimationFrame(frame));
+</script>
+
+<style scoped>
+.token-fx {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  border-radius: 14px;
+  pointer-events: none;
+}
+</style>

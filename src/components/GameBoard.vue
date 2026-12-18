@@ -233,6 +233,7 @@
           'is-' + player,
           {
             'is-hit': hit[player],
+            'is-flying': flying === player + '-hero',
             'is-active':
               active && active.player === player && active.fighter === 'hero',
           },
@@ -316,6 +317,7 @@
           { 'is-tiny': kid.small },
           {
             'is-hit': hit[player + '-' + kid.id],
+            'is-flying': flying === player + '-' + kid.id,
             'is-active':
               active && active.player === player && active.fighter === kid.id,
           },
@@ -482,6 +484,7 @@ import RexPins from "./RexPins.vue";
 import BoardDoors from "./BoardDoors.vue";
 import BoardDanger from "./BoardDanger.vue";
 import { STRIKE_AT } from "../boardFx";
+import { tokenHitAt } from "../tokenFx/scenes.js";
 
 const { t } = useDraftState();
 
@@ -568,6 +571,10 @@ const props = defineProps({
   },
   largeMove: {
     type: Object,
+    default: null,
+  },
+  flying: {
+    type: String,
     default: null,
   },
 });
@@ -849,6 +856,8 @@ const addStrike = (item) => {
   ];
 };
 
+const calm = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const floats = ref([]);
 const hit = reactive({});
 let lastFx = Math.max(0, ...props.fx.map((item) => item.id));
@@ -860,13 +869,15 @@ watch(
     const fresh = props.fx.filter((item) => item.id > lastFx);
     lastFx = Math.max(lastFx, ...props.fx.map((item) => item.id));
     const struck = new Set();
+    let tokenWait = 0;
     for (const item of fresh) if (item.type === "danger") addStrike(item);
     fresh.forEach((item, index) => {
       const owner = `${item.player}-${item.fighter || "hero"}`;
       if (item.type === "danger") struck.add(owner);
+      if (item.type === "token" && !calm()) tokenWait = tokenHitAt(item.token);
       if (item.type !== "damage" && item.type !== "heal") return;
       const wait =
-        item.type === "damage" && struck.delete(owner) ? STRIKE_AT : 0;
+        item.type === "damage" && struck.delete(owner) ? STRIKE_AT : tokenWait;
       const unit = props.players[item.player];
       const kid =
         item.fighter && item.fighter !== "hero"
@@ -947,6 +958,10 @@ const initials = (heroId) =>
 
 .space-hit {
   fill: transparent;
+}
+
+.board-hero.is-flying {
+  visibility: hidden;
 }
 
 .mark-ring {

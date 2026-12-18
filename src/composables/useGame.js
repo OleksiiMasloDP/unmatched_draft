@@ -5906,6 +5906,14 @@ function* useSchemeToken(me, fighter) {
   const token = tokenUnder(me, fighter, "scheme");
   const foe = other(me);
   log("logToken", { player: me, token: token.id });
+  const show = (extra = {}) =>
+    fx("token", me, {
+      token: token.id,
+      fighter,
+      at: token.space,
+      space: fighterSpace(me, fighter),
+      ...extra,
+    });
   if (token.id === "rocket-pack") {
     const options = active.map.spaces
       .map((space) => space.id)
@@ -5913,6 +5921,7 @@ function* useSchemeToken(me, fighter) {
     if (!options.length) return;
     const space = yield askSpace(me, "promptRocketPack", options);
     if (!space) return;
+    show({ to: space });
     withFighter(me, fighter, () => place(me, space));
     removeToken(token);
   } else if (token.id === "laser-turret") {
@@ -5926,18 +5935,26 @@ function* useSchemeToken(me, fighter) {
     }
     const target = yield* pickTarget(me, foe, targets);
     if (!target) return;
+    show({
+      targets: [
+        { owner: foe, fighter: target, space: fighterSpace(foe, target) },
+      ],
+    });
     damage(foe, 2, target);
     removeToken(token);
   } else if (token.id === "first-aid-kit") {
+    show();
     heal(me, 2, fighter);
     draw(me, 1);
     removeToken(token);
   } else if (token.id === "map-token") {
+    show();
     turnFlags.anyRange[me] = fighter;
     removeToken(token);
   } else if (token.id === "payphone") {
     const pile = [...pl(me).discard];
     if (pile.length) {
+      show();
       const ids = yield askCards(me, "promptPayphone", pile, {
         min: 1,
         max: 1,
@@ -5951,6 +5968,7 @@ function* useSchemeToken(me, fighter) {
     }
     removeToken(token);
   } else if (token.id === "helium-balloons") {
+    show();
     removeToken(token);
     cur[me] = fighter;
     yield* walk(
@@ -5970,12 +5988,23 @@ function* useSchemeToken(me, fighter) {
       ),
       { owner: me, fighter },
     ];
+    const zones = zonesAt(me, fighter);
+    show({
+      zone: active.map.spaces
+        .filter((space) => space.zones.some((zone) => zones.includes(zone)))
+        .map((space) => space.id),
+      targets: targets.map((item) => ({
+        ...item,
+        space: fighterSpace(item.owner, item.fighter),
+      })),
+    });
     for (const target of targets) {
       if (game.phase !== "play") break;
       if (!fightersOf(target.owner).includes(target.fighter)) continue;
       damage(target.owner, 1, target.fighter);
     }
   } else if (token.id === "security-camera") {
+    show();
     removeToken(token);
     if (pl(foe).hand.length && (yield* lookAtFoeHand(context(me, null)))) {
       yield askCards(me, "promptLookHand", [...pl(foe).hand], {
@@ -5986,13 +6015,16 @@ function* useSchemeToken(me, fighter) {
     }
     draw(me, 1);
   } else if (token.id === "secret-documents") {
+    show();
     removeToken(token);
     for (const id of [...pl(me).hand]) discardFromHand(me, id);
     draw(me, 3);
   } else if (token.id === "xl-slushie") {
+    show();
     heal(me, 3, fighter);
     removeToken(token);
   } else if (token.id === "zazoom") {
+    show();
     const who = yield askChoice(me, "promptZazoomDeck", [
       { value: me, label: "gameZazoomOwn" },
       { value: foe, label: "gameZazoomFoe" },
@@ -6024,6 +6056,7 @@ function* useSchemeToken(me, fighter) {
     if (!schemes.length) {
       log("logNoTarget");
     } else {
+      show();
       const ids = yield askCards(me, "promptBrazier", schemes, {
         min: 1,
         max: 1,
@@ -6043,6 +6076,7 @@ function* useSchemeToken(me, fighter) {
     }
     removeToken(token);
   } else if (token.id === "daily-bugle") {
+    show();
     draw(me, 3);
     const hand = [...pl(me).hand];
     if (hand.length) {
@@ -6057,10 +6091,12 @@ function* useSchemeToken(me, fighter) {
     }
     removeToken(token);
   } else if (token.id === "astral-ring") {
+    show();
     removeToken(token);
     yield* moveAll(me, 1, false);
     yield* moveAll(foe, 1, false);
   } else if (token.id === "emp-pulse-array") {
+    show();
     for (const player of [me, foe]) {
       const hand = [...pl(player).hand];
       const count = Math.min(2, hand.length);

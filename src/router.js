@@ -16,6 +16,7 @@ const MapEditor = () => import("./components/pages/MapEditor.vue");
 const HomePage = () => import("./components/pages/HomePage.vue");
 const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
 const OracleLabPage = () => import("./components/pages/OracleLabPage.vue");
+const TokenFxPage = () => import("./components/pages/TokenFxPage.vue");
 const RexWalkPage = () => import("./components/pages/RexWalkPage.vue");
 const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
 const AuthPage = () => import("./components/pages/AuthPage.vue");
@@ -88,6 +89,7 @@ export const routes = [
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
   { path: "/oracle-lab-9fk3", name: "oracle-lab", component: OracleLabPage },
+  { path: "/token-fx-8m2c", name: "token-fx", component: TokenFxPage },
   { path: "/rex-walk-5t8d", name: "rex-walk", component: RexWalkPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
 ];

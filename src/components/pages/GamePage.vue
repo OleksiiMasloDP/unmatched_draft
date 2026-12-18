@@ -1,5 +1,8 @@
 <template>
-  <div class="game-page container" :class="{ 'is-rolling': dieNow }">
+  <div
+    class="game-page container"
+    :class="{ 'is-rolling': dieNow || tokenNow }"
+  >
     <template v-if="game.phase === 'setup'">
       <div class="game-title-row page-title-row">
         <h1 class="page-main-title">{{ t("gameTitle") }}</h1>
@@ -1670,9 +1673,11 @@
             :ghost="coachGhost || kidGhost"
             :large-move="largeMove"
             :pending="coachBoard ? coachBoard.bot : kidPending"
+            :flying="tokenFlying"
             @select="onBoardSelect"
             @door="toggleDoor"
           />
+          <TokenFx :map="map" :players="game.players" :event="tokenEvent" />
 
           <button
             type="button"
@@ -1781,7 +1786,7 @@
       </div>
 
       <GameResult
-        v-if="game.phase === 'over' && resultOpen"
+        v-if="game.phase === 'over' && resultOpen && !tokenNow"
         :mode="resultMode"
         :title="resultTitle"
         :kicker="resultKicker"
@@ -3412,6 +3417,8 @@ import CoachPanel from "../CoachPanel.vue";
 import EffectDialog from "../EffectDialog.vue";
 import ReportBugButton from "../ReportBugButton.vue";
 import GameBoard from "../GameBoard.vue";
+import TokenFx from "../TokenFx.vue";
+import { useTokenFx } from "../../composables/useTokenFx";
 import GameResult from "../GameResult.vue";
 import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
@@ -4072,17 +4079,25 @@ watch(
 
 let spaceShownAt = 0;
 
+function showBoard(part = 0) {
+  const board = document.querySelector(".game-board");
+  if (!board) return;
+  const box = board.getBoundingClientRect();
+  const seen = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+  const need = Math.min(box.height, window.innerHeight) * part;
+  if (
+    box.bottom < 80 ||
+    box.top > window.innerHeight - 80 ||
+    (part && seen < need)
+  ) {
+    board.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
 watch(spacePrompt, (prompt, before) => {
   if (!prompt || prompt === before) return;
   spaceShownAt = Date.now();
-  nextTick(() => {
-    const board = document.querySelector(".game-board");
-    if (!board) return;
-    const box = board.getBoundingClientRect();
-    if (box.bottom < 80 || box.top > window.innerHeight - 80) {
-      board.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  });
+  nextTick(() => showBoard());
 });
 
 function skipSpace() {
@@ -5433,8 +5448,14 @@ watch(
   },
 );
 
+const { tokenEvent, tokenNow, tokenFlying } = useTokenFx(() => game.fx);
+
+watch(tokenNow, (event) => {
+  if (event) nextTick(() => showBoard(0.7));
+});
+
 watch(
-  () => Boolean(dieNow.value),
+  () => Boolean(dieNow.value || tokenNow.value),
   (rolling) => {
     botPace.die = rolling;
   },
