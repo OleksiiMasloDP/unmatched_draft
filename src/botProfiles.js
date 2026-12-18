@@ -197,7 +197,6 @@ export const botProfiles = {
     boostHand: 2,
     retreat: true,
     deckRun: true,
-    guardMin: 1,
   },
   "yennefer-triss": {
     style: BOT_STYLES.NEUTRAL,

@@ -1412,7 +1412,7 @@ export function useBot(options = {}) {
     Boolean(weightsOf(bot).deckRun ?? profile.deckRun) &&
     game.turnNo > 2 &&
     deckLead(bot) > 0;
-  const guardMin = (bot) => weightsOf(bot).guardMin ?? profile.guardMin ?? 0;
+  const guardMin = (bot) => profile.guardMin ?? weightsOf(bot).guardMin;
 
   const spent = (me, bot) =>
     Boolean(weightsOf(bot).retreat ?? profile.retreat) &&
