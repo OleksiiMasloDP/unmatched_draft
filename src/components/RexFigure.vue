@@ -69,11 +69,11 @@ const props = defineProps({
 const SLICES = 30;
 const STRIP = 1152;
 const RUMP = 36;
-const JOINT = { x: 655, y: 580, turn: 50 };
+const JOINT = { x: 622, y: 607, turn: 50 };
 const CENTER = { x: 400, y: 420 };
 const base = import.meta.env.BASE_URL;
 const uid = "rex" + useId().replace(/[^\w-]/g, "");
-const art = (name) => `${base}images/tokens/${name}.webp`;
+const art = (name) => `${base}images/tokens/${name}.webp?v=2`;
 
 const SHORT = 0.58;
 const spot = computed(() =>
@@ -175,7 +175,7 @@ const cuts = computed(() => {
       y: dense[i - 1].y + (dense[i].y - dense[i - 1].y) * t,
     };
   };
-  const thick = scale.value * 1.1;
+  const thick = scale.value * 0.74;
   const step = STRIP / SLICES;
   const stretch = total / STRIP;
   return Array.from({ length: SLICES }, (_, i) => {
