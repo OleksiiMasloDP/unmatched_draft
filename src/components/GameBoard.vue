@@ -364,6 +364,13 @@
       </g>
     </g>
 
+    <BoardDanger
+      v-if="map.danger?.length"
+      :map="map"
+      :strikes="strikes"
+      @done="strikes = strikes.filter((item) => item.id !== $event)"
+    />
+
     <g
       v-for="item in footViews"
       :key="'foot-' + item.id"
@@ -445,6 +452,8 @@ import { getHero } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
 import { TOKENS } from "../gameTokens";
 import BoardDoors from "./BoardDoors.vue";
+import BoardDanger from "./BoardDanger.vue";
+import { STRIKE_AT } from "../boardFx";
 
 const { t } = useDraftState();
 
@@ -741,6 +750,25 @@ const fillFor = (space) =>
     ? `url(#zone-${space.zones.join("-")})`
     : props.map.zoneColors[space.zones[0]];
 
+const strikes = ref([]);
+const addStrike = (item) => {
+  const from = byId.value.get(item.from);
+  const to = byId.value.get(item.to);
+  const target = byId.value.get(item.space) || to;
+  if (!from || !to || !target) return;
+  const path = pathById.value.get([item.from, item.to].sort().join("|"));
+  strikes.value = [
+    ...strikes.value,
+    {
+      id: item.id,
+      from,
+      to,
+      target,
+      mid: path || { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 },
+    },
+  ];
+};
+
 const floats = ref([]);
 const hit = reactive({});
 let lastFx = Math.max(0, ...props.fx.map((item) => item.id));
@@ -751,8 +779,14 @@ watch(
   () => {
     const fresh = props.fx.filter((item) => item.id > lastFx);
     lastFx = Math.max(lastFx, ...props.fx.map((item) => item.id));
+    const struck = new Set();
+    for (const item of fresh) if (item.type === "danger") addStrike(item);
     fresh.forEach((item, index) => {
+      const owner = `${item.player}-${item.fighter || "hero"}`;
+      if (item.type === "danger") struck.add(owner);
       if (item.type !== "damage" && item.type !== "heal") return;
+      const wait =
+        item.type === "damage" && struck.delete(owner) ? STRIKE_AT : 0;
       const unit = props.players[item.player];
       const kid =
         item.fighter && item.fighter !== "hero"
@@ -768,15 +802,19 @@ watch(
         y: space.y - 48 - index * 30,
         text: (item.type === "damage" ? "-" : "+") + item.n,
       };
-      floats.value = [...floats.value, entry];
-      if (item.type === "damage") {
-        hit[hitKey] = true;
-        timers.push(setTimeout(() => (hit[hitKey] = false), 600));
-      }
+      const show = () => {
+        floats.value = [...floats.value, entry];
+        if (item.type === "damage") {
+          hit[hitKey] = true;
+          timers.push(setTimeout(() => (hit[hitKey] = false), 600));
+        }
+      };
+      if (wait) timers.push(setTimeout(show, wait));
+      else show();
       timers.push(
         setTimeout(() => {
           floats.value = floats.value.filter((x) => x.id !== entry.id);
-        }, 1500),
+        }, wait + 1500),
       );
     });
   },

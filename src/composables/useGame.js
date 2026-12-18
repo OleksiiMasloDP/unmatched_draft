@@ -2851,6 +2851,15 @@ function crossDanger(player, route) {
     player,
     who: fighterName(player, fighter),
   });
+  const at = route.findIndex(
+    (id, i) => i > 0 && isDangerPath(route[i - 1], id),
+  );
+  fx("danger", player, {
+    fighter,
+    from: route[at - 1],
+    to: route[at],
+    space: fighterSpace(player, fighter),
+  });
   const kid = fighter === "hero" ? null : kidOf(player, fighter);
   const small = kid?.small;
   if (small) kid.small = false;
