@@ -52,6 +52,8 @@
       </div>
     </template>
 
+    <MoveStyleModal v-if="moveStyleOpen" @close="moveStyleOpen = false" />
+
     <RankedDraft
       v-if="draftShown"
       :seat="draftSeat"
@@ -313,6 +315,17 @@
         </div>
       </div>
 
+      <button
+        v-if="!draftShown"
+        type="button"
+        class="game-move-style"
+        @click="moveStyleOpen = true"
+      >
+        <span>{{ t("moveStyleTitle") }}</span>
+        <strong>{{ t("moveStyle_" + moveStyle) }}</strong>
+        <small>{{ t("moveStyleNote_" + moveStyle) }}</small>
+      </button>
+
       <div v-if="setupStep === 4" class="game-setup ms">
         <p class="game-prompt-line">
           {{
@@ -513,9 +526,9 @@
         v-else-if="spacePrompt && !floatHidden && !coachBoard"
         class="game-prompt-line is-float"
       >
-        {{ promptTitle(spacePrompt) }}
+        {{ walkRoute ? t("moveStyleWalking") : promptTitle(spacePrompt) }}
         <button
-          v-for="door in doorOptions"
+          v-for="door in walkRoute ? [] : doorOptions"
           :key="door.id"
           class="btn btn-sm btn-warning action-btn"
           @click="toggleDoor(door.id)"
@@ -523,14 +536,14 @@
           {{ t(door.open ? "gameDoorClose" : "gameDoorOpen") }}
         </button>
         <button
-          v-if="spacePrompt.confirm"
+          v-if="spacePrompt.confirm && !walkRoute"
           class="btn btn-success btn-sm action-btn"
           @click="answerPrompt(null)"
         >
           {{ t("gameConfirm") }}
         </button>
         <button
-          v-else-if="!spacePrompt.required"
+          v-else-if="!spacePrompt.required && !walkRoute"
           class="btn btn-sm btn-outline-light action-btn"
           @click="skipSpace"
         >
@@ -544,7 +557,7 @@
           <ActionIcon name="boost" />{{ t("gameBoost") }}
         </button>
         <button
-          v-if="spacePrompt.undo"
+          v-if="spacePrompt.undo && !walkRoute"
           class="btn btn-sm btn-outline-light action-btn"
           @click="doUndo"
         >
@@ -1647,14 +1660,30 @@
             :map="map"
             :players="game.players"
             :options="
-              spacePrompt && !boostOpen ? spacePrompt.options : startPickOptions
+              walkRoute
+                ? []
+                : movePath
+                  ? Object.keys(movePath.routes)
+                  : spacePrompt && !boostOpen
+                    ? spacePrompt.options
+                    : startPickOptions
             "
             :costs="
-              spacePrompt && !boostOpen && spacePrompt.left > 1
-                ? spacePrompt.costs || {}
-                : {}
+              movePath
+                ? movePath.costs
+                : spacePrompt && !boostOpen && spacePrompt.left > 1
+                  ? spacePrompt.costs || {}
+                  : {}
             "
-            :hazard="(!boostOpen && spacePrompt?.hazard) || []"
+            :hazard="
+              movePath
+                ? movePath.risky
+                : (!boostOpen && spacePrompt?.hazard) || []
+            "
+            :plan="movePath"
+            :drag="moveStyle === 'drag' && !walkRoute"
+            :grabs="moveGrabs"
+            :trail="walkRoute?.path || spacePrompt?.walked || null"
             :doors="game.doors || []"
             :door-options="doorOptions"
             :active="activeFighter"
@@ -1675,6 +1704,8 @@
             :pending="coachBoard ? coachBoard.bot : kidPending"
             :flying="sceneFlying"
             @select="onBoardSelect"
+            @route="startWalk"
+            @grab="onBoardSelect"
             @door="toggleDoor"
           />
           <BoardScene :map="map" :players="game.players" :event="sceneEvent" />
@@ -1689,6 +1720,14 @@
             /></span>
             {{ t("gameLog") }}
             <span class="game-log-btn-count">{{ game.log.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="game-log-btn is-move"
+            @click="moveStyleOpen = true"
+          >
+            {{ t("moveStyleButton") }}:
+            {{ t("moveStyle_" + moveStyle) }}
           </button>
         </div>
       </div>
@@ -3417,6 +3456,8 @@ import CoachPanel from "../CoachPanel.vue";
 import EffectDialog from "../EffectDialog.vue";
 import ReportBugButton from "../ReportBugButton.vue";
 import GameBoard from "../GameBoard.vue";
+import MoveStyleModal from "../MoveStyleModal.vue";
+import { moveStyle } from "../../composables/useMoveStyle";
 import BoardScene from "../BoardScene.vue";
 import { useBoardScenes } from "../../composables/useBoardScenes";
 import GameResult from "../GameResult.vue";
@@ -3469,6 +3510,7 @@ const {
   resetGame,
   resumeSaved,
   answerPrompt,
+  movePlan,
   forceEndTurn,
   chooseMulligan,
   continueMulligan,
@@ -4099,6 +4141,108 @@ watch(spacePrompt, (prompt, before) => {
   spaceShownAt = Date.now();
   nextTick(() => showBoard());
 });
+
+const moveStyleOpen = ref(false);
+const walkRoute = ref(null);
+let walkTimer = 0;
+let walkGuard = 0;
+
+const movePath = computed(() =>
+  moveStyle.value !== "step" &&
+  spacePrompt.value?.left &&
+  !boostOpen.value &&
+  !coachBoard.value &&
+  !walkRoute.value
+    ? movePlan(spacePrompt.value)
+    : null,
+);
+
+const moveGrabs = computed(() =>
+  moveStyle.value === "drag" &&
+  spacePrompt.value?.title === "promptMoveWith" &&
+  !boostOpen.value &&
+  !coachBoard.value
+    ? spacePrompt.value.options
+    : [],
+);
+
+function stopWalk() {
+  clearTimeout(walkTimer);
+  clearTimeout(walkGuard);
+  walkRoute.value = null;
+}
+
+function startWalk(path) {
+  const prompt = spacePrompt.value;
+  if (!prompt?.left || path.length < 2) return;
+  stopWalk();
+  walkRoute.value = {
+    path,
+    steps: path.slice(1),
+    mover: prompt.mover,
+    actor: prompt.actor,
+    title: prompt.title,
+    at: prompt.at,
+    left: prompt.left,
+  };
+  walkOn();
+}
+
+function walkOn() {
+  const walk = walkRoute.value;
+  if (!walk) return;
+  const prompt = livePrompt.value;
+  if (!prompt || (prompt.left === walk.sent && prompt.at === walk.from)) return;
+  if (
+    !spacePrompt.value ||
+    prompt.title !== walk.title ||
+    prompt.mover !== walk.mover ||
+    prompt.actor !== walk.actor ||
+    prompt.at !== walk.at ||
+    prompt.left !== walk.left
+  ) {
+    stopWalk();
+    return;
+  }
+  const next = walk.steps[0];
+  if (!next) {
+    stopWalk();
+    if (!prompt.required && !prompt.doors?.length) answerPrompt(null);
+    return;
+  }
+  if (!prompt.options.includes(next)) {
+    stopWalk();
+    return;
+  }
+  const left = prompt.left - (prompt.costs?.[next] ?? 1);
+  walkRoute.value = {
+    ...walk,
+    steps: walk.steps.slice(1),
+    sent: prompt.left,
+    from: prompt.at,
+    at: next,
+    left,
+  };
+  clearTimeout(walkGuard);
+  walkGuard = setTimeout(stopWalk, 6000);
+  if (left <= 0 && walk.steps.length === 1) {
+    clearTimeout(walkGuard);
+    walkGuard = setTimeout(stopWalk, 300);
+  }
+  answerPrompt(next);
+}
+
+watch(livePrompt, () => {
+  if (!walkRoute.value) return;
+  clearTimeout(walkTimer);
+  if (walkRoute.value.left <= 0) {
+    walkTimer = setTimeout(stopWalk, 280);
+    return;
+  }
+  walkTimer = setTimeout(walkOn, 280);
+});
+
+onBeforeUnmount(stopWalk);
 
 function skipSpace() {
   if (Date.now() - spaceShownAt < 500) return;
@@ -8316,6 +8460,38 @@ function onResultAction() {
   transition:
     border-color 0.2s,
     color 0.2s;
+}
+
+.game-page:has(.game-board.is-dragging) .game-prompt-line.is-float {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.game-log-btn.is-move {
+  margin-left: 8px;
+}
+
+.game-move-style {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: 14px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  background: rgba(var(--bg-slate-rgb), 0.6);
+  color: var(--text-white);
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-move-style:hover {
+  border-color: var(--color-info);
+}
+
+.game-move-style span,
+.game-move-style small {
+  color: var(--text-muted);
 }
 
 .game-log-btn:hover {

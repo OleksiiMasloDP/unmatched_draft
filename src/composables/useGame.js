@@ -3281,6 +3281,166 @@ function* walk(chooser, player, steps, title, options = {}) {
   }
 }
 
+function markMover(prompt, player, at, left, extra) {
+  prompt.mover = player;
+  prompt.actor = cur[player];
+  prompt.at = at;
+  prompt.left = left;
+  if (extra.through) prompt.through = true;
+  if (extra.rails) prompt.rails = true;
+  if (extra.stepwise || nimbleMover === player) prompt.stepwise = true;
+}
+
+function exactSteps(player, at, left, seen) {
+  const busy = occupied();
+  const finishes = (node, rest, trail) => {
+    if (rest === 0) return !busy.includes(node);
+    return stepsFor(player, node).some(
+      (next) =>
+        !trail.includes(next) && finishes(next, rest - 1, [...trail, next]),
+    );
+  };
+  if (left <= 0) return [];
+  return stepsFor(player, at).filter(
+    (next) => !seen.includes(next) && finishes(next, left - 1, [...seen, next]),
+  );
+}
+
+function* walkExact(player, fighter, steps, title) {
+  cur[player] = fighter;
+  if (isPinned(player) || !spaceOf(player)) return;
+  trapStopped = false;
+  let at = spaceOf(player);
+  const walked = [at];
+  for (let left = steps; left > 0; left -= 1) {
+    const options = exactSteps(player, at, left, walked);
+    if (!options.length) return;
+    const prompt = askSpace(player, title, options);
+    prompt.fighter = fighter;
+    prompt.required = true;
+    prompt.exact = true;
+    prompt.walked = [...walked];
+    prompt.hazard = dangerOptions(player, options, (id) => [at, id]);
+    markMover(prompt, player, at, left, {});
+    const answer = yield prompt;
+    const space = options.includes(answer) ? answer : options[0];
+    const passing = occupied().includes(space);
+    if (passing && enemyTraps(player).includes(space)) hitTrap(player, space);
+    if (game.phase !== "play" || actorGone(player)) return;
+    if (!passing) place(player, space);
+    if (!actorGone(player)) crossDanger(player, [at, space]);
+    if (game.phase !== "play" || actorGone(player)) return;
+    at = space;
+    walked.push(space);
+    if (trapStopped && !passing) {
+      trapStopped = false;
+      return;
+    }
+  }
+}
+
+function movePlan(prompt) {
+  if (!prompt?.mover || !prompt.left || prompt.stepwise) return null;
+  const { mover, actor, at, left, exact } = prompt;
+  if (isLarge(mover, actor)) return null;
+  const here = (fn) => withFighter(mover, actor, fn);
+  const line = (a, b) =>
+    exact ? [a, b] : hopRoute(mover, a, b, prompt.through);
+  const cache = new Map();
+  const edges = (node, rest) => {
+    if (rest <= 0) return [];
+    const key = `${node}|${rest}`;
+    if (cache.has(key)) return cache.get(key);
+    const stopped = node !== at && enemyTraps(mover).includes(node);
+    const hops = stopped
+      ? new Map()
+      : stepOptions(mover, prompt.through, rest, prompt.rails, node);
+    const list = [...hops].map(([id, cost]) => {
+      const via = line(node, id);
+      return { id, cost, via, risky: dangerAhead(mover, via) };
+    });
+    cache.set(key, list);
+    return list;
+  };
+  const next = (path) =>
+    here(() => {
+      const last = path.at(-1);
+      if (exact) {
+        const seen = [...(prompt.walked || [at]), ...path.slice(1)];
+        return exactSteps(mover, last, left - path.length + 1, seen).map(
+          (id) => ({ id, cost: 1, via: [last, id], risky: false }),
+        );
+      }
+      let rest = left;
+      for (let i = 1; i < path.length; i += 1) {
+        const edge = edges(path[i - 1], rest).find(
+          (item) => item.id === path[i],
+        );
+        rest -= edge?.cost ?? 1;
+      }
+      const list = edges(last, rest);
+      return path.length === 1
+        ? list.filter((item) => prompt.options.includes(item.id))
+        : list;
+    });
+  const routes = {};
+  const costs = {};
+  const risky = [];
+  if (exact) {
+    const dig = (path) => {
+      if (path.length === left + 1) {
+        routes[path.at(-1)] ??= path;
+        costs[path.at(-1)] = left;
+        return;
+      }
+      for (const edge of next(path)) dig([...path, edge.id]);
+    };
+    dig([at]);
+  } else {
+    here(() => {
+      for (const careful of [true, false]) {
+        const best = new Map([[at, { cost: 0, path: [at] }]]);
+        const queue = [at];
+        while (queue.length) {
+          queue.sort((a, b) => best.get(a).cost - best.get(b).cost);
+          const node = queue.shift();
+          const { cost, path } = best.get(node);
+          for (const edge of edges(node, left - cost)) {
+            if (careful && edge.risky) continue;
+            if (path.length === 1 && !prompt.options.includes(edge.id))
+              continue;
+            const total = cost + edge.cost;
+            if (best.has(edge.id) && best.get(edge.id).cost <= total) continue;
+            best.set(edge.id, { cost: total, path: [...path, edge.id] });
+            queue.push(edge.id);
+          }
+        }
+        for (const [id, found] of best) {
+          if (id === at || routes[id]) continue;
+          routes[id] = found.path;
+          costs[id] = found.cost;
+          if (!careful) risky.push(id);
+        }
+      }
+    });
+  }
+  return {
+    mover,
+    actor,
+    from: at,
+    left,
+    exact: Boolean(exact),
+    routes,
+    costs,
+    risky,
+    next,
+    line: (path) =>
+      here(() =>
+        path.flatMap((id, i) => (i ? line(path[i - 1], id).slice(1) : [id])),
+      ),
+  };
+}
+
 function* walkSteps(
   chooser,
   player,
@@ -3315,6 +3475,11 @@ function* walkSteps(
     const prompt = askSpace(chooser, title, [...hops.keys(), ...ways.keys()]);
     prompt.left = left;
     prompt.costs = Object.fromEntries([...hops, ...ways]);
+    markMover(prompt, player, at, left, {
+      through,
+      rails: onRails,
+      stepwise: midway || ways.size > 0,
+    });
     const crossing = !midway && astride(player);
     if (midway || crossing) prompt.required = true;
     prompt.transit = transitOf(player, hops);
@@ -4230,26 +4395,6 @@ const api = {
     turnFlags.wonCombat[player] = true;
   },
   boostedNow: (player) => Boolean(game.combat?.boost?.[player]),
-  exactEnds: (player, fighter, steps) =>
-    withFighter(player, fighter, () => {
-      const starts = spacesNow(player);
-      const busy = occupied();
-      const ends = new Set();
-      const walkFrom = (node, left, seen) => {
-        if (left === 0) {
-          if (!busy.includes(node)) ends.add(node);
-          return;
-        }
-        for (const next of stepsFor(player, node)) {
-          if (seen.has(next)) continue;
-          seen.add(next);
-          walkFrom(next, left - 1, seen);
-          seen.delete(next);
-        }
-      };
-      for (const start of starts) walkFrom(start, steps, new Set(starts));
-      return [...ends];
-    }),
   heroHp: (player) => pl(player).hp,
   putOnDeckBottom: (player, id) => {
     const target = pl(player);
@@ -4275,6 +4420,7 @@ const api = {
   },
   actionsLeft: regularActions,
   zoneIdsOf: (player, fighter) => [...zonesAt(player, fighter)],
+  walkExact,
   zonesOf: (player, fighter) =>
     unionOf(spacesOf(player, fighter).map(colorsAt)).length,
   standsIn,
@@ -5821,6 +5967,11 @@ function* maneuverMoves(me, resume = null) {
       );
       prompt.fighter = fighter;
       prompt.left = left;
+      markMover(prompt, me, spaceOf(me), left, {
+        through: cycling(fighter),
+        rails,
+        stepwise: cycling(fighter),
+      });
       if (doors.length) prompt.doors = doors;
       prompt.costs = Object.fromEntries(hops);
       if (crossing) prompt.required = true;
@@ -9300,6 +9451,7 @@ export function useGame() {
     game,
     map: computed(() => getMap(game.mapId)),
     maps: gameMaps,
+    movePlan,
     setMap,
     startGame,
     startOnlineGame,

@@ -1,10 +1,15 @@
 <template>
   <svg
+    ref="root"
     class="game-board"
-    :viewBox="`0 0 ${map.width} ${map.height}`"
+    :viewBox="view || `0 0 ${map.width} ${map.height}`"
     role="img"
     :aria-label="map.name"
-    :class="{ 'is-danger': danger }"
+    :class="{ 'is-danger': danger, 'is-dragging': pull }"
+    @pointerdown="onPullStart"
+    @pointermove="onPullMove"
+    @pointerup="onPullEnd"
+    @pointercancel="pull = null"
   >
     <image :href="map.image" :width="map.width" :height="map.height" />
 
@@ -17,7 +22,7 @@
         'is-hazard': options.includes(space.id) && hazard.includes(space.id),
         'is-transit': largeMove?.transit?.includes(space.id),
       }"
-      @click="optionAt(space.id) && emit('select', optionAt(space.id))"
+      @click="onSpaceClick(space.id)"
       @mouseenter="hoverId = space.id"
       @mouseleave="hoverId = null"
     >
@@ -82,12 +87,12 @@
           d="M-8 4 C-10 -6 6 -10 10 -2 C14 6 2 12 -2 6 M18 -14 C26 -14 30 -6 26 0 M20 12 C26 12 30 8 31 4"
         />
       </g>
-      <clipPath v-if="ghostSpace" id="ghost-clip">
+      <clipPath v-if="ghostSpace" :id="uid + '-ghost'">
         <circle :cx="ghostSpace.x" :cy="ghostSpace.y" r="30" />
       </clipPath>
       <clipPath
         v-for="player in ['p1', 'p2']"
-        :id="`token-${player}`"
+        :id="`${uid}-token-${player}`"
         :key="player"
       >
         <circle
@@ -100,7 +105,7 @@
       <template v-for="player in ['p1', 'p2']" :key="'kc-' + player">
         <clipPath
           v-for="kid in visibleKids(player)"
-          :id="`kid-${player}-${kid.id}`"
+          :id="`${uid}-kid-${player}-${kid.id}`"
           :key="kid.id"
         >
           <circle
@@ -219,6 +224,25 @@
       </g>
     </g>
 
+    <g v-if="pathLine" class="move-path" :class="{ 'is-risky': pathRisky }">
+      <polyline class="move-path-edge" :points="pathLine" />
+      <polyline class="move-path-line" :points="pathLine" />
+      <g
+        v-for="(stop, index) in pathStops"
+        :key="index + stop.id"
+        :transform="`translate(${stop.x} ${stop.y})`"
+      >
+        <circle
+          class="move-path-stop"
+          :class="{ 'is-end': index === pathStops.length - 1 }"
+          :r="index === pathStops.length - 1 ? map.radius * 0.5 : 17"
+        />
+        <text text-anchor="middle" dominant-baseline="central">
+          {{ stop.n }}
+        </text>
+      </g>
+    </g>
+
     <g v-for="player in ['p1', 'p2']" :key="player">
       <g
         v-if="
@@ -228,6 +252,8 @@
           !hideHeroes
         "
         class="board-hero"
+        :data-piece="player + '-hero'"
+        :style="pulled(player + '-hero')"
         :transform="heroScale(player)"
         :class="[
           'is-' + player,
@@ -292,7 +318,7 @@
             width="76"
             height="76"
             preserveAspectRatio="xMidYMin slice"
-            :clip-path="`url(#token-${player})`"
+            :clip-path="`url(#${uid}-token-${player})`"
             @error="failedImages[players[player].heroId] = true"
           />
           <g
@@ -312,6 +338,8 @@
         v-for="kid in visibleKids(player)"
         :key="kid.id"
         class="board-hero board-sidekick"
+        :data-piece="player + '-' + kid.id"
+        :style="pulled(player + '-' + kid.id)"
         :class="[
           'is-' + player,
           { 'is-tiny': kid.small },
@@ -366,7 +394,7 @@
           :width="spot(player, kid).r * 2"
           :height="spot(player, kid).r * 2"
           preserveAspectRatio="xMidYMin slice"
-          :clip-path="`url(#kid-${player}-${kid.id})`"
+          :clip-path="`url(#${uid}-kid-${player}-${kid.id})`"
           @error="failedImages['kid-' + players[player].heroId] = true"
         />
         <g
@@ -435,7 +463,7 @@
         width="60"
         height="60"
         preserveAspectRatio="xMidYMin slice"
-        clip-path="url(#ghost-clip)"
+        :clip-path="`url(#${uid}-ghost)`"
       />
     </g>
 
@@ -462,16 +490,19 @@
         <p>{{ tokenInfo.text }}</p>
       </div>
     </foreignObject>
+    <slot />
   </svg>
 </template>
 
 <script setup>
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   reactive,
   ref,
+  useId,
   watch,
 } from "vue";
 import { boardCount } from "../composables/useBoardActive";
@@ -577,7 +608,184 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  view: {
+    type: String,
+    default: null,
+  },
+  plan: {
+    type: Object,
+    default: null,
+  },
+  drag: {
+    type: Boolean,
+    default: false,
+  },
+  grabs: {
+    type: Array,
+    default: () => [],
+  },
+  trail: {
+    type: Array,
+    default: null,
+  },
 });
+
+const uid = "gb" + useId().replace(/[^\w-]/g, "");
+const root = ref(null);
+const pull = ref(null);
+let quietUntil = 0;
+
+const pointOf = (event) => {
+  const matrix = root.value?.getScreenCTM();
+  if (!matrix) return null;
+  return new DOMPoint(event.clientX, event.clientY).matrixTransform(
+    matrix.inverse(),
+  );
+};
+
+const spaceNear = (point, reach) => {
+  let best = null;
+  for (const space of props.map.spaces) {
+    const gap = Math.hypot(space.x - point.x, space.y - point.y);
+    if (gap <= props.map.radius * reach && (!best || gap < best.gap))
+      best = { id: space.id, gap };
+  }
+  return best?.id || null;
+};
+
+const grabAt = (event) => {
+  if (!props.drag || pull.value) return null;
+  const point = pointOf(event);
+  const id = point && spaceNear(point, 1.1);
+  if (!id) return null;
+  if (props.plan?.from === id) return { id, point };
+  return props.grabs.includes(id) ? { id, point, fresh: true } : null;
+};
+
+function onPullStart(event) {
+  if (event.button) return;
+  const grab = grabAt(event);
+  if (!grab) return;
+  event.preventDefault();
+  root.value.setPointerCapture?.(event.pointerId);
+  pull.value = {
+    path: [grab.id],
+    x: grab.point.x,
+    y: grab.point.y,
+    ox: grab.point.x,
+    oy: grab.point.y,
+    moved: false,
+  };
+  if (grab.fresh) emit("grab", grab.id);
+}
+
+function onPullMove(event) {
+  const state = pull.value;
+  if (!state) return;
+  const point = pointOf(event);
+  if (!point) return;
+  state.x = point.x;
+  state.y = point.y;
+  if (Math.hypot(point.x - state.ox, point.y - state.oy) > 14)
+    state.moved = true;
+  const { plan } = props;
+  if (!plan || plan.from !== state.path[0]) return;
+  const id = spaceNear(point, 0.95);
+  if (!id || id === state.path.at(-1)) return;
+  const back = state.path.lastIndexOf(id);
+  if (back >= 0) {
+    state.path = state.path.slice(0, back + 1);
+    return;
+  }
+  if (plan.next(state.path).some((edge) => edge.id === id)) {
+    state.path = [...state.path, id];
+    return;
+  }
+  for (const first of plan.next(state.path)) {
+    const longer = [...state.path, first.id];
+    if (plan.next(longer).some((edge) => edge.id === id)) {
+      state.path = [...longer, id];
+      return;
+    }
+  }
+  if (plan.routes[id]) state.path = [...plan.routes[id]];
+}
+
+function onPullEnd() {
+  const state = pull.value;
+  if (!state) return;
+  pull.value = null;
+  quietUntil = Date.now() + 350;
+  const { plan } = props;
+  if (!plan || plan.from !== state.path[0] || state.path.length < 2) return;
+  if (plan.exact && !samePath(state.path)) return;
+  emit("route", state.path);
+}
+
+const samePath = (path) => props.plan.next(path).length === 0;
+
+function onSpaceClick(id) {
+  if (Date.now() < quietUntil) return;
+  const option = optionAt(id);
+  if (!option) return;
+  if (props.plan?.routes[option]) emit("route", props.plan.routes[option]);
+  else emit("select", option);
+}
+
+const pulled = (key) => {
+  const state = pull.value;
+  const { plan } = props;
+  if (!state?.moved || !plan || plan.from !== state.path[0]) return null;
+  if (key !== `${plan.mover}-${plan.actor}`) return null;
+  return {
+    transform: `translate(${state.x - state.ox}px, ${state.y - state.oy}px)`,
+  };
+};
+
+const shownPath = computed(() => {
+  if (pull.value) return pull.value.path;
+  const hovered = props.plan?.routes[hoverId.value];
+  if (hovered) return hovered;
+  return props.trail;
+});
+
+const pathSpaces = computed(() => {
+  const path = shownPath.value;
+  if (!path || path.length < 2) return [];
+  const ids = props.plan?.line?.(path) || path;
+  return ids.map((id) => byId.value.get(id)).filter(Boolean);
+});
+
+const pathLine = computed(() =>
+  pathSpaces.value.length > 1
+    ? pathSpaces.value.map((space) => `${space.x},${space.y}`).join(" ")
+    : null,
+);
+
+const pathStops = computed(() =>
+  (shownPath.value || []).slice(1).flatMap((id, index) => {
+    const space = byId.value.get(id);
+    return space ? [{ id, x: space.x, y: space.y, n: index + 1 }] : [];
+  }),
+);
+
+const pathRisky = computed(() => {
+  const path = shownPath.value;
+  if (!path || !props.plan) return false;
+  return path.some(
+    (id, i) =>
+      i > 0 &&
+      props.plan
+        .next(path.slice(0, i))
+        .some((edge) => edge.id === id && edge.risky),
+  );
+});
+
+const blockTouch = (event) => {
+  const touch = event.touches?.[0];
+  if (event.touches?.length !== 1) return;
+  if (pull.value || grabAt(touch)) event.preventDefault();
+};
 
 const optionAt = (id) => {
   if (props.options.includes(id)) return id;
@@ -747,7 +955,7 @@ watch(
   },
 );
 
-const emit = defineEmits(["select", "door"]);
+const emit = defineEmits(["select", "door", "route", "grab"]);
 
 const shadowViews = computed(() =>
   [...new Set(props.shadows.map((item) => item.space))]
@@ -910,7 +1118,50 @@ watch(
   },
 );
 
-onMounted(() => boardCount.value++);
+const places = computed(() => {
+  const list = {};
+  for (const player of ["p1", "p2"]) {
+    const state = props.players[player];
+    if (!state) continue;
+    const space = !state.hidden && byId.value.get(state.space);
+    if (space && !isLarge(player))
+      list[`${player}-hero`] = { x: space.x, y: space.y };
+    for (const kid of visibleKids(player)) {
+      const { x, y } = spot(player, kid);
+      list[`${player}-${kid.id}`] = { x, y };
+    }
+  }
+  return list;
+});
+
+const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+watch(places, (now, before) => {
+  if (calm?.matches || !before || props.hideHeroes) return;
+  for (const [key, spotNow] of Object.entries(now)) {
+    const old = before[key];
+    if (!old || key === props.flying) continue;
+    const dx = old.x - spotNow.x;
+    const dy = old.y - spotNow.y;
+    if (Math.hypot(dx, dy) < 2) continue;
+    nextTick(() =>
+      root.value
+        ?.querySelector(`[data-piece="${key}"]`)
+        ?.animate?.(
+          [
+            { transform: `translate(${dx}px, ${dy}px)` },
+            { transform: "translate(0, 0)" },
+          ],
+          { duration: 260, easing: "ease-in-out" },
+        ),
+    );
+  }
+});
+
+onMounted(() => {
+  boardCount.value++;
+  root.value.addEventListener("touchstart", blockTouch, { passive: false });
+});
 onBeforeUnmount(() => {
   boardCount.value--;
   timers.forEach(clearTimeout);
@@ -1185,6 +1436,63 @@ const initials = (heroId) =>
 
 .board-hero {
   pointer-events: none;
+}
+
+.game-board.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.move-path {
+  pointer-events: none;
+}
+
+.move-path-edge,
+.move-path-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.move-path-edge {
+  stroke: rgba(8, 12, 24, 0.85);
+  stroke-width: 20;
+}
+
+.move-path-line {
+  stroke: #ffd54a;
+  stroke-width: 10;
+}
+
+.move-path-stop {
+  fill: #ffd54a;
+  stroke: rgba(8, 12, 24, 0.85);
+  stroke-width: 5;
+}
+
+.move-path-stop.is-end {
+  fill: rgba(255, 213, 74, 0.35);
+  stroke: #ffd54a;
+  stroke-width: 7;
+}
+
+.move-path.is-risky .move-path-line,
+.move-path.is-risky .move-path-stop.is-end {
+  stroke: #ff6a4d;
+}
+
+.move-path text {
+  fill: #11151f;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.move-path-stop.is-end + text {
+  fill: #fff;
+  font-size: 30px;
+  paint-order: stroke;
+  stroke: rgba(8, 12, 24, 0.85);
+  stroke-width: 5px;
 }
 
 .rex-ghost {

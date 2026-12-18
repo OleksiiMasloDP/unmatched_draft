@@ -2798,11 +2798,7 @@ export const cardEffects = {
     *after(c) {
       const mine = c.combat.fighters[c.me];
       if (c.g.fighterDefeated(c.me, mine)) return;
-      const options = c.g.exactEnds(c.me, mine, 4);
-      if (!options.length) return;
-      const space =
-        (yield c.g.askSpace(c.me, "promptMoveExact", options)) || options[0];
-      c.g.placeFighter(c.me, mine, space);
+      yield* c.g.walkExact(c.me, mine, 4, "promptMoveExact");
     },
   },
 

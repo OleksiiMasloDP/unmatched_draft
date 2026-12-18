@@ -4,6 +4,7 @@ import { formatsText } from "./formats.js";
 import { packDraftText } from "./packDraft.js";
 import { gameText } from "./game.js";
 import { onlineText } from "./online.js";
+import { movesText } from "./moves.js";
 import { gameLogText } from "./gameLog.js";
 import { blackPantherText } from "./heroes/blackPanther.js";
 import { houdiniText } from "./heroes/houdini.js";
@@ -168,6 +169,7 @@ const parts = [
   tokensText,
   scenesText,
   rogueText,
+  movesText,
 ];
 
 export const translations = { en: {}, ua: {} };

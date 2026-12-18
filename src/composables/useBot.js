@@ -1659,6 +1659,16 @@ export function useBot(options = {}) {
     if (!options.length) return null;
     const title = prompt.title;
     const state = plan(bot);
+    if (prompt.exact) {
+      const routes = engine.movePlan(prompt)?.routes || {};
+      const ends = Object.keys(routes);
+      const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
+      if (!ends.length || !me) return options[0];
+      const goal = bestBy(ends, (id) =>
+        positionScore(me, id, bot, state.turtle),
+      );
+      return routes[goal][1];
+    }
     if (prompt.burn && isRider(bot) && !riderRules(bot)) {
       const hero = fightersOf(bot).find((item) => item.isHero);
       const stand = hero || { attack: "melee", move: 4, hp: 1, max: 1 };
