@@ -94,6 +94,18 @@
                 <template v-for="(part, pi) in parts(line)" :key="pi">
                   <span :class="part.cls">{{ part.text }}</span>
                 </template>
+                <div v-if="line.cards" class="ghist-dropped">
+                  <button
+                    v-for="(card, ci) in line.cards"
+                    :key="ci"
+                    type="button"
+                    class="ghist-card"
+                    :title="card.name"
+                    @click="emit('card', card)"
+                  >
+                    <img :src="card.image" :alt="card.name" />
+                  </button>
+                </div>
               </li>
             </ul>
           </article>
@@ -130,7 +142,9 @@ const LOG_PARTS = /(\{[a-zA-Z]+\})/;
 function parts(entry) {
   const result = [];
   if (!entry) return result;
-  for (const piece of t(entry.key).split(LOG_PARTS)) {
+  const text = t(entry.key);
+  const shown = entry.cards ? text.replace(/\{card\}\s*/, "") : text;
+  for (const piece of shown.split(LOG_PARTS)) {
     const match = piece.match(/^\{([a-zA-Z]+)\}$/);
     if (!match) {
       if (piece) result.push({ text: piece });
@@ -161,6 +175,31 @@ const lineClass = (entry) => ({
   "is-reveal": entry.key.startsWith("logReveal"),
   "is-move": entry.key === "logMove",
 });
+
+const DISCARDS = new Set([
+  "logDiscard",
+  "logGlamourDiscard",
+  "logMistsDiscard",
+  "logMillCard",
+  "logOngoingEnd",
+  "logToSpent",
+]);
+
+function addLine(lines, entry) {
+  const card = DISCARDS.has(entry.key) ? cardOf(entry) : null;
+  if (!card) {
+    lines.push(entry);
+    return;
+  }
+  const last = lines.at(-1);
+  if (
+    last?.cards &&
+    last.key === entry.key &&
+    last.params.player === entry.params.player
+  ) {
+    last.cards.push(card);
+  } else lines.push({ ...entry, cards: [card] });
+}
 
 const SKIP = new Set(["logRevealAttack", "logRevealDefense"]);
 
@@ -231,7 +270,7 @@ const turns = computed(() => {
       if (entry.key === "logRevealNoDefense") return;
     }
     if (SKIP.has(entry.key) && item.type !== "combat") return;
-    item.lines.push(entry);
+    addLine(item.lines, entry);
   });
   return list.reverse().map((entry) => ({
     ...entry,
@@ -403,6 +442,17 @@ const turns = computed(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.ghist-dropped {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.ghist-dropped .ghist-card {
+  border-color: var(--border-medium);
 }
 
 .ghist-score {

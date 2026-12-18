@@ -2705,6 +2705,7 @@ function* summonTrack(player) {
       mine.map((track) => track.space),
     );
     prompt.danger = true;
+    prompt.required = true;
     const space = yield prompt;
     const pick = mine.find((track) => track.space === space) || mine[0];
     game.tracks = game.tracks.filter((track) => track !== pick);
@@ -2712,7 +2713,9 @@ function* summonTrack(player) {
   }
   const options = trackTargets(player);
   if (options.length) {
-    const space = yield askSpace(player, "promptTrackPlace", options);
+    const prompt = askSpace(player, "promptTrackPlace", options);
+    prompt.required = true;
+    const space = yield prompt;
     const spot = options.includes(space) ? space : options[0];
     game.tracks = [...(game.tracks || []), { owner: player, space: spot }];
     log("logTrackPlace", {
