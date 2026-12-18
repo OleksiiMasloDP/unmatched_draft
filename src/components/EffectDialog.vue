@@ -275,7 +275,7 @@ const waitText = computed(() =>
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 
-.fx-wrap:not(.is-blocking) .fx-dialog {
+.fx-wrap:not(.is-blocking):not(.is-embedded) .fx-dialog {
   max-width: none;
   max-height: calc(100dvh - 120px);
 }
@@ -578,6 +578,11 @@ const waitText = computed(() =>
 .fx-backs {
   grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   max-height: none;
+}
+@media (max-width: 575px) {
+  .fx-backs {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  }
 }
 .fx-back {
   padding: 0;
