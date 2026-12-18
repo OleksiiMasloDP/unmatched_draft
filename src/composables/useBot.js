@@ -1,6 +1,7 @@
 import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
 import { archetypeLean, archetypeOf } from "../botArchetypes";
+import { tempoOf } from "../botTempo";
 import { guideCard } from "../botGuides";
 import { onBeforeUnmount, onMounted, reactive, toRaw } from "vue";
 import { getMap } from "../gameMaps.js";
@@ -297,6 +298,24 @@ export function useBot(options = {}) {
     const use = weightsOf(bot).archetypes;
     const kind = use ? archetypeOf(game.players[bot]?.heroId) : null;
     return kind && (use === true || use.includes(kind)) ? kind : null;
+  };
+  const tempo = (bot) => {
+    const me = game.players[bot];
+    const them = game.players[other(bot)];
+    const hand = handOf(bot);
+    return tempoOf({
+      heroId: me.heroId,
+      foeId: them.heroId,
+      hand: hand.length,
+      foeHand: handOf(other(bot)).length,
+      hp: me.hp,
+      foeHp: them.hp,
+      deck: (me.deck || []).length,
+      foeDeck: (them.deck || []).length,
+      best: hand
+        .filter(fitAttack)
+        .reduce((top, card) => Math.max(top, card.value ?? 0), 0),
+    });
   };
   const leanOf = (bot, hand) => {
     const kind = archetype(bot);
@@ -873,8 +892,11 @@ export function useBot(options = {}) {
     }
     if (turtle)
       return -fear(fighter, true) * exposure + 0.2 * Math.min(dist, 8);
+    const pace = weightsOf(bot).tempoMove || 0;
     const aggro =
-      (profile.aggro ?? 1) * (styleOf() === BOT_STYLES.PRESSURE ? 1.25 : 1);
+      (profile.aggro ?? 1) *
+      (styleOf() === BOT_STYLES.PRESSURE ? 1.25 : 1) *
+      (pace ? Math.exp(pace * tempo(bot)) : 1);
     const early = game.turnNo <= 3;
     const cards = handOf(bot);
     const noDefense = !cards.some(fitDefense);
@@ -4080,6 +4102,14 @@ export function useBot(options = {}) {
     if (!options.length) {
       if (!inSim && !dry) engine.forceEndTurn();
       return;
+    }
+    const push = weightsOf(bot).tempoAct || 0;
+    if (push) {
+      const shift = push * tempo(bot);
+      for (const row of options) {
+        if (row[0] === "attack") row[1] += shift;
+        if (row[0] === "maneuver") row[1] -= shift;
+      }
     }
     const leaning = leanOf(bot, hand);
     if (leaning) {
