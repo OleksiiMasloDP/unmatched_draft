@@ -1,5 +1,6 @@
 export const draftText = {
   en: {
+    mapNoDataForSelection: "No data for the current selection",
     navigation: "Navigation",
     searchPlaceholder: "Search by name...",
     searchMapPlaceholder: "Search by map name",
@@ -108,6 +109,7 @@ export const draftText = {
     mapEditorCopyAll: "Copy all edited maps",
   },
   ua: {
+    mapNoDataForSelection: "Немає даних для поточного вибору",
     navigation: "Навігація",
     searchPlaceholder: "Пошук по імені...",
     searchMapPlaceholder: "Пошук по імені мапи",

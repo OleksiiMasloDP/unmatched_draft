@@ -1,5 +1,6 @@
 export const rogueText = {
   en: {
+    rogueYourHp: "Your health",
     rogueTitle: "Roguelike",
     rogueBeta: "beta",
     rogueStart: "Start a run",
@@ -206,6 +207,7 @@ export const rogueText = {
     rogueEventTipPick: "Choose 1 of {n} cards",
   },
   ua: {
+    rogueYourHp: "Ваше здоров'я",
     rogueTitle: "Роуглайк",
     rogueBeta: "бета",
     rogueStart: "Почати забіг",

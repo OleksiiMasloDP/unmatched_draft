@@ -50,6 +50,9 @@ export const DEFAULT_WEIGHTS = {
   dig: 2,
   schemeStrict: true,
   schemeMin: 2,
+  dodge: true,
+  commit: true,
+  riderRules: true,
   rounds: 1,
 };
 
@@ -189,6 +192,7 @@ export function createSearch(api) {
       if (same(value, reply) || out.some((item) => same(item, value))) return;
       out.push(value);
     };
+    if (api.ruled(prompt, bot)) return out;
     if (prompt.kind === "confirm") add(!reply);
     else if (prompt.kind === "choice") {
       for (const item of prompt.choices) add(item.value);

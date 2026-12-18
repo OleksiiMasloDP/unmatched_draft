@@ -71,6 +71,13 @@ const damageParts = (card) => {
 const schemeDamage = (card) =>
   damageParts(card).reduce((best, part) => Math.max(best, part.n), 0);
 const HEAL = /recover|heal|regain/i;
+const BOLD_AGGRO = 1.5;
+const RIDE_STEPS = 4;
+const RIDER_RULED = [
+  "promptHellCycle",
+  "promptPenanceSpend",
+  "promptDevilSpend",
+];
 const KID_HEROES = ["dr-jill-trent", "black-panther"];
 
 const noneDrawn = (total, kept, draws) => {
@@ -358,6 +365,7 @@ export function useBot(options = {}) {
     return belief;
   };
   let lastTurn = -1;
+  let boostedAt = -1;
   let turnManeuvers = 0;
   let turnStart = { turn: null, space: null };
   let chain = { turn: null, attacks: 0 };
@@ -1062,7 +1070,7 @@ export function useBot(options = {}) {
       return handOf(bot).length <= 4 || hurt >= 2;
     },
     "hell-rides-with-me": (bot) =>
-      (game.players[bot].hellfire || 0) === 0 || handOf(bot).length >= 8,
+      riderFire(bot) <= (riderRules(bot) ? 2 : 0) || handOf(bot).length >= 8,
     "arrive-just-in-time": (bot) =>
       handOf(bot).length >= 6 && handOf(bot).some(fitAttack),
     "crash-through-the-trees": (bot) => {
@@ -1270,12 +1278,128 @@ export function useBot(options = {}) {
     return best;
   };
 
+  const bold = (bot) =>
+    styleOf() === BOT_STYLES.PRESSURE ||
+    (profileOf(bot).aggro ?? 1) >= BOLD_AGGRO;
+
+  const occupiedBut = (me, bot) =>
+    new Set(
+      [...fightersOf(bot), ...fightersOf(other(bot))]
+        .filter((item) => item.space !== me.space)
+        .map((item) => item.space),
+    );
+
+  const extraAction = (bot) => {
+    if (inSim || game.turn !== bot) return 0;
+    const note = game.announce;
+    if (!note?.open || note.kind !== "scheme" || note.player !== bot) return 0;
+    return /gain 1 action/.test(textOf(getCard(note.cardId))) ? 1 : 0;
+  };
+
+  const canPress = (bot) =>
+    weightsOf(bot).commit === false ||
+    game.turn !== bot ||
+    game.actions + extraAction(bot) > 0 ||
+    bold(bot);
+
+  const leavesTomoe = (me, spot, bot) => {
+    if (!me.isHero || game.players[other(bot)]?.heroId !== "tomoe-gozen") {
+      return false;
+    }
+    const tomoe = heroOf(other(bot));
+    return Boolean(
+      tomoe &&
+      sharesZone(me.space, tomoe.space) &&
+      !sharesZone(spot, tomoe.space),
+    );
+  };
+
+  const strikeRisk = (me, spot, bot) => {
+    const taken = occupiedBut(me, bot);
+    return fightersOf(other(bot)).reduce((sum, foe) => {
+      if (canHit(foe, foe.space, spot)) return sum + 10;
+      if (game.actions < 2) return sum;
+      const chased = [...reachSet(foe.space, foe.move)].some(
+        (from) =>
+          from !== spot &&
+          (from === foe.space || !taken.has(from)) &&
+          canHit(foe, from, spot),
+      );
+      return sum + (chased ? 4 : 0);
+    }, 0);
+  };
+
+  const threatAt = (me, spot, bot) => {
+    const taken = occupiedBut(me, bot);
+    return fightersOf(other(bot)).filter((foe) =>
+      [...reachSet(foe.space, foe.move)].some(
+        (from) =>
+          from !== spot &&
+          (from === foe.space || !taken.has(from)) &&
+          canHit(foe, from, spot),
+      ),
+    ).length;
+  };
+
+  const underFire = (bot) =>
+    weightsOf(bot).dodge !== false &&
+    game.turn === other(bot) &&
+    game.actions > 0 &&
+    handOf(other(bot)).length > 0 &&
+    !bold(bot);
+
+  const spotsVia = (me, id, left, bot) => {
+    const taken = occupiedBut(me, bot);
+    return [...reachSet(id, Math.max(left, 0))].filter(
+      (spot) => spot === id || !taken.has(spot),
+    );
+  };
+
+  const dodgeSpot = (me, options, left, bot, turtle) => {
+    const stay = strikeRisk(me, me.space, bot);
+    const rows = options
+      .filter((id) => !leavesTomoe(me, id, bot))
+      .map((id) => {
+        const spots = spotsVia(me, id, left - 1, bot)
+          .filter((spot) => !leavesTomoe(me, spot, bot))
+          .map((spot) => ({
+            risk: strikeRisk(me, spot, bot),
+            score: positionScore(me, spot, bot, turtle),
+          }));
+        return spots.reduce(
+          (best, spot) =>
+            spot.risk < best.risk ||
+            (spot.risk === best.risk && spot.score > best.score)
+              ? { ...spot, id }
+              : best,
+          { risk: Infinity, score: -Infinity, id },
+        );
+      });
+    if (!rows.length) return null;
+    const pick = rows.reduce((best, row) =>
+      row.risk < best.risk || (row.risk === best.risk && row.score > best.score)
+        ? row
+        : best,
+    );
+    if (pick.risk < stay) return pick.id;
+    if (stay || pick.risk > stay) return null;
+    const now = positionScore(me, me.space, bot, turtle);
+    return pick.score > now + 0.2 ? pick.id : null;
+  };
+
+  const freeWithin = (me, steps, bot) => {
+    const taken = occupiedBut(me, bot);
+    return [...reachSet(me.space, steps)].filter(
+      (id) => id !== me.space && !taken.has(id),
+    );
+  };
+
   const answerSpace = (prompt, bot) => {
     const options = prompt.options;
     if (!options.length) return null;
     const title = prompt.title;
     const state = plan(bot);
-    if (prompt.burn && game.players[bot].heroId === "ghost-rider") {
+    if (prompt.burn && isRider(bot) && !riderRules(bot)) {
       const hero = fightersOf(bot).find((item) => item.isHero);
       const stand = hero || { attack: "melee", move: 4, hp: 1, max: 1 };
       return bestBy(
@@ -1477,6 +1601,13 @@ export function useBot(options = {}) {
       lastTarget = foeAt(pick, bot);
       return pick;
     }
+    if (title === "promptMoveSpace" && riderRules(bot) && game.turn === bot) {
+      const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
+      if (me) {
+        const boost = prompt.boostOptions?.length && boostToReach(prompt, bot);
+        return boost ? { boost } : riderMove(prompt, me, bot);
+      }
+    }
     if (
       prompt.boostOptions?.length &&
       /^promptMove(With|Space|Sidekick)$/.test(title)
@@ -1538,7 +1669,9 @@ export function useBot(options = {}) {
       const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
       if (!me) return null;
       const left = prompt.left ?? me.move;
-      if (handOf(bot).some(fitAttack)) {
+      if (underFire(bot))
+        return dodgeSpot(me, options, left, bot, state.turtle);
+      if (handOf(bot).some(fitAttack) && canPress(bot)) {
         const foes = fightersOf(other(bot));
         const taken = new Set(
           [...fightersOf(bot), ...foes]
@@ -1627,6 +1760,13 @@ export function useBot(options = {}) {
   const boostToReach = (prompt, bot) => {
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) return null;
+    if (
+      weightsOf(bot).commit !== false &&
+      game.turn === bot &&
+      game.actions + extraAction(bot) <= 0
+    ) {
+      return null;
+    }
     const movers = prompt.fighter
       ? fightersOf(bot).filter((item) => item.id === prompt.fighter)
       : fightersOf(bot);
@@ -2581,7 +2721,19 @@ export function useBot(options = {}) {
         return Boolean(card && (card.boost || 0) < (card.value || 0));
       }
       case "promptHellCycle":
-        return (game.players[bot].hellfire || 0) >= 1;
+        return riderRules(bot) ? canRide(bot) : riderFire(bot) >= 1;
+      case "promptPenanceSpend":
+        return !riderRules(bot) || penanceWorth(bot);
+      case "promptEscapedHell":
+        return !riderRules(bot) || escapeWorth(bot);
+      case "promptVengeanceDraw":
+        return !riderRules(bot) || hand <= 5;
+      case "promptDevilAction":
+        return (
+          !riderRules(bot) ||
+          handOf(bot).some(fitAttack) ||
+          (hand <= 5 && riderFire(bot) > 2)
+        );
       default:
         return true;
     }
@@ -2786,11 +2938,21 @@ export function useBot(options = {}) {
           ? "heal"
           : "charge";
       case "promptDevilSpend":
+        if (riderRules(bot)) return String(devilNeed(bot, values.length - 1));
         return values[values.length - 1];
       case "promptBlazeSpend": {
         const foes = fightersOf(other(bot)).length;
         const mine = myHp(bot);
         const n = Math.min(values.length - 1, 3, Math.max(0, mine - 4));
+        if (riderRules(bot)) {
+          const me = heroOf(bot);
+          const theirs = heroOf(other(bot));
+          if (!me || !theirs || !sharesZone(me.space, theirs.space)) return "0";
+          if (theirs.hp < values.length && mine > theirs.hp) {
+            return String(theirs.hp);
+          }
+          return mine > theirs.hp ? String(n) : "0";
+        }
         return foes ? String(n) : "0";
       }
       case "promptReinforce": {
@@ -3027,6 +3189,147 @@ export function useBot(options = {}) {
     return null;
   };
   const isRider = (bot) => game.players[bot]?.heroId === "ghost-rider";
+  const riderFire = (bot) => game.players[bot]?.hellfire || 0;
+  const riderRules = (bot) =>
+    isRider(bot) && weightsOf(bot).riderRules !== false;
+  const rideOver = (from, left, bot, targets = null) => {
+    const all = fightersOf(other(bot)).map((item) => item.space);
+    const foes = targets || all;
+    if (!foes.length || left < 2) return false;
+    const starts = distances(from);
+    const spots = [...byId().keys()].filter((id) => !all.includes(id));
+    return spots.some((start) => {
+      const used = starts.get(start) ?? 99;
+      if (used > left - 2) return false;
+      const near = distances(start);
+      return foes.some((foe) => {
+        const there = near.get(foe) ?? 99;
+        if (used + there >= left) return false;
+        const past = distances(foe);
+        return spots.some((end) => {
+          const total = near.get(end) ?? 99;
+          return (
+            used + total <= left && total === there + (past.get(end) ?? 99)
+          );
+        });
+      });
+    });
+  };
+  const canRide = (bot) => {
+    const me = heroOf(bot);
+    return Boolean(
+      me && riderFire(bot) > 0 && rideOver(me.space, RIDE_STEPS, bot),
+    );
+  };
+  const rideSpot = (me, spot, bot) => {
+    const foes = fightersOf(other(bot));
+    const danger = threatAt(me, spot, bot);
+    const fire = riderFire(bot) > 0;
+    const strike =
+      canPress(bot) &&
+      handOf(bot).some(fitAttack) &&
+      foes.some((foe) => canHit(me, spot, foe.space));
+    return (
+      (strike ? 6 : 0) +
+      (fire && rideOver(spot, RIDE_STEPS, bot) ? 2 : 0) -
+      2.5 * danger +
+      (fire ? 0.05 : 0.3) * Math.min(nearestFoe(spot, bot), 8) -
+      (leavesTomoe(me, spot, bot) ? 2 : 0)
+    );
+  };
+  const riderMove = (prompt, me, bot) => {
+    const { options, left } = prompt;
+    const seen = new Map();
+    const scoreOf = (id) => {
+      if (!seen.has(id)) seen.set(id, rideSpot(me, id, bot));
+      return seen.get(id);
+    };
+    const ahead = (id) =>
+      Math.max(
+        ...spotsVia(me, id, left - (prompt.costs?.[id] ?? 1), bot).map(scoreOf),
+      );
+    if (prompt.burn) {
+      const most = Math.max(...options.map((id) => prompt.burn[id] || 0));
+      if (most > 0) {
+        return bestBy(
+          options.filter((id) => prompt.burn[id] === most),
+          ahead,
+        );
+      }
+      const targets = prompt.unburned || [];
+      const setup = options.filter((id) =>
+        rideOver(id, left - (prompt.costs?.[id] ?? 1), bot, targets),
+      );
+      if (setup.length) {
+        const gap = (id) =>
+          Math.min(...targets.map((foe) => distances(id).get(foe) ?? 99));
+        return bestBy(setup, (id) => -gap(id));
+      }
+    }
+    const pick = bestBy(options, ahead);
+    return ahead(pick) > scoreOf(me.space) + 0.2 ? pick : null;
+  };
+  const combatNeed = (bot) => {
+    const combat = game.combat;
+    if (!combat) return null;
+    const seat = other(bot);
+    const now = (who) => {
+      const id = combat.cardIds?.[who];
+      if (!id) return combat.boostTotal?.[who] ?? 0;
+      return engine.liveValue(who, id) ?? getCard(id)?.value ?? 0;
+    };
+    const defending = combat.defender === bot;
+    const target = fightersOf(defending ? bot : seat).find(
+      (item) => item.id === combat.fighters?.[defending ? bot : seat],
+    );
+    const rest = combat.terrain ?? 0;
+    return {
+      defending,
+      mine: now(bot) + (defending ? 0 : rest),
+      theirs: now(seat) + (defending ? rest : 0),
+      hp: target?.hp ?? 99,
+    };
+  };
+  const penanceWorth = (bot) => {
+    const state = combatNeed(bot);
+    if (!state) return true;
+    const extra = getCard(game.combat.cardIds?.[other(bot)])?.boost ?? 0;
+    const { defending, mine, theirs, hp } = state;
+    const before = Math.max(0, defending ? theirs - mine : mine - theirs);
+    const after = Math.max(
+      0,
+      defending ? theirs - mine - extra : mine + extra - theirs,
+    );
+    const change =
+      Math.min(hp, Math.max(before, after)) - Math.min(before, after);
+    const turns = Math.max(before, after) >= hp && Math.min(before, after) < hp;
+    return turns || change >= 2;
+  };
+  const devilNeed = (bot, most) => {
+    const state = combatNeed(bot);
+    if (!state) return most;
+    return Math.max(0, Math.min(most, state.theirs - state.mine));
+  };
+  const escapeWorth = (bot) => {
+    const me = heroOf(bot);
+    if (!me) return false;
+    const spots = freeWithin(me, 2, bot);
+    if (!spots.length) return false;
+    if (underFire(bot))
+      return dodgeSpot(me, freeWithin(me, 1, bot), 2, bot, false) !== null;
+    if (game.turn === bot && game.actions > 0) {
+      return (
+        handOf(bot).some(fitAttack) &&
+        !strikeFrom(me, 0, bot) &&
+        strikeFrom(me, 2, bot)
+      );
+    }
+    if (bold(bot) || riderFire(bot) < 2) return false;
+    return (
+      threatAt(me, me.space, bot) > 0 &&
+      spots.some((id) => !leavesTomoe(me, id, bot) && !threatAt(me, id, bot))
+    );
+  };
   const riderMoved = (bot) => {
     const start = game.turnStarts?.[bot]?.hero;
     return start !== undefined && start !== game.players[bot].space;
@@ -3052,11 +3355,23 @@ export function useBot(options = {}) {
     ) {
       return "scheme";
     }
-    const burnAttack =
-      available.attack &&
-      riderMoved(bot) &&
-      hand.some((card) => card.key === "the-wicked-will-burn");
+    const wicked = hand.some((card) => card.key === "the-wicked-will-burn");
+    const burnAttack = available.attack && riderMoved(bot) && wicked;
     if (burnAttack) return "attack";
+    if (riderRules(bot)) {
+      if (available.maneuver && hand.length < 7 && canRide(bot)) {
+        return "maneuver";
+      }
+      const me = heroOf(bot);
+      const chase =
+        wicked &&
+        fire <= 2 &&
+        game.actions >= 2 &&
+        !riderMoved(bot) &&
+        me &&
+        strikeFrom(me, me.move, bot);
+      return available.maneuver && chase ? "maneuver" : null;
+    }
     if (available.maneuver && (fire > 0 || !available.scheme)) {
       return "maneuver";
     }
@@ -3115,6 +3430,19 @@ export function useBot(options = {}) {
     const pressing = hand.length > handOf(other(bot)).length;
     if (pressing) available.maneuver = false;
     else available.attack = false;
+  };
+
+  const approached = (bot) => {
+    if (weightsOf(bot).commit === false || turnManeuvers <= 0) return false;
+    const starts = game.turnStarts?.[bot];
+    if (!starts) return false;
+    const foes = fightersOf(other(bot));
+    return fightersOf(bot).some((me) => {
+      const from = starts[me.id];
+      if (!from || from === me.space) return false;
+      const hits = (space) => foes.some((foe) => canHit(me, space, foe.space));
+      return hits(me.space) && !hits(from);
+    });
   };
 
   const act = (bot) => {
@@ -3190,6 +3518,8 @@ export function useBot(options = {}) {
     }
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) available.attack = false;
+    const committed = available.attack && approached(bot);
+    if (committed) available.maneuver = false;
     const state = plan(bot);
     if (!inSim && !dry) {
       trace(`act hand ${hand.length} ${JSON.stringify(available)}`);
@@ -3250,6 +3580,7 @@ export function useBot(options = {}) {
     if (
       available.attack &&
       (available.maneuver || available.scheme) &&
+      !committed &&
       !desperate &&
       !firstHero &&
       weightsOf(bot).guardReserve !== false
@@ -3483,6 +3814,10 @@ export function useBot(options = {}) {
     return go("maneuver");
   };
 
+  const ruled = (prompt, bot) =>
+    riderRules(bot) &&
+    (RIDER_RULED.includes(prompt.title) || Boolean(prompt.burn));
+
   const threatOn = (bot) => {
     const hero = fightersOf(bot).find((item) => item.isHero);
     if (!hero || !handOf(other(bot)).length) return 0;
@@ -3497,6 +3832,7 @@ export function useBot(options = {}) {
     engine,
     game,
     threatOn,
+    ruled,
     weightsOf,
     fightersOf,
     handOf,
@@ -3646,7 +3982,10 @@ export function useBot(options = {}) {
       else {
         let forced = planned?.list.get(planned.index);
         if (planned) planned.index += 1;
-        if (forced && idleBoost(prompt, forced.value, bot)) {
+        const strayed =
+          boostedAt === game.turnNo * 10 + game.actions &&
+          /^promptMove(With|Space|Sidekick)$/.test(prompt.title);
+        if (forced && (strayed || idleBoost(prompt, forced.value, bot))) {
           planned = null;
           forced = null;
         }
@@ -3669,6 +4008,7 @@ export function useBot(options = {}) {
         }
       }
       if (coaching && coachPrompt(prompt, bot, reply, coachKey)) return;
+      if (reply?.boost) boostedAt = game.turnNo * 10 + game.actions;
       trace(`prompt ${prompt.title} ${JSON.stringify(reply)?.slice(0, 80)}`);
       engine.answerPrompt(reply);
       return;

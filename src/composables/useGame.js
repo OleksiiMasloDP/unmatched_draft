@@ -5259,6 +5259,9 @@ function* maneuverMoves(me, resume = null) {
       prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
       if (cycling(fighter)) {
         const foe = other(me);
+        prompt.unburned = fightersOf(foe)
+          .filter((target) => !burned.has(target))
+          .map((target) => fighterSpace(foe, target));
         prompt.burn = Object.fromEntries(
           [...hops.keys()].map((id) => [
             id,
