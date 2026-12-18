@@ -265,6 +265,12 @@ const label = computed(() =>
   margin-top: 6px;
 }
 
+@media (min-width: 721px) and (max-width: 1100px) {
+  .rgest:not(.is-compact) .rgest-art {
+    aspect-ratio: 1.9;
+  }
+}
+
 @media (max-width: 720px) {
   .rgest {
     display: grid;

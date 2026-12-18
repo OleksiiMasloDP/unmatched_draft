@@ -39,22 +39,25 @@
     </template>
 
     <template v-else>
-      <div class="rorc-bar">
+      <header class="rorc-bar" :class="'k-' + gestures[oracle.active].kind">
         <img :src="portrait" alt="" />
-        <div>
-          <b>{{ t("oracle_" + oracle.active) }}</b>
-          <span>{{ prompt }}</span>
+        <span class="rorc-hand" :style="{ '--art': `url(${hand})` }" />
+        <div class="rorc-bartext">
+          <h2>{{ t("oracle_" + oracle.active) }}</h2>
+          <p>{{ prompt }}</p>
+          <div v-if="mode !== 'map' || canCancel" class="rorc-actions">
+            <button
+              v-if="canCancel"
+              type="button"
+              class="btn btn-outline-light"
+              @click="cancelGesture"
+            >
+              {{ t("oracleBack") }}
+            </button>
+            <RogueMapToggle v-if="mode !== 'map'" v-model="mapOpen" />
+          </div>
         </div>
-        <RogueMapToggle v-if="mode !== 'map'" v-model="mapOpen" />
-        <button
-          v-if="canCancel"
-          type="button"
-          class="btn btn-sm btn-outline-light"
-          @click="cancelGesture"
-        >
-          {{ t("oracleBack") }}
-        </button>
-      </div>
+      </header>
 
       <div v-if="mapOpen && mode !== 'map'" class="rorc-map">
         <RogueMap v-bind="mapProps" :targets="[]" />
@@ -154,7 +157,33 @@ const mapProps = computed(() => ({
   heroImage: props.heroImage,
 }));
 const oracle = computed(() => run.oracle);
+const hand = computed(() =>
+  url(`images/rogue/hands/${oracle.value.active}.webp`),
+);
 const mode = computed(() => gestures[oracle.value.active]?.mode);
+
+const prompt = computed(() => {
+  const { active, first, given, swapped } = oracle.value;
+  if (active === "cross" && first) return t("oracle_cross_second");
+  if (active === "sacrifice" && given) return t("oracle_sacrifice_take");
+  if (active === "foe" && swapped) return t("oracle_foe_done");
+  return t(`oracle_${active}_pick`);
+});
+
+const canCancel = computed(() => !oracle.value.paid);
+
+const foes = computed(() =>
+  run.foreseen.map((foe) => {
+    const hero = getHero(foe.heroId);
+    const map = getMap(foe.mapId);
+    return {
+      name: hero.name,
+      image: url(hero.image),
+      mapName: map.name,
+      mapImage: url(map.image),
+    };
+  }),
+);
 
 const cards = computed(() =>
   (oracle.value.given ? oracle.value.options : run.deck)
@@ -295,38 +324,76 @@ function pickCard(id) {
 }
 
 .rorc-bar {
+  --tone: #4fe3a0;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
-  padding: 10px 16px 10px 10px;
-  border: 1px solid rgba(79, 227, 160, 0.4);
-  border-radius: 16px;
-  background: linear-gradient(90deg, #07502f, #04140d 70%);
+  gap: 18px;
+  min-height: 190px;
+  margin-bottom: 20px;
+  padding: 20px 24px 20px 230px;
+  border: 1px solid rgba(79, 227, 160, 0.45);
+  border-radius: 20px;
+  background: linear-gradient(90deg, #07502f, #04140d 65%);
+  overflow: hidden;
 }
 
-.rorc-bar img {
-  flex: none;
-  width: 62px;
-  height: 62px;
-  border-radius: 12px;
+.rorc-bar.k-vision {
+  --tone: #ffe45c;
+}
+
+.rorc-bar.k-deal {
+  --tone: #7fd8ff;
+}
+
+.rorc-bar > img {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 250px;
+  height: 100%;
   object-fit: cover;
+  object-position: 50% 30%;
+  mask-image: linear-gradient(90deg, #000 60%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent);
 }
 
-.rorc-bar div {
-  display: flex;
+.rorc-hand {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  background: var(--tone);
+  mask: var(--art) center / contain no-repeat;
+  -webkit-mask: var(--art) center / contain no-repeat;
+}
+
+.rorc-bartext {
+  position: relative;
   flex: 1;
-  flex-direction: column;
   min-width: 0;
 }
 
-.rorc-bar b {
-  color: #f4ffd9;
-  font-size: 1.1rem;
+.rorc-bartext h2 {
+  margin: 0 0 4px;
+  color: #f6fff0;
+  font-size: 1.6rem;
+  font-weight: 900;
 }
 
-.rorc-bar span {
+.rorc-bartext p {
+  margin: 0;
   color: #d5ecdf;
+}
+
+.rorc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.rorc-actions .btn {
+  min-height: 44px;
 }
 
 .rorc-foes {
@@ -408,30 +475,22 @@ function pickCard(id) {
 
 @media (max-width: 1100px) {
   .rorc-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    padding: 0 18px 20px;
+    grid-template-columns: minmax(220px, 32%) minmax(0, 1fr);
+    column-gap: 20px;
+    padding-right: 18px;
   }
 
-  .rorc-portrait {
-    grid-row: auto;
-    min-height: 0;
-    height: 300px;
-    margin: 0 -18px -70px;
-  }
-
-  .rorc-portrait img {
-    width: 100%;
-    object-position: 50% 32%;
-    mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
-    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
-  }
-}
-
-@media (max-width: 960px) {
   .rorc-gestures,
   .rorc-stage.is-mapped .rorc-gestures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rorc-stage:not(.is-mapped) .rorc-portrait img {
+    height: min(100%, 680px);
+    mask-image:
+      linear-gradient(90deg, #000 62%, transparent 98%),
+      linear-gradient(180deg, #000 65%, transparent 100%);
+    mask-composite: intersect;
   }
 }
 
@@ -448,13 +507,49 @@ function pickCard(id) {
     margin-left: 12px;
   }
 
-  .rorc-stage {
+  .rorc-stage:not(.is-mapped) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     padding: 0 12px 16px;
   }
 
-  .rorc-portrait {
-    height: 250px;
+  .rorc-stage:not(.is-mapped) .rorc-portrait {
+    grid-row: auto;
+    min-height: 0;
+    height: clamp(250px, 64vw, 440px);
     margin: 0 -12px -60px;
+  }
+
+  .rorc-stage:not(.is-mapped) .rorc-portrait img {
+    width: 100%;
+    height: 100%;
+    object-position: 50% 22%;
+    mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+    mask-composite: add;
+  }
+
+  .rorc-bar {
+    align-items: flex-start;
+    gap: 14px;
+    padding: 168px 16px 16px;
+  }
+
+  .rorc-bar > img {
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 200px;
+    object-position: 50% 26%;
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  }
+
+  .rorc-hand {
+    width: 72px;
+    height: 72px;
+  }
+
+  .rorc-bartext h2 {
+    font-size: 1.3rem;
   }
 
   .rorc-gestures,
