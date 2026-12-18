@@ -1,4 +1,4 @@
-export const SECOND_GESTURE_HP = 5;
+export const GESTURE_HP = 3;
 export const TEARS_LOSS = 5;
 export const TEARS_CHOICES = 5;
 export const TEARS_GOLD = 25;
@@ -46,6 +46,82 @@ const nodesAhead = (map, from) => {
 const changeable = (map, from) =>
   nodesAhead(map, from).filter((node) => node.row < lastRow(map));
 
+const hasOracleAhead = (map, id) =>
+  nodeAt(map, id).type === "oracle" ||
+  nodesAhead(map, id).some((node) => node.type === "oracle");
+
+const turnInto = (node, type, secret = null) => {
+  node.type = type;
+  node.secret = secret;
+  delete node.known;
+};
+
+function linkedGroups(map, row) {
+  const groups = [];
+  const left = new Set(map[row]);
+  while (left.size) {
+    const [first] = left;
+    const top = new Set([first]);
+    const low = new Set();
+    let grown = true;
+    while (grown) {
+      grown = false;
+      for (const node of map[row]) {
+        const joined = top.has(node) || node.next.some((id) => low.has(id));
+        if (!joined) continue;
+        if (!top.has(node)) grown = true;
+        top.add(node);
+        for (const id of node.next) {
+          if (!low.has(id)) grown = true;
+          low.add(id);
+        }
+      }
+    }
+    top.forEach((node) => left.delete(node));
+    groups.push({ top: [...top], low: [...low].map((id) => nodeAt(map, id)) });
+  }
+  return groups;
+}
+
+export function placeOracles(rng, map, row) {
+  for (const group of linkedGroups(map, row)) {
+    const low = group.low.every((node) => node.row === row + 1);
+    const side = low && row + 1 < lastRow(map) && rng() < 0.5 ? "low" : "top";
+    group[side].forEach((node) => turnInto(node, "oracle"));
+  }
+}
+
+export function ensureOracle(map, visited, at, rng) {
+  if (!map.length) return false;
+  const past = new Set(visited);
+  if (at) past.add(at);
+  const met = map
+    .flat()
+    .some((node) => past.has(node.id) && node.type === "oracle");
+  const heads = at ? nodeAt(map, at)?.next || [] : map[0].map((n) => n.id);
+  const count = new Map();
+  for (const node of map.flat().reverse()) {
+    const own = node.type === "oracle" ? 1 : 0;
+    const sums = node.next.map((id) => count.get(id) || [0, 0]);
+    count.set(node.id, [
+      own + Math.min(...(sums.length ? sums.map((sum) => sum[0]) : [0])),
+      own + Math.max(...(sums.length ? sums.map((sum) => sum[1]) : [0])),
+    ]);
+  }
+  const wanted = met ? 0 : 1;
+  if (heads.every((id) => count.get(id)?.every((n) => n === wanted))) {
+    return false;
+  }
+  for (const node of map.flat()) {
+    if (node.type === "oracle" && !past.has(node.id)) {
+      turnInto(node, "mystery", "event");
+    }
+  }
+  const row = Math.max(3, at ? nodeAt(map, at).row + 1 : 0);
+  if (!met && row < lastRow(map)) placeOracles(rng, map, row);
+  return true;
+}
+
 export function trailTargets(map, from) {
   const node = nodeAt(map, from);
   if (!node) return [];
@@ -54,6 +130,7 @@ export function trailTargets(map, from) {
       (item) =>
         item.type !== "boss" &&
         !node.next.includes(item.id) &&
+        !hasOracleAhead(map, item.id) &&
         Math.abs(item.col - node.col) <= 2,
     )
     .map((item) => item.id);
@@ -80,14 +157,35 @@ export const hiddenAhead = (map, from) =>
     (node) => node.type === "mystery" && !node.known,
   );
 
-export function eliteNear(map, from, steps = FLAME_STEPS) {
+export function nextFights(map, from) {
+  const found = new Set();
+  const seen = new Set();
+  let wave = [...(nodeAt(map, from)?.next || [])];
+  while (wave.length) {
+    const next = [];
+    for (const id of wave) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const node = nodeAt(map, id);
+      if (["fight", "elite", "boss"].includes(shownType(node))) found.add(id);
+      else next.push(...node.next);
+    }
+    wave = next;
+  }
+  return [...found];
+}
+
+export function elitesNear(map, from, steps = FLAME_STEPS) {
+  const found = new Set();
   let wave = [...(nodeAt(map, from)?.next || [])];
   for (let step = 0; step < steps; step += 1) {
     const nodes = wave.map((id) => nodeAt(map, id)).filter(Boolean);
-    if (nodes.some((node) => shownType(node) === "elite")) return true;
+    nodes
+      .filter((node) => shownType(node) === "elite")
+      .forEach((node) => found.add(node.id));
     wave = [...new Set(nodes.flatMap((node) => node.next))];
   }
-  return false;
+  return [...found];
 }
 
 export function addTrail(map, from, to) {

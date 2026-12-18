@@ -15,6 +15,7 @@ const PlayPage = () => import("./components/pages/PlayPage.vue");
 const MapEditor = () => import("./components/pages/MapEditor.vue");
 const HomePage = () => import("./components/pages/HomePage.vue");
 const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
+const OracleLabPage = () => import("./components/pages/OracleLabPage.vue");
 const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
 const AuthPage = () => import("./components/pages/AuthPage.vue");
 const PlayerPage = () => import("./components/pages/PlayerPage.vue");
@@ -85,6 +86,7 @@ export const routes = [
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
+  { path: "/oracle-lab-9fk3", name: "oracle-lab", component: OracleLabPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
 ];
 

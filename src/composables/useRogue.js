@@ -1,4 +1,4 @@
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
 import { recordRun } from "../profile/matchStats.js";
 import { getCard, getHero } from "../gameDecks.js";
 import { gameMaps } from "../gameMaps.js";
@@ -31,8 +31,8 @@ import {
   FLAME_HP,
   FLAME_STEPS,
   FORESEEN_COUNT,
+  GESTURE_HP,
   SACRIFICE_CHOICES,
-  SECOND_GESTURE_HP,
   TEARS_CHOICES,
   TEARS_GOLD,
   TEARS_LOSS,
@@ -40,9 +40,11 @@ import {
   crossTargets,
   cutNode,
   cutTargets,
-  eliteNear,
+  elitesNear,
+  ensureOracle,
   gestures,
   hiddenAhead,
+  nextFights,
   swapNodes,
   trailTargets,
 } from "../rogue/oracle.js";
@@ -138,6 +140,18 @@ function load() {
         loaded.maxHp *= size;
         loaded.hp *= size;
       }
+      if (Array.isArray(loaded.oracle?.taken)) {
+        loaded.oracle = null;
+        loaded.phase = "map";
+      }
+      if (loaded.map.length) {
+        ensureOracle(
+          loaded.map,
+          loaded.visited,
+          loaded.phase === "map" ? loaded.pos : loaded.node || loaded.pos,
+          mulberry32(loaded.map.flat().length),
+        );
+      }
       return loaded;
     }
   } catch {
@@ -161,6 +175,8 @@ const history = reactive(loadHistory());
 export const rogueHistory = history;
 
 const run = reactive(load());
+const mapFx = ref(null);
+let sandbox = false;
 
 registerSyncable({
   name: "rogue",
@@ -169,6 +185,7 @@ registerSyncable({
   toRemote: (raw) => (raw ? JSON.parse(raw) : null),
   fromRemote: (value) => (value == null ? null : JSON.stringify(value)),
   apply: () => {
+    if (sandbox) return;
     if (run.phase === "battle" && useGame().game.phase === "play") return;
     for (const key of Object.keys(run)) delete run[key];
     Object.assign(run, load());
@@ -187,6 +204,7 @@ registerSyncable({
 });
 
 function save() {
+  if (sandbox) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(run));
     notifyChanged("rogue");
@@ -330,6 +348,7 @@ export function useRogue() {
   };
 
   function endRun(victory) {
+    if (sandbox) return;
     run.best = Math.max(run.best, run.wins);
     const finished = run.heroId;
     if (finished) {
@@ -560,7 +579,8 @@ export function useRogue() {
     eye: () => hiddenAhead(run.map, run.node).length > 0,
     foe: () => !run.foreseen.length,
     tears: () => !hasProphecy("tears"),
-    flame: () => !hasProphecy("flame") && eliteNear(run.map, run.node),
+    flame: () =>
+      !hasProphecy("flame") && elitesNear(run.map, run.node).length > 0,
     sacrifice: () => run.deck.length > 0,
   };
 
@@ -582,7 +602,7 @@ export function useRogue() {
     offers.push(...pickMany(rest, 3 - offers.length));
     run.oracle = {
       offers,
-      taken: [],
+      paid: false,
       active: null,
       first: null,
       options: [],
@@ -591,57 +611,56 @@ export function useRogue() {
     };
   }
 
-  const gesturePrice = () => (run.oracle?.taken.length ? SECOND_GESTURE_HP : 0);
-
   function gestureState(id) {
-    if (!run.oracle) return "gone";
-    if (run.oracle.taken.includes(id)) return "taken";
-    if (run.oracle.taken.length >= 2) return "closed";
     if (!gestureFits(id)) return "empty";
-    if (run.hp <= gesturePrice()) return "weak";
+    if (run.hp <= GESTURE_HP) return "weak";
     return "open";
   }
 
-  function sealGesture(id) {
-    run.hp -= gesturePrice();
-    run.oracle.taken.push(id);
+  function payGesture() {
+    run.hp -= GESTURE_HP;
+    run.oracle.paid = true;
   }
 
-  function closeGesture() {
-    Object.assign(run.oracle, {
-      active: null,
-      first: null,
-      options: [],
-      given: null,
-    });
-    save();
+  function finishGesture(effect) {
+    mapFx.value = {
+      id: run.oracle.active,
+      from: run.node,
+      price: GESTURE_HP,
+      before: null,
+      ids: [],
+      ...effect,
+    };
+    finishNode();
   }
+
+  const mapCopy = () => JSON.parse(JSON.stringify(run.map));
 
   function chooseGesture(id) {
     if (run.phase !== "oracle" || run.oracle.active) return;
     if (!run.oracle.offers.includes(id) || gestureState(id) !== "open") return;
-    const { mode } = gestures[id];
-    if (mode === "instant") {
-      sealGesture(id);
-      if (id === "eye") {
-        hiddenAhead(run.map, run.node).forEach((node) => {
-          node.known = true;
-        });
-      } else {
-        run.prophecies.push({ id, left: id === "flame" ? FLAME_STEPS + 1 : 0 });
-      }
-    } else {
-      run.oracle.active = id;
-      if (mode === "foes") {
-        sealGesture(id);
-        const first = randomFoe();
-        const foes = [first, randomFoe([first])].slice(0, FORESEEN_COUNT);
-        run.foreseen = foes.map((heroId) => ({
-          heroId,
-          mapId: randomMapId(),
-        }));
-        run.oracle.swapped = false;
-      }
+    run.oracle.active = id;
+    if (id === "eye") {
+      payGesture();
+      const before = mapCopy();
+      const hidden = hiddenAhead(run.map, run.node);
+      hidden.forEach((node) => {
+        node.known = true;
+      });
+      finishGesture({ before, ids: hidden.map((node) => node.id) });
+    } else if (id === "tears" || id === "flame") {
+      payGesture();
+      const ids =
+        id === "tears"
+          ? nextFights(run.map, run.node)
+          : elitesNear(run.map, run.node);
+      run.prophecies.push({ id, left: id === "flame" ? FLAME_STEPS + 1 : 0 });
+      finishGesture({ ids });
+    } else if (id === "foe") {
+      payGesture();
+      const first = randomFoe();
+      const foes = [first, randomFoe([first])].slice(0, FORESEEN_COUNT);
+      run.foreseen = foes.map((heroId) => ({ heroId, mapId: randomMapId() }));
     }
     save();
   }
@@ -660,27 +679,24 @@ export function useRogue() {
   function pickGestureNode(nodeId) {
     if (run.phase !== "oracle" || !gestureTargets().includes(nodeId)) return;
     const { active: id, first } = run.oracle;
-    if (id === "cross" && first === nodeId) {
-      run.oracle.first = null;
+    if (id === "cross" && (!first || first === nodeId)) {
+      run.oracle.first = first ? null : nodeId;
       save();
       return;
     }
-    if (id === "cross" && !first) {
-      run.oracle.first = nodeId;
-      save();
-      return;
-    }
-    sealGesture(id);
+    payGesture();
+    const before = mapCopy();
     if (id === "trail") addTrail(run.map, run.node, nodeId);
     else if (id === "cut") cutNode(run.map, nodeId);
     else swapNodes(run.map, first, nodeId);
-    closeGesture();
+    finishGesture({ before, ids: first ? [first, nodeId] : [nodeId] });
   }
 
   function cancelGesture() {
-    if (run.phase !== "oracle" || !run.oracle.active) return;
-    if (run.oracle.taken.includes(run.oracle.active)) return;
-    closeGesture();
+    if (run.phase !== "oracle" || run.oracle.paid) return;
+    run.oracle.active = null;
+    run.oracle.first = null;
+    save();
   }
 
   function swapForeseen(index) {
@@ -690,6 +706,11 @@ export function useRogue() {
     item.heroId = randomFoe(run.foreseen.map((foe) => foe.heroId));
     run.oracle.swapped = true;
     save();
+  }
+
+  function keepForeseen() {
+    if (run.oracle?.active !== "foe") return;
+    finishGesture({ heroes: run.foreseen.map((foe) => foe.heroId) });
   }
 
   function cardsLike(cardId) {
@@ -709,7 +730,7 @@ export function useRogue() {
     if (index < 0) return;
     const options = cardsLike(cardId);
     if (!options.length) return;
-    sealGesture("sacrifice");
+    payGesture();
     run.deck.splice(index, 1);
     run.oracle.given = cardId;
     run.oracle.options = options;
@@ -720,7 +741,11 @@ export function useRogue() {
     if (run.oracle?.active !== "sacrifice") return;
     if (!run.oracle.options.includes(cardId)) return;
     run.deck.push(cardId);
-    closeGesture();
+    finishGesture({ cards: [run.oracle.given, cardId] });
+  }
+
+  function clearMapFx() {
+    mapFx.value = null;
   }
 
   function settleProphecy(id, kept) {
@@ -761,6 +786,56 @@ export function useRogue() {
       fate.lost = Math.min(run.hp - 1, FLAME_HP);
       run.hp -= fate.lost;
     }
+  }
+
+  function openSandbox(heroId) {
+    sandbox = true;
+    mapFx.value = null;
+    Object.assign(run, emptyRun(), {
+      phase: "map",
+      heroId,
+      deck: heroCards(heroId)
+        .slice(0, BASE_DECK)
+        .map((card) => card.id),
+      gold: START_GOLD,
+      hp: maxHpOf(heroId),
+      maxHp: maxHpOf(heroId),
+      map: generateMap(Math.random),
+    });
+  }
+
+  function closeSandbox() {
+    if (!sandbox) return;
+    sandbox = false;
+    mapFx.value = null;
+    Object.assign(run, emptyRun(), load());
+  }
+
+  function sandboxOracle(nodeId, offers = null) {
+    if (!sandbox) return;
+    Object.assign(run, {
+      hp: run.maxHp,
+      node: nodeId,
+      prophecies: [],
+      foreseen: [],
+      fates: [],
+      phase: "oracle",
+    });
+    openOracle();
+    if (offers) run.oracle.offers = [...offers];
+  }
+
+  function sandboxFate(id, kept) {
+    if (!sandbox) return;
+    Object.assign(run, {
+      hp: run.maxHp,
+      gold: START_GOLD,
+      oracle: null,
+      fates: [],
+    });
+    settleProphecy(id, kept);
+    openFate();
+    run.phase = "fate";
   }
 
   function pickFate(id) {
@@ -1106,13 +1181,18 @@ export function useRogue() {
     chooseEvent,
     eventPick,
     skipEventPick,
-    gesturePrice,
     gestureState,
     chooseGesture,
     gestureTargets,
     pickGestureNode,
     cancelGesture,
-    closeGesture,
+    keepForeseen,
+    mapFx,
+    clearMapFx,
+    openSandbox,
+    closeSandbox,
+    sandboxOracle,
+    sandboxFate,
     swapForeseen,
     giveCard,
     takeGift,

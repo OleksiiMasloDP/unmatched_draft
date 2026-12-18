@@ -160,7 +160,7 @@
             {{ run.hp }} / {{ run.maxHp }}
           </span>
         </div>
-        <RogueOmens />
+        <RogueOmens :pending="mapFx?.id" />
         <RogueMap
           :map="run.map"
           :pos="run.pos"
@@ -168,6 +168,8 @@
           :reachable="reachable()"
           :labels="nodeLabels"
           :hero-image="myHero ? assetUrl(myHero.image) : ''"
+          :fx="mapFx"
+          @fx-done="clearMapFx"
           @enter="enterNode"
         />
       </section>
@@ -607,6 +609,8 @@ function rollRestDice() {
 }
 const {
   run,
+  mapFx,
+  clearMapFx,
   history,
   eventData: currentEvent,
   heroCards,

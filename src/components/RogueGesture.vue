@@ -7,9 +7,6 @@
     <span class="rgest-kind">{{ t("oracleKind_" + kind) }}</span>
     <div class="rgest-art">
       <span class="rgest-hand" />
-      <span v-if="state === 'taken'" class="rgest-seal">
-        {{ t("oracleTaken") }}
-      </span>
     </div>
     <div class="rgest-body">
       <h3>{{ t("oracle_" + id) }}</h3>
@@ -35,7 +32,11 @@
       :disabled="state !== 'open'"
       @click="emit('take', id)"
     >
-      {{ label }}
+      <span>{{ label }}</span>
+      <span class="rgest-price">
+        −{{ price }}
+        <RogueIcon name="heartPlus" metal="ruby" size="1.15em" />
+      </span>
     </button>
   </article>
 </template>
@@ -44,6 +45,7 @@
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { gestures } from "../rogue/oracle.js";
+import RogueIcon from "./RogueIcon.vue";
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -59,21 +61,13 @@ const art = computed(
   () => `${import.meta.env.BASE_URL}images/rogue/oracle/${props.id}.webp`,
 );
 const kind = computed(() => gestures[props.id].kind);
-const label = computed(() => {
-  if (props.state === "open") {
-    return props.price
-      ? t("oracleTakeFor").replace("{n}", props.price)
-      : t("oracleTake");
-  }
-  return t(
-    {
-      taken: "oracleTaken",
-      closed: "oracleClosed",
-      empty: "oracleEmpty",
-      weak: "oracleWeak",
-    }[props.state] || "oracleClosed",
-  );
-});
+const label = computed(() =>
+  t(
+    { open: "oracleTake", empty: "oracleEmpty", weak: "oracleWeak" }[
+      props.state
+    ],
+  ),
+);
 </script>
 
 <style scoped>
@@ -147,20 +141,6 @@ const label = computed(() => {
   transform: scale(1.05);
 }
 
-.rgest-seal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  padding: 4px 16px;
-  border: 3px solid var(--tone);
-  border-radius: 6px;
-  background: rgba(3, 6, 5, 0.8);
-  color: var(--tone);
-  font-size: 1.1rem;
-  font-weight: 900;
-  transform: translate(-50%, -50%) rotate(-12deg);
-}
-
 .rgest-body {
   flex: 1;
 }
@@ -208,6 +188,10 @@ const label = computed(() => {
 }
 
 .rgest-take {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   min-height: 44px;
   padding: 8px 14px;
   border: 0;
@@ -216,6 +200,16 @@ const label = computed(() => {
   color: #06110b;
   font-weight: 900;
   cursor: pointer;
+}
+
+.rgest-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #2a070b;
+  color: #ffd0d0;
 }
 
 .rgest-take:hover:not(:disabled) {
@@ -233,17 +227,11 @@ const label = computed(() => {
   cursor: default;
 }
 
-.s-closed .rgest-art,
 .s-empty .rgest-art,
 .s-weak .rgest-art,
-.s-closed .rgest-body,
 .s-empty .rgest-body,
 .s-weak .rgest-body {
   opacity: 0.45;
-}
-
-.s-taken .rgest-hand {
-  opacity: 0.35;
 }
 
 @media (max-width: 720px) {
@@ -272,11 +260,6 @@ const label = computed(() => {
   .rgest-take {
     grid-column: 1 / -1;
     margin-top: 6px;
-  }
-
-  .rgest-seal {
-    font-size: 0.85rem;
-    padding: 3px 8px;
   }
 }
 

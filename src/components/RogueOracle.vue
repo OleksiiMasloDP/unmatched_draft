@@ -1,7 +1,7 @@
 <template>
   <section class="rorc">
     <template v-if="!oracle.active">
-      <div class="rorc-stage">
+      <div class="rorc-stage" :class="{ 'is-many': oracle.offers.length > 3 }">
         <figure class="rorc-portrait">
           <img :src="portrait" :alt="t('oracleTitle')" />
         </figure>
@@ -20,7 +20,7 @@
             :key="id"
             class="rogue-anim"
             :state="gestureState(id)"
-            :price="gesturePrice()"
+            :price="GESTURE_HP"
             @take="chooseGesture"
           />
         </div>
@@ -85,7 +85,7 @@
           </article>
         </div>
         <div class="rorc-next">
-          <button type="button" class="btn btn-success" @click="closeGesture">
+          <button type="button" class="btn btn-success" @click="keepForeseen">
             {{ t("oracleKeep") }}
           </button>
         </div>
@@ -110,7 +110,7 @@ import { useDraftState } from "../composables/useDraftState";
 import { useRogue } from "../composables/useRogue";
 import { getHero } from "../gameDecks";
 import { getMap } from "../gameMaps.js";
-import { gestures, SECOND_GESTURE_HP } from "../rogue/oracle.js";
+import { gestures, GESTURE_HP } from "../rogue/oracle.js";
 import PackCard from "./PackCard.vue";
 import RogueGesture from "./RogueGesture.vue";
 import RogueIcon from "./RogueIcon.vue";
@@ -126,13 +126,12 @@ const {
   run,
   getCard,
   nodeById,
-  gesturePrice,
   gestureState,
   chooseGesture,
   gestureTargets,
   pickGestureNode,
   cancelGesture,
-  closeGesture,
+  keepForeseen,
   swapForeseen,
   giveCard,
   takeGift,
@@ -144,14 +143,7 @@ const portrait = url("images/rogue/oracle/oracle.webp");
 const oracle = computed(() => run.oracle);
 const mode = computed(() => gestures[oracle.value.active]?.mode);
 
-const speech = computed(() => {
-  const count = oracle.value.taken.length;
-  const open = oracle.value.offers.some((id) => gestureState(id) === "open");
-  if (count && open) {
-    return t("oracleOneMore").replace("{n}", SECOND_GESTURE_HP);
-  }
-  return t(count ? "oracleDone" : "oracleGreeting");
-});
+const speech = computed(() => t("oracleGreeting").replace("{n}", GESTURE_HP));
 
 const prompt = computed(() => {
   const { active, first, given, swapped } = oracle.value;
@@ -161,7 +153,7 @@ const prompt = computed(() => {
   return t(`oracle_${active}_pick`);
 });
 
-const canCancel = computed(() => mode.value !== "foes" && !oracle.value.given);
+const canCancel = computed(() => !oracle.value.paid);
 
 const foes = computed(() =>
   run.foreseen.map((foe) => {
@@ -226,6 +218,18 @@ function pickCard(id) {
   -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent 98%);
 }
 
+.rorc-stage.is-many .rorc-gestures {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.rorc-stage.is-many .rorc-portrait img {
+  height: min(100%, 780px);
+  mask-image:
+    linear-gradient(90deg, #000 62%, transparent 98%),
+    linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-composite: intersect;
+}
+
 .rorc-talk {
   position: relative;
 }
@@ -263,7 +267,7 @@ function pickCard(id) {
 }
 
 .rorc-leave {
-  justify-self: end;
+  justify-self: start;
   min-width: 150px;
   min-height: 44px;
   font-weight: 800;

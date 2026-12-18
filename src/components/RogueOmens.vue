@@ -1,6 +1,10 @@
 <template>
   <ul v-if="items.length" class="romen">
-    <li v-for="item in items" :key="item.key" :class="'k-' + item.kind">
+    <li
+      v-for="item in items"
+      :key="item.key"
+      :class="['k-' + item.kind, { 'is-pending': item.id === pending }]"
+    >
       <span
         class="romen-hand"
         :style="{
@@ -28,6 +32,8 @@ import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useRogue } from "../composables/useRogue";
 import { getHero } from "../gameDecks";
+
+defineProps({ pending: { type: String, default: null } });
 
 const { t } = useDraftState();
 const { run } = useRogue();
@@ -81,6 +87,14 @@ const items = computed(() => {
   border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
   border-radius: 12px;
   background: #07120d;
+  transition:
+    opacity 0.3s ease,
+    scale 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.romen li.is-pending {
+  opacity: 0;
+  scale: 0.6;
 }
 
 .romen .k-vision {

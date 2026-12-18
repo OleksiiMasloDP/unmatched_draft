@@ -38,7 +38,7 @@
 
     <div v-if="!waiting" class="rfate-next">
       <button type="button" class="btn btn-success" @click="leaveFate">
-        {{ t("oracleLeave") }}
+        {{ t("oracleNext") }}
       </button>
     </div>
   </section>
