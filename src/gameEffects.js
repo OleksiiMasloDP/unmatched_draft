@@ -6,7 +6,7 @@ const SECRETS_KEY = "a-magician-never-reveals-his-secrets";
 // Ефект дозволяє c.me переглянути руку c.foe. Якщо в суперника є карта
 // A Magician Never Reveals His Secrets, він може розкрити її й скасувати ефект.
 // Повертає true, якщо ефект діє далі.
-function* lookAtFoeHand(c) {
+export function* lookAtFoeHand(c) {
   if (c.g.holmesLocked(c.me, c.card)) return true;
   const secret = c.g
     .handOf(c.foe)

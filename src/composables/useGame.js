@@ -2,7 +2,7 @@ import { reactive, computed } from "vue";
 import { gameMaps, getMap } from "../gameMaps.js";
 import { getCard, getHero, testDecks } from "../gameDecks.js";
 import { coverImage } from "../packDraftData.js";
-import { cardEffects } from "../gameEffects.js";
+import { cardEffects, lookAtFoeHand } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
 import { draft as rankedDraft, savedDraftCode } from "./useRankedDraft.js";
@@ -5503,6 +5503,33 @@ function* useSchemeToken(me, fighter) {
     );
     cur[me] = "hero";
     gainAction(1);
+  } else if (token.id === "electrified-floor") {
+    removeToken(token);
+    const targets = [
+      ...fightersInHeroZone(me, fighter).sort(
+        (a, b) => Number(a.owner === me) - Number(b.owner === me),
+      ),
+      { owner: me, fighter },
+    ];
+    for (const target of targets) {
+      if (game.phase !== "play") break;
+      if (!fightersOf(target.owner).includes(target.fighter)) continue;
+      damage(target.owner, 1, target.fighter);
+    }
+  } else if (token.id === "security-camera") {
+    removeToken(token);
+    if (pl(foe).hand.length && (yield* lookAtFoeHand(context(me, null)))) {
+      yield askCards(me, "promptLookHand", [...pl(foe).hand], {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
+    }
+    draw(me, 1);
+  } else if (token.id === "secret-documents") {
+    removeToken(token);
+    for (const id of [...pl(me).hand]) discardFromHand(me, id);
+    draw(me, 3);
   } else if (token.id === "xl-slushie") {
     heal(me, 3, fighter);
     removeToken(token);

@@ -131,6 +131,39 @@ export const TOKENS = {
     kind: "boost",
     value: 1,
   },
+  "electrified-floor": {
+    map: "the-raft",
+    image: "images/tokens/floor.webp",
+    kind: "scheme",
+  },
+  "security-camera": {
+    map: "the-raft",
+    image: "images/tokens/camera.webp",
+    kind: "scheme",
+  },
+  "secret-documents": {
+    map: "the-raft",
+    image: "images/tokens/documents.webp",
+    kind: "scheme",
+  },
+  "electro-baton": {
+    map: "the-raft",
+    image: "images/tokens/baton.webp",
+    kind: "boost",
+    value: 2,
+  },
+  "folding-chair": {
+    map: "the-raft",
+    image: "images/tokens/chair.webp",
+    kind: "boost",
+    value: 1,
+  },
+  "food-tray": {
+    map: "the-raft",
+    image: "images/tokens/tray.webp",
+    kind: "boost",
+    value: 1,
+  },
 };
 
 export const tokenIds = (kind, mapId) =>
