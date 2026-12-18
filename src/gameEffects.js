@@ -3867,7 +3867,7 @@ export const cardEffects = {
         c.g
           .freeSpaces()
           .filter(
-            (id) => id !== exclude && c.g.spaceZones(id).includes("yellow"),
+            (id) => id !== exclude && c.g.spaceColors(id).includes("yellow"),
           );
       let first = yellow(null);
       if (!first.length) return;

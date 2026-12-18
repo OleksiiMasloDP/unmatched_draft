@@ -1,4 +1,4 @@
-import { reactive, computed } from "vue";
+import { reactive, computed, toRaw } from "vue";
 import { gameMaps, getMap } from "../gameMaps.js";
 import { getCard, getHero, testDecks } from "../gameDecks.js";
 import { coverImage } from "../packDraftData.js";
@@ -58,23 +58,92 @@ function computeDistances(map, spaceById) {
 
 const mapCache = new Map();
 
-function mapData(id) {
-  const map = getMap(id);
-  if (!mapCache.has(map.id)) {
-    const spaceById = new Map(map.spaces.map((space) => [space.id, space]));
-    mapCache.set(map.id, {
-      map,
-      spaceById,
-      distances: computeDistances(map, spaceById),
-    });
-  }
-  return mapCache.get(map.id);
+function buildMap(map) {
+  const spaceById = new Map(map.spaces.map((space) => [space.id, space]));
+  return { map, spaceById, distances: computeDistances(map, spaceById) };
 }
 
-let active = mapData(gameMaps[0].id);
+function cliques(nodes, near) {
+  const found = [];
+  const grow = (picked, open, done) => {
+    if (!open.length && !done.length) found.push(picked);
+    for (const node of [...open]) {
+      grow(
+        [...picked, node],
+        open.filter((id) => near(node, id)),
+        done.filter((id) => near(node, id)),
+      );
+      open = open.filter((id) => id !== node);
+      done = [...done, node];
+    }
+  };
+  grow([], nodes, []);
+  return found;
+}
+
+function closeDoors(base, closed) {
+  const cut = new Set(
+    base.map.doors
+      .filter((door) => closed.includes(door.id))
+      .flatMap((door) => door.links.map(([a, b]) => [a, b].sort().join("|"))),
+  );
+  const keeps = (from) => (to) => !cut.has([from, to].sort().join("|"));
+  const shut = buildMap({
+    ...base.map,
+    spaces: base.map.spaces.map((space) => ({
+      ...space,
+      links: space.links.filter(keeps(space.id)),
+      moves: space.moves.filter(keeps(space.id)),
+      zones: [],
+      colors: space.zones,
+    })),
+  });
+  const near = (a, b) =>
+    a !== b && shut.distances.get(a).get(b) === base.distances.get(a).get(b);
+  for (const color of new Set(base.map.spaces.flatMap((item) => item.zones))) {
+    const nodes = base.map.spaces
+      .filter((space) => space.zones.includes(color))
+      .map((space) => space.id);
+    cliques(nodes, near).forEach((group, index) => {
+      for (const id of group) {
+        shut.spaceById.get(id).zones.push(index ? `${color}#${index}` : color);
+      }
+    });
+  }
+  return shut;
+}
+
+export function mapView(id, closed = []) {
+  const map = getMap(id);
+  if (!mapCache.has(map.id)) mapCache.set(map.id, buildMap(map));
+  const base = mapCache.get(map.id);
+  if (!map.doors?.length || !closed?.length) return base;
+  const key = `${map.id}#${[...closed].sort().join()}`;
+  if (!mapCache.has(key)) mapCache.set(key, closeDoors(base, closed));
+  return mapCache.get(key);
+}
+
+let baseMap = mapView(gameMaps[0].id);
+
+function mapNow() {
+  if (!baseMap.map.doors?.length) return baseMap;
+  return mapView(baseMap.map.id, toRaw(game).doors);
+}
+
+const active = {
+  get map() {
+    return mapNow().map;
+  },
+  get spaceById() {
+    return mapNow().spaceById;
+  },
+  get distances() {
+    return mapNow().distances;
+  },
+};
 
 function useMapId(id) {
-  active = mapData(id);
+  baseMap = mapView(id);
 }
 
 const game = reactive({
@@ -105,6 +174,7 @@ const game = reactive({
   mulligan: null,
   toss: null,
   tokens: [],
+  doors: [],
   traps: [],
   tracks: [],
   shadows: [],
@@ -441,8 +511,13 @@ function shared(a, b) {
     .zones.some((zone) => zonesB.includes(zone));
 }
 
+function colorsAt(spaceId) {
+  const space = active.spaceById.get(spaceId);
+  return space.colors || space.zones;
+}
+
 function zoneCount(player) {
-  return active.spaceById.get(spaceOf(player)).zones.length;
+  return colorsAt(spaceOf(player)).length;
 }
 
 function stepsFrom(id) {
@@ -3907,8 +3982,7 @@ const api = {
   zoneIdsOf: (player, fighter) => [
     ...active.spaceById.get(fighterSpace(player, fighter)).zones,
   ],
-  zonesOf: (player, fighter) =>
-    active.spaceById.get(fighterSpace(player, fighter)).zones.length,
+  zonesOf: (player, fighter) => colorsAt(fighterSpace(player, fighter)).length,
   swapFighters: (player, a, b) => {
     const spaceA = fighterSpace(player, a);
     setSpace(player, a, fighterSpace(player, b));
@@ -4372,6 +4446,7 @@ const api = {
     return true;
   },
   boostOf: (player, id) => boostOf(player, getCard(id)),
+  spaceColors: (id) => [...colorsAt(id)],
   spaceZones: (id) => [...(active.spaceById.get(id)?.zones || [])],
   discardTopCards: (player, n) => {
     const state = pl(player);
@@ -5233,6 +5308,27 @@ function* maneuver(me) {
   return true;
 }
 
+function doorMoves(player, left) {
+  if (!active.map.doors?.length || isPinned(player)) return [];
+  const at = spaceOf(player);
+  return active.map.doors
+    .filter((door) => door.links.some((link) => link.includes(at)))
+    .map((door) => ({ id: door.id, open: !game.doors.includes(door.id) }))
+    .filter((door) => door.open || left >= 1);
+}
+
+function toggleDoor(player, id) {
+  const opening = game.doors.includes(id);
+  game.doors = opening
+    ? game.doors.filter((item) => item !== id)
+    : [...game.doors, id].sort();
+  log(opening ? "logDoorOpen" : "logDoorClose", {
+    player,
+    who: fighterName(player, cur[player]),
+  });
+  return opening ? 1 : 0;
+}
+
 function* maneuverMoves(me, resume = null) {
   let boosted = resume ? resume.boosted : false;
   let boostSteps = resume
@@ -5283,7 +5379,9 @@ function* maneuverMoves(me, resume = null) {
         boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
-    stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size > 0;
+    stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size >
+      0 ||
+    doorMoves(me, limitOf(cur[me])).length > 0;
   let started = false;
   const remaining = [...fightersOf(me)];
   while (game.phase === "play") {
@@ -5322,25 +5420,30 @@ function* maneuverMoves(me, resume = null) {
     let moved = 0;
     const moveStart = spaceOf(me);
     const railVisited = new Set([spaceOf(me)]);
-    while (
-      !escapeReady(me, boosted) &&
-      moved < limitOf(fighter) &&
-      game.phase === "play"
-    ) {
-      const left = limitOf(fighter) - moved;
+    let halted = false;
+    while (!escapeReady(me, boosted) && game.phase === "play") {
+      const left = halted ? 0 : limitOf(fighter) - moved;
+      const doors = doorMoves(me, left);
+      if (left <= 0 && !doors.length) break;
       const rails = railsFor(me);
-      const hops = stepOptions(me, cycling(fighter), left, rails);
+      const hops =
+        left > 0 ? stepOptions(me, cycling(fighter), left, rails) : new Map();
       if (rails && avoidsLoops(me)) {
         for (const id of railVisited) hops.delete(id);
       }
-      if (!hops.size) break;
+      if (!hops.size && !doors.length) break;
       const prompt = askSpace(
         me,
-        fighter === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+        !hops.size
+          ? "promptDoor"
+          : fighter === "hero"
+            ? "promptMoveSpace"
+            : "promptMoveSidekick",
         [...hops.keys()],
       );
       prompt.fighter = fighter;
       prompt.left = left;
+      if (doors.length) prompt.doors = doors;
       prompt.costs = Object.fromEntries(hops);
       prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
       if (cycling(fighter)) {
@@ -5368,6 +5471,11 @@ function* maneuverMoves(me, resume = null) {
           : hopRoute(me, spaceOf(me), id, false);
       prompt.hazard = dangerOptions(me, prompt.options, routeTo);
       const answer = yield prompt;
+      if (answer?.door) {
+        moved += toggleDoor(me, answer.door);
+        started = true;
+        continue;
+      }
       if (answer && typeof answer === "object") {
         yield* applyBoost(answer.boost);
         if (!fightersOf(me).includes(fighter)) break;
@@ -5395,7 +5503,7 @@ function* maneuverMoves(me, resume = null) {
       if (game.phase !== "play" || actorGone(me)) break;
       if (trapStopped) {
         trapStopped = false;
-        break;
+        halted = true;
       }
     }
     if (
@@ -7322,6 +7430,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
     pl(other(first)).home = active.map.starts.p2;
   }
   game.tokens = placeTokens();
+  game.doors = [];
   game.traps = [];
   game.tracks = [];
   game.shadows = [];
@@ -7658,6 +7767,7 @@ function resetGame(clearNotice = true) {
   mulliganChoices = { p1: null, p2: null };
   game.mulligan = null;
   game.tokens = [];
+  game.doors = [];
   game.traps = [];
   game.tracks = [];
   game.shadows = [];
@@ -7725,7 +7835,10 @@ function syncOut() {
 function validAnswer(prompt, answer) {
   if (prompt.kind === "space") {
     if (answer && typeof answer === "object") {
-      return prompt.boostOptions.includes(answer.boost);
+      if (answer.door) {
+        return Boolean(prompt.doors?.some((item) => item.id === answer.door));
+      }
+      return Boolean(prompt.boostOptions?.includes(answer.boost));
     }
     if (answer === null) return !prompt.required;
     return prompt.options.includes(answer);
@@ -7931,6 +8044,7 @@ function snapshotString() {
     logLength: game.log.length,
     flags: turnFlags,
     tokens: game.tokens,
+    doors: game.doors,
     traps: game.traps,
     tracks: game.tracks,
     shadows: game.shadows,
@@ -7959,6 +8073,7 @@ function restoreSnapshot(snap) {
   turnFlags.anyRange = snap.flags.anyRange;
   turnFlags.showdown = snap.flags.showdown;
   game.tokens = snap.tokens;
+  game.doors = snap.doors || [];
   game.traps = snap.traps || [];
   game.tracks = snap.tracks || [];
   game.shadows = snap.shadows || [];

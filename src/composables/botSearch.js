@@ -7,6 +7,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const validReply = (prompt, value) => {
   if (prompt.kind === "space") {
     if (value && typeof value === "object") {
+      if (value.door) {
+        return (prompt.doors || []).some((item) => item.id === value.door);
+      }
       return (prompt.boostOptions || []).includes(value.boost);
     }
     return value === null || prompt.options.includes(value);
@@ -181,6 +184,7 @@ export function createSearch(api) {
     options: prompt.options ? [...prompt.options] : undefined,
     choices: prompt.choices ? prompt.choices.map((item) => ({ ...item })) : [],
     boostOptions: prompt.boostOptions ? [...prompt.boostOptions] : undefined,
+    doors: prompt.doors ? prompt.doors.map((item) => ({ ...item })) : undefined,
     min: prompt.min,
     max: prompt.max,
     fighter: prompt.fighter,

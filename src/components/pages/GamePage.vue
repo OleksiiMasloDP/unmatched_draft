@@ -512,6 +512,14 @@
       >
         {{ promptTitle(spacePrompt) }}
         <button
+          v-for="door in doorOptions"
+          :key="door.id"
+          class="btn btn-sm btn-warning action-btn"
+          @click="toggleDoor(door.id)"
+        >
+          {{ t(door.open ? "gameDoorClose" : "gameDoorOpen") }}
+        </button>
+        <button
           v-if="spacePrompt.confirm"
           class="btn btn-success btn-sm action-btn"
           @click="answerPrompt(null)"
@@ -1619,6 +1627,8 @@
                 : {}
             "
             :hazard="(!boostOpen && spacePrompt?.hazard) || []"
+            :doors="game.doors || []"
+            :door-options="doorOptions"
             :active="activeFighter"
             :fx="game.fx"
             :tokens="game.tokens"
@@ -1635,6 +1645,7 @@
             :ghost="coachGhost || kidGhost"
             :pending="coachBoard ? coachBoard.bot : kidPending"
             @select="onBoardSelect"
+            @door="toggleDoor"
           />
 
           <button
@@ -3851,6 +3862,13 @@ const spacePrompt = computed(() =>
     ? livePrompt.value
     : null,
 );
+const doorOptions = computed(() =>
+  boostOpen.value || coachBoard.value ? [] : spacePrompt.value?.doors || [],
+);
+const toggleDoor = (id) => {
+  if (doorOptions.value.some((door) => door.id === id))
+    answerPrompt({ door: id });
+};
 watch(coachBoard, (now, before) => {
   if (!now || before) return;
   nextTick(() =>

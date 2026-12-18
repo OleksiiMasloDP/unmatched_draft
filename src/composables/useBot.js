@@ -14,7 +14,7 @@ import {
   loadBotData,
   matchupInfo,
 } from "../botData.js";
-import { useGame } from "./useGame.js";
+import { mapView, useGame } from "./useGame.js";
 import { createSearch, validReply, DEFAULT_WEIGHTS } from "./botSearch.js";
 
 const TICK = 650;
@@ -117,7 +117,8 @@ const reachCache = new Map();
 const distCache = new Map();
 const rangeCache = new Map();
 
-function graphOf(mapId) {
+function graphOf(mapId, doors = []) {
+  if (doors.length) return { byId: mapView(mapId, doors).spaceById };
   if (!graphCache.has(mapId)) {
     const map = getMap(mapId);
     graphCache.set(mapId, {
@@ -408,9 +409,32 @@ export function useBot(options = {}) {
   };
   let lastHp = -1;
 
-  const mapIdNow = () => toRaw(game).mapId;
+  let guessDoors = null;
+  const doorsNow = () => guessDoors || toRaw(game).doors || [];
+  const mapIdNow = () => {
+    const doors = doorsNow();
+    const id = toRaw(game).mapId;
+    return doors.length ? `${id}#${doors.join()}` : id;
+  };
   let graphNow = null;
-  const byId = () => graphNow || (graphNow = graphOf(mapIdNow()).byId);
+  let graphKey = "";
+  const byId = () => {
+    const key = mapIdNow();
+    if (!graphNow || graphKey !== key) {
+      graphKey = key;
+      graphNow = graphOf(toRaw(game).mapId, doorsNow()).byId;
+    }
+    return graphNow;
+  };
+  const withDoors = (doors, look) => {
+    const saved = guessDoors;
+    guessDoors = [...doors].sort();
+    try {
+      return look();
+    } finally {
+      guessDoors = saved;
+    }
+  };
   const spaceOf = (id) => byId().get(id);
 
   const distances = (from) => {
@@ -3122,6 +3146,47 @@ export function useBot(options = {}) {
     return prompt.required && me.hp > 1 ? reply : null;
   };
 
+  const doorAnswer = (prompt, bot) => {
+    const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
+    if (!me || game.turn !== bot) {
+      return prompt.options.length ? aroundDanger(prompt, bot) : null;
+    }
+    const left = prompt.left ?? 0;
+    const now = doorsNow();
+    const foes = fightersOf(other(bot));
+    const armed =
+      game.actions > 0 && handOf(bot).some(fitAttack) && canPress(bot);
+    const strikes = (steps) =>
+      armed &&
+      spotsVia(me, me.space, steps, bot).some((spot) =>
+        foes.some((foe) => canHit(me, spot, foe.space)),
+      );
+    const ready = strikes(left);
+    if (!ready) {
+      const key = prompt.doors.find(
+        (door) =>
+          !door.open &&
+          withDoors(
+            now.filter((id) => id !== door.id),
+            () => strikes(left - 1),
+          ),
+      );
+      if (key) return { door: key.id };
+    }
+    const reply = prompt.options.length ? aroundDanger(prompt, bot) : null;
+    if (reply || ready) return reply;
+    const danger = threatAt(me, me.space, bot);
+    const shield = prompt.doors.find(
+      (door) =>
+        door.open &&
+        withDoors(
+          [...now, door.id],
+          () => threatAt(me, me.space, bot) < danger,
+        ),
+    );
+    return shield ? { door: shield.id } : reply;
+  };
+
   const applyLessons = (prompt, reply, bot) => {
     if (!Array.isArray(reply) || !(store.lessons || []).length) return reply;
     const hero = game.players[bot]?.heroId;
@@ -3163,7 +3228,10 @@ export function useBot(options = {}) {
   };
 
   const answer = (prompt, bot) => {
-    if (prompt.kind === "space") return aroundDanger(prompt, bot);
+    if (prompt.kind === "space") {
+      if (prompt.doors?.length) return doorAnswer(prompt, bot);
+      return aroundDanger(prompt, bot);
+    }
     if (prompt.kind === "cards") {
       return applyLessons(prompt, answerCards(prompt, bot), bot);
     }

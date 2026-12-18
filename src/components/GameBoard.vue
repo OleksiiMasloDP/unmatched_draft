@@ -48,6 +48,14 @@
       />
     </g>
 
+    <BoardDoors
+      v-if="map.doors?.length"
+      :map="map"
+      :closed="doors"
+      :options="doorOptions"
+      @toggle="emit('door', $event)"
+    />
+
     <defs>
       <pattern id="fog-dots" width="4" height="4" patternUnits="userSpaceOnUse">
         <circle cx="1" cy="1" r="0.8" fill="#e8f5fb" />
@@ -436,6 +444,7 @@ import { boardCount } from "../composables/useBoardActive";
 import { getHero } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
 import { TOKENS } from "../gameTokens";
+import BoardDoors from "./BoardDoors.vue";
 
 const { t } = useDraftState();
 
@@ -457,6 +466,14 @@ const props = defineProps({
     default: () => ({}),
   },
   hazard: {
+    type: Array,
+    default: () => [],
+  },
+  doors: {
+    type: Array,
+    default: () => [],
+  },
+  doorOptions: {
     type: Array,
     default: () => [],
   },
@@ -637,7 +654,7 @@ watch(
   },
 );
 
-const emit = defineEmits(["select"]);
+const emit = defineEmits(["select", "door"]);
 
 const shadowViews = computed(() =>
   [...new Set(props.shadows.map((item) => item.space))]
