@@ -366,6 +366,7 @@ export function useBot(options = {}) {
   };
   let lastTurn = -1;
   let boostedAt = -1;
+  let passedAt = -1;
   let turnManeuvers = 0;
   let turnStart = { turn: null, space: null };
   let chain = { turn: null, attacks: 0 };
@@ -1160,6 +1161,17 @@ export function useBot(options = {}) {
       !SCHEME_GATES[card.key] ||
       SCHEME_GATES[card.key](bot));
 
+  const passCard = (bot) => {
+    const cards = handOf(bot).filter(
+      (card) => card.type === "scheme" && schemeOk(card, bot),
+    );
+    const free = (card) =>
+      /return it to your hand/i.test(textOf(card)) ? 5 : 0;
+    return cards.length
+      ? bestBy(cards, (card) => free(card) - rate(card).importance * 0.1)
+      : null;
+  };
+
   const bestScheme = (bot) =>
     handOf(bot)
       .filter((card) => card.type === "scheme" && schemeOk(card, bot))
@@ -1387,13 +1399,49 @@ export function useBot(options = {}) {
     return pick.score > now + 0.2 ? pick.id : null;
   };
 
+  const RESHUFFLE = { "devil-of-hell-s-kitchen": 5 };
+  const deckLead = (bot) => {
+    const size = (seat) => (game.players[seat]?.deck || []).length;
+    const back = handOf(bot).reduce(
+      (sum, card) => sum + (RESHUFFLE[card.key] || 0),
+      0,
+    );
+    return size(bot) + back - size(other(bot));
+  };
+  const outlasting = (bot) =>
+    Boolean(weightsOf(bot).deckRun ?? profile.deckRun) &&
+    game.turnNo > 2 &&
+    deckLead(bot) > 0;
+  const guardMin = (bot) => weightsOf(bot).guardMin ?? profile.guardMin ?? 0;
+
   const spent = (me, bot) =>
-    Boolean(profile.retreat ?? weightsOf(bot).retreat) &&
+    Boolean(weightsOf(bot).retreat ?? profile.retreat) &&
     me.isHero &&
     game.turnNo > 2 &&
     game.turn === bot &&
-    game.actions + extraAction(bot) <= 0 &&
+    (game.actions + extraAction(bot) <= 0 || outlasting(bot)) &&
     handOf(other(bot)).length > 0;
+
+  const escapeBoost = (me, prompt, bot) => {
+    if (!prompt.boostOptions?.length || me.hp > 5) return null;
+    const left = prompt.left ?? me.move;
+    const safe = (steps) =>
+      spotsVia(me, me.space, steps, bot).some(
+        (spot) => !threatAt(me, spot, bot),
+      );
+    if (safe(left)) return null;
+    const guards = handOf(bot).filter(fitDefense).length;
+    const pool = prompt.boostOptions
+      .map(getCard)
+      .filter(
+        (card) =>
+          card?.boost > 0 &&
+          !profile.keep?.includes(card.key) &&
+          guards - (fitDefense(card) ? 1 : 0) >= 1 &&
+          safe(left + card.boost),
+      );
+    return pool.length ? cheapest(pool).id : null;
+  };
 
   const retreatSpot = (me, options, prompt, bot) => {
     const left = prompt.left ?? me.move;
@@ -1703,7 +1751,10 @@ export function useBot(options = {}) {
       const left = prompt.left ?? me.move;
       if (underFire(bot))
         return dodgeSpot(me, options, left, bot, state.turtle);
-      if (spent(me, bot)) return retreatSpot(me, options, prompt, bot);
+      if (spent(me, bot)) {
+        const boost = escapeBoost(me, prompt, bot);
+        return boost ? { boost } : retreatSpot(me, options, prompt, bot);
+      }
       if (handOf(bot).some(fitAttack) && canPress(bot)) {
         const foes = fightersOf(other(bot));
         const taken = new Set(
@@ -1793,6 +1844,7 @@ export function useBot(options = {}) {
   const boostToReach = (prompt, bot) => {
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) return null;
+    if (game.turn === bot && outlasting(bot)) return null;
     if (
       weightsOf(bot).commit !== false &&
       game.turn === bot &&
@@ -2019,6 +2071,13 @@ export function useBot(options = {}) {
           (attacking && (panther || wakandaFit(card))),
       );
       if (fit.length) options = fit;
+      if (attacking && guardMin(bot)) {
+        const guards = handOf(bot).filter(fitDefense).length;
+        const kept = options.filter(
+          (card) => guards - (fitDefense(card) ? 1 : 0) >= guardMin(bot),
+        );
+        if (kept.length) options = kept;
+      }
     }
     const state = plan(bot);
     if (title === "promptAttackCard") {
@@ -3586,6 +3645,7 @@ export function useBot(options = {}) {
     if (!hand.some(fitAttack)) available.attack = false;
     const committed = available.attack && approached(bot);
     if (committed) available.maneuver = false;
+    const me = heroOf(bot);
     const state = plan(bot);
     if (!inSim && !dry) {
       trace(`act hand ${hand.length} ${JSON.stringify(available)}`);
@@ -3678,7 +3738,7 @@ export function useBot(options = {}) {
         );
       const foeShort = smart && handOf(other(bot)).length <= 3;
       if (
-        left < 2 &&
+        left < (guardMin(bot) || 2) &&
         !refill &&
         guardShare >= 0.35 &&
         !reachKill &&
@@ -3686,6 +3746,38 @@ export function useBot(options = {}) {
         !foeShort
       ) {
         available.attack = false;
+      }
+    }
+    if (
+      outlasting(bot) &&
+      !desperate &&
+      me?.isHero &&
+      (available.maneuver || available.scheme)
+    ) {
+      const foeHero = heroOf(other(bot));
+      const strikes =
+        (game.actions >= 2 && hand.length >= 5) ||
+        hand.length >= 6 ||
+        hand.some(
+          (card) => fitAttack(card) && card.value >= (foeHero?.hp ?? 99),
+        );
+      if (!strikes) available.attack = false;
+      if (
+        !available.attack &&
+        available.scheme &&
+        hand.length >= 5 &&
+        passedAt !== game.turnNo &&
+        !threatOn(bot)
+      ) {
+        const pass = passCard(bot);
+        if (pass) {
+          schemePick = {
+            key: `${game.turnNo}:${game.actions}`,
+            id: pass.id,
+          };
+          if (!dry && !inSim) passedAt = game.turnNo;
+          return go("scheme");
+        }
       }
     }
     if (firstHero) available.maneuver = false;
@@ -3704,7 +3796,6 @@ export function useBot(options = {}) {
       turnManeuvers += 1;
       return go("maneuver");
     }
-    const me = fightersOf(bot).find((item) => item.isHero);
     const lowHp = !!me && me.hp <= Math.max(5, (me.max || 14) * 0.4);
     let found = available.scheme ? bestScheme(bot) : null;
     let gain = -Infinity;

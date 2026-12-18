@@ -53,7 +53,6 @@ export const DEFAULT_WEIGHTS = {
   dodge: true,
   commit: true,
   riderRules: true,
-  retreat: false,
   rounds: 1,
 };
 

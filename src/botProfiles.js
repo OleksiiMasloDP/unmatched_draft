@@ -195,6 +195,9 @@ export const botProfiles = {
     style: BOT_STYLES.PRESSURE,
     keep: ["devil-of-hell-s-kitchen", "man-without-fear"],
     boostHand: 2,
+    retreat: true,
+    deckRun: true,
+    guardMin: 1,
   },
   "yennefer-triss": {
     style: BOT_STYLES.NEUTRAL,
