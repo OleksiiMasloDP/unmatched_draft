@@ -29,7 +29,7 @@ import {
 } from "./draw.js";
 
 const WHITE = "255,255,255";
-const many = (count, each) => {
+export const many = (count, each) => {
   for (let i = 0; i < count; i++) each(i);
 };
 const beat = (t, ms) => Math.floor(t / ms);
@@ -48,9 +48,9 @@ const wake = (g, s, t, color, leave = 520) => {
   shock(g, x, y, seg(t, leave, leave + 420), 130, color, 9);
 };
 
-const above = (s, unit, gap) => (unit.y > gap + 45 ? -gap : gap);
+export const above = (s, unit, gap) => (unit.y > gap + 45 ? -gap : gap);
 
-const deal = (g, s, t, start, options = {}) => {
+export const deal = (g, s, t, start, options = {}) => {
   const { from = s.tile, count = 1, color, gap = 110, icon } = options;
   many(count, (i) => {
     const k = seg(t, start + i * gap, start + 560 + i * gap);
@@ -72,7 +72,7 @@ const deal = (g, s, t, start, options = {}) => {
   });
 };
 
-const flame = (g, x, y, size, turn, seed, alpha = 1) =>
+export const flame = (g, x, y, size, turn, seed, alpha = 1) =>
   place(g, x, y, turn, 1, () => {
     const long = size * (0.85 + 0.35 * rnd(seed));
     glow(g, 0, long * 0.5, size * 1.1, "255,110,20", alpha * 0.8);
@@ -931,7 +931,7 @@ const slushie = (g, s, t) => {
   });
 };
 
-const signs = [
+export const signs = [
   (g) => {
     g.beginPath();
     many(10, (i) => {
@@ -1713,8 +1713,8 @@ const papers = (g, s, t) => {
   });
 };
 
-export const SCENES = {
-  "rocket-pack": { ms: 2150, draw: rocket },
+export const tokenScenes = {
+  "rocket-pack": { ms: 2150, land: 1980, draw: rocket },
   "laser-turret": { ms: 1700, hit: 830, draw: laser },
   "emp-pulse-array": { ms: 2000, draw: emp },
   "first-aid-kit": { ms: 1950, hit: 700, draw: aid },
@@ -1730,6 +1730,3 @@ export const SCENES = {
   "security-camera": { ms: 2300, draw: spy },
   "secret-documents": { ms: 2250, draw: papers },
 };
-
-export const tokenFxMs = (id) => SCENES[id]?.ms || 0;
-export const tokenHitAt = (id) => SCENES[id]?.hit || 0;

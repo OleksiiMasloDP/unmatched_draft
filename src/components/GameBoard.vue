@@ -484,7 +484,7 @@ import RexPins from "./RexPins.vue";
 import BoardDoors from "./BoardDoors.vue";
 import BoardDanger from "./BoardDanger.vue";
 import { STRIKE_AT } from "../boardFx";
-import { tokenHitAt } from "../tokenFx/scenes.js";
+import { planScenes } from "../composables/useBoardScenes";
 
 const { t } = useDraftState();
 
@@ -856,8 +856,6 @@ const addStrike = (item) => {
   ];
 };
 
-const calm = () =>
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const floats = ref([]);
 const hit = reactive({});
 let lastFx = Math.max(0, ...props.fx.map((item) => item.id));
@@ -869,15 +867,16 @@ watch(
     const fresh = props.fx.filter((item) => item.id > lastFx);
     lastFx = Math.max(lastFx, ...props.fx.map((item) => item.id));
     const struck = new Set();
-    let tokenWait = 0;
+    const plan = planScenes(fresh);
+    let sceneWait = 0;
     for (const item of fresh) if (item.type === "danger") addStrike(item);
     fresh.forEach((item, index) => {
       const owner = `${item.player}-${item.fighter || "hero"}`;
       if (item.type === "danger") struck.add(owner);
-      if (item.type === "token" && !calm()) tokenWait = tokenHitAt(item.token);
+      if (plan.has(item.id)) sceneWait = plan.get(item.id).hit;
       if (item.type !== "damage" && item.type !== "heal") return;
       const wait =
-        item.type === "damage" && struck.delete(owner) ? STRIKE_AT : tokenWait;
+        item.type === "damage" && struck.delete(owner) ? STRIKE_AT : sceneWait;
       const unit = props.players[item.player];
       const kid =
         item.fighter && item.fighter !== "hero"

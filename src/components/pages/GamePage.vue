@@ -1,7 +1,7 @@
 <template>
   <div
     class="game-page container"
-    :class="{ 'is-rolling': dieNow || tokenNow }"
+    :class="{ 'is-rolling': dieNow || sceneNow, 'is-scene': sceneNow }"
   >
     <template v-if="game.phase === 'setup'">
       <div class="game-title-row page-title-row">
@@ -1673,11 +1673,11 @@
             :ghost="coachGhost || kidGhost"
             :large-move="largeMove"
             :pending="coachBoard ? coachBoard.bot : kidPending"
-            :flying="tokenFlying"
+            :flying="sceneFlying"
             @select="onBoardSelect"
             @door="toggleDoor"
           />
-          <TokenFx :map="map" :players="game.players" :event="tokenEvent" />
+          <BoardScene :map="map" :players="game.players" :event="sceneEvent" />
 
           <button
             type="button"
@@ -1786,7 +1786,7 @@
       </div>
 
       <GameResult
-        v-if="game.phase === 'over' && resultOpen && !tokenNow"
+        v-if="game.phase === 'over' && resultOpen && !sceneNow"
         :mode="resultMode"
         :title="resultTitle"
         :kicker="resultKicker"
@@ -3417,8 +3417,8 @@ import CoachPanel from "../CoachPanel.vue";
 import EffectDialog from "../EffectDialog.vue";
 import ReportBugButton from "../ReportBugButton.vue";
 import GameBoard from "../GameBoard.vue";
-import TokenFx from "../TokenFx.vue";
-import { useTokenFx } from "../../composables/useTokenFx";
+import BoardScene from "../BoardScene.vue";
+import { useBoardScenes } from "../../composables/useBoardScenes";
 import GameResult from "../GameResult.vue";
 import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
@@ -5448,14 +5448,14 @@ watch(
   },
 );
 
-const { tokenEvent, tokenNow, tokenFlying } = useTokenFx(() => game.fx);
+const { sceneEvent, sceneNow, sceneFlying } = useBoardScenes(() => game.fx);
 
-watch(tokenNow, (event) => {
+watch(sceneNow, (event) => {
   if (event) nextTick(() => showBoard(0.7));
 });
 
 watch(
-  () => Boolean(dieNow.value || tokenNow.value),
+  () => Boolean(dieNow.value || sceneNow.value),
   (rolling) => {
     botPace.die = rolling;
   },
@@ -7780,6 +7780,8 @@ function onResultAction() {
   opacity: 0.85;
 }
 
+.game-page.is-scene :deep(.combat-wrap),
+.game-page.is-scene .comic-flash,
 .game-page.is-rolling .game-modal,
 .game-page.is-rolling .fx-wrap {
   visibility: hidden;

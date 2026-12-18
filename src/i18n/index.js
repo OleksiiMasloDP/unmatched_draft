@@ -80,6 +80,7 @@ import { wyattText } from "./heroes/wyatt.js";
 import { combatText } from "./combat.js";
 import { setupText } from "./setup.js";
 import { tokensText } from "./tokens.js";
+import { scenesText } from "./scenes.js";
 import { rogueText } from "./rogue.js";
 
 const parts = [
@@ -165,6 +166,7 @@ const parts = [
   combatText,
   setupText,
   tokensText,
+  scenesText,
   rogueText,
 ];
 

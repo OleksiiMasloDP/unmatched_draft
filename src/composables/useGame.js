@@ -4916,9 +4916,42 @@ function pruneFreeAttacks() {
   game.actions = game.freeAttacks.length;
 }
 
-function context(player, card, combat = null) {
-  return { g: api, me: player, foe: other(player), card, combat };
+function showCard(player, scene, combat, extra = {}) {
+  const foe = other(player);
+  const fighter = combat?.fighters?.[player] || "hero";
+  const theirs = combat?.fighters?.[foe] || "hero";
+  fx("scene", player, {
+    scene,
+    fighter,
+    space: fighterSpace(player, fighter),
+    targets: pl(foe).hidden
+      ? []
+      : [{ owner: foe, fighter: theirs, space: fighterSpace(foe, theirs) }],
+    ...extra,
+  });
 }
+
+function context(player, card, combat = null) {
+  return {
+    g: api,
+    me: player,
+    foe: other(player),
+    card,
+    combat,
+    show: (extra) => {
+      if (card?.heroId === "deadpool") {
+        showCard(player, `deadpool/${card.key}`, combat, extra);
+      }
+    },
+  };
+}
+
+const REVEAL_SCENES = new Set([
+  "underrated-super-heroes",
+  "xavier-institute-faculty",
+  "wanna-bet",
+  "eat-me",
+]);
 
 let liveCombat = null;
 
@@ -6781,6 +6814,15 @@ function* attack(me, forced = null) {
     if (effect?.during && !combat.canceled[player] && game.phase === "play") {
       yield* runEffect(player, card, "during", combat);
     }
+    if (
+      card &&
+      !combat.canceled[player] &&
+      game.phase === "play" &&
+      (REVEAL_SCENES.has(card.key) ||
+        (card.key === "cha-ching" && boostLists[player].length))
+    ) {
+      context(player, card, combat).show();
+    }
     if (game.phase !== "play" || !game.combat) return true;
   }
 
@@ -7426,6 +7468,9 @@ function* attack(me, forced = null) {
     pl(me).hp > 0
   ) {
     activeCard = hero(me).passive.name;
+    if (pl(me).hp < pl(me).maxHp) {
+      showCard(me, "deadpool/regen", combat, { targets: [] });
+    }
     heal(me, 1, "hero");
     activeCard = null;
   }

@@ -1,7 +1,7 @@
 <template>
   <canvas
     ref="canvas"
-    class="token-fx"
+    class="board-scene"
     :style="{ aspectRatio: `${map.width} / ${map.height}` }"
     aria-hidden="true"
   />
@@ -12,7 +12,8 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { getHero } from "../gameDecks";
 import { TOKENS } from "../gameTokens";
-import { SCENES } from "../tokenFx/scenes.js";
+import { sceneOf } from "../scenes/index.js";
+import { sceneWords } from "../i18n/scenes.js";
 
 const props = defineProps({
   map: { type: Object, required: true },
@@ -108,10 +109,11 @@ const zoneOf = (ids = []) => ({
 
 const build = (event) => {
   const me = unitOf(event.player, event.fighter, event.space);
+  const scene = sceneOf(event);
   const slot = props.map.tokenSlots?.find(
     (item) => item.kind === "scheme" && item.space === event.at,
   );
-  if (!me || !slot || !SCENES[event.token]) return null;
+  if (!me || !scene || (event.type === "token" && !slot)) return null;
   const fighters = ["p1", "p2"].flatMap((owner) => {
     const player = props.players[owner];
     if (!player) return [];
@@ -133,13 +135,15 @@ const build = (event) => {
     .map((item) => unitOf(item.owner, item.fighter, item.space))
     .filter(Boolean);
   return {
-    ...SCENES[event.token],
+    ...scene,
     width: props.map.width,
     height: props.map.height,
     radius: props.map.radius,
-    art: load(TOKENS[event.token].image),
-    tile: { x: slot.x, y: slot.y },
+    art: load(TOKENS[event.token]?.image),
+    tile: slot ? { x: slot.x, y: slot.y } : { x: me.x, y: me.y },
     me,
+    mode: event.mode,
+    count: event.count,
     to: event.to ? spot(event.to) : null,
     target: hurt[0] || heroes.find((unit) => unit.owner === foe) || null,
     hurt,
@@ -147,7 +151,12 @@ const build = (event) => {
     fighters,
     route: event.token === "map-token" ? routeOf(event.space) : null,
     zone: zoneOf(event.zone),
-    words: { extra: t("tokenFxExtra"), secret: t("tokenFxSecret") },
+    words: Object.fromEntries(
+      sceneWords.map((key) => [
+        key,
+        t("fxWord" + key[0].toUpperCase() + key.slice(1)),
+      ]),
+    ),
   };
 };
 
@@ -219,7 +228,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
 </script>
 
 <style scoped>
-.token-fx {
+.board-scene {
   position: absolute;
   top: 0;
   left: 0;

@@ -1,15 +1,5 @@
 export const tokensText = {
   en: {
-    tokenFxExtra: "EXTRA!",
-    tokenFxSecret: "TOP SECRET",
-    tokenFxTitle: "Map token animations",
-    tokenFxNote: "Tap a token to watch its animation on the board.",
-    tokenFxAll: "Play all",
-    tokenFxStop: "Stop",
-    tokenFxAgain: "Replay",
-    tokenFxSlow: "Slow motion",
-    tokenFxCalm:
-      "Reduced motion is on in your device settings, so animations are not shown.",
     logToken: "{player} uses {token}",
     logNoTarget: "No target in the zone",
     promptRocketPack: "Rocket Pack: place your fighter in any space",
@@ -103,16 +93,6 @@ export const tokensText = {
     "tokenDesc_food-tray": "Boost 1 in combat.",
   },
   ua: {
-    tokenFxExtra: "СЕНСАЦІЯ!",
-    tokenFxSecret: "ТАЄМНО",
-    tokenFxTitle: "Анімації токенів мап",
-    tokenFxNote: "Натисніть на токен, щоб побачити його анімацію на полі.",
-    tokenFxAll: "Показати всі",
-    tokenFxStop: "Зупинити",
-    tokenFxAgain: "Ще раз",
-    tokenFxSlow: "Сповільнено",
-    tokenFxCalm:
-      "На пристрої увімкнено зменшення руху, тому анімації не показуються.",
     logToken: "{player} використовує {token}",
     logNoTarget: "У зоні немає цілі",
     promptRocketPack: "Rocket Pack: поставте бійця в будь-яку клітинку",

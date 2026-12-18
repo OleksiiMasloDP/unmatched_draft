@@ -1082,6 +1082,7 @@ export const cardEffects = {
 
   feint: {
     *immediate(c) {
+      c.show();
       cancelOpponentCard(c);
     },
   },
@@ -3917,6 +3918,7 @@ export const cardEffects = {
       const theirs = c.combat.fighters[c.foe];
       if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
       if (yield c.g.askConfirm(c.me, "promptDeadpoolSet")) {
+        c.show();
         c.g.damage(c.foe, 1, theirs);
       }
     },
@@ -3932,11 +3934,9 @@ export const cardEffects = {
         .filter((id) => free.includes(id));
       if (!options.length) return;
       const space = yield c.g.askSpace(c.me, "promptPouchMove", options);
-      c.g.placeFighter(
-        c.foe,
-        theirs,
-        options.includes(space) ? space : options[0],
-      );
+      const goal = options.includes(space) ? space : options[0];
+      c.show({ to: goal, flyer: { owner: c.foe, fighter: theirs } });
+      c.g.placeFighter(c.foe, theirs, goal);
     },
   },
 
@@ -3946,17 +3946,32 @@ export const cardEffects = {
       const theirs = c.combat.fighters[c.foe];
       if (!theirs || c.g.fighterDefeated(c.foe, theirs)) return;
       const links = c.g.linksOf(c.foe, theirs);
-      for (const fighter of c.g.fightersOf(c.foe)) {
-        if (fighter === theirs || c.g.fighterDefeated(c.foe, fighter)) continue;
-        if (c.g.standsIn(links, c.foe, fighter)) {
-          c.g.damage(c.foe, 3, fighter);
-        }
+      const pals = c.g
+        .fightersOf(c.foe)
+        .filter(
+          (fighter) =>
+            fighter !== theirs &&
+            !c.g.fighterDefeated(c.foe, fighter) &&
+            c.g.standsIn(links, c.foe, fighter),
+        );
+      if (!pals.length) return;
+      c.show({
+        targets: [theirs, ...pals].map((fighter) => ({
+          owner: c.foe,
+          fighter,
+          space: c.g.fighterSpace(c.foe, fighter),
+        })),
+      });
+      for (const fighter of pals) {
+        if (c.g.fighterDefeated(c.foe, fighter)) continue;
+        c.g.damage(c.foe, 3, fighter);
       }
     },
   },
 
   "three-of-hearts": {
     *after(c) {
+      c.show();
       c.g.draw(c.me, 1);
     },
   },
@@ -3966,6 +3981,7 @@ export const cardEffects = {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
       const n = Math.min(c.combat.won[c.me] ? 2 : 1, hand.length);
+      c.show({ count: n });
       const ids = yield c.g.askCards(c.foe, "promptHailDiscard", hand, {
         min: n,
         max: n,
@@ -3978,6 +3994,7 @@ export const cardEffects = {
   "exploding-card": {
     *during(c) {
       if (yield c.g.askConfirm(c.me, "promptGambitNoise")) {
+        c.show();
         c.combat.gambit = { ...(c.combat.gambit || {}), [c.me]: true };
       }
     },
@@ -3991,6 +4008,7 @@ export const cardEffects = {
   "super-feint": {
     uncancelable: true,
     *immediate(c) {
+      c.show();
       cancelOpponentCard(c);
     },
     *after(c) {
@@ -4000,6 +4018,7 @@ export const cardEffects = {
 
   "non-retinal-scan-access-to-danger": {
     *after(c) {
+      c.show();
       if (c.g.handSize(c.foe) && (yield* lookAtFoeHand(c))) {
         yield c.g.askCards(c.me, "promptLookHand", c.g.handOf(c.foe), {
           min: 0,
@@ -4013,6 +4032,7 @@ export const cardEffects = {
 
   "gimme-gimme-chimichanga": {
     *after(c) {
+      c.show();
       c.g.draw(c.me, 1);
       if (!c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, 1, "hero");
     },
@@ -4023,6 +4043,7 @@ export const cardEffects = {
       if (c.combat.attacker !== c.me) return;
       const theirs = c.combat.fighters[c.foe];
       if (theirs && !c.g.fighterDefeated(c.foe, theirs)) {
+        c.show();
         c.g.damage(c.foe, 1, theirs);
       }
     },
@@ -4031,6 +4052,7 @@ export const cardEffects = {
   "call-me": {
     value: (c, value) => (c.g.callMeSigned(c.me) ? 4 : value),
     *after(c) {
+      c.show();
       c.g.signCallMe(c.me);
     },
   },
@@ -4045,6 +4067,7 @@ export const cardEffects = {
             { value: "move", label: "gameNextMove" },
           ])
         : "move";
+      c.show({ mode: pick });
       if (pick === "hit") c.g.damage(c.foe, 2, theirs);
       else yield* heroMove(c, 3);
     },
@@ -4053,6 +4076,7 @@ export const cardEffects = {
   "chimichanga-break": {
     *during(c) {
       if (yield c.g.askConfirm(c.me, "promptFoodOnTable")) {
+        c.show();
         c.combat.food = { ...(c.combat.food || {}), [c.me]: true };
       }
     },
@@ -4062,6 +4086,7 @@ export const cardEffects = {
   "i-m-not-wearing-pants": {
     *during(c) {
       if (yield c.g.askConfirm(c.me, "promptNotSleeved")) {
+        c.show();
         c.combat.pants = { ...(c.combat.pants || {}), [c.me]: true };
       }
     },
@@ -4070,6 +4095,7 @@ export const cardEffects = {
 
   "push-to-teleport": {
     *after(c) {
+      c.show();
       c.g.draw(c.me, 1);
     },
   },
@@ -4078,6 +4104,7 @@ export const cardEffects = {
     *immediate(c) {
       const options = c.g.timeOutCandidates(c.me, c.combat);
       if (!options.length) return;
+      c.show();
       const [id] = yield c.g.askCards(c.me, "promptTimeOut", options, {
         min: 1,
         max: 1,
@@ -4094,6 +4121,7 @@ export const cardEffects = {
     *after(c) {
       const hand = c.g.handOf(c.me);
       if (!hand.length) return;
+      c.show();
       const [id] = yield c.g.askCards(c.foe, "promptPasswords", hand, {
         min: 1,
         max: 1,
@@ -4105,6 +4133,8 @@ export const cardEffects = {
   "they-have-an-amazing-buffet": {
     *after(c) {
       if (c.g.fighterDefeated(c.me, "hero")) return;
+      const full = c.g.heroHp(c.me) + 2 >= c.g.heroMaxHp(c.me);
+      c.show({ count: full ? 2 : 0 });
       c.g.heal(c.me, 2, "hero");
       if (c.g.heroHp(c.me) >= c.g.heroMaxHp(c.me)) c.g.damage(c.me, 2, "hero");
     },
@@ -4124,7 +4154,9 @@ export const cardEffects = {
       const prompt = c.g.askSpace(c.me, "promptQuickPlace", options);
       prompt.skip = "gameSkip";
       const space = yield prompt;
-      if (space && options.includes(space)) c.g.placeFighter(c.me, mine, space);
+      if (!space || !options.includes(space)) return;
+      c.show({ to: space });
+      c.g.placeFighter(c.me, mine, space);
     },
   },
 
@@ -4141,11 +4173,14 @@ export const cardEffects = {
       if (!first.length) return;
       const a = yield c.g.askSpace(c.me, "promptSweeet", first);
       const one = first.includes(a) ? a : first[0];
+      c.show({ to: one });
       c.g.placeFighter(c.me, "hero", one);
       const second = yellow(one);
       if (!second.length) return;
       const b = yield c.g.askSpace(c.me, "promptSweeetAgain", second);
-      c.g.placeFighter(c.me, "hero", second.includes(b) ? b : second[0]);
+      const two = second.includes(b) ? b : second[0];
+      c.show({ to: two });
+      c.g.placeFighter(c.me, "hero", two);
     },
   },
 
@@ -4158,6 +4193,7 @@ export const cardEffects = {
           min: n,
           max: n,
         });
+        c.show({ count: n });
         c.g.shuffleDiscardIntoDeck(
           c.me,
           ids.length === n ? ids : pile.slice(-n),
@@ -4169,6 +4205,7 @@ export const cardEffects = {
 
   faint: {
     *scheme(c) {
+      c.show();
       c.g.heal(c.me, 2, "hero");
     },
   },
@@ -5609,6 +5646,7 @@ export const cardEffects = {
       const hits = c.g
         .handOf(c.foe)
         .filter((item) => c.g.cardKey(item) === key);
+      c.show();
       if (hits.length) {
         for (const item of hits) c.g.discardFromHand(c.foe, item);
         return;
@@ -11359,6 +11397,7 @@ export const cardEffects = {
       if (!c.combat.won[c.me]) return;
       const fighter = c.combat.fighters[c.foe];
       if (!c.g.fightersOf(c.foe).includes(fighter)) return;
+      c.show();
       c.g.damage(c.foe, 8, fighter);
     },
   },
