@@ -228,6 +228,13 @@ export const onStatsChange = (listener) => {
   return () => listeners.delete(listener);
 };
 
+const playedListeners = new Set();
+
+export const onPlayed = (listener) => {
+  playedListeners.add(listener);
+  return () => playedListeners.delete(listener);
+};
+
 const loadFor = (account) => {
   loadedFor = account ? account.id : null;
   const saved = account ? read(account.id) : null;
@@ -371,6 +378,7 @@ const settleServer = async (info, win, entryId, rated) => {
 export function recordMatch(info) {
   lastRated.value = null;
   if (!loadedFor) return false;
+  playedListeners.forEach((listener) => listener(info));
   const win = Boolean(info.win);
   const s = matchStats;
   const kind = s.kinds[kindOfMode(info.mode)];
@@ -445,6 +453,7 @@ export function recordMatch(info) {
 
 export function recordRun({ victory, wins }) {
   if (!loadedFor) return false;
+  playedListeners.forEach((listener) => listener({ mode: "roguelike" }));
   const s = matchStats;
   s.runs += 1;
   if (victory) s.runsWon += 1;

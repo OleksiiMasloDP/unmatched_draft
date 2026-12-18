@@ -3,6 +3,7 @@ import { RELAY_URL } from "../relayConfig.js";
 import { useOnline } from "../composables/useOnline";
 import { authReady, needAccount, user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
+import { onPlayed } from "../profile/matchStats";
 import {
   closeMine,
   mine,
@@ -16,6 +17,18 @@ const CHALLENGE_TTL = 60000;
 const PING_MS = 25000;
 const PONG_WAIT = 8000;
 const AUTH_WAIT = 5000;
+const FOE_WAIT = 3000;
+const TICK_MS = 15000;
+const TIME_SEND = 120;
+const HIDDEN_KEY = "unmatchedStatsHidden";
+const PAGE_OF = {
+  main: "draft",
+  hero: "heroes",
+  "map-list": "maps",
+  "map-detail": "maps",
+  "format-new": "formats",
+  "format-edit": "formats",
+};
 
 const online = useOnline();
 const { net } = online;
@@ -28,6 +41,7 @@ export const presence = reactive({
   incoming: [],
   outgoing: null,
   notice: "",
+  statsHidden: null,
 });
 
 const visitorId = () => {
@@ -91,6 +105,42 @@ const hello = () =>
     status: myStatus.value,
     kind: myKind(),
   });
+
+const sendPage = () => {
+  const name = router && String(router.currentRoute.value.name || "");
+  if (name) send({ t: "page", page: PAGE_OF[name] || name });
+};
+
+let seconds = 0;
+let tickAt = Date.now();
+let wasVisible = false;
+
+const tick = (flush) => {
+  const now = Date.now();
+  const passed = now - tickAt;
+  if (wasVisible && passed < TICK_MS * 2) seconds += passed / 1000;
+  tickAt = now;
+  wasVisible = document.visibilityState !== "hidden";
+  if (!socket || socket.readyState !== 1) return;
+  if (seconds < (flush ? 1 : TIME_SEND)) return;
+  send({ t: "time", s: Math.round(seconds) });
+  seconds = 0;
+};
+
+export const statsHiddenPref = () => {
+  try {
+    return localStorage.getItem(HIDDEN_KEY) !== "0";
+  } catch {
+    return true;
+  }
+};
+
+export const hideFromStats = (on) => {
+  try {
+    localStorage.setItem(HIDDEN_KEY, on ? "1" : "0");
+  } catch {}
+  send({ t: "hide-me", on, visitor: visitorId() });
+};
 
 const pendingJoins = new Map();
 
@@ -182,6 +232,8 @@ const handle = (data) => {
         ? { ok: true, code: data.code }
         : { ok: false, reason: data.reason || "closed" },
     );
+  } else if (data.t === "hidden") {
+    presence.statsHidden = Boolean(data.on);
   } else if (data.t === "challenge-fail") {
     if (presence.outgoing && presence.outgoing.to.id === data.to) {
       flash("busy");
@@ -236,6 +288,7 @@ const connect = () => {
     retry = 0;
     presence.ready = true;
     hello();
+    sendPage();
     if (tableRecord()) publishTable(tableRecord());
     if (presence.offlineLoaded) send({ t: "offline" });
     clearInterval(pingTimer);
@@ -343,11 +396,15 @@ export function startPresence(appRouter) {
   router = appRouter || null;
   whenAuthKnown().then(() => {
     connect();
+    tick();
+    setInterval(() => tick(false), TICK_MS);
+    document.addEventListener("visibilitychange", () => tick(true));
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("online", wake);
     window.addEventListener("pageshow", (event) => event.persisted && wake());
     window.addEventListener("pagehide", () => {
       clearTimeout(retryTimer);
+      tick(true);
       const ws = lost();
       if (ws) ws.close();
     });
@@ -390,6 +447,18 @@ export function startPresence(appRouter) {
   online.onEvent("connected", ({ role }) => {
     if (role !== "host" || counted.has(net.code)) return;
     counted.add(net.code);
-    send({ t: "match" });
+    setTimeout(() => send({ t: "match", foe: net.foe?.id || "" }), FOE_WAIT);
   });
+
+  onPlayed(({ mode, ranked, foeId }) =>
+    send({
+      t: "game",
+      mode: mode === "online" && ranked ? "ranked" : mode,
+      foe: mode === "online" ? foeId || "" : "",
+    }),
+  );
+
+  if (router) {
+    watch(() => router.currentRoute.value.name, sendPage);
+  }
 }

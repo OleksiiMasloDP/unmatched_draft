@@ -87,6 +87,26 @@ const OFFLINE_LIMIT = 150;
 const STATS_DAYS = 60;
 const STALE_MS = 150000;
 const SWEEP_MS = 60000;
+const MONTH = 30;
+const MAX_TIME = 600;
+const VISIBLE = "id NOT IN (SELECT id FROM hidden)";
+const GAME_MODES = ["ranked", "online", "bot", "packDraft", "roguelike"];
+const PAGES = [
+  "home",
+  "draft",
+  "play",
+  "game",
+  "pack-draft",
+  "rogue",
+  "maps",
+  "matchups",
+  "guide",
+  "formats",
+  "heroes",
+  "profile",
+  "player",
+  "auth",
+];
 
 const kyivDay = (time) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -95,6 +115,28 @@ const kyivDay = (time) =>
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(time));
+
+const kyivHour = (time) =>
+  Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Kyiv",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(time)),
+  );
+
+const deviceOf = (agent) => {
+  if (/ipad|tablet|android(?!.*mobile)/i.test(agent)) return "tablet";
+  if (/mobi|iphone|ipod/i.test(agent)) return "mobile";
+  return "desktop";
+};
+
+const countryOf = (request) => {
+  const code = String(
+    request.cf?.country || request.headers.get("cf-ipcountry") || "",
+  );
+  return /^[A-Z]{2}$/.test(code) && code !== "XX" ? code : "";
+};
 
 const text = (value, max) => String(value ?? "").slice(0, max);
 
@@ -143,6 +185,14 @@ export class Lobby {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS daily (
       day TEXT PRIMARY KEY, matches INTEGER DEFAULT 0,
       challenges INTEGER DEFAULT 0, peak INTEGER DEFAULT 0)`);
+    this.sql.exec("CREATE TABLE IF NOT EXISTS hidden (id TEXT PRIMARY KEY)");
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS hours (
+      day TEXT, hour INTEGER, id TEXT, PRIMARY KEY (day, hour, id))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS clients (
+      day TEXT, id TEXT, device TEXT, country TEXT, PRIMARY KEY (day, id))`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS events (
+      day TEXT, name TEXT, id TEXT, n INTEGER DEFAULT 0,
+      PRIMARY KEY (day, name, id))`);
     state.setWebSocketAutoResponse(
       new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'),
     );
@@ -295,6 +345,62 @@ export class Lobby {
     }
   }
 
+  isHidden(id) {
+    return (
+      this.sql.exec("SELECT id FROM hidden WHERE id = ?", id).toArray().length >
+      0
+    );
+  }
+
+  setHidden(id, on) {
+    this.sql.exec(
+      on
+        ? "INSERT OR IGNORE INTO hidden (id) VALUES (?)"
+        : "DELETE FROM hidden WHERE id = ?",
+      id,
+    );
+  }
+
+  visibleOnline() {
+    return this.roster().filter((item) => !this.isHidden(item.id)).length;
+  }
+
+  track(id, name, amount) {
+    this.sql.exec(
+      `INSERT INTO events (day, name, id, n) VALUES (?, ?, ?, ?)
+       ON CONFLICT(day, name, id) DO UPDATE SET n = n + excluded.n`,
+      kyivDay(Date.now()),
+      name,
+      id,
+      amount,
+    );
+  }
+
+  touch(socket, info) {
+    const now = Date.now();
+    const day = kyivDay(now);
+    const slot = `${day} ${kyivHour(now)}`;
+    if (info.slot === slot) return;
+    if (!info.slot || !info.slot.startsWith(day)) this.seen(info);
+    info.slot = slot;
+    this.sql.exec(
+      "INSERT OR IGNORE INTO hours (day, hour, id) VALUES (?, ?, ?)",
+      day,
+      kyivHour(now),
+      info.id,
+    );
+    const [device, country] = this.state.getTags(socket);
+    if (!device) return;
+    this.sql.exec(
+      `INSERT OR IGNORE INTO clients (day, id, device, country)
+       VALUES (?, ?, ?, ?)`,
+      day,
+      info.id,
+      device.slice(2),
+      (country || "").slice(2),
+    );
+  }
+
   seen(info) {
     const now = Date.now();
     const day = kyivDay(now);
@@ -331,7 +437,7 @@ export class Lobby {
       day,
       info.id,
     );
-    this.bump("peak", this.roster().length);
+    this.bump("peak", this.visibleOnline());
   }
 
   offline() {
@@ -358,7 +464,10 @@ export class Lobby {
     }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-    this.state.acceptWebSocket(server);
+    this.state.acceptWebSocket(server, [
+      `d:${deviceOf(request.headers.get("user-agent") || "")}`,
+      `c:${countryOf(request)}`,
+    ]);
     server.serializeAttachment(null);
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -388,9 +497,11 @@ export class Lobby {
         since: info && info.id === id ? info.since : Date.now(),
         table: info && info.id === id ? info.table || null : null,
         at: Date.now(),
+        slot: info && info.id === id ? info.slot || "" : "",
       };
       socket.serializeAttachment(next);
-      if (!info || info.id !== id) this.seen(next);
+      this.touch(socket, next);
+      socket.serializeAttachment(next);
       this.broadcast();
       await this.watchStale();
       return;
@@ -398,6 +509,7 @@ export class Lobby {
 
     if (!info) return;
     info.at = Date.now();
+    if (data.t !== "time") this.touch(socket, info);
     socket.serializeAttachment(info);
 
     if (data.t === "status") {
@@ -417,7 +529,8 @@ export class Lobby {
         socket.send(JSON.stringify({ t: "challenge-fail", to }));
         return;
       }
-      this.bump("challenges");
+      if (!this.isHidden(info.id) && !this.isHidden(to))
+        this.bump("challenges");
       this.sendTo(to, {
         t: "challenge",
         from: { id: info.id, nick: info.nick, avatar: info.avatar },
@@ -454,7 +567,25 @@ export class Lobby {
       }
       socket.send(JSON.stringify(reply));
     } else if (data.t === "match") {
-      this.bump("matches");
+      if (!this.isHidden(info.id) && !this.isHidden(`u-${text(data.foe, 62)}`))
+        this.bump("matches");
+    } else if (data.t === "page") {
+      if (PAGES.includes(data.page))
+        this.track(info.id, `page:${data.page}`, 1);
+    } else if (data.t === "game") {
+      if (!GAME_MODES.includes(data.mode)) return;
+      const foe = data.foe ? `u-${text(data.foe, 62)}` : "";
+      if (foe && this.isHidden(foe)) return;
+      this.track(info.id, `game:${data.mode}`, foe && foe < info.id ? 0 : 1);
+    } else if (data.t === "time") {
+      const seconds = Math.round(Number(data.s));
+      if (seconds > 0) this.track(info.id, "time", Math.min(MAX_TIME, seconds));
+    } else if (data.t === "hide-me") {
+      const on = Boolean(data.on);
+      this.setHidden(info.id, on);
+      const visitor = text(data.visitor, 64);
+      if (visitor.startsWith("v-")) this.setHidden(visitor, on);
+      socket.send(JSON.stringify({ t: "hidden", on }));
     }
   }
 
@@ -479,6 +610,151 @@ export class Lobby {
     this.broadcast();
   }
 
+  periods(days) {
+    const index = new Map(days.map((day, at) => [day, at]));
+    const from = days[0];
+    const last = days.length - 1;
+    const people = new Map(
+      this.sql
+        .exec(`SELECT id, account, first_seen FROM players WHERE ${VISIBLE}`)
+        .toArray()
+        .map((row) => [
+          row.id,
+          { account: row.account, first: kyivDay(row.first_seen) },
+        ]),
+    );
+    const read = (table) =>
+      this.sql
+        .exec(`SELECT * FROM ${table} WHERE day >= ? AND ${VISIBLE}`, from)
+        .toArray()
+        .filter((row) => index.has(row.day))
+        .map((row) => ({ ...row, at: index.get(row.day) }));
+    const since = [...people.values()].reduce(
+      (least, person) => (person.first < least ? person.first : least),
+      "9999",
+    );
+    const visits = read("visits");
+    const hours = read("hours");
+    const clients = read("clients");
+    const events = read("events");
+    const daily = this.sql
+      .exec("SELECT * FROM daily WHERE day >= ?", from)
+      .toArray()
+      .filter((row) => index.has(row.day))
+      .map((row) => ({ ...row, at: index.get(row.day) }));
+
+    const group = (rows, key) => {
+      const sets = new Map();
+      for (const row of rows) {
+        const name = key(row);
+        if (!name) continue;
+        if (!sets.has(name)) sets.set(name, new Set());
+        sets.get(name).add(row.id);
+      }
+      return [...sets]
+        .map(([name, ids]) => ({ name, n: ids.size }))
+        .sort((a, b) => b.n - a.n);
+    };
+
+    const summary = (start, end) => {
+      const within = (row) => row.at >= start && row.at <= end;
+      const ids = new Set(visits.filter(within).map((row) => row.id));
+      let fresh = 0;
+      let accounts = 0;
+      for (const id of ids) {
+        const person = people.get(id);
+        if (!person) continue;
+        const first = index.get(person.first);
+        if (first !== undefined && first >= start && first <= end) fresh += 1;
+        if (person.account) accounts += 1;
+      }
+      const timed = events.filter((row) => row.name === "time" && within(row));
+      const seconds = timed.reduce((total, row) => total + row.n, 0);
+      const totals = daily.filter(within);
+      const sum = (field) =>
+        totals.reduce((total, row) => total + row[field], 0);
+      return {
+        active: ids.size,
+        fresh,
+        returning: ids.size - fresh,
+        accounts,
+        seconds: timed.length ? Math.round(seconds / timed.length) : null,
+        matches: sum("matches"),
+        challenges: sum("challenges"),
+        peak: Math.max(0, ...totals.map((row) => row.peak)),
+        games: events
+          .filter((row) => row.name.startsWith("game:") && within(row))
+          .reduce((total, row) => total + row.n, 0),
+      };
+    };
+
+    const detail = (start, end) => {
+      const within = (row) => row.at >= start && row.at <= end;
+      const slots = hours.filter(within);
+      const measured = new Set(slots.map((row) => row.at)).size || 1;
+      const perHour = Array(24).fill(0);
+      for (const row of slots) perHour[row.hour] += 1;
+      const inside = events.filter(within);
+      const played = inside.filter((row) => row.name.startsWith("game:"));
+      const strip = (row) => row.name.slice(5);
+      const device = clients.filter(within);
+      return {
+        hours: perHour.map((n) => Math.round((n / measured) * 10) / 10),
+        devices: group(device, (row) => row.device),
+        countries: group(device, (row) => row.country).slice(0, 10),
+        pages: group(
+          inside.filter((row) => row.name.startsWith("page:")),
+          strip,
+        ),
+        modes: group(played, strip).map((row) => ({
+          ...row,
+          games: played
+            .filter((item) => strip(item) === row.name)
+            .reduce((total, item) => total + item.n, 0),
+        })),
+      };
+    };
+
+    const build = (start, end) => {
+      const length = end - start + 1;
+      const before = start - length;
+      return {
+        ...summary(start, end),
+        ...detail(start, end),
+        prev:
+          before >= 0 && days[before] >= since
+            ? summary(before, start - 1)
+            : null,
+      };
+    };
+
+    const visited = new Set(visits.map((row) => `${row.id} ${row.at}`));
+    const retention = (span) => {
+      let size = 0;
+      let kept = 0;
+      for (const [id, person] of people) {
+        const first = index.get(person.first);
+        if (first === undefined || first + span >= last) continue;
+        size += 1;
+        for (let step = 1; step <= span; step += 1) {
+          if (!visited.has(`${id} ${first + step}`)) continue;
+          kept += 1;
+          break;
+        }
+      }
+      return { size, kept };
+    };
+
+    return {
+      periods: {
+        today: build(last, last),
+        yesterday: build(last - 1, last - 1),
+        month: build(last - MONTH + 1, last),
+      },
+      retention: { d1: retention(1), d7: retention(7) },
+    };
+  }
+
   stats() {
     const now = Date.now();
     const today = kyivDay(now);
@@ -490,28 +766,28 @@ export class Lobby {
       `SELECT COUNT(*) AS players, SUM(account) AS accounts,
        SUM(CASE WHEN days >= 2 THEN 1 ELSE 0 END) AS returned,
        SUM(CASE WHEN days >= 5 THEN 1 ELSE 0 END) AS regulars,
-       MIN(first_seen) AS since FROM players`,
+       MIN(first_seen) AS since FROM players WHERE ${VISIBLE}`,
     );
     const active = (days) =>
       one(
-        "SELECT COUNT(DISTINCT id) AS n FROM visits WHERE day >= ?",
+        `SELECT COUNT(DISTINCT id) AS n FROM visits WHERE day >= ? AND ${VISIBLE}`,
         kyivDay(now - (days - 1) * DAY_MS),
       ).n || 0;
     const newSince = (days) =>
       one(
-        "SELECT COUNT(*) AS n FROM players WHERE first_seen >= ?",
+        `SELECT COUNT(*) AS n FROM players WHERE first_seen >= ? AND ${VISIBLE}`,
         now - days * DAY_MS,
       ).n || 0;
 
     const visits = this.sql
       .exec(
-        "SELECT day, COUNT(*) AS active FROM visits WHERE day >= ? GROUP BY day",
+        `SELECT day, COUNT(*) AS active FROM visits WHERE day >= ? AND ${VISIBLE} GROUP BY day`,
         from,
       )
       .toArray();
     const fresh = this.sql
       .exec(
-        "SELECT first_seen FROM players WHERE first_seen >= ?",
+        `SELECT first_seen FROM players WHERE first_seen >= ? AND ${VISIBLE}`,
         now - (STATS_DAYS + 1) * DAY_MS,
       )
       .toArray();
@@ -550,14 +826,14 @@ export class Lobby {
       .exec(
         `SELECT CASE WHEN days = 1 THEN '1' WHEN days <= 3 THEN '2-3'
          WHEN days <= 7 THEN '4-7' WHEN days <= 15 THEN '8-15' ELSE '16+' END AS bucket,
-         COUNT(*) AS n FROM players GROUP BY bucket`,
+         COUNT(*) AS n FROM players WHERE ${VISIBLE} GROUP BY bucket`,
       )
       .toArray();
 
     return json({
       today,
       since: totals.since || null,
-      online: this.roster().length,
+      online: this.visibleOnline(),
       players: totals.players || 0,
       accounts: totals.accounts || 0,
       returned: totals.returned || 0,
@@ -570,6 +846,7 @@ export class Lobby {
       new30: newSince(30),
       buckets,
       days: [...byDay.values()],
+      ...this.periods([...byDay.keys()]),
     });
   }
 }

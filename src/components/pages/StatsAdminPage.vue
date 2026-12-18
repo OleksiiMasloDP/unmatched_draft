@@ -11,15 +11,26 @@
         </p>
       </div>
       <div class="sa-tools">
+        <button
+          type="button"
+          class="sa-me"
+          :class="{ on: hiddenMe }"
+          :aria-pressed="hiddenMe"
+          :disabled="!presence.ready"
+          :title="S.hideNote"
+          @click="toggleMe"
+        >
+          <i></i>{{ S.hideMe }}
+        </button>
         <div class="sa-range">
           <button
-            v-for="n in [14, 30, 60]"
-            :key="n"
+            v-for="key in ranges"
+            :key="key"
             type="button"
-            :class="{ on: range === n }"
-            @click="range = n"
+            :class="{ on: range === key }"
+            @click="range = key"
           >
-            {{ n }}{{ S.d }}
+            {{ S[key] }}
           </button>
         </div>
         <button
@@ -36,6 +47,7 @@
     <p v-if="!data" class="sa-dim">{{ error || S.loading }}</p>
 
     <template v-else>
+      <h2 class="sa-group">{{ S[range] }}</h2>
       <section class="sa-tiles">
         <div v-for="tile in tiles" :key="tile.label" class="sa-tile">
           <span class="sa-label">{{ tile.label }}</span>
@@ -44,7 +56,7 @@
         </div>
       </section>
 
-      <section class="sa-card">
+      <section v-if="range === 'month'" class="sa-card">
         <div class="sa-card-head">
           <h2>{{ S.activeTitle }}</h2>
           <div class="sa-legend">
@@ -64,47 +76,91 @@
         />
       </section>
 
-      <div class="sa-pair">
-        <section class="sa-card">
-          <div class="sa-card-head">
-            <h2>{{ S.matchesTitle }}</h2>
-          </div>
-          <BarChart
-            :days="days"
-            :series="[{ key: 'matches', color: C.back, label: S.matches }]"
-            :width="420"
-            :extra="[
-              { key: 'challenges', label: S.challenges },
-              { key: 'peak', label: S.peak },
-            ]"
-          />
-        </section>
+      <section class="sa-card">
+        <div class="sa-card-head">
+          <h2>{{ range === "month" ? S.hoursAvgTitle : S.hoursTitle }}</h2>
+        </div>
+        <BarChart
+          v-if="hourRows.some((row) => row.players)"
+          :days="hourRows"
+          :series="[{ key: 'players', color: C.back, label: S.active }]"
+        />
+        <p v-else class="sa-dim">{{ S.empty }}</p>
+      </section>
 
-        <section class="sa-card">
+      <div class="sa-pair">
+        <section v-for="list in lists" :key="list.title" class="sa-card">
           <div class="sa-card-head">
-            <h2>{{ S.loyaltyTitle }}</h2>
+            <h2>{{ list.title }}</h2>
           </div>
-          <ul class="sa-buckets">
-            <li v-for="row in buckets" :key="row.bucket">
-              <span class="sa-bucket">{{ row.bucket }} {{ S.days }}</span>
+          <ul v-if="list.rows.length" class="sa-buckets">
+            <li v-for="row in list.rows" :key="row.label">
+              <span class="sa-bucket">{{ row.label }}</span>
               <span class="sa-track">
                 <span
                   class="sa-fill"
                   :style="{
-                    width: `${(row.n / bucketMax) * 100}%`,
+                    width: `${(row.n / list.max) * 100}%`,
                     background: C.back,
                   }"
                 ></span>
               </span>
               <b>{{ row.n }}</b>
-              <small>{{ pct(row.n, data.players) }}</small>
+              <small>{{ row.note }}</small>
             </li>
           </ul>
-          <p class="sa-dim sa-note">{{ S.loyaltyNote }}</p>
+          <p v-else class="sa-dim">{{ S.empty }}</p>
+          <p v-if="list.note" class="sa-dim sa-note">{{ list.note }}</p>
         </section>
       </div>
 
-      <details class="sa-card sa-table">
+      <section v-if="range === 'month'" class="sa-card">
+        <div class="sa-card-head">
+          <h2>{{ S.matchesTitle }}</h2>
+        </div>
+        <BarChart
+          :days="days"
+          :series="[{ key: 'matches', color: C.back, label: S.matches }]"
+          :extra="[
+            { key: 'challenges', label: S.challenges },
+            { key: 'peak', label: S.peak },
+          ]"
+        />
+      </section>
+
+      <h2 class="sa-group">{{ S.allTime }}</h2>
+      <section class="sa-tiles">
+        <div v-for="tile in totalTiles" :key="tile.label" class="sa-tile">
+          <span class="sa-label">{{ tile.label }}</span>
+          <b>{{ tile.value }}</b>
+          <small v-if="tile.note">{{ tile.note }}</small>
+        </div>
+      </section>
+
+      <section class="sa-card">
+        <div class="sa-card-head">
+          <h2>{{ S.loyaltyTitle }}</h2>
+        </div>
+        <ul class="sa-buckets">
+          <li v-for="row in buckets" :key="row.bucket">
+            <span class="sa-bucket">{{ row.bucket }} {{ S.days }}</span>
+            <span class="sa-track">
+              <span
+                class="sa-fill"
+                :style="{
+                  width: `${(row.n / bucketMax) * 100}%`,
+                  background: C.back,
+                }"
+              ></span>
+            </span>
+            <b>{{ row.n }}</b>
+            <small>{{ pct(row.n, data.players) }}</small>
+          </li>
+        </ul>
+        <p class="sa-dim sa-note">{{ S.loyaltyNote }}</p>
+      </section>
+
+      <details v-if="range === 'month'" class="sa-card sa-table">
         <summary>{{ S.table }}</summary>
         <table>
           <thead>
@@ -138,9 +194,15 @@
 </template>
 
 <script setup>
-import { computed, defineComponent, h, onMounted, ref } from "vue";
+import { computed, defineComponent, h, onMounted, ref, watch } from "vue";
 import { RELAY_URL } from "../../relayConfig.js";
 import { useDraftState } from "../../composables/useDraftState";
+import {
+  hideFromStats,
+  myId,
+  presence,
+  statsHiddenPref,
+} from "../../lobby/presence";
 
 const C = { back: "#3b82f6", fresh: "#bd8c0c" };
 
@@ -150,23 +212,15 @@ const dict = {
     since: "Collected since",
     updated: "updated",
     refresh: "Refresh",
-    d: "d",
     noServer: "The stats server is unavailable.",
     loading: "Loading…",
     online: "Online now",
     players: "Players total",
-    today: "Today",
-    week: "Last 7 days",
-    month: "Last 30 days",
-    new7: "New in 7 days",
     returned: "Came back",
     regulars: "Regulars",
     stickiness: "Stickiness",
-    matchesTotal: "Online matches",
-    ofAll: "of all players",
     regularsNote: "5+ different days",
     stickNote: "daily / monthly",
-    inRange: "in the period",
     activeTitle: "Active players per day",
     active: "Active",
     fresh: "New",
@@ -181,31 +235,74 @@ const dict = {
       "Players who came only once are visitors. Growth of the lower rows means people come back.",
     table: "Table by day",
     date: "Date",
+    today: "Today",
+    yesterday: "Yesterday",
+    month: "30 days",
+    hideMe: "Don't count me",
+    hideNote: "Applies to this account and this browser",
+    allTime: "All time",
+    empty: "No data yet",
+    before_today: "yesterday",
+    before_yesterday: "the day before",
+    before_month: "previous 30 days",
+    accounts: "With an account",
+    guests: "guests",
+    time: "Time on site",
+    timeNote: "average per player per day",
+    games: "Games played",
+    hoursTitle: "Players by hour",
+    hoursAvgTitle: "Players by hour, daily average",
+    pagesTitle: "Sections visited",
+    modesTitle: "Game modes",
+    gamesShort: "games",
+    devicesTitle: "Devices",
+    countriesTitle: "Countries",
+    playersNote: "Players; next to it, the share of active ones",
+    modesNote: "Players; next to it, games played to the end",
+    d1: "Back the next day",
+    d7: "Back within 7 days",
+    ofNew: "of",
+    sections: {
+      home: "Home",
+      draft: "Draft",
+      play: "Lobby",
+      game: "Game",
+      "pack-draft": "Pack draft",
+      rogue: "Roguelike",
+      maps: "Maps",
+      matchups: "Matchups",
+      guide: "Guide",
+      formats: "Formats",
+      heroes: "Heroes",
+      profile: "Profile",
+      player: "Player card",
+      auth: "Sign in",
+    },
+    modes: {
+      ranked: "Ranked",
+      online: "Online training",
+      bot: "Against the bot",
+      packDraft: "Pack draft",
+      roguelike: "Roguelike",
+    },
+    devices: { desktop: "Computer", mobile: "Phone", tablet: "Tablet" },
     footnote:
-      "A player is one browser or one account. Data is collected by the online server from the moment it was deployed; Google Analytics has the history before that.",
+      "A player is one browser or one account. Days follow Kyiv time. Hours, devices and countries are collected since 18 December 2026; sections, games and time on site need the updated site version.",
   },
   ua: {
     title: "Статистика гравців",
     since: "Збираємо з",
     updated: "оновлено",
     refresh: "Оновити",
-    d: "д",
     noServer: "Сервер статистики недоступний.",
     loading: "Завантаження…",
     online: "Онлайн зараз",
     players: "Усього гравців",
-    today: "Сьогодні",
-    week: "За 7 днів",
-    month: "За 30 днів",
-    new7: "Нових за 7 днів",
     returned: "Повернулися",
     regulars: "Постійні",
     stickiness: "Липкість",
-    matchesTotal: "Онлайн-матчів",
-    ofAll: "від усіх гравців",
     regularsNote: "5+ різних днів",
     stickNote: "день / місяць",
-    inRange: "за період",
     activeTitle: "Активні гравці по днях",
     active: "Активні",
     fresh: "Нові",
@@ -220,8 +317,59 @@ const dict = {
       "Ті, хто зайшов лише раз, — відвідувачі. Якщо нижні рядки ростуть, люди повертаються.",
     table: "Таблиця по днях",
     date: "Дата",
+    today: "Сьогодні",
+    yesterday: "Вчора",
+    month: "30 днів",
+    hideMe: "Не рахувати мене",
+    hideNote: "Діє для цього акаунта і цього браузера",
+    allTime: "За весь час",
+    empty: "Даних поки немає",
+    before_today: "вчора",
+    before_yesterday: "позавчора",
+    before_month: "попередні 30 днів",
+    accounts: "З акаунтом",
+    guests: "гостей",
+    time: "Час на сайті",
+    timeNote: "у середньому на гравця за день",
+    games: "Зіграно партій",
+    hoursTitle: "Гравці по годинах",
+    hoursAvgTitle: "Гравці по годинах, у середньому за день",
+    pagesTitle: "Які розділи відкривали",
+    modesTitle: "Режими гри",
+    gamesShort: "партій",
+    devicesTitle: "Пристрої",
+    countriesTitle: "Країни",
+    playersNote: "Гравці; поруч частка від активних",
+    modesNote: "Гравці; поруч скільки партій зіграно до кінця",
+    d1: "Повернулися наступного дня",
+    d7: "Повернулися за 7 днів",
+    ofNew: "з",
+    sections: {
+      home: "Головна",
+      draft: "Драфт",
+      play: "Лобі",
+      game: "Гра",
+      "pack-draft": "Пак-драфт",
+      rogue: "Рогалик",
+      maps: "Мапи",
+      matchups: "Матчапи",
+      guide: "Гайд",
+      formats: "Формати",
+      heroes: "Герої",
+      profile: "Профіль",
+      player: "Картка гравця",
+      auth: "Вхід",
+    },
+    modes: {
+      ranked: "Рейтинг",
+      online: "Онлайн-тренування",
+      bot: "Проти бота",
+      packDraft: "Пак-драфт",
+      roguelike: "Рогалик",
+    },
+    devices: { desktop: "Комп'ютер", mobile: "Телефон", tablet: "Планшет" },
     footnote:
-      "Гравець — це один браузер або один акаунт. Дані збирає онлайн-сервер із моменту його розгортання; історію до того видно в Google Analytics.",
+      "Гравець — це один браузер або один акаунт. Дні рахуються за київським часом. Години, пристрої та країни збираємо з 18 грудня 2026; розділи, партії та час на сайті — лише з оновленої версії сайту.",
   },
 };
 
@@ -231,7 +379,9 @@ const S = computed(() => dict[lang.value === "ua" ? "ua" : "en"]);
 const data = ref(null);
 const error = ref("");
 const busy = ref(false);
-const range = ref(30);
+const ranges = ["today", "yesterday", "month"];
+const range = ref("today");
+const hiddenMe = ref(statsHiddenPref());
 const loadedAt = ref(0);
 
 const base = () => RELAY_URL.replace(/^ws/, "http").replace(/\/+$/, "");
@@ -242,7 +392,9 @@ async function load() {
   try {
     const response = await fetch(`${base()}/stats`);
     if (!response.ok) throw new Error("stats");
-    data.value = await response.json();
+    const next = await response.json();
+    if (!next.periods) throw new Error("stats");
+    data.value = next;
     loadedAt.value = Date.now();
   } catch {
     error.value = S.value.noServer;
@@ -251,33 +403,105 @@ async function load() {
   }
 }
 
+const toggleMe = () => {
+  hiddenMe.value = !hiddenMe.value;
+  hideFromStats(hiddenMe.value);
+};
+
+watch(
+  () => [presence.ready, myId.value],
+  ([ready]) => ready && hideFromStats(hiddenMe.value),
+  { immediate: true, flush: "post" },
+);
+watch(() => presence.statsHidden, load);
+
 const days = computed(() =>
-  (data.value ? data.value.days : []).slice(-range.value).map((row) => ({
+  (data.value ? data.value.days : []).slice(-30).map((row) => ({
     ...row,
     back: Math.max(0, row.active - row.fresh),
   })),
 );
 
-const sum = (field) => days.value.reduce((total, row) => total + row[field], 0);
+const period = computed(() => data.value.periods[range.value]);
+
+const hourRows = computed(() =>
+  period.value.hours.map((players, hour) => ({
+    day: `${String(hour).padStart(2, "0")}:00`,
+    label: String(hour),
+    players,
+  })),
+);
 
 const pct = (part, whole) =>
   whole ? `${Math.round((part / whole) * 100)}%` : "—";
 
+const duration = (seconds) => {
+  if (seconds === null || seconds === undefined) return "—";
+  const unit = (value, name) =>
+    new Intl.NumberFormat(lang.value === "ua" ? "uk" : "en", {
+      style: "unit",
+      unit: name,
+      unitDisplay: "short",
+    }).format(value);
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return unit(seconds, "second");
+  if (minutes < 60) return unit(minutes, "minute");
+  return `${unit(Math.floor(minutes / 60), "hour")} ${unit(minutes % 60, "minute")}`;
+};
+
 const tiles = computed(() => {
+  const now = period.value;
+  const prev = now.prev;
+  const against = (field) =>
+    prev ? `${S.value[`before_${range.value}`]}: ${prev[field]}` : "";
+  return [
+    { label: S.value.active, value: now.active, note: against("active") },
+    { label: S.value.fresh, value: now.fresh, note: against("fresh") },
+    {
+      label: S.value.returning,
+      value: now.returning,
+      note: against("returning"),
+    },
+    {
+      label: S.value.accounts,
+      value: now.accounts,
+      note: `${S.value.guests}: ${now.active - now.accounts}`,
+    },
+    {
+      label: S.value.time,
+      value: duration(now.seconds),
+      note: S.value.timeNote,
+    },
+    { label: S.value.games, value: now.games, note: against("games") },
+    { label: S.value.matches, value: now.matches, note: against("matches") },
+    {
+      label: S.value.challenges,
+      value: now.challenges,
+      note: against("challenges"),
+    },
+    { label: S.value.peak, value: now.peak, note: against("peak") },
+  ];
+});
+
+const totalTiles = computed(() => {
   const value = data.value;
-  if (!value) return [];
+  const { d1, d7 } = value.retention;
+  const kept = (row) => `${row.kept} ${S.value.ofNew} ${row.size}`;
   return [
     { label: S.value.online, value: value.online },
     { label: S.value.players, value: value.players },
-    { label: S.value.today, value: value.dau },
-    { label: S.value.week, value: value.wau },
-    { label: S.value.month, value: value.mau },
-    { label: S.value.new7, value: value.new7 },
+    {
+      label: S.value.accounts,
+      value: value.accounts,
+      note: pct(value.accounts, value.players),
+    },
     {
       label: S.value.returned,
       value: pct(value.returned, value.players),
-      note: `${value.returned} ${S.value.ofAll}`,
+      note: kept({ kept: value.returned, size: value.players }),
     },
+    { label: S.value.d1, value: pct(d1.kept, d1.size), note: kept(d1) },
+    { label: S.value.d7, value: pct(d7.kept, d7.size), note: kept(d7) },
     {
       label: S.value.regulars,
       value: value.regulars,
@@ -288,12 +512,54 @@ const tiles = computed(() => {
       value: pct(value.dau, value.mau),
       note: S.value.stickNote,
     },
-    {
-      label: S.value.matchesTotal,
-      value: sum("matches"),
-      note: S.value.inRange,
-    },
   ];
+});
+
+const countryName = (code) => {
+  try {
+    return new Intl.DisplayNames([lang.value === "ua" ? "uk" : "en"], {
+      type: "region",
+    }).of(code);
+  } catch {
+    return code;
+  }
+};
+
+const lists = computed(() => {
+  const now = period.value;
+  const share = (rows, label) =>
+    rows.map((row) => ({
+      label: label(row.name),
+      n: row.n,
+      note: pct(row.n, now.active),
+    }));
+  return [
+    {
+      title: S.value.pagesTitle,
+      rows: share(now.pages, (name) => S.value.sections[name] || name),
+      note: S.value.playersNote,
+    },
+    {
+      title: S.value.modesTitle,
+      rows: now.modes.map((row) => ({
+        label: S.value.modes[row.name] || row.name,
+        n: row.n,
+        note: `${row.games} ${S.value.gamesShort}`,
+      })),
+      note: S.value.modesNote,
+    },
+    {
+      title: S.value.devicesTitle,
+      rows: share(now.devices, (name) => S.value.devices[name] || name),
+    },
+    {
+      title: S.value.countriesTitle,
+      rows: share(now.countries, countryName),
+    },
+  ].map((list) => ({
+    ...list,
+    max: Math.max(1, ...list.rows.map((row) => row.n)),
+  }));
 });
 
 const bucketOrder = ["1", "2-3", "4-7", "8-15", "16+"];
@@ -325,14 +591,13 @@ const BarChart = defineComponent({
     series: { type: Array, required: true },
     extra: { type: Array, default: () => [] },
     totalLabel: { type: String, default: "" },
-    width: { type: Number, default: 720 },
   },
   setup(props) {
     const hover = ref(-1);
     const H = 200;
     const PAD = { top: 10, right: 8, bottom: 22, left: 30 };
     return () => {
-      const W = props.width;
+      const W = 720;
       const rows = props.days;
       const totals = rows.map((row) =>
         props.series.reduce((total, item) => total + row[item.key], 0),
@@ -347,7 +612,7 @@ const BarChart = defineComponent({
       const y = (value) => PAD.top + plotH - (value / max) * plotH;
       const ticks = [];
       for (let value = 0; value <= max; value += step) ticks.push(value);
-      const labelEvery = Math.ceil(rows.length / (W < 500 ? 5 : 8));
+      const labelEvery = Math.ceil(rows.length / 8);
 
       const children = [];
       for (const value of ticks) {
@@ -406,7 +671,7 @@ const BarChart = defineComponent({
                 class: "sa-tick",
                 "text-anchor": "middle",
               },
-              row.day.slice(5).replace("-", "."),
+              row.label ?? row.day.slice(5).replace("-", "."),
             ),
           );
         }
@@ -506,6 +771,7 @@ onMounted(load);
 
 .sa-tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
@@ -531,6 +797,56 @@ onMounted(load);
 .sa-range button.on {
   background: #facc15;
   color: #1a1204;
+}
+
+.sa-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: #cbd5e1;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.sa-me i {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sa-me i::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.sa-me.on i {
+  background: #3b6bff;
+}
+
+.sa-me.on i::after {
+  transform: translateX(14px);
+}
+
+.sa-me:disabled {
+  opacity: 0.5;
+}
+
+.sa-group {
+  margin: 22px 0 10px;
+  font-size: 1.1rem;
+  font-weight: 900;
 }
 
 .sa-btn {
@@ -633,10 +949,11 @@ onMounted(load);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  margin-bottom: 14px;
 }
 
 .sa-pair .sa-card {
-  margin-bottom: 14px;
+  margin-bottom: 0;
 }
 
 .sa-buckets {
@@ -649,7 +966,7 @@ onMounted(load);
 
 .sa-buckets li {
   display: grid;
-  grid-template-columns: 64px 1fr 40px 40px;
+  grid-template-columns: minmax(64px, 130px) 1fr 32px minmax(40px, auto);
   align-items: center;
   gap: 10px;
   font-size: 13px;
