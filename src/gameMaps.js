@@ -4686,6 +4686,7 @@ const HEOROT_DOORS = [
     x: 727,
     y: 183,
     turn: 0,
+    hub: [727, 195],
     links: [
       ["N1", "H4"],
       ["N1", "H7"],
@@ -4696,6 +4697,7 @@ const HEOROT_DOORS = [
     x: 727,
     y: 558,
     turn: 180,
+    hub: [727, 546],
     links: [
       ["S1", "H5"],
       ["S1", "H9"],
@@ -4706,6 +4708,7 @@ const HEOROT_DOORS = [
     x: 260,
     y: 370,
     turn: -90,
+    hub: [212, 370],
     links: [
       ["W5", "H1"],
       ["W5", "H2"],

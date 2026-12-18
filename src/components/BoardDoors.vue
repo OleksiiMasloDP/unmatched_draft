@@ -1,5 +1,5 @@
 <template>
-  <g class="board-doors">
+  <g ref="root" class="board-doors">
     <defs>
       <mask :id="maskId" maskUnits="userSpaceOnUse">
         <rect :width="map.width" :height="map.height" fill="#fff" />
@@ -126,7 +126,10 @@
         rx="10"
         :transform="door.place"
       />
-      <g :transform="`translate(${door.cx} ${door.cy})`">
+      <g
+        :transform="`translate(${door.hub[0]} ${door.hub[1]}) scale(${knobScale})`"
+      >
+        <circle class="door-touch" r="23" />
         <circle class="door-knob" r="21" />
         <g class="door-glyph">
           <rect x="-9" y="-12" width="18" height="24" rx="1.5" />
@@ -146,7 +149,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, reactive, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { gsap } from "gsap";
 import { useDraftState } from "../composables/useDraftState";
 
@@ -188,6 +198,28 @@ const SNOW = motes(22, (i, part) => ({
   dy: 96 + (i % 6) * 12,
   delay: (i % 8) * 0.07,
 }));
+
+const KNOB = 21;
+const KNOB_PX = 25;
+const KNOB_MIN = 36;
+const KNOB_MAX = 55;
+const root = ref(null);
+const boardWidth = ref(0);
+let sizer = null;
+onMounted(() => {
+  const board = root.value?.ownerSVGElement;
+  if (!board) return;
+  boardWidth.value = board.getBoundingClientRect().width;
+  if (typeof ResizeObserver === "undefined") return;
+  sizer = new ResizeObserver(([entry]) => {
+    boardWidth.value = entry.contentRect.width;
+  });
+  sizer.observe(board);
+});
+const knobScale = computed(() => {
+  const unit = boardWidth.value ? props.map.width / boardWidth.value : 1;
+  return Math.min(KNOB_MAX, Math.max(KNOB_MIN, KNOB_PX * unit)) / KNOB;
+});
 
 const doors = reactive({});
 const fresh = (shut) => ({
@@ -268,7 +300,10 @@ watch(
   },
 );
 
-onBeforeUnmount(() => timelines.forEach((line) => line.kill()));
+onBeforeUnmount(() => {
+  sizer?.disconnect();
+  timelines.forEach((line) => line.kill());
+});
 
 const lift = (x, y, h) => {
   const k = 1 + RISE * h;
@@ -348,13 +383,11 @@ const actions = computed(() =>
         (item) => item.id === option.id,
       );
       if (!door || doors[door.id]?.busy) return null;
-      const turn = (door.turn * Math.PI) / 180;
       const label = t(option.open ? "gameDoorClose" : "gameDoorOpen");
       return {
         ...option,
         place: `translate(${door.x} ${door.y}) rotate(${door.turn})`,
-        cx: door.x - Math.sin(turn) * 26,
-        cy: door.y + Math.cos(turn) * 26,
+        hub: door.hub,
         label,
       };
     })
@@ -451,6 +484,10 @@ const actions = computed(() =>
   stroke-width: 3;
   stroke-dasharray: 12 8;
   animation: door-call 1.3s ease-in-out infinite alternate;
+}
+
+.door-touch {
+  fill: transparent;
 }
 
 .door-knob {
