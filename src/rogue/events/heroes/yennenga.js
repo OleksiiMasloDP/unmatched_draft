@@ -125,9 +125,9 @@ export const yennengaEvents = [
           ),
           out(
             2,
-            "Whatever was on the far bank reaches your side first.",
-            "Те, що було на протилежному березі, першим дістається до тебе.",
-            { fight: "any" },
+            "Something answers from the far bank, and it aims better than you would like.",
+            "З того берега відповідають, і цілять краще, ніж тобі хотілося б.",
+            { health: -4 },
           ),
         ],
       },

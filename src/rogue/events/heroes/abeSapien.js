@@ -25,9 +25,9 @@ export const abeSapienEvents = [
           ),
           out(
             2,
-            "It was waiting on the roof above you.",
-            "Воно чекало на даху просто над тобою.",
-            { fight: "any" },
+            "It was on the roof above you. It is gone in a second, but the scar stays.",
+            "Воно було на даху над тобою. За мить його вже немає, а шрам лишається.",
+            { maxHp: -1 },
           ),
         ],
       },

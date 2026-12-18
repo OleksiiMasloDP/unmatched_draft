@@ -244,15 +244,14 @@ function makePacks() {
   run.packs = packs;
 }
 
-function makeEnemy(node, ambush = null) {
-  const kind = ambush ? "fight" : kindOf(node);
+function makeEnemy(node) {
+  const kind = kindOf(node);
   const heroes = packDraftHeroes.filter((item) => item.id !== run.heroId);
   const bossId = levels[run.bossIdx || 0].boss;
   const hero =
     kind === "boss"
       ? getHero(bossId)
-      : heroes.find((item) => item.id === ambush?.heroId) ||
-        heroes[Math.floor(Math.random() * heroes.length)];
+      : heroes[Math.floor(Math.random() * heroes.length)];
   const pool = [...allCards, ...bossCards]
     .filter((card) => card.heroId === hero.id)
     .map((card) => card.id);
@@ -691,11 +690,6 @@ export function useRogue() {
       run.omen = { foe: 1, ...run.omen, first: outcome.first };
       run.event.first = outcome.first;
     }
-    if (outcome.fight) {
-      run.event.fight = {
-        heroId: outcome.fight === "host" ? run.event.hero : null,
-      };
-    }
     if (outcome.lose) {
       const [lost] = pickMany(run.deck, 1);
       if (removeCard(lost)) run.event.removed = lost;
@@ -782,13 +776,6 @@ export function useRogue() {
   }
 
   function leave() {
-    if (run.phase === "event" && run.event?.fight) {
-      makeEnemy(nodeById(run.node), run.event.fight);
-      run.event = null;
-      run.phase = "encounter";
-      save();
-      return;
-    }
     if (["shop", "event", "rest"].includes(run.phase)) finishNode();
   }
 

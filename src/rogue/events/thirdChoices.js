@@ -97,9 +97,9 @@ export const thirdChoices = {
       ),
       out(
         2,
-        "Something crawls out right next to you.",
-        "Щось вилазить просто поруч із тобою.",
-        { fight: "any" },
+        "Something scratches under the ground until dawn. It never comes out, and you never sleep.",
+        "Щось шкребеться під землею до світанку. Воно так і не вилазить, а ти так і не спиш.",
+        { first: "p2" },
       ),
     ],
   ),
@@ -333,9 +333,12 @@ export const thirdChoices = {
         "З'являється човен із припасами для прибічників справи.",
         { gold: 30, health: 2 },
       ),
-      out(2, "The wrong boat answers.", "Відповідає не той човен.", {
-        fight: "any",
-      }),
+      out(
+        2,
+        "The wrong boat answers. Its crew takes a toll and rows on.",
+        "Відповідає не той човен. Його команда бере мито й пливе далі.",
+        { gold: -20 },
+      ),
     ],
   ),
   washington_allies: letGo(
@@ -523,9 +526,9 @@ export const thirdChoices = {
       ),
       out(
         2,
-        "A hooded figure is waiting outside.",
-        "Надворі чекає фігура в каптурі.",
-        { fight: "any" },
+        "The back door has a doorman too. He is not cheap.",
+        "Біля чорного ходу теж стоїть швейцар. І він недешевий.",
+        { gold: -15 },
       ),
     ],
   ),
@@ -731,9 +734,12 @@ export const thirdChoices = {
         "Тепло тримає мороз на відстані. Ти відпочиваєш.",
         { first: "p1" },
       ),
-      out(2, "The riders see the smoke.", "Вершники помічають дим.", {
-        fight: "any",
-      }),
+      out(
+        2,
+        "The riders see the smoke. They ride past, but now they know your face.",
+        "Вершники бачать дим. Вони проїжджають повз, але тепер знають тебе в обличчя.",
+        { foe: 1 },
+      ),
     ],
   ),
   eredin_hunt: letGo(

@@ -125,9 +125,9 @@ export const rosieEvents = [
           ),
           out(
             2,
-            "It was a trap for anyone who listened.",
-            "Це була пастка для тих, хто підслуховував.",
-            { fight: "any" },
+            "It was a trap for anyone who listened. The crate was packed with powder.",
+            "Це була пастка для тих, хто підслуховує. Ящик був набитий порохом.",
+            { health: -4 },
           ),
         ],
       },

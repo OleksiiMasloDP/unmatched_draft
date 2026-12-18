@@ -75,9 +75,9 @@ export const georgeWashingtonEvents = [
           ),
           out(
             2,
-            "The password was wrong. The room was full of redcoats.",
-            "Пароль був не той. Кімната була повна червоних мундирів.",
-            { fight: "any" },
+            "The password was wrong. They question you all night, and something slips your mind for good.",
+            "Пароль був неправильний. Тебе допитують усю ніч, і дещо вилітає з голови назавжди.",
+            { lose: true },
           ),
         ],
       },

@@ -70,9 +70,12 @@ export const blackWidowEvents = [
             "Жодного дроту не зачеплено. Сховище твоє.",
             { gold: 40 },
           ),
-          out(2, "An alarm, then the guards.", "Сигналізація, а потім варта.", {
-            fight: "any",
-          }),
+          out(
+            2,
+            "An alarm. You get out, but your portrait is now on every wall.",
+            "Сигналізація. Ти вибираєшся, але тепер твій портрет на кожній стіні.",
+            { foe: 1 },
+          ),
         ],
       },
       {

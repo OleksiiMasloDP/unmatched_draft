@@ -38,9 +38,9 @@ export const daredevilEvents = [
           ),
           out(
             2,
-            "By the time you get there, it is over. Someone is waiting for you instead.",
-            "Коли ти туди дістаєшся, усе скінчено. Натомість на тебе вже чекають.",
-            { fight: "any" },
+            "By the time you get there, it is over. You spend the night wondering who won.",
+            "Коли ти дістаєшся туди, усе вже скінчено. Цілу ніч ти гадаєш, хто переміг.",
+            { first: "p2" },
           ),
         ],
       },
@@ -118,9 +118,12 @@ export const daredevilEvents = [
             "Місто на якийсь час стихає, і ти чуєш у ньому кожен крок.",
             { first: "p1" },
           ),
-          out(2, "Someone followed you in.", "Хтось увійшов слідом за тобою.", {
-            fight: "any",
-          }),
+          out(
+            2,
+            "When you open your eyes, the candle is out and your purse is lighter.",
+            "Коли ти розплющуєш очі, свічка вже згасла, а гаманець полегшав.",
+            { gold: -15 },
+          ),
         ],
       },
       {

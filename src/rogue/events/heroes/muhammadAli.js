@@ -78,9 +78,9 @@ export const muhammadAliEvents = [
           ),
           out(
             2,
-            "Your boast reaches the wrong ears, and they come looking for you.",
-            "Твоя похвальба доходить не до тих вух, і по тебе приходять.",
-            { fight: "any" },
+            "Your boast reaches the wrong ears. Someone starts training harder.",
+            "Твої хвастощі доходять не до тих вух. Хтось починає тренуватися завзятіше.",
+            { foe: 1 },
           ),
         ],
       },

@@ -141,9 +141,12 @@ export const eredinEvents = [
             "Гін минає. Ти відпочиваєш у дуплі старого дерева.",
             { first: "p1" },
           ),
-          out(2, "A hound finds your scent.", "Гончак бере твій слід.", {
-            fight: "any",
-          }),
+          out(
+            2,
+            "A hound sits under the tree until morning. So do you, only higher.",
+            "Гончак сидить під деревом до ранку. Ти теж, тільки вище.",
+            { first: "p2" },
+          ),
         ],
       },
     ],

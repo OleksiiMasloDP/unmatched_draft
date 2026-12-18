@@ -75,9 +75,9 @@ export const philippaEvents = [
           ),
           out(
             2,
-            "He got more than he gave. Someone waits for you outside.",
-            "Він отримав більше, ніж дав. Хтось чекає на тебе надворі.",
-            { fight: "any" },
+            "He got more than he gave. Now someone else knows how you move.",
+            "Він отримав більше, ніж дав. Тепер ще хтось знає, як ти рухаєшся.",
+            { foe: 1 },
           ),
         ],
       },

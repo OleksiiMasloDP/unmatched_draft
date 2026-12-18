@@ -122,9 +122,9 @@ export const buffyEvents = [
           ),
           out(
             2,
-            "The brute gets back up and goes for you instead.",
-            "Громило підводиться й кидається натомість на тебе.",
-            { fight: "any" },
+            "The brute gets back up, throws you into a wall and runs away.",
+            "Здоровань підводиться, жбурляє тебе об стіну й тікає.",
+            { health: -4 },
           ),
         ],
       },

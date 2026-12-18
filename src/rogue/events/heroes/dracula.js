@@ -129,9 +129,9 @@ export const draculaEvents = [
           ),
           out(
             2,
-            "The figure is offended. The night gets a great deal longer.",
-            "Постать ображена. Ніч стає значно довшою.",
-            { fight: "any" },
+            "The figure is offended. By midnight everyone on your road has heard about it.",
+            "Постать ображається. До півночі про це знає кожен на твоєму шляху.",
+            { foe: 1 },
           ),
         ],
       },

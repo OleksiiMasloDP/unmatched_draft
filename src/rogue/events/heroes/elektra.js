@@ -91,9 +91,12 @@ export const elektraEvents = [
             "Маска тріскає. Клан платить тобі за мовчання.",
             { gold: 45 },
           ),
-          out(2, "The warrior was not alone.", "Воїн був не сам.", {
-            fight: "any",
-          }),
+          out(
+            2,
+            "The warrior was not alone. They let you go, but not right away.",
+            "Воїн був не сам. Тебе відпускають, але не одразу.",
+            { health: -5 },
+          ),
         ],
       },
     ],

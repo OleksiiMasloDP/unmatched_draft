@@ -149,9 +149,9 @@ export const yenneferTrissEvents = [
           ),
           out(
             2,
-            "Something else comes through first.",
-            "Першим крізь нього проходить щось інше.",
-            { fight: "any" },
+            "A cold hand comes out first. It touches your chest, finds nothing it needs and goes back.",
+            "Першою з'являється холодна рука. Вона торкається твоїх грудей, не знаходить нічого потрібного й зникає.",
+            { maxHp: -1 },
           ),
         ],
       },

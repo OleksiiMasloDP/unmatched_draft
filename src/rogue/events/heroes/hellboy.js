@@ -25,9 +25,9 @@ export const hellboyEvents = [
           ),
           out(
             2,
-            "Their owner walks in. He is big, red and not happy.",
-            "Заходить їхній власник. Він великий, червоний і не в гуморі.",
-            { fight: "host" },
+            "Their owner walks in, big and red, and silently points at the note. You forget what you were about to do.",
+            "Заходить їхній власник, великий і червоний, і мовчки показує на записку. Ти забуваєш, що збирався зробити.",
+            { lose: true },
           ),
         ],
       },

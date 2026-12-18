@@ -93,9 +93,9 @@ export const deadpoolEvents = [
           ),
           out(
             2,
-            "Its owner wants it back. Loudly.",
-            "Власник хоче її назад. Голосно.",
-            { fight: "host" },
+            "Its owner takes it back, along with one of your moves. As interest, he says.",
+            "Власник забирає її назад, а з нею й один із твоїх прийомів. Каже, це відсотки.",
+            { lose: true },
           ),
         ],
       },

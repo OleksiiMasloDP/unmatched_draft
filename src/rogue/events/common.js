@@ -3579,9 +3579,9 @@ export const events = [
           ),
           out(
             2,
-            "He wakes up and you pay for it.",
-            "Він прокидається, і ти за це платиш.",
-            { fight: "any" },
+            "He was never asleep. He takes your purse, counts out his share and wishes you good night.",
+            "Він і не спав. Він бере твій гаманець, відраховує свою частку й бажає доброї ночі.",
+            { gold: -20 },
           ),
         ],
       },

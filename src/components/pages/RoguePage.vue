@@ -476,7 +476,7 @@
           </div>
           <div class="rogue-toolbar">
             <button class="btn btn-success" @click="leave">
-              {{ t(run.event.fight ? "rogueEventToFight" : "rogueLeave") }}
+              {{ t("rogueLeave") }}
             </button>
           </div>
         </template>
@@ -695,7 +695,7 @@ const eventChoices = computed(() =>
   })),
 );
 const eventSigns = computed(() => {
-  const { maxHp, foe, first, fight } = run.event || {};
+  const { maxHp, foe, first } = run.event || {};
   const signs = [];
   if (maxHp) {
     signs.push({
@@ -719,13 +719,6 @@ const eventSigns = computed(() => {
       icon: "hourglass",
       good: first === "p1",
       text: t(first === "p1" ? "rogueSignFirst" : "rogueSignSecond"),
-    });
-  }
-  if (fight) {
-    signs.push({
-      icon: "crossedSwords",
-      good: false,
-      text: t("rogueSignFight"),
     });
   }
   return signs;
