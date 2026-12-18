@@ -1,7 +1,13 @@
 <template>
   <section class="rorc">
     <template v-if="!oracle.active">
-      <div class="rorc-stage" :class="{ 'is-many': oracle.offers.length > 3 }">
+      <div
+        class="rorc-stage"
+        :class="{
+          'is-many': oracle.offers.length > 3,
+          'is-mapped': mapOpen,
+        }"
+      >
         <figure class="rorc-portrait">
           <img :src="portrait" :alt="t('oracleTitle')" />
         </figure>
@@ -12,7 +18,11 @@
             <RogueIcon name="heartPlus" metal="ruby" size="1.3em" />
             {{ run.hp }} / {{ run.maxHp }}
           </span>
+          <RogueMapToggle v-model="mapOpen" class="rorc-mapbtn" />
         </header>
+        <div v-if="mapOpen" class="rorc-map">
+          <RogueMap v-bind="mapProps" :targets="[]" />
+        </div>
         <div class="rorc-gestures">
           <RogueGesture
             v-for="id in oracle.offers"
@@ -20,6 +30,7 @@
             :key="id"
             class="rogue-anim"
             :state="gestureState(id)"
+            :compact="mapOpen"
             :price="GESTURE_HP"
             @take="chooseGesture"
           />
@@ -41,6 +52,7 @@
           <b>{{ t("oracle_" + oracle.active) }}</b>
           <span>{{ prompt }}</span>
         </div>
+        <RogueMapToggle v-if="mode !== 'map'" v-model="mapOpen" />
         <button
           v-if="canCancel"
           type="button"
@@ -51,16 +63,15 @@
         </button>
       </div>
 
+      <div v-if="mapOpen && mode !== 'map'" class="rorc-map">
+        <RogueMap v-bind="mapProps" :targets="[]" />
+      </div>
+
       <RogueMap
         v-if="mode === 'map'"
-        :map="run.map"
-        :pos="run.node"
-        :visited="run.visited"
-        :reachable="nodeById(run.node)?.next || []"
+        v-bind="mapProps"
         :targets="gestureTargets()"
         :marked="oracle.first"
-        :labels="labels"
-        :hero-image="heroImage"
         @enter="pickGestureNode"
       />
 
@@ -105,7 +116,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useRogue } from "../composables/useRogue";
 import { getHero } from "../gameDecks";
@@ -115,8 +126,9 @@ import PackCard from "./PackCard.vue";
 import RogueGesture from "./RogueGesture.vue";
 import RogueIcon from "./RogueIcon.vue";
 import RogueMap from "./RogueMap.vue";
+import RogueMapToggle from "./RogueMapToggle.vue";
 
-defineProps({
+const props = defineProps({
   labels: { type: Object, required: true },
   heroImage: { type: String, default: "" },
 });
@@ -140,6 +152,15 @@ const {
 
 const url = (path) => `${import.meta.env.BASE_URL}${path}`;
 const portrait = url("images/rogue/oracle/oracle.webp");
+const mapOpen = ref(false);
+const mapProps = computed(() => ({
+  map: run.map,
+  pos: run.node,
+  visited: run.visited,
+  reachable: nodeById(run.node)?.next || [],
+  labels: props.labels,
+  heroImage: props.heroImage,
+}));
 const oracle = computed(() => run.oracle);
 const mode = computed(() => gestures[oracle.value.active]?.mode);
 
@@ -207,6 +228,7 @@ function pickCard(id) {
 }
 
 .rorc-portrait img {
+  pointer-events: none;
   position: absolute;
   inset: 0;
   width: 125%;
@@ -250,6 +272,45 @@ function pickCard(id) {
   line-height: 1.5;
 }
 
+.rorc-mapbtn {
+  margin-left: 18px;
+}
+
+.rorc-map {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.rorc-stage .rorc-map {
+  margin-bottom: 0;
+}
+
+.rorc-stage.is-mapped {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  padding: 20px;
+}
+
+.rorc-stage.is-mapped .rorc-portrait {
+  position: absolute;
+  grid-area: auto;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 190px;
+  min-height: 0;
+  margin: 0;
+}
+
+.rorc-stage.is-mapped .rorc-portrait img {
+  width: 100%;
+  height: 100%;
+  object-position: 50% 28%;
+  mask-image: linear-gradient(270deg, #000 45%, transparent 98%);
+  -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent 98%);
+}
+
 .rorc-health {
   display: inline-flex;
   align-items: center;
@@ -267,6 +328,7 @@ function pickCard(id) {
 }
 
 .rorc-leave {
+  position: relative;
   justify-self: start;
   min-width: 150px;
   min-height: 44px;
@@ -408,6 +470,18 @@ function pickCard(id) {
 }
 
 @media (max-width: 720px) {
+  .rorc-stage.is-mapped {
+    padding: 14px 12px 16px;
+  }
+
+  .rorc-stage.is-mapped .rorc-portrait {
+    display: none;
+  }
+
+  .rorc-mapbtn {
+    margin-left: 12px;
+  }
+
   .rorc-stage {
     padding: 0 12px 16px;
   }

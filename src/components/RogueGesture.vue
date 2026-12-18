@@ -1,7 +1,7 @@
 <template>
   <article
     class="rgest"
-    :class="['k-' + kind, 's-' + state]"
+    :class="['k-' + kind, 's-' + state, { 'is-compact': compact }]"
     :style="{ '--art': `url(${art})` }"
   >
     <span class="rgest-kind">{{ t("oracleKind_" + kind) }}</span>
@@ -51,6 +51,7 @@ const props = defineProps({
   id: { type: String, required: true },
   state: { type: String, required: true },
   price: { type: Number, default: 0 },
+  compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["take"]);
@@ -58,7 +59,7 @@ const emit = defineEmits(["take"]);
 const { t } = useDraftState();
 
 const art = computed(
-  () => `${import.meta.env.BASE_URL}images/rogue/oracle/${props.id}.webp`,
+  () => `${import.meta.env.BASE_URL}images/rogue/hands/${props.id}.webp`,
 );
 const kind = computed(() => gestures[props.id].kind);
 const label = computed(() =>
@@ -234,10 +235,39 @@ const label = computed(() =>
   opacity: 0.45;
 }
 
+.rgest.is-compact {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 14px;
+  row-gap: 6px;
+  align-items: start;
+}
+
+.is-compact .rgest-kind {
+  grid-column: 2;
+}
+
+.is-compact .rgest-art {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  aspect-ratio: 1;
+}
+
+.is-compact .rgest-body {
+  grid-column: 2;
+}
+
+.is-compact .rgest-take {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
 @media (max-width: 720px) {
   .rgest {
     display: grid;
     grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
     column-gap: 14px;
     row-gap: 6px;
     align-items: start;

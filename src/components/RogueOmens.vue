@@ -8,7 +8,7 @@
       <span
         class="romen-hand"
         :style="{
-          '--art': `url(${url(`images/rogue/oracle/${item.id}.webp`)})`,
+          '--art': `url(${url(`images/rogue/hands/${item.id}.webp`)})`,
         }"
       />
       <span class="romen-text">
@@ -32,6 +32,7 @@ import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useRogue } from "../composables/useRogue";
 import { getHero } from "../gameDecks";
+import { gestures } from "../rogue/oracle.js";
 
 defineProps({ pending: { type: String, default: null } });
 
@@ -47,9 +48,9 @@ const items = computed(() => {
     kind: "prophecy",
     title: t("oracle_" + item.id),
     text:
-      item.id === "flame"
-        ? `${t("oracle_flame_goal")}. ${t("oracleNodesLeft").replace("{n}", item.left)}`
-        : t(`oracle_${item.id}_goal`),
+      item.id === "tears"
+        ? t("oracle_tears_goal")
+        : `${t(`oracle_${item.id}_goal`)}. ${t("oracleNodesLeft").replace("{n}", item.left)}`,
     faces: [],
   }));
   if (run.foreseen.length && run.phase === "map") {
@@ -61,6 +62,22 @@ const items = computed(() => {
       title: t("oracleNextFoes"),
       text: faces.map((hero) => hero.name).join(", "),
       faces,
+    });
+  }
+  const lasting = {
+    boss: run.bossCut && t("oracle_boss_text"),
+    life: run.lead > 0 && t("oracleFightsLeft").replace("{n}", run.lead),
+    void: run.ward && t("oracle_void_text"),
+  };
+  for (const [id, text] of Object.entries(lasting)) {
+    if (!text) continue;
+    list.push({
+      key: id,
+      id,
+      kind: gestures[id].kind,
+      title: t("oracle_" + id),
+      text,
+      faces: [],
     });
   }
   return list;
@@ -99,6 +116,10 @@ const items = computed(() => {
 
 .romen .k-vision {
   --tone: #ffe45c;
+}
+
+.romen .k-deal {
+  --tone: #7fd8ff;
 }
 
 .romen-hand {

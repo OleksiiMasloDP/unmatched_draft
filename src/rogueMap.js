@@ -2,6 +2,7 @@ import { ROWS } from "./rogueData.js";
 import { placeOracles } from "./rogue/oracle.js";
 
 export const LANES = 5;
+const SHORTCUTS = 4;
 
 const pickType = (rng, row) => {
   if (row === 0) return "fight";
@@ -100,9 +101,24 @@ function attempt(rng) {
   return { present, out };
 }
 
+function addShortcuts(rng, rows) {
+  const spots = [];
+  for (let row = 1; row < ROWS - 3; row += 1) {
+    for (const node of rows[row]) {
+      const inCol = (list) => list.find((item) => item.col === node.col);
+      const goal = inCol(rows[row + 2]);
+      if (goal && !inCol(rows[row + 1])) spots.push([node, goal]);
+    }
+  }
+  for (let i = 0; i < SHORTCUTS && spots.length; i += 1) {
+    const [pair] = spots.splice(Math.floor(rng() * spots.length), 1);
+    pair[0].next.push(pair[1].id);
+  }
+}
+
 export function generateMap(rng) {
   let layout = null;
-  for (let i = 0; i < 80 && !layout; i += 1) layout = attempt(rng);
+  for (let i = 0; i < 600 && !layout; i += 1) layout = attempt(rng);
   if (!layout) {
     const present = Array.from({ length: ROWS }, () =>
       Array.from({ length: LANES }, () => true),
@@ -154,10 +170,11 @@ export function generateMap(rng) {
       next: [],
     },
   ]);
-  placeOracles(rng, rows, 3 + Math.floor(rng() * 3));
+  addShortcuts(rng, rows);
+  placeOracles(rng, rows);
   if (!rows.flat().some((node) => node.type === "shop")) {
     const candidates = rows
-      .slice(2, 8)
+      .slice(3, ROWS - 4)
       .flat()
       .filter((node) => node.type === "fight" || node.type === "mystery");
     const node = candidates[Math.floor(rng() * candidates.length)];

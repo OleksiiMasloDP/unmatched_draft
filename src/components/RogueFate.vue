@@ -5,12 +5,12 @@
       <span
         class="rfate-hand"
         :style="{
-          '--art': `url(${url(`images/rogue/oracle/${fate.id}.webp`)})`,
+          '--art': `url(${url(`images/rogue/hands/${fate.id}.webp`)})`,
         }"
       />
       <div>
-        <h2>{{ t(fate.kept ? "oracleFateKept" : "oracleFateBroken") }}</h2>
-        <p>{{ t("oracle_" + fate.id) }}. {{ t(`oracle_${fate.id}_goal`) }}</p>
+        <h2>{{ title }}</h2>
+        <p>{{ story }}</p>
         <strong>{{ outcome }}</strong>
       </div>
     </header>
@@ -48,6 +48,7 @@
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useRogue } from "../composables/useRogue";
+import { ASHES_HP } from "../rogue/oracle.js";
 import PackCard from "./PackCard.vue";
 import RoguePack from "./RoguePack.vue";
 
@@ -67,11 +68,24 @@ const cards = computed(() =>
     .map(getCard)
     .filter(Boolean),
 );
+const title = computed(() => {
+  if (fate.value.id === "void") return t("oracleVoidSaved");
+  return t(fate.value.kept ? "oracleFateKept" : "oracleFateBroken");
+});
+const story = computed(() =>
+  fate.value.id === "void"
+    ? t("oracleVoidText").replace("{n}", run.hp)
+    : `${t("oracle_" + fate.value.id)}. ${t(`oracle_${fate.value.id}_goal`)}`,
+);
 const outcome = computed(() => {
   if (!fate.value.kept) {
     return t(
-      fate.value.id === "tears" ? "oracleLostGold" : "oracleLostHealth",
+      fate.value.id === "flame" ? "oracleLostHealth" : "oracleLostGold",
     ).replace("{n}", fate.value.lost);
+  }
+  if (fate.value.id === "void") return t("oracle_void");
+  if (fate.value.id === "ashes") {
+    return t("oracleGotMaxHp").replace("{n}", ASHES_HP);
   }
   return t(waiting.value ? "oracleFatePick" : "oracleFateGot");
 });

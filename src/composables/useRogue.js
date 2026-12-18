@@ -28,15 +28,28 @@ import {
   themes,
 } from "../rogueData.js";
 import {
+  ASHES_GOLD,
+  ASHES_HP,
+  ASHES_STEPS,
+  BOSS_CUT,
+  CHAOS_GOLD,
   FLAME_HP,
   FLAME_STEPS,
   FORESEEN_COUNT,
   GESTURE_HP,
+  LIFE_FIGHTS,
+  VOID_HP,
   SACRIFICE_CHOICES,
   TEARS_CHOICES,
   TEARS_GOLD,
   TEARS_LOSS,
   addTrail,
+  breakNode,
+  breakTargets,
+  chaosNodes,
+  fallTargets,
+  restsNear,
+  shuffleNodes,
   crossTargets,
   cutNode,
   cutTargets,
@@ -107,6 +120,9 @@ const emptyRun = () => ({
   prophecies: [],
   fates: [],
   foreseen: [],
+  bossCut: false,
+  lead: 0,
+  ward: false,
 });
 
 const teamSize = (heroId) => {
@@ -219,13 +235,16 @@ const nodeById = (id) => run.map.flat().find((node) => node.id === id) || null;
 
 const kindOf = (node) => (node.type === "mystery" ? node.secret : node.type);
 
+const depthOf = (node) => (node.row * 10) / (run.map.length - 2);
+
 const hpScale = (node) =>
-  Math.min(1, 0.5 + 0.05 * node.row) + (run.level - 1) * 0.25 - 0.1;
+  Math.min(1, 0.5 + 0.05 * depthOf(node)) + (run.level - 1) * 0.25 - 0.1;
 
 const foeScale = (node) => {
   const kind = kindOf(node);
   const omen = run.omen?.foe || 1;
-  if (kind === "boss") return (1.15 + (run.level - 1) * 0.25) * omen;
+  const cut = run.bossCut ? BOSS_CUT : 1;
+  if (kind === "boss") return (1.15 + (run.level - 1) * 0.25) * omen * cut;
   if (kind === "elite") return hpScale(node) * 1.5 * omen;
   return hpScale(node) * omen;
 };
@@ -234,7 +253,8 @@ const botLevelFor = (node) => {
   const kind = kindOf(node);
   if (kind === "boss") return "hard";
   const order = ["easy", "normal", "hard"];
-  const base = (node.row <= 2 ? 0 : node.row <= 6 ? 1 : 2) + run.level - 1;
+  const base =
+    (depthOf(node) <= 2 ? 0 : depthOf(node) <= 6 ? 1 : 2) + run.level - 1;
   return order[Math.min(2, base + (kind === "elite" ? 1 : 0))];
 };
 
@@ -305,7 +325,11 @@ function makeEnemy(node) {
     .filter((card) => card.heroId === hero.id)
     .map((card) => card.id);
   const wanted = Math.max(
-    BASE_DECK + 4 + node.row + (run.level - 1) * 2 + (kind === "elite" ? 2 : 0),
+    BASE_DECK +
+      4 +
+      Math.round(depthOf(node)) +
+      (run.level - 1) * 2 +
+      (kind === "elite" ? 2 : 0),
     run.deck.length + 2,
   );
   const size = Math.min(pool.length, kind === "boss" ? pool.length : wanted);
@@ -482,7 +506,9 @@ export function useRogue() {
         heroMaxHp: run.maxHp,
         foeScale: foeScale(node),
         botLevel: botLevelFor(node),
-        first: run.omen?.first || (Math.random() < 0.5 ? "p1" : "p2"),
+        first:
+          run.omen?.first ||
+          (run.lead > 0 || Math.random() < 0.5 ? "p1" : "p2"),
       },
     );
     run.phase = "battle";
@@ -507,6 +533,19 @@ export function useRogue() {
     save();
   }
 
+  function returnFromVoid() {
+    run.ward = false;
+    run.lead = Math.max(0, run.lead - 1);
+    run.omen = { foe: 1, first: "" };
+    run.hp = Math.min(run.maxHp, VOID_HP);
+    run.enemy = null;
+    run.node = run.pos;
+    if (hasProphecy("tears")) settleProphecy("tears", false);
+    run.fates.unshift(newFate("void", true));
+    openFate();
+    run.phase = "fate";
+  }
+
   function syncBattle() {
     if (run.phase !== "battle") return;
     if (game.phase === "over" && game.winner) {
@@ -528,6 +567,7 @@ export function useRogue() {
         judgeBattle(kind, hpBefore - run.hp);
         run.wins += 1;
         run.omen = { foe: 1, first: "" };
+        run.lead = Math.max(0, run.lead - 1);
         run.gold += BATTLE_GOLD[kind] ?? BATTLE_GOLD.fight;
         if (kind === "boss") {
           endRun(true);
@@ -538,6 +578,8 @@ export function useRogue() {
           makePacks();
           run.phase = "packs";
         }
+      } else if (run.ward) {
+        returnFromVoid();
       } else {
         endRun(false);
       }
@@ -581,7 +623,16 @@ export function useRogue() {
     tears: () => !hasProphecy("tears"),
     flame: () =>
       !hasProphecy("flame") && elitesNear(run.map, run.node).length > 0,
+    fall: () => fallTargets(run.map, run.node).length > 0,
+    break: () => breakTargets(run.map, run.node).length > 0,
+    chaos: () =>
+      new Set(chaosNodes(run.map, run.node).map((node) => node.type)).size > 1,
+    boss: () => !run.bossCut,
+    ashes: () =>
+      !hasProphecy("ashes") && restsNear(run.map, run.node).length > 0,
     sacrifice: () => run.deck.length > 0,
+    life: () => !run.lead,
+    void: () => !run.ward,
   };
 
   const gestureFits = (id) => gestureChecks[id]();
@@ -590,7 +641,11 @@ export function useRogue() {
     const ids = Object.keys(gestures).filter(gestureFits);
     const ofKind = (...kinds) =>
       pickMany(
-        ids.filter((id) => kinds.includes(gestures[id].kind)),
+        ids.filter(
+          (id) =>
+            kinds.includes(gestures[id].kind) &&
+            Math.random() < (gestures[id].weight || 1),
+        ),
         1,
       );
     const offers = [
@@ -648,14 +703,32 @@ export function useRogue() {
         node.known = true;
       });
       finishGesture({ before, ids: hidden.map((node) => node.id) });
-    } else if (id === "tears" || id === "flame") {
+    } else if (["tears", "flame", "ashes"].includes(id)) {
       payGesture();
-      const ids =
-        id === "tears"
-          ? nextFights(run.map, run.node)
-          : elitesNear(run.map, run.node);
-      run.prophecies.push({ id, left: id === "flame" ? FLAME_STEPS + 1 : 0 });
+      const spots = { tears: nextFights, flame: elitesNear, ashes: restsNear };
+      const steps = { tears: 0, flame: FLAME_STEPS, ashes: ASHES_STEPS };
+      const ids = spots[id](run.map, run.node);
+      run.prophecies.push({ id, left: steps[id] + 1 });
       finishGesture({ ids });
+    } else if (id === "chaos") {
+      payGesture();
+      const before = mapCopy();
+      const nodes = chaosNodes(run.map, run.node);
+      shuffleNodes(run.map, nodes, Math.random);
+      run.gold += CHAOS_GOLD;
+      finishGesture({ before, ids: nodes.map((node) => node.id) });
+    } else if (id === "boss") {
+      payGesture();
+      run.bossCut = true;
+      finishGesture({ ids: [run.map.at(-1)[0].id] });
+    } else if (id === "life") {
+      payGesture();
+      run.lead = LIFE_FIGHTS;
+      finishGesture({ ids: nextFights(run.map, run.node) });
+    } else if (id === "void") {
+      payGesture();
+      run.ward = true;
+      finishGesture({ ids: [run.node] });
     } else if (id === "foe") {
       payGesture();
       const first = randomFoe();
@@ -668,6 +741,8 @@ export function useRogue() {
   function gestureTargets() {
     const { active: id, first } = run.oracle || {};
     if (id === "trail") return trailTargets(run.map, run.node);
+    if (id === "fall") return fallTargets(run.map, run.node);
+    if (id === "break") return breakTargets(run.map, run.node);
     if (id === "cut") return cutTargets(run.map, run.node);
     if (id === "cross") {
       const list = crossTargets(run.map, run.node, first);
@@ -686,8 +761,9 @@ export function useRogue() {
     }
     payGesture();
     const before = mapCopy();
-    if (id === "trail") addTrail(run.map, run.node, nodeId);
+    if (id === "trail" || id === "fall") addTrail(run.map, run.node, nodeId);
     else if (id === "cut") cutNode(run.map, nodeId);
+    else if (id === "break") breakNode(run.map, nodeId);
     else swapNodes(run.map, first, nodeId);
     finishGesture({ before, ids: first ? [first, nodeId] : [nodeId] });
   }
@@ -748,9 +824,18 @@ export function useRogue() {
     mapFx.value = null;
   }
 
+  const newFate = (id, kept) => ({
+    id,
+    kept,
+    lost: 0,
+    options: [],
+    packs: [],
+    got: null,
+  });
+
   function settleProphecy(id, kept) {
     run.prophecies = run.prophecies.filter((item) => item.id !== id);
-    run.fates.push({ id, kept, lost: 0, options: [], packs: [], got: null });
+    run.fates.push(newFate(id, kept));
   }
 
   function judgeBattle(kind, lost) {
@@ -761,10 +846,13 @@ export function useRogue() {
   }
 
   function ageProphecies() {
-    const flame = run.prophecies.find((item) => item.id === "flame");
-    if (!flame) return;
-    flame.left -= 1;
-    if (flame.left <= 0) settleProphecy("flame", false);
+    const rested = nodeById(run.pos)?.type === "rest";
+    for (const item of [...run.prophecies]) {
+      if (item.id === "tears") continue;
+      item.left -= 1;
+      if (item.id === "ashes" && rested) settleProphecy("ashes", false);
+      else if (item.left <= 0) settleProphecy(item.id, item.id === "ashes");
+    }
   }
 
   function openFate() {
@@ -775,14 +863,18 @@ export function useRogue() {
         uniqueByKey(freshPool()).filter((card) => !keys.has(card.key)),
         TEARS_CHOICES,
       ).map((card) => card.id);
-    } else if (fate.kept) {
+    } else if (fate.kept && fate.id === "ashes") {
+      run.maxHp += ASHES_HP;
+      run.hp += ASHES_HP;
+    } else if (fate.kept && fate.id === "flame") {
       makePacks();
       fate.packs = run.packs;
       run.packs = [];
-    } else if (fate.id === "tears") {
-      fate.lost = Math.min(run.gold, TEARS_GOLD);
+    } else if (fate.id === "tears" || fate.id === "ashes") {
+      const price = fate.id === "tears" ? TEARS_GOLD : ASHES_GOLD;
+      fate.lost = Math.min(run.gold, price);
       run.gold -= fate.lost;
-    } else {
+    } else if (fate.id === "flame") {
       fate.lost = Math.min(run.hp - 1, FLAME_HP);
       run.hp -= fate.lost;
     }
@@ -819,6 +911,9 @@ export function useRogue() {
       prophecies: [],
       foreseen: [],
       fates: [],
+      bossCut: false,
+      lead: 0,
+      ward: false,
       phase: "oracle",
     });
     openOracle();
@@ -828,7 +923,7 @@ export function useRogue() {
   function sandboxFate(id, kept) {
     if (!sandbox) return;
     Object.assign(run, {
-      hp: run.maxHp,
+      hp: id === "void" ? VOID_HP : run.maxHp,
       gold: START_GOLD,
       oracle: null,
       fates: [],

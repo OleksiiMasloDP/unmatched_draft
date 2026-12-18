@@ -110,18 +110,19 @@ const {
   chooseGesture,
   pickGestureNode,
   keepForeseen,
-  giveCard,
-  takeGift,
 } = useRogue();
 
 const ids = Object.keys(gestures);
 const all = ref(true);
-const outcomes = ["tears", "flame"].flatMap((id) => [
-  { id, kept: true },
-  { id, kept: false },
-]);
+const outcomes = [
+  ...["tears", "flame", "ashes"].flatMap((id) => [
+    { id, kept: true },
+    { id, kept: false },
+  ]),
+  { id: "void", kept: true },
+];
 const url = (path) => `${import.meta.env.BASE_URL}${path}`;
-const art = (id) => url(`images/rogue/oracle/${id}.webp`);
+const art = (id) => url(`images/rogue/hands/${id}.webp`);
 const heroImage = url(getHero(HERO).image);
 const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 const labels = computed(() => ({
@@ -160,10 +161,7 @@ function playEffect(id) {
   }
   chooseGesture(id);
   if (id === "foe") keepForeseen();
-  else if (id === "sacrifice") {
-    giveCard(pick(run.deck));
-    takeGift(pick(run.oracle.options));
-  } else {
+  else if (id !== "sacrifice") {
     while (run.oracle?.active) {
       const { first } = run.oracle;
       pickGestureNode(pick(gestureTargets().filter((item) => item !== first)));
@@ -200,7 +198,7 @@ onBeforeUnmount(closeSandbox);
 
 .olab-hands {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 8px;
 }
 

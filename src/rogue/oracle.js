@@ -3,7 +3,15 @@ export const TEARS_LOSS = 5;
 export const TEARS_CHOICES = 5;
 export const TEARS_GOLD = 25;
 export const FLAME_STEPS = 3;
-export const FLAME_HP = 6;
+export const FLAME_HP = 2;
+export const ASHES_STEPS = 4;
+export const ASHES_HP = 4;
+export const ASHES_GOLD = 20;
+export const CHAOS_GOLD = 40;
+export const BOSS_CUT = 0.85;
+export const LIFE_FIGHTS = 3;
+export const VOID_HP = 5;
+export const MAX_ORACLES = 2;
 export const FORESEEN_COUNT = 2;
 export const SACRIFICE_CHOICES = 3;
 
@@ -11,11 +19,18 @@ export const gestures = {
   trail: { kind: "path", mode: "map" },
   cross: { kind: "path", mode: "map" },
   cut: { kind: "path", mode: "map" },
+  fall: { kind: "path", mode: "map" },
+  break: { kind: "path", mode: "map" },
+  chaos: { kind: "path", mode: "instant" },
   eye: { kind: "vision", mode: "instant" },
   foe: { kind: "vision", mode: "foes" },
+  boss: { kind: "vision", mode: "instant" },
   tears: { kind: "prophecy", mode: "instant" },
   flame: { kind: "prophecy", mode: "instant" },
+  ashes: { kind: "prophecy", mode: "instant" },
   sacrifice: { kind: "deal", mode: "cards" },
+  life: { kind: "deal", mode: "instant" },
+  void: { kind: "deal", mode: "instant", weight: 0.35 },
 };
 
 const lastRow = (map) => map.length - 2;
@@ -56,70 +71,98 @@ const turnInto = (node, type, secret = null) => {
   delete node.known;
 };
 
-function linkedGroups(map, row) {
-  const groups = [];
-  const left = new Set(map[row]);
-  while (left.size) {
-    const [first] = left;
-    const top = new Set([first]);
-    const low = new Set();
-    let grown = true;
-    while (grown) {
-      grown = false;
-      for (const node of map[row]) {
-        const joined = top.has(node) || node.next.some((id) => low.has(id));
-        if (!joined) continue;
-        if (!top.has(node)) grown = true;
-        top.add(node);
-        for (const id of node.next) {
-          if (!low.has(id)) grown = true;
-          low.add(id);
-        }
-      }
+const reachableFrom = (map, heads) => {
+  const found = new Set();
+  let wave = [...heads];
+  while (wave.length) {
+    const next = [];
+    for (const id of wave) {
+      if (found.has(id)) continue;
+      found.add(id);
+      next.push(...(nodeAt(map, id)?.next || []));
     }
-    top.forEach((node) => left.delete(node));
-    groups.push({ top: [...top], low: [...low].map((id) => nodeAt(map, id)) });
+    wave = next;
   }
-  return groups;
+  return found;
+};
+
+const farApart = (a, b) =>
+  Math.max(Math.abs(a.row - b.row), Math.abs(a.col - b.col)) > 1;
+
+function visitChance(map, heads) {
+  const chance = new Map(heads.map((id) => [id, 1 / heads.length]));
+  for (const node of map.flat()) {
+    const own = chance.get(node.id) || 0;
+    for (const id of node.next) {
+      chance.set(id, (chance.get(id) || 0) + own / node.next.length);
+    }
+  }
+  return chance;
 }
 
-export function placeOracles(rng, map, row) {
-  for (const group of linkedGroups(map, row)) {
-    const low = group.low.every((node) => node.row === row + 1);
-    const side = low && row + 1 < lastRow(map) && rng() < 0.5 ? "low" : "top";
-    group[side].forEach((node) => turnInto(node, "oracle"));
-  }
+const separate = (map, a, b) =>
+  farApart(a, b) &&
+  !reachableFrom(map, [a.id]).has(b.id) &&
+  !reachableFrom(map, [b.id]).has(a.id);
+
+export function placeOracles(rng, map, from = null) {
+  const heads = from || map[0].map((node) => node.id);
+  const open = reachableFrom(map, heads);
+  const ready = (first, last) =>
+    map
+      .flat()
+      .filter(
+        (node) =>
+          open.has(node.id) &&
+          node.row >= first &&
+          node.row <= last &&
+          ["fight", "mystery"].includes(node.type),
+      );
+  const last = lastRow(map) - 2;
+  const spots = [ready(4, Math.min(9, last)), ready(3, last)].find(
+    (list) => list.length,
+  );
+  if (!spots) return;
+  const routes = new Map(heads.map((id) => [id, reachableFrom(map, [id])]));
+  const chance = visitChance(map, heads);
+  const rate = (group) =>
+    heads.filter((id) => group.some((node) => routes.get(id).has(node.id)))
+      .length *
+      10 +
+    group.reduce((sum, node) => sum + (chance.get(node.id) || 0), 0);
+  const pairs = spots.flatMap((a, i) =>
+    spots
+      .slice(i + 1)
+      .filter((b) => separate(map, a, b))
+      .map((b) => [a, b]),
+  );
+  const groups = (pairs.length ? pairs : spots.map((node) => [node]))
+    .map((group) => ({ group, rate: rate(group) }))
+    .sort((a, b) => b.rate - a.rate)
+    .slice(0, 5);
+  groups[Math.floor(rng() * groups.length)].group.forEach((node) =>
+    turnInto(node, "oracle"),
+  );
 }
 
 export function ensureOracle(map, visited, at, rng) {
-  if (!map.length) return false;
+  if (!map.length) return;
   const past = new Set(visited);
   if (at) past.add(at);
-  const met = map
-    .flat()
-    .some((node) => past.has(node.id) && node.type === "oracle");
+  const oracles = map.flat().filter((node) => node.type === "oracle");
+  const met = oracles.some((node) => past.has(node.id));
   const heads = at ? nodeAt(map, at)?.next || [] : map[0].map((n) => n.id);
-  const count = new Map();
-  for (const node of map.flat().reverse()) {
-    const own = node.type === "oracle" ? 1 : 0;
-    const sums = node.next.map((id) => count.get(id) || [0, 0]);
-    count.set(node.id, [
-      own + Math.min(...(sums.length ? sums.map((sum) => sum[0]) : [0])),
-      own + Math.max(...(sums.length ? sums.map((sum) => sum[1]) : [0])),
-    ]);
+  const open = reachableFrom(map, heads);
+  const ahead = oracles.filter((node) => open.has(node.id));
+  const [a, b] = ahead;
+  const fine = met
+    ? !ahead.length
+    : ahead.length > 0 && (!b || separate(map, a, b));
+  if (fine && oracles.length <= MAX_ORACLES) return;
+  for (const node of oracles) {
+    if (!past.has(node.id)) turnInto(node, "mystery", "event");
   }
-  const wanted = met ? 0 : 1;
-  if (heads.every((id) => count.get(id)?.every((n) => n === wanted))) {
-    return false;
-  }
-  for (const node of map.flat()) {
-    if (node.type === "oracle" && !past.has(node.id)) {
-      turnInto(node, "mystery", "event");
-    }
-  }
-  const row = Math.max(3, at ? nodeAt(map, at).row + 1 : 0);
-  if (!met && row < lastRow(map)) placeOracles(rng, map, row);
-  return true;
+  if (!met) placeOracles(rng, map, heads);
 }
 
 export function trailTargets(map, from) {
@@ -134,6 +177,46 @@ export function trailTargets(map, from) {
         Math.abs(item.col - node.col) <= 2,
     )
     .map((item) => item.id);
+}
+
+export function fallTargets(map, from) {
+  const node = nodeAt(map, from);
+  if (!node) return [];
+  return (map[node.row + 2] || [])
+    .filter(
+      (item) =>
+        item.row < lastRow(map) &&
+        !node.next.includes(item.id) &&
+        !hasOracleAhead(map, item.id) &&
+        Math.abs(item.col - node.col) <= 2,
+    )
+    .map((item) => item.id);
+}
+
+export const breakTargets = (map, from) =>
+  changeable(map, from)
+    .filter((node) => ["fight", "elite"].includes(shownType(node)))
+    .map((node) => node.id);
+
+export const chaosNodes = (map, from) => changeable(map, from);
+
+export function restsNear(map, from, steps = ASHES_STEPS) {
+  const found = new Set();
+  let free = new Set([from]);
+  let wave = [...(nodeAt(map, from)?.next || [])];
+  for (let step = 0; step < steps; step += 1) {
+    const nodes = wave.map((id) => nodeAt(map, id));
+    nodes
+      .filter((node) => node.type === "rest")
+      .forEach((node) => found.add(node.id));
+    free = new Set(
+      [...free]
+        .flatMap((id) => nodeAt(map, id).next)
+        .filter((id) => nodeAt(map, id).type !== "rest"),
+    );
+    wave = [...new Set(nodes.flatMap((node) => node.next))];
+  }
+  return free.size ? [...found] : [];
 }
 
 export function crossTargets(map, from, first = null) {
@@ -198,6 +281,24 @@ export function swapNodes(map, a, b) {
   for (const key of ["type", "secret", "known"]) {
     [first[key], second[key]] = [second[key], first[key]];
   }
+}
+
+export function breakNode(map, id) {
+  const node = nodeAt(map, id);
+  turnInto(node, shownType(node) === "elite" ? "fight" : "elite");
+}
+
+export function shuffleNodes(map, nodes, rng) {
+  const kinds = nodes.map(({ type, secret, known }) => ({
+    type,
+    secret,
+    known,
+  }));
+  for (let i = kinds.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+  }
+  nodes.forEach((node, i) => Object.assign(node, kinds[i]));
 }
 
 export function cutNode(map, id) {

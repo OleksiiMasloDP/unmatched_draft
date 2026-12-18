@@ -1,7 +1,7 @@
 <template>
   <div ref="root" class="rmap" :class="{ 'is-wide': wide }">
     <div class="rmap-scroll">
-      <div class="rmap-frame">
+      <div class="rmap-frame" :style="{ '--span': `${total * 74}px` }">
         <svg
           class="rmap-svg"
           :viewBox="`0 0 ${W} ${H}`"
@@ -207,7 +207,6 @@
               'is-current': node.current,
               'is-locked': !node.live && !node.visited,
               'is-boss': node.type === 'boss',
-              'is-oracle': node.type === 'oracle',
               'is-marked': node.id === marked,
             },
           ]"
@@ -220,9 +219,7 @@
           @click="emit('enter', node.id)"
         >
           <span class="rmap-medal">
-            <img v-if="node.image" class="rmap-face" :src="node.image" alt="" />
             <RogueIcon
-              v-else
               :name="node.icon"
               :metal="node.metal"
               :size="node.type === 'boss' ? '38px' : '28px'"
@@ -298,7 +295,14 @@ const props = defineProps({
 
 const emit = defineEmits(["enter", "fx-done"]);
 
-const MARK_ICONS = { tears: "waterDrop", flame: "candleFlame" };
+const MARK_ICONS = {
+  tears: "waterDrop",
+  flame: "candleFlame",
+  ashes: "skullCrossedBones",
+  boss: "swordWound",
+  life: "hourglass",
+  void: "heartPlus",
+};
 
 const root = ref(null);
 const fxLayer = ref(null);
@@ -378,7 +382,6 @@ const nodes = computed(() =>
       icon: meta.icon,
       metal: meta.metal,
       color: meta.color,
-      image: meta.image ? `${import.meta.env.BASE_URL}${meta.image}` : "",
       label: props.labels[type] || "",
       left: (at.x / W.value) * 100,
       top: (at.y / H.value) * 100,
@@ -650,6 +653,29 @@ const drawEdges = (line, at) =>
     at,
   );
 
+function turnNode(line, id, at) {
+  const medal = nodeEl(id)?.querySelector(".rmap-medal");
+  if (!medal) return;
+  line.to(medal, { rotationY: 90, scale: 1.3, duration: 0.2 }, at);
+  line.call(
+    () => {
+      const node = draft.value?.flat().find((item) => item.id === id);
+      const { type, secret, known } =
+        props.map.flat().find((item) => item.id === id) || {};
+      if (node) Object.assign(node, { type, secret, known });
+    },
+    null,
+    ">",
+  );
+  line.to(
+    medal,
+    { rotationY: 0, scale: 1, duration: 0.35, ease: "back.out(2.5)" },
+    ">",
+  );
+}
+
+const rowOf = (id) => Number(id.split("-")[0]);
+
 const effects = {
   trail(line, fx) {
     ringOut(line, fx.from, "hit");
@@ -737,25 +763,34 @@ const effects = {
       { scale: 26, opacity: 0, duration: 2.2, ease: "power1.out" },
       "hit",
     );
-    const first = Number(fx.from.split("-")[0]);
+    const first = rowOf(fx.from);
     fx.ids.forEach((id) => {
-      const medal = nodeEl(id)?.querySelector(".rmap-medal");
-      const at = `hit+=${0.25 * (Number(id.split("-")[0]) - first)}`;
-      line.to(medal, { rotationY: 90, scale: 1.3, duration: 0.2 }, at);
-      line.call(
-        () => {
-          const node = draft.value?.flat().find((item) => item.id === id);
-          if (node) node.known = true;
-        },
-        null,
-        ">",
+      const at = `hit+=${0.22 * (rowOf(id) - first)}`;
+      ringOut(line, id, at);
+      turnNode(line, id, at);
+    });
+  },
+  break(line, fx) {
+    const [id] = fx.ids;
+    const medal = nodeEl(id).querySelector(".rmap-medal");
+    line.to(medal, { x: 6, duration: 0.05, repeat: 9, yoyo: true }, "hit");
+    ringOut(line, id, "hit+=0.35");
+    turnNode(line, id, "hit+=0.5");
+    ringOut(line, id, "hit+=0.75");
+  },
+  chaos(line, fx) {
+    const first = rowOf(fx.from);
+    ringOut(line, fx.from, "hit");
+    fx.ids.forEach((id) => {
+      const late = 0.1 * (rowOf(id) - first) + Math.random() * 0.25;
+      const spin = Math.random() < 0.5 ? -360 : 360;
+      line.fromTo(
+        nodeEl(id),
+        { rotation: 0 },
+        { rotation: spin, duration: 0.9, ease: "power2.inOut" },
+        `hit+=${late}`,
       );
-      line.to(
-        medal,
-        { rotationY: 0, scale: 1, duration: 0.35, ease: "back.out(2.5)" },
-        ">",
-      );
-      ringOut(line, id, "<");
+      turnNode(line, id, `hit+=${late + 0.25}`);
     });
   },
   foe(line) {
@@ -786,7 +821,7 @@ const effects = {
       "hit+=1.6",
     );
   },
-  fall(line, fx) {
+  drop(line, fx) {
     fx.ids.forEach((id, i) => {
       const at = `hit+=${i * 0.16}`;
       line.fromTo(
@@ -859,8 +894,8 @@ const effects = {
     );
   },
 };
-effects.tears = effects.fall;
-effects.flame = effects.fall;
+effects.fall = effects.trail;
+for (const id of Object.keys(MARK_ICONS)) effects[id] = effects.drop;
 
 async function playFx() {
   const { fx } = props;
@@ -924,7 +959,7 @@ function popIn() {
     scale: 0,
     opacity: 0,
     duration: 0.5,
-    stagger: { each: 0.025, from: "start" },
+    stagger: { amount: 0.6, from: "start" },
     ease: "back.out(2)",
   });
   gsap.from(".rmap-edge", { opacity: 0, duration: 1, delay: 0.3 });
@@ -1051,7 +1086,7 @@ onBeforeUnmount(() => {
 }
 
 .rmap.is-wide .rmap-frame {
-  min-width: 960px;
+  min-width: var(--span);
   max-width: 1500px;
 }
 
@@ -1107,12 +1142,22 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-.rmap-fxmark.fx-eye {
+.rmap-fxmark.fx-eye,
+.rmap-fxmark.fx-boss {
   --tone: #ffe45c;
 }
 
 .rmap-fxmark.fx-tears {
   --tone: #7fc4ff;
+}
+
+.rmap-fxmark.fx-ashes {
+  --tone: #b8b2ad;
+}
+
+.rmap-fxmark.fx-life,
+.rmap-fxmark.fx-void {
+  --tone: #7fd8ff;
 }
 
 .rmap-fxmark.fx-flame {
@@ -1154,21 +1199,6 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 18px 4px #4fe3a0;
-}
-
-.rmap-face {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.rmap-node.is-oracle .rmap-medal {
-  width: 66px;
-  height: 66px;
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.65),
-    0 0 20px rgba(47, 224, 138, 0.75);
 }
 
 .rmap-node {
@@ -1326,11 +1356,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 560px) {
-  .rmap-node.is-oracle .rmap-medal {
-    width: 54px;
-    height: 54px;
-  }
-
   .rmap-medal {
     width: 42px;
     height: 42px;

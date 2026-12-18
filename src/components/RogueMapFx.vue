@@ -54,7 +54,7 @@ const root = ref(null);
 defineExpose({ root });
 
 const url = (path) => `${import.meta.env.BASE_URL}${path}`;
-const art = computed(() => url(`images/rogue/oracle/${props.fx.id}.webp`));
+const art = computed(() => url(`images/rogue/hands/${props.fx.id}.webp`));
 const kind = computed(() => gestures[props.fx.id].kind);
 const heroes = computed(() => (props.fx.heroes || []).map(getHero));
 const cards = computed(() =>

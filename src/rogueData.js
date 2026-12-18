@@ -1,4 +1,4 @@
-export const ROWS = 11;
+export const ROWS = 16;
 export const BASE_DECK = 10;
 export const MIN_DECK = 8;
 export const HERO_CHOICES = 3;
