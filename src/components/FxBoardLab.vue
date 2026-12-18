@@ -271,7 +271,7 @@ const lasts = (item) =>
         type: item.token ? "token" : "scene",
         token: item.token,
         scene: item.scene,
-      }).ms;
+      }).ms + 250;
 
 const halt = () => {
   timers.forEach(clearTimeout);

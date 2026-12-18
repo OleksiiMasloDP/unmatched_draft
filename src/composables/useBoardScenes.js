@@ -11,8 +11,11 @@ export const planScenes = (events) => {
   for (const event of events) {
     const scene = sceneOf(event);
     if (!scene || (scene.quiet && start)) continue;
-    plan.set(event.id, { start, hit: start + (scene.hit || 0) });
-    start += scene.ms;
+    plan.set(event.id, {
+      start,
+      hit: start + (scene.lead || 0) + (scene.hit || 0),
+    });
+    start += (scene.lead || 0) + scene.ms;
   }
   return plan;
 };
@@ -44,14 +47,18 @@ export function useBoardScenes(list, speed = () => 1) {
       return;
     }
     const scene = sceneOf(event);
+    const lead = scene.lead || 0;
     sceneEvent.value = event;
     sceneNow.value = event;
     airborne.value = Boolean(scene.land);
     if (scene.land)
       timers.push(
-        setTimeout(() => (airborne.value = false), scene.land / speed()),
+        setTimeout(
+          () => (airborne.value = false),
+          (lead + scene.land) / speed(),
+        ),
       );
-    timers.push(setTimeout(next, scene.ms / speed()));
+    timers.push(setTimeout(next, (lead + scene.ms) / speed()));
   };
 
   watch(newest, (id) => {

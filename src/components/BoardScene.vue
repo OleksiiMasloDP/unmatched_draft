@@ -8,9 +8,10 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useDraftState } from "../composables/useDraftState";
-import { getHero } from "../gameDecks";
+import { getCard, getHero, testDecks } from "../gameDecks";
+import { loadFonts } from "../scenes/comic.js";
 import { TOKENS } from "../gameTokens";
 import { sceneOf } from "../scenes/index.js";
 import { sceneWords } from "../i18n/scenes.js";
@@ -45,6 +46,27 @@ watch(
   (id) => {
     for (const token of Object.values(TOKENS))
       if (token.map === id && token.kind === "scheme") load(token.image);
+  },
+  { immediate: true },
+);
+
+const artOf = (heroId) =>
+  Object.fromEntries(
+    (testDecks.find((deck) => deck.heroId === heroId)?.cardIds || [])
+      .map(getCard)
+      .filter((card) => card?.image)
+      .map((card) => [card.key, card.image]),
+  );
+const sceneArt = computed(() =>
+  ["p1", "p2"].some((seat) => props.players[seat]?.heroId === "deadpool")
+    ? artOf("deadpool")
+    : {},
+);
+watch(
+  sceneArt,
+  (art) => {
+    if (Object.keys(art).length) loadFonts();
+    Object.values(art).forEach(load);
   },
   { immediate: true },
 );
@@ -140,6 +162,11 @@ const build = (event) => {
     height: props.map.height,
     radius: props.map.radius,
     art: load(TOKENS[event.token]?.image),
+    arts: Object.fromEntries(
+      [event.scene?.split("/")[1], ...(scene.uses || [])]
+        .filter((key) => sceneArt.value[key])
+        .map((key) => [key, load(sceneArt.value[key])]),
+    ),
     tile: slot ? { x: slot.x, y: slot.y } : { x: me.x, y: me.y },
     me,
     mode: event.mode,
@@ -194,21 +221,44 @@ const stop = () => {
 };
 
 const tick = (now) => {
-  clock += Math.min(64, now - last) * props.speed;
+  clock += Math.min(PREP_MS + 150, Math.max(0, now - last)) * props.speed;
   last = now;
   if (!scene || clock >= scene.ms) return stop();
-  paint(clock);
+  if (clock >= 0) paint(clock);
   frame = requestAnimationFrame(tick);
 };
 
-const start = (event) => {
+const PREP_MS = 350;
+
+const warm = () => {
+  const { ms, draw } = scene;
+  const g = document.createElement("canvas").getContext("2d");
+  for (const part of [0.15, 0.3, 0.45]) draw(g, scene, ms * part);
+};
+
+const start = async (event) => {
   stop();
   if (!event || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
     return;
-  scene = build(event);
-  if (!scene) return;
-  clock = 0;
+  const mine = build(event);
+  if (!mine) return;
+  scene = mine;
   last = performance.now();
+  const used = Object.values(mine.arts);
+  if (used.length) {
+    const waits = [...used, mine.me.image, mine.target?.image]
+      .filter((image) => image && !image.complete)
+      .map((image) => image.decode().catch(() => {}));
+    if (waits.length) {
+      await Promise.race([
+        Promise.all([loadFonts(), ...waits]),
+        new Promise((done) => setTimeout(done, PREP_MS)),
+      ]);
+      if (scene !== mine) return;
+    }
+    warm();
+  }
+  clock = -(scene.lead || 0);
   frame = requestAnimationFrame(tick);
 };
 
