@@ -85,6 +85,8 @@ const DAY_MS = 86400000;
 const OFFLINE_DAYS = 30;
 const OFFLINE_LIMIT = 150;
 const STATS_DAYS = 60;
+const STALE_MS = 150000;
+const SWEEP_MS = 60000;
 
 const kyivDay = (time) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -146,12 +148,59 @@ export class Lobby {
     );
   }
 
-  live() {
+  attached() {
     return this.state
       .getWebSockets()
       .filter((socket) => socket.readyState === 1)
       .map((socket) => ({ socket, info: socket.deserializeAttachment() }))
       .filter((item) => item.info && item.info.id);
+  }
+
+  activeAt({ socket, info }) {
+    const pinged = this.state.getWebSocketAutoResponseTimestamp(socket);
+    return Math.max(info.at || info.since || 0, pinged ? pinged.getTime() : 0);
+  }
+
+  live() {
+    const limit = Date.now() - STALE_MS;
+    return this.attached().filter((item) => this.activeAt(item) > limit);
+  }
+
+  async watchStale() {
+    if ((await this.state.storage.getAlarm()) === null) {
+      await this.state.storage.setAlarm(Date.now() + SWEEP_MS);
+    }
+  }
+
+  async alarm() {
+    const limit = Date.now() - STALE_MS;
+    const stale = this.attached().filter(
+      (item) => this.activeAt(item) <= limit,
+    );
+    for (const item of stale) {
+      this.leave(item.info, this.activeAt(item));
+      item.socket.serializeAttachment(null);
+      try {
+        item.socket.close(1001, "stale");
+      } catch {
+        continue;
+      }
+    }
+    if (stale.length) this.broadcast();
+    if (this.attached().length) {
+      await this.state.storage.setAlarm(Date.now() + SWEEP_MS);
+    }
+  }
+
+  leave(info, time) {
+    this.sql.exec(
+      `UPDATE players SET nick = ?, avatar = ?, last_seen = MAX(last_seen, ?)
+       WHERE id = ?`,
+      info.nick,
+      info.avatar,
+      time,
+      info.id,
+    );
   }
 
   roster() {
@@ -314,7 +363,7 @@ export class Lobby {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  webSocketMessage(socket, message) {
+  async webSocketMessage(socket, message) {
     let data;
     try {
       data = JSON.parse(message);
@@ -338,14 +387,18 @@ export class Lobby {
         kind: data.kind === "packDraft" ? "packDraft" : "game",
         since: info && info.id === id ? info.since : Date.now(),
         table: info && info.id === id ? info.table || null : null,
+        at: Date.now(),
       };
       socket.serializeAttachment(next);
       if (!info || info.id !== id) this.seen(next);
       this.broadcast();
+      await this.watchStale();
       return;
     }
 
     if (!info) return;
+    info.at = Date.now();
+    socket.serializeAttachment(info);
 
     if (data.t === "status") {
       info.status = ["idle", "hosting", "playing"].includes(data.status)
@@ -414,8 +467,11 @@ export class Lobby {
   }
 
   drop(socket) {
+    const info = socket.deserializeAttachment();
+    if (info && info.id) this.leave(info, Date.now());
+    socket.serializeAttachment(null);
     try {
-      socket.serializeAttachment(null);
+      socket.close(1000, "bye");
     } catch {
       this.broadcast();
       return;

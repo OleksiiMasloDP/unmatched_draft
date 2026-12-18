@@ -1,7 +1,7 @@
 import { computed, reactive, watch } from "vue";
 import { RELAY_URL } from "../relayConfig.js";
 import { useOnline } from "../composables/useOnline";
-import { needAccount, user } from "../cloud/useAuth";
+import { authReady, needAccount, user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
 import {
   closeMine,
@@ -13,6 +13,9 @@ import {
 
 const VISITOR_KEY = "unmatchedVisitorId";
 const CHALLENGE_TTL = 60000;
+const PING_MS = 25000;
+const PONG_WAIT = 8000;
+const AUTH_WAIT = 5000;
 
 const online = useOnline();
 const { net } = online;
@@ -70,6 +73,7 @@ let socket = null;
 let retry = 0;
 let retryTimer = null;
 let pingTimer = null;
+let pongTimer = null;
 let started = false;
 let router = null;
 
@@ -131,6 +135,7 @@ const finishOutgoing = (cancelRoom) => {
 
 const handle = (data) => {
   if (data.t === "online") {
+    const before = presence.list;
     presence.list = Array.isArray(data.list) ? data.list : [];
     setTables(data.tables);
     const ids = new Set(presence.list.map((item) => item.id));
@@ -138,6 +143,12 @@ const handle = (data) => {
     presence.incoming = presence.incoming.filter((item) =>
       ids.has(item.from.id),
     );
+    if (
+      presence.offlineLoaded &&
+      before.some((item) => item.account && !ids.has(item.id))
+    ) {
+      loadOffline();
+    }
   } else if (data.t === "offline") {
     const ids = new Set(presence.list.map((item) => item.id));
     presence.offline = (Array.isArray(data.list) ? data.list : []).filter(
@@ -179,6 +190,37 @@ const handle = (data) => {
   }
 };
 
+const lost = () => {
+  const ws = socket;
+  socket = null;
+  presence.ready = false;
+  presence.list = [];
+  setTables([]);
+  clearInterval(pingTimer);
+  clearTimeout(pongTimer);
+  pongTimer = null;
+  return ws;
+};
+
+const reconnect = () => {
+  const ws = lost();
+  if (ws) ws.close();
+  retry = 0;
+  connect();
+};
+
+const ping = () => {
+  if (!socket || socket.readyState !== 1) return;
+  send({ t: "ping" });
+  if (!pongTimer) pongTimer = setTimeout(reconnect, PONG_WAIT);
+};
+
+const wake = () => {
+  if (document.visibilityState === "hidden") return;
+  if (!socket) reconnect();
+  else ping();
+};
+
 const connect = () => {
   clearTimeout(retryTimer);
   if (!RELAY_URL) return;
@@ -190,15 +232,19 @@ const connect = () => {
   }
   socket = ws;
   ws.onopen = () => {
+    if (socket !== ws) return;
     retry = 0;
     presence.ready = true;
     hello();
     if (tableRecord()) publishTable(tableRecord());
     if (presence.offlineLoaded) send({ t: "offline" });
     clearInterval(pingTimer);
-    pingTimer = setInterval(() => send({ t: "ping" }), 25000);
+    pingTimer = setInterval(ping, PING_MS);
   };
   ws.onmessage = (event) => {
+    if (socket !== ws) return;
+    clearTimeout(pongTimer);
+    pongTimer = null;
     try {
       handle(JSON.parse(event.data));
     } catch {
@@ -207,11 +253,7 @@ const connect = () => {
   };
   ws.onclose = () => {
     if (socket !== ws) return;
-    socket = null;
-    presence.ready = false;
-    presence.list = [];
-    setTables([]);
-    clearInterval(pingTimer);
+    lost();
     retry += 1;
     retryTimer = setTimeout(connect, Math.min(60000, 3000 * 2 ** retry));
   };
@@ -280,11 +322,36 @@ export function declineChallenge(item) {
   send({ t: "answer", to: item.from.id, ok: false });
 }
 
+const whenAuthKnown = () =>
+  new Promise((resolve) => {
+    if (authReady.value) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(done, AUTH_WAIT);
+    const stop = watch(authReady, (ready) => ready && done());
+    function done() {
+      clearTimeout(timer);
+      stop();
+      resolve();
+    }
+  });
+
 export function startPresence(appRouter) {
   if (started) return;
   started = true;
   router = appRouter || null;
-  connect();
+  whenAuthKnown().then(() => {
+    connect();
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    window.addEventListener("pageshow", (event) => event.persisted && wake());
+    window.addEventListener("pagehide", () => {
+      clearTimeout(retryTimer);
+      const ws = lost();
+      if (ws) ws.close();
+    });
+  });
 
   watch([myStatus, playerName, myAvatar], () =>
     send({
