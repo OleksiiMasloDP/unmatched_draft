@@ -78,6 +78,7 @@ export const seasonMaps = (season = seasonKey()) => {
   const random = seeded(`ranked-maps:${season}`);
   const list = gameMaps
     .filter((map) => map.image && map.name)
+    .filter((map) => !map.rankedFrom || map.rankedFrom <= season)
     .map((map) => ({ id: map.id, name: map.name, image: map.image }))
     .sort((a, b) => a.id.localeCompare(b.id));
   for (let i = list.length - 1; i > 0; i--) {
