@@ -83,6 +83,7 @@ const RIDER_RULED = [
   "promptPenanceSpend",
   "promptDevilSpend",
 ];
+const FOE_DISCARDS = ["promptChooseFoeDiscard", "promptConfrontPick"];
 const KID_HEROES = ["dr-jill-trent", "black-panther"];
 
 const noneDrawn = (total, kept, draws) => {
@@ -1656,6 +1657,29 @@ export function useBot(options = {}) {
     );
   };
 
+  const landingSpot = (me, options, bot) => {
+    const foes = fightersOf(other(bot));
+    const strikes = (spot) => foes.filter((foe) => canHit(me, spot, foe.space));
+    const ready =
+      game.turn === bot && game.actions > 0 && handOf(bot).some(fitAttack);
+    if (ready) {
+      const close = options.filter((id) => strikes(id).length);
+      if (close.length) {
+        return bestBy(
+          close,
+          (id) =>
+            Math.max(...strikes(id).map(targetScore)) * 2 -
+            threatAt(me, id, bot) +
+            positionScore(me, id, bot, false) * 0.1,
+        );
+      }
+    }
+    return bestBy(
+      options,
+      (id) => -10 * threatAt(me, id, bot) + positionScore(me, id, bot, false),
+    );
+  };
+
   const answerSpace = (prompt, bot) => {
     const steady = prompt.transit?.length
       ? prompt.options.filter((id) => !prompt.transit.includes(id))
@@ -1683,6 +1707,10 @@ export function useBot(options = {}) {
           (prompt.burn[id] || 0) * 100 +
           positionScore(stand, id, bot, state.turtle),
       );
+    }
+    if (title === "promptEscapeArtist" && weightsOf(bot).fly !== false) {
+      const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
+      if (me) return landingSpot(me, options, bot);
     }
     if (title === "promptPlaceShadow") {
       return bestBy(options, (id) => -nearestFoe(id, bot));
@@ -2263,6 +2291,29 @@ export function useBot(options = {}) {
     return !card || usesAllowed(card, context);
   };
 
+  const stripCard = (options, bot) => {
+    const kids = fightersOf(other(bot)).some((item) => !item.isHero);
+    const striking = game.actions > 0 && handOf(bot).some(fitAttack);
+    const worth = (card) => {
+      const power = cardPower(card);
+      const useless = card.kind === "sidekick" && !kids ? 8 : 0;
+      const deadly =
+        !striking && isAttackCard(card) && (card.value ?? 0) >= myHp(bot)
+          ? 20
+          : 0;
+      if (!isDefenseCard(card)) return power + deadly - useless;
+      const cancel = /cancel all effects/.test(textOf(card)) ? 2.9 : 0;
+      return (
+        10 +
+        Math.max(card.value ?? 0, cancel) +
+        (card.boost ?? 0) * 0.1 +
+        deadly -
+        useless
+      );
+    };
+    return bestBy(options, worth);
+  };
+
   const answerCards = (prompt, bot) => {
     let options = prompt.options.map(getCard).filter(Boolean);
     const title = prompt.title;
@@ -2293,6 +2344,13 @@ export function useBot(options = {}) {
         );
         if (kept.length) options = kept;
       }
+    }
+    if (
+      FOE_DISCARDS.includes(title) &&
+      options.length &&
+      weightsOf(bot).strip !== false
+    ) {
+      return [stripCard(options, bot).id];
     }
     const state = plan(bot);
     if (title === "promptAttackCard") {
@@ -3840,6 +3898,20 @@ export function useBot(options = {}) {
     });
   };
 
+  const engaged = (bot) => {
+    const need = weightsOf(bot).press ?? 4;
+    if (!need || turnManeuvers <= 0) return false;
+    const hand = handOf(bot);
+    if (hand.length < need) return false;
+    const spare = hand.some((card) => fitAttack(card) && !fitDefense(card));
+    const guards = hand.filter(fitDefense).length - (spare ? 0 : 1);
+    if (guards < 1) return false;
+    const foes = fightersOf(other(bot));
+    return fightersOf(bot).some((me) =>
+      foes.some((foe) => canHit(me, me.space, foe.space)),
+    );
+  };
+
   const act = (bot) => {
     if (!inSim) planned = null;
     const available = { ...engine.availableActions(true) };
@@ -3913,7 +3985,7 @@ export function useBot(options = {}) {
     }
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) available.attack = false;
-    const committed = available.attack && approached(bot);
+    const committed = available.attack && (approached(bot) || engaged(bot));
     if (committed) available.maneuver = false;
     const me = heroOf(bot);
     const state = plan(bot);
@@ -4309,7 +4381,8 @@ export function useBot(options = {}) {
         act(seat);
       }),
     startSim: (action) => {
-      saveSim = { turnManeuvers, lastTarget };
+      if (!inSim) saveSim = { turnManeuvers, lastTarget };
+      turnManeuvers = saveSim.turnManeuvers;
       inSim = true;
       simTurn = game.turnNo;
       if (action === "maneuver") turnManeuvers += 1;
