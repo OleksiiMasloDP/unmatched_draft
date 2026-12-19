@@ -1854,7 +1854,7 @@
       </div>
 
       <div class="game-footer">
-        <ReportBugButton section="game" class="game-bug" />
+        <ReportBugButton class="game-bug" />
         <button
           v-if="game.phase === 'play'"
           class="btn btn-sm game-surrender is-danger"

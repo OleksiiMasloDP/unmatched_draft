@@ -70,7 +70,7 @@
       >
         {{ t("onlineLeave") }}
       </button>
-      <ReportBugButton section="pack-draft" />
+      <ReportBugButton />
     </div>
 
     <template v-if="step === 2">

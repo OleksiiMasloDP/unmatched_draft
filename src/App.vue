@@ -12,7 +12,6 @@
     </main>
 
     <ScrollToTop />
-    <FeedbackModal />
     <AuthModal />
     <ChallengeLayer />
     <AchievementAlert />
@@ -27,7 +26,6 @@ import { applySeo } from "./seo.js";
 import { useDraftState } from "./composables/useDraftState";
 import Header from "./components/Header.vue";
 import ScrollToTop from "./components/ScrollToTop.vue";
-import FeedbackModal from "./components/FeedbackModal.vue";
 import AuthModal from "./components/AuthModal.vue";
 const AchievementAlert = defineAsyncComponent(
   () => import("./components/AchievementAlert.vue"),
