@@ -17,7 +17,7 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 
 ## Release state
 
-Everything on claude/all-changes went live on 2026-12-13. Game modes need an account; secret-link pages: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, oracle test page /oracle-lab-9fk3, home draft block variants /draft-lab-7h3v, all animations with tabs for maps, heroes, roguelike, match /animations-8m2c (scenes in src/scenes), players stats /insights-7q4m. There is no demo or fake data mode.
+Everything on claude/all-changes went live on 2026-12-19 (prod-live merges it in). Game modes need an account; secret-link pages: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, oracle test page /oracle-lab-9fk3, home draft block variants /draft-lab-7h3v, all animations with tabs for maps, heroes, roguelike, match /animations-8m2c (scenes in src/scenes), players stats /insights-7q4m. There is no demo or fake data mode.
 
 ## Tools
 
