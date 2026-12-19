@@ -1,5 +1,7 @@
 import {
+  INDEXABLE,
   OG_IMAGE,
+  ROBOTS,
   SITE_NAME,
   alternateLinks,
   findSeoPage,
@@ -12,7 +14,7 @@ function setAlternates(path) {
   )) {
     el.remove();
   }
-  if (!path) return;
+  if (!path || !INDEXABLE) return;
   for (const alt of alternateLinks(path)) {
     const el = document.createElement("link");
     el.rel = "alternate";
@@ -30,6 +32,16 @@ function setMeta(selector, create, attr, value) {
   }
   el.setAttribute(attr, value);
 }
+
+const setCanonical = (url) => {
+  if (!INDEXABLE) return;
+  setMeta(
+    'link[rel="canonical"]',
+    () => Object.assign(document.createElement("link"), { rel: "canonical" }),
+    "href",
+    url,
+  );
+};
 
 const metaByName = (name, content) =>
   setMeta(
@@ -68,13 +80,8 @@ export function applySeoContent(content, lang = "en") {
   setAlternates(content.path);
   document.title = content.title;
   metaByName("description", content.description);
-  metaByName("robots", "index, follow, max-image-preview:large");
-  setMeta(
-    'link[rel="canonical"]',
-    () => Object.assign(document.createElement("link"), { rel: "canonical" }),
-    "href",
-    url,
-  );
+  metaByName("robots", ROBOTS);
+  setCanonical(url);
   metaByProperty("og:title", content.title);
   metaByProperty("og:description", content.description);
   metaByProperty("og:url", url);
@@ -104,13 +111,8 @@ export function applySeo(routeName, lang) {
 
   document.title = title;
   metaByName("description", description);
-  metaByName("robots", "index, follow, max-image-preview:large");
-  setMeta(
-    'link[rel="canonical"]',
-    () => Object.assign(document.createElement("link"), { rel: "canonical" }),
-    "href",
-    url,
-  );
+  metaByName("robots", ROBOTS);
+  setCanonical(url);
   metaByProperty("og:title", title);
   metaByProperty("og:description", description);
   metaByProperty("og:url", url);

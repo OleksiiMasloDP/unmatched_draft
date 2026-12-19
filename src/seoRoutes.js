@@ -1,5 +1,9 @@
 export const SITE_URL = "https://oleksiimaslodp.github.io/unmatched_draft";
 export const SITE_NAME = "Unmatched Draftsim";
+export const INDEXABLE = false;
+export const ROBOTS = INDEXABLE
+  ? "index, follow, max-image-preview:large"
+  : "noindex, nofollow, noarchive, noimageindex";
 export const OG_IMAGE = `${SITE_URL}/og-image-v3.jpg`;
 
 export const seoPages = [
@@ -183,12 +187,16 @@ export function renderHead(page, lang = "en") {
   const lines = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
-    `<meta name="robots" content="index, follow, max-image-preview:large" />`,
-    `<link rel="canonical" href="${url}" />`,
-    ...alternateLinks(page.path).map(
-      (alt) =>
-        `<link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
-    ),
+    `<meta name="robots" content="${ROBOTS}" />`,
+    ...(INDEXABLE
+      ? [
+          `<link rel="canonical" href="${url}" />`,
+          ...alternateLinks(page.path).map(
+            (alt) =>
+              `<link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,
+          ),
+        ]
+      : []),
     `<meta property="og:locale" content="${lang === "ua" ? "uk_UA" : "en_US"}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
@@ -203,7 +211,7 @@ export function renderHead(page, lang = "en") {
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`,
   ];
-  if (page.path === "/") {
+  if (INDEXABLE && page.path === "/") {
     const ld = {
       "@context": "https://schema.org",
       "@type": "WebApplication",
