@@ -124,6 +124,39 @@ export function technicalInfo(lang = storedLang()) {
   return lines.join("\n");
 }
 
+const withoutSecrets = (line) =>
+  line
+    .replace(/[?#][^\s)"']*/g, "")
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
+    .replace(/\b[A-Z0-9]{4,10}\b/g, "[code]");
+
+export function publicInfo(lang, details = [], limit = 1500) {
+  const browser = navigator.userAgent.replace(/^Mozilla\/5\.0 /, "");
+  const head = [
+    `Page: ${window.location.pathname} (${env()})`,
+    ...details,
+    `Browser: ${browser}`,
+    `Screen: ${window.innerWidth}x${window.innerHeight}, ${lang}`,
+    `Time: ${new Date().toISOString().slice(0, 19)}Z`,
+  ];
+  const extra = [];
+  if (recentErrors.length) extra.push("Errors:", ...recentErrors.slice(-3));
+  if (botDiag.stall) extra.push(`Bot stall: ${botDiag.stall}`);
+  if (botDiag.error) extra.push(`Bot error: ${botDiag.error}`);
+  const clean = [
+    ...head,
+    ...extra.map((line) => withoutSecrets(short(String(line), 220))),
+  ];
+  const steps = trail
+    .filter((line) => /\[(click|route)\]/.test(line))
+    .slice(-12)
+    .map((line) => withoutSecrets(short(line, 90)));
+  const join = (list) =>
+    [...clean, ...(list.length ? ["Last steps:", ...list] : [])].join("\n");
+  while (steps.length && join(steps).length > limit) steps.shift();
+  return join(steps).slice(0, limit);
+}
+
 async function sendReport(item) {
   const body = [
     `Source: ${item.source}`,
