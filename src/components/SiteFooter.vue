@@ -49,7 +49,7 @@ import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useFeedback } from "../composables/useFeedback";
 
-const DISCORD_URL = "https://discord.gg/rwT53CMdh";
+const DISCORD_URL = "https://discord.gg/C7XUCKFaGe";
 
 const { lang, characters, maps } = useDraftState();
 const { openFeedback } = useFeedback();
