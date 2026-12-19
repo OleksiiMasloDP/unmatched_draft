@@ -3768,7 +3768,7 @@ watch(
       }, 1200);
     }
     if (toss.stage === "order" && opponentOf(toss.winner) === game.bot) {
-      botTimer = setTimeout(() => chooseOrder(Math.random() < 0.5), 1000);
+      botTimer = setTimeout(() => chooseOrder(true), 1000);
     }
   },
 );
@@ -4592,7 +4592,7 @@ function autoMove() {
   const keep = game.bot;
   game.bot = me;
   try {
-    botControl.step();
+    botControl.stepNow();
   } catch {
     game.bot = keep;
   }

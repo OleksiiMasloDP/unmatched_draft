@@ -21,6 +21,8 @@ import { mapView, useGame } from "./useGame.js";
 import { createSearch, validReply, DEFAULT_WEIGHTS } from "./botSearch.js";
 
 const TICK = 650;
+const SLICE = 60;
+const REST = 20;
 export const botPace = { hold: false, die: false };
 export const botCoach = reactive({
   on: false,
@@ -133,7 +135,7 @@ function graphOf(mapId, doors = []) {
 }
 
 const LEVEL_WEIGHTS = {
-  normal: { budget: 700, samples: 3 },
+  normal: { budget: 1500, samples: 3 },
   hard: { budget: 1600, samples: 5 },
 };
 
@@ -141,12 +143,15 @@ export { botDiag };
 
 export function useBot(options = {}) {
   const engine = useGame();
+  const manual = Boolean(options.manual);
   const trace = (text) => {
     botDiag.trace.push(`${engine.game.turnNo}:${engine.game.actions} ${text}`);
     if (botDiag.trace.length > 40) botDiag.trace.shift();
   };
   const { game } = engine;
   let timer = null;
+  let thinking = null;
+  let instant = false;
   let dry = false;
   let pending = null;
   let signature = "";
@@ -3921,9 +3926,12 @@ export function useBot(options = {}) {
       game.botLevel !== "easy" &&
       !(game.noSearch || []).includes(bot);
     if (searching) {
-      const key = `${game.turnNo}:${game.actions}:lethal`;
+      const turnKey = `${game.turnNo}:${game.actions}`;
+      const key = `${turnKey}:lethal`;
+      const thought =
+        !dry && pending && pending.key === turnKey && pending.seat === bot;
       const reuse = pending && pending.key === key && pending.seat === bot;
-      const found = reuse ? pending.found : search.lethal(bot);
+      const found = reuse ? pending.found : thought ? null : search.lethal(bot);
       if (found) {
         if (dry) {
           pending = { seat: bot, key, found, prior: {} };
@@ -4216,6 +4224,13 @@ export function useBot(options = {}) {
       }
       const key = `${game.turnNo}:${game.actions}`;
       const reuse = pending && pending.key === key && pending.seat === bot;
+      if (!reuse && !dry && !manual && !instant && !botCoach.on) {
+        const job = search.begin(bot, available, prior);
+        if (job) {
+          muse(job, { seat: bot, key, prior });
+          return;
+        }
+      }
       const result = reuse
         ? pending.found
         : search.choose(bot, available, prior);
@@ -4308,7 +4323,51 @@ export function useBot(options = {}) {
     },
   });
 
+  const drop = () => {
+    clearTimeout(thinking?.timer);
+    thinking = null;
+  };
+
+  const muse = (job, note) => {
+    const run = () => {
+      const held = botPace.hold || botPace.die;
+      if (game.bot !== note.seat || !job.fits()) return drop();
+      if (held) {
+        thinking.timer = setTimeout(run, REST * 5);
+        return;
+      }
+      try {
+        if (!job.advance(SLICE)) {
+          thinking.timer = setTimeout(run, REST);
+          return;
+        }
+        drop();
+        pending = { ...note, found: job.result };
+        step();
+      } catch (error) {
+        drop();
+        pending = null;
+        botDiag.error = `${error?.message}`;
+        console.error(error);
+      }
+    };
+    drop();
+    thinking = { timer: null };
+    run();
+  };
+
+  const stepNow = () => {
+    drop();
+    instant = true;
+    try {
+      step();
+    } finally {
+      instant = false;
+    }
+  };
+
   const step = () => {
+    if (thinking) return;
     graphNow = null;
     const bot = game.bot;
     if (!bot) return;
@@ -4619,6 +4678,7 @@ export function useBot(options = {}) {
   };
 
   const propose = (seat) => {
+    drop();
     pending = null;
     dry = true;
     try {
@@ -4648,6 +4708,7 @@ export function useBot(options = {}) {
   };
 
   const forget = () => {
+    drop();
     planned = null;
     pending = null;
   };
@@ -4658,6 +4719,7 @@ export function useBot(options = {}) {
   };
 
   const unstick = (bot, level) => {
+    drop();
     let actions = "";
     try {
       actions = JSON.stringify(engine.availableActions(true));
@@ -4699,7 +4761,7 @@ export function useBot(options = {}) {
         level = 0;
         return;
       }
-      if (botCoach.ask) {
+      if (botCoach.ask || thinking) {
         same = 0;
         return;
       }
@@ -4737,13 +4799,17 @@ export function useBot(options = {}) {
     }, TICK);
   });
 
-  onBeforeUnmount(() => clearInterval(timer));
+  onBeforeUnmount(() => {
+    clearInterval(timer);
+    drop();
+  });
 
   const features = (seat) => withSeat(seat, () => search.features(seat));
   const evaluate = (seat) => withSeat(seat, () => search.evaluate(seat));
 
   return {
     step,
+    stepNow,
     propose,
     choose,
     preview,
