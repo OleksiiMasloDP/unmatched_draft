@@ -77,6 +77,10 @@
         </li>
       </ul>
 
+      <div v-if="muHero" class="home-draft" data-reveal>
+        <DraftPreview />
+      </div>
+
       <div v-if="muHero" class="mu-show" data-reveal="zoom">
         <Transition name="mu-swap">
           <div :key="muHero.id" class="mu-slide">
@@ -359,6 +363,7 @@ import {
 import { useDraftState } from "../../composables/useDraftState";
 import { banPresets } from "../../draftFormats.js";
 import RogueIcon from "../RogueIcon.vue";
+import DraftPreview from "../DraftPreview.vue";
 import SiteFooter from "../SiteFooter.vue";
 
 const { lang, characters, maps, getWinrate } = useDraftState();
@@ -707,7 +712,7 @@ const tlGuide = computed(() => {
   const guide = list[(toolRound.value * 3) % list.length];
   const char = characters.value.find((c) => c.name === guide.name);
   const code = lang.value;
-  const pickText = (value) => (value?.[code] || value?.en || []).slice(0, 2);
+  const pickText = (value) => (value?.[code] || value?.en || []).slice(0, 1);
   return {
     name: guide.name,
     image: char.image,
@@ -715,7 +720,7 @@ const tlGuide = computed(() => {
     complexity: guide.complexity,
     cards: guide.cards.slice(0, 4),
     good: pickText(guide.features),
-    bad: pickText(guide.weaknesses).slice(0, 1),
+    bad: pickText(guide.weaknesses),
   };
 });
 
@@ -1228,6 +1233,10 @@ onBeforeUnmount(() => {
   line-height: 1.65;
   text-align: center;
   color: var(--text-muted, #cbd5e1);
+}
+
+.home-draft {
+  margin: 32px 0 44px;
 }
 
 /* ---------- FEATURE CARDS ---------- */
@@ -1767,10 +1776,25 @@ onBeforeUnmount(() => {
   border-radius: 8px;
 }
 .tl-points {
-  padding: 8px 12px 8px 26px;
+  padding: 8px 12px;
   margin: 0;
   font-size: 0.8rem;
+  list-style: none;
   border-radius: 12px;
+}
+.tl-guide {
+  gap: 12px;
+}
+.tl-guide .tl-banner {
+  padding: 10px;
+}
+.tl-guide .tl-banner img {
+  width: 76px;
+  height: 76px;
+}
+.tl-guide .tl-keycards {
+  width: 86%;
+  justify-self: center;
 }
 .tl-points.is-good {
   background: rgba(61, 220, 132, 0.1);
