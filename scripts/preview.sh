@@ -34,7 +34,7 @@ cp -r /tmp/pv/* preview/
 ls /tmp/pv/assets > preview/assets/.manifest
 cp -n "${keep}"/* preview/assets/ 2>/dev/null || true
 rm -rf "${keep}"
-for route in rate-kl40 map-rate-vwwa insights-7q4m leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g oracle-lab-9fk3 rex-walk-5t8d token-fx-8m2c animations-8m2c game ranked play login pack-draft roguelike; do
+for route in rate-kl40 map-rate-vwwa insights-7q4m leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g oracle-lab-9fk3 draft-lab-7h3v rex-walk-5t8d token-fx-8m2c animations-8m2c game ranked play login pack-draft roguelike; do
   mkdir -p "preview/${route}"
   cp preview/index.html "preview/${route}/index.html"
 done

@@ -24,6 +24,7 @@ const PlayerPage = () => import("./components/pages/PlayerPage.vue");
 const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
+const DraftLabPage = () => import("./components/pages/DraftLabPage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
 
 export const routes = [
@@ -89,6 +90,7 @@ export const routes = [
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
   { path: "/oracle-lab-9fk3", name: "oracle-lab", component: OracleLabPage },
+  { path: "/draft-lab-7h3v", name: "draft-lab", component: DraftLabPage },
   { path: "/animations-8m2c", name: "fx-lab", component: FxLabPage },
   { path: "/token-fx-8m2c", redirect: { name: "fx-lab" } },
   { path: "/rex-walk-5t8d", name: "rex-walk", component: RexWalkPage },

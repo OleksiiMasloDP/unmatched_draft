@@ -9,6 +9,7 @@
 
       <div class="dp-page">
         <div class="dp-turn" :class="finished ? 'is-done' : 'is-' + side">
+          <i v-if="marks" class="dp-mark">1</i>
           {{ turnText }}
         </div>
 
@@ -21,11 +22,17 @@
           >
             <div class="dp-team-name">{{ team.title }}</div>
             <div class="dp-bans">
+              <i v-if="marks && team.side === 'player'" class="dp-mark">2</i>
               <span v-for="hero in team.bans" :key="hero.id">
                 {{ hero.name }}
               </span>
             </div>
             <div v-for="n in 2" :key="n" class="dp-pick">
+              <i
+                v-if="marks && n === 1 && team.side === 'opponent'"
+                class="dp-mark"
+                >4</i
+              >
               <Transition name="dp-drop">
                 <div
                   v-if="team.picks[n - 1]"
@@ -49,6 +56,7 @@
                 >
                   <div class="dp-art">
                     <img :src="card.image" alt="" />
+                    <i v-if="marks && i === 0" class="dp-mark is-near">3</i>
                     <span class="dp-badge" :class="card.tone">
                       {{ card.score }}%
                     </span>
@@ -74,6 +82,11 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
+
+const props = defineProps({
+  still: { type: Boolean, default: false },
+  marks: { type: Boolean, default: false },
+});
 
 const ORDER = ["player", "opponent", "opponent", "player"];
 const VISIBLE = 6;
@@ -198,7 +211,10 @@ const turnText = computed(() => {
 let timer = null;
 
 onMounted(() => {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+  if (
+    props.still ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
     tick.value = 5;
     return;
   }
@@ -220,7 +236,6 @@ onBeforeUnmount(() => clearInterval(timer));
   margin: 0 auto;
   color: var(--text-main, #f8fafc);
   text-decoration: none;
-  perspective: 1600px;
 }
 .dp-glow {
   position: absolute;
@@ -247,11 +262,7 @@ onBeforeUnmount(() => clearInterval(timer));
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 20px;
   box-shadow: 0 36px 80px rgba(0, 0, 0, 0.55);
-  transform: rotateX(7deg);
-  transform-origin: 50% 100%;
-  transition:
-    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.3s ease;
+  transition: border-color 0.3s ease;
 }
 .dp-window::after {
   content: "";
@@ -265,7 +276,6 @@ onBeforeUnmount(() => clearInterval(timer));
 .dp:hover .dp-window,
 .dp:focus-visible .dp-window {
   border-color: rgba(var(--color-player-rgb, 79, 124, 255), 0.75);
-  transform: rotateX(0deg);
 }
 .dp-bar {
   display: flex;
@@ -302,6 +312,7 @@ onBeforeUnmount(() => clearInterval(timer));
   padding: 16px 18px;
 }
 .dp-turn {
+  position: relative;
   padding: 9px;
   font-size: 0.78rem;
   font-weight: 800;
@@ -320,6 +331,28 @@ onBeforeUnmount(() => clearInterval(timer));
 }
 .dp-turn.is-done {
   background: #0f9f6e;
+}
+.dp-mark {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #1a1204;
+  background: var(--color-warning, #facc15);
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+.dp-mark.is-near {
+  right: auto;
+  left: 60px;
 }
 .dp-cols {
   display: grid;
@@ -356,6 +389,7 @@ onBeforeUnmount(() => clearInterval(timer));
   border-radius: 9px;
 }
 .dp-bans {
+  position: relative;
   display: grid;
   gap: 5px;
 }
@@ -552,7 +586,6 @@ onBeforeUnmount(() => clearInterval(timer));
 @media (max-width: 720px) {
   .dp-window {
     height: 440px;
-    transform: none;
   }
   .dp-page {
     padding: 10px;

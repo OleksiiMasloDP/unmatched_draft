@@ -77,52 +77,9 @@
         </li>
       </ul>
 
-      <div v-if="muHero" class="home-draft" data-reveal>
+      <div v-if="muPool.length" class="home-draft" data-reveal>
         <DraftPreview />
       </div>
-
-      <div v-if="muHero" class="mu-show" data-reveal="zoom">
-        <Transition name="mu-swap">
-          <div :key="muHero.id" class="mu-slide">
-            <div class="mu-hero">
-              <img :src="muHero.image" :alt="muHero.name" class="mu-hero-img" />
-              <div class="mu-hero-body">
-                <div class="mu-hero-name">{{ muHero.name }}</div>
-                <div class="mu-hero-meta">
-                  <span>
-                    {{ L.mu.elo }} <b>{{ muHero.elo }}</b>
-                  </span>
-                  <span>
-                    {{ L.mu.avg }} <b>{{ muAvg }}%</b>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mu-vs">
-              <span>VS</span>
-            </div>
-
-            <div class="mu-foes">
-              <div
-                v-for="(foe, i) in muFoes"
-                :key="foe.id"
-                class="mu-foe"
-                :class="foe.cls"
-                :style="{ '--i': i }"
-              >
-                <img :src="foe.image" :alt="foe.name" />
-                <span class="mu-foe-name">{{ foe.name }}</span>
-                <span class="mu-foe-bar">
-                  <i :style="{ width: foe.wr + '%' }"></i>
-                </span>
-                <b class="mu-foe-wr">{{ foe.wr }}%</b>
-              </div>
-            </div>
-          </div>
-        </Transition>
-      </div>
-      <p v-if="muHero" class="home-caption" data-reveal>{{ L.mu.note }}</p>
     </section>
 
     <section class="home-band home-tools">
@@ -386,11 +343,6 @@ const dict = {
     aboutText:
       "Unmatched Draftsim is a fan-made platform that helps you play better and grow in your favorite game. For tournament formats there is a draft simulator with Elo ratings and matchup stats, and for every game there are guides to heroes, maps and matchups.",
     proof: ["Elo ratings", "Matchup win rates", "Map statistics"],
-    mu: {
-      elo: "Elo",
-      avg: "avg. win rate",
-      note: "Win rates of one hero against the rest of the roster — the same numbers you see while drafting.",
-    },
     tools: {
       tag: "Toolbox",
       title: "What is inside",
@@ -469,11 +421,6 @@ const dict = {
     aboutText:
       "Unmatched Draftsim — фанатська платформа, яка допомагає грати краще й розвиватися в улюбленій грі. Для турнірних форматів є симулятор драфту з рейтингом Elo та статистикою матчапів, а для будь-якої гри — гайди по героях, мапах і матчапах.",
     proof: ["Рейтинг Elo", "Вінрейт у матчапах", "Статистика мап"],
-    mu: {
-      elo: "Elo",
-      avg: "середній вінрейт",
-      note: "Вінрейт одного героя проти решти ростеру — ті самі цифри, що ви бачите під час драфту.",
-    },
     tools: {
       tag: "Інструменти",
       title: "Що всередині",
@@ -626,33 +573,11 @@ function foesOf(hero) {
   return list.sort((a, b) => b.wr - a.wr);
 }
 
-const muIndex = ref(0);
 const muPool = computed(() =>
   characters.value
     .filter((c) => c.image && foesOf(c).length >= 8)
     .sort((a, b) => a.name.localeCompare(b.name)),
 );
-const muHero = computed(() => {
-  const pool = muPool.value;
-  if (!pool.length) return null;
-  return pool[(muIndex.value * 11 + 2) % pool.length];
-});
-const muAll = computed(() => (muHero.value ? foesOf(muHero.value) : []));
-const muAvg = computed(() => {
-  const list = muAll.value;
-  if (!list.length) return 0;
-  return Math.round(list.reduce((sum, f) => sum + f.wr, 0) / list.length);
-});
-const muFoes = computed(() => {
-  const list = muAll.value;
-  const picked =
-    list.length > 6 ? [...list.slice(0, 3), ...list.slice(-3)] : list;
-  return picked.map((f) => ({
-    ...f,
-    cls: f.wr >= 58 ? "is-win" : f.wr <= 42 ? "is-lose" : "is-even",
-  }));
-});
-
 const toolKeys = [
   { key: "stats", icon: "scales", metal: "gold" },
   { key: "guides", icon: "openBook", metal: "gold" },
@@ -897,10 +822,7 @@ onMounted(async () => {
 
   if (prefersReduced()) return;
 
-  timers.push(
-    setInterval(() => (muIndex.value += 1), 4800),
-    setInterval(nextTool, 6000),
-  );
+  timers.push(setInterval(nextTool, 6000));
 
   await nextTick();
   if (root.value) {
@@ -930,7 +852,7 @@ onMounted(async () => {
   }
 });
 
-watch(muHero, async () => {
+watch(muPool, async () => {
   await nextTick();
   if (!root.value) return;
   parallaxItems = [...root.value.querySelectorAll("[data-parallax]")];
@@ -1236,7 +1158,7 @@ onBeforeUnmount(() => {
 }
 
 .home-draft {
-  margin: 32px 0 44px;
+  margin: 32px 0 0;
 }
 
 /* ---------- FEATURE CARDS ---------- */
@@ -1405,13 +1327,6 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(var(--color-player-rgb, 79, 124, 255), 0.4);
   border-radius: 999px;
 }
-.home-caption {
-  max-width: 620px;
-  margin: 14px auto 0;
-  font-size: 0.82rem;
-  text-align: center;
-  color: var(--text-muted, #94a3b8);
-}
 
 .reveal-on [data-reveal="zoom"]:not(.is-in) {
   transform: scale(0.92) translateY(30px);
@@ -1445,153 +1360,6 @@ onBeforeUnmount(() => {
   background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.8);
   border: 1px solid var(--border-light, rgba(255, 255, 255, 0.1));
   border-radius: 999px;
-}
-
-/* matchups */
-.mu-show {
-  display: grid;
-  max-width: 980px;
-  margin: 34px auto 0;
-  background: rgba(var(--bg-dark-rgb, 15, 23, 42), 0.85);
-  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.08));
-  border-radius: 22px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-}
-.mu-slide {
-  display: grid;
-  grid-area: 1 / 1;
-  grid-template-columns: 250px 52px 1fr;
-  gap: 14px;
-  align-items: center;
-  padding: 22px;
-}
-.mu-hero {
-  position: relative;
-  overflow: hidden;
-  border: 2px solid var(--color-player, #4f7cff);
-  border-radius: 16px;
-  box-shadow: 0 0 28px rgba(var(--color-player-rgb, 79, 124, 255), 0.45);
-}
-.mu-hero-img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  object-position: top;
-}
-.mu-hero-body {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 36px 12px 12px;
-  background: linear-gradient(transparent, rgba(8, 12, 22, 0.95));
-}
-.mu-hero-name {
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-.mu-hero-meta {
-  display: flex;
-  gap: 14px;
-  font-size: 0.78rem;
-  color: var(--text-muted, #cbd5e1);
-}
-.mu-hero-meta b {
-  color: var(--color-warning, #facc15);
-}
-.mu-vs {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.mu-vs span {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  font-size: 0.85rem;
-  font-weight: 900;
-  background: linear-gradient(
-    135deg,
-    var(--color-player, #4f7cff),
-    var(--color-opponent, #ff4f6d)
-  );
-  border-radius: 50%;
-  animation: home-pulse 2s ease-in-out infinite;
-}
-@keyframes home-pulse {
-  50% {
-    transform: scale(1.12);
-  }
-}
-.mu-foes {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-.mu-foe {
-  position: relative;
-  display: grid;
-  grid-template-columns: 52px 1fr auto;
-  grid-template-rows: auto auto;
-  gap: 2px 10px;
-  align-items: center;
-  padding: 8px 12px 8px 8px;
-  background: rgba(var(--bg-slate-rgb, 30, 41, 59), 0.8);
-  border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.12));
-  border-radius: 12px;
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-.mu-foe img {
-  grid-row: 1 / 3;
-  width: 52px;
-  height: 52px;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 10px;
-}
-.mu-foe-name {
-  overflow: hidden;
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mu-foe-wr {
-  font-size: 1.05rem;
-  font-weight: 900;
-}
-.mu-foe-bar {
-  grid-column: 2 / 4;
-  height: 6px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
-}
-.mu-foe-bar i {
-  display: block;
-  height: 100%;
-  background: var(--text-muted, #94a3b8);
-  border-radius: 6px;
-  transition: width 0.8s ease;
-}
-.mu-foe.is-win {
-  border-color: rgba(var(--color-proceed-rgb, 16, 185, 129), 0.6);
-}
-.mu-foe.is-win .mu-foe-wr {
-  color: var(--color-proceed, #10b981);
-}
-.mu-foe.is-win .mu-foe-bar i {
-  background: var(--color-proceed, #10b981);
-}
-.mu-foe.is-lose {
-  border-color: rgba(var(--color-opponent-rgb, 255, 79, 109), 0.6);
-}
-.mu-foe.is-lose .mu-foe-wr {
-  color: var(--color-opponent, #ff4f6d);
-}
-.mu-foe.is-lose .mu-foe-bar i {
-  background: var(--color-opponent, #ff4f6d);
 }
 
 /* online */
@@ -1972,19 +1740,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 820px) {
-  .mu-slide {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .mu-hero {
-    max-width: 260px;
-    margin: 0 auto;
-  }
-  .mu-vs {
-    margin: -6px 0;
-  }
-  .mu-foes {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .tl-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
@@ -2027,16 +1782,14 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .home-track,
   .home-title-accent,
-  .home-slide,
-  .mu-vs span {
+  .home-slide {
     animation: none;
   }
   .home-slide:first-child {
     opacity: 0.5;
   }
   .home-card,
-  .home-card-art,
-  .mu-foe-bar i {
+  .home-card-art {
     transition: none;
   }
 }
