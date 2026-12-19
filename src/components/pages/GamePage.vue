@@ -3485,6 +3485,7 @@ import { serverRanked, voidRanked } from "../../profile/rankedServer";
 import { heroImage } from "../../profile/profileStore";
 import { foeAvatar } from "../../profile/foeAvatars";
 import SeatCardModal from "../SeatCardModal.vue";
+import { bestBotMaps, loadMapRatings } from "../../botMaps";
 import { user } from "../../cloud/useAuth";
 import { loadPlayer } from "../../profile/leaderboard";
 import { profileDict } from "../../profile/profileDict";
@@ -3761,9 +3762,22 @@ watch(
     const toss = game.toss;
     if (!game.bot || !toss || !tossDone.value) return;
     if (toss.stage === "map" && toss.winner === game.bot && mapsOpen.value) {
-      botTimer = setTimeout(() => {
-        const pick = maps[Math.floor(Math.random() * maps.length)];
-        setMap(pick.id);
+      const tossId = toss.id;
+      const ready = loadMapRatings();
+      botTimer = setTimeout(async () => {
+        const ratings = await Promise.race([
+          ready,
+          new Promise((resolve) => setTimeout(resolve, 2000, [])),
+        ]);
+        if (game.toss?.id !== tossId || game.toss.stage !== "map") return;
+        if (!mapsOpen.value || toss.winner !== game.bot) return;
+        const list = bestBotMaps(
+          maps,
+          ratings,
+          game.lobby[game.bot]?.heroId,
+          game.lobby[opponentOf(game.bot)]?.heroId,
+        );
+        setMap(list[Math.floor(Math.random() * list.length)].id);
         botTimer = setTimeout(confirmMap, 1200);
       }, 1200);
     }
