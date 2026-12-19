@@ -31,10 +31,6 @@ export const sceneWords = [
   "rumble",
   "crash",
   "thud",
-  "capFeint",
-  "capTime",
-  "capFaint",
-  "capFish",
 ];
 
 export const scenesText = {
@@ -52,10 +48,6 @@ export const scenesText = {
     fxWordRumble: "RRRUMBLE",
     fxWordCrash: "CRASH!",
     fxWordThud: "THUD!",
-    fxWordCapFeint: "Missed me",
-    fxWordCapTime: "Hold on",
-    fxWordCapFaint: "Goodbye, cruel world",
-    fxWordCapFish: "Guess what?",
     fxWordSecret: "TOP SECRET",
     fxWordPay: "PAY UP",
     fxWordKick: "KICK!",
@@ -117,10 +109,6 @@ export const scenesText = {
     fxWordRumble: "ТУ-ДУХ!",
     fxWordCrash: "ГРЮК!",
     fxWordThud: "ГУП!",
-    fxWordCapFeint: "Не влучив",
-    fxWordCapTime: "Стоп-стоп",
-    fxWordCapFaint: "Прощавай, світе",
-    fxWordCapFish: "Вгадай, що це?",
     fxWordSecret: "ТАЄМНО",
     fxWordPay: "ПЛАТИ",
     fxWordKick: "КОПНЯК!",

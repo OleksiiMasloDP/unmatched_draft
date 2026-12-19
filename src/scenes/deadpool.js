@@ -7,7 +7,6 @@ import {
   beat,
   beside,
   burst,
-  caption,
   cracks,
   cut,
   dash,
@@ -18,16 +17,13 @@ import {
   impact,
   inset,
   many,
-  page,
   panel,
   piece,
   sfx,
   shards,
   splat,
   still,
-  streaks,
   stroke,
-  wash,
 } from "./comic.js";
 import {
   TAU,
@@ -46,73 +42,10 @@ import {
 
 const FACE = [0.27, 0, 0.48, 0.46];
 const EYES = [0.2, 0.08, 0.62, 0.22];
-const FOE = [0.08, 0, 0.84, 0.8];
 const NEAR = [0.22, 0.02, 0.56, 0.5];
 
-const DUO = [
-  [
-    [3, 5],
-    [57, 4],
-    [43, 96],
-    [3, 95],
-  ],
-  [
-    [60.5, 4],
-    [97, 5],
-    [97, 95],
-    [46.5, 96],
-  ],
-];
-const TRIO = [
-  [
-    [3, 5],
-    [41, 4],
-    [33, 96],
-    [3, 95],
-  ],
-  [
-    [44.5, 4],
-    [97, 5],
-    [97, 53],
-    [40, 47],
-  ],
-  [
-    [39.5, 52.5],
-    [97, 58.5],
-    [97, 95],
-    [36, 96],
-  ],
-];
-const px = (s, x, y) => ({ x: (x / 100) * s.width, y: (y / 100) * s.height });
 const push = (age, from = 1.3, to = 1.05) =>
   mix(from, to, easeOut(seg(age, 0, 420)));
-
-const victim = (g, s, t, q, at, options = {}) =>
-  panel(
-    g,
-    s,
-    t,
-    { q, at, from: options.from || "right", seed: 8 },
-    (box, age) => {
-      fill(g, box, options.back || GOLD);
-      art(g, s, box, "foe", options.crop || NEAR, {
-        tone: options.tone || "ink",
-        zoom: push(age, 1.5, 1.12),
-        x: (rnd(beat(t, 42)) - 0.5) * 0.03 * (options.shake ?? 1),
-      });
-      if (options.lines !== false)
-        focus(g, box, {
-          seed: beat(t) + 3,
-          inner: 0.38,
-          color: options.line || INK,
-        });
-      options.over?.(box, age);
-    },
-  );
-
-const hit = (g, s, t, start, options = {}) => {
-  if (s.target) impact(g, s, s.target, t, start, options);
-};
 
 const regen = (g, s, t) => {
   const { me } = s;
@@ -281,234 +214,6 @@ const sole = (g) => {
   });
 };
 
-const dodge = (g, s, t) => {
-  const name = "feint";
-  const crop = [0.24, 0.05, 0.72, 0.56];
-  const out = 1250;
-  page(g, s, t, { out, way: "right" }, () => {
-    panel(g, s, t, { q: DUO[0], at: 0, from: "left" }, (box, age) => {
-      fill(g, box, RED);
-      [2, 1, 0].forEach((i) =>
-        layer(g, i ? 0.4 : 1, () =>
-          art(g, s, box, name, crop, {
-            zoom: push(age, 1.3, 1.06),
-            x: i * 0.16 * Math.sin(seg(age, 150, 650) * Math.PI),
-            tone: i ? "night" : "ink",
-          }),
-        ),
-      );
-      streaks(g, box, { seed: beat(t), angle: -0.08, count: 13, color: INK });
-    });
-    victim(g, s, t, DUO[1], 210, {
-      tone: "grey",
-      back: PAPER,
-      crop: FOE,
-    });
-    const a = px(s, 55, 14);
-    const b = px(s, 93, 84);
-    const c = px(s, 92, 12);
-    const d = px(s, 50, 88);
-    stroke(
-      g,
-      [
-        [a.x, a.y],
-        [b.x, b.y],
-      ],
-      seg(t, 560, 650),
-      "#7d070c",
-      64,
-      2,
-    );
-    stroke(
-      g,
-      [
-        [a.x, a.y],
-        [b.x, b.y],
-      ],
-      seg(t, 560, 650),
-      RED,
-      46,
-      3,
-    );
-    stroke(
-      g,
-      [
-        [c.x, c.y],
-        [d.x, d.y],
-      ],
-      seg(t, 680, 770),
-      "#7d070c",
-      64,
-      4,
-    );
-    stroke(
-      g,
-      [
-        [c.x, c.y],
-        [d.x, d.y],
-      ],
-      seg(t, 680, 770),
-      RED,
-      46,
-      5,
-    );
-    caption(g, s, s.words.capFeint, {
-      ...px(s, 24, 12),
-      t,
-      at: 170,
-    });
-    sfx(g, s, s.words.nope, {
-      ...px(s, 70, 74),
-      size: 130,
-      turn: -0.12,
-      color: PAPER,
-      edge: RED,
-      t,
-      at: 790,
-    });
-  });
-};
-
-const pause = (g, s, t) => {
-  page(g, s, t, { out: 1650, way: "up" }, () => {
-    const frozen = t > 620;
-    const time = frozen ? 620 : t;
-    const tone = frozen ? "grey" : "ink";
-    panel(g, s, time, { q: TRIO[0], at: 0, from: "left" }, (box, age) => {
-      fill(g, box, frozen ? "#8f8e86" : RED);
-      art(g, s, box, "me", FACE, {
-        tone: frozen ? "grey" : "red",
-        zoom: push(age),
-      });
-      focus(g, box, { seed: beat(time), inner: 0.38 });
-    });
-    victim(g, s, time, TRIO[1], 130, {
-      tone,
-      from: "top",
-      back: frozen ? "#b5b4aa" : GOLD,
-    });
-    panel(g, s, time, { q: TRIO[2], at: 260, from: "bottom" }, (box, age) => {
-      fill(g, box, frozen ? "#b5b4aa" : GOLD);
-      streaks(g, box, { seed: beat(time), angle: -0.2, count: 30 });
-      art(g, s, box, "underrated-super-heroes", [0.2, 0.08, 0.75, 0.3], {
-        tone,
-        zoom: push(age),
-      });
-    });
-    if (frozen) {
-      const k = easeOut(seg(t, 640, 800));
-      const at = px(s, 50, 48);
-      const size = s.height * 0.78;
-      place(g, at.x, at.y, -0.06 + (1 - k) * 0.5, mix(2, 1, k), () => {
-        const box = {
-          x: -size / 2,
-          y: -size / 2,
-          w: size,
-          h: size,
-          cx: 0,
-          cy: 0,
-        };
-        g.beginPath();
-        g.arc(12, 16, size / 2 + 10, 0, TAU);
-        g.fillStyle = INK;
-        g.fill();
-        g.save();
-        g.beginPath();
-        g.arc(0, 0, size / 2, 0, TAU);
-        g.clip();
-        art(g, s, box, "time-out-time-out-time-out", [0.18, 0.18, 0.54, 0.4], {
-          zoom: 1.12,
-        });
-        g.restore();
-        g.beginPath();
-        g.arc(0, 0, size / 2, 0, TAU);
-        g.strokeStyle = PAPER;
-        g.lineWidth = 22;
-        g.stroke();
-        g.strokeStyle = INK;
-        g.lineWidth = 10;
-        g.stroke();
-      });
-    }
-    caption(g, s, s.words.capTime, { ...px(s, 23, 12), t, at: 700 });
-    sfx(g, s, s.words.timeout, {
-      ...px(s, 50, 78),
-      size: 200,
-      turn: -0.07,
-      color: "#ff4c9a",
-      t,
-      at: 900,
-    });
-  });
-};
-
-const swoon = (g, s, t) => {
-  const { me } = s;
-  const q = [
-    [24, 8],
-    [76, 7],
-    [76, 92],
-    [24, 93],
-  ];
-  const fall = easeIn(seg(t, 680, 930));
-  const bounce = Math.sin(seg(t, 930, 1060) * Math.PI) * 0.09;
-  wash(g, s, gate(t, 0, 110, 1420, 1580));
-  if (t < 1580) {
-    const base = px(s, 76, 92);
-    const sway = Math.sin(seg(t, 320, 680) * 13) * 0.055;
-    layer(g, 1 - seg(t, 1420, 1560), () => {
-      g.translate(base.x, base.y);
-      g.rotate(sway + fall * 1.35 - bounce);
-      g.scale(1, 1 - fall * 0.25);
-      g.translate(-base.x, -base.y);
-      panel(g, s, t, { q, at: 0, from: "top" }, (box, age) => {
-        fill(g, box, "#f07a12");
-        art(g, s, box, "faint", [0.14, 0.04, 0.84, 0.54], {
-          zoom: push(age, 1.3, 1.05),
-          x: 0.02,
-        });
-      });
-    });
-    if (t > 930) {
-      const k = seg(t, 930, 1350);
-      many(11, (i) =>
-        splat(
-          g,
-          s.width * (0.5 + 0.052 * i) + (i - 5) * 46 * k,
-          s.height * 0.93 - 110 * k * rnd(i),
-          (66 - 46 * k) * (1 - k * 0.4),
-          i + beat(t),
-          i % 2 ? PAPER : "#b9ab90",
-        ),
-      );
-      many(9, (i) => {
-        const from = px(s, 84 + i * 1.2, 80 - i * 7);
-        if (k < 0.6)
-          cut(g, from, { x: from.x + 60, y: from.y - 46 }, 1, {
-            width: 7,
-            rim: PAPER,
-          });
-      });
-    }
-    caption(g, s, s.words.capFaint, { ...px(s, 24, 13), t, at: 230 });
-    sfx(g, s, s.words.thud, {
-      ...px(s, 40, 52),
-      size: 240,
-      turn: -0.08,
-      t,
-      at: 945,
-      end: 1400,
-    });
-  }
-  if (t < 1480) return;
-  const rise = easeBack(seg(t, 1620, 1850));
-  const foot = me.y + me.r;
-  place(g, me.x, foot, 1.5 * (1 - rise), 1, () =>
-    portrait(g, me, 0, -me.r, 1, 0, 1),
-  );
-  impact(g, s, me, t, 1850, { seed: 6, size: 0.6, color: GOLD });
-};
-
 const fishShape = () => {
   const path = new Path2D();
   path.moveTo(-190, 4);
@@ -580,65 +285,6 @@ const fishInk = (g) => {
   g.beginPath();
   g.arc(164, -18, 8, 0, TAU);
   g.fill();
-};
-
-const mackerel = (g, s, t) => {
-  page(g, s, t, { out: 1480, way: "right" }, () => {
-    panel(g, s, t, { q: DUO[0], at: 0, from: "left" }, (box, age) => {
-      fill(g, box, "#1e68a4");
-      art(g, s, box, "holy-mackerel", [0.26, 0.08, 0.64, 0.48], {
-        zoom: push(age, 1.4, 1.06),
-      });
-    });
-    const swing = easeIn(seg(t, 560, 760));
-    const after = seg(t, 760, 980);
-    victim(g, s, t, DUO[1], 220, {
-      back: PAPER,
-      over: (box) => {
-        if (t > 760) cracks(g, box.cx, box.cy, 260, 3, { width: 9 });
-      },
-    });
-    if (t > 540) {
-      const turn = mix(-2.3, 0.12, swing) - Math.sin(after * Math.PI) * 0.22;
-      const pivot = px(s, 34, 78);
-      if (swing > 0.1 && swing < 1)
-        many(6, (i) => {
-          g.beginPath();
-          g.arc(
-            pivot.x,
-            pivot.y,
-            s.width * (0.22 + i * 0.055),
-            turn - 1 + i * 0.05,
-            turn - 0.06,
-          );
-          g.strokeStyle = i % 2 ? PAPER : INK;
-          g.lineWidth = 15 - i * 1.6;
-          g.stroke();
-        });
-      place(g, pivot.x, pivot.y, turn - 0.36, s.width / 1000, () => {
-        g.translate(330, 0);
-        fishInk(g);
-      });
-    }
-    const at = px(s, 73, 44);
-    if (t > 760)
-      impact(g, s, at, t, 760, { seed: 11, size: 1.25, color: "#57b7e8" });
-    shards(g, at, seg(t, 770, 1250), 6, {
-      reach: 330,
-      count: 18,
-      color: "#57b7e8",
-      size: 14,
-    });
-    caption(g, s, s.words.capFish, { ...px(s, 25, 12), t, at: 190 });
-    sfx(g, s, s.words.slap, {
-      ...px(s, 60, 78),
-      size: 210,
-      turn: -0.11,
-      t,
-      at: 780,
-    });
-  });
-  hit(g, s, t, 1590, { seed: 7, color: "#57b7e8" });
 };
 
 const tile = (g, s, t, options, name, crop, look = {}) =>
@@ -2192,6 +1838,252 @@ const trash = (g, s, t) => {
   });
 };
 
+const dodge = (g, s, t) => {
+  const { me } = s;
+  const target = foeOf(s);
+  const dir = target.x < me.x ? -1 : 1;
+  const w = 210;
+  const h = 230;
+  const home = beside(s, me, w, h, dir > 0 ? "left" : "right");
+  const step = easeOut(seg(t, 320, 520)) * 92;
+  const side =
+    home.x - dir * 92 < w / 2 + 14 || home.x - dir * 92 > s.width - w / 2 - 14
+      ? dir
+      : -dir;
+  [2, 1, 0].forEach((i) => {
+    const ghost = gate(t, 330, 400, 620, 840);
+    if (i && ghost <= 0) return;
+    layer(g, i ? ghost * (0.6 - i * 0.2) : 1, () =>
+      tile(
+        g,
+        s,
+        t,
+        {
+          at: { x: home.x + side * step * (1 - i * 0.5), y: home.y },
+          w,
+          h,
+          shape: "slant",
+          turn: side * 0.1 * (step / 92) * (1 - i * 0.5),
+          end: 1280,
+        },
+        "feint",
+        [0.24, 0.05, 0.66, 0.5],
+        { tone: i ? "night" : "ink" },
+      ),
+    );
+  });
+  const r = 168;
+  const at = {
+    x: clamp(target.x, r / 2 + 16, s.width - r / 2 - 16),
+    y: clamp(target.y, r / 2 + 16, s.height - r / 2 - 16),
+  };
+  tile(
+    g,
+    s,
+    t,
+    { at, w: r, h: r, shape: "round", start: 200, end: 1280 },
+    "foe",
+    NEAR,
+    { tone: "grey", back: PAPER },
+  );
+  layer(g, 1 - seg(t, 1280, 1400), () =>
+    [1, -1].forEach((lean, i) => {
+      const line = [
+        [at.x - 84 * lean, at.y - 88],
+        [at.x + 84 * lean, at.y + 88],
+      ];
+      const k = seg(t, 560 + i * 130, 650 + i * 130);
+      stroke(g, line, k, "#7d070c", 31, 2 + i);
+      stroke(g, line, k, RED, 21, 4 + i);
+    }),
+  );
+  sfx(g, s, s.words.nope, {
+    x: at.x,
+    y: at.y + (at.y > 210 ? -112 : 112),
+    size: 96,
+    turn: -0.12,
+    color: PAPER,
+    edge: RED,
+    t,
+    at: 800,
+    end: 1280,
+  });
+};
+
+const pause = (g, s, t) => {
+  const { me } = s;
+  const frozen = t > 620;
+  const at = beside(s, me, 220, 220, "up");
+  const tick = frozen ? 0 : Math.sin(t / 22) * 0.09;
+  const wave = seg(t, 620, 1080);
+  if (wave > 0 && wave < 1)
+    [0, 0.22].forEach((lag) => {
+      const k = clamp(wave - lag);
+      if (k <= 0) return;
+      layer(g, 1 - wave, () => {
+        g.beginPath();
+        g.arc(at.x, at.y, 110 + 190 * easeOut(k), 0, TAU);
+        g.strokeStyle = lag ? PAPER : "#ff4c9a";
+        g.lineWidth = 13 * (1 - k);
+        g.stroke();
+      });
+    });
+  if (frozen)
+    [me, s.target].filter(Boolean).forEach((unit) =>
+      tile(
+        g,
+        { ...s, target: unit },
+        t,
+        {
+          at: unit,
+          w: unit.r * 2.7,
+          h: unit.r * 2.7,
+          shape: "round",
+          start: 640,
+          end: 1480,
+        },
+        "foe",
+        unit === me ? FACE : NEAR,
+        { tone: "grey", back: "#8f8e86" },
+      ),
+    );
+  tile(
+    g,
+    s,
+    t,
+    { at, w: 220, h: 220, shape: "round", turn: tick, end: 1480 },
+    "time-out-time-out-time-out",
+    [0.18, 0.18, 0.54, 0.4],
+    { back: PAPER, from: 1.5, to: 1.1 },
+  );
+  impactLines(g, at, t, 620, 130);
+  sfx(g, s, s.words.timeout, {
+    x: at.x,
+    y: at.y + (at.y > 170 ? -104 : 104),
+    size: 86,
+    turn: -0.07,
+    color: "#ff4c9a",
+    t,
+    at: 760,
+    end: 1480,
+  });
+};
+
+const swoon = (g, s, t) => {
+  const { me } = s;
+  const w = 180;
+  const h = 250;
+  const at = beside(s, me, w, h, me.x < s.width / 2 ? "right" : "left");
+  const away = at.x < me.x ? -1 : 1;
+  const end = at.x + away * (w / 2 + h);
+  const dir = end > 10 && end < s.width - 10 ? away : -away;
+  const base = { x: at.x + (dir * w) / 2, y: at.y + h / 2 };
+  const sway = Math.sin(seg(t, 300, 700) * 13) * 0.08;
+  const fall = easeIn(seg(t, 700, 930));
+  const bounce = Math.sin(seg(t, 930, 1060) * Math.PI) * 0.12;
+  g.save();
+  g.translate(base.x, base.y);
+  g.rotate(dir * (sway + fall * 1.5 - bounce));
+  g.translate(-base.x, -base.y);
+  tile(
+    g,
+    s,
+    t,
+    { at, w, h, shape: "strip", from: "top", end: 1500 },
+    "faint",
+    [0.3, 0.05, 0.56, 0.54],
+    { back: "#f07a12", from: 1.3, to: 1.04 },
+  );
+  g.restore();
+  const k = seg(t, 930, 1380);
+  const mid = base.x + (dir * h) / 2;
+  if (k > 0 && k < 1)
+    many(9, (i) =>
+      splat(
+        g,
+        mid + (i - 4) * (32 + 20 * k),
+        base.y - 46 * k * rnd(i),
+        30 * (1 - k),
+        i + beat(t),
+        i % 2 ? PAPER : "#b9ab90",
+      ),
+    );
+  sfx(g, s, s.words.thud, {
+    x: mid,
+    y: base.y - w - 14,
+    size: 100,
+    turn: -0.08,
+    t,
+    at: 945,
+    end: 1500,
+  });
+  impact(g, s, me, t, 1300, { seed: 6, size: 0.5, color: GOLD });
+};
+
+const mackerel = (g, s, t) => {
+  const { me } = s;
+  const target = foeOf(s);
+  const dir = target.x < me.x ? -1 : 1;
+  const blue = "#57b7e8";
+  tile(
+    g,
+    s,
+    t,
+    {
+      at: beside(s, me, 230, 200, dir > 0 ? "left" : "right"),
+      w: 230,
+      h: 200,
+      shape: "wedge",
+      from: dir > 0 ? "left" : "right",
+      end: 1380,
+    },
+    "holy-mackerel",
+    [0.28, 0.08, 0.6, 0.42],
+    { back: "#1e68a4", from: 1.5, to: 1.04 },
+  );
+  const show = seg(t, 300, 420);
+  const swing = easeIn(seg(t, 560, 740));
+  const after = seg(t, 740, 980);
+  const pivot = { x: target.x - dir * 205, y: target.y + 70 };
+  const turn =
+    mix(-1.75, -0.28, swing) +
+    Math.sin(seg(t, 420, 560) * Math.PI) * -0.18 -
+    Math.sin(after * Math.PI) * 0.2;
+  if (show > 0)
+    layer(g, show * (1 - seg(t, 1380, 1500)), () => {
+      g.translate(pivot.x, pivot.y);
+      g.scale(dir, 1);
+      if (swing > 0.08 && swing < 1)
+        many(4, (i) => {
+          g.beginPath();
+          g.arc(0, 0, 130 + i * 38, turn - 0.8, turn - 0.16);
+          g.strokeStyle = i % 2 ? PAPER : INK;
+          g.lineWidth = 10 - i * 1.6;
+          g.stroke();
+        });
+      g.rotate(turn);
+      g.scale(0.44, 0.44);
+      g.translate(312, 0);
+      fishInk(g);
+    });
+  impact(g, s, target, t, 740, { seed: 11, size: 0.72, color: blue });
+  shards(g, target, seg(t, 750, 1250), 6, {
+    reach: 190,
+    count: 14,
+    color: blue,
+    size: 10,
+  });
+  sfx(g, s, s.words.slap, {
+    x: target.x,
+    y: target.y + (target.y > 230 ? -150 : 150),
+    size: 100,
+    turn: -0.11,
+    t,
+    at: 770,
+    end: 1380,
+  });
+};
+
 const id = (key) => `deadpool/${key}`;
 
 export const deadpoolScenes = {
@@ -2221,11 +2113,7 @@ export const deadpoolScenes = {
   [id("chimichanga-break")]: { ms: 1600, draw: feast },
   [id("i-m-not-wearing-pants")]: { ms: 1540, draw: pants },
   [id("push-to-teleport")]: { ms: 1760, draw: button },
-  [id("time-out-time-out-time-out")]: {
-    ms: 1850,
-    uses: ["underrated-super-heroes"],
-    draw: pause,
-  },
+  [id("time-out-time-out-time-out")]: { ms: 1660, draw: pause },
   [id("passwords")]: { ms: 1540, draw: hacked },
   [id("they-have-an-amazing-buffet")]: {
     ms: 1460,
@@ -2237,6 +2125,6 @@ export const deadpoolScenes = {
   [id("eat-me")]: { ms: 1560, draw: cupcake },
   [id("sweeet")]: { ms: 1380, land: 1140, draw: sweet },
   [id("dumpster-divin-deadpool")]: { ms: 1560, hit: 1250, draw: trash },
-  [id("faint")]: { ms: 2300, hit: 1850, land: 2150, draw: swoon },
-  [id("holy-mackerel")]: { ms: 2100, draw: mackerel },
+  [id("faint")]: { ms: 1780, hit: 1320, draw: swoon },
+  [id("holy-mackerel")]: { ms: 1540, draw: mackerel },
 };

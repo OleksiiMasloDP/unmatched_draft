@@ -304,14 +304,6 @@ export const panel = (g, s, t, options, paint) => {
   g.restore();
 };
 
-export const wash = (g, s, alpha) => {
-  if (alpha <= 0) return;
-  layer(g, alpha, () => {
-    g.fillStyle = "rgba(8,6,6,0.8)";
-    g.fillRect(0, 0, s.width, s.height);
-  });
-};
-
 const letters = new Map();
 const lettering = (text, size, color, edge) => {
   const key = [text, size, color, edge].join("|");
@@ -427,52 +419,6 @@ export const sfx = (g, s, text, options) => {
       fit * mix(2.1, 1, easeOut(k)),
       () => g.drawImage(image, -image.width / 2, -image.height / 2),
     ),
-  );
-};
-
-export const caption = (g, s, text, options) => {
-  const {
-    x,
-    y,
-    t,
-    at,
-    end = 9e9,
-    size = 43,
-    color = GOLD,
-    turn = -0.02,
-  } = options;
-  if (!text || t < at || t > end) return;
-  const k = easeOut(seg(t, at, at + 110));
-  g.font = `${size}px ${HAND}, "Comic Sans MS", sans-serif`;
-  const line = text.toUpperCase();
-  const half = g.measureText(line).width / 2 + size * 0.42;
-  const px = clamp(x, half + 14, s.width - half - 14);
-  layer(g, k, () =>
-    place(g, px - (1 - k) * 60, y, turn, 1, () => {
-      const high = size * 0.66;
-      const points = [
-        { x: -half, y: -high },
-        { x: half + 5, y: -high - 4 },
-        { x: half, y: high },
-        { x: -half - 6, y: high + 3 },
-      ];
-      g.save();
-      g.translate(7, 8);
-      trace(g, points);
-      g.fillStyle = INK;
-      g.fill();
-      g.restore();
-      trace(g, points, 3, 5);
-      g.fillStyle = color;
-      g.fill();
-      g.strokeStyle = INK;
-      g.lineWidth = 5;
-      g.stroke();
-      g.fillStyle = INK;
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText(line, 0, 3);
-    }),
   );
 };
 
@@ -733,32 +679,6 @@ export const piece = (g, s, image, points, motion = {}) => {
     g.lineWidth = 5;
     g.stroke();
   });
-};
-
-export const page = (g, s, t, options, draw) => {
-  const { out = 1500, way = "up" } = options;
-  const k = easeIn(seg(t, out, out + 170));
-  wash(g, s, gate(t, 0, 110, out + 30, out + 190));
-  if (k >= 1) return;
-  g.save();
-  if (k > 0) {
-    const [dx, dy, turn] = {
-      up: [0.1, -1.15, -0.15],
-      left: [-1.15, 0.05, -0.12],
-      right: [1.15, -0.05, 0.12],
-      down: [0, 1.15, 0.2],
-      zoom: [0, 0, 0],
-    }[way];
-    g.translate(s.width * (0.5 + dx * k), s.height * (0.5 + dy * k));
-    g.rotate(turn * k);
-    if (way === "zoom") {
-      g.scale(1 + k * 1.6, 1 + k * 1.6);
-      g.globalAlpha *= 1 - k;
-    }
-    g.translate(-s.width / 2, -s.height / 2);
-  }
-  draw();
-  g.restore();
 };
 
 export const dash = (g, s, unit, from, to, t, start, end, options = {}) => {
