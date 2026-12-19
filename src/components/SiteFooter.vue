@@ -21,6 +21,19 @@
           >{{ l.label }}</router-link
         >
         <button type="button" @click="openFeedback()">{{ T.report }}</button>
+        <a
+          class="fc-discord"
+          :href="DISCORD_URL"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
+            />
+          </svg>
+          {{ T.discord }}
+        </a>
       </nav>
     </div>
     <p class="fc-stats">
@@ -36,6 +49,8 @@ import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { useFeedback } from "../composables/useFeedback";
 
+const DISCORD_URL = "https://discord.gg/rwT53CMdh";
+
 const { lang, characters, maps } = useDraftState();
 const { openFeedback } = useFeedback();
 
@@ -47,6 +62,7 @@ const T = computed(() =>
         heroes: "героїв",
         mapsWord: "мап",
         report: "Повідомити про баг",
+        discord: "Ми в Discord",
         disclaimer:
           "Неофіційний фанатський проєкт — не пов'язаний з Restoration Games і не схвалений нею. Unmatched і весь ігровий контент © Restoration Games, LLC та її ліцензіари. Усі права захищені.",
       }
@@ -54,6 +70,7 @@ const T = computed(() =>
         heroes: "heroes",
         mapsWord: "maps",
         report: "Report a bug",
+        discord: "Join our Discord",
         disclaimer:
           "Unofficial fan project — not affiliated with or endorsed by Restoration Games. Unmatched and all game content © Restoration Games, LLC and its licensors. All rights reserved.",
       },
@@ -156,7 +173,8 @@ const roster = computed(() => characters.value.filter((c) => c.image));
 .fc-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 10px 18px;
+  align-items: center;
 }
 .fc-nav a,
 .fc-nav button {
@@ -172,6 +190,25 @@ const roster = computed(() => characters.value.filter((c) => c.image));
 .fc-nav a:hover,
 .fc-nav button:hover {
   color: var(--text-white, #fff);
+}
+.fc-nav .fc-discord {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 16px;
+  font-weight: 700;
+  color: #fff;
+  background: #5865f2;
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+.fc-nav .fc-discord:hover {
+  background: #4752c4;
+}
+.fc-discord svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 .fc-stats {
   max-width: 1080px;
