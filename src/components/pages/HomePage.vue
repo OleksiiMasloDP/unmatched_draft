@@ -78,7 +78,7 @@
       </ul>
 
       <div v-if="muPool.length" class="home-draft" data-reveal>
-        <DraftPreview />
+        <DraftTour />
       </div>
     </section>
 
@@ -320,7 +320,7 @@ import {
 import { useDraftState } from "../../composables/useDraftState";
 import { banPresets } from "../../draftFormats.js";
 import RogueIcon from "../RogueIcon.vue";
-import DraftPreview from "../DraftPreview.vue";
+import DraftTour from "../DraftTour.vue";
 import SiteFooter from "../SiteFooter.vue";
 
 const { lang, characters, maps, getWinrate } = useDraftState();

@@ -39,12 +39,6 @@ export const draftIdeasDict = {
       hint: "Your win rate in every duel",
       verdict: "{name} is your strongest pick: {wr}% on average",
     },
-    tour: [
-      ["Whose turn it is", "The site leads you through bans and picks."],
-      ["Bans", "Heroes nobody can take any more."],
-      ["Win rate", "How good a hero is against the opponent's picks."],
-      ["Lineups", "Who has already been taken by both sides."],
-    ],
   },
   ua: {
     title: "Варіанти блоку драфту",
@@ -89,11 +83,5 @@ export const draftIdeasDict = {
       hint: "Ваш вінрейт у кожній дуелі",
       verdict: "{name} — ваш найсильніший пік: {wr}% у середньому",
     },
-    tour: [
-      ["Чий зараз хід", "Сайт веде вас через бани та піки."],
-      ["Бани", "Герої, яких уже ніхто не візьме."],
-      ["Вінрейт", "Наскільки герой хороший проти піків опонента."],
-      ["Склади", "Кого вже взяли обидві сторони."],
-    ],
   },
 };

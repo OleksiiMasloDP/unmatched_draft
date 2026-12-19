@@ -11,7 +11,7 @@
             <p>{{ L.names[item.key][1] }}</p>
           </div>
         </header>
-        <component :is="item.view" :L="L" />
+        <component :is="item.view" v-bind="item.key === 'tour' ? {} : { L }" />
         <router-link
           v-if="item.key !== 'tour'"
           :to="{ name: 'main' }"
@@ -27,13 +27,13 @@
 <script setup>
 import { computed } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
+import DraftTour from "../DraftTour.vue";
 import { draftIdeasDict } from "../draftIdeas/draftIdeasDict";
 import { useDraftExample } from "../draftIdeas/useDraftExample";
 import IdeaAnswer from "../draftIdeas/IdeaAnswer.vue";
 import IdeaResult from "../draftIdeas/IdeaResult.vue";
 import IdeaSteps from "../draftIdeas/IdeaSteps.vue";
 import IdeaTable from "../draftIdeas/IdeaTable.vue";
-import IdeaTour from "../draftIdeas/IdeaTour.vue";
 
 const { lang } = useDraftState();
 const { ready } = useDraftExample();
@@ -44,7 +44,7 @@ const ideas = [
   { key: "answer", view: IdeaAnswer },
   { key: "result", view: IdeaResult },
   { key: "table", view: IdeaTable },
-  { key: "tour", view: IdeaTour },
+  { key: "tour", view: DraftTour },
 ];
 </script>
 

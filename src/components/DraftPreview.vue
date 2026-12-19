@@ -8,9 +8,9 @@
       </div>
 
       <div class="dp-page">
-        <div class="dp-turn" :class="finished ? 'is-done' : 'is-' + side">
-          <i v-if="marks" class="dp-mark">1</i>
-          {{ turnText }}
+        <div class="dp-turn">
+          <i class="dp-mark">1</i>
+          {{ t("turnPlayerPick") }}
         </div>
 
         <div class="dp-cols">
@@ -22,54 +22,51 @@
           >
             <div class="dp-team-name">{{ team.title }}</div>
             <div class="dp-bans">
-              <i v-if="marks && team.side === 'player'" class="dp-mark">2</i>
+              <i v-if="team.side === 'player'" class="dp-mark is-out">2</i>
               <span v-for="hero in team.bans" :key="hero.id">
                 {{ hero.name }}
               </span>
             </div>
             <div v-for="n in 2" :key="n" class="dp-pick">
-              <i
-                v-if="marks && n === 1 && team.side === 'opponent'"
-                class="dp-mark"
-                >4</i
-              >
-              <Transition name="dp-drop">
-                <div
-                  v-if="team.picks[n - 1]"
-                  :key="team.picks[n - 1].id"
-                  class="dp-pick-in"
-                >
-                  <img :src="team.picks[n - 1].image" alt="" />
-                  <b>{{ team.picks[n - 1].name }}</b>
-                </div>
-              </Transition>
+              <i v-if="n === 1 && team.side === 'opponent'" class="dp-mark">
+                4
+              </i>
+              <template v-if="team.picks[n - 1]">
+                <img :src="team.picks[n - 1].image" alt="" />
+                <b>{{ team.picks[n - 1].name }}</b>
+              </template>
             </div>
           </div>
 
           <div class="dp-pool">
-            <div v-for="(card, i) in cards" :key="i" class="dp-cell">
-              <Transition name="dp-fade">
-                <div
-                  :key="card.id"
-                  class="dp-card"
-                  :class="[{ 'is-aim': card.id === aimId }, 'is-' + side]"
-                >
-                  <div class="dp-art">
-                    <img :src="card.image" alt="" />
-                    <i v-if="marks && i === 0" class="dp-mark is-near">3</i>
-                    <span class="dp-badge" :class="card.tone">
-                      {{ card.score }}%
-                    </span>
-                  </div>
-                  <b>{{ card.name }}</b>
-                  <div class="dp-lines">
-                    <span v-for="foe in card.foes" :key="foe.name">
-                      <em>vs {{ foe.name }}</em>
-                      <i :class="foe.tone">{{ foe.wr }}%</i>
-                    </span>
-                  </div>
-                </div>
-              </Transition>
+            <div
+              v-for="(card, i) in cards"
+              :key="card.hero.id"
+              class="dp-card"
+              :class="{ 'is-threat': card.threat }"
+            >
+              <div class="dp-art">
+                <img :src="card.hero.image" alt="" />
+                <span class="dp-badge" :class="getPercentClass(card.score)">
+                  {{ card.score }}%
+                </span>
+                <i v-if="i === 0" class="dp-mark is-near">3</i>
+                <span v-if="card.threat" class="dp-threat">
+                  <AppIcon name="hazard-sign" />
+                  <em>{{ t("ghostThreat") }}</em>
+                </span>
+              </div>
+              <b>{{ card.hero.name }}</b>
+              <div class="dp-lines">
+                <span v-if="card.threat" class="is-danger">
+                  <em>vs {{ mine.name }}</em>
+                  <i>{{ card.danger }}%</i>
+                </span>
+                <span v-for="rate in card.rates" :key="rate.name">
+                  <em>vs {{ rate.name }}</em>
+                  <i>{{ rate.wr }}%</i>
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -80,150 +77,77 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
+import AppIcon from "./AppIcon.vue";
 
-const props = defineProps({
-  still: { type: Boolean, default: false },
-  marks: { type: Boolean, default: false },
-});
-
-const ORDER = ["player", "opponent", "opponent", "player"];
+const MINE = "Doctor Strange";
+const FOES = ["Sun Wukong", "Luke Cage"];
+const BANS = 6;
 const VISIBLE = 6;
-const ROUND_TICKS = ORDER.length * 2 + 3;
-const TICK_MS = 1300;
+const THREAT_FROM = 53;
 
-const { lang, t, characters, getWinrate } = useDraftState();
+const { lang, t, characters, getWinrate, getPickPercent, getPercentClass } =
+  useDraftState();
 
 const dict = {
-  en: { cta: "Open the draft simulator", done: "Lineups are ready" },
-  ua: { cta: "Відкрити драфт-симулятор", done: "Склади готові" },
+  en: { cta: "Open the draft simulator" },
+  ua: { cta: "Відкрити драфт-симулятор" },
 };
 const L = computed(() => dict[lang.value] || dict.en);
 
-const tick = ref(0);
-const round = computed(() => Math.floor(tick.value / ROUND_TICKS));
-const step = computed(() => tick.value % ROUND_TICKS);
-const picksDone = computed(() =>
-  Math.min(ORDER.length, Math.floor(step.value / 2)),
-);
-const finished = computed(() => picksDone.value === ORDER.length);
-const side = computed(() => ORDER[picksDone.value] || "player");
+const heroes = computed(() => characters.value.filter((hero) => hero.image));
+const byName = (name) => heroes.value.find((hero) => hero.name === name);
 
-const roster = computed(() => {
-  const top = characters.value
-    .filter((hero) => hero.image)
+const mine = computed(() => byName(MINE));
+const foes = computed(() => FOES.map(byName).filter(Boolean));
+const picked = computed(() => [mine.value, ...foes.value].filter(Boolean));
+const bans = computed(() =>
+  heroes.value
+    .filter((hero) => !picked.value.includes(hero))
     .sort((a, b) => b.elo - a.elo)
-    .slice(0, 48);
-  if (top.length < 16) return [];
-  return Array.from(
-    { length: 16 },
-    (_, i) => top[(i * 5 + round.value * 7) % top.length],
-  ).filter((hero, i, list) => list.indexOf(hero) === i);
-});
-
-const bans = computed(() => roster.value.slice(0, 6));
-
-const script = computed(() => {
-  const rest = roster.value.slice(6);
-  const steps = [];
-  for (let i = 0; i <= ORDER.length; i += 1) {
-    const visible = rest.slice(0, VISIBLE);
-    const next = i < ORDER.length ? visible[(i * 2 + 1) % VISIBLE] : null;
-    steps.push({ visible, next });
-    if (next) {
-      const at = rest.indexOf(next);
-      const spare = rest.splice(VISIBLE, 1);
-      rest.splice(at, 1, ...spare);
-    }
-  }
-  return steps;
-});
-
-const picksOf = (who) =>
-  script.value
-    .slice(0, picksDone.value)
-    .filter((_, i) => ORDER[i] === who)
-    .map((item) => item.next)
-    .filter(Boolean);
+    .slice(0, BANS),
+);
 
 const teams = computed(() => [
   {
     side: "player",
     title: t("teamYou"),
     bans: bans.value.filter((_, i) => i % 2 === 0),
-    picks: picksOf("player"),
+    picks: mine.value ? [mine.value] : [],
   },
   {
     side: "opponent",
     title: t("teamOpponent"),
     bans: bans.value.filter((_, i) => i % 2 === 1),
-    picks: picksOf("opponent"),
+    picks: foes.value,
   },
 ]);
 
-const toneOf = (wr) => (wr >= 58 ? "is-win" : wr <= 42 ? "is-lose" : "is-even");
-
-const ratesAgainst = (hero, list) =>
-  list
-    .filter((foe) => foe.id !== hero.id)
-    .map((foe) => ({ name: foe.name, wr: getWinrate(hero.name, foe.name) }))
-    .filter((foe) => foe.wr !== null && foe.wr !== undefined)
-    .map((foe) => ({
-      name: foe.name,
-      wr: Math.round(foe.wr),
-      tone: toneOf(foe.wr),
-    }));
-
-const averageOf = (list) =>
-  list.length
-    ? Math.round(list.reduce((sum, foe) => sum + foe.wr, 0) / list.length)
-    : 50;
-
-const cards = computed(() => {
-  const foes = picksOf(side.value === "player" ? "opponent" : "player");
-  return script.value[picksDone.value].visible.map((hero) => {
-    const direct = ratesAgainst(hero, foes);
-    const score = averageOf(
-      direct.length ? direct : ratesAgainst(hero, characters.value),
-    );
-    return {
-      id: hero.id,
-      name: hero.name,
-      image: hero.image,
-      score,
-      tone: toneOf(score),
-      foes: direct,
-    };
-  });
-});
-
-const aimId = computed(() => {
-  const next = script.value[picksDone.value].next;
-  return next && step.value % 2 === 1 ? next.id : null;
-});
-
-const turnText = computed(() => {
-  if (finished.value) return L.value.done;
-  return side.value === "player" ? t("turnPlayerPick") : t("turnOpponentPick");
-});
-
-let timer = null;
-
-onMounted(() => {
-  if (
-    props.still ||
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  ) {
-    tick.value = 5;
-    return;
-  }
-  timer = setInterval(() => {
-    if (!document.hidden) tick.value += 1;
-  }, TICK_MS);
-});
-
-onBeforeUnmount(() => clearInterval(timer));
+const cards = computed(() =>
+  heroes.value
+    .filter(
+      (hero) => !picked.value.includes(hero) && !bans.value.includes(hero),
+    )
+    .map((hero) => ({ hero, score: getPickPercent(hero, foes.value) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, VISIBLE)
+    .map(({ hero, score }) => {
+      const danger = mine.value ? getWinrate(hero.name, mine.value.name) : null;
+      return {
+        hero,
+        score,
+        danger,
+        threat: danger !== null && danger >= THREAT_FROM,
+        rates: foes.value
+          .map((foe) => ({
+            name: foe.name,
+            wr: getWinrate(hero.name, foe.name),
+          }))
+          .filter((rate) => rate.wr !== null),
+      };
+    }),
+);
 </script>
 
 <style scoped>
@@ -321,16 +245,7 @@ onBeforeUnmount(() => clearInterval(timer));
   text-transform: uppercase;
   white-space: nowrap;
   border-radius: 10px;
-  transition: background 0.4s ease;
-}
-.dp-turn.is-player {
   background: var(--blue);
-}
-.dp-turn.is-opponent {
-  background: var(--red);
-}
-.dp-turn.is-done {
-  background: #0f9f6e;
 }
 .dp-mark {
   position: absolute;
@@ -352,7 +267,11 @@ onBeforeUnmount(() => clearInterval(timer));
 }
 .dp-mark.is-near {
   right: auto;
-  left: 60px;
+  left: 58px;
+}
+.dp-mark.is-out {
+  top: -10px;
+  right: -10px;
 }
 .dp-cols {
   display: grid;
@@ -413,18 +332,14 @@ onBeforeUnmount(() => clearInterval(timer));
   border: 1.5px dashed rgba(var(--team-rgb), 0.45);
   border-radius: 12px;
 }
-.dp-pick-in,
-.dp-pick-in img {
-  position: absolute;
-  inset: 0;
+.dp-pick img {
+  display: block;
   width: 100%;
   height: 100%;
-}
-.dp-pick-in img {
   object-fit: cover;
   object-position: top;
 }
-.dp-pick-in b {
+.dp-pick b {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -445,32 +360,16 @@ onBeforeUnmount(() => clearInterval(timer));
   gap: 12px;
   align-content: start;
 }
-.dp-cell {
-  display: grid;
-  min-width: 0;
-}
 .dp-card {
-  grid-area: 1 / 1;
   min-width: 0;
   overflow: hidden;
   background: #080c16;
   border: 1.5px solid rgba(255, 255, 255, 0.13);
   border-radius: 12px;
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
 }
-.dp-card.is-aim {
-  transform: translateY(-4px);
-}
-.dp-card.is-aim.is-player {
-  border-color: var(--blue);
-  box-shadow: 0 0 22px rgba(var(--color-player-rgb, 79, 124, 255), 0.6);
-}
-.dp-card.is-aim.is-opponent {
-  border-color: var(--red);
-  box-shadow: 0 0 22px rgba(var(--color-opponent-rgb, 255, 79, 109), 0.6);
+.dp-card.is-threat {
+  border-color: rgba(var(--color-opponent-rgb, 255, 79, 109), 0.65);
+  box-shadow: 0 0 12px rgba(var(--color-opponent-rgb, 255, 79, 109), 0.25);
 }
 .dp-art {
   position: relative;
@@ -478,7 +377,7 @@ onBeforeUnmount(() => clearInterval(timer));
 .dp-art img {
   display: block;
   width: 100%;
-  height: 124px;
+  height: 112px;
   object-fit: cover;
   object-position: top;
 }
@@ -493,14 +392,30 @@ onBeforeUnmount(() => clearInterval(timer));
   border: 1px solid currentColor;
   border-radius: 7px;
 }
-.is-win {
+.dp-badge.green {
   color: #3ddc84;
 }
-.is-even {
+.dp-badge.yellow {
   color: #facc15;
 }
-.is-lose {
+.dp-badge.red {
   color: #ff6b6b;
+}
+.dp-threat {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: #ef4444;
+  border-radius: 6px;
+}
+.dp-threat em {
+  font-style: normal;
 }
 .dp-card > b {
   display: block;
@@ -515,7 +430,7 @@ onBeforeUnmount(() => clearInterval(timer));
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   align-content: start;
-  height: 42px;
+  height: 62px;
   padding: 0 9px;
 }
 .dp-lines span {
@@ -523,6 +438,9 @@ onBeforeUnmount(() => clearInterval(timer));
   gap: 6px;
   justify-content: space-between;
   font-size: 0.68rem;
+}
+.dp-lines .is-danger i {
+  color: #ff6b6b;
 }
 .dp-lines em {
   min-width: 0;
@@ -563,29 +481,9 @@ onBeforeUnmount(() => clearInterval(timer));
   outline-offset: 3px;
 }
 
-.dp-drop-enter-active {
-  transition:
-    transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2),
-    opacity 0.3s ease;
-}
-.dp-drop-enter-from {
-  opacity: 0;
-  transform: scale(1.25);
-}
-.dp-drop-leave-active,
-.dp-fade-enter-active,
-.dp-fade-leave-active {
-  transition: opacity 0.4s ease;
-}
-.dp-drop-leave-to,
-.dp-fade-enter-from,
-.dp-fade-leave-to {
-  opacity: 0;
-}
-
 @media (max-width: 720px) {
   .dp-window {
-    height: 440px;
+    height: 470px;
   }
   .dp-page {
     padding: 10px;
@@ -610,7 +508,7 @@ onBeforeUnmount(() => clearInterval(timer));
   .dp-pick {
     height: 84px;
   }
-  .dp-pick-in b {
+  .dp-pick b {
     font-size: 0.6rem;
   }
   .dp-pool {
@@ -626,12 +524,29 @@ onBeforeUnmount(() => clearInterval(timer));
     padding: 1px 5px;
     font-size: 0.62rem;
   }
+  .dp-threat {
+    top: 4px;
+    right: 4px;
+    padding: 2px 4px;
+  }
+  .dp-threat em {
+    display: none;
+  }
+  .dp-mark {
+    width: 22px;
+    height: 22px;
+    font-size: 0.74rem;
+  }
+  .dp-mark.is-near {
+    top: 30px;
+    left: 4px;
+  }
   .dp-card > b {
     padding: 5px 6px 2px;
     font-size: 0.68rem;
   }
   .dp-lines {
-    height: 34px;
+    height: 50px;
     padding: 0 6px;
   }
   .dp-lines span {
@@ -641,7 +556,6 @@ onBeforeUnmount(() => clearInterval(timer));
 
 @media (prefers-reduced-motion: reduce) {
   .dp-window,
-  .dp-card,
   .dp-cta {
     transition: none;
   }
