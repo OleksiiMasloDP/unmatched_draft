@@ -717,6 +717,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   stroke-dasharray: 7 5;
 }
 
+.map-editor-pin-spot.on circle {
+  r: 36px;
+  fill: transparent;
+  stroke: none;
+}
+
+.map-editor-pin-spot.on text {
+  display: none;
+}
+
 .map-editor-pin-spot:hover circle {
   stroke: #ff7a1a;
 }
