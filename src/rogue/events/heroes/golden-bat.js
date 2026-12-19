@@ -35,17 +35,17 @@ export const golden_batEvents = [
         ],
       },
       {
-        icon: "bread",
+        icon: "hourglass",
         label: both(
-          "Rest by the great hearth",
-          "Відпочити біля великого вогнища",
+          "Wait until the great hearth burns down",
+          "Дочекатися, поки велике вогнище догорить",
         ),
         outcomes: [
           out(
             3,
-            "The fire never seems to burn down. You sleep deeper than you have in weeks.",
-            "Вогонь, здається, ніколи не згасає. Ти спиш міцніше, ніж за всі останні тижні.",
-            { health: 6 },
+            "It never does. By morning its heat has become yours.",
+            "Воно не догоряє. До ранку його жар стає твоїм.",
+            { maxHp: 3 },
           ),
           out(
             2,
@@ -132,9 +132,9 @@ export const golden_batEvents = [
         outcomes: [
           out(
             3,
-            "The skull face cannot smile, but the voice does. You are told to keep fighting, and a little warmth stays with you.",
-            "Обличчя-череп не вміє усміхатися, але голос усміхається. Тобі кажуть боротися далі, і з тобою лишається трохи тепла.",
-            { health: 5 },
+            "The skull face cannot smile, but the voice does. Someone will be watching over your next fight.",
+            "Обличчя-череп не вміє всміхатися, зате голос уміє. Хтось наглядатиме за твоїм наступним боєм.",
+            { foe: -1 },
           ),
           out(
             2,
@@ -201,8 +201,8 @@ export const golden_batEvents = [
         remove: true,
         gold: 0,
         text: both(
-          "You lay an old habit on the steps. The mist takes it, and you walk away lighter.",
-          "Ти кладеш стару звичку на сходи. Туман забирає її, і ти йдеш легше.",
+          "You lay an old move on the steps. The mist takes it, and you walk away lighter.",
+          "Ти лишаєш на сходах старий прийом. Туман забирає його, і ти йдеш легше.",
         ),
       },
     ],

@@ -14,8 +14,8 @@ export const jekyll_hydeEvents = [
     ),
     choices: [
       {
-        icon: "firstAidKit",
-        label: both("Let him treat you", "Дозволити себе полікувати"),
+        icon: "uncertainty",
+        label: both("Lie down on his table", "Лягти на його стіл"),
         outcomes: [
           out(
             3,
@@ -25,9 +25,9 @@ export const jekyll_hydeEvents = [
           ),
           out(
             2,
-            "He is distracted halfway through and rushes the stitches, but they hold.",
-            "Посеред роботи він відволікається й поспіхом накладає шви, але вони тримаються.",
-            { health: 3 },
+            "He gets distracted halfway through and connects something the wrong way. Oddly enough, it works.",
+            "На середині він відволікається й з'єднує щось не так. Дивно, але це працює.",
+            { card: "own" },
           ),
         ],
       },
@@ -43,8 +43,8 @@ export const jekyll_hydeEvents = [
           ),
           out(
             2,
-            "The later pages grow frantic and hard to read. You put them down and rethink one of your own habits.",
-            "Останні сторінки стають гарячковими й нерозбірливими. Ти відкладаєш їх і переосмислюєш одну з власних звичок.",
+            "The later pages grow frantic and hard to read. You put them down and rethink one of your own moves.",
+            "Останні сторінки стають гарячковими й нерозбірливими. Ти відкладаєш їх і переосмислюєш один із власних прийомів.",
             { card: "own" },
           ),
         ],
@@ -111,7 +111,7 @@ export const jekyll_hydeEvents = [
             3,
             "The glass shatters and the voice falls silent. You feel more like yourself than ever.",
             "Скло розлітається, і голос замовкає. Ти почуваєшся собою як ніколи.",
-            { health: 5 },
+            { maxHp: 2 },
           ),
           out(
             2,
@@ -130,8 +130,8 @@ export const jekyll_hydeEvents = [
         remove: true,
         gold: 0,
         text: both(
-          "Your reflection takes one of your bad habits and keeps it. It does not seem to mind.",
-          "Твоє відображення забирає одну з твоїх поганих звичок і залишає собі. Схоже, воно не проти.",
+          "Your reflection keeps one of your moves for itself. It seems quite pleased.",
+          "Відображення лишає один із твоїх прийомів собі. Схоже, воно цілком задоволене.",
         ),
       },
     ],
@@ -162,12 +162,12 @@ export const jekyll_hydeEvents = [
             2,
             "He laughs the whole time he is beating you. Then he simply vanishes into the fog.",
             "Він сміється весь час, поки тебе б'є. А потім просто зникає в тумані.",
-            { health: -6 },
+            { health: -4 },
           ),
         ],
       },
       {
-        icon: "firstAidKit",
+        icon: "shakingHands",
         label: both("Help the passerby", "Допомогти перехожому"),
         outcomes: [
           out(

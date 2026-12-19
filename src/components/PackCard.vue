@@ -45,7 +45,7 @@
           {{ card.value }}
         </span>
         <span v-if="card.boost !== null" class="pack-card-boost">
-          {{ t("packBoost") }} {{ card.boost }}
+          {{ t("packBoost") }} {{ card.boostDie ? "🎲" : card.boost }}
         </span>
       </div>
 

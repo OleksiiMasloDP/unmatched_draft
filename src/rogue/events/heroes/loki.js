@@ -27,7 +27,7 @@ export const lokiEvents = [
             2,
             "You lose, of course. The price is paid in blood.",
             "Звісно, ти програєш. Ціна сплачується кров'ю.",
-            { health: -7 },
+            { maxHp: -2 },
           ),
         ],
       },
@@ -57,7 +57,7 @@ export const lokiEvents = [
             3,
             "His tale of a burning world gives you hope that yours will last.",
             "Його оповідь про палаючий світ дає тобі надію, що твій устоїть.",
-            { health: 6 },
+            { first: "p1" },
           ),
           out(
             2,
@@ -98,8 +98,8 @@ export const lokiEvents = [
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Save the people inside", "Рятувати тих, хто всередині"),
+        icon: "torch",
+        label: both("Go into the smoke", "Увійти в дим"),
         outcomes: [
           out(
             3,
@@ -107,7 +107,7 @@ export const lokiEvents = [
             "Вдячний воїн присягає йти за тобою.",
             { card: "ally" },
           ),
-          out(2, "The smoke takes its toll.", "Дим бере своє.", { health: -6 }),
+          out(2, "The smoke takes its toll.", "Дим бере своє.", { health: -4 }),
         ],
       },
       {
@@ -127,7 +127,7 @@ export const lokiEvents = [
             2,
             "He pushes you off the roof, laughing.",
             "Він зі сміхом зіштовхує тебе з даху.",
-            { health: -8 },
+            { health: -6 },
           ),
         ],
       },
@@ -159,7 +159,7 @@ export const lokiEvents = [
             2,
             "It leads you in circles until you collapse.",
             "Вона водить тебе колами, доки ти не падаєш.",
-            { health: -6 },
+            { first: "p2" },
           ),
         ],
       },
@@ -182,14 +182,17 @@ export const lokiEvents = [
         ],
       },
       {
-        icon: "heartPlus",
-        label: both("Rest in its light", "Відпочити в її світлі"),
+        icon: "sun",
+        label: both(
+          "Walk in its light until morning",
+          "Іти в його світлі до ранку",
+        ),
         outcomes: [
           out(
             3,
             "The halo warms you like a summer sun.",
             "Німб гріє тебе, як літнє сонце.",
-            { health: 8 },
+            { maxHp: 3 },
           ),
           out(
             2,

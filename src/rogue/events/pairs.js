@@ -69,14 +69,17 @@ export const pairEvents = [
         ],
       ),
       choice(
-        "bread",
-        ["Talk over hot dogs", "Поговорити за хот-догами"],
+        "uncertainty",
+        [
+          "Ask who is talking, him or the suit",
+          "Спитати, хто говорить: він чи костюм",
+        ],
         [
           [
             1,
-            "Just two old friends on a rooftop. Good for the soul.",
-            "Просто двоє старих друзів на даху. Добре для душі.",
-            { health: 6 },
+            "Both, it turns out. And both have heard about the one who is waiting for you.",
+            "Виявляється, обидва. І обидва чули про того, хто на тебе чекає.",
+            { foe: -1 },
           ],
         ],
       ),
@@ -162,8 +165,8 @@ export const pairEvents = [
         [
           [
             3,
-            "He sighs, then nods. Old habits are useful sometimes.",
-            "Він зітхає, а потім киває. Старі звички іноді корисні.",
+            "He sighs, then nods. Old tricks are useful sometimes.",
+            "Він зітхає, а потім киває. Старі прийоми іноді корисні.",
             { card: "ally" },
           ],
           [
@@ -182,7 +185,7 @@ export const pairEvents = [
             2,
             "Simple work. You both need it more than you admit.",
             "Проста робота. Вам обом вона потрібна більше, ніж ви визнаєте.",
-            { health: 6 },
+            { maxHp: 3 },
           ],
           [
             2,
@@ -380,13 +383,13 @@ export const pairEvents = [
       ),
       choice(
         "candleFlame",
-        ["Share tea and stories", "Чай і розповіді"],
+        ["Talk about the wars until dawn", "Говорити про війни до світанку"],
         [
           [
             1,
             "Two generals, centuries apart, talk until dawn.",
             "Двоє полководців, розділених століттями, говорять до світанку.",
-            { health: 5, card: "own" },
+            { card: "own" },
           ],
         ],
       ),
@@ -448,7 +451,7 @@ export const pairEvents = [
             1,
             "It is terrible. Somehow, you feel better.",
             "Це жахливо. Чомусь тобі стає краще.",
-            { health: 5 },
+            { first: "p1" },
           ],
         ],
       ),
@@ -485,14 +488,14 @@ export const pairEvents = [
         ],
       ),
       choice(
-        "bread",
-        ["Share a drink for old times", "Випити за давнину"],
+        "hourglass",
+        ["Remember the old times", "Згадати старі часи"],
         [
           [
             3,
-            "You drink to old days, old crimes and one blonde you both lost.",
-            "Ви п'єте за старі часи, старі злочини й одну білявку, яку ви обидва втратили.",
-            { health: 4, card: "ally" },
+            "You drink to old days, old crimes and one blonde you both lost. He lets an old trick slip.",
+            "Ви п'єте за старі часи, старі злочини й одну білявку, яку обидва втратили. Він пробовкується про давній трюк.",
+            { card: "ally" },
           ],
           [
             1,
@@ -634,7 +637,7 @@ export const pairEvents = [
             1,
             "Hmm. You manage more than one word. She notices.",
             "Хм. Тобі вдається сказати більше одного слова. Вона помічає.",
-            { health: 7 },
+            { first: "p1" },
           ],
         ],
       ),
@@ -690,7 +693,7 @@ export const pairEvents = [
       ),
       choice(
         "campfire",
-        ["Sleep by his fire", "Поспати біля його вогню"],
+        ["Let him keep watch tonight", "Довірити йому нічну варту"],
         [
           [
             1,
@@ -795,14 +798,17 @@ export const pairEvents = [
         ],
       ),
       choice(
-        "bread",
-        ["Share the pancakes", "Поділити млинці"],
+        "cardPlay",
+        [
+          "Tell her the worst joke you know",
+          "Розповісти їй найгірший жарт, який знаєш",
+        ],
         [
           [
             1,
-            "Pancakes and bad jokes. Best medicine there is.",
-            "Млинці й погані жарти. Найкращі ліки.",
-            { health: 7 },
+            "She laughs so hard that the lamps flare up. The warmth stays with you for a long time.",
+            "Вона так сміється, що спалахують лампи. Це тепло лишається з тобою надовго.",
+            { maxHp: 3 },
           ],
         ],
       ),
@@ -873,7 +879,7 @@ export const pairEvents = [
             1,
             "He teaches you to stretch. Your back thanks him.",
             "Він вчить тебе розтяжки. Твоя спина вдячна.",
-            { health: 5 },
+            { maxHp: 3 },
           ],
         ],
       ),
@@ -1312,14 +1318,14 @@ export const pairEvents = [
         ],
       ),
       choice(
-        "bread",
-        ["Order pizza for the family", "Замовити піцу для родини"],
+        "swordman",
+        ["Make them train together", "Змусити їх тренуватися разом"],
         [
           [
             1,
-            "Pizza ends every argument. Even this one.",
-            "Піца завершує будь-яку суперечку. Навіть цю.",
-            { health: 7 },
+            "An hour later they are angry at you instead of each other. The family is whole again.",
+            "За годину вони зляться вже на тебе, а не один на одного. Родина знову разом.",
+            { first: "p1" },
           ],
         ],
       ),

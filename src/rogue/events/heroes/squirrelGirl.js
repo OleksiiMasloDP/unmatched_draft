@@ -14,14 +14,14 @@ export const squirrelGirlEvents = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Eat a handful yourself", "З'їсти жменю самому"),
+        icon: "robberHand",
+        label: both("Reach deep into the pile", "Засунути руку глибоко в купу"),
         outcomes: [
           out(
             3,
-            "Crunchy, salty and surprisingly filling.",
-            "Хрусткі, солоні й напрочуд ситні.",
-            { health: 7 },
+            "There is a hoard of coins under the nuts. The squirrels pretend they knew nothing about it.",
+            "Під горіхами схованка з монетами. Білки вдають, що нічого про неї не знали.",
+            { gold: 35 },
           ),
           out(
             2,
@@ -96,7 +96,7 @@ export const squirrelGirlEvents = [
             2,
             "Half the notes are recipes for acorn pie. Still useful.",
             "Половина записок — рецепти пирога з жолудів. Але й це згодиться.",
-            { health: 8 },
+            { foe: -1 },
           ),
         ],
       },
@@ -176,7 +176,7 @@ export const squirrelGirlEvents = [
             3,
             "The squirrel shows you a hidden path and a spring of fresh water.",
             "Білка показує тобі приховану стежку й джерело свіжої води.",
-            { health: 8 },
+            { first: "p1" },
           ),
           out(
             2,

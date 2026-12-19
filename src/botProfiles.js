@@ -177,7 +177,7 @@ export const botProfiles = {
     boostHand: 3,
   },
   elektra: {
-    style: BOT_STYLES.PRESSURE,
+    style: BOT_STYLES.PASS,
     keep: ["cloaked-in-shadow", "sai"],
     boostHand: 3,
   },
@@ -192,9 +192,11 @@ export const botProfiles = {
     boostHand: 3,
   },
   daredevil: {
-    style: BOT_STYLES.PRESSURE,
+    style: BOT_STYLES.PASS,
     keep: ["devil-of-hell-s-kitchen", "man-without-fear"],
     boostHand: 2,
+    retreat: true,
+    deckRun: true,
   },
   "yennefer-triss": {
     style: BOT_STYLES.NEUTRAL,
@@ -205,6 +207,20 @@ export const botProfiles = {
   eredin: {
     style: BOT_STYLES.PRESSURE,
     keep: ["brutal-strike", "backhand", "foul-purpose"],
+    boostHand: 3,
+  },
+  "t-rex": {
+    style: BOT_STYLES.PRESSURE,
+    keep: [
+      "when-dinosaurs-ruled-the-earth",
+      "commanding-impact",
+      "closer-than-she-appears",
+    ],
+    boostHand: 3,
+  },
+  krang: {
+    style: BOT_STYLES.PRESSURE,
+    keep: ["iq-of-968", "molecular-amplification-unit", "minimizer"],
     boostHand: 3,
   },
   "rosie-the-riveter": {
@@ -413,7 +429,7 @@ export const botProfiles = {
   "doctor-strange": { style: BOT_STYLES.PASS },
   "dr-jill-trent": { style: BOT_STYLES.PASS },
   "black-panther": {
-    style: BOT_STYLES.PASS,
+    style: BOT_STYLES.PRESSURE,
     aggro: 0.8,
     kidFear: 2,
     safeMove: 1,

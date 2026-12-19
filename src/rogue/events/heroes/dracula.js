@@ -45,7 +45,7 @@ export const draculaEvents = [
             2,
             "Seven years of bad luck arrive in about seven seconds.",
             "Сім років нещастя приходять приблизно за сім секунд.",
-            { health: -4 },
+            { foe: 1 },
           ),
         ],
       },
@@ -55,9 +55,9 @@ export const draculaEvents = [
         outcomes: [
           out(
             3,
-            "He pours something dark into a very old glass. You wake up refreshed and slightly suspicious.",
-            "Він наливає щось темне в дуже старий келих. Прокидаєшся бадьорим і трохи підозріливим.",
-            { health: 5 },
+            "He pours something dark into a very old glass. You wake up stronger, but something of yours stayed in that glass.",
+            "Він наливає щось темне в дуже старий келих. Ти прокидаєшся сильнішим, але щось твоє лишилося в тому келиху.",
+            { lose: true, maxHp: 4 },
           ),
           out(
             1,
@@ -82,14 +82,14 @@ export const draculaEvents = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Eat and drink", "Їсти й пити"),
+        icon: "candleFlame",
+        label: both("Sit down at the table", "Сісти за стіл"),
         outcomes: [
           out(
             3,
-            "The food is wonderful and the company is disturbingly charming. You leave warm and well rested.",
-            "Їжа чудова, а товариство тривожно чарівне. Ти йдеш ситим і відпочилим.",
-            { health: 6 },
+            "The company is disturbingly charming. You leave at dawn, paler and harder to kill.",
+            "Товариство тривожно чарівне. На світанку ти йдеш блідішим, і вбити тебе тепер важче.",
+            { maxHp: 3 },
           ),
           out(
             1,
@@ -129,9 +129,9 @@ export const draculaEvents = [
           ),
           out(
             2,
-            "The figure is offended. The night gets a great deal longer.",
-            "Постать ображена. Ніч стає значно довшою.",
-            { health: -3 },
+            "The figure is offended. By midnight everyone on your road has heard about it.",
+            "Постать ображається. До півночі про це знає кожен на твоєму шляху.",
+            { foe: 1 },
           ),
         ],
       },

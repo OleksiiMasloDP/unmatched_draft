@@ -1,8 +1,9 @@
 import { computed, reactive, watch } from "vue";
 import { RELAY_URL } from "../relayConfig.js";
 import { useOnline } from "../composables/useOnline";
-import { needAccount, user } from "../cloud/useAuth";
+import { authReady, needAccount, user } from "../cloud/useAuth";
 import { profile } from "../profile/profileStore";
+import { onPlayed } from "../profile/matchStats";
 import {
   closeMine,
   mine,
@@ -13,6 +14,21 @@ import {
 
 const VISITOR_KEY = "unmatchedVisitorId";
 const CHALLENGE_TTL = 60000;
+const PING_MS = 25000;
+const PONG_WAIT = 8000;
+const AUTH_WAIT = 5000;
+const FOE_WAIT = 3000;
+const TICK_MS = 15000;
+const TIME_SEND = 120;
+const HIDDEN_KEY = "unmatchedStatsHidden";
+const PAGE_OF = {
+  main: "draft",
+  hero: "heroes",
+  "map-list": "maps",
+  "map-detail": "maps",
+  "format-new": "formats",
+  "format-edit": "formats",
+};
 
 const online = useOnline();
 const { net } = online;
@@ -25,6 +41,7 @@ export const presence = reactive({
   incoming: [],
   outgoing: null,
   notice: "",
+  statsHidden: null,
 });
 
 const visitorId = () => {
@@ -70,6 +87,7 @@ let socket = null;
 let retry = 0;
 let retryTimer = null;
 let pingTimer = null;
+let pongTimer = null;
 let started = false;
 let router = null;
 
@@ -87,6 +105,42 @@ const hello = () =>
     status: myStatus.value,
     kind: myKind(),
   });
+
+const sendPage = () => {
+  const name = router && String(router.currentRoute.value.name || "");
+  if (name) send({ t: "page", page: PAGE_OF[name] || name });
+};
+
+let seconds = 0;
+let tickAt = Date.now();
+let wasVisible = false;
+
+const tick = (flush) => {
+  const now = Date.now();
+  const passed = now - tickAt;
+  if (wasVisible && passed < TICK_MS * 2) seconds += passed / 1000;
+  tickAt = now;
+  wasVisible = document.visibilityState !== "hidden";
+  if (!socket || socket.readyState !== 1) return;
+  if (seconds < (flush ? 1 : TIME_SEND)) return;
+  send({ t: "time", s: Math.round(seconds) });
+  seconds = 0;
+};
+
+export const statsHiddenPref = () => {
+  try {
+    return localStorage.getItem(HIDDEN_KEY) !== "0";
+  } catch {
+    return true;
+  }
+};
+
+export const hideFromStats = (on) => {
+  try {
+    localStorage.setItem(HIDDEN_KEY, on ? "1" : "0");
+  } catch {}
+  send({ t: "hide-me", on, visitor: visitorId() });
+};
 
 const pendingJoins = new Map();
 
@@ -131,6 +185,7 @@ const finishOutgoing = (cancelRoom) => {
 
 const handle = (data) => {
   if (data.t === "online") {
+    const before = presence.list;
     presence.list = Array.isArray(data.list) ? data.list : [];
     setTables(data.tables);
     const ids = new Set(presence.list.map((item) => item.id));
@@ -138,6 +193,12 @@ const handle = (data) => {
     presence.incoming = presence.incoming.filter((item) =>
       ids.has(item.from.id),
     );
+    if (
+      presence.offlineLoaded &&
+      before.some((item) => item.account && !ids.has(item.id))
+    ) {
+      loadOffline();
+    }
   } else if (data.t === "offline") {
     const ids = new Set(presence.list.map((item) => item.id));
     presence.offline = (Array.isArray(data.list) ? data.list : []).filter(
@@ -171,12 +232,45 @@ const handle = (data) => {
         ? { ok: true, code: data.code }
         : { ok: false, reason: data.reason || "closed" },
     );
+  } else if (data.t === "hidden") {
+    presence.statsHidden = Boolean(data.on);
   } else if (data.t === "challenge-fail") {
     if (presence.outgoing && presence.outgoing.to.id === data.to) {
       flash("busy");
       finishOutgoing(true);
     }
   }
+};
+
+const lost = () => {
+  const ws = socket;
+  socket = null;
+  presence.ready = false;
+  presence.list = [];
+  setTables([]);
+  clearInterval(pingTimer);
+  clearTimeout(pongTimer);
+  pongTimer = null;
+  return ws;
+};
+
+const reconnect = () => {
+  const ws = lost();
+  if (ws) ws.close();
+  retry = 0;
+  connect();
+};
+
+const ping = () => {
+  if (!socket || socket.readyState !== 1) return;
+  send({ t: "ping" });
+  if (!pongTimer) pongTimer = setTimeout(reconnect, PONG_WAIT);
+};
+
+const wake = () => {
+  if (document.visibilityState === "hidden") return;
+  if (!socket) reconnect();
+  else ping();
 };
 
 const connect = () => {
@@ -190,15 +284,20 @@ const connect = () => {
   }
   socket = ws;
   ws.onopen = () => {
+    if (socket !== ws) return;
     retry = 0;
     presence.ready = true;
     hello();
+    sendPage();
     if (tableRecord()) publishTable(tableRecord());
     if (presence.offlineLoaded) send({ t: "offline" });
     clearInterval(pingTimer);
-    pingTimer = setInterval(() => send({ t: "ping" }), 25000);
+    pingTimer = setInterval(ping, PING_MS);
   };
   ws.onmessage = (event) => {
+    if (socket !== ws) return;
+    clearTimeout(pongTimer);
+    pongTimer = null;
     try {
       handle(JSON.parse(event.data));
     } catch {
@@ -207,11 +306,7 @@ const connect = () => {
   };
   ws.onclose = () => {
     if (socket !== ws) return;
-    socket = null;
-    presence.ready = false;
-    presence.list = [];
-    setTables([]);
-    clearInterval(pingTimer);
+    lost();
     retry += 1;
     retryTimer = setTimeout(connect, Math.min(60000, 3000 * 2 ** retry));
   };
@@ -280,11 +375,40 @@ export function declineChallenge(item) {
   send({ t: "answer", to: item.from.id, ok: false });
 }
 
+const whenAuthKnown = () =>
+  new Promise((resolve) => {
+    if (authReady.value) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(done, AUTH_WAIT);
+    const stop = watch(authReady, (ready) => ready && done());
+    function done() {
+      clearTimeout(timer);
+      stop();
+      resolve();
+    }
+  });
+
 export function startPresence(appRouter) {
   if (started) return;
   started = true;
   router = appRouter || null;
-  connect();
+  whenAuthKnown().then(() => {
+    connect();
+    tick();
+    setInterval(() => tick(false), TICK_MS);
+    document.addEventListener("visibilitychange", () => tick(true));
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    window.addEventListener("pageshow", (event) => event.persisted && wake());
+    window.addEventListener("pagehide", () => {
+      clearTimeout(retryTimer);
+      tick(true);
+      const ws = lost();
+      if (ws) ws.close();
+    });
+  });
 
   watch([myStatus, playerName, myAvatar], () =>
     send({
@@ -323,6 +447,18 @@ export function startPresence(appRouter) {
   online.onEvent("connected", ({ role }) => {
     if (role !== "host" || counted.has(net.code)) return;
     counted.add(net.code);
-    send({ t: "match" });
+    setTimeout(() => send({ t: "match", foe: net.foe?.id || "" }), FOE_WAIT);
   });
+
+  onPlayed(({ mode, ranked, foeId }) =>
+    send({
+      t: "game",
+      mode: mode === "online" && ranked ? "ranked" : mode,
+      foe: mode === "online" ? foeId || "" : "",
+    }),
+  );
+
+  if (router) {
+    watch(() => router.currentRoute.value.name, sendPage);
+  }
 }

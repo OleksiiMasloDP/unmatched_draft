@@ -76,30 +76,37 @@
               class="pb-row"
               :class="{ me: item.id === myId }"
             >
-              <PlayerAvatar
-                :player="item"
-                :size="38"
-                :status="tab === 'online' ? item.status : 'off'"
-              />
-              <div class="pb-main">
-                <b class="pb-name">
-                  {{ item.nick }}
-                  <em v-if="item.id === myId" class="pb-tag">{{ P.you }}</em>
-                  <em v-else-if="!item.account" class="pb-tag">{{
-                    P.guest
-                  }}</em>
-                </b>
-                <span class="pb-sub">
-                  <template v-if="tab === 'online'">
-                    <span class="pb-state" :class="item.status">{{
-                      stateLabel(item.status)
-                    }}</span>
-                  </template>
-                  <template v-else
-                    >{{ P.seen }} {{ ago(item.lastSeen) }}</template
-                  >
-                </span>
-              </div>
+              <component
+                :is="item.account ? 'router-link' : 'div'"
+                class="pb-who"
+                v-bind="profileLink(item)"
+                @click="item.account && (open = false)"
+              >
+                <PlayerAvatar
+                  :player="item"
+                  :size="38"
+                  :status="tab === 'online' ? item.status : 'off'"
+                />
+                <div class="pb-main">
+                  <b class="pb-name">
+                    {{ item.nick }}
+                    <em v-if="item.id === myId" class="pb-tag">{{ P.you }}</em>
+                    <em v-else-if="!item.account" class="pb-tag">{{
+                      P.guest
+                    }}</em>
+                  </b>
+                  <span class="pb-sub">
+                    <template v-if="tab === 'online'">
+                      <span class="pb-state" :class="item.status">{{
+                        stateLabel(item.status)
+                      }}</span>
+                    </template>
+                    <template v-else
+                      >{{ P.seen }} {{ ago(item.lastSeen) }}</template
+                    >
+                  </span>
+                </div>
+              </component>
               <button
                 v-if="tab === 'online' && item.id !== myId"
                 type="button"
@@ -198,6 +205,16 @@ const ago = (time) => {
   if (hours < 24) return `${hours} ${P.value.hAgo}`;
   return `${Math.floor(hours / 24)} ${P.value.dAgo}`;
 };
+
+const profileLink = (item) =>
+  item.account
+    ? {
+        to: {
+          name: "player",
+          params: { id: String(item.id).replace(/^u-/, "") },
+        },
+      }
+    : {};
 
 const openModal = (next) => {
   tab.value = next;
@@ -493,6 +510,21 @@ onMounted(() => {
 
 .pb-row.me {
   border-color: rgba(250, 204, 21, 0.35);
+}
+
+.pb-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.pb-who:hover .pb-name,
+a.pb-who:focus-visible .pb-name {
+  color: #facc15;
 }
 
 .pb-main {

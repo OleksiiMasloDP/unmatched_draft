@@ -32,20 +32,23 @@ export const raphaelEvents = [
         ],
       },
       {
-        icon: "bread",
-        label: both("Offer him a pizza", "Запропонувати йому піцу"),
+        icon: "rollingDices",
+        label: both(
+          "Bet he cannot hit that sign",
+          "Побитися об заклад, що він не влучить у ту вивіску",
+        ),
         cost: 10,
         outcomes: [
           out(
             3,
-            "He softens immediately. You share the pizza on the edge of the roof.",
-            "Він одразу м'якшає. Ви ділите піцу на краю даху.",
-            { health: 6 },
+            "He hits it. Then he makes you throw until you hit it too.",
+            "Він влучає. А тоді змушує кидати тебе, доки не влучиш і ти.",
+            { card: "own" },
           ),
           out(
             2,
-            "He eats it all, then tosses you a few coins for your trouble.",
-            "Він з'їдає її всю, а потім кидає тобі кілька монет за клопіт.",
+            "He misses and pays up, blaming the wind.",
+            "Він промахується й платить, нарікаючи на вітер.",
             { gold: 25 },
           ),
         ],
@@ -140,7 +143,7 @@ export const raphaelEvents = [
             3,
             "You smash a stack of bricks. It really does help.",
             "Ти розбиваєш стос цегли. І справді стає легше.",
-            { health: 5 },
+            { first: "p1" },
           ),
           out(
             2,
@@ -156,8 +159,8 @@ export const raphaelEvents = [
         remove: true,
         gold: 0,
         text: both(
-          "You take a deep breath. One bad habit stays behind with the broken bricks.",
-          "Ти глибоко вдихаєш. Одна погана звичка залишається тут разом із розбитою цеглою.",
+          "You take a deep breath. One angry move stays behind with the broken bricks.",
+          "Ти глибоко вдихаєш. Один злий прийом залишається тут разом із розбитою цеглою.",
         ),
       },
       {

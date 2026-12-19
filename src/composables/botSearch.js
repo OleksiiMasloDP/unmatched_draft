@@ -1,4 +1,5 @@
 import { BOT_STYLES } from "../botStyles.js";
+import { archetypeWeight } from "../botArchetypes.js";
 import { getCard } from "../gameDecks.js";
 
 const other = (seat) => (seat === "p1" ? "p2" : "p1");
@@ -7,6 +8,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const validReply = (prompt, value) => {
   if (prompt.kind === "space") {
     if (value && typeof value === "object") {
+      if (value.door) {
+        return (prompt.doors || []).some((item) => item.id === value.door);
+      }
       return (prompt.boostOptions || []).includes(value.boost);
     }
     return value === null || prompt.options.includes(value);
@@ -50,7 +54,16 @@ export const DEFAULT_WEIGHTS = {
   dig: 2,
   schemeStrict: true,
   schemeMin: 2,
+  dodge: true,
+  commit: true,
+  riderRules: true,
+  guardMin: 1,
   rounds: 1,
+  archetypes: false,
+  tempoAct: 2,
+  tempoMove: 1,
+  tempoCover: 2,
+  tempoTrap: 4,
 };
 
 const ACTION_PICKS = [
@@ -70,7 +83,7 @@ const shuffled = (list) => {
 
 export function createSearch(api) {
   const { engine, game } = api;
-  const BUDGET = (bot) => api.weightsOf(bot).budget ?? 700;
+  const BUDGET = (bot) => api.weightsOf(bot).budget ?? 1500;
   const SAMPLES = (bot) => api.weightsOf(bot).samples ?? 3;
   const DEPTH = 7;
 
@@ -166,8 +179,11 @@ export function createSearch(api) {
     if (game.phase === "over") return game.winner === bot ? 1000 : -1000;
     const w = api.weightsOf(bot);
     const f = features(bot);
+    const kind = w.archetypeEval === false ? null : api.archetype(bot);
     let score = 0;
-    for (const name of Object.keys(f)) score += f[name] * (w[name] ?? 0);
+    for (const name of Object.keys(f)) {
+      score += f[name] * (w[name] ?? 0) * archetypeWeight(kind, name);
+    }
     return score;
   };
 
@@ -177,6 +193,7 @@ export function createSearch(api) {
     options: prompt.options ? [...prompt.options] : undefined,
     choices: prompt.choices ? prompt.choices.map((item) => ({ ...item })) : [],
     boostOptions: prompt.boostOptions ? [...prompt.boostOptions] : undefined,
+    doors: prompt.doors ? prompt.doors.map((item) => ({ ...item })) : undefined,
     min: prompt.min,
     max: prompt.max,
     fighter: prompt.fighter,
@@ -189,6 +206,7 @@ export function createSearch(api) {
       if (same(value, reply) || out.some((item) => same(item, value))) return;
       out.push(value);
     };
+    if (api.ruled(prompt, bot)) return out;
     if (prompt.kind === "confirm") add(!reply);
     else if (prompt.kind === "choice") {
       for (const item of prompt.choices) add(item.value);
@@ -378,86 +396,111 @@ export function createSearch(api) {
 
   const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
-  const choose = (bot, available, prior = {}) => {
+  function* explore(bot, saved, options, prior, over) {
+    const rows = options.map((action) => ({
+      action,
+      scores: [],
+      trace: [],
+    }));
+    for (let round = 0; round < SAMPLES(bot); round++) {
+      for (const row of rows) {
+        if (round && over()) continue;
+        row.scores.push(
+          playout(
+            bot,
+            saved,
+            row.action,
+            new Map(),
+            round === 0 ? row.trace : null,
+          ),
+        );
+        yield;
+      }
+    }
+    const total = (row) =>
+      mean(row.scores) + (prior[row.action] ?? 0) * api.weightsOf(bot).prior;
+    rows.sort((a, b) => total(b) - total(a));
+    const best = rows[0];
+    let base = mean(best.scores);
+    const overrides = new Map();
+    let trace = best.trace;
+    for (let at = 0; at < 6 && !over(); at++) {
+      const entry = trace.find((item) => item.index === at);
+      if (!entry) break;
+      const alts = alternatives(entry.prompt, entry.reply, bot);
+      let picked = false;
+      let pickValue = null;
+      for (const value of alts) {
+        if (over()) break;
+        const trial = new Map(overrides);
+        trial.set(at, { title: entry.prompt.title, value });
+        const scores = [];
+        for (let i = 0; i < 2; i++) {
+          scores.push(playout(bot, saved, best.action, trial, null));
+          yield;
+        }
+        const gain = mean(scores);
+        if (gain > base + 1.5) {
+          base = gain;
+          picked = true;
+          pickValue = value;
+        }
+      }
+      if (picked) {
+        overrides.set(at, { title: entry.prompt.title, value: pickValue });
+      }
+      const next = [];
+      playout(bot, saved, best.action, overrides, next);
+      trace = next;
+      yield;
+    }
+    return {
+      action: best.action,
+      overrides,
+      scores: rows.map((row) => [row.action, total(row)]),
+    };
+  }
+
+  const begin = (bot, available, prior = {}) => {
     const saved = engine.snapshot();
     if (!saved) return null;
     const options = ["attack", "scheme", "maneuver"].filter(
       (name) => available[name],
     );
     if (!options.length) return null;
-    const started = performance.now();
-    const over = () => performance.now() - started > BUDGET(bot);
-    let result = null;
-    engine.simulate(() => {
-      const keep = game.bot;
-      try {
-        const rows = options.map((action) => ({
-          action,
-          scores: [],
-          trace: [],
-        }));
-        for (let round = 0; round < SAMPLES(bot); round++) {
-          for (const row of rows) {
-            if (round && over()) continue;
-            row.scores.push(
-              playout(
-                bot,
-                saved,
-                row.action,
-                new Map(),
-                round === 0 ? row.trace : null,
-              ),
-            );
+    let spent = 0;
+    let since = performance.now();
+    const over = () => spent + performance.now() - since > BUDGET(bot);
+    const run = explore(bot, saved, options, prior, over);
+    const job = { done: false, result: null };
+    job.advance = (slice = Infinity) => {
+      since = performance.now();
+      engine.simulate(() => {
+        const keep = game.bot;
+        try {
+          while (!job.done && performance.now() - since < slice) {
+            const { done, value } = run.next();
+            job.done = done;
+            if (done) job.result = value;
           }
+        } finally {
+          game.bot = keep;
+          api.endSim();
+          engine.restore(saved);
         }
-        const total = (row) =>
-          mean(row.scores) +
-          (prior[row.action] ?? 0) * api.weightsOf(bot).prior;
-        rows.sort((a, b) => total(b) - total(a));
-        const best = rows[0];
-        let base = mean(best.scores);
-        const overrides = new Map();
-        let trace = best.trace;
-        for (let at = 0; at < 6 && !over(); at++) {
-          const entry = trace.find((item) => item.index === at);
-          if (!entry) break;
-          const alts = alternatives(entry.prompt, entry.reply, bot);
-          let picked = false;
-          let pickValue = null;
-          for (const value of alts) {
-            if (over()) break;
-            const trial = new Map(overrides);
-            trial.set(at, { title: entry.prompt.title, value });
-            const scores = [];
-            for (let i = 0; i < 2; i++) {
-              scores.push(playout(bot, saved, best.action, trial, null));
-            }
-            const gain = mean(scores);
-            if (gain > base + 1.5) {
-              base = gain;
-              picked = true;
-              pickValue = value;
-            }
-          }
-          if (picked) {
-            overrides.set(at, { title: entry.prompt.title, value: pickValue });
-          }
-          const next = [];
-          playout(bot, saved, best.action, overrides, next);
-          trace = next;
-        }
-        result = {
-          action: best.action,
-          overrides,
-          scores: rows.map((row) => [row.action, total(row)]),
-        };
-      } finally {
-        game.bot = keep;
-        api.endSim();
-      }
-    });
-    engine.restore(saved);
-    return result;
+      });
+      spent += performance.now() - since;
+      return job.done;
+    };
+    job.fits = () => engine.snapshot() === saved;
+    return job;
+  };
+
+  const choose = (bot, available, prior = {}) => {
+    const job = begin(bot, available, prior);
+    if (!job) return null;
+    job.advance();
+    return job.result;
   };
 
   const won = (bot) => game.phase === "over" && game.winner === bot;
@@ -643,5 +686,13 @@ export function createSearch(api) {
     return result;
   };
 
-  return { choose, evaluate, features, lethal, schemeGains, attackGains };
+  return {
+    begin,
+    choose,
+    evaluate,
+    features,
+    lethal,
+    schemeGains,
+    attackGains,
+  };
 }

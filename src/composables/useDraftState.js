@@ -379,14 +379,12 @@ function isIdAllowedGlobal(id, allowedConfig) {
   return false;
 }
 
-function getPickPercent(char) {
+function getPickPercent(char, enemies = opponent?.picks || []) {
   // 1. Розраховуємо базовий рейтинг на основі ELO (від 0 до 100)
   const clamped = Math.max(MIN_ELO, Math.min(MAX_ELO, Number(char.elo) || 0));
   const baseEloRating = char.elo
     ? ((clamped - MIN_ELO) / (MAX_ELO - MIN_ELO)) * 100
     : 50;
-
-  const enemies = opponent?.picks || [];
 
   // Якщо супротивників взагалі ще не обрано — показуємо чистий рейтинг за ELO
   if (!enemies.length) return Math.round(baseEloRating);

@@ -28,9 +28,9 @@ export const moon_knightEvents = [
           ),
           out(
             2,
-            "He makes you a sandwich and stares for a while. It is the strangest kindness of your journey.",
-            "Він робить тобі бутерброд і довго мовчки дивиться. Це найдивніша доброта у твоїй подорожі.",
-            { health: 3 },
+            "He stares at you for a while, then says you are holding it wrong. He is right.",
+            "Він якийсь час дивиться на тебе, а потім каже, що ти неправильно тримаєш руку. Він має рацію.",
+            { card: "own" },
           ),
         ],
       },
@@ -67,7 +67,7 @@ export const moon_knightEvents = [
             2,
             "A voice older than the city says your name as if it were a debt that has just been settled. You feel lighter and a little watched.",
             "Голос, старший за місто, вимовляє твоє ім'я, ніби борг, який щойно сплатили. Ти почуваєшся легшим і трохи під наглядом.",
-            { health: 5 },
+            { maxHp: 3 },
           ),
           out(
             2,
@@ -191,7 +191,7 @@ export const moon_knightEvents = [
             3,
             "You sit together for a long time and say nothing. When you stand, something in your chest is quieter.",
             "Ви довго сидите разом і мовчите. Коли ти підводишся, щось у грудях стає тихішим.",
-            { health: 5 },
+            { maxHp: 2 },
           ),
           out(
             2,

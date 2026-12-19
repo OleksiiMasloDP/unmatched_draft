@@ -25,6 +25,11 @@ const recentErrors = [];
 const queue = [];
 let flushTimer = null;
 let installed = false;
+let mutedUntil = 0;
+
+export function muteReports(ms) {
+  mutedUntil = Date.now() + ms;
+}
 
 const env = () =>
   import.meta.env.DEV
@@ -176,6 +181,7 @@ export function reportError(error, source = "error", info = "") {
   logEvent("error", `${source}: ${message}`);
 
   if (env() === "dev" || !FEEDBACK.web3formsKey) return;
+  if (Date.now() < mutedUntil) return;
   if (IGNORED.some((re) => re.test(message) || re.test(stack))) return;
 
   const sig = signature(message, stack);

@@ -1,5 +1,6 @@
 export const guidesText = {
   en: {
+    guideLoading: "Loading the guide…",
     guideTitle: "Character Guides",
     guideDesc:
       "Master your favorite fighters, discover deep meta insights, tactical tips, and strategic matchup breakdowns.",
@@ -16,6 +17,7 @@ export const guidesText = {
     guideNoResults: "No guides found",
   },
   ua: {
+    guideLoading: "Завантаження гайду…",
     guideTitle: "Гайди на персонажів",
     guideDesc:
       "Опановуйте улюблених бійців, вивчайте тонкощі метагейму, тактичні поради та стратегічний аналіз матчапів.",

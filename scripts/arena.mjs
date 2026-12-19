@@ -34,6 +34,12 @@ const blunderAt = Number(args.blunderAt || 8);
 const heroPool = (
   args.heroes ? args.heroes.split(",") : Object.keys(botProfiles)
 ).filter((id) => everyHero.some((hero) => hero.id === id));
+const foePool = args.foes
+  ? (args.foes === "all"
+      ? Object.keys(botProfiles)
+      : args.foes.split(",")
+    ).filter((id) => everyHero.some((hero) => hero.id === id))
+  : heroPool;
 const mapPool = args.maps ? args.maps.split(",") : gameMaps.map((m) => m.id);
 
 const engine = useGame();
@@ -324,8 +330,8 @@ const duel = (seed) => {
   choose();
   const pickWith = (list) => list[Math.floor(choose() * list.length)];
   const first = args.focus || pickWith(heroPool);
-  let second = pickWith(heroPool);
-  while (second === first) second = pickWith(heroPool);
+  let second = pickWith(foePool);
+  while (second === first) second = pickWith(foePool);
   const mapId = pickWith(mapPool);
   Math.random = seeded(seed);
   const one = play(first, second, mapId, "p1");

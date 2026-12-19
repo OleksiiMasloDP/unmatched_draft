@@ -1,7 +1,7 @@
 <template>
   <div ref="root" class="rmap" :class="{ 'is-wide': wide }">
     <div class="rmap-scroll">
-      <div class="rmap-frame">
+      <div class="rmap-frame" :style="{ '--span': `${total * 74}px` }">
         <svg
           class="rmap-svg"
           :viewBox="`0 0 ${W} ${H}`"
@@ -177,7 +177,18 @@
               v-for="edge in edges"
               :key="edge.key"
               class="rmap-edge"
+              :data-from="edge.from"
+              :data-to="edge.to"
               :class="{ 'is-live': edge.live, 'is-walked': edge.walked }"
+              :d="edge.d"
+            />
+          </g>
+          <g v-if="fx" :class="'fx-' + fx.id">
+            <path
+              v-for="edge in fxEdges"
+              :key="edge.key"
+              class="rmap-fxedge"
+              pathLength="1"
               :d="edge.d"
             />
           </g>
@@ -186,6 +197,7 @@
         <button
           v-for="node in nodes"
           :key="node.id"
+          :data-node="node.id"
           class="rmap-node"
           :class="[
             'm-' + node.metal,
@@ -195,6 +207,7 @@
               'is-current': node.current,
               'is-locked': !node.live && !node.visited,
               'is-boss': node.type === 'boss',
+              'is-marked': node.id === marked,
             },
           ]"
           :style="{
@@ -217,6 +230,26 @@
           </span>
           <span class="rmap-tip">{{ node.label }}</span>
         </button>
+        <template v-if="fx">
+          <span
+            v-for="mark in fxMarks"
+            :key="'fx' + mark.id"
+            class="rmap-fxmark"
+            :class="'fx-' + fx.id"
+            :data-mark="mark.id"
+            :style="{ left: mark.left + '%', top: mark.top + '%' }"
+          >
+            <i class="rmap-fxring" />
+            <RogueIcon
+              v-if="MARK_ICONS[fx.id]"
+              class="rmap-fxicon"
+              :name="MARK_ICONS[fx.id]"
+              metal="gold"
+              size="46px"
+            />
+            <i v-if="fx.id === 'cut'" class="rmap-fxslash" />
+          </span>
+        </template>
         <div
           v-if="heroImage"
           class="rmap-token"
@@ -226,6 +259,7 @@
         </div>
       </div>
     </div>
+    <RogueMapFx v-if="fx" ref="fxLayer" :fx="fx" @skip="skipFx" />
   </div>
 </template>
 
@@ -240,7 +274,9 @@ import {
 } from "vue";
 import gsap from "gsap";
 import { nodeTypes } from "../rogueData";
+import { shownType } from "../rogue/oracle.js";
 import RogueIcon from "./RogueIcon.vue";
+import RogueMapFx from "./RogueMapFx.vue";
 import SceneNode from "./SceneNode.js";
 import { sceneTiles, TILE } from "../rogueScenes.js";
 
@@ -249,19 +285,35 @@ const props = defineProps({
   pos: { type: String, default: null },
   visited: { type: Array, default: () => [] },
   reachable: { type: Array, default: () => [] },
+  targets: { type: Array, default: null },
+  marked: { type: String, default: null },
   labels: { type: Object, default: () => ({}) },
   heroImage: { type: String, default: "" },
+  fx: { type: Object, default: null },
   theme: { type: String, default: "" },
 });
 
-const emit = defineEmits(["enter"]);
+const emit = defineEmits(["enter", "fx-done"]);
+
+const MARK_ICONS = {
+  tears: "waterDrop",
+  flame: "candleFlame",
+  ashes: "skullCrossedBones",
+  boss: "swordWound",
+  life: "hourglass",
+  void: "heartPlus",
+};
 
 const root = ref(null);
+const fxLayer = ref(null);
+const draft = ref(null);
+const shown = computed(() => draft.value || props.map);
 let context = null;
+let fxLine = null;
 
 const wide = ref(true);
 
-const total = computed(() => props.map.length);
+const total = computed(() => shown.value.length);
 
 const WIDE = { step: 112, pad: 86, across: 560 };
 const TALL = { step: 86, pad: 86, across: 640 };
@@ -311,7 +363,7 @@ const spot = (node) => {
   );
 };
 
-const flat = computed(() => props.map.flat());
+const flat = computed(() => shown.value.flat());
 const byId = computed(() => new Map(flat.value.map((node) => [node.id, node])));
 
 const bossSpot = computed(() => {
@@ -322,17 +374,18 @@ const bossSpot = computed(() => {
 const nodes = computed(() =>
   flat.value.map((node) => {
     const at = spot(node);
-    const meta = nodeTypes[node.type];
+    const type = shownType(node);
+    const meta = nodeTypes[type];
     return {
       id: node.id,
       type: node.type,
       icon: meta.icon,
       metal: meta.metal,
       color: meta.color,
-      label: props.labels[node.type] || "",
+      label: props.labels[type] || "",
       left: (at.x / W.value) * 100,
       top: (at.y / H.value) * 100,
-      live: props.reachable.includes(node.id),
+      live: (props.targets || props.reachable).includes(node.id),
       visited: props.visited.includes(node.id),
       current: props.pos === node.id,
     };
@@ -357,19 +410,21 @@ const tokenSpot = computed(() => {
   };
 });
 
-const edges = computed(() => {
-  const list = [];
-  for (const node of flat.value) {
+function edgesOf(list, lookup) {
+  const result = [];
+  for (const node of list) {
     const from = spot(node);
     for (const target of node.next) {
-      const other = byId.value.get(target);
+      const other = lookup.get(target);
       if (!other) continue;
       const to = spot(other);
       const bend = (hash(node.id + target) - 0.5) * 30;
       const midX = (from.x + to.x) / 2 + (wide.value ? 0 : bend);
       const midY = (from.y + to.y) / 2 + (wide.value ? bend : 0);
-      list.push({
+      result.push({
         key: `${node.id}>${target}`,
+        from: node.id,
+        to: target,
         d: `M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`,
         walked:
           props.visited.includes(node.id) &&
@@ -380,7 +435,27 @@ const edges = computed(() => {
       });
     }
   }
-  return list;
+  return result;
+}
+
+const edges = computed(() => edgesOf(flat.value, byId.value));
+
+const fxEdges = computed(() => {
+  if (!props.fx?.before) return [];
+  const old = new Set(
+    props.fx.before
+      .flat()
+      .flatMap((node) => node.next.map((id) => `${node.id}>${id}`)),
+  );
+  const list = props.map.flat();
+  const lookup = new Map(list.map((node) => [node.id, node]));
+  return edgesOf(list, lookup).filter((edge) => !old.has(edge.key));
+});
+
+const fxMarks = computed(() => {
+  if (!props.fx) return [];
+  const ids = new Set([props.fx.from, ...props.fx.ids]);
+  return nodes.value.filter((node) => ids.has(node.id));
 });
 
 const ZONE_IDS = ["forest", "mountains", "ruins", "citadel"];
@@ -513,18 +588,388 @@ const fogs = computed(() =>
   })),
 );
 
-function animate() {
+const calm = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const part = (selector) => root.value.querySelector(selector);
+const nodeEl = (id) => part(`[data-node="${id}"]`);
+const markEl = (id, inner) => part(`[data-mark="${id}"] ${inner}`);
+
+function showNode(id) {
+  const spotted = nodeEl(id);
+  const box = part(".rmap-scroll");
+  if (!spotted || !box) return;
+  const at = spotted.getBoundingClientRect();
+  const frame = box.getBoundingClientRect();
+  box.scrollLeft += at.left - frame.left - frame.width / 2 + at.width / 2;
+}
+
+function finishFx() {
+  fxLine = null;
+  draft.value = null;
+  gsap.set(root.value.querySelectorAll(".rmap-node, .rmap-medal"), {
+    clearProps: "transform,opacity,filter",
+  });
+  emit("fx-done");
+}
+
+function skipFx() {
+  fxLine?.progress(1);
+}
+
+function flyTo(line, id, at) {
+  const layer = fxLayer.value.root;
+  const sigil = layer.querySelector(".rfx-sigil");
+  const goal = nodeEl(id)?.getBoundingClientRect();
+  const from = sigil.getBoundingClientRect();
+  if (!goal) return;
+  line.to(
+    sigil,
+    {
+      x: `+=${goal.left + goal.width / 2 - from.left - from.width / 2}`,
+      y: `+=${goal.top + goal.height / 2 - from.top - from.height / 2}`,
+      scale: 0.16,
+      duration: 0.6,
+      ease: "power3.in",
+    },
+    at,
+  );
+}
+
+const ringOut = (line, id, at) =>
+  line.fromTo(
+    markEl(id, ".rmap-fxring"),
+    { scale: 0.4, opacity: 1 },
+    { scale: 3.4, opacity: 0, duration: 0.9, ease: "power2.out" },
+    at,
+  );
+
+const drawEdges = (line, at) =>
+  fxEdges.value.length &&
+  line.fromTo(
+    root.value.querySelectorAll(".rmap-fxedge"),
+    { strokeDashoffset: 1, opacity: 1 },
+    { strokeDashoffset: 0, duration: 0.9, stagger: 0.12, ease: "power1.inOut" },
+    at,
+  );
+
+function turnNode(line, id, at) {
+  const medal = nodeEl(id)?.querySelector(".rmap-medal");
+  if (!medal) return;
+  line.to(medal, { rotationY: 90, scale: 1.3, duration: 0.2 }, at);
+  line.call(
+    () => {
+      const node = draft.value?.flat().find((item) => item.id === id);
+      const { type, secret, known } =
+        props.map.flat().find((item) => item.id === id) || {};
+      if (node) Object.assign(node, { type, secret, known });
+    },
+    null,
+    ">",
+  );
+  line.to(
+    medal,
+    { rotationY: 0, scale: 1, duration: 0.35, ease: "back.out(2.5)" },
+    ">",
+  );
+}
+
+const rowOf = (id) => Number(id.split("-")[0]);
+
+const effects = {
+  trail(line, fx) {
+    ringOut(line, fx.from, "hit");
+    drawEdges(line, "hit+=0.1");
+    ringOut(line, fx.ids[0], "hit+=1");
+    line.fromTo(
+      nodeEl(fx.ids[0]),
+      { scale: 1 },
+      { scale: 1.35, duration: 0.25, repeat: 1, yoyo: true },
+      "hit+=1",
+    );
+  },
+  cross(line, fx) {
+    const [a, b] = fx.ids.map(nodeEl);
+    const one = a.getBoundingClientRect();
+    const two = b.getBoundingClientRect();
+    const dx = two.left - one.left;
+    const dy = two.top - one.top;
+    fx.ids.forEach((id) => ringOut(line, id, "hit"));
+    const ride = (el, sign) => {
+      const x = gsap.getProperty(el, "x");
+      const y = gsap.getProperty(el, "y");
+      const steps = Array.from({ length: 8 }, (_, i) => (i + 1) / 8);
+      line.to(
+        el,
+        {
+          keyframes: steps.map((step) => ({
+            x: x + sign * (dx * step + Math.sin(Math.PI * step) * 70),
+            y: y + sign * dy * step,
+            ease: "none",
+          })),
+          duration: 1.2,
+          ease: "power1.inOut",
+        },
+        "hit+=0.2",
+      );
+    };
+    ride(a, 1);
+    ride(b, -1);
+  },
+  cut(line, fx) {
+    const [id] = fx.ids;
+    const medal = nodeEl(id).querySelector(".rmap-medal");
+    const gone = root.value.querySelectorAll(
+      `.rmap-edge[data-from="${id}"], .rmap-edge[data-to="${id}"]`,
+    );
+    line.fromTo(
+      markEl(id, ".rmap-fxslash"),
+      { scaleX: 0, opacity: 1 },
+      { scaleX: 1, duration: 0.18, ease: "power4.out" },
+      "hit",
+    );
+    line.to(
+      medal,
+      { x: 5, duration: 0.05, repeat: 5, yoyo: true },
+      "hit+=0.12",
+    );
+    line.to(
+      markEl(id, ".rmap-fxslash"),
+      { opacity: 0, duration: 0.3 },
+      "hit+=0.4",
+    );
+    line.fromTo(
+      nodeEl(id),
+      { filter: "brightness(1)" },
+      {
+        immediateRender: false,
+        scale: 0,
+        rotation: 120,
+        opacity: 0,
+        filter: "brightness(3)",
+        duration: 0.5,
+        ease: "back.in(2)",
+      },
+      "hit+=0.45",
+    );
+    ringOut(line, id, "hit+=0.75");
+    if (gone.length) line.to(gone, { opacity: 0, duration: 0.4 }, "hit+=0.5");
+    drawEdges(line, "hit+=0.95");
+  },
+  eye(line, fx) {
+    line.fromTo(
+      markEl(fx.from, ".rmap-fxring"),
+      { scale: 0.4, opacity: 0.9 },
+      { scale: 26, opacity: 0, duration: 2.2, ease: "power1.out" },
+      "hit",
+    );
+    const first = rowOf(fx.from);
+    fx.ids.forEach((id) => {
+      const at = `hit+=${0.22 * (rowOf(id) - first)}`;
+      ringOut(line, id, at);
+      turnNode(line, id, at);
+    });
+  },
+  break(line, fx) {
+    const [id] = fx.ids;
+    const medal = nodeEl(id).querySelector(".rmap-medal");
+    line.to(medal, { x: 6, duration: 0.05, repeat: 9, yoyo: true }, "hit");
+    ringOut(line, id, "hit+=0.35");
+    turnNode(line, id, "hit+=0.5");
+    ringOut(line, id, "hit+=0.75");
+  },
+  chaos(line, fx) {
+    const first = rowOf(fx.from);
+    ringOut(line, fx.from, "hit");
+    fx.ids.forEach((id) => {
+      const late = 0.1 * (rowOf(id) - first) + Math.random() * 0.25;
+      const spin = Math.random() < 0.5 ? -360 : 360;
+      line.fromTo(
+        nodeEl(id),
+        { rotation: 0 },
+        { rotation: spin, duration: 0.9, ease: "power2.inOut" },
+        `hit+=${late}`,
+      );
+      turnNode(line, id, `hit+=${late + 0.25}`);
+    });
+  },
+  foe(line) {
+    const faces = fxLayer.value.root.querySelectorAll(".rfx-faces figure");
+    line.fromTo(
+      faces,
+      { scale: 0, rotation: -25, opacity: 0 },
+      {
+        scale: 1,
+        rotation: 0,
+        opacity: 1,
+        duration: 0.5,
+        stagger: 0.2,
+        ease: "back.out(1.8)",
+      },
+      "hit",
+    );
+    line.to(
+      faces,
+      {
+        y: -360,
+        scale: 0.3,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.12,
+        ease: "power3.in",
+      },
+      "hit+=1.6",
+    );
+  },
+  drop(line, fx) {
+    fx.ids.forEach((id, i) => {
+      const at = `hit+=${i * 0.16}`;
+      line.fromTo(
+        markEl(id, ".rmap-fxicon"),
+        { y: -190, scale: 1.5, opacity: 0 },
+        { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: "power2.in" },
+        at,
+      );
+      ringOut(line, id, ">");
+      line.fromTo(
+        nodeEl(id),
+        { scale: 1 },
+        { scale: 1.3, duration: 0.2, repeat: 1, yoyo: true },
+        "<",
+      );
+      line.to(
+        markEl(id, ".rmap-fxicon"),
+        { scale: 1.8, opacity: 0, duration: 0.7 },
+        "<+0.25",
+      );
+    });
+  },
+  sacrifice(line) {
+    const [gone, got] = fxLayer.value.root.querySelectorAll(".rfx-cards img");
+    if (!gone || !got) return;
+    line.fromTo(
+      gone,
+      { y: 60, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.35, ease: "power2.out" },
+      "hit",
+    );
+    line.fromTo(
+      gone,
+      { filter: "brightness(1) sepia(0) saturate(1)" },
+      {
+        immediateRender: false,
+        y: 40,
+        scale: 0.8,
+        rotation: -8,
+        opacity: 0,
+        filter: "brightness(2.6) sepia(1) saturate(5)",
+        duration: 0.7,
+        ease: "power2.in",
+      },
+      "hit+=0.6",
+    );
+    line.fromTo(
+      got,
+      { rotationY: 90, opacity: 0, scale: 0.8 },
+      {
+        rotationY: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.5,
+        ease: "back.out(1.6)",
+      },
+      "hit+=1",
+    );
+    line.to(
+      got,
+      {
+        x: -260,
+        y: -360,
+        scale: 0.15,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power3.in",
+      },
+      "hit+=2.1",
+    );
+  },
+};
+effects.fall = effects.trail;
+for (const id of Object.keys(MARK_ICONS)) effects[id] = effects.drop;
+
+async function playFx() {
+  const { fx } = props;
+  if (!fx) return;
+  fxLine?.kill();
+  draft.value = fx.before ? JSON.parse(JSON.stringify(fx.before)) : null;
+  await nextTick();
+  if (!root.value || !fxLayer.value || props.fx !== fx) return;
+  if (calm()) {
+    finishFx();
+    return;
+  }
+  context?.revert();
+  root.value.scrollIntoView({ block: "center" });
+  showNode(fx.ids[0] || fx.from);
+  const layer = fxLayer.value.root;
+  const sigil = layer.querySelector(".rfx-sigil");
+  const name = layer.querySelector(".rfx-name");
+  const line = gsap.timeline({ paused: true, onComplete: finishFx });
+  line.set(
+    [
+      ...layer.querySelectorAll(".rfx-faces figure, .rfx-cards img"),
+      ...root.value.querySelectorAll(
+        ".rmap-fxring, .rmap-fxicon, .rmap-fxslash, .rmap-fxedge",
+      ),
+    ],
+    { opacity: 0 },
+  );
+  line.from(layer.querySelector(".rfx-veil"), { opacity: 0, duration: 0.3 }, 0);
+  line.from(
+    sigil,
+    {
+      scale: 0.2,
+      rotation: -35,
+      opacity: 0,
+      duration: 0.6,
+      ease: "back.out(1.7)",
+    },
+    0,
+  );
+  line.from(name, { y: 24, opacity: 0, duration: 0.35 }, 0.3);
+  line.to(
+    layer.querySelector(".rfx-veil"),
+    { opacity: 0, duration: 0.45 },
+    1.35,
+  );
+  line.to(name, { y: -24, opacity: 0, duration: 0.3 }, 1.3);
+  if (fx.heroes || fx.cards) {
+    line.to(sigil, { scale: 1.5, opacity: 0, duration: 0.45 }, 1.3);
+  } else flyTo(line, fx.id === "eye" ? fx.from : fx.ids[0], 1.35);
+  line.addLabel("hit", fx.heroes || fx.cards ? 1.6 : 1.9);
+  line.set(sigil, { opacity: 0 }, "hit");
+  effects[fx.id](line, fx);
+  line.to({}, { duration: 0.35 });
+  fxLine = line;
+  line.play();
+}
+
+function popIn() {
+  gsap.from(".rmap-node", {
+    scale: 0,
+    opacity: 0,
+    duration: 0.5,
+    stagger: { amount: 0.6, from: "start" },
+    ease: "back.out(2)",
+  });
+  gsap.from(".rmap-edge", { opacity: 0, duration: 1, delay: 0.3 });
+}
+
+function animate(intro = true) {
   context?.revert();
   if (!root.value) return;
   context = gsap.context(() => {
-    gsap.from(".rmap-node", {
-      scale: 0,
-      opacity: 0,
-      duration: 0.5,
-      stagger: { each: 0.025, from: "start" },
-      ease: "back.out(2)",
-    });
-    gsap.from(".rmap-edge", { opacity: 0, duration: 1, delay: 0.3 });
+    if (intro) popIn();
     gsap.to(".rmap-node.is-live .rmap-medal", {
       y: -5,
       repeat: -1,
@@ -564,7 +1009,7 @@ function animate() {
       root.value.querySelector(".rmap-node.is-live") ||
       root.value.querySelector(".rmap-token");
     const box = root.value.querySelector(".rmap-scroll");
-    if (!focus) return;
+    if (!intro || !focus) return;
     if (wide.value) {
       const spot = focus.getBoundingClientRect();
       const frame = box.getBoundingClientRect();
@@ -583,25 +1028,37 @@ function animate() {
 }
 
 watch(
-  () => [props.pos, props.reachable.join(), wide.value],
-  async () => {
+  () => [
+    props.pos,
+    props.reachable.join(),
+    props.targets?.join(),
+    props.marked,
+    props.fx,
+    wide.value,
+  ],
+  async (now, before) => {
     await nextTick();
-    animate();
+    if (props.fx) {
+      if (props.fx !== before[4]) playFx();
+    } else animate(!before[4]);
   },
 );
 
 onMounted(async () => {
   await nextTick();
-  animate();
+  if (props.fx) playFx();
+  else animate();
 });
 
 onBeforeUnmount(() => {
+  fxLine?.kill();
   context?.revert();
 });
 </script>
 
 <style scoped>
 .rmap {
+  position: relative;
   width: 100%;
   margin: 0 auto;
 }
@@ -629,7 +1086,7 @@ onBeforeUnmount(() => {
 }
 
 .rmap.is-wide .rmap-frame {
-  min-width: 960px;
+  min-width: var(--span);
   max-width: 1500px;
 }
 
@@ -666,6 +1123,84 @@ onBeforeUnmount(() => {
   stroke-dasharray: 12 12;
 }
 
+.rmap-fxedge {
+  fill: none;
+  stroke: #9dffd0;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px #2fe08a);
+}
+
+.rmap-fxmark {
+  --tone: #4fe3a0;
+  position: absolute;
+  z-index: 8;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rmap-fxmark.fx-eye,
+.rmap-fxmark.fx-boss {
+  --tone: #ffe45c;
+}
+
+.rmap-fxmark.fx-tears {
+  --tone: #7fc4ff;
+}
+
+.rmap-fxmark.fx-ashes {
+  --tone: #b8b2ad;
+}
+
+.rmap-fxmark.fx-life,
+.rmap-fxmark.fx-void {
+  --tone: #7fd8ff;
+}
+
+.rmap-fxmark.fx-flame {
+  --tone: #ff8a3c;
+}
+
+.rmap-fxring,
+.rmap-fxicon,
+.rmap-fxslash {
+  position: absolute;
+  opacity: 0;
+}
+
+.rmap-fxring {
+  left: -32px;
+  top: -32px;
+  width: 64px;
+  height: 64px;
+  border: 4px solid var(--tone);
+  border-radius: 50%;
+  box-shadow: 0 0 22px var(--tone);
+}
+
+.rmap-fxicon {
+  left: -23px;
+  top: -23px;
+}
+
+.rmap-fxicon :deep(.ricon) {
+  background: linear-gradient(180deg, #fff, var(--tone) 70%);
+}
+
+.rmap-fxslash {
+  left: -95px;
+  top: -4px;
+  width: 190px;
+  height: 8px;
+  rotate: -38deg;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 18px 4px #4fe3a0;
+}
+
 .rmap-node {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -699,6 +1234,10 @@ onBeforeUnmount(() => {
 
 .m-gold {
   --ring: linear-gradient(150deg, #fff3b0, #d9a520 45%, #7a5208 75%, #f7dc7a);
+}
+
+.m-jade {
+  --ring: linear-gradient(150deg, #dcffe9, #2fc07d 45%, #0a5132 75%, #8affc4);
 }
 
 .m-silver {
@@ -743,6 +1282,11 @@ onBeforeUnmount(() => {
     inset 0 0 8px rgba(0, 0, 0, 0.9),
     0 0 0 3px rgba(255, 255, 255, 0.14),
     0 0 24px var(--c);
+}
+
+.rmap-node.is-marked .rmap-medal {
+  outline: 3px dashed #7dffc0;
+  outline-offset: 5px;
 }
 
 .rmap-node.is-live:hover .rmap-medal {

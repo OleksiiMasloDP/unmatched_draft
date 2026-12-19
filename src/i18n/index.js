@@ -4,6 +4,7 @@ import { formatsText } from "./formats.js";
 import { packDraftText } from "./packDraft.js";
 import { gameText } from "./game.js";
 import { onlineText } from "./online.js";
+import { movesText } from "./moves.js";
 import { gameLogText } from "./gameLog.js";
 import { blackPantherText } from "./heroes/blackPanther.js";
 import { houdiniText } from "./heroes/houdini.js";
@@ -52,6 +53,8 @@ import { ancientLeshenText } from "./heroes/ancientLeshen.js";
 import { geraltText } from "./heroes/geralt.js";
 import { ciriText } from "./heroes/ciri.js";
 import { hellboyText } from "./heroes/hellboy.js";
+import { tRexText } from "./heroes/tRex.js";
+import { krangText } from "./heroes/krang.js";
 import { shredderText } from "./heroes/shredder.js";
 import { rosieText } from "./heroes/rosie.js";
 import { eredinText } from "./heroes/eredin.js";
@@ -78,6 +81,7 @@ import { wyattText } from "./heroes/wyatt.js";
 import { combatText } from "./combat.js";
 import { setupText } from "./setup.js";
 import { tokensText } from "./tokens.js";
+import { scenesText } from "./scenes.js";
 import { rogueText } from "./rogue.js";
 
 const parts = [
@@ -135,6 +139,8 @@ const parts = [
   ciriText,
   hellboyText,
   shredderText,
+  krangText,
+  tRexText,
   rosieText,
   eredinText,
   yenneferTrissText,
@@ -161,7 +167,9 @@ const parts = [
   combatText,
   setupText,
   tokensText,
+  scenesText,
   rogueText,
+  movesText,
 ];
 
 export const translations = { en: {}, ua: {} };

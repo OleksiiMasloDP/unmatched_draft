@@ -14,14 +14,17 @@ export const deadpoolEvents = [
     ),
     choices: [
       {
-        icon: "firstAidKit",
-        label: both("Claim the free one", "Забрати безплатну"),
+        icon: "scrollUnfurled",
+        label: both(
+          "Hand over the stamped card",
+          "Простягнути картку зі штампами",
+        ),
         outcomes: [
           out(
             3,
-            "Crispy, hot and free. Best meal of the whole journey.",
-            "Хрустка, гаряча й безплатна. Найкраща їжа за всю подорож.",
-            { health: 7 },
+            "The eighth one is free. It is so hot that nothing hurts after it.",
+            "Восьма безкоштовна. Вона така гостра, що після неї вже ніщо не болить.",
+            { maxHp: 3 },
           ),
           out(
             2,
@@ -90,9 +93,9 @@ export const deadpoolEvents = [
           ),
           out(
             2,
-            "Its owner wants it back. Loudly.",
-            "Власник хоче її назад. Голосно.",
-            { health: -6 },
+            "Its owner takes it back, along with one of your moves. As interest, he says.",
+            "Власник забирає її назад, а з нею й один із твоїх прийомів. Каже, це відсотки.",
+            { lose: true },
           ),
         ],
       },
@@ -124,7 +127,7 @@ export const deadpoolEvents = [
             2,
             "You arrive. Some of you arrives a bit later.",
             "Ти прибуваєш. Частина тебе прибуває трохи згодом.",
-            { health: -7 },
+            { maxHp: -2 },
           ),
         ],
       },

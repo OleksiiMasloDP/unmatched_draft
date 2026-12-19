@@ -57,7 +57,7 @@ export const events = [
             1,
             "The chest is empty, but the lid is lined with good leather. You patch your gear with it.",
             "Скриня порожня, але віко оббите доброю шкірою. Ти латаєш нею спорядження.",
-            { health: 3 },
+            { maxHp: 2 },
           ),
         ],
       },
@@ -116,13 +116,16 @@ export const events = [
             2,
             "Only ripples answer, yet the cold water on your face washes away the ache of the road.",
             "Відповідають лише кола на воді, але холодна вода змиває втому з дороги.",
-            { health: 3 },
+            { first: "p1" },
           ),
         ],
       },
       {
-        icon: "waterDrop",
-        label: both("Drink the water", "Випити води"),
+        icon: "crystalBall",
+        label: both(
+          "Lean over and look at your reflection",
+          "Нахилитися й глянути на своє відображення",
+        ),
         outcomes: [
           out(
             2,
@@ -132,15 +135,15 @@ export const events = [
           ),
           out(
             2,
-            "The water is foul. You pay a healer on the way.",
-            "Вода гнила. По дорозі доводиться платити цілителю.",
+            "A few coins slip from your pocket and join the others at the bottom.",
+            "Кілька монет вислизають із кишені й лягають на дно до решти.",
             { gold: -10 },
           ),
           out(
             1,
-            "Cold and clean. You feel refreshed.",
-            "Холодна й чиста. Ти почуваєшся бадьорішим.",
-            { health: 3 },
+            "The water shows someone else's face: the one who waits for you down the road. And his weak spot.",
+            "Вода показує чуже обличчя: того, хто чекає на тебе далі. І його слабке місце.",
+            { foe: -1 },
           ),
         ],
       },
@@ -187,18 +190,21 @@ export const events = [
         remove: true,
         gold: 0,
         text: both(
-          "His tale makes one of your habits seem pointless. You let it go.",
-          "Його розповідь робить одну з твоїх звичок безглуздою. Ти відпускаєш її.",
+          "His tale makes one of your moves seem pointless. You give it up.",
+          "Після його розповіді один із твоїх прийомів здається безглуздим. Ти від нього відмовляєшся.",
         ),
       },
       {
-        icon: "bread",
-        label: both("Share your meal", "Розділити з ним трапезу"),
+        icon: "campfire",
+        label: both(
+          "Sit by his fire in silence",
+          "Мовчки посидіти біля його вогню",
+        ),
         outcomes: [
           out(
             1,
-            "He rewards your kindness with a lesson of your own.",
-            "Він віддячує за доброту уроком із твого власного арсеналу.",
+            "He rewards your patience with a lesson from your own arsenal.",
+            "Він віддячує за терпіння уроком із твого власного арсеналу.",
             { card: "own" },
           ),
         ],
@@ -512,7 +518,7 @@ export const events = [
             1,
             "The coin vanishes, and a faint warmth spreads through your chest.",
             "Монета зникає, а в грудях розливається легке тепло.",
-            { health: 2 },
+            { maxHp: 2 },
           ),
         ],
       },
@@ -915,8 +921,11 @@ export const events = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Eat a fallen peach", "З'їсти впалий персик"),
+        icon: "magnifyingGlass",
+        label: both(
+          "Pick up the peach that fell by itself",
+          "Підняти персик, що впав сам",
+        ),
         outcomes: [
           out(
             3,
@@ -926,8 +935,8 @@ export const events = [
           ),
           out(
             1,
-            "It was overripe. A healer charges you for the cramps.",
-            "Він був перестиглий. Цілитель бере гроші за біль у животі.",
+            "The keeper of the tree steps out from behind the trunk and names a price.",
+            "З-за стовбура виходить сторож дерева й називає ціну.",
             { gold: -10 },
           ),
         ],
@@ -1251,7 +1260,7 @@ export const events = [
             1,
             "His mood sours, and he takes a sip of you.",
             "Його настрій псується, і він бере в тебе ковток.",
-            { health: -2 },
+            { maxHp: -1 },
           ),
         ],
       },
@@ -1489,14 +1498,17 @@ export const events = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Throw them your rations", "Кинути їм припаси"),
+        icon: "knapsack",
+        label: both(
+          "Throw your pack as far as you can",
+          "Кинути торбу якнайдалі",
+        ),
         cost: 10,
         outcomes: [
           out(
             3,
-            "They squabble over the meat. You slip away unhurt and find a dropped purse on the trail.",
-            "Вони сваряться за м'ясо. Ти непомітно втікаєш і знаходиш на стежці загублений гаманець.",
+            "They tear the pack apart. You slip away unhurt and find a dropped purse on the trail.",
+            "Вони роздирають торбу. Ти вислизаєш неушкодженим і знаходиш на стежці загублений гаманець.",
             { gold: 15 },
           ),
           out(
@@ -1536,7 +1548,7 @@ export const events = [
             { gold: 15 },
           ),
           out(1, "A branch cracks under you.", "Гілка тріскає під тобою.", {
-            health: -2,
+            first: "p2",
           }),
           out(
             1,
@@ -1797,8 +1809,8 @@ export const events = [
         ],
       },
       {
-        icon: "bread",
-        label: both("Feast with the warriors", "Бенкетувати з воїнами"),
+        icon: "laurels",
+        label: both("Raise a toast to the fallen", "Підняти кубок за полеглих"),
         cost: 10,
         outcomes: [
           out(
@@ -1880,9 +1892,9 @@ export const events = [
           ),
           out(
             1,
-            "The voice takes your coin and says nothing more. Later you notice your bruises are gone.",
-            "Голос бере монету й більше нічого не каже. Згодом ти помічаєш, що синці зникли.",
-            { health: 3 },
+            "The voice takes your coin and says nothing more. In the morning chalk arrows point around every trap ahead.",
+            "Голос бере монету й більше нічого не каже. Уранці крейдяні стрілки ведуть тебе повз кожну пастку.",
+            { first: "p1" },
           ),
         ],
       },
@@ -2178,7 +2190,7 @@ export const events = [
             1,
             "Wall-crawling beats you, but the climb was a good workout.",
             "Лазіння стінами перемагає тебе, але підйом був гарним тренуванням.",
-            { health: 2 },
+            { maxHp: 2 },
           ),
         ],
       },
@@ -2244,9 +2256,9 @@ export const events = [
         outcomes: [
           out(
             1,
-            "She respects an honest traveler, lets you pass and gives you a riceball for the road.",
-            "Вона шанує чесних мандрівників, пропускає тебе й дає рисову кульку на дорогу.",
-            { health: 4 },
+            "She respects an honest traveler, lets you pass and tells you where the next ambush lies.",
+            "Вона поважає чесних мандрівників, пропускає тебе й каже, де чекає наступна засідка.",
+            { first: "p1" },
           ),
         ],
       },
@@ -2351,21 +2363,21 @@ export const events = [
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Buy a tonic", "Купити тонік"),
+        icon: "uncertainty",
+        label: both("Buy the vial with no label", "Купити флакон без етикетки"),
         cost: 25,
         outcomes: [
           out(
             2,
-            "The tonic works wonders. She adds a free lesson.",
-            "Тонік творить дива. Вона додає безкоштовний урок.",
+            "Your head clears at once. She adds a free lesson.",
+            "У голові одразу яснішає. Вона додає безкоштовний урок.",
             { card: "any" },
           ),
           out(
             1,
-            "It tastes terrible, but an hour later your wounds stop aching.",
-            "Смак жахливий, але за годину рани перестають нити.",
-            { health: 3 },
+            "It tastes terrible. By evening your skin feels strangely tough.",
+            "На смак жахливо. До вечора шкіра стає дивно міцною.",
+            { maxHp: 3 },
           ),
         ],
       },
@@ -2418,9 +2430,9 @@ export const events = [
           ),
           out(
             3,
-            "The lawman is faster. You lose the bet, but the bartender pours you one on the house.",
-            "Шериф швидший. Ставка програна, але бармен наливає тобі за рахунок закладу.",
-            { health: 2 },
+            "The lawman is faster. You lose the bet, but the bartender slides a few coins back to you.",
+            "Шериф швидший. Ти програєш ставку, але бармен підсовує тобі кілька монет назад.",
+            { gold: 10 },
           ),
         ],
       },
@@ -2593,7 +2605,7 @@ export const events = [
             2,
             "He calls you a diva, refuses to pay, and webs your boots to the pavement. You waste precious time freeing yourself.",
             "Він називає тебе дівою, відмовляється платити і приліплює твої черевики до асфальту. Ти втрачаєш дорогоцінний час, вивільняючись.",
-            { health: -3 },
+            { first: "p2" },
           ),
         ],
       },
@@ -2719,7 +2731,7 @@ export const events = [
             1,
             "Bad luck. The drink burns your throat, leaving you sick and weak.",
             "Невдача. Напій обпалює горло, залишаючи тебе хворим і виснаженим.",
-            { health: -3 },
+            { maxHp: -1 },
           ),
         ],
       },
@@ -2803,7 +2815,7 @@ export const events = [
             1,
             "The shards pulse with blinding light, burning your eyes and filling your head with agonizing echoes.",
             "Уламки спалахують сліпучим світлом, випалюючи очі й наповнюючи голову болісними відлуннями.",
-            { health: -3 },
+            { lose: true },
           ),
         ],
       },
@@ -2969,7 +2981,7 @@ export const events = [
             2,
             "You nod along until you realise there was no point. You at least rested.",
             "Ти киваєш, аж поки не розумієш, що сенсу не було. Зате відпочив.",
-            { health: 2 },
+            { first: "p1" },
           ),
         ],
       },
@@ -3017,14 +3029,20 @@ export const events = [
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Sleep in the boat", "Поспати в човні"),
+        icon: "ghost",
+        label: both("Slip into an empty boat", "Прослизнути в порожній човен"),
         outcomes: [
           out(
             3,
-            "The waves rock you better than any bed.",
-            "Хвилі колишуть краще за будь-яке ліжко.",
-            { health: 4 },
+            "The tide carries you past two guard posts before you wake up.",
+            "Поки ти спиш, течія проносить тебе повз дві застави.",
+            { first: "p1" },
+          ),
+          out(
+            2,
+            "In the fog the oars move by themselves. On shore your hands remember a different move.",
+            "У тумані весла рухаються самі. На березі руки пам'ятають уже інший прийом.",
+            { lose: true, card: "any" },
           ),
         ],
       },
@@ -3185,14 +3203,26 @@ export const events = [
         ],
       },
       {
-        icon: "bread",
-        label: both("Eat at the food stalls", "Поїсти біля кіосків"),
+        icon: "magnifyingGlass",
+        label: both("Follow the strangest smell", "Піти на найдивніший запах"),
         outcomes: [
           out(
             3,
-            "Spiced, hot and enormous. You leave full of strength.",
-            "Пряне, гаряче й величезне. Ти йдеш повний сил.",
-            { health: 4 },
+            "A silent old woman hands you a red pepper. You cry for an hour and come out tougher.",
+            "Мовчазна стара простягає тобі червоний перець. Ти плачеш годину й виходиш міцнішим.",
+            { maxHp: 3 },
+          ),
+          out(
+            2,
+            "The trail ends behind the stalls, where someone has dropped a purse.",
+            "Слід уривається за рядами, де хтось загубив гаманець.",
+            { gold: 25 },
+          ),
+          out(
+            1,
+            "It is incense. You wake up on a bench, and one of your moves is gone from memory.",
+            "Це були пахощі. Ти прокидаєшся на лавці, а один із прийомів вивітрився з пам'яті.",
+            { lose: true },
           ),
         ],
       },
@@ -3246,9 +3276,9 @@ export const events = [
           ),
           out(
             2,
-            "She talks for an hour and gives you a rose. It is a very good rose.",
-            "Вона говорить годину й дарує тобі троянду. Це дуже гарна троянда.",
-            { health: 3 },
+            "She talks for an hour about the mistake each statue made. You remember every one.",
+            "Вона годину розповідає, якої помилки припустилася кожна статуя. Ти запам'ятовуєш усі.",
+            { foe: -1 },
           ),
         ],
       },
@@ -3356,24 +3386,27 @@ export const events = [
             2,
             "One of them looks. The climb gets quicker.",
             "Одна з них дивиться. Підйом стає швидшим.",
-            { health: -2 },
+            { first: "p2" },
           ),
         ],
       },
       {
-        icon: "bread",
-        label: both("Share your rations", "Поділитися припасами"),
+        icon: "knapsack",
+        label: both(
+          "Put your pack down and step back",
+          "Покласти торбу й відступити",
+        ),
         outcomes: [
           out(
             3,
-            "They eat and, to your surprise, they teach you a dive.",
-            "Вони їдять і, на твій подив, навчають тебе пікірувати.",
+            "They turn everything inside out and, to your surprise, teach you a dive in return.",
+            "Вони перевертають усе догори дном і, на твій подив, навзамін учать тебе пікірувати.",
             { card: "ally" },
           ),
           out(
             2,
-            "They eat and say nothing. A small chest is left on your path.",
-            "Вони їдять і нічого не кажуть. На твоєму шляху лишається маленька скриня.",
+            "They take nothing you would miss. A small chest is left on your path.",
+            "Нічого потрібного вони не забирають. На твоїй стежці лишається маленька скринька.",
             { gold: 30 },
           ),
         ],
@@ -3406,7 +3439,7 @@ export const events = [
             2,
             "Your reflection looks tired. You feel the same.",
             "Твоє відображення виглядає втомленим. Ти почуваєшся так само.",
-            { health: -3 },
+            { first: "p2" },
           ),
         ],
       },
@@ -3442,7 +3475,7 @@ export const events = [
             2,
             "The lamp burns all night. You rest beside it.",
             "Лампа горить всю ніч. Ти відпочиваєш поруч.",
-            { health: 4 },
+            { first: "p1" },
           ),
         ],
       },
@@ -3482,20 +3515,20 @@ export const events = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Share a meal", "Розділити трапезу"),
+        icon: "twoCoins",
+        label: both("Toss a coin into his fire", "Кинути монету в його вогонь"),
         cost: 5,
         outcomes: [
           out(
             3,
-            "Warm food and a quiet night. You feel better.",
-            "Тепла їжа й тиха ніч. Ти почуваєшся краще.",
-            { health: 3 },
+            "The flames turn green and show you who is waiting down the road.",
+            "Полум'я зеленіє й показує, хто чекає на тебе попереду.",
+            { foe: -1 },
           ),
           out(
             2,
-            "He pays for the company with a few coins.",
-            "Він віддячує за товариство кількома монетами.",
+            "He laughs and rakes a handful of coins out of the ashes. You are not the first to try.",
+            "Він сміється й вигрібає з попелу жменю монет. Ти не перший, хто так пробує.",
             { gold: 15 },
           ),
         ],
@@ -3546,9 +3579,9 @@ export const events = [
           ),
           out(
             2,
-            "He wakes up and you pay for it.",
-            "Він прокидається, і ти за це платиш.",
-            { health: -3 },
+            "He was never asleep. He takes your purse, counts out his share and wishes you good night.",
+            "Він і не спав. Він бере твій гаманець, відраховує свою частку й бажає доброї ночі.",
+            { gold: -20 },
           ),
         ],
       },
@@ -3685,12 +3718,18 @@ export const events = [
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Rest among the banners", "Перепочити серед стягів"),
+        icon: "ghost",
+        label: both(
+          "Spend the night among the banners",
+          "Заночувати серед прапорів",
+        ),
         outcomes: [
-          out(3, "The silence does you good.", "Тиша тобі на користь.", {
-            health: 3,
-          }),
+          out(
+            3,
+            "Until dawn the dead argue about your stance. By morning you know they are right.",
+            "До світанку мертві сперечаються про твою стійку. На ранок ти розумієш, що вони мають рацію.",
+            { card: "own" },
+          ),
           out(
             1,
             "A bad dream costs you sleep and a few coins.",
@@ -3737,9 +3776,9 @@ export const events = [
         outcomes: [
           out(
             2,
-            "A fair swap, and a warm tea.",
-            "Чесний обмін і тепле чаювання.",
-            { health: 2 },
+            "A fair swap. The dried root keeps you alert for days.",
+            "Чесний обмін. Від сушеного кореня ти кілька днів напоготові.",
+            { first: "p1" },
           ),
           out(2, "She buys your spare herbs.", "Вона купує твої зайві трави.", {
             gold: 15,
@@ -3868,7 +3907,7 @@ export const events = [
             { card: "any" },
           ),
           out(1, "You tumble into the pond.", "Ти падаєш у став.", {
-            health: -2,
+            first: "p2",
           }),
         ],
       },
@@ -4053,7 +4092,7 @@ export const events = [
             2,
             "A guard catches you by the collar.",
             "Охоронець хапає тебе за комір.",
-            { health: -3 },
+            { gold: -20 },
           ),
         ],
       },

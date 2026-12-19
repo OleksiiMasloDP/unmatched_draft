@@ -1,8 +1,8 @@
 export const bullseyeText = {
   en: {
-    promptMoveExact: "Choose a space exactly 4 spaces away",
+    promptMoveExact: "Move exactly 4 spaces",
   },
   ua: {
-    promptMoveExact: "Оберіть клітинку рівно за 4 клітинки",
+    promptMoveExact: "Пройдіть рівно 4 клітинки",
   },
 };

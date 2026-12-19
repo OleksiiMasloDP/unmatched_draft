@@ -8,6 +8,7 @@ export const gameLogText = {
     promptBoost:
       "Boost this card: discard a card from your hand to add its boost value",
     promptMoveSpace: "Choose where to move",
+    promptDoor: "You can still use the door",
     promptManeuverDone: "Maneuver complete. Confirm or undo",
     promptStretchy: "Stretchy: you may move 1 space",
     promptDrawUp: "Spend an additional action to draw until you have 7 cards?",
@@ -208,6 +209,9 @@ export const gameLogText = {
     promptZazoomDeck: "Zazoom: whose deck do you look at?",
     promptZazoom: "Zazoom: choose the card to put on top next",
     promptLaunch: "Choose an orange space to launch to",
+    logDangerPath: "{who} crosses a dangerous path",
+    logDoorOpen: "{who} opens a door",
+    logDoorClose: "{who} closes a door",
     logConveyor: "{who} rides the conveyor to {space}",
     logLaunch: "{who} is launched to {space}",
   },
@@ -220,6 +224,7 @@ export const gameLogText = {
     promptBoost:
       "Буст цієї карти: скиньте карту з руки, щоб додати її значення бусту",
     promptMoveSpace: "Оберіть, куди рухатись",
+    promptDoor: "Ще можна скористатися дверима",
     promptManeuverDone: "Манівр завершено. Підтвердіть або скасуйте",
     promptStretchy: "Stretchy: ви можете переміститись на 1 клітинку",
     promptDrawUp:
@@ -417,6 +422,9 @@ export const gameLogText = {
     promptZazoomDeck: "Zazoom: чию колоду переглянути?",
     promptZazoom: "Zazoom: оберіть карту, яку покласти наступною зверху",
     promptLaunch: "Оберіть помаранчеву клітинку для запуску",
+    logDangerPath: "{who} проходить небезпечним шляхом",
+    logDoorOpen: "{who} відчиняє двері",
+    logDoorClose: "{who} зачиняє двері",
     logConveyor: "{who} їде конвеєром на {space}",
     logLaunch: "{who} запускається на {space}",
   },

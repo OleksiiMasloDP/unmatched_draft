@@ -15,12 +15,16 @@ const PlayPage = () => import("./components/pages/PlayPage.vue");
 const MapEditor = () => import("./components/pages/MapEditor.vue");
 const HomePage = () => import("./components/pages/HomePage.vue");
 const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
+const OracleLabPage = () => import("./components/pages/OracleLabPage.vue");
+const FxLabPage = () => import("./components/pages/FxLabPage.vue");
+const RexWalkPage = () => import("./components/pages/RexWalkPage.vue");
 const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
 const AuthPage = () => import("./components/pages/AuthPage.vue");
 const PlayerPage = () => import("./components/pages/PlayerPage.vue");
 const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
+const DraftLabPage = () => import("./components/pages/DraftLabPage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
 
 export const routes = [
@@ -85,6 +89,11 @@ export const routes = [
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
+  { path: "/oracle-lab-9fk3", name: "oracle-lab", component: OracleLabPage },
+  { path: "/draft-lab-7h3v", name: "draft-lab", component: DraftLabPage },
+  { path: "/animations-8m2c", name: "fx-lab", component: FxLabPage },
+  { path: "/token-fx-8m2c", redirect: { name: "fx-lab" } },
+  { path: "/rex-walk-5t8d", name: "rex-walk", component: RexWalkPage },
   { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
 ];
 

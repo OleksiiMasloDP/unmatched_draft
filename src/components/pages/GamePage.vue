@@ -1,5 +1,8 @@
 <template>
-  <div class="game-page container">
+  <div
+    class="game-page container"
+    :class="{ 'is-rolling': dieNow || sceneNow, 'is-scene': sceneNow }"
+  >
     <template v-if="game.phase === 'setup'">
       <div class="game-title-row page-title-row">
         <h1 class="page-main-title">{{ t("gameTitle") }}</h1>
@@ -48,6 +51,8 @@
         </span>
       </div>
     </template>
+
+    <MoveStyleModal v-if="moveStyleOpen" @close="moveStyleOpen = false" />
 
     <RankedDraft
       v-if="draftShown"
@@ -310,6 +315,17 @@
         </div>
       </div>
 
+      <button
+        v-if="!draftShown"
+        type="button"
+        class="game-move-style"
+        @click="moveStyleOpen = true"
+      >
+        <span>{{ t("moveStyleTitle") }}</span>
+        <strong>{{ t("moveStyle_" + moveStyle) }}</strong>
+        <small>{{ t("moveStyleNote_" + moveStyle) }}</small>
+      </button>
+
       <div v-if="setupStep === 4" class="game-setup ms">
         <p class="game-prompt-line">
           {{
@@ -510,16 +526,24 @@
         v-else-if="spacePrompt && !floatHidden && !coachBoard"
         class="game-prompt-line is-float"
       >
-        {{ promptTitle(spacePrompt) }}
+        {{ walkRoute ? t("moveStyleWalking") : promptTitle(spacePrompt) }}
         <button
-          v-if="spacePrompt.confirm"
+          v-for="door in walkRoute ? [] : doorOptions"
+          :key="door.id"
+          class="btn btn-sm btn-warning action-btn"
+          @click="toggleDoor(door.id)"
+        >
+          {{ t(door.open ? "gameDoorClose" : "gameDoorOpen") }}
+        </button>
+        <button
+          v-if="spacePrompt.confirm && !walkRoute"
           class="btn btn-success btn-sm action-btn"
           @click="answerPrompt(null)"
         >
           {{ t("gameConfirm") }}
         </button>
         <button
-          v-else-if="!spacePrompt.required"
+          v-else-if="!spacePrompt.required && !walkRoute"
           class="btn btn-sm btn-outline-light action-btn"
           @click="skipSpace"
         >
@@ -533,7 +557,7 @@
           <ActionIcon name="boost" />{{ t("gameBoost") }}
         </button>
         <button
-          v-if="spacePrompt.undo"
+          v-if="spacePrompt.undo && !walkRoute"
           class="btn btn-sm btn-outline-light action-btn"
           @click="doUndo"
         >
@@ -729,7 +753,7 @@
                     ? "packAttackMelee"
                     : "packAttackRange",
                 )
-              }}
+              }}<template v-if="heroOf(player).large"> · 2</template>
             </span>
           </div>
           <div v-if="heroOf(player).sidekick" class="game-sidekick game-kids">
@@ -1282,6 +1306,31 @@
             <span class="game-sidekick-name">{{ t("gameVoyageCount") }}</span>
             <span class="game-sidekick-hp">{{ voyageCount(player) }}</span>
           </div>
+          <div v-else-if="heroOf(player).id === 'krang'" class="game-machines">
+            <span class="game-upgrades-head">
+              {{ t("gameMachines") }}
+              <b>{{ game.players[player].machines || 0 }}/3</b>
+            </span>
+            <span class="game-machines-row">
+              <img
+                v-for="n in 3"
+                :key="n"
+                class="game-machine"
+                :src="
+                  n <= (game.players[player].machines || 0)
+                    ? 'images/tokens/krang_machine_on.webp'
+                    : 'images/tokens/krang_machine_off.webp'
+                "
+                :alt="
+                  t(
+                    n <= (game.players[player].machines || 0)
+                      ? 'gameMachineOn'
+                      : 'gameMachineOff',
+                  )
+                "
+              />
+            </span>
+          </div>
           <div
             v-else-if="heroOf(player).id === 'shredder'"
             class="game-sidekick"
@@ -1611,13 +1660,32 @@
             :map="map"
             :players="game.players"
             :options="
-              spacePrompt && !boostOpen ? spacePrompt.options : startPickOptions
+              walkRoute
+                ? []
+                : movePath
+                  ? Object.keys(movePath.routes)
+                  : spacePrompt && !boostOpen
+                    ? spacePrompt.options
+                    : startPickOptions
             "
             :costs="
-              spacePrompt && !boostOpen && spacePrompt.left > 1
-                ? spacePrompt.costs || {}
-                : {}
+              movePath
+                ? movePath.costs
+                : spacePrompt && !boostOpen && spacePrompt.left > 1
+                  ? spacePrompt.costs || {}
+                  : {}
             "
+            :hazard="
+              movePath
+                ? movePath.risky
+                : (!boostOpen && spacePrompt?.hazard) || []
+            "
+            :plan="movePath"
+            :drag="moveStyle === 'drag' && !walkRoute"
+            :grabs="moveGrabs"
+            :trail="walkRoute?.path || spacePrompt?.walked || null"
+            :doors="game.doors || []"
+            :door-options="doorOptions"
             :active="activeFighter"
             :fx="game.fx"
             :tokens="game.tokens"
@@ -1632,9 +1700,15 @@
             :fog="game.fog"
             :hide-heroes="game.phase === 'startpick'"
             :ghost="coachGhost || kidGhost"
+            :large-move="largeMove"
             :pending="coachBoard ? coachBoard.bot : kidPending"
+            :flying="sceneFlying"
             @select="onBoardSelect"
+            @route="startWalk"
+            @grab="onBoardSelect"
+            @door="toggleDoor"
           />
+          <BoardScene :map="map" :players="game.players" :event="sceneEvent" />
 
           <button
             type="button"
@@ -1646,6 +1720,14 @@
             /></span>
             {{ t("gameLog") }}
             <span class="game-log-btn-count">{{ game.log.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="game-log-btn is-move"
+            @click="moveStyleOpen = true"
+          >
+            {{ t("moveStyleButton") }}:
+            {{ t("moveStyle_" + moveStyle) }}
           </button>
         </div>
       </div>
@@ -1743,7 +1825,7 @@
       </div>
 
       <GameResult
-        v-if="game.phase === 'over' && resultOpen"
+        v-if="game.phase === 'over' && resultOpen && !sceneNow"
         :mode="resultMode"
         :title="resultTitle"
         :kicker="resultKicker"
@@ -3314,6 +3396,15 @@
       </div>
     </template>
     <GameChat v-if="online && game.phase !== 'setup'" />
+    <Teleport to="body">
+      <DoomDie
+        v-if="dieNow"
+        :key="dieNow.id"
+        :value="dieNow.n"
+        :from-top="dieNow.player !== viewer"
+        @done="nextDie"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -3328,6 +3419,7 @@ import {
   ref,
   watch,
 } from "vue";
+import DoomDie from "../DoomDie.vue";
 import GameHistory from "../GameHistory.vue";
 import GameChat from "../GameChat.vue";
 
@@ -3364,6 +3456,10 @@ import CoachPanel from "../CoachPanel.vue";
 import EffectDialog from "../EffectDialog.vue";
 import ReportBugButton from "../ReportBugButton.vue";
 import GameBoard from "../GameBoard.vue";
+import MoveStyleModal from "../MoveStyleModal.vue";
+import { moveStyle } from "../../composables/useMoveStyle";
+import BoardScene from "../BoardScene.vue";
+import { useBoardScenes } from "../../composables/useBoardScenes";
 import GameResult from "../GameResult.vue";
 import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
@@ -3389,6 +3485,7 @@ import { serverRanked, voidRanked } from "../../profile/rankedServer";
 import { heroImage } from "../../profile/profileStore";
 import { foeAvatar } from "../../profile/foeAvatars";
 import SeatCardModal from "../SeatCardModal.vue";
+import { bestBotMaps, loadMapRatings } from "../../botMaps";
 import { user } from "../../cloud/useAuth";
 import { loadPlayer } from "../../profile/leaderboard";
 import { profileDict } from "../../profile/profileDict";
@@ -3414,6 +3511,7 @@ const {
   resetGame,
   resumeSaved,
   answerPrompt,
+  movePlan,
   forceEndTurn,
   chooseMulligan,
   continueMulligan,
@@ -3500,6 +3598,7 @@ const lokiTricks = (player) =>
     return card?.key?.startsWith("trick-") && /^trick:/i.test(card.name || "");
   });
 const moveBonus = (player) =>
+  (game.players[player].machines || 0) +
   (enraged(player) ? 1 : 0) +
   (heroOf(player).id === "sinbad"
     ? game.players[player].discard.filter((id) =>
@@ -3640,7 +3739,7 @@ const armWait = () => {
   clearTimeout(waitTimer);
   waitTimer = setTimeout(() => {
     if (!game.bot || game.phase !== "play") return stopWait();
-    if (botPace.hold || botCoach.ask) return armWait();
+    if (botPace.hold || botPace.die || botCoach.ask) return armWait();
     waitLevel += 1;
     botControl.unstick(game.bot, waitLevel);
     armWait();
@@ -3663,14 +3762,27 @@ watch(
     const toss = game.toss;
     if (!game.bot || !toss || !tossDone.value) return;
     if (toss.stage === "map" && toss.winner === game.bot && mapsOpen.value) {
-      botTimer = setTimeout(() => {
-        const pick = maps[Math.floor(Math.random() * maps.length)];
-        setMap(pick.id);
+      const tossId = toss.id;
+      const ready = loadMapRatings();
+      botTimer = setTimeout(async () => {
+        const ratings = await Promise.race([
+          ready,
+          new Promise((resolve) => setTimeout(resolve, 2000, [])),
+        ]);
+        if (game.toss?.id !== tossId || game.toss.stage !== "map") return;
+        if (!mapsOpen.value || toss.winner !== game.bot) return;
+        const list = bestBotMaps(
+          maps,
+          ratings,
+          game.lobby[game.bot]?.heroId,
+          game.lobby[opponentOf(game.bot)]?.heroId,
+        );
+        setMap(list[Math.floor(Math.random() * list.length)].id);
         botTimer = setTimeout(confirmMap, 1200);
       }, 1200);
     }
     if (toss.stage === "order" && opponentOf(toss.winner) === game.bot) {
-      botTimer = setTimeout(() => chooseOrder(Math.random() < 0.5), 1000);
+      botTimer = setTimeout(() => chooseOrder(true), 1000);
     }
   },
 );
@@ -3850,6 +3962,13 @@ const spacePrompt = computed(() =>
     ? livePrompt.value
     : null,
 );
+const doorOptions = computed(() =>
+  boostOpen.value || coachBoard.value ? [] : spacePrompt.value?.doors || [],
+);
+const toggleDoor = (id) => {
+  if (doorOptions.value.some((door) => door.id === id))
+    answerPrompt({ door: id });
+};
 watch(coachBoard, (now, before) => {
   if (!now || before) return;
   nextTick(() =>
@@ -3970,6 +4089,23 @@ const placingKid = computed(
   () => spacePrompt.value?.title === "promptPlaceKid",
 );
 
+const largeMove = computed(() => {
+  const prompt = spacePrompt.value;
+  if (!prompt || coachBoard.value) return null;
+  const owner = prompt.owner || prompt.player;
+  if (prompt.title === "promptTail") return { head: prompt.tailOf, owner };
+  const state = game.players[owner];
+  if (!state || !getHero(state.heroId)?.large) return null;
+  if (prompt.title === "promptTailStay") return { head: prompt.tailOf, owner };
+  if (prompt.fighter !== "hero" || !/^promptMove/.test(prompt.title))
+    return null;
+  return {
+    ends: [state.space, state.tail].filter(Boolean),
+    transit: prompt.transit || [],
+    owner,
+  };
+});
+
 const kidGhost = computed(() => {
   if (!placingKid.value) return null;
   const owner = game.players[spacePrompt.value.player];
@@ -3999,18 +4135,128 @@ watch(
 
 let spaceShownAt = 0;
 
+function showBoard(part = 0) {
+  const board = document.querySelector(".game-board");
+  if (!board) return;
+  const box = board.getBoundingClientRect();
+  const seen = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+  const need = Math.min(box.height, window.innerHeight) * part;
+  if (
+    box.bottom < 80 ||
+    box.top > window.innerHeight - 80 ||
+    (part && seen < need)
+  ) {
+    board.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
 watch(spacePrompt, (prompt, before) => {
   if (!prompt || prompt === before) return;
   spaceShownAt = Date.now();
-  nextTick(() => {
-    const board = document.querySelector(".game-board");
-    if (!board) return;
-    const box = board.getBoundingClientRect();
-    if (box.bottom < 80 || box.top > window.innerHeight - 80) {
-      board.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  });
+  nextTick(() => showBoard());
 });
+
+const moveStyleOpen = ref(false);
+const walkRoute = ref(null);
+let walkTimer = 0;
+let walkGuard = 0;
+
+const movePath = computed(() =>
+  moveStyle.value !== "step" &&
+  spacePrompt.value?.left &&
+  !boostOpen.value &&
+  !coachBoard.value &&
+  !walkRoute.value
+    ? movePlan(spacePrompt.value)
+    : null,
+);
+
+const moveGrabs = computed(() =>
+  moveStyle.value === "drag" &&
+  spacePrompt.value?.title === "promptMoveWith" &&
+  !boostOpen.value &&
+  !coachBoard.value
+    ? spacePrompt.value.options
+    : [],
+);
+
+function stopWalk() {
+  clearTimeout(walkTimer);
+  clearTimeout(walkGuard);
+  walkRoute.value = null;
+}
+
+function startWalk(path) {
+  const prompt = spacePrompt.value;
+  if (!prompt?.left || path.length < 2) return;
+  stopWalk();
+  walkRoute.value = {
+    path,
+    steps: path.slice(1),
+    mover: prompt.mover,
+    actor: prompt.actor,
+    title: prompt.title,
+    at: prompt.at,
+    left: prompt.left,
+  };
+  walkOn();
+}
+
+function walkOn() {
+  const walk = walkRoute.value;
+  if (!walk) return;
+  const prompt = livePrompt.value;
+  if (!prompt || (prompt.left === walk.sent && prompt.at === walk.from)) return;
+  if (
+    !spacePrompt.value ||
+    prompt.title !== walk.title ||
+    prompt.mover !== walk.mover ||
+    prompt.actor !== walk.actor ||
+    prompt.at !== walk.at ||
+    prompt.left !== walk.left
+  ) {
+    stopWalk();
+    return;
+  }
+  const next = walk.steps[0];
+  if (!next) {
+    stopWalk();
+    if (!prompt.required && !prompt.doors?.length) answerPrompt(null);
+    return;
+  }
+  if (!prompt.options.includes(next)) {
+    stopWalk();
+    return;
+  }
+  const left = prompt.left - (prompt.costs?.[next] ?? 1);
+  walkRoute.value = {
+    ...walk,
+    steps: walk.steps.slice(1),
+    sent: prompt.left,
+    from: prompt.at,
+    at: next,
+    left,
+  };
+  clearTimeout(walkGuard);
+  walkGuard = setTimeout(stopWalk, 6000);
+  if (left <= 0 && walk.steps.length === 1) {
+    clearTimeout(walkGuard);
+    walkGuard = setTimeout(stopWalk, 300);
+  }
+  answerPrompt(next);
+}
+
+watch(livePrompt, () => {
+  if (!walkRoute.value) return;
+  clearTimeout(walkTimer);
+  if (walkRoute.value.left <= 0) {
+    walkTimer = setTimeout(stopWalk, 280);
+    return;
+  }
+  walkTimer = setTimeout(walkOn, 280);
+});
+
+onBeforeUnmount(stopWalk);
 
 function skipSpace() {
   if (Date.now() - spaceShownAt < 500) return;
@@ -4360,7 +4606,7 @@ function autoMove() {
   const keep = game.bot;
   game.bot = me;
   try {
-    botControl.step();
+    botControl.stepNow();
   } catch {
     game.bot = keep;
   }
@@ -5340,6 +5586,50 @@ const combatEventCards = computed(() =>
 const combatEventLines = computed(() =>
   combatEvents.value.filter((item) => !item.card),
 );
+
+const dieQueue = ref([]);
+const dieNow = computed(() => dieQueue.value[0] || null);
+let lastDie = Math.max(0, ...game.fx.map((item) => item.id));
+
+function nextDie() {
+  dieQueue.value = dieQueue.value.slice(1);
+}
+
+watch(
+  () => game.fx[game.fx.length - 1]?.id ?? 0,
+  () => {
+    const fresh = game.fx.filter(
+      (item) => item.type === "die" && item.id > lastDie,
+    );
+    lastDie = Math.max(0, ...game.fx.map((item) => item.id));
+    if (fresh.length) dieQueue.value = [...dieQueue.value, ...fresh];
+  },
+);
+
+const { sceneEvent, sceneNow, sceneFlying } = useBoardScenes(() => game.fx);
+
+watch(sceneNow, (event) => {
+  if (event) nextTick(() => showBoard(0.7));
+});
+
+watch(
+  () => Boolean(dieNow.value || sceneNow.value),
+  (rolling) => {
+    botPace.die = rolling;
+  },
+);
+
+watch(
+  () => game.phase,
+  () => {
+    lastDie = Math.max(0, ...game.fx.map((item) => item.id));
+    if (game.phase !== "over") dieQueue.value = [];
+  },
+);
+
+onBeforeUnmount(() => {
+  botPace.die = false;
+});
 
 const eventGroup = ref(null);
 let eventQueue = [];
@@ -7648,6 +7938,36 @@ function onResultAction() {
   opacity: 0.85;
 }
 
+.game-page.is-scene :deep(.combat-wrap),
+.game-page.is-scene .comic-flash,
+.game-page.is-rolling .game-modal,
+.game-page.is-rolling .fx-wrap {
+  visibility: hidden;
+}
+
+.game-machines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+}
+
+.game-machines-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.game-machine {
+  display: block;
+  width: 100%;
+  max-width: 90px;
+  margin: 0 auto;
+}
+
 .game-upgrades-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -8154,6 +8474,38 @@ function onResultAction() {
   transition:
     border-color 0.2s,
     color 0.2s;
+}
+
+.game-page:has(.game-board.is-dragging) .game-prompt-line.is-float {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.game-log-btn.is-move {
+  margin-left: 8px;
+}
+
+.game-move-style {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: 14px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  background: rgba(var(--bg-slate-rgb), 0.6);
+  color: var(--text-white);
+  text-align: left;
+  cursor: pointer;
+}
+
+.game-move-style:hover {
+  border-color: var(--color-info);
+}
+
+.game-move-style span,
+.game-move-style small {
+  color: var(--text-muted);
 }
 
 .game-log-btn:hover {
@@ -8736,7 +9088,7 @@ function onResultAction() {
 
 @media (max-width: 991px) {
   .game-layout {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .game-layout .slot-p1 {
@@ -8764,9 +9116,72 @@ function onResultAction() {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 12px 8px;
   text-align: center;
+  overflow-wrap: break-word;
+}
+
+.game-layout .game-player > * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-layout .game-sidekick,
+.game-layout .game-hellboy,
+.game-layout .game-inventions,
+.game-layout .game-size {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.game-layout .game-sidekick > *,
+.game-layout .game-hero-chip {
+  max-width: 100%;
+}
+
+.game-layout .game-sidekick {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 2px;
+}
+
+.game-layout .game-sidekick-hp {
+  white-space: nowrap;
+}
+
+.game-layout .cauldron-panel,
+.game-layout .game-suit {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.game-layout .cauldron-side {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.game-layout .cauldron-icons {
+  flex-wrap: wrap;
+}
+
+.game-layout .game-suit-title {
+  flex: 1 1 auto;
+}
+
+.game-layout .game-sidekick-name.game-hellfire-row {
+  flex-wrap: wrap;
+}
+
+.game-layout .game-kids .game-sidekick-name {
+  overflow: visible;
+  white-space: normal;
 }
 
 .game-layout .game-player-avatar {
@@ -8789,6 +9204,8 @@ function onResultAction() {
 }
 
 .game-layout .game-counter {
+  box-sizing: border-box;
+  min-width: 0;
   flex-direction: row;
   justify-content: space-between;
   gap: 6px;
@@ -8800,7 +9217,8 @@ function onResultAction() {
 }
 
 .game-layout .game-counter-label {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
   text-align: left;
 }
 
@@ -9074,10 +9492,9 @@ function onResultAction() {
   transform: translateX(40px) scale(0.96);
 }
 
-/* активний герой виділений, неактивний - менший і приглушений */
+/* активний герой виділений, неактивний - приглушений */
 .game-layout .game-player {
   transition:
-    transform 0.3s ease,
     opacity 0.3s ease,
     filter 0.3s ease,
     box-shadow 0.3s ease;
@@ -9088,7 +9505,6 @@ function onResultAction() {
 }
 
 .game-layout .game-player.is-idle {
-  transform: scale(0.94);
   opacity: 0.5;
   filter: grayscale(0.55) brightness(0.7);
 }

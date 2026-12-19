@@ -74,8 +74,8 @@ export const annie_christmasEvents = [
         remove: true,
         gold: 15,
         text: both(
-          "You leave a bad habit on the table, and she quietly pays you the small change.",
-          "Ти залишаєш за столом погану звичку, а вона мовчки віддає тобі дрібні гроші.",
+          "You leave one of your moves on the table, and she quietly pays you the small change.",
+          "Ти залишаєш за столом один зі своїх прийомів, а вона мовчки віддає тобі дрібні гроші.",
         ),
       },
     ],
@@ -93,15 +93,18 @@ export const annie_christmasEvents = [
     ),
     choices: [
       {
-        icon: "bread",
-        label: both("Buy a plate", "Купити порцію"),
+        icon: "torch",
+        label: both(
+          "Ask for the dish she warns everyone about",
+          "Попросити страву, від якої вона всіх відмовляє",
+        ),
         cost: 15,
         outcomes: [
           out(
             3,
-            "She piles the plate high and adds a little extra for free. You eat like a king.",
-            "Вона накладає гору їжі й додає зверху безкоштовно. Ти їси як король.",
-            { health: 5 },
+            "You finish it. The whole kitchen applauds, and fire no longer impresses you.",
+            "Ти доїдаєш до кінця. Уся кухня аплодує, а вогонь тебе більше не вражає.",
+            { maxHp: 3 },
           ),
           out(
             1,
@@ -175,7 +178,7 @@ export const annie_christmasEvents = [
             2,
             "The lights lead into mud up to your knees, and something laughs.",
             "Вогні заводять у багнюку по коліна, і щось сміється.",
-            { health: -3 },
+            { first: "p2" },
           ),
         ],
       },
@@ -205,13 +208,13 @@ export const annie_christmasEvents = [
             3,
             "Dawn burns off the mist, and you rest as well as the mosquitoes allow.",
             "Світанок розганяє туман, і ти відпочиваєш, наскільки дозволяють комарі.",
-            { health: 3 },
+            { first: "p1" },
           ),
           out(
             1,
             "The mosquitoes allow no sleep and take a little blood.",
             "Комарі не дають заснути й п'ють трохи крові.",
-            { health: -1 },
+            { first: "p2" },
           ),
         ],
       },

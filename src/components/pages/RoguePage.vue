@@ -8,8 +8,7 @@
     <div
       v-else
       class="rogue-page container"
-      :class="{ 'is-map': run.phase === 'map' }"
-      :style="{ '--lvl': level.accent, '--lvl-glow': level.glow }"
+      :class="{ 'is-map': run.phase === 'map' || run.oracle }"
       ref="root"
     >
       <div class="rogue-title-row page-title-row">
@@ -160,6 +159,7 @@
             {{ run.hp }} / {{ run.maxHp }}
           </span>
         </div>
+        <RogueOmens :pending="mapFx?.id" />
         <RogueMap
           :map="run.map"
           :pos="run.pos"
@@ -167,6 +167,8 @@
           :reachable="reachable()"
           :labels="nodeLabels"
           :hero-image="myHero ? assetUrl(myHero.image) : ''"
+          :fx="mapFx"
+          @fx-done="clearMapFx"
           @enter="enterNode"
         />
       </section>
@@ -178,6 +180,7 @@
         <p v-if="enemyKind !== 'fight'" class="rogue-hint rogue-center-text">
           {{ enemyKind === "boss" ? t("rogueBossHint") : t("rogueEliteHint") }}
         </p>
+        <RogueOmens class="rogue-encounter-omens" />
         <div class="rogue-duel">
           <div class="rogue-anim">
             <RogueHeroTile
@@ -195,7 +198,7 @@
               :hero="enemyHero"
               side="foe"
               :tag="t('rogueEnemy')"
-              :hp-value="scaledHp(enemyHero.hp, foePercent)"
+              :hp-value="foeHp"
             />
           </div>
         </div>
@@ -381,6 +384,14 @@
         </template>
       </section>
 
+      <RogueOracle
+        v-else-if="run.phase === 'oracle' && run.oracle"
+        :labels="nodeLabels"
+        :hero-image="myHero ? assetUrl(myHero.image) : ''"
+      />
+
+      <RogueFate v-else-if="run.phase === 'fate' && run.fates.length" />
+
       <section v-else-if="run.phase === 'shop'" class="rogue-shop">
         <div class="rogue-shop-head">
           <div class="rogue-shopkeeper">
@@ -454,6 +465,7 @@
           :result-label="t('rogueEventResult')"
           :gold="run.event.step === 'result' ? run.event.gold : 0"
           :hp="run.event.step === 'result' ? run.event.hp || 0 : 0"
+          :signs="run.event.step === 'result' ? eventSigns : []"
           @choose="chooseEvent"
         />
         <template v-if="run.event.step === 'result'">
@@ -577,9 +589,11 @@ import DiceRoll from "../DiceRoll.vue";
 import RogueIcon from "../RogueIcon.vue";
 import RogueMap from "../RogueMap.vue";
 import RoguePack from "../RoguePack.vue";
+import RogueOracle from "../RogueOracle.vue";
+import RogueOmens from "../RogueOmens.vue";
+import RogueFate from "../RogueFate.vue";
 import { heroColor } from "../../heroColors.js";
 import { heroArt } from "../../rogue/heroArts.js";
-import { levels } from "../../rogueData.js";
 
 const { t, lang } = useDraftState();
 const engine = useGame();
@@ -593,6 +607,8 @@ function rollRestDice() {
 }
 const {
   run,
+  mapFx,
+  clearMapFx,
   history,
   eventData: currentEvent,
   heroCards,
@@ -601,6 +617,7 @@ const {
   nodeById,
   kindOf,
   foeScale,
+  bossCutNow,
   botLevelFor,
   constants,
   startRun,
@@ -656,7 +673,6 @@ const step = computed(() =>
 );
 const heroOptions = computed(() => run.heroOptions.map(heroOf).filter(Boolean));
 const myHero = computed(() => heroOf(run.heroId));
-const level = computed(() => levels[run.bossIdx || 0]);
 const enemyHero = computed(() => heroOf(run.enemy?.heroId));
 const deckPool = computed(() => (run.heroId ? heroCards(run.heroId) : []));
 const myDeck = computed(() => cardsOf(run.deck));
@@ -666,6 +682,10 @@ const enemyKind = computed(() => run.enemy?.kind || "fight");
 const foePercent = computed(() =>
   currentNode.value ? foeScale(currentNode.value) : 1,
 );
+const foeHp = computed(() => {
+  const full = scaledHp(enemyHero.value?.hp || 1, foePercent.value);
+  return enemyKind.value === "boss" ? Math.max(1, full - bossCutNow()) : full;
+});
 const eventData = computed(() => (run.event ? currentEvent() : null));
 const eventHero = computed(() =>
   run.event?.hero ? heroOf(run.event.hero) : null,
@@ -693,6 +713,35 @@ const eventChoices = computed(() =>
     tip: choiceTip(choice),
   })),
 );
+const eventSigns = computed(() => {
+  const { maxHp, foe, first } = run.event || {};
+  const signs = [];
+  if (maxHp) {
+    signs.push({
+      icon: "heartPlus",
+      good: maxHp > 0,
+      text: t("rogueSignMaxHp").replace(
+        "{n}",
+        `${maxHp > 0 ? "+" : ""}${maxHp}`,
+      ),
+    });
+  }
+  if (foe) {
+    signs.push({
+      icon: "hornedSkull",
+      good: foe < 0,
+      text: t(foe < 0 ? "rogueSignFoeWeak" : "rogueSignFoeStrong"),
+    });
+  }
+  if (first) {
+    signs.push({
+      icon: "hourglass",
+      good: first === "p1",
+      text: t(first === "p1" ? "rogueSignFirst" : "rogueSignSecond"),
+    });
+  }
+  return signs;
+});
 const eventCards = computed(() => cardsOf(run.event?.cards || []));
 const eventPickList = computed(() => {
   const stepName = run.event?.step;
@@ -712,6 +761,8 @@ const nodeLabels = computed(() => ({
   mystery: t("rogueNodeMystery"),
   rest: t("rogueNodeRest"),
   shop: t("rogueNodeShop"),
+  event: t("rogueNodeEvent"),
+  oracle: t("rogueNodeOracle"),
   boss: t("rogueNodeBoss"),
   forest: t("rogueZoneForest"),
   mountains: t("rogueZoneMountains"),
@@ -789,7 +840,13 @@ function animate() {
 }
 
 watch(
-  () => [run.phase, run.rest?.mode, run.event?.step, run.shop?.picking],
+  () => [
+    run.phase,
+    run.rest?.mode,
+    run.event?.step,
+    run.shop?.picking,
+    run.oracle?.active,
+  ],
   async ([phase]) => {
     if (phase === "deck") picked.value = [];
     await nextTick();
@@ -1256,6 +1313,10 @@ onBeforeUnmount(() => {
   border: 1px solid rgba(246, 201, 69, 0.6);
   color: #f6c945;
   font-weight: 800;
+}
+
+.rogue-encounter-omens {
+  justify-content: center;
 }
 
 .rogue-center {

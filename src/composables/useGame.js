@@ -1,8 +1,9 @@
-import { reactive, computed } from "vue";
+import { reactive, computed, toRaw } from "vue";
 import { gameMaps, getMap } from "../gameMaps.js";
+import { isPinnedLink } from "../rexPins.js";
 import { getCard, getHero, testDecks } from "../gameDecks.js";
 import { coverImage } from "../packDraftData.js";
-import { cardEffects } from "../gameEffects.js";
+import { cardEffects, lookAtFoeHand } from "../gameEffects.js";
 import { TOKENS, tokenIds } from "../gameTokens.js";
 import { useOnline } from "./useOnline.js";
 import { draft as rankedDraft, savedDraftCode } from "./useRankedDraft.js";
@@ -58,23 +59,92 @@ function computeDistances(map, spaceById) {
 
 const mapCache = new Map();
 
-function mapData(id) {
-  const map = getMap(id);
-  if (!mapCache.has(map.id)) {
-    const spaceById = new Map(map.spaces.map((space) => [space.id, space]));
-    mapCache.set(map.id, {
-      map,
-      spaceById,
-      distances: computeDistances(map, spaceById),
-    });
-  }
-  return mapCache.get(map.id);
+function buildMap(map) {
+  const spaceById = new Map(map.spaces.map((space) => [space.id, space]));
+  return { map, spaceById, distances: computeDistances(map, spaceById) };
 }
 
-let active = mapData(gameMaps[0].id);
+function cliques(nodes, near) {
+  const found = [];
+  const grow = (picked, open, done) => {
+    if (!open.length && !done.length) found.push(picked);
+    for (const node of [...open]) {
+      grow(
+        [...picked, node],
+        open.filter((id) => near(node, id)),
+        done.filter((id) => near(node, id)),
+      );
+      open = open.filter((id) => id !== node);
+      done = [...done, node];
+    }
+  };
+  grow([], nodes, []);
+  return found;
+}
+
+function closeDoors(base, closed) {
+  const cut = new Set(
+    base.map.doors
+      .filter((door) => closed.includes(door.id))
+      .flatMap((door) => door.links.map(([a, b]) => [a, b].sort().join("|"))),
+  );
+  const keeps = (from) => (to) => !cut.has([from, to].sort().join("|"));
+  const shut = buildMap({
+    ...base.map,
+    spaces: base.map.spaces.map((space) => ({
+      ...space,
+      links: space.links.filter(keeps(space.id)),
+      moves: space.moves.filter(keeps(space.id)),
+      zones: [],
+      colors: space.zones,
+    })),
+  });
+  const near = (a, b) =>
+    a !== b && shut.distances.get(a).get(b) === base.distances.get(a).get(b);
+  for (const color of new Set(base.map.spaces.flatMap((item) => item.zones))) {
+    const nodes = base.map.spaces
+      .filter((space) => space.zones.includes(color))
+      .map((space) => space.id);
+    cliques(nodes, near).forEach((group, index) => {
+      for (const id of group) {
+        shut.spaceById.get(id).zones.push(index ? `${color}#${index}` : color);
+      }
+    });
+  }
+  return shut;
+}
+
+export function mapView(id, closed = []) {
+  const map = getMap(id);
+  if (!mapCache.has(map.id)) mapCache.set(map.id, buildMap(map));
+  const base = mapCache.get(map.id);
+  if (!map.doors?.length || !closed?.length) return base;
+  const key = `${map.id}#${[...closed].sort().join()}`;
+  if (!mapCache.has(key)) mapCache.set(key, closeDoors(base, closed));
+  return mapCache.get(key);
+}
+
+let baseMap = mapView(gameMaps[0].id);
+
+function mapNow() {
+  if (!baseMap.map.doors?.length) return baseMap;
+  return mapView(baseMap.map.id, toRaw(game).doors);
+}
+
+const active = {
+  get map() {
+    return mapNow().map;
+  },
+  get spaceById() {
+    return mapNow().spaceById;
+  },
+  get distances() {
+    return mapNow().distances;
+  },
+};
 
 function useMapId(id) {
-  active = mapData(id);
+  baseMap = mapView(id);
 }
 
 const game = reactive({
@@ -105,6 +175,7 @@ const game = reactive({
   mulligan: null,
   toss: null,
   tokens: [],
+  doors: [],
   traps: [],
   tracks: [],
   shadows: [],
@@ -143,6 +214,7 @@ const turnFlags = {
   noGain: { p1: false, p2: false },
   heroAttacked: { p1: false, p2: false },
   paths: { p1: [], p2: [] },
+  scorched: { p1: [], p2: [] },
   bonusSrc: { p1: [], p2: [] },
   combatDealt: { p1: 0, p2: 0 },
   heroAttacks: { p1: 0, p2: 0 },
@@ -168,6 +240,7 @@ function resetTurnFlags() {
   turnFlags.noGain = { p1: false, p2: false };
   turnFlags.heroAttacked = { p1: false, p2: false };
   turnFlags.paths = { p1: [], p2: [] };
+  turnFlags.scorched = { p1: [], p2: [] };
   for (const player of ["p1", "p2"]) {
     if (game.players?.[player]) game.players[player].paths = 0;
   }
@@ -218,6 +291,42 @@ const fighterSpace = (player, fighter) =>
   fighter === "hero"
     ? pl(player).space
     : (kidOf(player, fighter)?.space ?? null);
+const isLarge = (player, fighter) =>
+  fighter === "hero" && Boolean(hero(player)?.large);
+const spacesOf = (player, fighter) => {
+  const head = fighterSpace(player, fighter);
+  if (!head) return [];
+  const tail = isLarge(player, fighter) ? pl(player).tail : null;
+  return tail && tail !== head ? [head, tail] : [head];
+};
+const unionOf = (lists) => [...new Set(lists.flat())];
+const zonesAt = (player, fighter) =>
+  unionOf(
+    spacesOf(player, fighter).map(
+      (id) => active.spaceById.get(id)?.zones || [],
+    ),
+  );
+const linksAt = (player, fighter) => {
+  const own = spacesOf(player, fighter);
+  const links = unionOf(own.map((id) => active.spaceById.get(id)?.links || []));
+  return own.length > 1 ? links.filter((id) => !own.includes(id)) : links;
+};
+const standsIn = (ids, player, fighter) =>
+  spacesOf(player, fighter).some((id) => ids.includes(id));
+const actorOf = (player) =>
+  cur[player] !== "hero" && kidOf(player, cur[player]) ? cur[player] : "hero";
+const spacesNow = (player) => spacesOf(player, actorOf(player));
+const zonesNow = (player) => zonesAt(player, actorOf(player));
+const linksNow = (player) => linksAt(player, actorOf(player));
+const gapBetween = (from, to) => {
+  let best = Infinity;
+  for (const a of from) {
+    for (const b of to) {
+      best = Math.min(best, active.distances.get(a)?.get(b) ?? Infinity);
+    }
+  }
+  return best;
+};
 const spaceOf = (player) =>
   cur[player] !== "hero" && kidOf(player, cur[player])
     ? kidOf(player, cur[player]).space
@@ -243,7 +352,11 @@ const smallRoom = (spaceId) => smallAt(spaceId) < 4;
 const occupiedBy = (player) =>
   fightersOf(player)
     .filter((fighter) => !isSmall(player, fighter))
-    .map((fighter) => fighterSpace(player, fighter));
+    .flatMap((fighter) =>
+      isLarge(player, fighter)
+        ? spacesOf(player, fighter)
+        : [fighterSpace(player, fighter)],
+    );
 const occupied = () => [...occupiedBy("p1"), ...occupiedBy("p2")];
 const tokenAt = (spaceId, kind) => {
   return game.tokens.find(
@@ -251,13 +364,18 @@ const tokenAt = (spaceId, kind) => {
   );
 };
 
+const tokenUnder = (player, fighter, kind) =>
+  spacesOf(player, fighter)
+    .map((id) => tokenAt(id, kind))
+    .find(Boolean);
+
 const removeToken = (token) => {
   game.tokens = game.tokens.filter((item) => item !== token);
 };
 
 const tokenFighters = (player, kind) => {
   return fightersOf(player).filter((fighter) =>
-    tokenAt(fighterSpace(player, fighter), kind),
+    tokenUnder(player, fighter, kind),
   );
 };
 
@@ -388,7 +506,7 @@ function endAnnounce() {
 }
 
 function distance(a, b) {
-  return active.distances.get(spaceOf(a)).get(spaceOf(b));
+  return gapBetween(spacesNow(a), spacesNow(b));
 }
 
 function adjacent(a, b) {
@@ -398,29 +516,29 @@ function adjacent(a, b) {
 
 function touching(ownerA, fighterA, ownerB, fighterB) {
   if (ownerA === ownerB && fighterA === fighterB) return false;
-  const a = fighterSpace(ownerA, fighterA);
-  const b = fighterSpace(ownerB, fighterB);
-  if (!a || !b) return false;
-  if (a === b) return isSmall(ownerA, fighterA) || isSmall(ownerB, fighterB);
-  return active.spaceById.get(a).links.includes(b);
+  const a = spacesOf(ownerA, fighterA);
+  const b = spacesOf(ownerB, fighterB);
+  if (!a.length || !b.length) return false;
+  if (a.some((id) => b.includes(id)))
+    return isSmall(ownerA, fighterA) || isSmall(ownerB, fighterB);
+  return linksAt(ownerA, fighterA).some((id) => b.includes(id));
 }
 
-function smallNear(spaceId) {
-  if (!spaceId) return 0;
-  const links = active.spaceById.get(spaceId).links;
+function smallNear(spaces) {
+  const near = new Set(
+    spaces.flatMap((id) => [id, ...active.spaceById.get(id).links]),
+  );
   let n = 0;
   for (const owner of ["p1", "p2"]) {
     for (const kid of game.players[owner]?.sidekicks || []) {
       if (!kid.small || kid.down) continue;
-      if (kid.space === spaceId || links.includes(kid.space)) n += 1;
+      if (near.has(kid.space)) n += 1;
     }
   }
   return n;
 }
 
-function smallInZone(spaceId) {
-  if (!spaceId) return 0;
-  const zones = active.spaceById.get(spaceId).zones;
+function smallInZone(zones) {
   let n = 0;
   for (const owner of ["p1", "p2"]) {
     for (const kid of game.players[owner]?.sidekicks || []) {
@@ -433,14 +551,17 @@ function smallInZone(spaceId) {
 }
 
 function shared(a, b) {
-  const zonesB = active.spaceById.get(spaceOf(b)).zones;
-  return active.spaceById
-    .get(spaceOf(a))
-    .zones.some((zone) => zonesB.includes(zone));
+  const zonesB = zonesNow(b);
+  return zonesNow(a).some((zone) => zonesB.includes(zone));
+}
+
+function colorsAt(spaceId) {
+  const space = active.spaceById.get(spaceId);
+  return space.colors || space.zones;
 }
 
 function zoneCount(player) {
-  return active.spaceById.get(spaceOf(player)).zones.length;
+  return unionOf(spacesNow(player).map(colorsAt)).length;
 }
 
 function stepsFrom(id) {
@@ -449,6 +570,7 @@ function stepsFrom(id) {
 }
 
 function stepsFor(player, id) {
+  if (isLarge(player, cur[player])) return active.spaceById.get(id).links;
   const base = stepsFrom(id);
   if (
     cur[player] !== "hero" ||
@@ -462,6 +584,11 @@ function stepsFor(player, id) {
     ...game.fog.filter((fog) => fog !== id && !base.includes(fog)),
   ];
 }
+
+const seedsFrom = (player, from) =>
+  isLarge(player, cur[player]) && from === spaceOf(player)
+    ? spacesNow(player)
+    : [from];
 
 function isPinned(player) {
   const flag = turnFlags.pinned[player];
@@ -479,8 +606,8 @@ function reach(player, steps, through = false) {
         .map((space) => space.id)
         .filter((id) => id !== start && !smallRoom(id))
     : occupied();
-  const seen = new Map([[start, 0]]);
-  const queue = [start];
+  const queue = [...seedsFrom(player, start)];
+  const seen = new Map(queue.map((id) => [id, 0]));
   while (queue.length) {
     const current = queue.shift();
     if (seen.get(current) >= steps) continue;
@@ -496,7 +623,7 @@ function reach(player, steps, through = false) {
 }
 
 function zoneSpaces(player) {
-  const zones = active.spaceById.get(spaceOf(player)).zones;
+  const zones = zonesNow(player);
   const busy = occupied();
   return active.map.spaces
     .filter(
@@ -553,14 +680,13 @@ const rangedReach = (player, mine, theirs) =>
   );
 
 const footReach = (player, theirs) =>
-  isShredder(player) &&
-  footAround(fighterSpace(other(player), theirs), player) > 0;
+  isShredder(player) && footNextTo(spacesOf(other(player), theirs), player) > 0;
+
+const RANGED_KEYS = ["xavier-institute-faculty", "android-arms-missiles"];
 
 const facultyReach = (player, mine, theirs) =>
   mine === "hero" &&
-  pl(player).hand.some(
-    (id) => getCard(id)?.key === "xavier-institute-faculty",
-  ) &&
+  pl(player).hand.some((id) => RANGED_KEYS.includes(getCard(id)?.key)) &&
   rangedReach(player, mine, theirs);
 
 function attackPairs(player) {
@@ -815,7 +941,7 @@ function* openPandoraBox(me) {
     } else if (misery.key === "pain" && fightersOf(me).includes("hero")) {
       const links = active.spaceById.get(state.space).links;
       for (const fighter of fightersOf(other(me))) {
-        if (links.includes(fighterSpace(other(me), fighter))) {
+        if (standsIn(links, other(me), fighter)) {
           damage(other(me), 1, fighter);
         }
       }
@@ -885,9 +1011,7 @@ function* summonClone(player, spaceId) {
 function* wukongStart(me) {
   if (!fightersOf(me).includes("hero") || pl(me).hp <= 0) return;
   const busy = occupied();
-  const options = active.spaceById
-    .get(pl(me).space)
-    .links.filter((id) => !busy.includes(id));
+  const options = linksAt(me, "hero").filter((id) => !busy.includes(id));
   if (!options.length) return;
   const prompt = askSpace(me, "promptWukongClone", options);
   prompt.skip = "gameSkip";
@@ -1024,15 +1148,13 @@ function* castSpell(me, key) {
     }
   } else if (key === "curse") {
     const zones = new Set(
-      fightersOf(me).flatMap(
-        (fighter) => active.spaceById.get(fighterSpace(me, fighter)).zones,
-      ),
+      fightersOf(me).flatMap((fighter) => zonesAt(me, fighter)),
     );
     const targets = [];
     for (const owner of [foe, me]) {
       for (const fighter of fightersOf(owner)) {
         const space = fighterSpace(owner, fighter);
-        if (active.spaceById.get(space).zones.some((zone) => zones.has(zone))) {
+        if (zonesAt(owner, fighter).some((zone) => zones.has(zone))) {
           targets.push([owner, fighter, space]);
         }
       }
@@ -1303,6 +1425,25 @@ function buryKids(player) {
 
 let combatHit = false;
 
+function noteCombatHit(player, fighter) {
+  if (!combatHit || !game.combat) return;
+  if (!game.combat.hits) game.combat.hits = [];
+  game.combat.hits.push({
+    player,
+    space: fighterSpace(player, fighter),
+    spaces: spacesOf(player, fighter),
+  });
+}
+
+function hitNextTo(player) {
+  const near = [...spacesOf(player, "hero"), ...linksAt(player, "hero")];
+  return (game.combat?.hits || []).some(
+    (hit) =>
+      hit.player !== player &&
+      (hit.spaces || [hit.space]).some((id) => near.includes(id)),
+  );
+}
+
 const IDENTITIES = ["moon", "khonshu", "mr"];
 
 function changeIdentity(player) {
@@ -1382,6 +1523,7 @@ function damage(player, amount, fighter = cur[player]) {
         }
       }
     }
+    noteCombatHit(player, fighter);
     tallyDamage(player, Math.min(amount, kid.hp));
     kid.hp = Math.max(0, kid.hp - amount);
     darken(player);
@@ -1409,6 +1551,7 @@ function damage(player, amount, fighter = cur[player]) {
     amount = Math.min(amount, Math.max(0, target.hp - 1));
     if (amount <= 0) return;
   }
+  noteCombatHit(player, "hero");
   tallyDamage(player, Math.min(amount, target.hp));
   target.hp = Math.max(0, target.hp - amount);
   if (amount > 0) turnFlags.hurt[player] = true;
@@ -1468,12 +1611,11 @@ function heal(player, amount, fighter = cur[player]) {
 
 function healFriendly(player, amount) {
   const base = cur[player];
-  const baseSpace = spaceOf(player);
   heal(player, amount, base);
   for (const fighter of fightersOf(player)) {
     if (fighter === base) continue;
-    const link = active.spaceById.get(baseSpace).links;
-    if (link.includes(fighterSpace(player, fighter))) {
+    const link = linksNow(player);
+    if (standsIn(link, player, fighter)) {
       heal(player, amount, fighter);
     }
   }
@@ -1497,7 +1639,7 @@ function adjacentSidekicks(player) {
 const actorGone = (player) =>
   cur[player] === "hero"
     ? Boolean(pl(player).dormant)
-    : Boolean(kidOf(player, cur[player])?.down);
+    : (kidOf(player, cur[player])?.down ?? true);
 
 function adjacentToFoe(player) {
   if (actorGone(player)) return false;
@@ -1509,12 +1651,10 @@ function adjacentToFoe(player) {
 
 function foeFightersInZone(player) {
   if (actorGone(player)) return [];
-  const zones = active.spaceById.get(spaceOf(player)).zones;
+  const zones = zonesNow(player);
   const foe = other(player);
   return fightersOf(foe).filter((fighter) =>
-    active.spaceById
-      .get(fighterSpace(foe, fighter))
-      .zones.some((zone) => zones.includes(zone)),
+    zonesAt(foe, fighter).some((zone) => zones.includes(zone)),
   );
 }
 
@@ -1581,7 +1721,7 @@ function summonSpaces(player, zoneOnly) {
     return [];
   }
   if (kidData.small) {
-    const zones = active.spaceById.get(pl(player).space).zones;
+    const zones = zonesAt(player, "hero");
     return squirrelSpaces(player).filter(
       (id) =>
         !zoneOnly ||
@@ -1589,7 +1729,7 @@ function summonSpaces(player, zoneOnly) {
     );
   }
   const busy = occupied();
-  const zones = active.spaceById.get(pl(player).space).zones;
+  const zones = zonesAt(player, "hero");
   return active.map.spaces
     .filter(
       (space) =>
@@ -1685,7 +1825,7 @@ function* moveFog(chooser, steps = Infinity, exclude = [], forced = null) {
 function* placeFogFlow() {
   for (const player of [game.turn, other(game.turn)]) {
     if (hero(player).id !== "invisible-man") continue;
-    const zones = active.spaceById.get(pl(player).space).zones;
+    const zones = zonesAt(player, "hero");
     for (let i = 0; i < 3; i++) {
       const options = active.map.spaces
         .filter(
@@ -1714,7 +1854,7 @@ function* returnHero(player) {
   prompt.undo = false;
   const chosen = (yield prompt) || options[0];
   pl(player).hidden = false;
-  pl(player).space = chosen;
+  setSpace(player, "hero", chosen);
   if (game.turnStarts?.[player]) game.turnStarts[player].hero = chosen;
   log("logVanishReturn", { player, space: chosen });
 }
@@ -1999,7 +2139,7 @@ function shuffleIntoDeck(player, cardIds) {
 }
 
 // Tomoe Gozen, "Attack of Opportunity": коли ворожий герой залишає її зону - 1 шкоди.
-function attackOfOpportunity(player, fromSpaceId) {
+function attackOfOpportunity(player, fromSpaces) {
   const tomoe = other(player);
   if (
     game.phase !== "play" ||
@@ -2009,10 +2149,10 @@ function attackOfOpportunity(player, fromSpaceId) {
   ) {
     return;
   }
-  const tomoeZones = active.spaceById.get(spaceOf(tomoe)).zones;
-  const wasInZone = active.spaceById
-    .get(fromSpaceId)
-    .zones.some((zone) => tomoeZones.includes(zone));
+  const tomoeZones = zonesNow(tomoe);
+  const wasInZone = fromSpaces.some((id) =>
+    active.spaceById.get(id).zones.some((zone) => tomoeZones.includes(zone)),
+  );
   if (wasInZone && !shared(player, tomoe)) {
     log("logOpportunity", { player });
     activeCard = hero(tomoe).passive.name;
@@ -2021,21 +2161,167 @@ function attackOfOpportunity(player, fromSpaceId) {
   }
 }
 
-function setSpace(player, fighter, spaceId) {
-  if (fighter === "hero") pl(player).space = spaceId;
-  else kidOf(player, fighter).space = spaceId;
+const tailAsk = { p1: null, p2: null };
+
+const busyFor = (player) => [
+  ...occupiedBy(other(player)),
+  ...fightersOf(player)
+    .filter((fighter) => fighter !== "hero" && !isSmall(player, fighter))
+    .map((fighter) => fighterSpace(player, fighter)),
+];
+
+const bodyLinks = (id) =>
+  active.spaceById
+    .get(id)
+    .links.filter((next) => !isPinnedLink(active.map.id, id, next));
+
+function tailOptions(player) {
+  const head = pl(player).space;
+  if (!head) return [];
+  const busy = busyFor(player);
+  return bodyLinks(head).filter((id) => !busy.includes(id));
 }
 
-function place(player, spaceId) {
+const fitsTail = (player, tail) =>
+  Boolean(tail) &&
+  active.spaceById.get(pl(player).space).links.includes(tail) &&
+  !busyFor(player).includes(tail);
+
+const pinnedPair = (a, b) => isPinnedLink(active.map.id, a, b);
+
+const astride = (player) =>
+  isLarge(player, cur[player]) &&
+  Boolean(pl(player).tail) &&
+  pinnedPair(pl(player).space, pl(player).tail);
+
+function canSettle(player, head, tail, left, seen = new Map()) {
+  if (!pinnedPair(head, tail)) return true;
+  if (left < 1) return false;
+  const key = `${head}|${tail}`;
+  if ((seen.get(key) ?? -1) >= left) return false;
+  seen.set(key, left);
+  const busy = busyFor(player);
+  return [head, tail].some((end) =>
+    stepsFor(player, end).some(
+      (next) =>
+        next !== head &&
+        next !== tail &&
+        !busy.includes(next) &&
+        canSettle(player, next, end, left - 1, seen),
+    ),
+  );
+}
+
+const transitOf = (player, hops) =>
+  isLarge(player, cur[player])
+    ? [...hops.keys()].filter((id) =>
+        spacesNow(player).every(
+          (end) => !stepsFor(player, end).includes(id) || pinnedPair(end, id),
+        ),
+      )
+    : [];
+
+function leavePin(chooser, player) {
+  if (game.phase !== "play" || actorGone(player) || !astride(player)) return;
+  pl(player).tail = tailOptions(player)[0] || null;
+  tailAsk[player] = chooser;
+}
+
+function settleOverlaps() {
+  for (const player of ["p1", "p2"]) {
+    if (!pl(player) || !isLarge(player, "hero") || !pl(player).tail) continue;
+    const options = tailOptions(player);
+    if (fitsTail(player, pl(player).tail)) continue;
+    pl(player).tail = options[0] || null;
+    if (!tailAsk[player]) tailAsk[player] = effectOwner || game.turn;
+  }
+}
+
+function setSpace(player, fighter, spaceId, tail) {
+  if (fighter === "hero") {
+    const state = pl(player);
+    const old = [state.space, state.tail];
+    state.space = spaceId;
+    if (isLarge(player, "hero")) {
+      const options = tailOptions(player);
+      if (tail === undefined) {
+        state.tail =
+          old.find((id) => options.includes(id)) || options[0] || null;
+        tailAsk[player] = effectOwner || game.turn;
+      } else {
+        state.tail = fitsTail(player, tail) ? tail : null;
+        tailAsk[player] = null;
+      }
+    }
+  } else kidOf(player, fighter).space = spaceId;
+  settleOverlaps();
+}
+
+function* settleTails(avoid = []) {
+  for (const player of ["p1", "p2"]) {
+    const chooser = tailAsk[player];
+    if (!chooser) continue;
+    tailAsk[player] = null;
+    const state = pl(player);
+    if (game.phase !== "play" || state.hidden || state.hp <= 0) continue;
+    const options = tailOptions(player).filter(
+      (id) => id === state.tail || !avoid.includes(id),
+    );
+    if (options.length > 1) {
+      const prompt = askSpace(chooser, "promptTail", options);
+      prompt.required = true;
+      prompt.owner = player;
+      prompt.tailOf = state.space;
+      const pick = yield prompt;
+      if (options.includes(pick)) state.tail = pick;
+      tailAsk[player] = null;
+    }
+    if (state.tail) {
+      withFighter(player, "hero", () => hitTrap(player, state.tail));
+    }
+  }
+}
+
+function* tailSettled(generator) {
+  let answer;
+  while (true) {
+    const step = generator.next(answer);
+    if (tailAsk.p1 || tailAsk.p2) {
+      const next = step.done ? null : step.value;
+      yield* settleTails(next?.kind === "space" ? next.options : []);
+    }
+    if (step.done) return step.value;
+    answer = yield step.value;
+  }
+}
+
+function* leaveFrom(chooser, player, to, undo = false, left = 1) {
+  if (!isLarge(player, cur[player])) return undefined;
+  const ends = spacesNow(player).filter(
+    (id) =>
+      stepsFor(player, id).includes(to) && canSettle(player, to, id, left - 1),
+  );
+  if (ends.length < 2) return ends[0] || null;
+  const prompt = askSpace(chooser, "promptTailStay", ends);
+  prompt.required = true;
+  prompt.owner = player;
+  prompt.tailOf = to;
+  if (undo) prompt.undo = true;
+  const pick = yield prompt;
+  return ends.includes(pick) ? pick : ends[0];
+}
+
+function place(player, spaceId, tail) {
   const from = spaceOf(player);
+  const before = spacesNow(player);
   if (isPinned(player) && from !== spaceId) return;
-  setSpace(player, cur[player], spaceId);
+  setSpace(player, cur[player], spaceId, tail);
   if (cur[player] !== "hero") {
     log("logMove", { player, who: kidOf(player, cur[player]).name });
   } else {
     log("logMove", { player, who: pl(player).lead || hero(player).name });
   }
-  if (from !== spaceId) attackOfOpportunity(player, from);
+  if (from !== spaceId) attackOfOpportunity(player, before);
   if (from !== spaceId && game.phase === "play") springTrap(player, spaceId);
 }
 
@@ -2050,9 +2336,7 @@ function swapPlaces() {
 function adjacentSpaces(player) {
   if (isPinned(player)) return [];
   const blocked = occupiedBy(other(player));
-  return active.spaceById
-    .get(spaceOf(other(player)))
-    .links.filter((id) => !blocked.includes(id));
+  return linksNow(other(player)).filter((id) => !blocked.includes(id));
 }
 
 function spendAction() {
@@ -2098,9 +2382,10 @@ function passedSpaces(player, from, to, through) {
   const foes = through ? [] : occupiedBy(other(player));
   const busy = occupied();
   const traps = enemyTraps(player);
-  const best = new Map([[from, [0, 0]]]);
-  const parent = new Map([[from, null]]);
-  let layer = [from];
+  const seeds = seedsFrom(player, from);
+  const best = new Map(seeds.map((id) => [id, [0, 0]]));
+  const parent = new Map(seeds.map((id) => [id, null]));
+  let layer = [...seeds];
   while (layer.length && !parent.has(to)) {
     const next = [];
     for (const node of layer) {
@@ -2139,7 +2424,7 @@ function trapSpaces(player) {
     ...game.tokens.map((token) => token.space),
     ...(game.traps || []).map((trap) => trap.space),
   ]);
-  const zones = active.spaceById.get(fighterSpace(player, "hero")).zones;
+  const zones = zonesAt(player, "hero");
   return active.map.spaces
     .filter(
       (space) =>
@@ -2203,8 +2488,7 @@ function placeShadow(player, spaceId, keep) {
 function* offerShadow(player) {
   const near = new Set();
   for (const fighter of fightersOf(player)) {
-    for (const id of active.spaceById.get(fighterSpace(player, fighter))
-      .links) {
+    for (const id of linksAt(player, fighter)) {
       if (!shadowAt(player, id)) near.add(id);
     }
   }
@@ -2243,19 +2527,26 @@ function* offerTrap(player, title = "promptPlaceTrap") {
   return placeTrap(player, space);
 }
 
+function gainBlocked() {
+  const player = game.turn;
+  const block = (key, id) => {
+    log(key, { player, card: getCard(id)?.name, cardId: id });
+    return true;
+  };
+  const pactOwner = ["p1", "p2"].find((side) =>
+    ongoingIs(side, "pact-of-time"),
+  );
+  if (pactOwner) return block("logPactTime", pl(pactOwner).ongoing);
+  if (turnFlags.noGain[player]) {
+    return block("logNoGain", turnFlags.noGain[player]);
+  }
+  const foe = other(player);
+  if (blizzardOn(foe)) return block("logBlizzard", pl(foe).ongoing);
+  return false;
+}
+
 function gainAction(count) {
-  if (count > 0 && pactActive("pact-of-time")) {
-    log("logPactTime");
-    return;
-  }
-  if (count > 0 && turnFlags.noGain[game.turn]) {
-    log("logNoGain", { player: game.turn });
-    return;
-  }
-  if (count > 0 && blizzardOn(other(game.turn))) {
-    log("logBlizzard", { player: game.turn });
-    return;
-  }
+  if (count > 0 && gainBlocked()) return;
   game.actions += count;
   log("logAction", { n: count });
 }
@@ -2279,6 +2570,73 @@ const enraged = (player) =>
   hero(player)?.id === "eredin" &&
   !(pl(player)?.sidekicks || []).some((kid) => !kid.down);
 let exhausting = false;
+
+const MACHINE_COUNT = 3;
+const DOOM_FACES = 6;
+const dieBoosts = new Map();
+let previewing = false;
+
+const machineCount = (player) => pl(player)?.machines || 0;
+
+function activateMachine(player) {
+  const target = pl(player);
+  if (!Number.isInteger(target?.machines)) return false;
+  if (target.machines >= MACHINE_COUNT) return false;
+  target.machines += 1;
+  log("logMachineOn", { player, n: target.machines });
+  return true;
+}
+
+function deactivateMachine(player) {
+  if (!machineCount(player)) return false;
+  pl(player).machines -= 1;
+  log("logMachineOff", { player, n: pl(player).machines });
+  return true;
+}
+
+function throwDoom(player) {
+  const n = Math.floor(rand() * DOOM_FACES);
+  fx("die", player, { n });
+  log("logDoomRoll", { player, n: n || "X" });
+  return n;
+}
+
+function* rollDoom(player, goal = "max") {
+  let n = throwDoom(player);
+  while (
+    game.phase === "play" &&
+    machineCount(player) > 0 &&
+    (goal !== "max" || n < DOOM_FACES - 1)
+  ) {
+    const prompt = askConfirm(player, "promptDoomReroll");
+    prompt.params = { n: n || "X", left: machineCount(player) };
+    prompt.roll = n;
+    prompt.goal = goal;
+    if (!(yield prompt)) break;
+    deactivateMachine(player);
+    n = throwDoom(player);
+  }
+  return n;
+}
+
+function* boostValue(player, card) {
+  if (!card?.boostDie) return boostOf(player, card);
+  const n = yield* rollDoom(player);
+  dieBoosts.set(card.id, n);
+  return n + boostOf(player, card) - card.boost;
+}
+
+function readBoost(id) {
+  const card = getCard(id);
+  if (!card?.boostDie) return card?.boost;
+  if (dieBoosts.has(id)) return dieBoosts.get(id);
+  if (previewing) return card.boost;
+  const n = throwDoom(effectOwner || game.turn);
+  dieBoosts.set(id, n);
+  return n;
+}
+
+const shownBoost = (id) => dieBoosts.get(id) ?? getCard(id).boost;
 
 const upgradeOn = (player, id) =>
   Boolean(pl(player)?.upgrades?.some((item) => item.id === id && item.active));
@@ -2370,9 +2728,9 @@ function dischargeCoils(player, amount) {
 function* electricalOverflow(me) {
   if ((pl(me).coils || 0) < 2 || pl(me).hp <= 0) return;
   const foe = other(me);
-  const links = active.spaceById.get(fighterSpace(me, "hero")).links;
+  const links = linksAt(me, "hero");
   const targets = fightersOf(foe).filter((fighter) =>
-    links.includes(fighterSpace(foe, fighter)),
+    standsIn(links, foe, fighter),
   );
   if (!targets.length) return;
   activeCard = hero(me).passive.name;
@@ -2419,14 +2777,7 @@ function gainHeat(player, amount) {
 }
 
 function gainAttackAction(target = null) {
-  if (pactActive("pact-of-time")) {
-    log("logPactTime");
-    return;
-  }
-  if (blizzardOn(other(game.turn))) {
-    log("logBlizzard", { player: game.turn });
-    return;
-  }
+  if (gainBlocked()) return;
   game.actions += 1;
   game.freeAttacks.push(target);
   log("logAttackAction");
@@ -2478,6 +2829,8 @@ function trackSpaces() {
   return (game.tracks || []).map((track) => track.space);
 }
 
+const avoidsLoops = (player) => simulating || game.bot === player;
+
 function railsFor(player, chooser = player) {
   return (
     chooser === player &&
@@ -2498,7 +2851,7 @@ function stepOptions(
   if (isPinned(player)) return hops;
   const traps = enemyTraps(player);
   const start = origin || spaceOf(player);
-  const self = spaceOf(player);
+  const self = spacesNow(player);
   const tiny = isSmall(player, cur[player]);
   const nimble = !tiny && nimbleMover === player && cur[player] === "hero";
   const foes =
@@ -2512,15 +2865,16 @@ function stepOptions(
   const busy = tiny
     ? active.map.spaces
         .map((space) => space.id)
-        .filter((id) => id !== self && !smallRoom(id))
-    : occupied().filter((id) => id !== self);
+        .filter((id) => !self.includes(id) && !smallRoom(id))
+    : occupied().filter((id) => !self.includes(id));
   const free = rails
     ? new Set(trackSpaces())
     : nimble
-      ? new Set(kidSpaces().filter((id) => id !== self))
+      ? new Set(kidSpaces().filter((id) => !self.includes(id)))
       : null;
-  const seen = new Map([[start, 0]]);
-  const queue = [start];
+  const queue = origin ? [origin] : [...seedsFrom(player, start)];
+  const seen = new Map(queue.map((id) => [id, 0]));
+  const large = isLarge(player, cur[player]);
   while (queue.length) {
     const current = queue.shift();
     const depth = seen.get(current);
@@ -2529,6 +2883,17 @@ function stepOptions(
       if (foes.includes(next)) continue;
       const cost = depth + (free?.has(next) ? 0 : 1);
       if (seen.has(next) && seen.get(next) <= cost) continue;
+      if (
+        large &&
+        !busy.includes(next) &&
+        !canSettle(
+          player,
+          next,
+          current,
+          self.includes(current) ? left - cost : 0,
+        )
+      )
+        continue;
       seen.set(next, cost);
       if (busy.includes(next)) queue.push(next);
       else hops.set(next, cost);
@@ -2541,14 +2906,14 @@ function stepOptions(
 const TRACK_SUPPLY = 10;
 
 function trackTargets(player) {
-  const home = active.spaceById.get(fighterSpace(player, "hero"));
-  if (!home) return [];
-  const taken = new Set([...trackSpaces(), ...occupied()]);
+  const zones = zonesAt(player, "hero");
+  if (!zones.length) return [];
+  const taken = new Set(trackSpaces());
   return active.map.spaces
     .filter(
       (space) =>
         !taken.has(space.id) &&
-        space.zones.some((zone) => home.zones.includes(zone)),
+        space.zones.some((zone) => zones.includes(zone)),
     )
     .map((space) => space.id);
 }
@@ -2567,7 +2932,7 @@ function* hellboyStart(me) {
       max: 1,
     });
     const pick = pl(me).hand.includes(id) ? id : pl(me).hand[0];
-    const steps = getCard(pick)?.boost || 0;
+    const steps = readBoost(pick) || 0;
     voluntaryDiscard = true;
     discardFromHand(me, pick);
     voluntaryDiscard = false;
@@ -2596,12 +2961,14 @@ const pathById = (id) =>
   (active.map.paths || []).find((path) => path.id === id);
 const pathKeyOf = (a, b) => [a, b].sort().join("|");
 
-function footAround(space, owner) {
+function footNextTo(spaces, owner) {
   return footOf(owner).filter((id) => {
     const path = pathById(id);
-    return path && (path.a === space || path.b === space);
+    return path && (spaces.includes(path.a) || spaces.includes(path.b));
   }).length;
 }
+
+const footAround = (space, owner) => footNextTo([space], owner);
 
 function freePaths() {
   const taken = new Set([...footOf("p1"), ...footOf("p2")]);
@@ -2611,8 +2978,8 @@ function freePaths() {
 }
 
 function footSpotsNear(owner) {
-  const spaces = fightersOf(owner).map((fighter) =>
-    fighterSpace(owner, fighter),
+  const spaces = fightersOf(owner).flatMap((fighter) =>
+    spacesOf(owner, fighter),
   );
   return freePaths().filter((id) => {
     const path = pathById(id);
@@ -2684,6 +3051,7 @@ function* summonTrack(player) {
       mine.map((track) => track.space),
     );
     prompt.danger = true;
+    prompt.required = true;
     const space = yield prompt;
     const pick = mine.find((track) => track.space === space) || mine[0];
     game.tracks = game.tracks.filter((track) => track !== pick);
@@ -2691,7 +3059,9 @@ function* summonTrack(player) {
   }
   const options = trackTargets(player);
   if (options.length) {
-    const space = yield askSpace(player, "promptTrackPlace", options);
+    const prompt = askSpace(player, "promptTrackPlace", options);
+    prompt.required = true;
+    const space = yield prompt;
     const spot = options.includes(space) ? space : options[0];
     game.tracks = [...(game.tracks || []), { owner: player, space: spot }];
     log("logTrackPlace", {
@@ -2700,6 +3070,81 @@ function* summonTrack(player) {
     });
   }
   activeCard = null;
+}
+
+function isDangerPath(a, b) {
+  return (active.map.danger || []).includes([a, b].sort().join("|"));
+}
+
+function hopRoute(player, from, to, through) {
+  if (!from || !to || from === to) return [];
+  through = through || dannyThrough(player);
+  const foes = through ? [] : occupiedBy(other(player));
+  const busy = occupied();
+  const seeds = seedsFrom(player, from);
+  const best = new Map(seeds.map((id) => [id, { cost: 0, route: [id] }]));
+  let layer = [...seeds];
+  while (layer.length && !best.has(to)) {
+    const next = new Map();
+    for (const node of layer) {
+      const { cost, route } = best.get(node);
+      for (const id of stepsFor(player, node)) {
+        if (best.has(id) || foes.includes(id)) continue;
+        if (id !== to && !busy.includes(id)) continue;
+        const total = cost + (isDangerPath(node, id) ? 1 : 0);
+        if (next.has(id) && next.get(id).cost <= total) continue;
+        next.set(id, { cost: total, route: [...route, id] });
+      }
+    }
+    for (const [id, entry] of next) best.set(id, entry);
+    layer = [...next.keys()];
+  }
+  return best.get(to)?.route || [];
+}
+
+const burnRoute = (player, from, to) => [
+  from,
+  ...burnPath(player, from, to),
+  to,
+];
+
+function dangerAhead(player, route) {
+  if (!active.map.danger?.length) return false;
+  if (turnFlags.scorched?.[player]?.includes(cur[player])) return false;
+  return route.some((id, i) => i > 0 && isDangerPath(route[i - 1], id));
+}
+
+function crossDanger(player, route) {
+  if (game.phase !== "play" || !dangerAhead(player, route)) return;
+  const fighter = cur[player];
+  if (!turnFlags.scorched) turnFlags.scorched = { p1: [], p2: [] };
+  turnFlags.scorched[player].push(fighter);
+  log("logDangerPath", {
+    player,
+    who: fighterName(player, fighter),
+  });
+  const at = route.findIndex(
+    (id, i) => i > 0 && isDangerPath(route[i - 1], id),
+  );
+  fx("danger", player, {
+    fighter,
+    from: route[at - 1],
+    to: route[at],
+    space: fighterSpace(player, fighter),
+  });
+  const kid = fighter === "hero" ? null : kidOf(player, fighter);
+  const small = kid?.small;
+  if (small) kid.small = false;
+  const saved = activeCard;
+  activeCard = active.map.name;
+  damage(player, 1, fighter);
+  activeCard = saved;
+  if (small) kid.small = small;
+}
+
+function dangerOptions(player, options, routeTo) {
+  if (!active.map.danger?.length) return undefined;
+  return options.filter((id) => dangerAhead(player, routeTo(id)));
 }
 
 function notePaths(player, from, to, through) {
@@ -2718,8 +3163,8 @@ function notePaths(player, from, to, through) {
 function pathBetween(player, from, to, through) {
   through = through || dannyThrough(player);
   const foes = through ? [] : occupiedBy(other(player));
-  const parent = new Map([[from, null]]);
-  const queue = [from];
+  const queue = [...seedsFrom(player, from)];
+  const parent = new Map(queue.map((id) => [id, null]));
   while (queue.length && !parent.has(to)) {
     const node = queue.shift();
     for (const next of stepsFor(player, node)) {
@@ -2739,10 +3184,10 @@ function pathBetween(player, from, to, through) {
 
 function burnPath(player, from, to) {
   const foes = occupiedBy(other(player));
-  const dist = new Map([[from, 0]]);
-  const score = new Map([[from, 0]]);
-  const parent = new Map([[from, null]]);
-  const queue = [from];
+  const queue = [...seedsFrom(player, from)];
+  const dist = new Map(queue.map((id) => [id, 0]));
+  const score = new Map(queue.map((id) => [id, 0]));
+  const parent = new Map(queue.map((id) => [id, null]));
   while (queue.length) {
     const node = queue.shift();
     for (const next of stepsFor(player, node)) {
@@ -2775,8 +3220,8 @@ function throughWaypoints(player, left, from) {
   const foes = occupiedBy(other(player));
   const found = new Map();
   if (!foes.length) return found;
-  const seen = new Map([[from, 0]]);
-  const queue = [from];
+  const queue = [...seedsFrom(player, from)];
+  const seen = new Map(queue.map((id) => [id, 0]));
   while (queue.length) {
     const current = queue.shift();
     const depth = seen.get(current);
@@ -2787,7 +3232,7 @@ function throughWaypoints(player, left, from) {
       seen.set(next, cost);
       if (foes.includes(next)) {
         const beyond = stepOptions(player, true, left - cost, false, next);
-        beyond.delete(spaceOf(player));
+        for (const id of spacesNow(player)) beyond.delete(id);
         if (beyond.size && !found.has(next)) found.set(next, cost);
       }
       queue.push(next);
@@ -2836,6 +3281,166 @@ function* walk(chooser, player, steps, title, options = {}) {
   }
 }
 
+function markMover(prompt, player, at, left, extra) {
+  prompt.mover = player;
+  prompt.actor = cur[player];
+  prompt.at = at;
+  prompt.left = left;
+  if (extra.through) prompt.through = true;
+  if (extra.rails) prompt.rails = true;
+  if (extra.stepwise || nimbleMover === player) prompt.stepwise = true;
+}
+
+function exactSteps(player, at, left, seen) {
+  const busy = occupied();
+  const finishes = (node, rest, trail) => {
+    if (rest === 0) return !busy.includes(node);
+    return stepsFor(player, node).some(
+      (next) =>
+        !trail.includes(next) && finishes(next, rest - 1, [...trail, next]),
+    );
+  };
+  if (left <= 0) return [];
+  return stepsFor(player, at).filter(
+    (next) => !seen.includes(next) && finishes(next, left - 1, [...seen, next]),
+  );
+}
+
+function* walkExact(player, fighter, steps, title) {
+  cur[player] = fighter;
+  if (isPinned(player) || !spaceOf(player)) return;
+  trapStopped = false;
+  let at = spaceOf(player);
+  const walked = [at];
+  for (let left = steps; left > 0; left -= 1) {
+    const options = exactSteps(player, at, left, walked);
+    if (!options.length) return;
+    const prompt = askSpace(player, title, options);
+    prompt.fighter = fighter;
+    prompt.required = true;
+    prompt.exact = true;
+    prompt.walked = [...walked];
+    prompt.hazard = dangerOptions(player, options, (id) => [at, id]);
+    markMover(prompt, player, at, left, {});
+    const answer = yield prompt;
+    const space = options.includes(answer) ? answer : options[0];
+    const passing = occupied().includes(space);
+    if (passing && enemyTraps(player).includes(space)) hitTrap(player, space);
+    if (game.phase !== "play" || actorGone(player)) return;
+    if (!passing) place(player, space);
+    if (!actorGone(player)) crossDanger(player, [at, space]);
+    if (game.phase !== "play" || actorGone(player)) return;
+    at = space;
+    walked.push(space);
+    if (trapStopped && !passing) {
+      trapStopped = false;
+      return;
+    }
+  }
+}
+
+function movePlan(prompt) {
+  if (!prompt?.mover || !prompt.left || prompt.stepwise) return null;
+  const { mover, actor, at, left, exact } = prompt;
+  if (isLarge(mover, actor)) return null;
+  const here = (fn) => withFighter(mover, actor, fn);
+  const line = (a, b) =>
+    exact ? [a, b] : hopRoute(mover, a, b, prompt.through);
+  const cache = new Map();
+  const edges = (node, rest) => {
+    if (rest <= 0) return [];
+    const key = `${node}|${rest}`;
+    if (cache.has(key)) return cache.get(key);
+    const stopped = node !== at && enemyTraps(mover).includes(node);
+    const hops = stopped
+      ? new Map()
+      : stepOptions(mover, prompt.through, rest, prompt.rails, node);
+    const list = [...hops].map(([id, cost]) => {
+      const via = line(node, id);
+      return { id, cost, via, risky: dangerAhead(mover, via) };
+    });
+    cache.set(key, list);
+    return list;
+  };
+  const next = (path) =>
+    here(() => {
+      const last = path.at(-1);
+      if (exact) {
+        const seen = [...(prompt.walked || [at]), ...path.slice(1)];
+        return exactSteps(mover, last, left - path.length + 1, seen).map(
+          (id) => ({ id, cost: 1, via: [last, id], risky: false }),
+        );
+      }
+      let rest = left;
+      for (let i = 1; i < path.length; i += 1) {
+        const edge = edges(path[i - 1], rest).find(
+          (item) => item.id === path[i],
+        );
+        rest -= edge?.cost ?? 1;
+      }
+      const list = edges(last, rest);
+      return path.length === 1
+        ? list.filter((item) => prompt.options.includes(item.id))
+        : list;
+    });
+  const routes = {};
+  const costs = {};
+  const risky = [];
+  if (exact) {
+    const dig = (path) => {
+      if (path.length === left + 1) {
+        routes[path.at(-1)] ??= path;
+        costs[path.at(-1)] = left;
+        return;
+      }
+      for (const edge of next(path)) dig([...path, edge.id]);
+    };
+    dig([at]);
+  } else {
+    here(() => {
+      for (const careful of [true, false]) {
+        const best = new Map([[at, { cost: 0, path: [at] }]]);
+        const queue = [at];
+        while (queue.length) {
+          queue.sort((a, b) => best.get(a).cost - best.get(b).cost);
+          const node = queue.shift();
+          const { cost, path } = best.get(node);
+          for (const edge of edges(node, left - cost)) {
+            if (careful && edge.risky) continue;
+            if (path.length === 1 && !prompt.options.includes(edge.id))
+              continue;
+            const total = cost + edge.cost;
+            if (best.has(edge.id) && best.get(edge.id).cost <= total) continue;
+            best.set(edge.id, { cost: total, path: [...path, edge.id] });
+            queue.push(edge.id);
+          }
+        }
+        for (const [id, found] of best) {
+          if (id === at || routes[id]) continue;
+          routes[id] = found.path;
+          costs[id] = found.cost;
+          if (!careful) risky.push(id);
+        }
+      }
+    });
+  }
+  return {
+    mover,
+    actor,
+    from: at,
+    left,
+    exact: Boolean(exact),
+    routes,
+    costs,
+    risky,
+    next,
+    line: (path) =>
+      here(() =>
+        path.flatMap((id, i) => (i ? line(path[i - 1], id).slice(1) : [id])),
+      ),
+  };
+}
+
 function* walkSteps(
   chooser,
   player,
@@ -2854,8 +3459,14 @@ function* walkSteps(
   let at = spaceOf(player);
   let midway = false;
   while (left > 0 && game.phase === "play") {
-    const hops = stepOptions(player, through, left, onRails, at);
-    if (onRails || nimbleMover === player) {
+    const hops = stepOptions(
+      player,
+      through,
+      left,
+      onRails,
+      midway ? at : null,
+    );
+    if ((onRails && avoidsLoops(chooser)) || nimbleMover === player) {
       for (const id of visited) hops.delete(id);
     }
     const ways = passing ? throughWaypoints(player, left, at) : new Map();
@@ -2864,16 +3475,28 @@ function* walkSteps(
     const prompt = askSpace(chooser, title, [...hops.keys(), ...ways.keys()]);
     prompt.left = left;
     prompt.costs = Object.fromEntries([...hops, ...ways]);
-    if (midway) prompt.required = true;
+    markMover(prompt, player, at, left, {
+      through,
+      rails: onRails,
+      stepwise: midway || ways.size > 0,
+    });
+    const crossing = !midway && astride(player);
+    if (midway || crossing) prompt.required = true;
+    prompt.transit = transitOf(player, hops);
     if (fighter) prompt.fighter = fighter;
+    prompt.hazard = dangerOptions(player, prompt.options, (id) =>
+      hopRoute(player, at, id, through),
+    );
     let space = yield prompt;
-    if (!space && midway) space = [...hops.keys()][0] || null;
+    if (!space && (midway || crossing)) space = [...hops.keys()][0] || null;
     if (!space) break;
     if (ways.has(space)) {
       if (trail) {
         trail.push(...pathBetween(player, at, space, through), space);
       }
       left -= ways.get(space);
+      crossDanger(player, hopRoute(player, at, space, through));
+      if (game.phase !== "play" || actorGone(player)) return;
       at = space;
       midway = true;
       continue;
@@ -2886,7 +3509,13 @@ function* walkSteps(
       hitTrap(player, id);
       if (game.phase !== "play" || actorGone(player)) return;
     }
-    place(player, space);
+    const end = midway
+      ? null
+      : yield* leaveFrom(chooser, player, space, false, left);
+    const route = end ? [end, space] : hopRoute(player, at, space, through);
+    place(player, space, end);
+    if (!actorGone(player)) crossDanger(player, route);
+    if (game.phase !== "play" || actorGone(player)) return;
     if (chooser === player) notePaths(player, fromSpace, space, through);
     visited.add(space);
     left -= hops.get(space);
@@ -2897,6 +3526,7 @@ function* walkSteps(
       break;
     }
   }
+  leavePin(chooser, player);
 }
 
 const suitOf = (player) =>
@@ -2945,7 +3575,7 @@ function* offerBoost(player, combat) {
   });
   if (!ids.length) return;
   const boostCard = spendBoostCard(player, ids[0]);
-  combat.boosts[player] += boostOf(player, boostCard);
+  combat.boosts[player] += yield* boostValue(player, boostCard);
   combat.boostCardIds[player] = boostCard.id;
   combat.boostLists[player].push(boostCard.id);
   game.combat.boost[player] = true;
@@ -3096,13 +3726,10 @@ function storeInSuit(player, from, count) {
 }
 
 function isFlanked(player, fighter) {
-  const at = active.spaceById.get(fighterSpace(player, fighter));
-  if (!at) return false;
-  const links = at.links;
+  const links = linksAt(player, fighter);
   const foe = other(player);
   return (
-    fightersOf(foe).filter((item) => links.includes(fighterSpace(foe, item)))
-      .length >= 2
+    fightersOf(foe).filter((item) => standsIn(links, foe, item)).length >= 2
   );
 }
 
@@ -3116,10 +3743,9 @@ function masterStrategist(player, fighter) {
 }
 
 function* swapWithAdjacentFriend(player, combat) {
-  const links = active.spaceById.get(fighterSpace(player, cur[player])).links;
+  const links = linksAt(player, cur[player]);
   const friends = fightersOf(player).filter(
-    (fighter) =>
-      fighter !== cur[player] && links.includes(fighterSpace(player, fighter)),
+    (fighter) => fighter !== cur[player] && standsIn(links, player, fighter),
   );
   if (!friends.length || game.phase !== "play") return false;
   const ok = yield askConfirm(player, "promptSpringSwap");
@@ -3181,23 +3807,19 @@ function* forceFoeCard(me, combat) {
 }
 
 function sidekicksNearFighter(player, owner, fighter) {
-  const zones = active.spaceById.get(fighterSpace(owner, fighter)).zones;
+  const zones = zonesAt(owner, fighter);
   return sidekicksOf(player).filter((item) =>
-    active.spaceById
-      .get(fighterSpace(player, item))
-      .zones.some((zone) => zones.includes(zone)),
+    zonesAt(player, item).some((zone) => zones.includes(zone)),
   ).length;
 }
 
 function fightersInHeroZone(player, who = "hero") {
-  const zones = active.spaceById.get(fighterSpace(player, who)).zones;
+  const zones = zonesAt(player, who);
   const found = [];
   for (const owner of ["p1", "p2"]) {
     for (const fighter of fightersOf(owner)) {
       if (owner === player && fighter === who) continue;
-      const near = active.spaceById
-        .get(fighterSpace(owner, fighter))
-        .zones.some((zone) => zones.includes(zone));
+      const near = zonesAt(owner, fighter).some((zone) => zones.includes(zone));
       if (near) found.push({ owner, fighter });
     }
   }
@@ -3222,13 +3844,13 @@ function* swapWithHeroFighter(player, combat) {
 }
 
 function nearestFoeAdjacentSpaces(player) {
-  const start = fighterSpace(player, "hero");
+  const start = spacesOf(player, "hero");
   const foe = other(player);
-  const foeSpaces = fightersOf(foe).map((fighter) =>
-    fighterSpace(foe, fighter),
+  const foeSpaces = fightersOf(foe).flatMap((fighter) =>
+    spacesOf(foe, fighter),
   );
-  const dist = new Map([[start, 0]]);
-  const queue = [start];
+  const dist = new Map(start.map((id) => [id, 0]));
+  const queue = [...start];
   while (queue.length) {
     const node = queue.shift();
     for (const next of active.spaceById.get(node).links) {
@@ -3245,15 +3867,15 @@ function nearestFoeAdjacentSpaces(player) {
   const found = new Set();
   for (const space of foeSpaces.filter((item) => dist.get(item) === best)) {
     const links = active.spaceById.get(space).links;
-    if (links.includes(start)) return [];
+    if (links.some((id) => start.includes(id))) return [];
     for (const next of links) if (!busy.includes(next)) found.add(next);
   }
   return [...found];
 }
 
 function sameZone(player, fighterA, fighterB) {
-  const a = active.spaceById.get(fighterSpace(player, fighterA)).zones;
-  const b = active.spaceById.get(fighterSpace(player, fighterB)).zones;
+  const a = zonesAt(player, fighterA);
+  const b = zonesAt(player, fighterB);
   return a.some((zone) => b.includes(zone));
 }
 
@@ -3291,7 +3913,7 @@ const api = {
     const out = [];
     for (const owner of ["p1", "p2"]) {
       for (const fighter of fightersOf(owner)) {
-        if (active.distances.get(space).get(fighterSpace(owner, fighter)) === 1)
+        if (gapBetween([space], spacesOf(owner, fighter)) === 1)
           out.push({ owner, fighter });
       }
     }
@@ -3304,10 +3926,9 @@ const api = {
   isSmall,
   smallNear,
   smallInZone,
-  squirrelsNearFighter: (owner, fighter) =>
-    smallNear(fighterSpace(owner, fighter)),
+  squirrelsNearFighter: (owner, fighter) => smallNear(spacesOf(owner, fighter)),
   squirrelsInFighterZone: (owner, fighter) =>
-    smallInZone(fighterSpace(owner, fighter)),
+    smallInZone(zonesAt(owner, fighter)),
   squirrelSpaces,
   squirrelsLeft,
   summonSquirrel,
@@ -3321,15 +3942,12 @@ const api = {
   },
   swapWithHeroFighter,
   nearestFoeAdjacentSpaces,
-  linksOf: (owner, fighter) =>
-    active.spaceById.get(fighterSpace(owner, fighter))?.links || [],
+  linksOf: (owner, fighter) => linksAt(owner, fighter),
   forceFoeCard,
   sidekicksNearFighter,
   freeSpacesAdjacentTo: (owner, fighter) => {
     const busy = occupied();
-    return active.spaceById
-      .get(fighterSpace(owner, fighter))
-      .links.filter((id) => !busy.includes(id));
+    return linksAt(owner, fighter).filter((id) => !busy.includes(id));
   },
   adjacentFightersTo: (player) => adjacentFightersOf(player),
   isFlanked,
@@ -3362,7 +3980,23 @@ const api = {
   occupiedSpaces: () => occupied(),
   spaceOf,
   fighterSpace,
-  cardBoost: (id) => getCard(id).boost,
+  cardBoost: (id) => readBoost(id),
+  rollDoom,
+  activateMachine,
+  machineCount,
+  canActivateMachine: (player) =>
+    Number.isInteger(pl(player).machines) &&
+    pl(player).machines < MACHINE_COUNT,
+  handToBottom: (player, count) => {
+    const target = pl(player);
+    let n = 0;
+    while (n < count && target.hand.length) {
+      const index = Math.floor(rand() * target.hand.length);
+      target.deck.push(...target.hand.splice(index, 1));
+      n += 1;
+    }
+    if (n) log("logHandBottom", { player, n });
+  },
   cardType: (id) => getCard(id)?.type || null,
   cardValue: (id) => {
     const card = getCard(id);
@@ -3500,7 +4134,7 @@ const api = {
     return c.who;
   },
   zoneSpaceIds: (player, fighter) => {
-    const zones = active.spaceById.get(fighterSpace(player, fighter)).zones;
+    const zones = zonesAt(player, fighter);
     return active.map.spaces
       .filter((space) => space.zones.some((zone) => zones.includes(zone)))
       .map((space) => space.id);
@@ -3508,7 +4142,7 @@ const api = {
   spaceLinks: (spaceId) => [...active.spaceById.get(spaceId).links],
   foeFightersIn: (player, spaceIds) =>
     fightersOf(other(player)).filter((fighter) =>
-      spaceIds.includes(fighterSpace(other(player), fighter)),
+      standsIn(spaceIds, other(player), fighter),
     ),
   prophecyTake: (player, takeIds, restOrder) => {
     const deck = pl(player).deck;
@@ -3540,7 +4174,7 @@ const api = {
     cur[player] = fighter;
   },
   reviveSpaces: (player) => {
-    const zones = active.spaceById.get(pl(player).space).zones;
+    const zones = zonesAt(player, "hero");
     const busy = occupied();
     return active.map.spaces
       .filter(
@@ -3564,7 +4198,7 @@ const api = {
     game.fog.includes(game.turnStarts?.[player]?.hero ?? null),
   foeFightersOnFog: (player) =>
     fightersOf(other(player)).filter((fighter) =>
-      game.fog.includes(fighterSpace(other(player), fighter)),
+      standsIn(game.fog, other(player), fighter),
     ),
   freeSpaces: () => {
     const busy = occupied();
@@ -3584,9 +4218,9 @@ const api = {
   },
   isFirstAction: () => game.actions === ACTIONS_PER_TURN - 1,
   packNearFoe: (player) => {
-    const links = active.spaceById.get(spaceOf(other(player))).links;
+    const links = linksNow(other(player));
     return fightersOf(player).filter((fighter) =>
-      links.includes(fighterSpace(player, fighter)),
+      standsIn(links, player, fighter),
     ).length;
   },
   freeSpacesNearFoe: (player) =>
@@ -3661,12 +4295,10 @@ const api = {
     log("logShuffleDeck", { player });
   },
   foeInHeroZone: (player) => {
-    const zones = active.spaceById.get(fighterSpace(player, "hero")).zones;
+    const zones = zonesAt(player, "hero");
     const foe = other(player);
     return fightersOf(foe).some((fighter) =>
-      active.spaceById
-        .get(fighterSpace(foe, fighter))
-        .zones.some((zone) => zones.includes(zone)),
+      zonesAt(foe, fighter).some((zone) => zones.includes(zone)),
     );
   },
   hurtThisTurn: (player) => turnFlags.hurt[player],
@@ -3763,26 +4395,6 @@ const api = {
     turnFlags.wonCombat[player] = true;
   },
   boostedNow: (player) => Boolean(game.combat?.boost?.[player]),
-  exactEnds: (player, fighter, steps) =>
-    withFighter(player, fighter, () => {
-      const start = spaceOf(player);
-      const busy = occupied();
-      const ends = new Set();
-      const walkFrom = (node, left, seen) => {
-        if (left === 0) {
-          if (!busy.includes(node)) ends.add(node);
-          return;
-        }
-        for (const next of stepsFor(player, node)) {
-          if (seen.has(next)) continue;
-          seen.add(next);
-          walkFrom(next, left - 1, seen);
-          seen.delete(next);
-        }
-      };
-      walkFrom(start, steps, new Set([start]));
-      return [...ends];
-    }),
   heroHp: (player) => pl(player).hp,
   putOnDeckBottom: (player, id) => {
     const target = pl(player);
@@ -3807,11 +4419,22 @@ const api = {
     }
   },
   actionsLeft: regularActions,
-  zoneIdsOf: (player, fighter) => [
-    ...active.spaceById.get(fighterSpace(player, fighter)).zones,
-  ],
+  zoneIdsOf: (player, fighter) => [...zonesAt(player, fighter)],
+  walkExact,
   zonesOf: (player, fighter) =>
-    active.spaceById.get(fighterSpace(player, fighter)).zones.length,
+    unionOf(spacesOf(player, fighter).map(colorsAt)).length,
+  standsIn,
+  spacesOfFighter: spacesOf,
+  fighterGap: (ownerA, fighterA, ownerB, fighterB) =>
+    gapBetween(spacesOf(ownerA, fighterA), spacesOf(ownerB, fighterB)),
+  shadowUnder: (player, owner, fighter) =>
+    spacesOf(owner, fighter).some((id) => shadowAt(player, id)),
+  footNear: (owner, fighter, player) =>
+    footNextTo(spacesOf(owner, fighter), player),
+  placeFree: (player, spaceId) =>
+    withFighter(player, "hero", () => place(player, spaceId)),
+  settleTails,
+  isLarge,
   swapFighters: (player, a, b) => {
     const spaceA = fighterSpace(player, a);
     setSpace(player, a, fighterSpace(player, b));
@@ -3915,10 +4538,10 @@ const api = {
   discardOngoing,
   koscheiNear,
   nearestFreeSpaces: (player, fighter) => {
-    const start = fighterSpace(player, fighter);
+    const start = spacesOf(player, fighter);
     const busy = occupied();
-    const seen = new Set([start]);
-    let layer = [start];
+    const seen = new Set(start);
+    let layer = [...start];
     while (layer.length) {
       const next = [];
       for (const id of layer) {
@@ -4024,8 +4647,8 @@ const api = {
       ];
     }
   },
-  blockGain: (player) => {
-    turnFlags.noGain[player] = true;
+  blockGain: (player, cardId) => {
+    turnFlags.noGain[player] = cardId;
   },
   shuffleHandCardIntoDeck: (player, id) => {
     const index = pl(player).hand.indexOf(id);
@@ -4274,7 +4897,9 @@ const api = {
     log("logReturnKid", { who: kid.name, n: kid.hp });
     return true;
   },
-  boostOf: (player, id) => boostOf(player, getCard(id)),
+  boostOf: (player, id) =>
+    readBoost(id) + boostOf(player, getCard(id)) - (getCard(id).boost || 0),
+  spaceColors: (id) => [...colorsAt(id)],
   spaceZones: (id) => [...(active.spaceById.get(id)?.zones || [])],
   discardTopCards: (player, n) => {
     const state = pl(player);
@@ -4344,22 +4969,31 @@ const api = {
     return true;
   },
   sharesStartZone: (player, fighter = "hero") => {
-    const start = game.turnStarts?.[player]?.[fighter];
-    if (start === undefined || start === null) return true;
-    const zones = active.spaceById.get(start)?.zones || [];
-    return active.spaceById
-      .get(fighterSpace(player, fighter))
-      .zones.some((zone) => zones.includes(zone));
+    const starts = startedIn(player, fighter);
+    if (!starts.length) return true;
+    const zones = unionOf(
+      starts.map((id) => active.spaceById.get(id)?.zones || []),
+    );
+    return zonesAt(player, fighter).some((zone) => zones.includes(zone));
   },
   movedThisTurn: (player, fighter = cur[player]) => {
-    const start = game.turnStarts?.[player]?.[fighter];
-    return start !== undefined && fighterSpace(player, fighter) !== start;
+    const starts = startedIn(player, fighter);
+    return (
+      starts.length > 0 &&
+      spacesOf(player, fighter).some((id) => !starts.includes(id))
+    );
   },
   redRoomOn: (player) => !game.redRoomIgnored[player],
   ignoreRedRoom: (player) => {
     game.redRoomIgnored[player] = true;
   },
 };
+
+const startedIn = (player, fighter) =>
+  [
+    game.turnStarts?.[player]?.[fighter],
+    isLarge(player, fighter) ? game.turnStarts?.[player]?.tail : null,
+  ].filter(Boolean);
 
 const isScheme = (card) => card.value === null;
 const canAttackWith = (card) => !isScheme(card) && card.type !== "defense";
@@ -4391,7 +5025,7 @@ function attackReaches(player, card, combat) {
   if (footReach(player, theirs)) return true;
   if (mine !== "hero") return false;
   if (card.key === "foul-purpose") return enraged(player);
-  if (card.key === "xavier-institute-faculty") {
+  if (RANGED_KEYS.includes(card.key)) {
     return rangedReach(player, mine, theirs);
   }
   return false;
@@ -4428,9 +5062,42 @@ function pruneFreeAttacks() {
   game.actions = game.freeAttacks.length;
 }
 
-function context(player, card, combat = null) {
-  return { g: api, me: player, foe: other(player), card, combat };
+function showCard(player, scene, combat, extra = {}) {
+  const foe = other(player);
+  const fighter = combat?.fighters?.[player] || "hero";
+  const theirs = combat?.fighters?.[foe] || "hero";
+  fx("scene", player, {
+    scene,
+    fighter,
+    space: fighterSpace(player, fighter),
+    targets: pl(foe).hidden
+      ? []
+      : [{ owner: foe, fighter: theirs, space: fighterSpace(foe, theirs) }],
+    ...extra,
+  });
 }
+
+function context(player, card, combat = null) {
+  return {
+    g: api,
+    me: player,
+    foe: other(player),
+    card,
+    combat,
+    show: (extra) => {
+      if (card?.heroId === "deadpool") {
+        showCard(player, `deadpool/${card.key}`, combat, extra);
+      }
+    },
+  };
+}
+
+const REVEAL_SCENES = new Set([
+  "underrated-super-heroes",
+  "xavier-institute-faculty",
+  "wanna-bet",
+  "eat-me",
+]);
 
 let liveCombat = null;
 
@@ -4440,23 +5107,27 @@ function liveValue(player, cardId) {
   if (!card || card.id !== cardId || !game.combat) return null;
   if (combat.canceled?.[player]) return combat.boosts[player] ?? 0;
   const effect = cardEffects[card.key];
-  let value = card.value ?? 0;
+  let value = Math.max(0, (card.value ?? 0) - (combat.shrink?.[player] || 0));
   if (effect?.value) {
+    const before = previewing;
+    previewing = true;
     try {
       const next = effect.value(context(player, card, combat), value);
       if (Number.isFinite(next)) value = next;
     } catch {
       value = card.value ?? 0;
+    } finally {
+      previewing = before;
     }
   }
   return value + (combat.boosts?.[player] ?? 0);
 }
 
-function previewValue(player, cardId) {
+function previewValue(player, cardId, expected = false) {
   const card = getCard(cardId);
   if (!card) return 0;
-  const base = card.value ?? 0;
   const effect = cardEffects[card.key];
+  const base = (card.value ?? 0) + ((expected && effect?.expected) || 0);
   if (!effect?.value || game.phase !== "play" || !pl(player)) return base;
   const foe = other(player);
   const now = game.combat;
@@ -4473,11 +5144,15 @@ function previewValue(player, cardId) {
     ...(now || {}),
   };
   combat.cards = { ...(combat.cards || {}), [player]: card };
+  const before = previewing;
+  previewing = true;
   try {
     const value = effect.value(context(player, card, combat), base);
     return Number.isFinite(value) ? value : base;
   } catch {
     return base;
+  } finally {
+    previewing = before;
   }
 }
 
@@ -4628,6 +5303,7 @@ function* startTurn() {
     for (const fighter of fightersOf(owner)) {
       game.turnStarts[owner][fighter] = fighterSpace(owner, fighter);
     }
+    if (isLarge(owner, "hero")) game.turnStarts[owner].tail = pl(owner).tail;
   }
   game.redRoomIgnored[me] = false;
   game.turnNo += 1;
@@ -4692,7 +5368,7 @@ function* startTurn() {
     const burning = isBurning(id);
     wildfire(me, id);
     if (burning) {
-      const zones = active.spaceById.get(fighterSpace(me, "hero")).zones;
+      const zones = zonesAt(me, "hero");
       const targets = [];
       for (const owner of [other(me), me]) {
         for (const fighter of fightersOf(owner)) {
@@ -4794,7 +5470,7 @@ function* startTurn() {
             ) || target;
         }
         const id = ids[0];
-        const power = getCard(id).boost;
+        const power = readBoost(id);
         discardFromHand(me, id);
         noteReveal(me, id, "discard");
         log("logThrow", { player: me, n: power });
@@ -4879,7 +5555,7 @@ function gadgetFor(player, fighter, card, combat) {
   if (
     card?.key === "sisters-in-arms" &&
     kid &&
-    active.spaceById.get(pl(player).space).links.includes(kid.space)
+    linksAt(player, "hero").includes(kid.space)
   ) {
     return game.gadget[player];
   }
@@ -4910,8 +5586,10 @@ function* conveyor() {
           log("logLaunch", { who: nameOf(player, fighter), space: target });
         } else {
           const next = path[i + 1];
-          if (occupied().includes(next)) continue;
-          setSpace(player, fighter, next);
+          const own = spacesOf(player, fighter);
+          if (occupied().some((id) => id === next && !own.includes(id)))
+            continue;
+          setSpace(player, fighter, next, path[i]);
           log("logConveyor", { who: nameOf(player, fighter), space: next });
         }
       }
@@ -4944,6 +5622,12 @@ function* endTurn() {
   }
   changeIdentity(me);
   if (hero(me).id === "nikola-tesla" && pl(me).hp > 0) chargeCoils(me, 1);
+  if (hero(me).id === "t-rex" && pl(me).hp > 0 && game.phase === "play") {
+    activeCard = hero(me).passive.name;
+    draw(me, 1);
+    activeCard = null;
+    if (game.phase !== "play") return;
+  }
   if (hero(me).id === "deadman-danny" && pl(me).heat >= 3) {
     activeCard = hero(me).passive.name;
     log("logOverheatBurn", { player: me });
@@ -4954,10 +5638,7 @@ function* endTurn() {
   }
   if (hero(me).id === "willow" && pl(me).dark && pl(me).hp > 0) {
     const tara = pl(me).sidekicks.find((kid) => !kid.down);
-    if (
-      tara &&
-      active.spaceById.get(fighterSpace(me, "hero")).links.includes(tara.space)
-    ) {
+    if (tara && linksAt(me, "hero").includes(tara.space)) {
       lighten(me);
     }
   }
@@ -4976,16 +5657,18 @@ function* endTurn() {
     prompt.fighter = "hero";
     prompt.skip = "gameSkip";
     const space = yield prompt;
-    if (space) place(me, space);
+    if (space) {
+      const route = hopRoute(me, spaceOf(me), space, false);
+      place(me, space);
+      crossDanger(me, route);
+    }
     activeCard = null;
     cur[me] = saved;
   }
   if (hero(me).id === "bigfoot" && pl(me).hp > 0 && game.phase === "play") {
-    const zones = active.spaceById.get(fighterSpace(me, "hero")).zones;
+    const zones = zonesAt(me, "hero");
     const foeNear = fightersOf(other(me)).some((fighter) =>
-      active.spaceById
-        .get(fighterSpace(other(me), fighter))
-        .zones.some((zone) => zones.includes(zone)),
+      zonesAt(other(me), fighter).some((zone) => zones.includes(zone)),
     );
     if (!foeNear && (yield askConfirm(me, "promptBigfootDraw"))) {
       activeCard = hero(me).passive.name;
@@ -5040,11 +5723,9 @@ function* endTurn() {
     getCard(pl(me).ongoing)?.key === "strength-of-the-pack" &&
     (pl(me).hidden ||
       !withFighter(me, "hero", () => {
-        const zones = active.spaceById.get(spaceOf(me)).zones;
+        const zones = zonesNow(me);
         return sidekicksOf(me).some((kid) =>
-          active.spaceById
-            .get(fighterSpace(me, kid))
-            .zones.some((zone) => zones.includes(zone)),
+          zonesAt(me, kid).some((zone) => zones.includes(zone)),
         );
       }))
   ) {
@@ -5132,6 +5813,44 @@ function* maneuver(me) {
   return true;
 }
 
+function doorMoves(player, left) {
+  if (!active.map.doors?.length || isPinned(player)) return [];
+  const at = spacesNow(player);
+  const wedged = (door) =>
+    ["p1", "p2"].some((owner) => {
+      const body = fightersOf(owner).includes("hero")
+        ? spacesOf(owner, "hero")
+        : [];
+      return (
+        body.length > 1 &&
+        door.links.some((link) => body.every((id) => link.includes(id)))
+      );
+    });
+  return active.map.doors
+    .filter((door) =>
+      door.links.some((link) => link.some((id) => at.includes(id))),
+    )
+    .map((door) => ({ id: door.id, open: !game.doors.includes(door.id) }))
+    .filter(
+      (door) =>
+        !door.open ||
+        !wedged(active.map.doors.find((item) => item.id === door.id)),
+    )
+    .filter((door) => door.open || left >= 1);
+}
+
+function toggleDoor(player, id) {
+  const opening = game.doors.includes(id);
+  game.doors = opening
+    ? game.doors.filter((item) => item !== id)
+    : [...game.doors, id].sort();
+  log(opening ? "logDoorOpen" : "logDoorClose", {
+    player,
+    who: fighterName(player, cur[player]),
+  });
+  return opening ? 1 : 0;
+}
+
 function* maneuverMoves(me, resume = null) {
   let boosted = resume ? resume.boosted : false;
   let boostSteps = resume
@@ -5141,13 +5860,13 @@ function* maneuverMoves(me, resume = null) {
           .length
       : 0;
   const commitBoost = (boostCard) => {
-    if (!cardEffects[boostCard.key]?.boosted) return;
+    if (!cardEffects[boostCard.key]?.boosted && !boostCard.boostDie) return;
     maneuverBase = snapshotString();
     maneuverState = { boosted: true, boostSteps };
   };
   const applyBoost = function* (cardId) {
     const boostCard = spendBoostCard(me, cardId);
-    boostSteps += boostOf(me, boostCard);
+    boostSteps += yield* boostValue(me, boostCard);
     afterBoost(me);
     boosted = true;
     yield* boostedWith(me, boostCard);
@@ -5176,13 +5895,16 @@ function* maneuverMoves(me, resume = null) {
             : hero(me).move) +
         (fighter === "hero" && upgradeOn(me, "merlin") ? 1 : 0) +
         (fighter === "hero" && enraged(me) ? 1 : 0) +
+        machineCount(me) +
         (hero(me).id === "loki"
           ? pl(other(me)).hand.filter((id) => isTrick(getCard(id))).length
           : 0) +
         boostSteps;
   const canMoveNow = () =>
     escapeReady(me, boosted) ||
-    stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size > 0;
+    stepOptions(me, cycling(cur[me]), limitOf(cur[me]), railsFor(me)).size >
+      0 ||
+    doorMoves(me, limitOf(cur[me])).length > 0;
   let started = false;
   const remaining = [...fightersOf(me)];
   while (game.phase === "play") {
@@ -5221,42 +5943,69 @@ function* maneuverMoves(me, resume = null) {
     let moved = 0;
     const moveStart = spaceOf(me);
     const railVisited = new Set([spaceOf(me)]);
-    while (
-      !escapeReady(me, boosted) &&
-      moved < limitOf(fighter) &&
-      game.phase === "play"
-    ) {
-      const left = limitOf(fighter) - moved;
+    let halted = false;
+    while (!escapeReady(me, boosted) && game.phase === "play") {
+      const left = halted ? 0 : limitOf(fighter) - moved;
+      const crossing = astride(me);
+      const doors = crossing ? [] : doorMoves(me, left);
+      if (left <= 0 && !doors.length) break;
       const rails = railsFor(me);
-      const hops = stepOptions(me, cycling(fighter), left, rails);
-      if (rails) for (const id of railVisited) hops.delete(id);
-      if (!hops.size) break;
+      const hops =
+        left > 0 ? stepOptions(me, cycling(fighter), left, rails) : new Map();
+      if (rails && avoidsLoops(me)) {
+        for (const id of railVisited) hops.delete(id);
+      }
+      if (!hops.size && !doors.length) break;
       const prompt = askSpace(
         me,
-        fighter === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
+        !hops.size
+          ? "promptDoor"
+          : fighter === "hero"
+            ? "promptMoveSpace"
+            : "promptMoveSidekick",
         [...hops.keys()],
       );
       prompt.fighter = fighter;
       prompt.left = left;
+      markMover(prompt, me, spaceOf(me), left, {
+        through: cycling(fighter),
+        rails,
+        stepwise: cycling(fighter),
+      });
+      if (doors.length) prompt.doors = doors;
       prompt.costs = Object.fromEntries(hops);
+      if (crossing) prompt.required = true;
+      prompt.transit = transitOf(me, hops);
       prompt.boostOptions = !cycle && !boosted && !started ? boostPool(me) : [];
       if (cycling(fighter)) {
         const foe = other(me);
+        prompt.unburned = fightersOf(foe)
+          .filter((target) => !burned.has(target))
+          .map((target) => fighterSpace(foe, target));
         prompt.burn = Object.fromEntries(
           [...hops.keys()].map((id) => [
             id,
             fightersOf(foe).filter(
               (target) =>
                 !burned.has(target) &&
-                burnPath(me, spaceOf(me), id).includes(
-                  fighterSpace(foe, target),
-                ),
+                standsIn(burnPath(me, spaceOf(me), id), foe, target),
             ).length,
           ]),
         );
       }
       prompt.undo = true;
-      const answer = yield prompt;
+      const routeTo = (id) =>
+        cycling(fighter)
+          ? burnRoute(me, spaceOf(me), id)
+          : hopRoute(me, spaceOf(me), id, false);
+      prompt.hazard = dangerOptions(me, prompt.options, routeTo);
+      let answer = yield prompt;
+      if (!answer && crossing) answer = [...hops.keys()][0];
+      if (answer?.door) {
+        moved += toggleDoor(me, answer.door);
+        started = true;
+        continue;
+      }
       if (answer && typeof answer === "object") {
         yield* applyBoost(answer.boost);
         if (!fightersOf(me).includes(fighter)) break;
@@ -5267,23 +6016,30 @@ function* maneuverMoves(me, resume = null) {
         const foe = other(me);
         for (const space of burnPath(me, spaceOf(me), answer)) {
           for (const target of fightersOf(foe)) {
-            if (fighterSpace(foe, target) === space) burned.add(target);
+            if (standsIn([space], foe, target)) burned.add(target);
           }
         }
       }
       trapStopped = false;
       const fromSpace = spaceOf(me);
-      place(me, answer);
+      const end = cycling(fighter)
+        ? undefined
+        : yield* leaveFrom(me, me, answer, true, left);
+      const route = end ? [end, answer] : routeTo(answer);
+      place(me, answer, end);
+      if (!actorGone(me)) crossDanger(me, route);
       notePaths(me, fromSpace, answer, cycling(fighter));
-      if (boosted) clearFoot(me, fromSpace, answer, cycling(fighter));
+      if (boosted) clearFoot(me, end || fromSpace, answer, cycling(fighter));
       railVisited.add(answer);
       moved += hops.get(answer);
       started = true;
+      if (game.phase !== "play" || actorGone(me)) break;
       if (trapStopped) {
         trapStopped = false;
-        break;
+        halted = true;
       }
     }
+    leavePin(me, me);
     if (
       pl(me).insight &&
       fightersOf(me).includes(fighter) &&
@@ -5321,16 +6077,27 @@ function* maneuverMoves(me, resume = null) {
 }
 
 function terrainBonus(me, mine, foe, theirs) {
-  const from = mine ? fighterSpace(me, mine) : null;
-  const to = theirs ? fighterSpace(foe, theirs) : null;
-  if (!from || !to) return 0;
-  return active.spaceById.get(from)?.bonusTo.includes(to) ? 1 : 0;
+  const from = mine ? spacesOf(me, mine) : [];
+  const to = theirs ? spacesOf(foe, theirs) : [];
+  return from.some((id) =>
+    active.spaceById.get(id)?.bonusTo.some((goal) => to.includes(goal)),
+  )
+    ? 1
+    : 0;
 }
 
 function* useSchemeToken(me, fighter) {
-  const token = tokenAt(fighterSpace(me, fighter), "scheme");
+  const token = tokenUnder(me, fighter, "scheme");
   const foe = other(me);
   log("logToken", { player: me, token: token.id });
+  const show = (extra = {}) =>
+    fx("token", me, {
+      token: token.id,
+      fighter,
+      at: token.space,
+      space: fighterSpace(me, fighter),
+      ...extra,
+    });
   if (token.id === "rocket-pack") {
     const options = active.map.spaces
       .map((space) => space.id)
@@ -5338,14 +6105,13 @@ function* useSchemeToken(me, fighter) {
     if (!options.length) return;
     const space = yield askSpace(me, "promptRocketPack", options);
     if (!space) return;
+    show({ to: space });
     withFighter(me, fighter, () => place(me, space));
     removeToken(token);
   } else if (token.id === "laser-turret") {
-    const zones = active.spaceById.get(fighterSpace(me, fighter)).zones;
+    const zones = zonesAt(me, fighter);
     const targets = fightersOf(foe).filter((target) =>
-      active.spaceById
-        .get(fighterSpace(foe, target))
-        .zones.some((zone) => zones.includes(zone)),
+      zonesAt(foe, target).some((zone) => zones.includes(zone)),
     );
     if (!targets.length) {
       log("logNoTarget");
@@ -5353,18 +6119,26 @@ function* useSchemeToken(me, fighter) {
     }
     const target = yield* pickTarget(me, foe, targets);
     if (!target) return;
+    show({
+      targets: [
+        { owner: foe, fighter: target, space: fighterSpace(foe, target) },
+      ],
+    });
     damage(foe, 2, target);
     removeToken(token);
   } else if (token.id === "first-aid-kit") {
+    show();
     heal(me, 2, fighter);
     draw(me, 1);
     removeToken(token);
   } else if (token.id === "map-token") {
+    show();
     turnFlags.anyRange[me] = fighter;
     removeToken(token);
   } else if (token.id === "payphone") {
     const pile = [...pl(me).discard];
     if (pile.length) {
+      show();
       const ids = yield askCards(me, "promptPayphone", pile, {
         min: 1,
         max: 1,
@@ -5378,6 +6152,7 @@ function* useSchemeToken(me, fighter) {
     }
     removeToken(token);
   } else if (token.id === "helium-balloons") {
+    show();
     removeToken(token);
     cur[me] = fighter;
     yield* walk(
@@ -5389,10 +6164,51 @@ function* useSchemeToken(me, fighter) {
     );
     cur[me] = "hero";
     gainAction(1);
+  } else if (token.id === "electrified-floor") {
+    removeToken(token);
+    const targets = [
+      ...fightersInHeroZone(me, fighter).sort(
+        (a, b) => Number(a.owner === me) - Number(b.owner === me),
+      ),
+      { owner: me, fighter },
+    ];
+    const zones = zonesAt(me, fighter);
+    show({
+      zone: active.map.spaces
+        .filter((space) => space.zones.some((zone) => zones.includes(zone)))
+        .map((space) => space.id),
+      targets: targets.map((item) => ({
+        ...item,
+        space: fighterSpace(item.owner, item.fighter),
+      })),
+    });
+    for (const target of targets) {
+      if (game.phase !== "play") break;
+      if (!fightersOf(target.owner).includes(target.fighter)) continue;
+      damage(target.owner, 1, target.fighter);
+    }
+  } else if (token.id === "security-camera") {
+    show();
+    removeToken(token);
+    if (pl(foe).hand.length && (yield* lookAtFoeHand(context(me, null)))) {
+      yield askCards(me, "promptLookHand", [...pl(foe).hand], {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
+    }
+    draw(me, 1);
+  } else if (token.id === "secret-documents") {
+    show();
+    removeToken(token);
+    for (const id of [...pl(me).hand]) discardFromHand(me, id);
+    draw(me, 3);
   } else if (token.id === "xl-slushie") {
+    show();
     heal(me, 3, fighter);
     removeToken(token);
   } else if (token.id === "zazoom") {
+    show();
     const who = yield askChoice(me, "promptZazoomDeck", [
       { value: me, label: "gameZazoomOwn" },
       { value: foe, label: "gameZazoomFoe" },
@@ -5424,6 +6240,7 @@ function* useSchemeToken(me, fighter) {
     if (!schemes.length) {
       log("logNoTarget");
     } else {
+      show();
       const ids = yield askCards(me, "promptBrazier", schemes, {
         min: 1,
         max: 1,
@@ -5434,13 +6251,16 @@ function* useSchemeToken(me, fighter) {
         pl(me).deck = shuffle(pl(me).deck);
         log("logScheme", { player: me, card: card.name, cardId: card.id });
         removeToken(token);
+        schemeBack = false;
+        schemeDeck = false;
         yield* runEffect(me, card, "scheme", null);
-        pl(me).discard.push(card.id);
+        settleScheme(me, card);
         return;
       }
     }
     removeToken(token);
   } else if (token.id === "daily-bugle") {
+    show();
     draw(me, 3);
     const hand = [...pl(me).hand];
     if (hand.length) {
@@ -5455,10 +6275,12 @@ function* useSchemeToken(me, fighter) {
     }
     removeToken(token);
   } else if (token.id === "astral-ring") {
+    show();
     removeToken(token);
     yield* moveAll(me, 1, false);
     yield* moveAll(foe, 1, false);
   } else if (token.id === "emp-pulse-array") {
+    show();
     for (const player of [me, foe]) {
       const hand = [...pl(player).hand];
       const count = Math.min(2, hand.length);
@@ -5478,6 +6300,22 @@ function pizzaParty(me) {
   activeCard = hero(me).passive.name;
   draw(me, 1);
   activeCard = null;
+}
+
+function settleScheme(me, card) {
+  if (schemeBack) {
+    pl(me).hand.push(card.id);
+    log("logAddToHand", { player: me, card: card.name, cardId: card.id });
+  } else if (schemeDeck) shuffleIntoDeck(me, [card.id]);
+  else if (tuckInvention(me, card) || routeTrick(me, card)) {
+    schemeBack = false;
+  } else if (cardEffects[card.key]?.ongoing) {
+    discardOngoing(me);
+    pl(me).ongoing = card.id;
+    log("logOngoingStart", { player: me, card: card.name, cardId: card.id });
+  } else pl(me).discard.push(card.id);
+  schemeBack = false;
+  schemeDeck = false;
 }
 
 function* scheme(me) {
@@ -5536,22 +6374,7 @@ function* scheme(me) {
   schemeBack = false;
   schemeDeck = false;
   yield* runEffect(me, card, "scheme", null);
-  if (schemeBack) {
-    pl(me).hand.push(card.id);
-    log("logAddToHand", { player: me, card: card.name, cardId: card.id });
-  } else if (schemeDeck) {
-    schemeDeck = false;
-    shuffleIntoDeck(me, [card.id]);
-  } else if (tuckInvention(me, card)) {
-    schemeBack = false;
-  } else if (routeTrick(me, card)) {
-    schemeBack = false;
-  } else if (cardEffects[card.key]?.ongoing) {
-    discardOngoing(me);
-    pl(me).ongoing = card.id;
-    log("logOngoingStart", { player: me, card: card.name, cardId: card.id });
-  } else pl(me).discard.push(card.id);
-  schemeBack = false;
+  settleScheme(me, card);
   if (
     game.phase === "play" &&
     inventionOf(me, "smoke-bomb") &&
@@ -5579,12 +6402,12 @@ function* scheme(me) {
 }
 
 function* trissBlast(me) {
-  const links = active.spaceById.get(fighterSpace(me, "hero")).links;
+  const links = linksAt(me, "hero");
   const targets = [];
   for (const owner of [me, other(me)]) {
     for (const fighter of fightersOf(owner)) {
       if (owner === me && fighter === "hero") continue;
-      if (links.includes(fighterSpace(owner, fighter))) {
+      if (standsIn(links, owner, fighter)) {
         targets.push({ owner, fighter });
       }
     }
@@ -5678,7 +6501,7 @@ function* pickTarget(me, foe, fighters) {
 }
 
 function* offerBoostToken(player, fighter) {
-  const token = tokenAt(fighterSpace(player, fighter), "boost");
+  const token = tokenUnder(player, fighter, "boost");
   if (!token) return null;
   const use = yield askConfirm(player, "promptBoostToken");
   if (!use) return null;
@@ -5711,7 +6534,7 @@ function* chooseAttack(me) {
     : attackCardsFor(me, mine).filter(
         (id) =>
           (getCard(id)?.key === "foul-purpose" && foulReach(me, mine)) ||
-          (getCard(id)?.key === "xavier-institute-faculty" &&
+          (RANGED_KEYS.includes(getCard(id)?.key) &&
             facultyReach(me, mine, theirs)),
       );
   const attackIds = yield askCards(me, "promptAttackCard", options, {
@@ -5739,9 +6562,14 @@ function* chooseAttack(me) {
   if (overheat) {
     pl(me).heat = 0;
     log("logOverheat", { player: me });
-    const goal = fighterSpace(foe, theirs);
-    const busy = occupied().filter((id) => id !== spaceOf(me));
-    const dist = active.distances.get(goal);
+    const goal = spacesOf(foe, theirs);
+    const busy = occupied().filter((id) => !spacesNow(me).includes(id));
+    const dist = new Map(
+      active.map.spaces.map((space) => [
+        space.id,
+        gapBetween([space.id], goal),
+      ]),
+    );
     const free = active.map.spaces
       .map((space) => space.id)
       .filter((id) => !busy.includes(id));
@@ -5836,7 +6664,8 @@ function* attack(me, forced = null) {
   }
   const faceUp =
     Boolean(cardEffects[attackCard.key]?.faceUp) ||
-    (attackCard.key === "foul-purpose" && !inRange(me, mine, theirs)) ||
+    (["foul-purpose", "android-arms-missiles"].includes(attackCard.key) &&
+      !inRange(me, mine, theirs)) ||
     attackPredict !== null ||
     sensed;
   game.combat = {
@@ -6039,7 +6868,10 @@ function* attack(me, forced = null) {
     if (combat.canceled[me]) {
       log("logArthurBoostLost", { player: me });
     } else {
-      boosts[me] += down.boost;
+      const downBoost = down.boostDie
+        ? yield* boostValue(me, down)
+        : down.boost;
+      boosts[me] += downBoost;
       game.combat.boostTotal[me] = boosts[me];
       boostCardIds[me] = faceDownId;
       boostLists[me].push(faceDownId);
@@ -6049,7 +6881,7 @@ function* attack(me, forced = null) {
         player: me,
         card: down.name,
         cardId: faceDownId,
-        n: down.boost,
+        n: downBoost,
       });
       yield* boostedWith(me, down, combat);
     }
@@ -6074,7 +6906,7 @@ function* attack(me, forced = null) {
           break;
         }
         const boostCard = spendBoostCard(player, ids[0]);
-        boosts[player] += boostOf(player, boostCard);
+        boosts[player] += yield* boostValue(player, boostCard);
         game.combat.boostTotal[player] = boosts[player];
         boostCardIds[player] = boostCard.id;
         boostLists[player].push(boostCard.id);
@@ -6115,7 +6947,10 @@ function* attack(me, forced = null) {
       const id = pl(player).deck.shift();
       pl(player).discard.push(id);
       const boostCard = getCard(id);
-      boosts[player] += boostCard.boost;
+      const blindValue = boostCard.boostDie
+        ? yield* boostValue(player, boostCard)
+        : boostCard.boost;
+      boosts[player] += blindValue;
       boostCardIds[player] = id;
       boostLists[player].push(id);
       game.combat.boost[player] = true;
@@ -6123,12 +6958,21 @@ function* attack(me, forced = null) {
         player,
         card: boostCard.name,
         cardId: id,
-        n: boostCard.boost,
+        n: blindValue,
       });
       fx("discard", player, { cardId: id });
     }
     if (effect?.during && !combat.canceled[player] && game.phase === "play") {
       yield* runEffect(player, card, "during", combat);
+    }
+    if (
+      card &&
+      !combat.canceled[player] &&
+      game.phase === "play" &&
+      (REVEAL_SCENES.has(card.key) ||
+        (card.key === "cha-ching" && boostLists[player].length))
+    ) {
+      context(player, card, combat).show();
     }
     if (game.phase !== "play" || !game.combat) return true;
   }
@@ -6159,7 +7003,7 @@ function* attack(me, forced = null) {
         card: getCard(top).name,
         cardId: top,
       });
-      boosts[me] += getCard(top).boost;
+      boosts[me] += readBoost(top);
       game.combat.boost[me] = true;
     }
   }
@@ -6239,6 +7083,12 @@ function* attack(me, forced = null) {
         card,
       );
       if (base !== null && base !== undefined) step(otherCard, base);
+    }
+    if (combat.shrink?.[player]) {
+      step(
+        otherCard || { name: card.name },
+        Math.max(0, value - combat.shrink[player]),
+      );
     }
     const applyFoeValue = () => {
       if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
@@ -6557,7 +7407,7 @@ function* attack(me, forced = null) {
         player,
         card: getCard(id).name,
         cardId: id,
-        n: getCard(id).boost,
+        n: shownBoost(id),
       });
     }
   }
@@ -6599,18 +7449,6 @@ function* attack(me, forced = null) {
   const shownReveals = (game.combat?.reveals || []).length;
   yield revealInfo();
 
-  if (
-    dealt > 0 &&
-    hero(me).id === "abe-sapien" &&
-    combat.fighters[me] === "hero" &&
-    (pl(me).intuition || 0) < 2 &&
-    active.spaceById
-      .get(pl(me).space)
-      ?.links.includes(fighterSpace(foe, combat.fighters[foe]))
-  ) {
-    pl(me).intuition = (pl(me).intuition || 0) + 1;
-    log("logIntuitionGain", { player: me, n: pl(me).intuition });
-  }
   if (dealt > 0) {
     turnFlags.combatDealt[me] += dealt;
     damageSrc = combat.cards[me] ? combat.cards[me].name : null;
@@ -6628,6 +7466,16 @@ function* attack(me, forced = null) {
     combatHit = false;
     damageSrc = null;
     if (game.shield?.length) yield* resolveShield();
+    if (
+      game.phase === "play" &&
+      hero(me).id === "abe-sapien" &&
+      combat.fighters[me] === "hero" &&
+      (pl(me).intuition || 0) < 2 &&
+      hitNextTo(me)
+    ) {
+      pl(me).intuition = (pl(me).intuition || 0) + 1;
+      log("logIntuitionGain", { player: me, n: pl(me).intuition });
+    }
   } else log("logNoDamage");
   if (
     dealt > 0 &&
@@ -6771,6 +7619,9 @@ function* attack(me, forced = null) {
     pl(me).hp > 0
   ) {
     activeCard = hero(me).passive.name;
+    if (pl(me).hp < pl(me).maxHp) {
+      showCard(me, "deadpool/regen", combat, { targets: [] });
+    }
     heal(me, 1, "hero");
     activeCard = null;
   }
@@ -6993,6 +7844,7 @@ function advance(answer) {
     answer = undefined;
     if (step.done) {
       flow = null;
+      dieBoosts.clear();
       maneuverBase = null;
       maneuverState = null;
       pruneFreeAttacks();
@@ -7015,7 +7867,9 @@ function advance(answer) {
 
 function run(generator) {
   resetFighters();
-  flow = shielded(generator);
+  tailAsk.p1 = null;
+  tailAsk.p2 = null;
+  flow = tailSettled(shielded(generator));
   advance(undefined);
 }
 
@@ -7146,6 +8000,8 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
               active: false,
             }))
           : null,
+      machines: deck.heroId === "krang" ? 1 : null,
+      tail: null,
       nextBonus: 0,
       ongoing: null,
       roster: [...deck.cardIds].sort(),
@@ -7180,6 +8036,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
     pl(other(first)).home = active.map.starts.p2;
   }
   game.tokens = placeTokens();
+  game.doors = [];
   game.traps = [];
   game.tracks = [];
   game.shadows = [];
@@ -7415,7 +8272,9 @@ function applyStartPick(player, spaceId) {
 
 function* placeKidsFlow() {
   const first = game.turn;
-  const taken = new Set(["p1", "p2"].map((player) => pl(player).space));
+  const taken = new Set(
+    ["p1", "p2"].flatMap((player) => spacesOf(player, "hero")),
+  );
   for (const player of [first, other(first)]) {
     const home = pl(player).space;
     const zones = active.spaceById.get(home).zones;
@@ -7456,7 +8315,28 @@ function* sizeFlow() {
   }
 }
 
+function* largeFlow() {
+  for (const player of [game.turn, other(game.turn)]) {
+    if (!isLarge(player, "hero")) continue;
+    const foeHero = pl(other(player)).space;
+    const options = bodyLinks(pl(player).space).filter((id) => id !== foeHero);
+    if (!options.length) continue;
+    let pick = options[0];
+    if (options.length > 1) {
+      const prompt = askSpace(player, "promptTail", options);
+      prompt.undo = false;
+      prompt.required = true;
+      prompt.owner = player;
+      prompt.tailOf = pl(player).space;
+      pick = yield prompt;
+    }
+    pl(player).tail = options.includes(pick) ? pick : options[0];
+    tailAsk[player] = null;
+  }
+}
+
 function* openingFlow() {
+  yield* largeFlow();
   yield* placeKidsFlow();
   yield* sizeFlow();
   yield* placeFogFlow();
@@ -7516,6 +8396,7 @@ function resetGame(clearNotice = true) {
   mulliganChoices = { p1: null, p2: null };
   game.mulligan = null;
   game.tokens = [];
+  game.doors = [];
   game.traps = [];
   game.tracks = [];
   game.shadows = [];
@@ -7583,7 +8464,10 @@ function syncOut() {
 function validAnswer(prompt, answer) {
   if (prompt.kind === "space") {
     if (answer && typeof answer === "object") {
-      return prompt.boostOptions.includes(answer.boost);
+      if (answer.door) {
+        return Boolean(prompt.doors?.some((item) => item.id === answer.door));
+      }
+      return Boolean(prompt.boostOptions?.includes(answer.boost));
     }
     if (answer === null) return !prompt.required;
     return prompt.options.includes(answer);
@@ -7638,10 +8522,23 @@ function startRogueBattle(deckA, deckB, options) {
     state.hp = cut(state.hp);
     state.maxHp = state.hp;
     for (const kid of state.sidekicks) {
-      kid.hp = cut(kid.hp);
+      kid.hp =
+        seat === "p2" && options.boss && !hero(seat)?.team
+          ? Math.max(1, Math.round(kid.hp * factor))
+          : cut(kid.hp);
       kid.maxHp = kid.hp;
     }
+    if (seat === "p2" && options.boss) {
+      state.hp = Math.max(1, state.hp - options.boss.cut);
+      state.maxHp = state.hp;
+    }
     if (seat === "p1" && options.heroHp) {
+      if (options.heroMaxHp) {
+        const size = hero(seat)?.team ? 1 + state.sidekicks.length : 1;
+        state.maxHp = Math.max(1, Math.ceil(options.heroMaxHp / size));
+        if (size > 1)
+          for (const kid of state.sidekicks) kid.maxHp = state.maxHp;
+      }
       if (hero(seat)?.team) {
         const members = [state, ...state.sidekicks];
         const each = Math.max(
@@ -7776,6 +8673,7 @@ function snapshotString() {
     logLength: game.log.length,
     flags: turnFlags,
     tokens: game.tokens,
+    doors: game.doors,
     traps: game.traps,
     tracks: game.tracks,
     shadows: game.shadows,
@@ -7804,6 +8702,7 @@ function restoreSnapshot(snap) {
   turnFlags.anyRange = snap.flags.anyRange;
   turnFlags.showdown = snap.flags.showdown;
   game.tokens = snap.tokens;
+  game.doors = snap.doors || [];
   game.traps = snap.traps || [];
   game.tracks = snap.tracks || [];
   game.shadows = snap.shadows || [];
@@ -7815,6 +8714,7 @@ function restoreSnapshot(snap) {
   turnFlags.lastStand = snap.flags.lastStand;
   turnFlags.played = snap.flags.played;
   turnFlags.paths = snap.flags.paths || { p1: [], p2: [] };
+  turnFlags.scorched = snap.flags.scorched || { p1: [], p2: [] };
   turnFlags.heroBonus = snap.flags.heroBonus;
   turnFlags.maneuvered = snap.flags.maneuvered || { p1: false, p2: false };
   turnFlags.taken = snap.flags.taken || { p1: 0, p2: 0 };
@@ -8059,11 +8959,14 @@ function simulate(fn) {
   const before = simulating;
   const keep = game.announce;
   const note = currentNote;
+  const rolled = [...dieBoosts];
   simulating = true;
   try {
     return fn();
   } finally {
     simulating = before;
+    dieBoosts.clear();
+    for (const [id, n] of rolled) dieBoosts.set(id, n);
     game.announce = keep;
     currentNote = note;
   }
@@ -8548,6 +9451,7 @@ export function useGame() {
     game,
     map: computed(() => getMap(game.mapId)),
     maps: gameMaps,
+    movePlan,
     setMap,
     startGame,
     startOnlineGame,

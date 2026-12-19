@@ -3,12 +3,16 @@ import App from "./App.vue";
 import router from "./router";
 import "./assets/style.css";
 import Header from "./components/Header.vue";
-import { installErrorLog } from "./errorLog";
+import { installErrorLog, muteReports } from "./errorLog";
 
 // Старий механізм запамʼятовування вкладки замінено роутингом
 localStorage.removeItem("active_screen");
 
+const RELOAD_WAIT = 10000;
+let reloadingUntil = 0;
+
 const reloadOnce = (target) => {
+  if (Date.now() < reloadingUntil) return true;
   try {
     const last = Number(sessionStorage.getItem("chunkReloadAt") || 0);
     if (Date.now() - last < 15000) return false;
@@ -16,6 +20,8 @@ const reloadOnce = (target) => {
   } catch {}
   const url = new URL(target || window.location.href, window.location.href);
   url.searchParams.set("_r", String(Date.now()));
+  reloadingUntil = Date.now() + RELOAD_WAIT;
+  muteReports(RELOAD_WAIT);
   window.location.assign(url.href);
   return true;
 };
@@ -33,7 +39,7 @@ window.addEventListener("vite:preloadError", (event) => {
 });
 
 const staleChunk = (error) =>
-  /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(
+  /dynamically imported module|Importing a module script failed|error loading dynamically|Unable to preload CSS/i.test(
     String(error?.message || error),
   );
 
@@ -44,7 +50,7 @@ window.addEventListener("unhandledrejection", (event) => {
 router.onError((error, to) => {
   const text = String(error?.message || error);
   if (
-    /dynamically imported module|Importing a module script failed|Failed to fetch|error loading/i.test(
+    /dynamically imported module|Importing a module script failed|Failed to fetch|error loading|Unable to preload CSS/i.test(
       text,
     )
   )

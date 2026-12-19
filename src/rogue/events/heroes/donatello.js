@@ -40,7 +40,7 @@ export const donatelloEvents = [
             3,
             "He knows every tunnel under the city. You arrive rested.",
             "Він знає кожен тунель під містом. Ти прибуваєш відпочилим.",
-            { health: 5 },
+            { first: "p1" },
           ),
           out(
             2,
@@ -92,7 +92,7 @@ export const donatelloEvents = [
             "Він оживає з гудінням. Ти забираєш креслення й ідею, що за ним стоїть.",
             { card: "ally" },
           ),
-          out(2, "It was a grenade.", "Це була граната.", { health: -6 }),
+          out(2, "It was a grenade.", "Це була граната.", { health: -4 }),
         ],
       },
       {
@@ -107,9 +107,9 @@ export const donatelloEvents = [
           ),
           out(
             2,
-            "You understand none of it, but the pizza was good.",
-            "Ти нічого не розумієш, зате піца була смачна.",
-            { health: 3 },
+            "You understand none of it, but one line sticks in your head and pushes something else out.",
+            "Ти нічого не розумієш, але один рядок застрягає в голові й витісняє щось інше.",
+            { lose: true, card: "any" },
           ),
         ],
       },
@@ -135,7 +135,7 @@ export const donatelloEvents = [
             2,
             "It is stronger than it looks. Much stronger.",
             "Він сильніший, ніж здається. Набагато сильніший.",
-            { health: -6 },
+            { health: -4 },
           ),
           out(
             3,
@@ -159,7 +159,7 @@ export const donatelloEvents = [
             2,
             "Wrong password. It politely escorts you out, a little too firmly.",
             "Пароль неправильний. Він чемно виводить тебе, але трохи надто міцно.",
-            { health: -2 },
+            { first: "p2" },
           ),
         ],
       },

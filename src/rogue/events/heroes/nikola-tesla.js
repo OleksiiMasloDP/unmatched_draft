@@ -64,7 +64,7 @@ export const nikola_teslaEvents = [
             2,
             "The machine explodes. He apologizes and patches you up with a gadget that hums pleasantly.",
             "Машина вибухає. Він вибачається й лікує тебе приладом, що приємно гуде.",
-            { health: 5 },
+            { maxHp: 3 },
           ),
         ],
       },
@@ -129,7 +129,7 @@ export const nikola_teslaEvents = [
             3,
             "The storm is beautiful. You sit for an hour, and you leave feeling oddly recharged.",
             "Буря прекрасна. Ти сидиш годину й ідеш, почуваючись дивно зарядженим.",
-            { health: 5 },
+            { first: "p1" },
           ),
           out(
             2,
@@ -198,8 +198,8 @@ export const nikola_teslaEvents = [
         remove: true,
         gold: 0,
         text: both(
-          "You lock one of your worst habits in the vault next to the cannon. The inventor nods. It is in good company.",
-          "Ти замикаєш одну зі своїх найгірших звичок у сховищі поруч із гарматою. Винахідник киває: вона в доброму товаристві.",
+          "You lock one of your worst moves in the vault next to the cannon. The inventor nods. It is in good company.",
+          "Ти замикаєш один зі своїх найгірших прийомів у сховищі поруч із гарматою. Винахідник киває: він у доброму товаристві.",
         ),
       },
     ],

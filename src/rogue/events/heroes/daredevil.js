@@ -23,7 +23,7 @@ export const daredevilEvents = [
             "Ти приземляєшся саме вчасно. Вдячна жертва тобі віддячує.",
             { gold: 30 },
           ),
-          out(2, "The cable snaps.", "Трос рветься.", { health: -6 }),
+          out(2, "The cable snaps.", "Трос рветься.", { health: -4 }),
         ],
       },
       {
@@ -38,9 +38,9 @@ export const daredevilEvents = [
           ),
           out(
             2,
-            "By the time you get there, it is over. Someone is waiting for you instead.",
-            "Коли ти туди дістаєшся, усе скінчено. Натомість на тебе вже чекають.",
-            { health: -4 },
+            "By the time you get there, it is over. You spend the night wondering who won.",
+            "Коли ти дістаєшся туди, усе вже скінчено. Цілу ніч ти гадаєш, хто переміг.",
+            { first: "p2" },
           ),
         ],
       },
@@ -77,14 +77,17 @@ export const daredevilEvents = [
         ],
       },
       {
-        icon: "firstAidKit",
-        label: both("Ask him to patch you up", "Попросити підлатати"),
+        icon: "swapBag",
+        label: both(
+          "Ask the trainer for his tape",
+          "Попросити в тренера його бинти",
+        ),
         outcomes: [
           out(
             3,
-            "Ice, tape and a few gruff words. You feel much better.",
-            "Лід, бинт і кілька буркітливих слів. Тобі значно краще.",
-            { health: 6 },
+            "He wraps your hands himself, muttering. It holds better than any armor.",
+            "Він сам бинтує тобі руки, щось бурмочучи. Тримає краще за будь-які обладунки.",
+            { maxHp: 3 },
           ),
           out(2, "He charges for the tape.", "Він бере гроші за бинт.", {
             gold: -20,
@@ -106,18 +109,21 @@ export const daredevilEvents = [
     ),
     choices: [
       {
-        icon: "firstAidKit",
-        label: both("Take a knee and rest", "Стати на коліно й відпочити"),
+        icon: "candleFlame",
+        label: both("Kneel and stay silent", "Стати на коліно й мовчати"),
         outcomes: [
           out(
             3,
-            "For a while, the city goes silent. You leave stronger.",
-            "На якийсь час місто замовкає. Ти виходиш сильнішим.",
-            { health: 7 },
+            "For a while the city goes silent, and you can hear every step in it.",
+            "Місто на якийсь час стихає, і ти чуєш у ньому кожен крок.",
+            { first: "p1" },
           ),
-          out(2, "Someone followed you in.", "Хтось увійшов слідом за тобою.", {
-            health: -4,
-          }),
+          out(
+            2,
+            "When you open your eyes, the candle is out and your purse is lighter.",
+            "Коли ти розплющуєш очі, свічка вже згасла, а гаманець полегшав.",
+            { gold: -15 },
+          ),
         ],
       },
       {
@@ -134,7 +140,7 @@ export const daredevilEvents = [
             2,
             "Words are hard. You leave with nothing but doubt.",
             "Слова даються важко. Ти йдеш лише із сумнівами.",
-            { health: -2 },
+            { lose: true },
           ),
         ],
       },

@@ -14,7 +14,7 @@ export const titaniaEvents = [
     ),
     choices: [
       {
-        icon: "heartPlus",
+        icon: "ghost",
         label: both("Join the dance", "Приєднатися до танцю"),
         outcomes: [
           out(
@@ -95,28 +95,28 @@ export const titaniaEvents = [
             2,
             "The queen is furious that you ruined her romance.",
             "Королева в люті, що ти зіпсував їй роман.",
-            { health: -7 },
+            { foe: 1 },
           ),
         ],
       },
       {
-        icon: "bread",
+        icon: "shakingHands",
         label: both(
-          "Share your food with the donkey",
-          "Поділитися їжею з ослом",
+          "Scratch the donkey behind the ears",
+          "Почухати віслюка за вухами",
         ),
         outcomes: [
           out(
             3,
-            "The queen is touched by your kindness and heals your wounds.",
-            "Королеву зворушує твоя доброта, і вона загоює твої рани.",
-            { health: 7 },
+            "The queen is touched and lays a hand on your forehead. Her blessing is light and does not come off.",
+            "Королева розчулена й кладе долоню тобі на чоло. Її благословення легке й не змивається.",
+            { maxHp: 3 },
           ),
           out(
             2,
-            "The donkey eats everything, including your map. You get lost for a while.",
-            "Осел з'їдає все, разом із твоєю мапою. Ти надовго блукаєш.",
-            { health: -4, gold: 10 },
+            "Meanwhile the donkey eats your map. You get lost and find a coin where you should never have been.",
+            "Тим часом віслюк з'їдає твою мапу. Ти блукаєш і знаходиш монету там, де не мав би опинитися.",
+            { first: "p2", gold: 10 },
           ),
         ],
       },
@@ -153,8 +153,11 @@ export const titaniaEvents = [
     ),
     choices: [
       {
-        icon: "waterDrop",
-        label: both("Drink from the pond", "Напитися зі ставка"),
+        icon: "crystalBall",
+        label: both(
+          "Reach for the moon in the water",
+          "Потягнутися до місяця у воді",
+        ),
         outcomes: [
           out(
             3,
@@ -166,7 +169,7 @@ export const titaniaEvents = [
             2,
             "The water is cold as the grave.",
             "Вода холодна, як могила.",
-            { health: -6 },
+            { health: -4 },
           ),
         ],
       },

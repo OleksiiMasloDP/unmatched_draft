@@ -60,6 +60,9 @@ import {
   ciriCards,
   hellboyCards,
   shredderCards,
+  krangCards,
+  tRexCards,
+  DIE_BOOST,
   rosieCards,
   eredinCards,
   yenneferTrissCards,
@@ -1426,6 +1429,23 @@ export const packDraftHeroes = [
     cards: shredderCards,
   },
   {
+    id: "krang",
+    name: "Krang",
+    hp: 16,
+    move: 1,
+    attack: "melee",
+    image: "images/krang.webp",
+    sidekick: null,
+    passive: {
+      name: "DOOOOOM!",
+      text: {
+        en: "You have 3 doomsday machines. Start with one machine active. After you roll the Dice of Ultimate Destruction (🎲: X, 1, 2, 3, 4, 5; X counts as 0), you can deactivate an active machine to reroll the die. Add +1 to your move value for each active machine.",
+        ua: "У вас 3 машини судного дня. Почніть гру з однією активною машиною. Після кидка Кубика остаточного знищення (🎲: X, 1, 2, 3, 4, 5; X рахується як 0) ви можете вимкнути активну машину, щоб перекинути кубик. Додайте +1 до свого значення руху за кожну активну машину.",
+      },
+    },
+    cards: krangCards,
+  },
+  {
     id: "rosie-the-riveter",
     name: "Rosie the Riveter",
     hp: 15,
@@ -1701,6 +1721,25 @@ export const packDraftHeroes = [
       },
     },
     cards: titaniaCards,
+  },
+  {
+    id: "t-rex",
+    name: "T-Rex",
+    hp: 27,
+    move: 1,
+    attack: "melee",
+    reach: 2,
+    large: true,
+    image: "images/trex.webp",
+    sidekick: null,
+    passive: {
+      name: "Large Fighter",
+      text: {
+        en: "T. Rex is a large fighter: she occupies up to two spaces, head and tail. She is in the zones of both spaces and adjacent to everything next to either of them. She can attack up to 2 spaces away from either space, even over other fighters. She may start moving from either end; her tail follows into the space her head left. Paths with a footprint mark are too long for her to stand on: she can cross one, but cannot stop there. She ignores one-way arrows and cannot use secret passages. At the end of your turn, draw a card.",
+        ua: "T. Rex - великий боєць: вона займає до двох клітинок, головою та хвостом. Вона перебуває в зонах обох клітинок і сусідить з усім, що поруч із будь-якою з них. Вона може атакувати на відстань до 2 клітинок від будь-якої зі своїх, навіть через інших бійців. Рух можна почати з будь-якого кінця; хвіст стає на клітинку, яку залишила голова. Шляхи з позначкою сліду задовгі, щоб на них стояти: пройти таким шляхом можна, а зупинитися на ньому - ні. Вона ігнорує стрілки одностороннього руху й не може користуватися таємними ходами. Наприкінці свого ходу візьміть карту.",
+      },
+    },
+    cards: tRexCards,
   },
   {
     id: "dr-sattler",
@@ -2062,6 +2101,37 @@ const CARD_IMAGES = {
       d_day: "attack",
       overrun: "attack",
       we_can_do_it: "attack",
+    },
+  },
+  "t-rex": {
+    dir: "T-Rex",
+    files: {
+      commanding_impact: "attack",
+      "15000_pounds_of_muscle": "attack",
+      reckless_lunge: "attack",
+      when_dinosaurs_ruled_the_earth: "attack",
+      momentous_shift: "versatile",
+      terrifying_roar: "versatile",
+      thrash: "versatile",
+      youre_just_making_her_angry: "defense",
+      ripples_in_the_water: "scheme",
+      "65_million_years_of_gut_instinct": "scheme",
+      closer_than_she_appears: "scheme",
+    },
+  },
+  krang: {
+    dir: "Krang",
+    files: {
+      android_arms_wings: "scheme",
+      iq: "scheme",
+      minimizer: "defense",
+      welcome_to_the_technodrome: "versatile",
+      molecular_amplification_unit: "versatile",
+      pan_dimension_portal: "versatile",
+      warlord_of_dimension_x: "versatile",
+      android_arms_missiles: "attack",
+      android_arms_chain_flail: "attack",
+      android_arms_powerbomb: "attack",
     },
   },
   shredder: {
@@ -3171,6 +3241,14 @@ CARD_IMAGES["agent-venom"] = {
 };
 
 const CARD_IMAGE_ALIASES = {
+  "t-rex": {
+    "15,000 pounds of muscle": "15000_pounds_of_muscle",
+    "you're just making her angry": "youre_just_making_her_angry",
+  },
+  krang: {
+    "iq of 968": "iq",
+    "pan-dimensional portal": "pan_dimension_portal",
+  },
   "tomoe-gozen": { "confront any demon or god": "demon" },
   blackbeard: { "queen anne's revenge": "queen_annes_revenge" },
   "wyatt-earp": { "you're a daisy if you do": "youre_a_daisy" },
@@ -3198,6 +3276,8 @@ export function coverImage(heroId) {
   if (typeof entry.cover === "string") return encodeURI(entry.cover);
   return encodeURI(`images/cards/${entry.dir}/cover.webp`);
 }
+
+const DIE_BOOST_AVERAGE = 3;
 
 function slug(value) {
   return value
@@ -3231,7 +3311,8 @@ function expandDeck(hero) {
         name,
         type: value === null ? "scheme" : art?.type || cardType || null,
         value,
-        boost,
+        boost: boost === DIE_BOOST ? DIE_BOOST_AVERAGE : boost,
+        boostDie: boost === DIE_BOOST,
         text: { en, ua },
         image:
           hero.arts?.[slug(name)] && art?.image && index % hero.arts[slug(name)]
