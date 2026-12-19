@@ -5,7 +5,6 @@ const HERO_NAMES = {
   "dr-jill-trent": ["Jill Trent"],
   "ancient-leshen": ["Leshen"],
   shakespeare: ["William Shakespeare"],
-  "oda-nobunaga": ["Oda Nabunaga"],
 };
 
 const MAP_NAMES = { "The White House": "White House" };
