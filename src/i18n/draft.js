@@ -95,6 +95,10 @@ export const draftText = {
     mapEditorZones: "Zones",
     mapEditorPaths: "Paths (Foot soldiers)",
     mapEditorModePaths: "Paths",
+    mapEditorPins: "T. Rex pins",
+    mapEditorModePins: "T. Rex pins",
+    mapEditorHintPins:
+      "Click a path to add or remove a pin: T. Rex can cross such a path but cannot stop on it. Yellow ring marks your changes. The export gets a rexPins line.",
     mapEditorHintPaths:
       "Every path has a Foot soldier spot. Drag a spot onto its black path line if it sits wrong; changed spots turn yellow and go to the export.",
     mapEditorModeMove: "Move spaces",
@@ -204,6 +208,10 @@ export const draftText = {
     mapEditorZones: "Зони",
     mapEditorPaths: "Шляхи (Foot soldiers)",
     mapEditorModePaths: "Шляхи",
+    mapEditorPins: "Мітки Рекса",
+    mapEditorModePins: "Мітки Рекса",
+    mapEditorHintPins:
+      "Натисніть на шлях, щоб поставити або прибрати мітку: таким шляхом Рекс може пройти, але не може на ньому зупинитися. Жовте кільце - ваші зміни. В експорті з’явиться рядок rexPins.",
     mapEditorHintPaths:
       "На кожному шляху є місце для Foot soldier. Якщо воно стоїть не на чорній лінії шляху, перетягніть його; змінені стають жовтими й потрапляють в експорт.",
     mapEditorModeMove: "Рухати клітинки",

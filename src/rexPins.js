@@ -163,6 +163,9 @@ const PINS = {
 
 const samePair = (key, a, b) => key === `${a}|${b}` || key === `${b}|${a}`;
 
+export const pinKeys = (mapId) =>
+  (PINS[mapId] || []).map((key) => key.split("|").sort().join("|")).sort();
+
 export const isPinnedLink = (mapId, a, b) =>
   (PINS[mapId] || []).some((key) => samePair(key, a, b));
 

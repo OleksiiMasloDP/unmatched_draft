@@ -29,6 +29,10 @@
         <input v-model="showPaths" type="checkbox" />
         {{ t("mapEditorPaths") }}
       </label>
+      <label class="map-editor-field">
+        <input v-model="showPins" type="checkbox" />
+        {{ t("mapEditorPins") }} · {{ pinList.length }}
+      </label>
       <div class="btn-group btn-group-sm">
         <button
           class="btn"
@@ -54,6 +58,16 @@
         >
           {{ t("mapEditorModePaths") }}
         </button>
+        <button
+          class="btn"
+          :class="mode === 'pins' ? 'btn-primary' : 'btn-outline-light'"
+          @click="
+            mode = 'pins';
+            showPins = true;
+          "
+        >
+          {{ t("mapEditorModePins") }}
+        </button>
       </div>
       <button class="btn btn-sm btn-outline-light" @click="resetMap">
         {{ t("mapEditorReset") }}
@@ -65,7 +79,9 @@
           ? t("mapEditorHintZones")
           : mode === "paths"
             ? t("mapEditorHintPaths")
-            : t("mapEditorHint")
+            : mode === "pins"
+              ? t("mapEditorHintPins")
+              : t("mapEditorHint")
       }}
     </p>
 
@@ -183,7 +199,37 @@
           {{ space.zones.join("+") }}
         </text>
       </g>
-      <g v-if="showPaths">
+      <g v-if="mode === 'pins'">
+        <g
+          v-for="path in pathList"
+          :key="'pin-' + path.id"
+          class="map-editor-pin-spot"
+          :class="{
+            on: pinList.includes(path.id),
+            changed: pinList.includes(path.id) !== basePins.includes(path.id),
+          }"
+          role="button"
+          :aria-pressed="pinList.includes(path.id)"
+          :aria-label="path.a + ' - ' + path.b"
+          @pointerdown.prevent="togglePin(path.id)"
+        >
+          <line
+            :x1="pos(path.a).x"
+            :y1="pos(path.a).y"
+            :x2="pos(path.b).x"
+            :y2="pos(path.b).y"
+          />
+          <circle :cx="path.x" :cy="path.y" r="27" />
+          <text :x="path.x" :y="path.y">+</text>
+        </g>
+      </g>
+      <RexPins
+        v-if="showPins"
+        class="map-editor-pins"
+        :pins="pinPlaces"
+        :radius="radius"
+      />
+      <g v-if="showPaths && mode !== 'pins'">
         <g
           v-for="path in pathList"
           :key="path.id"
@@ -240,6 +286,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { gameMaps } from "../../gameMaps";
+import { pinKeys } from "../../rexPins";
+import RexPins from "../RexPins.vue";
 
 const { t } = useDraftState();
 const STORE = "unmatched_map_editor_v1";
@@ -258,6 +306,7 @@ const showLinks = ref(true);
 const showRing = ref(false);
 const showZones = ref(true);
 const showPaths = ref(false);
+const showPins = ref(true);
 const mode = ref("move");
 const focusZone = ref(null);
 const selected = ref(null);
@@ -437,6 +486,24 @@ const pathList = computed(() =>
   }),
 );
 
+const basePins = computed(() => pinKeys(mapId.value));
+const pinList = computed(
+  () => edited.value[mapId.value]?.pins ?? basePins.value,
+);
+const pinPlaces = computed(() =>
+  pathList.value.filter((path) => pinList.value.includes(path.id)),
+);
+
+function togglePin(id) {
+  const list = pinList.value.includes(id)
+    ? pinList.value.filter((item) => item !== id)
+    : [...pinList.value, id].sort();
+  const data = edit();
+  if (list.join() === basePins.value.join()) delete data.pins;
+  else data.pins = list;
+  save();
+}
+
 function onPathDown(event, id) {
   if (mode.value !== "paths") return;
   selected.value = id;
@@ -483,7 +550,7 @@ function point(event) {
 
 function onDown(event, id) {
   selected.value = id;
-  if (mode.value === "zones") return;
+  if (mode.value === "zones" || mode.value === "pins") return;
   const at = point(event);
   const current = pos(id);
   dragging = { id, dx: current.x - at.x, dy: current.y - at.y };
@@ -546,7 +613,11 @@ const exportFor = (id) => {
         })
         .join("\n")}\n]`
     : "";
-  return `${source.id}\nradius: ${data?.radius ?? source.radius}\n${lines.join("\n")}${pathLines}`;
+  const pins = data?.pins;
+  const pinLines = pins
+    ? `\nrexPins: [${pins.map((key) => `"${key}"`).join(", ")}]`
+    : "";
+  return `${source.id}\nradius: ${data?.radius ?? source.radius}\n${lines.join("\n")}${pathLines}${pinLines}`;
 };
 
 const nameOf = (id) => gameMaps.find((item) => item.id === id)?.name || id;
@@ -558,6 +629,7 @@ const editedIds = computed(() =>
       (Object.keys(data.spaces || {}).length ||
         Object.keys(data.zones || {}).length ||
         Object.keys(data.paths || {}).length ||
+        data.pins ||
         data.radius !== gameMaps.find((item) => item.id === id)?.radius)
     );
   }),
@@ -620,6 +692,50 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   stroke: #fff;
   stroke-width: 4;
 }
+.map-editor-pins {
+  pointer-events: none;
+}
+
+.map-editor-pin-spot {
+  cursor: pointer;
+}
+
+.map-editor-pin-spot line {
+  stroke: transparent;
+  stroke-width: 24;
+}
+
+.map-editor-pin-spot.on line {
+  stroke: rgba(255, 122, 26, 0.55);
+  stroke-width: 12;
+}
+
+.map-editor-pin-spot circle {
+  fill: rgba(17, 17, 17, 0.75);
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+.map-editor-pin-spot:hover circle {
+  stroke: #ff7a1a;
+}
+
+.map-editor-pin-spot.changed circle {
+  stroke: #ffd400;
+  stroke-width: 7;
+  stroke-dasharray: none;
+}
+
+.map-editor-pin-spot text {
+  fill: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
 .map-editor-field {
   display: flex;
   align-items: center;
