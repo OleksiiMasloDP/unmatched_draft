@@ -39,6 +39,8 @@ const notes = computed(() => dict[lang.value] || dict.en);
 
 <style scoped>
 ol {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
@@ -49,18 +51,22 @@ ol {
 }
 li {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 li i {
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+  font-size: 1.15rem;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 900;
+  line-height: 1;
   color: #1a1204;
-  background: var(--color-warning, #facc15);
+  background: #ffd60a;
+  border: 3px solid #fff;
+  box-shadow: 0 0 18px rgba(255, 214, 10, 0.55);
   border-radius: 50%;
 }
 li b,

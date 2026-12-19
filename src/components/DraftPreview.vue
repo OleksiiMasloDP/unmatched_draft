@@ -249,29 +249,41 @@ const cards = computed(() =>
 }
 .dp-mark {
   position: absolute;
-  top: 6px;
-  right: 6px;
   z-index: 3;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  font-size: 0.85rem;
+  width: 36px;
+  height: 36px;
+  font-size: 1.15rem;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 900;
+  line-height: 1;
   letter-spacing: 0;
   color: #1a1204;
-  background: var(--color-warning, #facc15);
+  background: #ffd60a;
+  border: 3px solid #fff;
   border-radius: 50%;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 0 5px rgba(255, 214, 10, 0.35),
+    0 0 22px rgba(255, 214, 10, 0.75),
+    0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.dp-turn .dp-mark {
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
 }
 .dp-mark.is-near {
-  right: auto;
-  left: 58px;
+  top: 8px;
+  left: 60px;
 }
 .dp-mark.is-out {
-  top: -10px;
-  right: -10px;
+  top: -14px;
+  right: -16px;
+}
+.dp-pick .dp-mark {
+  top: -12px;
+  left: -16px;
 }
 .dp-cols {
   display: grid;
@@ -328,7 +340,6 @@ const cards = computed(() =>
 .dp-pick {
   position: relative;
   height: 108px;
-  overflow: hidden;
   border: 1.5px dashed rgba(var(--team-rgb), 0.45);
   border-radius: 12px;
 }
@@ -338,6 +349,7 @@ const cards = computed(() =>
   height: 100%;
   object-fit: cover;
   object-position: top;
+  border-radius: 10px;
 }
 .dp-pick b {
   position: absolute;
@@ -351,6 +363,7 @@ const cards = computed(() =>
   text-overflow: ellipsis;
   white-space: nowrap;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  border-radius: 0 0 10px 10px;
 }
 .dp-pool {
   display: grid;
@@ -533,13 +546,28 @@ const cards = computed(() =>
     display: none;
   }
   .dp-mark {
-    width: 22px;
-    height: 22px;
-    font-size: 0.74rem;
+    width: 28px;
+    height: 28px;
+    font-size: 0.95rem;
+    border-width: 2px;
+    box-shadow:
+      0 0 0 3px rgba(255, 214, 10, 0.35),
+      0 0 14px rgba(255, 214, 10, 0.75);
+  }
+  .dp-turn .dp-mark {
+    right: 8px;
   }
   .dp-mark.is-near {
-    top: 30px;
-    left: 4px;
+    top: 32px;
+    left: 6px;
+  }
+  .dp-mark.is-out {
+    top: -12px;
+    right: -8px;
+  }
+  .dp-pick .dp-mark {
+    top: -10px;
+    left: -10px;
   }
   .dp-card > b {
     padding: 5px 6px 2px;
