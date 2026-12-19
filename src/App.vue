@@ -13,6 +13,7 @@
 
     <ScrollToTop />
     <AuthModal />
+    <BugReportModal />
     <ChallengeLayer />
     <AchievementAlert />
   </div>
@@ -27,6 +28,7 @@ import { useDraftState } from "./composables/useDraftState";
 import Header from "./components/Header.vue";
 import ScrollToTop from "./components/ScrollToTop.vue";
 import AuthModal from "./components/AuthModal.vue";
+import BugReportModal from "./components/BugReportModal.vue";
 const AchievementAlert = defineAsyncComponent(
   () => import("./components/AchievementAlert.vue"),
 );

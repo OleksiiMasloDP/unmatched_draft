@@ -20,9 +20,9 @@
           :to="{ name: l.route }"
           >{{ l.label }}</router-link
         >
-        <a :href="DISCORD_BUGS_URL" target="_blank" rel="noopener noreferrer">{{
-          T.report
-        }}</a>
+        <button type="button" @click="openBugReport(lang)">
+          {{ T.report }}
+        </button>
         <a
           class="fc-discord"
           :href="DISCORD_URL"
@@ -49,9 +49,11 @@
 <script setup>
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
-import { DISCORD_BUGS_URL, DISCORD_URL } from "../links";
+import { useBugReport } from "../composables/useBugReport";
+import { DISCORD_URL } from "../links";
 
 const { lang, characters, maps } = useDraftState();
+const { openBugReport } = useBugReport();
 
 const ua = computed(() => lang.value === "ua");
 
@@ -175,13 +177,19 @@ const roster = computed(() => characters.value.filter((c) => c.image));
   gap: 10px 18px;
   align-items: center;
 }
-.fc-nav a {
+.fc-nav a,
+.fc-nav button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
   font-size: 0.85rem;
   text-decoration: none;
   color: var(--text-dim, #94a3b8);
   transition: color 0.15s ease;
 }
-.fc-nav a:hover {
+.fc-nav a:hover,
+.fc-nav button:hover {
   color: var(--text-white, #fff);
 }
 .fc-nav .fc-discord {

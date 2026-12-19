@@ -1854,7 +1854,7 @@
       </div>
 
       <div class="game-footer">
-        <ReportBugButton class="game-bug" />
+        <ReportBugButton class="game-bug" :details="bugDetails" />
         <button
           v-if="game.phase === 'play'"
           class="btn btn-sm game-surrender is-danger"
@@ -3629,6 +3629,14 @@ if (game.bot && !online.value) setMode("bot");
 if (localChosen.value && !game.bot && !online.value) setMode("local");
 const solo = computed(() => online.value || Boolean(game.bot));
 const meSeat = computed(() => (online.value ? mySeat.value : "p1"));
+const bugDetails = () => {
+  const { p1, p2 } = game.players;
+  const mode = game.bot ? "vs bot" : online.value ? "online" : "one screen";
+  return [
+    `Match: ${p1?.heroId} vs ${p2?.heroId}, ${game.mapId}, ${mode}`,
+    `Turn ${game.turnNo}, ${game.turn}, HP ${p1?.hp}:${p2?.hp}, phase ${game.phase}`,
+  ];
+};
 
 const profileL = computed(() => profileDict[lang.value === "ua" ? "ua" : "en"]);
 const versus = ref(null);
