@@ -23,14 +23,14 @@ const { lang } = useDraftState();
 const dict = {
   en: [
     ["Whose turn it is", "The site leads you through bans and picks."],
-    ["Bans", "Heroes nobody can take any more."],
     ["Win rate", "Heroes go from best to worst against the opponent's picks."],
+    ["Bans", "Heroes nobody can take any more."],
     ["Lineups", "Who has already been taken by both sides."],
   ],
   ua: [
     ["Чий зараз хід", "Сайт веде вас через бани та піки."],
-    ["Бани", "Герої, яких уже ніхто не візьме."],
     ["Вінрейт", "Герої йдуть від кращих до гірших проти піків опонента."],
+    ["Бани", "Герої, яких уже ніхто не візьме."],
     ["Склади", "Кого вже взяли обидві сторони."],
   ],
 };
