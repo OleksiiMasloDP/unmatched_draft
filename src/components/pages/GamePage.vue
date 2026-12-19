@@ -5567,6 +5567,15 @@ function eventItem(item) {
       text: t("fxDraw").replace("{player}", who).replace("{n}", item.n),
     };
   }
+  if (item.type === "die") {
+    return {
+      ...base,
+      text: formatLog({
+        key: "logDoomRoll",
+        params: { player: item.player, n: item.n || "X" },
+      }),
+    };
+  }
   const card = getCard(item.cardId);
   if (!card) return null;
   const text = item.key
@@ -5583,7 +5592,7 @@ const combatEvents = computed(() => {
       (item) =>
         item.combat &&
         item.id > from &&
-        (!item.note || item.type === "card" || item.type === "discard"),
+        (!item.note || ["card", "discard", "die"].includes(item.type)),
     )
     .map(eventItem)
     .filter(Boolean);
