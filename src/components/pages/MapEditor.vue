@@ -718,7 +718,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 
 .map-editor-pin-spot.on circle {
-  r: 36px;
+  r: 30px;
   fill: transparent;
   stroke: none;
 }

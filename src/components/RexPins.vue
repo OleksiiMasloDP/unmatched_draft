@@ -6,8 +6,8 @@
       :transform="`translate(${pin.x} ${pin.y}) scale(${radius / 62})`"
     >
       <title>{{ t("rexPinNote") }}</title>
-      <circle class="halo" r="39" />
-      <g transform="scale(0.09) translate(-553 -488)">
+      <circle class="halo" r="32" />
+      <g transform="scale(0.074) translate(-553 -488)">
         <path
           class="ring"
           d="M362 215A335 335 0 0 1 743 215L700 285A250 250 0 0 0 408 285ZM825 298A335 335 0 0 1 825 680L757 633A250 250 0 0 0 757 345ZM743 760A335 335 0 0 1 362 760L408 691A250 250 0 0 0 700 691ZM281 680A335 335 0 0 1 281 298L350 345A250 250 0 0 0 350 633ZM305 178L242 242L410 345ZM800 178L863 242L696 345ZM242 733L307 799L402 660V634ZM863 733L799 799L704 660V634Z"
