@@ -1,0 +1,1 @@
+var e=`https://discord.gg/C7XUCKFaGe`,t=`https://discord.gg/cUyH4YdkQP`;export{e as n,t};
