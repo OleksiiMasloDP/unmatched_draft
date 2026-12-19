@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
 import {
+  INDEXABLE,
   LANG_PREFIX,
   SITE_URL,
   renderBody,
@@ -148,6 +149,7 @@ function seoPrerender() {
           writeFileSync(resolve(dir, "index.html"), render(page, lang));
         }
       }
+      if (!INDEXABLE) return;
       const today = new Date().toISOString().slice(0, 10);
       writeFileSync(
         resolve(outDir, "sitemap.xml"),
