@@ -22,7 +22,7 @@
           >
             <div class="dp-team-name">{{ team.title }}</div>
             <div class="dp-bans">
-              <i v-if="team.side === 'player'" class="dp-mark is-out">2</i>
+              <i v-if="team.side === 'player'" class="dp-mark is-out">3</i>
               <span v-for="hero in team.bans" :key="hero.id">
                 {{ hero.name }}
               </span>
@@ -50,7 +50,7 @@
                 <span class="dp-badge" :class="getPercentClass(card.score)">
                   {{ card.score }}%
                 </span>
-                <i v-if="i === 0" class="dp-mark is-near">3</i>
+                <i v-if="i === 0" class="dp-mark is-near">2</i>
                 <span v-if="card.threat" class="dp-threat">
                   <AppIcon name="hazard-sign" />
                   <em>{{ t("ghostThreat") }}</em>
@@ -496,59 +496,87 @@ const cards = computed(() =>
 
 @media (max-width: 720px) {
   .dp-window {
-    height: 470px;
+    height: auto;
   }
-  .dp-page {
-    padding: 10px;
-  }
-  .dp-turn {
-    font-size: 0.6rem;
-    letter-spacing: 0.04em;
-  }
-  .dp-cols {
-    grid-template-columns: 70px minmax(0, 1fr) 70px;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .dp-team-name {
-    padding: 6px 2px;
-    font-size: 0.56rem;
-  }
-  .dp-bans span {
-    padding: 3px 4px;
-    font-size: 0.56rem;
-  }
-  .dp-pick {
-    height: 84px;
-  }
-  .dp-pick b {
-    font-size: 0.6rem;
-  }
-  .dp-pool {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .dp-art img {
-    height: 78px;
-  }
-  .dp-badge {
-    top: 4px;
-    left: 4px;
-    padding: 1px 5px;
-    font-size: 0.62rem;
-  }
-  .dp-threat {
-    top: 4px;
-    right: 4px;
-    padding: 2px 4px;
-  }
-  .dp-threat em {
+  .dp-window::after {
     display: none;
   }
+  .dp-page {
+    padding: 12px 10px 14px;
+  }
+  .dp-turn {
+    padding: 11px 44px;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    white-space: normal;
+  }
+  .dp-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+    margin-top: 12px;
+  }
+  .dp-pool {
+    grid-row: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    gap: 10px;
+  }
+  .dp-team {
+    grid-row: 2;
+  }
+  .dp-team.is-opponent {
+    grid-column: 2;
+  }
+  .dp-card:nth-child(n + 5) {
+    display: none;
+  }
+  .dp-art img {
+    height: 116px;
+  }
+  .dp-card > b {
+    padding: 8px 8px 4px;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .dp-lines {
+    gap: 3px;
+    height: auto;
+    padding: 0 8px 9px;
+  }
+  .dp-lines span {
+    font-size: 0.72rem;
+  }
+  .dp-bans span {
+    font-size: 0.74rem;
+  }
+  .dp-pick {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 52px;
+    padding: 4px;
+  }
+  .dp-pick img {
+    flex: none;
+    width: 42px;
+    border-radius: 8px;
+  }
+  .dp-pick b {
+    position: static;
+    padding: 0;
+    overflow: visible;
+    font-size: 0.76rem;
+    line-height: 1.2;
+    text-align: left;
+    white-space: normal;
+    background: none;
+    border-radius: 0;
+  }
   .dp-mark {
-    width: 28px;
-    height: 28px;
-    font-size: 0.95rem;
+    width: 30px;
+    height: 30px;
+    font-size: 1rem;
     border-width: 2px;
     box-shadow:
       0 0 0 3px rgba(255, 214, 10, 0.35),
@@ -558,27 +586,30 @@ const cards = computed(() =>
     right: 8px;
   }
   .dp-mark.is-near {
-    top: 32px;
-    left: 6px;
+    top: 36px;
+    left: 8px;
   }
   .dp-mark.is-out {
-    top: -12px;
-    right: -8px;
+    top: -13px;
+    right: -10px;
   }
   .dp-pick .dp-mark {
-    top: -10px;
-    left: -10px;
+    top: -14px;
+    right: -6px;
+    left: auto;
   }
-  .dp-card > b {
-    padding: 5px 6px 2px;
-    font-size: 0.68rem;
+  .dp-cta {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    display: block;
+    width: fit-content;
+    margin: 16px auto 0;
+    transform: none;
   }
-  .dp-lines {
-    height: 50px;
-    padding: 0 6px;
-  }
-  .dp-lines span {
-    font-size: 0.58rem;
+  .dp:hover .dp-cta,
+  .dp:focus-visible .dp-cta {
+    transform: none;
   }
 }
 

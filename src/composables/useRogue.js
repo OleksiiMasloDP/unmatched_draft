@@ -194,8 +194,6 @@ export const rogueHistory = history;
 
 const run = reactive(load());
 const mapFx = ref(null);
-let sandbox = false;
-
 registerSyncable({
   name: "rogue",
   docKey: "rogue",
@@ -203,7 +201,6 @@ registerSyncable({
   toRemote: (raw) => (raw ? JSON.parse(raw) : null),
   fromRemote: (value) => (value == null ? null : JSON.stringify(value)),
   apply: () => {
-    if (sandbox) return;
     if (run.phase === "battle" && useGame().game.phase === "play") return;
     for (const key of Object.keys(run)) delete run[key];
     Object.assign(run, load());
@@ -222,7 +219,6 @@ registerSyncable({
 });
 
 function save() {
-  if (sandbox) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(run));
     notifyChanged("rogue");
@@ -385,7 +381,6 @@ export function useRogue() {
   };
 
   function endRun(victory) {
-    if (sandbox) return;
     run.best = Math.max(run.best, run.wins);
     const finished = run.heroId;
     if (finished) {
@@ -887,60 +882,6 @@ export function useRogue() {
     }
   }
 
-  function openSandbox(heroId) {
-    sandbox = true;
-    mapFx.value = null;
-    Object.assign(run, emptyRun(), {
-      phase: "map",
-      heroId,
-      bossId: pickBoss(),
-      deck: heroCards(heroId)
-        .slice(0, BASE_DECK)
-        .map((card) => card.id),
-      gold: START_GOLD,
-      hp: maxHpOf(heroId),
-      maxHp: maxHpOf(heroId),
-      map: generateMap(Math.random),
-    });
-  }
-
-  function closeSandbox() {
-    if (!sandbox) return;
-    sandbox = false;
-    mapFx.value = null;
-    Object.assign(run, emptyRun(), load());
-  }
-
-  function sandboxOracle(nodeId, offers = null) {
-    if (!sandbox) return;
-    Object.assign(run, {
-      hp: run.maxHp,
-      node: nodeId,
-      prophecies: [],
-      foreseen: [],
-      fates: [],
-      bossCut: false,
-      lead: 0,
-      ward: false,
-      phase: "oracle",
-    });
-    openOracle();
-    if (offers) run.oracle.offers = [...offers];
-  }
-
-  function sandboxFate(id, kept) {
-    if (!sandbox) return;
-    Object.assign(run, {
-      hp: id === "void" ? VOID_HP : run.maxHp,
-      gold: START_GOLD,
-      oracle: null,
-      fates: [],
-    });
-    settleProphecy(id, kept);
-    openFate();
-    run.phase = "fate";
-  }
-
   function pickFate(id) {
     const fate = run.fates[0];
     if (run.phase !== "fate" || !fate?.kept || fate.got) return;
@@ -1292,10 +1233,6 @@ export function useRogue() {
     keepForeseen,
     mapFx,
     clearMapFx,
-    openSandbox,
-    closeSandbox,
-    sandboxOracle,
-    sandboxFate,
     swapForeseen,
     giveCard,
     takeGift,
