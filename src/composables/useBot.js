@@ -144,6 +144,45 @@ const LEVEL_WEIGHTS = {
 
 export { botDiag };
 
+const brain = { worker: null, broken: false, asked: 0, waiting: new Map() };
+
+const remoteBrain = () => {
+  if (brain.broken || typeof document === "undefined") return null;
+  if (globalThis.botWorker) return null;
+  if (typeof Worker === "undefined") return null;
+  if (brain.worker) return brain.worker;
+  try {
+    brain.worker = new Worker(new URL("../botWorker.js", import.meta.url), {
+      type: "module",
+    });
+    brain.worker.onmessage = ({ data }) => {
+      const reply = brain.waiting.get(data.id);
+      brain.waiting.delete(data.id);
+      if (data.error) botDiag.error = `worker: ${data.error}`;
+      reply?.(data.error ? undefined : data.found);
+    };
+    brain.worker.onerror = () => {
+      brain.broken = true;
+      for (const reply of brain.waiting.values()) reply(undefined);
+      brain.waiting.clear();
+    };
+  } catch {
+    brain.broken = true;
+    return null;
+  }
+  return brain.worker;
+};
+
+const plain = (value) => (value ? JSON.parse(JSON.stringify(value)) : value);
+
+const storedCopy = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
 export function useBot(options = {}) {
   const engine = useGame();
   const manual = Boolean(options.manual);
@@ -4425,6 +4464,7 @@ export function useBot(options = {}) {
       const key = `${game.turnNo}:${game.actions}`;
       const reuse = pending && pending.key === key && pending.seat === bot;
       if (!reuse && !dry && !manual && !instant && !botCoach.on) {
+        if (offload(bot, available, prior, key)) return;
         const job = search.begin(bot, available, prior);
         if (job) {
           muse(job, { seat: bot, key, prior });
@@ -4557,6 +4597,83 @@ export function useBot(options = {}) {
     drop();
     thinking = { timer: null };
     run();
+  };
+
+  const offload = (bot, available, prior, key) => {
+    const worker = remoteBrain();
+    if (!worker) return false;
+    const saved = engine.snapshot();
+    if (!saved) return false;
+    const id = ++brain.asked;
+    drop();
+    const finish = (found) => {
+      if (thinking?.id !== id) return;
+      if (found === undefined) {
+        brain.broken = true;
+        drop();
+        step();
+        return;
+      }
+      const resume = () => {
+        if (thinking?.id !== id) return;
+        if (botPace.hold || botPace.die) {
+          thinking.timer = setTimeout(resume, REST * 5);
+          return;
+        }
+        drop();
+        if (game.bot !== bot || engine.snapshot() !== saved) return step();
+        pending = {
+          seat: bot,
+          key,
+          prior,
+          found: found && {
+            ...found,
+            overrides: new Map(found.overrides || []),
+          },
+        };
+        step();
+      };
+      resume();
+    };
+    thinking = {
+      id,
+      timer: setTimeout(() => finish(undefined), 20000),
+    };
+    brain.waiting.set(id, finish);
+    worker.postMessage({
+      id,
+      snapshot: saved,
+      seat: bot,
+      available: { ...available },
+      prior: { ...prior },
+      weights: plain(toRaw(game.weights)),
+      noSearch: plain(toRaw(game.noSearch)),
+      botLevel: game.botLevel,
+      keep: plain({ turnManeuvers, lastTarget, chain, turnStart }),
+      storage: {
+        "unmatched-bot-data": storedCopy("unmatched-bot-data"),
+        botTrainer_v1: storedCopy("botTrainer_v1"),
+      },
+    });
+    return true;
+  };
+
+  const think = ({ seat, available, prior, keep }) => {
+    turnManeuvers = keep?.turnManeuvers ?? 0;
+    lastTarget = keep?.lastTarget ?? null;
+    if (keep?.chain) chain = keep.chain;
+    if (keep?.turnStart) turnStart = keep.turnStart;
+    weightCache.clear();
+    store = loadBotData({ taught: weightsOf(seat).taught !== false });
+    currentStore = store;
+    profile = profileOf(seat);
+    const found = search.choose(seat, available, prior);
+    if (!found) return null;
+    return {
+      action: found.action,
+      overrides: [...(found.overrides || [])],
+      scores: found.scores,
+    };
   };
 
   const stepNow = () => {
@@ -5017,6 +5134,7 @@ export function useBot(options = {}) {
     step,
     stepNow,
     propose: fresh(propose),
+    think,
     choose: fresh(choose),
     preview: fresh(preview),
     forget,
