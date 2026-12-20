@@ -549,6 +549,7 @@ export function createSearch(api) {
     const salt = Math.floor(Math.random() * 1e6);
     const bonus = (row) => (prior[row.action] ?? 0) * knobs.prior;
     const run = (row) => {
+      if (!row.scores.length) seen.push(row);
       const at = row.scores.length;
       const trace = row.trace ? null : [];
       row.scores.push(
@@ -559,6 +560,7 @@ export function createSearch(api) {
       if (trace) row.trace = trace;
     };
     const value = (row) => mean(row.scores) + bonus(row);
+    const seen = [];
     const order = (rows) => rows.sort((a, b) => value(b) - value(a));
     function* round(rows, count) {
       for (let i = 0; i < count; i++) {
@@ -616,6 +618,7 @@ export function createSearch(api) {
       action: best.action,
       overrides: best.overrides,
       scores: starts.map((row) => [row.action, value(row)]),
+      field: seen.map((row) => [row.action, [...row.overrides], value(row)]),
     };
   }
 
