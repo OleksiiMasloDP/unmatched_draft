@@ -999,6 +999,17 @@ export function useBot(options = {}) {
           ? -0.4 * dist
           : 0.3 * Math.min(dist, 6)
         : 0;
+    const crowd =
+      fighter.isHero &&
+      !strike &&
+      !careful &&
+      cards.length >= 6 &&
+      !(profile.approach < 0) &&
+      styleOf() !== BOT_STYLES.PASS &&
+      cards.some(fitAttack) &&
+      cards.some(fitDefense)
+        ? (knobs.crowd ?? 0.5) * (cards.length - 5)
+        : 0;
     let escort = 0;
     const escortWeight =
       (knobs.escort ?? 0) + (fighter.block > 0 ? 0.5 * slow : 0);
@@ -1018,7 +1029,8 @@ export function useBot(options = {}) {
     }
     return (
       escort +
-      approach +
+      approach -
+      crowd * dist +
       (hugging ? -1.5 : 0) +
       (blocked * (fighter.block || 0) * 1.5 * (1 + slow)) / 10 +
       (rush && lead ? rush * trapScore(fighter, space, lead, bot) : 0) +

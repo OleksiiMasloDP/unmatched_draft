@@ -1681,6 +1681,7 @@ export const cardEffects = {
   },
 
   cowabunga: {
+    countsPlayed: true,
     value: (c, value) => value + Math.max(0, c.g.cardsPlayed(c.me) - 1),
   },
 
@@ -1851,7 +1852,11 @@ export const cardEffects = {
   "protective-father": {
     *scheme(c) {
       const who = c.g.sidekicksOf(c.me)[0];
-      const friends = who ? c.g.fightersOf(c.me).filter((f) => f !== who) : [];
+      const friends = who
+        ? c.g
+            .fightersOf(c.me)
+            .filter((f) => f !== who && c.g.canSwap(c.me, who, c.me, f))
+        : [];
       if (friends.length && (yield c.g.askConfirm(c.me, "promptFatherSwap"))) {
         let friend = friends[0];
         if (friends.length > 1) {
@@ -3058,6 +3063,7 @@ export const cardEffects = {
       const mine = c.combat.fighters[c.me];
       if (mine === "hero" || c.g.fighterDefeated(c.me, mine)) return;
       if (c.g.fighterDefeated(c.me, "hero")) return;
+      if (!c.g.canSwap(c.me, mine, c.me, "hero")) return;
       if (!(yield c.g.askConfirm(c.me, "promptHotSwap"))) return;
       c.g.swapFighters(c.me, mine, "hero");
     },
@@ -3415,6 +3421,7 @@ export const cardEffects = {
       if (
         !c.g.fighterDefeated(c.me, mine) &&
         !c.g.fighterDefeated(c.foe, theirs) &&
+        c.g.canSwap(c.me, mine, c.foe, theirs) &&
         (yield c.g.askConfirm(c.me, "promptShortLeadSwap"))
       ) {
         c.g.swapWith(c.me, mine, theirs);
@@ -6800,14 +6807,18 @@ export const cardEffects = {
     *after(c) {
       const near = adjacentTargets(c, false);
       if (!near.length) return;
+      const mine = c.combat.fighters[c.me];
       const pick = yield c.g.askChoice(c.me, "promptRiposte", [
         { value: "hit", label: "gameRiposteHit" },
-        { value: "swap", label: "gameRiposteSwap" },
+        ...(near.some((item) =>
+          c.g.canSwap(c.me, mine, item.owner, item.fighter),
+        )
+          ? [{ value: "swap", label: "gameRiposteSwap" }]
+          : []),
       ]);
       const target = yield* pickAdjacent(c, false, false);
       if (!target) return;
       if (pick === "swap") {
-        const mine = c.combat.fighters[c.me];
         if (target.owner === c.me) {
           c.g.swapFighterSpaces(c.me, mine, target.fighter);
         } else c.g.swapWith(c.me, mine, target.fighter);
@@ -8394,7 +8405,12 @@ export const cardEffects = {
       if (!target || c.g.fighterDefeated(c.foe, target)) return;
       if (!mine || c.g.fighterDefeated(c.me, mine)) return;
       if (!c.g.standsIn(c.g.linksOf(c.me, mine), c.foe, target)) return;
-      yield* lookAtFoeHand(c);
+      if (!c.g.handSize(c.foe) || !(yield* lookAtFoeHand(c))) return;
+      yield c.g.askCards(c.me, "promptLookHand", c.g.handOf(c.foe), {
+        min: 0,
+        max: 0,
+        skip: "gameLookDone",
+      });
     },
   },
 
@@ -11088,6 +11104,7 @@ export const cardEffects = {
       const all = c.g.fightersOf(c.me);
       const kid = c.g.sidekicksOf(c.me)[0];
       if (!all.includes("hero") || !kid) return;
+      if (!c.g.canSwap(c.me, "hero", c.me, kid)) return;
       const ok = yield c.g.askConfirm(c.me, "promptSlickTalker");
       if (!ok) return;
       c.g.swapFighterSpaces(c.me, "hero", kid);

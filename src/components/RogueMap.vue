@@ -315,8 +315,8 @@ const wide = ref(true);
 
 const total = computed(() => shown.value.length);
 
-const WIDE = { step: 112, pad: 86, across: 560 };
-const TALL = { step: 86, pad: 86, across: 640 };
+const WIDE = { step: 112, pad: 86, across: 640, air: 40 };
+const TALL = { step: 86, pad: 110, across: 640, air: 0 };
 
 const size = computed(() => {
   const base = wide.value ? WIDE : TALL;
@@ -359,7 +359,9 @@ const spot = (node) => {
   const jitterB = (hash(node.id + "b") - 0.5) * 22;
   return point(
     alongOf(node.row) + jitterA,
-    node.x * size.value.across + jitterB,
+    size.value.air +
+      node.x * (size.value.across - size.value.air * 2) +
+      jitterB,
   );
 };
 

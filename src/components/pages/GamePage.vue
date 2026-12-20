@@ -1748,7 +1748,11 @@
             :selected="selection.includes(card.id)"
             :order="orderOf(card.id)"
             @select="onHandSelect"
-          />
+          >
+            <template v-if="handBonus(viewer, card.id) !== null" #overlay>
+              <span class="card-bonus">+{{ handBonus(viewer, card.id) }}</span>
+            </template>
+          </PackCard>
         </div>
       </div>
 
@@ -1944,7 +1948,16 @@
                   :order="orderOf(item.card.id)"
                   :clickable="item.active"
                   @select="toggleSelection"
-                />
+                >
+                  <template
+                    v-if="handBonus(handPrompt.player, item.card.id) !== null"
+                    #overlay
+                  >
+                    <span class="card-bonus">
+                      +{{ handBonus(handPrompt.player, item.card.id) }}
+                    </span>
+                  </template>
+                </PackCard>
               </div>
               <div class="game-modal-actions">
                 <button
@@ -3532,6 +3545,7 @@ const {
   enraged,
   setSeatInfo,
   setBot,
+  handBonus,
   liveValue,
   previewValue,
   startRankedGame,
@@ -9778,6 +9792,25 @@ function onResultAction() {
 .hub-hand-card {
   flex: none;
   width: 120px;
+}
+
+.card-bonus {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  min-width: 30px;
+  padding: 3px 7px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
 }
 
 .hub-hand-card.is-off {

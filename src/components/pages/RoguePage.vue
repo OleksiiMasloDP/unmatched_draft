@@ -710,7 +710,7 @@ const eventChoices = computed(() =>
     icon: choice.icon,
     label: eventText(choice.label),
     blocked: eventBlocked(choice),
-    tip: choiceTip(choice),
+    note: run.gold < (choice.cost || 0) ? t("rogueEventTipPoor") : "",
   })),
 );
 const eventSigns = computed(() => {
@@ -769,18 +769,6 @@ const nodeLabels = computed(() => ({
   ruins: t("rogueZoneRuins"),
   citadel: t("rogueZoneCitadel"),
 }));
-
-function choiceTip(choice) {
-  const lines = [];
-  if (choice.cost) {
-    lines.push(t("rogueEventTipCost").replace("{n}", choice.cost));
-    if (run.gold < choice.cost) lines.push(t("rogueEventTipPoor"));
-  }
-  if (choice.remove) lines.push(t("rogueEventTipRemove"));
-  const count = choice.pick || choice.pickAlly || choice.pickSidekick;
-  if (count) lines.push(t("rogueEventTipPick").replace("{n}", count));
-  return lines;
-}
 
 function eventBlocked(choice) {
   if (run.gold < (choice.cost || 0)) return true;

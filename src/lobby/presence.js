@@ -323,6 +323,21 @@ export function loadOffline() {
   send({ t: "offline" });
 }
 
+export async function knownPlayer(userId) {
+  const find = () =>
+    [...presence.list, ...presence.offline].find(
+      (item) => item.id === `u-${userId}`,
+    );
+  for (let i = 0; i < 20; i += 1) {
+    const player = find();
+    if (player) return player;
+    if (presence.offlineLoaded) return null;
+    if (presence.ready && i % 5 === 0) loadOffline();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  return null;
+}
+
 export async function challenge(player) {
   if (needAccount()) return;
   if (!player || player.status === "playing" || player.id === myId.value) {
