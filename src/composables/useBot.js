@@ -297,11 +297,26 @@ export function useBot(options = {}) {
 
   const fatigueEdge = (bot) => reserve(bot) - reserve(other(bot));
 
-  const weightsOf = (seat) => ({
-    ...DEFAULT_WEIGHTS,
-    ...(LEVEL_WEIGHTS[game.botLevel] || {}),
-    ...(game.weights?.[seat] || game.weights?.all || {}),
-  });
+  const weightCache = new Map();
+  const fresh =
+    (run) =>
+    (...input) => {
+      weightCache.clear();
+      return run(...input);
+    };
+  const weightsOf = (seat) => {
+    const hit = weightCache.get(seat);
+    if (hit) return hit;
+    const raw = toRaw(game);
+    const own = toRaw(raw.weights)?.[seat] || toRaw(raw.weights)?.all || {};
+    const value = {
+      ...DEFAULT_WEIGHTS,
+      ...(LEVEL_WEIGHTS[raw.botLevel] || {}),
+      ...own,
+    };
+    weightCache.set(seat, value);
+    return value;
+  };
   const honest = (bot) => weightsOf(bot).honest === true;
   const archetype = (bot) => {
     const use = weightsOf(bot).archetypes;
@@ -2085,9 +2100,17 @@ export function useBot(options = {}) {
         ? (profile.safeMove ?? weightsOf(bot).safeMove ?? 0.3) *
           (1 + 6 / Math.max(me.hp, 1))
         : 0;
-      const spotScore = (spot) =>
-        positionScore(me, spot, bot, state.turtle) -
-        (safeWeight ? safeWeight * danger(spot) : 0);
+      const scored = new Map();
+      const spotScore = (spot) => {
+        if (!scored.has(spot)) {
+          scored.set(
+            spot,
+            positionScore(me, spot, bot, state.turtle) -
+              (safeWeight ? safeWeight * danger(spot) : 0),
+          );
+        }
+        return scored.get(spot);
+      };
       const ahead = (id) => {
         let best = spotScore(id);
         for (const spot of reachSet(id, Math.max(left - 1, 1))) {
@@ -4538,6 +4561,7 @@ export function useBot(options = {}) {
   const step = () => {
     if (thinking) return;
     graphNow = null;
+    weightCache.clear();
     const bot = game.bot;
     if (!bot) return;
     store = loadBotData({ taught: weightsOf(bot).taught !== false });
@@ -4981,12 +5005,12 @@ export function useBot(options = {}) {
   return {
     step,
     stepNow,
-    propose,
-    choose,
-    preview,
+    propose: fresh(propose),
+    choose: fresh(choose),
+    preview: fresh(preview),
     forget,
-    unstick,
-    features,
-    evaluate,
+    unstick: fresh(unstick),
+    features: fresh(features),
+    evaluate: fresh(evaluate),
   };
 }

@@ -322,6 +322,12 @@ const seeded = (seed) => {
   };
 };
 
+const splitRandom = (seed) => {
+  const table = seeded(seed);
+  const search = seeded(seed ^ 0x2545f491);
+  return () => (engine.isSimulating() ? search() : table());
+};
+
 const points = (result) =>
   result.error || result.draw ? 0.5 : result.winner === "a" ? 1 : 0;
 
@@ -333,9 +339,9 @@ const duel = (seed) => {
   let second = pickWith(foePool);
   while (second === first) second = pickWith(foePool);
   const mapId = pickWith(mapPool);
-  Math.random = seeded(seed);
+  Math.random = splitRandom(seed);
   const one = play(first, second, mapId, "p1");
-  Math.random = seeded(seed);
+  Math.random = splitRandom(seed);
   const two = play(second, first, mapId, "p2");
   return {
     seed,
@@ -361,6 +367,11 @@ if (args.serve) {
     quiet(JSON.stringify({ job: job.id, total, pairs: job.pairs }));
   }
   process.exit(0);
+}
+
+if (args.stats) {
+  const { playouts } = await import(`${root}src/composables/botSearch.js`);
+  process.on("exit", () => quiet("PLAYOUTS", JSON.stringify(playouts)));
 }
 
 if (args.duplicate) {

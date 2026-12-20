@@ -22,5 +22,5 @@ Everything on claude/all-changes went live on 2026-12-19 (prod-live merges it in
 ## Tools
 
 - `scripts/preview.sh "message"`: commit, push work branch, build preview, push gh-pages.
-- `npm run sprt -- --a='{...}' --b='{...}'`: bot A vs bot B on identical deals (duplicate pairs) with SPRT; weights override DEFAULT_WEIGHTS in botSearch.js. `npm run arena` is the raw runner.
+- `npm run sprt -- --a='{...}' --b='{...}'`: bot A vs bot B on identical deals (duplicate pairs) with SPRT; weights override DEFAULT_WEIGHTS in botSearch.js. `npm run arena` is the raw runner. `vite-node --config scripts/arena.config.mjs scripts/arena.mjs` runs twice as fast (plain objects instead of Vue proxies). `--features=file` saves positions for fitting the evaluation weights.
 - `npx vite --port 5199`, then open `/playground.html?view=cards|stats&lang=en|ua` to check profile cards and StatsPanel with fake data.

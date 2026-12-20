@@ -3588,6 +3588,7 @@ function* offerBoost(player, combat) {
   });
   if (!ids.length) return;
   const boostCard = spendBoostCard(player, ids[0]);
+  if (!boostCard) return;
   combat.boosts[player] += yield* boostValue(player, boostCard);
   combat.boostCardIds[player] = boostCard.id;
   combat.boostLists[player].push(boostCard.id);
@@ -5906,6 +5907,10 @@ function* maneuverMoves(me, resume = null) {
   };
   const applyBoost = function* (cardId) {
     const boostCard = spendBoostCard(me, cardId);
+    if (!boostCard) {
+      boosted = true;
+      return;
+    }
     boostSteps += yield* boostValue(me, boostCard);
     afterBoost(me);
     boosted = true;
@@ -6946,6 +6951,7 @@ function* attack(me, forced = null) {
           break;
         }
         const boostCard = spendBoostCard(player, ids[0]);
+        if (!boostCard) break;
         boosts[player] += yield* boostValue(player, boostCard);
         game.combat.boostTotal[player] = boosts[player];
         boostCardIds[player] = boostCard.id;
@@ -8714,6 +8720,7 @@ function takeSnapshot() {
 }
 
 function snapshotString() {
+  if (simulating) return "{}";
   return JSON.stringify({
     players: game.players,
     actions: game.actions,
@@ -9010,6 +9017,8 @@ function simulate(fn) {
   const keep = game.announce;
   const note = currentNote;
   const rolled = [...dieBoosts];
+  const base = maneuverBase;
+  const point = undoPoint;
   simulating = true;
   try {
     return fn();
@@ -9017,6 +9026,8 @@ function simulate(fn) {
     simulating = before;
     dieBoosts.clear();
     for (const [id, n] of rolled) dieBoosts.set(id, n);
+    maneuverBase = base;
+    undoPoint = point;
     game.announce = keep;
     currentNote = note;
   }
@@ -9512,6 +9523,7 @@ export function useGame() {
     exportBattle,
     forceEndTurn,
     importBattle,
+    isSimulating: () => simulating,
     previewValue,
     liveValue,
     handBonus,

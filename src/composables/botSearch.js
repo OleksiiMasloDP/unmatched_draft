@@ -33,21 +33,23 @@ export const validReply = (prompt, value) => {
 export const DEFAULT_WEIGHTS = {
   guide: false,
   hp: 2,
-  kidHp: 0.7,
-  kidCount: 1.2,
-  card: 1.3,
-  lowHand: 1.1,
-  noDefense: 2.2,
-  noAttack: 1.2,
-  deck: 0.2,
-  fatigue: 0.45,
-  fatiguePass: 0.7,
-  reach: 0.6,
-  beatGuard: 0.4,
-  position: 0.3,
+  kidHp: 0.6,
+  kidCount: 4,
+  card: 3,
+  lowHand: 0,
+  noDefense: 4,
+  noAttack: 3,
+  deck: 0,
+  fatigue: 2,
+  fatiguePass: 1.5,
+  reach: 0,
+  beatGuard: 2,
+  position: 0.7,
   drain: 0,
   threat: 1,
-  prior: 3,
+  prior: 1,
+  contest: true,
+  deals: 12,
   honest: false,
   taught: true,
   handPlan: 6,
@@ -72,6 +74,26 @@ const ACTION_PICKS = [
   "promptAttackTarget",
 ];
 
+const seededRandom = (seed) => {
+  let a = (seed + 1) * 0x9e3779b1;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+const withSeed = (seed, run) => {
+  const real = Math.random;
+  Math.random = seededRandom(seed);
+  try {
+    return run();
+  } finally {
+    Math.random = real;
+  }
+};
+
 const shuffled = (list) => {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i--) {
@@ -80,6 +102,8 @@ const shuffled = (list) => {
   }
   return out;
 };
+
+export const playouts = { count: 0, steps: 0 };
 
 export function createSearch(api) {
   const { engine, game } = api;
@@ -369,6 +393,8 @@ export function createSearch(api) {
     let away = false;
     let danger = 0;
     let rounds = Math.max(1, api.weightsOf(bot).rounds ?? 1);
+    let left = api.weightsOf(bot).horizon || Infinity;
+    playouts.count += 1;
     while (game.phase === "play" && guard++ < DEPTH * 6 * rounds) {
       if (game.prompt) {
         drive(ctx, false);
@@ -382,6 +408,9 @@ export function createSearch(api) {
         if (rounds <= 0) break;
         away = false;
       }
+      if (left <= 0) break;
+      left -= 1;
+      playouts.steps += 1;
       const before = JSON.stringify([game.actions, game.turnNo]);
       api.step(seat);
       drive(ctx, false);
@@ -401,6 +430,9 @@ export function createSearch(api) {
   const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
   function* explore(bot, saved, options, prior, over) {
+    const shared = api.weightsOf(bot).sharedDeals;
+    const salt = shared ? Math.floor(Math.random() * 1e6) : 0;
+    const deal = (at, run) => (shared ? withSeed(salt + at, run) : run());
     const rows = options.map((action) => ({
       action,
       scores: [],
@@ -410,12 +442,14 @@ export function createSearch(api) {
       for (const row of rows) {
         if (round && over()) continue;
         row.scores.push(
-          playout(
-            bot,
-            saved,
-            row.action,
-            new Map(),
-            round === 0 ? row.trace : null,
+          deal(round, () =>
+            playout(
+              bot,
+              saved,
+              row.action,
+              new Map(),
+              round === 0 ? row.trace : null,
+            ),
           ),
         );
         yield;
@@ -425,7 +459,7 @@ export function createSearch(api) {
       mean(row.scores) + (prior[row.action] ?? 0) * api.weightsOf(bot).prior;
     rows.sort((a, b) => total(b) - total(a));
     const best = rows[0];
-    let base = mean(best.scores);
+    let base = mean(shared ? best.scores.slice(0, 2) : best.scores);
     const overrides = new Map();
     let trace = best.trace;
     for (let at = 0; at < 6 && !over(); at++) {
@@ -440,7 +474,9 @@ export function createSearch(api) {
         trial.set(at, { title: entry.prompt.title, value });
         const scores = [];
         for (let i = 0; i < 2; i++) {
-          scores.push(playout(bot, saved, best.action, trial, null));
+          scores.push(
+            deal(i, () => playout(bot, saved, best.action, trial, null)),
+          );
           yield;
         }
         const gain = mean(scores);
@@ -454,7 +490,7 @@ export function createSearch(api) {
         overrides.set(at, { title: entry.prompt.title, value: pickValue });
       }
       const next = [];
-      playout(bot, saved, best.action, overrides, next);
+      deal(0, () => playout(bot, saved, best.action, overrides, next));
       trace = next;
       yield;
     }
@@ -462,6 +498,109 @@ export function createSearch(api) {
       action: best.action,
       overrides,
       scores: rows.map((row) => [row.action, total(row)]),
+    };
+  }
+
+  const entrants = (bot, parent) => {
+    const list = [];
+    for (const entry of parent.trace) {
+      if (entry.index >= 6 || parent.overrides.has(entry.index)) continue;
+      for (const value of alternatives(entry.prompt, entry.reply, bot)) {
+        const overrides = new Map(parent.overrides);
+        for (const item of parent.trace) {
+          if (item.index < entry.index && !overrides.has(item.index)) {
+            overrides.set(item.index, {
+              title: item.prompt.title,
+              value: item.reply,
+            });
+          }
+        }
+        overrides.set(entry.index, { title: entry.prompt.title, value });
+        list.push({
+          action: parent.action,
+          overrides,
+          scores: [],
+          trace: null,
+          depth: entry.index,
+        });
+      }
+    }
+    return list.sort((a, b) => a.depth - b.depth);
+  };
+
+  function* contest(bot, saved, options, prior, over) {
+    const knobs = api.weightsOf(bot);
+    const deals = knobs.deals ?? 12;
+    const salt = Math.floor(Math.random() * 1e6);
+    const bonus = (row) => (prior[row.action] ?? 0) * knobs.prior;
+    const run = (row) => {
+      const at = row.scores.length;
+      const trace = row.trace ? null : [];
+      row.scores.push(
+        withSeed(salt + (at % deals), () =>
+          playout(bot, saved, row.action, row.overrides, trace),
+        ),
+      );
+      if (trace) row.trace = trace;
+    };
+    const value = (row) => mean(row.scores) + bonus(row);
+    const order = (rows) => rows.sort((a, b) => value(b) - value(a));
+    function* round(rows, count) {
+      for (let i = 0; i < count; i++) {
+        for (const row of rows) {
+          if (row.scores.length >= deals || (i && over())) continue;
+          if (over() && row.scores.length) continue;
+          run(row);
+          yield;
+        }
+      }
+      order(rows);
+    }
+    function* knockout(rows) {
+      yield* round(rows, 2);
+      let field = rows.slice(0, 6);
+      yield* round(field, 2);
+      field = field.slice(0, 3);
+      yield* round(field, 4);
+      field = field.slice(0, 2);
+      yield* round(field, deals);
+      return field[0];
+    }
+    const starts = options.map((action) => ({
+      action,
+      overrides: new Map(),
+      scores: [],
+      trace: null,
+    }));
+    yield* round(starts, 3);
+    const gap = knobs.contestGap ?? 12;
+    const alive = starts.filter(
+      (row, at) => !at || value(row) > value(starts[0]) - gap,
+    );
+    let best = starts[0];
+    const field = [...alive];
+    for (const row of alive) {
+      field.push(...entrants(bot, row).slice(0, knobs.contestWide ?? 10));
+    }
+    if (!over()) best = yield* knockout(field);
+    for (let step = 0; step < 3 && !over(); step++) {
+      const next = entrants(bot, best).filter(
+        (row) => row.depth > (best.depth ?? -1),
+      );
+      if (!next.length) break;
+      const winner = yield* knockout([best, ...next.slice(0, 10)]);
+      if (winner === best) break;
+      const shared = Math.min(winner.scores.length, best.scores.length);
+      const lead =
+        mean(winner.scores.slice(0, shared)) -
+        mean(best.scores.slice(0, shared));
+      if (lead < (knobs.contestLead ?? 0.5)) break;
+      best = winner;
+    }
+    return {
+      action: best.action,
+      overrides: best.overrides,
+      scores: starts.map((row) => [row.action, value(row)]),
     };
   }
 
@@ -475,7 +614,8 @@ export function createSearch(api) {
     let spent = 0;
     let since = performance.now();
     const over = () => spent + performance.now() - since > BUDGET(bot);
-    const run = explore(bot, saved, options, prior, over);
+    const search = api.weightsOf(bot).contest ? contest : explore;
+    const run = search(bot, saved, options, prior, over);
     const job = { done: false, result: null };
     job.advance = (slice = Infinity) => {
       since = performance.now();
