@@ -50,7 +50,7 @@ export const DEFAULT_WEIGHTS = {
   prior: 1,
   contest: true,
   deals: 12,
-  honest: false,
+  honest: true,
   taught: true,
   handPlan: 6,
   dig: 2,
@@ -116,7 +116,7 @@ export function createSearch(api) {
     const state = game.players[other(bot)];
     if (!state) return;
     const size = (state.hand || []).length;
-    const pool = order([...(state.hand || []), ...(state.deck || [])]);
+    const pool = order([...(state.hand || []), ...(state.deck || [])].sort());
     state.hand = pool.slice(0, size);
     state.deck = pool.slice(size);
   };
@@ -297,6 +297,11 @@ export function createSearch(api) {
     }
   };
 
+  const hide = (bot) => {
+    engine.shuffleDecks();
+    redeal(bot);
+  };
+
   const schemeGains = (bot) => {
     const saved = engine.snapshot();
     const out = new Map();
@@ -305,7 +310,7 @@ export function createSearch(api) {
       const keep = game.bot;
       try {
         engine.restore(saved);
-        const base = evaluate(bot);
+        const salt = Math.floor(Math.random() * 1e6);
         const before = game.actions;
         const spare = api.weightsOf(bot).actionValue ?? 2.5;
         engine.doScheme();
@@ -315,14 +320,22 @@ export function createSearch(api) {
             ? [...new Set(first.options)]
             : [];
         for (const id of ids.slice(0, 6)) {
-          engine.restore(saved);
-          engine.doScheme();
-          if (game.prompt?.title !== "promptSchemeCard") continue;
-          engine.answerPrompt([id]);
-          drive({ bot, overrides: new Map(), index: 0 }, false);
-          const extra =
-            game.turn === bot ? Math.max(0, game.actions - before + 1) : 0;
-          out.set(id, evaluate(bot) - base + extra * spare);
+          const gains = [];
+          for (let i = 0; i < 3; i++) {
+            withSeed(salt + i, () => {
+              engine.restore(saved);
+              hide(bot);
+              const from = evaluate(bot);
+              engine.doScheme();
+              if (game.prompt?.title !== "promptSchemeCard") return;
+              engine.answerPrompt([id]);
+              drive({ bot, overrides: new Map(), index: 0 }, false);
+              const extra =
+                game.turn === bot ? Math.max(0, game.actions - before + 1) : 0;
+              gains.push(evaluate(bot) - from + extra * spare);
+            });
+          }
+          if (gains.length) out.set(id, mean(gains));
         }
       } finally {
         engine.restore(saved);
@@ -352,6 +365,8 @@ export function createSearch(api) {
       const keep = game.bot;
       try {
         engine.restore(saved);
+        hide(bot);
+        const root = engine.snapshot();
         const base = evaluate(bot);
         engine.doAttack();
         const first = reach();
@@ -363,7 +378,7 @@ export function createSearch(api) {
           return true;
         });
         for (const id of ids.slice(0, 7)) {
-          engine.restore(saved);
+          engine.restore(root);
           engine.doAttack();
           const prompt = reach();
           if (!prompt || !prompt.options.includes(id)) continue;
@@ -613,7 +628,12 @@ export function createSearch(api) {
     if (!options.length) return null;
     let spent = 0;
     let since = performance.now();
-    const over = () => spent + performance.now() - since > BUDGET(bot);
+    const trials = api.weightsOf(bot).trials || 0;
+    const first = playouts.count;
+    const over = () =>
+      trials
+        ? playouts.count - first >= trials
+        : spent + performance.now() - since > BUDGET(bot);
     const search = api.weightsOf(bot).contest ? contest : explore;
     const run = search(bot, saved, options, prior, over);
     const job = { done: false, result: null };
@@ -782,6 +802,11 @@ export function createSearch(api) {
               { title: entry.prompt.title, value: entry.reply },
             ]),
           );
+          const idle = open.some(
+            (entry) =>
+              entry.prompt.title === "promptSchemeCard" && !entry.reply?.length,
+          );
+          if (idle) continue;
           if (won(bot)) return { action: action.type, overrides: line };
           if (
             depth > 1 &&

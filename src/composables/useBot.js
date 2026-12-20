@@ -403,7 +403,18 @@ export function useBot(options = {}) {
     const state = toRaw(game).players[other(bot)];
     if (!state) return peek(bot);
     const size = (state.hand || []).length;
-    const ids = [...(state.hand || []), ...(state.deck || [])];
+    const combat = toRaw(game).combat;
+    const down = combat?.cardIds?.[other(bot)];
+    const covered =
+      down &&
+      !combat.shown?.[other(bot)] &&
+      !combat.revealed?.[other(bot)] &&
+      game.players[bot].heroId !== "spider-man";
+    const ids = [
+      ...(state.hand || []),
+      ...(state.deck || []),
+      ...(covered ? [down] : []),
+    ];
     const key = `${size}|${ids.slice().sort().join(",")}`;
     if (beliefCache.has(key)) return beliefCache.get(key);
     const pool = ids.map(getCard).filter(Boolean);
@@ -718,6 +729,9 @@ export function useBot(options = {}) {
 
   const handOf = (seat) => (toRaw(game).players[seat]?.hand || []).map(getCard);
   const deckOf = (seat) => (toRaw(game).players[seat]?.deck || []).map(getCard);
+
+  const unseenOf = (bot) =>
+    [...handOf(other(bot)), ...deckOf(other(bot))].filter(Boolean);
 
   const digFor = (bot) => {
     const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
@@ -1181,8 +1195,8 @@ export function useBot(options = {}) {
     if (!honest(bot)) return getCard(combat.cardIds?.[seat]);
     const seen = combat.shown?.[seat] || combat.revealed?.[seat];
     if (seen) return getCard(seen);
-    if (combat.announcedValue != null && combat.attacker === seat) {
-      return { value: combat.announcedValue };
+    if (combat.attacker === seat && game.players[bot].heroId === "spider-man") {
+      return { value: getCard(combat.cardIds?.[seat])?.value ?? 0 };
     }
     return null;
   };
@@ -2842,9 +2856,9 @@ export function useBot(options = {}) {
         .map((card) => card.id);
     }
     if (title === "promptHolyMackerel") {
-      const held = handOf(other(bot)).map((card) => card.key);
-      const hit = options.find((card) => held.includes(card.key));
-      return [(hit || options[0]).id];
+      const hidden = unseenOf(bot).map((card) => card.key);
+      const odds = (card) => hidden.filter((key) => key === card.key).length;
+      return [[...options].sort((a, b) => odds(b) - odds(a))[0].id];
     }
     if (title === "promptDirectorScheme") {
       return options.slice(0, 1).map((card) => card.id);
@@ -3323,14 +3337,11 @@ export function useBot(options = {}) {
       case "promptNinjutsuDeck":
         return has(other(bot)) ? other(bot) : values[0];
       case "promptPerfectShot": {
-        const shown = (game.players[other(bot)]?.hand || [])
-          .map(getCard)
-          .filter(
-            (card) => card && card.type !== "scheme" && card.type !== "attack",
-          )
-          .map((card) => card.value);
-        const guess = shown.includes(3) ? "3" : shown.includes(4) ? "4" : "2";
-        return has(guess) ? guess : values[0];
+        const guards = unseenOf(bot)
+          .filter((card) => card.type !== "scheme" && card.type !== "attack")
+          .map((card) => String(card.value));
+        const odds = (value) => guards.filter((item) => item === value).length;
+        return [...values].sort((a, b) => odds(b) - odds(a))[0];
       }
       case "promptBrokenGlass": {
         const cards = game.combat?.cardIds || {};

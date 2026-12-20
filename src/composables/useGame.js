@@ -9036,7 +9036,7 @@ function simulate(fn) {
 function shuffleDecks() {
   for (const player of ["p1", "p2"]) {
     if (pl(player))
-      pl(player).deck = shuffle([...pl(player).deck], Math.random);
+      pl(player).deck = shuffle([...pl(player).deck].sort(), Math.random);
   }
 }
 
