@@ -5322,10 +5322,10 @@ export const cardEffects = {
     *during(c) {
       const id = yield* blindPick(c, c.foe);
       if (!id) return;
-      c.combat.laev = {
-        ...(c.combat.laev || {}),
-        [c.me]: c.g.isTrick(id) ? 0 : c.g.cardBoost(id) || 0,
-      };
+      const boost = c.g.isTrick(id)
+        ? 0
+        : yield* c.g.rollBoost(c.foe, id, "min");
+      c.combat.laev = { ...(c.combat.laev || {}), [c.me]: boost || 0 };
       if (c.g.isTrick(id)) c.g.reclaimTrick(c.me, id);
     },
     value: (c, value) => value + (c.combat.laev?.[c.me] || 0),
