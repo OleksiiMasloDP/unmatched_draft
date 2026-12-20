@@ -2603,7 +2603,13 @@ function throwDoom(player) {
   return n;
 }
 
-function* rollDoom(player, goal = "max") {
+function doomFight(player) {
+  const total = (seat) =>
+    liveValue(seat, liveCombat?.cards?.[seat]?.id ?? null) ?? 0;
+  return { mine: total(player), theirs: total(other(player)) };
+}
+
+function* rollDoom(player, goal = "max", beat = null) {
   let n = throwDoom(player);
   while (
     game.phase === "play" &&
@@ -2614,6 +2620,8 @@ function* rollDoom(player, goal = "max") {
     prompt.params = { n: n || "X", left: machineCount(player) };
     prompt.roll = n;
     prompt.goal = goal;
+    if (beat !== null) prompt.beat = beat;
+    if (goal === "combat") prompt.fight = doomFight(player);
     if (!(yield prompt)) break;
     deactivateMachine(player);
     n = throwDoom(player);
@@ -2623,7 +2631,7 @@ function* rollDoom(player, goal = "max") {
 
 function* boostValue(player, card) {
   if (!card?.boostDie) return boostOf(player, card);
-  const n = yield* rollDoom(player);
+  const n = yield* rollDoom(player, game.combat ? "combat" : "move");
   dieBoosts.set(card.id, n);
   return n + boostOf(player, card) - card.boost;
 }
