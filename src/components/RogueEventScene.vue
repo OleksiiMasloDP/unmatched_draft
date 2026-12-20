@@ -56,8 +56,8 @@
               <RogueIcon :name="choice.icon" metal="gold" size="22px" />
             </span>
             <span class="rev-choice-label">{{ choice.label }}</span>
-            <span v-if="choice.tip.length" class="rev-tip">
-              <span v-for="line in choice.tip" :key="line">{{ line }}</span>
+            <span v-if="choice.note" class="rev-choice-note">
+              {{ choice.note }}
             </span>
           </button>
         </li>
@@ -327,28 +327,11 @@ const emit = defineEmits(["choose"]);
   filter: grayscale(1);
 }
 
-.rev-tip {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 52px;
-  z-index: 10;
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
-  border: 1px solid rgba(180, 150, 255, 0.5);
-  border-radius: 4px;
-  background: rgba(24, 18, 40, 0.97);
-  color: #f1ecff;
-  font-family: system-ui, sans-serif;
+.rev-choice-note {
+  margin-left: auto;
   font-size: 0.85rem;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
-  pointer-events: none;
-}
-
-.rev-choice:hover .rev-tip,
-.rev-choice:focus-visible .rev-tip {
-  display: flex;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 @media (max-width: 640px) {

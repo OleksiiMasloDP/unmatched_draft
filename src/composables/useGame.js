@@ -590,10 +590,12 @@ const seedsFrom = (player, from) =>
     ? spacesNow(player)
     : [from];
 
-function isPinned(player) {
+function isPinnedFighter(player, fighter) {
   const flag = turnFlags.pinned[player];
-  return flag === true || (!!flag && flag === cur[player]);
+  return flag === true || (!!flag && flag === fighter);
 }
+
+const isPinned = (player) => isPinnedFighter(player, cur[player]);
 
 function reach(player, steps, through = false) {
   if (isPinned(player)) return [];
@@ -3617,6 +3619,9 @@ const canSwapWithSidekick = (player) => Boolean(swapKid(player));
 function swapWithSidekick(player, combat) {
   const kid = swapKid(player);
   if (!kid) return false;
+  if (isPinnedFighter(player, "hero") || isPinnedFighter(player, kid.id)) {
+    return false;
+  }
   const heroSpace = pl(player).space;
   pl(player).space = kid.space;
   kid.space = heroSpace;
@@ -3747,8 +3752,12 @@ function masterStrategist(player, fighter) {
 
 function* swapWithAdjacentFriend(player, combat) {
   const links = linksAt(player, cur[player]);
+  if (isPinned(player)) return false;
   const friends = fightersOf(player).filter(
-    (fighter) => fighter !== cur[player] && standsIn(links, player, fighter),
+    (fighter) =>
+      fighter !== cur[player] &&
+      !isPinnedFighter(player, fighter) &&
+      standsIn(links, player, fighter),
   );
   if (!friends.length || game.phase !== "play") return false;
   const ok = yield askConfirm(player, "promptSpringSwap");
@@ -3833,6 +3842,7 @@ function* swapWithHeroFighter(player, combat) {
   if (cur[player] === "hero" || pl(player).hp <= 0 || game.phase !== "play") {
     return false;
   }
+  if (isPinned(player) || isPinnedFighter(player, "hero")) return false;
   const ok = yield askConfirm(player, "promptSwapLuke");
   if (!ok) return false;
   const mine = cur[player];
@@ -4387,7 +4397,10 @@ const api = {
     cur[player] = fighter;
     if (game.combat) game.combat.fighters[player] = fighter;
   },
+  canSwap: (ownerA, a, ownerB, b) =>
+    !isPinnedFighter(ownerA, a) && !isPinnedFighter(ownerB, b),
   swapFighterSpaces: (player, a, b) => {
+    if (isPinnedFighter(player, a) || isPinnedFighter(player, b)) return;
     const spaceA = fighterSpace(player, a);
     setSpace(player, a, fighterSpace(player, b));
     setSpace(player, b, spaceA);
@@ -4440,6 +4453,7 @@ const api = {
   settleTails,
   isLarge,
   swapFighters: (player, a, b) => {
+    if (isPinnedFighter(player, a) || isPinnedFighter(player, b)) return;
     const spaceA = fighterSpace(player, a);
     setSpace(player, a, fighterSpace(player, b));
     setSpace(player, b, spaceA);
@@ -4501,6 +4515,7 @@ const api = {
   },
   swapWith: (player, mine, theirs) => {
     const foe = other(player);
+    if (isPinnedFighter(player, mine) || isPinnedFighter(foe, theirs)) return;
     const spaceA = fighterSpace(player, mine);
     setSpace(player, mine, fighterSpace(foe, theirs));
     setSpace(foe, theirs, spaceA);
@@ -4508,6 +4523,7 @@ const api = {
   },
   swapHeroes: (player) => {
     const foe = other(player);
+    if (isPinnedFighter(player, "hero") || isPinnedFighter(foe, "hero")) return;
     const mine = fighterSpace(player, "hero");
     setSpace(player, "hero", fighterSpace(foe, "hero"));
     setSpace(foe, "hero", mine);
@@ -4963,6 +4979,9 @@ const api = {
   swapDefender: (player, combat, target) => {
     const mine = combat.fighters[player];
     if (!target || target === mine) return false;
+    if (isPinnedFighter(player, mine) || isPinnedFighter(player, target)) {
+      return false;
+    }
     const spaceA = fighterSpace(player, mine);
     setSpace(player, mine, fighterSpace(player, target));
     setSpace(player, target, spaceA);
@@ -5158,6 +5177,15 @@ function previewValue(player, cardId, expected = false) {
   } finally {
     previewing = before;
   }
+}
+
+function handBonus(player, cardId) {
+  const card = getCard(cardId);
+  if (game.phase !== "play" || !cardEffects[card?.key]?.countsPlayed) {
+    return null;
+  }
+  if (game.combat?.cardIds?.[player] === cardId) return null;
+  return turnFlags.played[player];
 }
 
 function* runEffect(player, card, phase, combat) {
@@ -9478,6 +9506,7 @@ export function useGame() {
     importBattle,
     previewValue,
     liveValue,
+    handBonus,
     attackingFighter: (player) => cur[player],
     startRogueBattle,
     startRankedGame,

@@ -2,6 +2,8 @@ import { ref, watch } from "vue";
 import { cloudEnabled, getClient } from "../cloud/client.js";
 import { user } from "../cloud/useAuth.js";
 import {
+  empty,
+  emptyKind,
   matchStats,
   onStatsChange,
   persistStats,
@@ -111,6 +113,33 @@ export const ownRow = () => {
   };
 };
 
+export const blankRow = (id, { nick, avatar }) => {
+  const stats = empty();
+  stats.kinds = {
+    players: emptyKind(),
+    bots: emptyKind(),
+    modes: emptyKind(),
+  };
+  const lvl = levelOf(stats, buildAchievements(stats));
+  return {
+    id,
+    nick: nick || "Player",
+    avatar: avatar || "sinbad",
+    title: "newcomer",
+    level: lvl.level,
+    ach: 0,
+    stats: summary(stats),
+    rating: null,
+    heroes: {},
+    card: buildCard(
+      { frame: "gold", cardFrame: "gold", showcase: [], showStats: true },
+      lvl,
+      [],
+      buildStatsData(stats, null),
+    ),
+  };
+};
+
 export const board = ref([]);
 
 export const ratingRows = ref([]);
@@ -187,7 +216,7 @@ let pushTimer = null;
 
 async function pushNow() {
   const row = ownRow();
-  if (!row || !row.stats.games || !cloudEnabled) return;
+  if (!row || !cloudEnabled) return;
   try {
     const client = await getClient();
     const record = {
@@ -201,6 +230,15 @@ async function pushNow() {
       heroes: row.heroes,
       updated_at: new Date().toISOString(),
     };
+    if (!row.stats.games) {
+      await client
+        .from(TABLE)
+        .upsert(
+          { ...record, card: row.card },
+          { onConflict: "user_id", ignoreDuplicates: true },
+        );
+      return;
+    }
     const { error } = await client
       .from(TABLE)
       .upsert({ ...record, card: row.card });

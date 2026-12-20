@@ -64,7 +64,7 @@ export const kindOfMode = (mode) =>
       ? "modes"
       : null;
 
-const emptyKind = () => ({
+export const emptyKind = () => ({
   games: 0,
   wins: 0,
   losses: 0,

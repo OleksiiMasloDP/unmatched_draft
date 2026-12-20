@@ -235,14 +235,19 @@ const kindOf = (node) => (node.type === "mystery" ? node.secret : node.type);
 
 const depthOf = (node) => (node.row * 10) / (run.map.length - 2);
 
+const BOSS_HP = 1;
+const ELITE_HP = 1.2;
+const LEVEL_HP = 0.15;
+const BOSS_DECK = 4;
+
 const hpScale = (node) =>
-  Math.min(1, 0.5 + 0.05 * depthOf(node)) + (run.level - 1) * 0.25 - 0.1;
+  Math.min(1, 0.5 + 0.05 * depthOf(node)) + (run.level - 1) * LEVEL_HP - 0.1;
 
 const foeScale = (node) => {
   const kind = kindOf(node);
   const omen = run.omen?.foe || 1;
-  if (kind === "boss") return (1.15 + (run.level - 1) * 0.25) * omen;
-  if (kind === "elite") return hpScale(node) * 1.5 * omen;
+  if (kind === "boss") return (BOSS_HP + (run.level - 1) * LEVEL_HP) * omen;
+  if (kind === "elite") return hpScale(node) * ELITE_HP * omen;
   return hpScale(node) * omen;
 };
 
@@ -338,10 +343,10 @@ function makeEnemy(node) {
       4 +
       Math.round(depthOf(node)) +
       (run.level - 1) * 2 +
-      (kind === "elite" ? 2 : 0),
+      (kind === "boss" ? BOSS_DECK : 0),
     run.deck.length + 2,
   );
-  const size = Math.min(pool.length, kind === "boss" ? pool.length : wanted);
+  const size = Math.min(pool.length, wanted);
   run.enemy = {
     heroId: hero.id,
     cardIds: pickMany(pool, size),

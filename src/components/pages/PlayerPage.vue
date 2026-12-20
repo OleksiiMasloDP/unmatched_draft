@@ -119,6 +119,8 @@ import { bannerStyleCss } from "../../profile/bannerStyles";
 import { profileDict } from "../../profile/profileDict";
 import { achName, buildAchievements } from "../../profile/achievements";
 import { empty } from "../../profile/matchStats";
+import { knownPlayer } from "../../lobby/presence";
+import { blankRow } from "../../profile/leaderboard";
 import { mainTotals } from "../../profile/publicProfile";
 
 const { lang } = useDraftState();
@@ -141,7 +143,13 @@ const isMe = computed(() => user.value && row.value.id === user.value.id);
 
 const load = async () => {
   state.value = "loading";
-  const found = await loadPlayer(String(route.params.id));
+  const id = String(route.params.id);
+  let found = await loadPlayer(id);
+  if (!found) {
+    const known = await knownPlayer(id);
+    if (known) found = blankRow(id, known);
+  }
+  if (id !== String(route.params.id)) return;
   if (!found) {
     state.value = "missing";
     return;
