@@ -368,7 +368,8 @@ function* blindBoostSelf(c) {
   c.g.burnTopCard(c.me);
   c.combat.blind = {
     ...(c.combat.blind || {}),
-    [c.me]: (c.combat.blind?.[c.me] || 0) + (c.g.cardBoost(top) || 0),
+    [c.me]:
+      (c.combat.blind?.[c.me] || 0) + ((yield* c.g.rollBoost(c.me, top)) || 0),
   };
 }
 
@@ -531,6 +532,8 @@ function foeCardBoost(c) {
   if (!card) return 0;
   return (card.boostDie ? c.g.cardBoost(card.id) : card.boost) || 0;
 }
+
+const readsFoeCard = (goal) => (c) => [c.foe, c.combat.cards[c.foe]?.id, goal];
 
 const letterCount = (id, g) => g.cardName(id).replace(/[^a-z0-9]/gi, "").length;
 
@@ -924,6 +927,7 @@ export const cardEffects = {
   },
 
   "anti-metal-claws": {
+    dieRead: readsFoeCard("min"),
     value: (c, value) => value + foeCardBoost(c),
     canBoost: () => true,
   },
@@ -1474,6 +1478,7 @@ export const cardEffects = {
       c.combat.manxome ??= {};
       c.combat.manxome[c.me] = id;
     },
+    dieRead: (c) => [c.me, c.combat.manxome?.[c.me]],
     value: (c, value) => {
       const id = c.combat.manxome?.[c.me];
       return id ? value + c.g.cardBoost(id) : value;
@@ -1550,7 +1555,7 @@ export const cardEffects = {
   "let-your-insanity-guide-you": {
     *after(c) {
       const id = c.g.discardTopId(c.me);
-      if (id) c.g.draw(c.me, c.g.cardBoost(id));
+      if (id) c.g.draw(c.me, yield* c.g.rollBoost(c.me, id));
     },
   },
 
@@ -1587,6 +1592,7 @@ export const cardEffects = {
   },
 
   "past-and-present-intermingle": {
+    dieRead: (c) => [c.me, c.g.discardOf(c.me).at(-1)],
     value: (c, value) => {
       const pile = c.g.discardOf(c.me);
       return pile.length ? value + c.g.cardBoost(pile[pile.length - 1]) : value;
@@ -2037,6 +2043,7 @@ export const cardEffects = {
   },
 
   "penance-stare": {
+    dieRead: readsFoeCard("min"),
     *during(c) {
       const foeCard = c.combat.cards[c.foe];
       if (!foeCard?.boost || c.g.hellfireOf(c.me) < 2) return;
@@ -2126,7 +2133,7 @@ export const cardEffects = {
       if (n >= 2) {
         c.combat.xray = {
           ...(c.combat.xray || {}),
-          [c.me]: c.g.cardBoost(top),
+          [c.me]: yield* c.g.rollBoost(c.foe, top, "min"),
         };
       }
     },
@@ -2509,7 +2516,7 @@ export const cardEffects = {
       const top = c.g.peekTop(c.me);
       if (!top) return;
       c.g.logRevealTop(c.me, top);
-      const amount = c.g.cardBoost(top);
+      const amount = yield* c.g.rollBoost(c.me, top);
       const near = c.g
         .adjacentFightersTo(c.me)
         .filter((item) => !c.g.fighterDefeated(item.owner, item.fighter));
@@ -2667,6 +2674,7 @@ export const cardEffects = {
   },
 
   "this-is-no-parlor-trick": {
+    dieRead: readsFoeCard("max"),
     foeValue: (c) => foeCardBoost(c),
   },
 
@@ -2942,7 +2950,7 @@ export const cardEffects = {
       if (!hand.length) return;
       const id = hand[Math.floor(c.g.random() * hand.length)];
       c.g.discardFromHand(c.foe, id);
-      const boost = c.g.cardBoost(id);
+      const boost = yield* c.g.rollBoost(c.foe, id, "min");
       if (boost > 0) c.g.gainRage(c.me, boost);
     },
   },
@@ -3214,7 +3222,7 @@ export const cardEffects = {
           },
         );
         const chosen = id || matching[0];
-        const boost = c.g.cardBoost(chosen);
+        const boost = yield* c.g.rollBoost(c.foe, chosen, "min");
         c.g.discardFromHand(c.foe, chosen);
         if (boost > 0) c.g.damage(c.foe, boost, "hero");
         return;
@@ -3272,6 +3280,7 @@ export const cardEffects = {
   },
 
   "deduce-strategy": {
+    dieRead: (c) => (c.combat.deduce?.[c.me] ? readsFoeCard("max")(c) : null),
     *during(c) {
       if (!c.combat.cards[c.foe]) return;
       if (!(yield c.g.askConfirm(c.me, "promptDeduce"))) return;
@@ -3540,7 +3549,7 @@ export const cardEffects = {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
       const id = hand[Math.floor(c.g.random() * hand.length)];
-      const boost = c.g.cardBoost(id) || 0;
+      const boost = (yield* c.g.rollBoost(c.foe, id, "min")) || 0;
       c.g.discardFromHand(c.foe, id);
       c.combat.stones = { ...(c.combat.stones || {}), [c.me]: boost };
     },
@@ -3624,7 +3633,7 @@ export const cardEffects = {
       const top = c.g.peekTop(c.me);
       if (!top) return;
       c.g.burnTopCard(c.me);
-      let boost = c.g.cardBoost(top) || 0;
+      let boost = (yield* c.g.rollBoost(c.me, top)) || 0;
       const mine = c.combat.fighters[c.me];
       if (
         c.g.memberName(c.me, mine) === "Drusilla" &&
@@ -4396,7 +4405,7 @@ export const cardEffects = {
       c.g.noteDiscard(c.me, id);
       c.combat.fates = {
         ...(c.combat.fates || {}),
-        [c.me]: c.g.cardBoost(id) || 0,
+        [c.me]: (yield* c.g.rollBoost(c.me, id)) || 0,
       };
     },
     value: (c, value) => value + (c.combat.fates?.[c.me] || 0),
@@ -5162,7 +5171,7 @@ export const cardEffects = {
       if (!id) return;
       c.g.discardTopCards(c.foe, 1);
       c.g.noteDiscard(c.foe, id);
-      const n = c.g.cardBoost(id) || 0;
+      const n = (yield* c.g.rollBoost(c.foe, id, "min")) || 0;
       if (!n) return;
       for (const fighter of c.g.friends(c.me)) {
         if (c.g.fighterDefeated(c.me, fighter)) continue;
@@ -5566,7 +5575,7 @@ export const cardEffects = {
       if (pick === "pot") {
         c.combat.hurly = {
           ...(c.combat.hurly || {}),
-          [c.me]: c.g.cardBoost(id) || 0,
+          [c.me]: (yield* c.g.rollBoost(c.me, id)) || 0,
         };
       }
     },
@@ -5886,7 +5895,7 @@ export const cardEffects = {
       const top = c.g.peekTop(c.me);
       if (!top) return;
       c.g.burnTopCard(c.me);
-      const n = c.g.cardBoost(top) || 0;
+      const n = (yield* c.g.rollBoost(c.me, top)) || 0;
       if (n && !c.g.fighterDefeated(c.me, "hero")) c.g.heal(c.me, n, "hero");
     },
   },
@@ -5933,6 +5942,7 @@ export const cardEffects = {
           continue;
         }
         c.g.logRevealHand(player, shown[player]);
+        yield* c.g.rollBoost(player, shown[player]);
         drawn[player] = c.g.boostOf(player, shown[player]);
       }
       for (const player of [c.me, c.foe]) {
@@ -6251,7 +6261,7 @@ export const cardEffects = {
       c.g.logRevealOwn(c.foe, top);
       c.combat.lips = {
         ...(c.combat.lips || {}),
-        [c.me]: c.g.cardBoost(top) || 0,
+        [c.me]: (yield* c.g.rollBoost(c.foe, top, "min")) || 0,
       };
     },
     foeValue: (c, card, value) =>
@@ -6927,7 +6937,7 @@ export const cardEffects = {
       if (top) {
         c.combat.guardian = {
           ...(c.combat.guardian || {}),
-          [c.me]: c.g.cardBoost(top) || 0,
+          [c.me]: (yield* c.g.rollBoost(c.foe, top)) || 0,
         };
       }
     },
@@ -7067,7 +7077,7 @@ export const cardEffects = {
         skip: "gameSkip",
       });
       if (!id) return;
-      const boost = c.g.cardBoost(id);
+      const boost = yield* c.g.rollBoost(c.me, id);
       c.g.discardChosen(c.me, id);
       if (boost > 0) c.g.damage(c.foe, boost, theirs);
     },
@@ -7547,7 +7557,7 @@ export const cardEffects = {
       const id = c.g.discardBottom(c.me);
       c.combat.lash = {
         ...(c.combat.lash || {}),
-        [c.me]: id ? c.g.cardBoost(id) || 0 : 0,
+        [c.me]: id ? (yield* c.g.rollBoost(c.me, id)) || 0 : 0,
       };
     },
     value: (c, value) => value + (c.combat.lash?.[c.me] || 0),
@@ -8201,7 +8211,7 @@ export const cardEffects = {
       const id = c.g.discardBottom(c.me);
       c.combat.untested = {
         ...(c.combat.untested || {}),
-        [c.me]: id ? c.g.cardBoost(id) || 0 : 0,
+        [c.me]: id ? (yield* c.g.rollBoost(c.me, id)) || 0 : 0,
       };
     },
     value: (c, value) => value + (c.combat.untested?.[c.me] || 0),
@@ -8568,7 +8578,7 @@ export const cardEffects = {
         max: 1,
       });
       const id = hand.includes(pick) ? pick : hand[0];
-      const boost = c.g.cardBoost(id) || 0;
+      const boost = (yield* c.g.rollBoost(c.foe, id, "min")) || 0;
       const prompt = c.g.askConfirm(c.foe, "promptStolenDiscard");
       prompt.params = { n: boost, card: c.g.cardName(id) };
       if (yield prompt) {
@@ -8693,7 +8703,7 @@ export const cardEffects = {
       const hand = c.g.handOf(c.foe);
       if (!hand.length) return;
       const id = hand[Math.floor(c.g.random() * hand.length)];
-      const boost = c.g.cardBoost(id) || 0;
+      const boost = (yield* c.g.rollBoost(c.foe, id, "min")) || 0;
       c.g.discardFromHand(c.foe, id);
       c.combat.mirror = { ...(c.combat.mirror || {}), [c.me]: boost };
     },
@@ -9345,7 +9355,7 @@ export const cardEffects = {
         c.g.handOf(c.me),
         { min: 1, max: 1 },
       );
-      const amount = c.g.cardBoost(ids[0]);
+      const amount = yield* c.g.rollBoost(c.me, ids[0]);
       c.g.putOnDeckTop(c.me, ids[0]);
       const links = c.g.linksOf(c.me, actor);
       const fighters = c.g
@@ -9718,7 +9728,7 @@ export const cardEffects = {
       if (!top) return;
       c.g.logRevealTop(c.me, top);
       c.combat.justice = c.combat.justice || {};
-      c.combat.justice[c.me] = 2 * c.g.cardBoost(top);
+      c.combat.justice[c.me] = 2 * (yield* c.g.rollBoost(c.foe, top, "min"));
     },
     value: (c, value) => value + (c.combat.justice?.[c.me] || 0),
   },
@@ -9759,7 +9769,7 @@ export const cardEffects = {
       c.g.discardFromHand(c.foe, id);
       c.g.noteDiscard(c.foe, id);
       c.combat.ambush = c.combat.ambush || {};
-      c.combat.ambush[c.me] = c.g.cardBoost(id);
+      c.combat.ambush[c.me] = yield* c.g.rollBoost(c.foe, id, "min");
     },
     value: (c, value) => value + (c.combat.ambush?.[c.me] || 0),
   },
@@ -9925,8 +9935,8 @@ export const cardEffects = {
       if (mine) c.g.logRevealOwn(c.me, mine);
       if (theirs) c.g.logRevealTop(c.me, theirs);
       if (!mine) return;
-      const foeBoost = theirs ? c.g.cardBoost(theirs) : 0;
-      if (c.g.cardBoost(mine) > foeBoost) c.g.damage(c.foe, 3);
+      const foeBoost = theirs ? yield* c.g.rollBoost(c.foe, theirs) : 0;
+      if ((yield* c.g.rollBoost(c.me, mine)) > foeBoost) c.g.damage(c.foe, 3);
     },
   },
 
@@ -10288,6 +10298,7 @@ export const cardEffects = {
       c.combat.fortune ??= {};
       c.combat.fortune[c.me] = id;
     },
+    dieRead: (c) => [c.me, c.combat.fortune?.[c.me]],
     value: (c, value) => {
       const id = c.combat.fortune?.[c.me];
       return id ? value + c.g.cardBoost(id) : value;
@@ -10532,6 +10543,7 @@ export const cardEffects = {
   },
 
   "look-into-my-eyes": {
+    dieRead: readsFoeCard("min"),
     value: (c, value) => value + foeCardBoost(c),
   },
 
@@ -10919,7 +10931,9 @@ export const cardEffects = {
     *immediate(c) {
       const id = c.g.discardTopId(c.foe);
       c.combat.justice = c.combat.justice || {};
-      c.combat.justice[c.me] = id ? c.g.cardBoost(id) * 2 : 0;
+      c.combat.justice[c.me] = id
+        ? (yield* c.g.rollBoost(c.foe, id, "min")) * 2
+        : 0;
     },
     value: (c, value) => value + (c.combat.justice?.[c.me] || 0),
   },
@@ -10986,7 +11000,7 @@ export const cardEffects = {
       c.g.logRevealBottom(c.me, id);
       c.combat.dealBonus = {
         ...(c.combat.dealBonus || {}),
-        [c.me]: c.g.cardBoost(id),
+        [c.me]: yield* c.g.rollBoost(c.me, id),
       };
       const pick = yield c.g.askChoice(c.me, "promptBottomDealing", [
         { value: "top", label: "gameDealTop" },

@@ -2603,12 +2603,7 @@ function throwDoom(player) {
 
 function* rollDoom(player, goal = "max") {
   let n = throwDoom(player);
-  while (
-    game.phase === "play" &&
-    machineCount(player) > 0 &&
-    (goal !== "max" || n < DOOM_FACES - 1) &&
-    (goal !== "min" || n > 0)
-  ) {
+  while (game.phase === "play" && machineCount(player) > 0) {
     const prompt = askConfirm(player, "promptDoomReroll");
     prompt.params = { n: n || "X", left: machineCount(player) };
     prompt.roll = n;
@@ -2940,7 +2935,7 @@ function* hellboyStart(me) {
       max: 1,
     });
     const pick = pl(me).hand.includes(id) ? id : pl(me).hand[0];
-    const steps = readBoost(pick) || 0;
+    const steps = (yield* rollBoost(me, pick)) || 0;
     voluntaryDiscard = true;
     discardFromHand(me, pick);
     voluntaryDiscard = false;
@@ -5479,7 +5474,7 @@ function* startTurn() {
             ) || target;
         }
         const id = ids[0];
-        const power = readBoost(id);
+        const power = yield* rollBoost(me, id);
         discardFromHand(me, id);
         noteReveal(me, id, "discard");
         log("logThrow", { player: me, n: power });
@@ -7012,7 +7007,7 @@ function* attack(me, forced = null) {
         card: getCard(top).name,
         cardId: top,
       });
-      boosts[me] += readBoost(top);
+      boosts[me] += yield* rollBoost(foe, top, "min");
       game.combat.boost[me] = true;
     }
   }
@@ -7061,6 +7056,16 @@ function* attack(me, forced = null) {
       }
     }
   }
+
+  for (const player of players) {
+    const card = combat.cards[player];
+    const read =
+      card &&
+      !combat.canceled[player] &&
+      cardEffects[card.key]?.dieRead?.(context(player, card, combat));
+    if (read?.[1]) yield* rollBoost(...read);
+  }
+  if (game.phase !== "play" || !game.combat) return true;
 
   const wished = (player) =>
     Boolean(turnFlags.wish4?.[player]) && game.turn === player;
