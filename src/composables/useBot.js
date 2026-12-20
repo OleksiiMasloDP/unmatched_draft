@@ -2945,6 +2945,8 @@ export function useBot(options = {}) {
     switch (prompt.title) {
       case "promptDoomReroll":
         if (prompt.goal === "swap") return false;
+        if (prompt.goal === "min")
+          return prompt.roll >= ((prompt.params?.left ?? 0) >= 2 ? 3 : 4);
         return prompt.roll <= ((prompt.params?.left ?? 0) >= 2 ? 2 : 1);
       case "promptBlindBoost":
         if (devilRules(bot) && weightsOf(bot).devilBlind === true)

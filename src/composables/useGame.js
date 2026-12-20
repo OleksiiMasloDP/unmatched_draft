@@ -2606,7 +2606,8 @@ function* rollDoom(player, goal = "max") {
   while (
     game.phase === "play" &&
     machineCount(player) > 0 &&
-    (goal !== "max" || n < DOOM_FACES - 1)
+    (goal !== "max" || n < DOOM_FACES - 1) &&
+    (goal !== "min" || n > 0)
   ) {
     const prompt = askConfirm(player, "promptDoomReroll");
     prompt.params = { n: n || "X", left: machineCount(player) };
@@ -2632,6 +2633,13 @@ function readBoost(id) {
   if (dieBoosts.has(id)) return dieBoosts.get(id);
   if (previewing) return card.boost;
   const n = throwDoom(effectOwner || game.turn);
+  dieBoosts.set(id, n);
+  return n;
+}
+
+function* rollBoost(owner, id, goal) {
+  if (!getCard(id)?.boostDie || dieBoosts.has(id)) return readBoost(id);
+  const n = yield* rollDoom(owner, goal);
   dieBoosts.set(id, n);
   return n;
 }
@@ -3982,6 +3990,7 @@ const api = {
   fighterSpace,
   cardBoost: (id) => readBoost(id),
   rollDoom,
+  rollBoost,
   activateMachine,
   machineCount,
   canActivateMachine: (player) =>
