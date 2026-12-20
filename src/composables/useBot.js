@@ -1,3 +1,4 @@
+import { centreOf } from "../mapCentre";
 import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
 import { archetypeLean, archetypeOf } from "../botArchetypes";
@@ -890,6 +891,23 @@ export function useBot(options = {}) {
     basePosition(fighter, space, bot, turtle) +
     runnerScore(fighter, space, bot);
 
+  const centreLoss = (fighter, space) => {
+    const centre = centreOf(byId(), mapIdNow(), fighter.attack === "range");
+    return (
+      (centre.need.get(space) ?? centre.moves + 4) -
+      centre.moves +
+      0.25 * Math.min(centre.away.get(space) ?? 8, 8)
+    );
+  };
+
+  const centreWeight = (fighter, bot) => {
+    if (!fighter.isHero) return 0;
+    const knobs = weightsOf(bot);
+    return fighter.attack === "range"
+      ? (knobs.centreRange ?? 0.3)
+      : (knobs.centreMelee ?? 0.1);
+  };
+
   const basePosition = (fighter, space, bot, turtle = false) => {
     const foes = fightersOf(other(bot));
     if (!foes.length) return 0;
@@ -952,10 +970,15 @@ export function useBot(options = {}) {
     }
     const dist = nearestFoe(space, bot);
     const lead = foes.find((foe) => foe.isHero);
+    const centreStep = centreWeight(fighter, bot);
     if (!turtle && game.turnNo === 1 && fighter.isHero && lead) {
       const shy = styleOf() === BOT_STYLES.PASS || profile.approach < 0;
       const pull = shy ? 0.01 : (weightsOf(bot).openPull ?? 0.4);
-      return 4 * coverage(fighter, space, lead) - pull * dist;
+      return (
+        4 * coverage(fighter, space, lead) -
+        pull * dist -
+        (centreStep ? centreStep * centreLoss(fighter, space) : 0)
+      );
     }
     if (turtle)
       return -fear(fighter, true) * exposure + 0.2 * Math.min(dist, 8);
@@ -1033,7 +1056,10 @@ export function useBot(options = {}) {
     return (
       escort +
       approach -
-      crowd * dist +
+      crowd * dist -
+      (centreStep && !careful
+        ? centreStep * (strike ? 0.3 : 1) * centreLoss(fighter, space)
+        : 0) +
       (hugging ? -1.5 : 0) +
       (blocked * (fighter.block || 0) * 1.5 * (1 + slow)) / 10 +
       (rush && lead ? rush * trapScore(fighter, space, lead, bot) : 0) +
