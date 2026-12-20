@@ -239,7 +239,11 @@ export function createSearch(api) {
         continue;
       }
       const seat = prompt.player;
-      const same_ = JSON.stringify([prompt.title, prompt.options]);
+      const same_ = JSON.stringify([
+        prompt.title,
+        prompt.options,
+        prompt.params?.left,
+      ]);
       repeats = same_ === key ? repeats + 1 : 0;
       key = same_;
       const times = (seen.get(prompt.title) || 0) + 1;
@@ -521,7 +525,11 @@ export function createSearch(api) {
         engine.answerPrompt();
         continue;
       }
-      const sig = JSON.stringify([prompt.title, prompt.options]);
+      const sig = JSON.stringify([
+        prompt.title,
+        prompt.options,
+        prompt.params?.left,
+      ]);
       repeats = sig === key ? repeats + 1 : 0;
       key = sig;
       const times = (seen.get(prompt.title) || 0) + 1;

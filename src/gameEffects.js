@@ -540,7 +540,7 @@ const letterCount = (id, g) => g.cardName(id).replace(/[^a-z0-9]/gi, "").length;
 const doomValue = (c, value) => value + (c.combat.doom?.[c.me] || 0);
 
 function* rollIntoValue(c) {
-  const n = yield* c.g.rollDoom(c.me);
+  const n = yield* c.g.rollDoom(c.me, "combat");
   c.combat.doom = { ...(c.combat.doom || {}), [c.me]: n };
 }
 
@@ -672,7 +672,7 @@ export const cardEffects = {
 
   "android-arms-wings": {
     *scheme(c) {
-      const n = yield* c.g.rollDoom(c.me);
+      const n = yield* c.g.rollDoom(c.me, "move");
       if (n && !c.g.fighterDefeated(c.me, "hero")) {
         const previous = c.g.fighterNow(c.me);
         c.g.setFighter(c.me, "hero");
@@ -707,7 +707,7 @@ export const cardEffects = {
       const cards = yield* c.g.rollDoom(c.me, "draw");
       if (cards) c.g.draw(c.me, cards);
       if (c.g.fighterDefeated(c.me, "hero")) return;
-      const health = yield* c.g.rollDoom(c.me);
+      const health = yield* c.g.rollDoom(c.me, "heal");
       if (health) c.g.heal(c.me, health, "hero");
     },
   },
@@ -785,7 +785,7 @@ export const cardEffects = {
     *after(c) {
       const card = c.combat.cards[c.foe];
       if (card) {
-        const n = yield* c.g.rollDoom(c.me);
+        const n = yield* c.g.rollDoom(c.me, "beat", card.value ?? 0);
         if ((card.value ?? 0) >= n) return;
       }
       const hand = c.g.handOf(c.foe);

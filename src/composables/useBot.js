@@ -33,6 +33,7 @@ export const botCoach = reactive({
   all: true,
 });
 const COACH_MINOR = ["promptBoost", "promptAttackWith"];
+const DOOM_TOP = 5;
 const COACH_BOARD = ["promptMoveSpace", "promptMoveSidekick", "promptMoveWith"];
 const COACH_KEEP = [
   "promptAttackCard",
@@ -2954,14 +2955,65 @@ export function useBot(options = {}) {
     return hit >= 3 || Boolean(me && me.hp - hit <= 2);
   };
 
+  const doomCombat = (prompt, bot, spare) => {
+    const { mine, theirs } = prompt.fight;
+    const roll = prompt.roll;
+    if (game.combat?.attacker === bot) {
+      const hit = mine + roll - theirs;
+      const foe = combatFoe(bot);
+      if (foe && hit >= foe.hp) return false;
+      if (mine + DOOM_TOP <= theirs) return false;
+      return hit <= 0 || roll <= (spare ? 3 : 2);
+    }
+    const fighter = fightersOf(bot).find(
+      (item) => item.id === game.combat?.fighters?.[bot],
+    );
+    const hp = fighter?.hp ?? myHp(bot);
+    const taken = theirs - mine - roll;
+    if (taken <= 0) return false;
+    if (taken >= hp) return theirs - mine - DOOM_TOP < hp;
+    if (taken <= 2) return false;
+    return theirs - mine - DOOM_TOP <= 2 ? roll <= (spare ? 3 : 2) : roll <= 1;
+  };
+
+  const doomReroll = (prompt, bot) => {
+    const roll = prompt.roll;
+    const spare = (prompt.params?.left ?? 0) >= 2;
+    if (prompt.goal === "combat" && prompt.fight) {
+      return doomCombat(prompt, bot, spare);
+    }
+    switch (prompt.goal) {
+      case "swap":
+        return false;
+      case "draw":
+        return roll <= 1 && handOf(bot).length + roll < 6;
+      case "heal": {
+        const me = game.players[bot];
+        return roll <= 1 && me.maxHp - me.hp > roll + 1;
+      }
+      case "move":
+        return roll <= 1;
+      case "beat":
+        return roll <= prompt.beat && prompt.beat <= (spare ? 4 : 3);
+      case "min":
+        return roll >= (spare ? 3 : 4);
+      default:
+        return roll <= (spare ? 2 : 1);
+    }
+  };
+
   const answerConfirm = (prompt, bot) => {
     const hand = handOf(bot).length;
     switch (prompt.title) {
       case "promptDoomReroll":
-        if (prompt.goal === "swap") return false;
-        if (prompt.goal === "min")
-          return prompt.roll >= ((prompt.params?.left ?? 0) >= 2 ? 3 : 4);
-        return prompt.roll <= ((prompt.params?.left ?? 0) >= 2 ? 2 : 1);
+        if (weightsOf(bot).doomPlan === false) {
+          return prompt.goal === "swap"
+            ? false
+            : prompt.goal === "min"
+              ? prompt.roll >= ((prompt.params?.left ?? 0) >= 2 ? 3 : 4)
+              : prompt.roll <= ((prompt.params?.left ?? 0) >= 2 ? 2 : 1);
+        }
+        return doomReroll(prompt, bot);
       case "promptBlindBoost":
         if (devilRules(bot) && weightsOf(bot).devilBlind === true)
           return devilBlind(bot);
@@ -4352,8 +4404,10 @@ export function useBot(options = {}) {
   };
 
   const ruled = (prompt, bot) =>
-    riderRules(bot) &&
-    (RIDER_RULED.includes(prompt.title) || Boolean(prompt.burn));
+    (prompt.title === "promptDoomReroll" &&
+      weightsOf(bot).doomPlan !== false) ||
+    (riderRules(bot) &&
+      (RIDER_RULED.includes(prompt.title) || Boolean(prompt.burn)));
 
   const threatOn = (bot) => {
     const hero = fightersOf(bot).find((item) => item.isHero);
@@ -4556,6 +4610,7 @@ export function useBot(options = {}) {
         prompt.title,
         prompt.options,
         prompt.choices?.length,
+        prompt.params?.left,
         game.turnNo,
       ]);
       repeats = key === signature ? repeats + 1 : 0;
@@ -4568,6 +4623,7 @@ export function useBot(options = {}) {
         const strayed =
           boostedAt === game.turnNo * 10 + game.actions &&
           /^promptMove(With|Space|Sidekick)$/.test(prompt.title);
+        if (prompt.title === "promptDoomReroll") forced = null;
         if (forced && (strayed || idleBoost(prompt, forced.value, bot))) {
           planned = null;
           forced = null;
