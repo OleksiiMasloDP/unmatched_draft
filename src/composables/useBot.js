@@ -952,7 +952,9 @@ export function useBot(options = {}) {
     const dist = nearestFoe(space, bot);
     const lead = foes.find((foe) => foe.isHero);
     if (!turtle && game.turnNo === 1 && fighter.isHero && lead) {
-      return 4 * coverage(fighter, space, lead) - 0.01 * dist;
+      const shy = styleOf() === BOT_STYLES.PASS || profile.approach < 0;
+      const pull = shy ? 0.01 : (weightsOf(bot).openPull ?? 0.4);
+      return 4 * coverage(fighter, space, lead) - pull * dist;
     }
     if (turtle)
       return -fear(fighter, true) * exposure + 0.2 * Math.min(dist, 8);
