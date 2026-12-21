@@ -261,6 +261,75 @@ export function useBot(options = {}) {
   const houdiniOn = (bot) =>
     game.players[bot]?.heroId === "harry-houdini" &&
     weightsOf(bot).houdiniPlan !== false;
+  const HOUDINI_MOVE_BOOSTS = [
+    "set-the-stage",
+    "and-the-beautiful-bess",
+    "vanishing-act",
+    "all-part-of-the-show",
+    "flourish",
+  ];
+  const houdiniBehind = (bot) =>
+    handOf(bot).length < (game.players[other(bot)]?.hand?.length || 0);
+  const houdiniMoveBoost = (bot, ids) => {
+    const cards = ids.map(getCard).filter(Boolean);
+    const hurt =
+      (game.players[bot].maxHp ?? 99) - (game.players[bot].hp ?? 0) >= 2;
+    const rank = (card) => {
+      const at = HOUDINI_MOVE_BOOSTS.indexOf(card.key);
+      if (at < 0) return 99;
+      if (
+        card.key === "set-the-stage" &&
+        !game.players[other(bot)]?.hand?.length
+      ) {
+        return 3.5;
+      }
+      if (card.key === "all-part-of-the-show" && hurt) return 1.5;
+      return at;
+    };
+    return (
+      cards
+        .filter((card) => rank(card) < 99)
+        .sort((x, y) => rank(x) - rank(y))[0] || null
+    );
+  };
+  const houdiniFix = (prompt, reply, bot) => {
+    if (!houdiniOn(bot) || weightsOf(bot).houdini3 === false) return reply;
+    const title = prompt.title;
+    const options = prompt.options || [];
+    if (
+      prompt.boostOptions?.length &&
+      game.turn === bot &&
+      /^promptMove(With|Space|Sidekick)$|^promptManeuverDone$/.test(title)
+    ) {
+      const prep = houdiniPrep(bot, prompt.boostOptions);
+      if (prep) return { boost: prep.id };
+      if (reply?.boost) {
+        const pick = houdiniMoveBoost(bot, prompt.boostOptions);
+        if (pick) return { boost: pick.id };
+        return answer({ ...prompt, boostOptions: [] }, bot);
+      }
+      return reply;
+    }
+    if (title === "promptAttackCard" && Array.isArray(reply) && reply.length) {
+      const chosen = getCard(reply[0]);
+      const pool = options.map(getCard).filter(Boolean);
+      const find = (key) => pool.find((card) => card.key === key);
+      const foeHand = game.players[other(bot)]?.hand?.length || 0;
+      if (
+        chosen?.key === "the-big-reveal" &&
+        foeHand &&
+        find("for-my-next-trick")
+      ) {
+        return [find("for-my-next-trick").id];
+      }
+      if (chosen?.key === "flourish" && foeHand && find("sleight-of-hand")) {
+        return [find("sleight-of-hand").id];
+      }
+      const bess = pool.filter((card) => card.key === "and-the-beautiful-bess");
+      if (chosen?.key === "flourish" && bess.length >= 2) return [bess[0].id];
+    }
+    return reply;
+  };
   const revealGuard = (bot) => {
     const combat = game.combat;
     const seat = other(bot);
@@ -332,12 +401,10 @@ export function useBot(options = {}) {
   const houdiniPrep = (bot, ids) => {
     const cards = ids.map(getCard).filter(Boolean);
     const byKey = (key) => cards.find((card) => card.key === key);
-    const reveal = handOf(bot).some((card) => card.key === "the-big-reveal");
     const foeHand = game.players[other(bot)]?.hand?.length || 0;
     return (
       (foeHand > 0 && byKey("set-the-stage")) ||
       byKey("and-the-beautiful-bess") ||
-      (!reveal && byKey("misdirection")) ||
       null
     );
   };
@@ -1788,7 +1855,8 @@ export function useBot(options = {}) {
 
   const threatAt = (me, spot, bot) => {
     const taken = occupiedBut(me, bot);
-    return fightersOf(other(bot)).filter((foe) =>
+    const foes = fightersOf(other(bot));
+    const count = foes.filter((foe) =>
       [...reachSet(foe.space, foe.move)].some(
         (from) =>
           from !== spot &&
@@ -1796,6 +1864,14 @@ export function useBot(options = {}) {
           canHit(foe, from, spot),
       ),
     ).length;
+    const still =
+      weightsOf(bot).batFear !== false &&
+      game.players[other(bot)]?.heroId === "golden-bat" &&
+      foes.some(
+        (foe) =>
+          foe.isHero && foe.space !== spot && canHit(foe, foe.space, spot),
+      );
+    return count + (still ? 1 : 0);
   };
 
   const underFire = (bot) =>
@@ -1959,6 +2035,14 @@ export function useBot(options = {}) {
           (prompt.burn[id] || 0) * 100 +
           positionScore(stand, id, bot, state.turtle),
       );
+    }
+    if (
+      title === "promptEscapeArtist" &&
+      houdiniOn(bot) &&
+      weightsOf(bot).houdiniRetreat !== false &&
+      houdiniBehind(bot)
+    ) {
+      return bestBy(options, (id) => nearestFoe(id, bot));
     }
     if (title === "promptEscapeArtist" && weightsOf(bot).fly !== false) {
       const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
@@ -3312,8 +3396,18 @@ export function useBot(options = {}) {
       case "promptHunger":
         return hand < 6 && (game.players[bot].deck || []).length > 1;
       case "promptSwap":
-      case "promptSmokeSwap":
-        return false;
+      case "promptSmokeSwap": {
+        const combat = game.combat;
+        if (!combat || combat.attacker === bot) return false;
+        if (combat.fighters?.[bot] !== "hero") return false;
+        const value = (seat) => {
+          const id = combat.cardIds?.[seat];
+          return id
+            ? (engine.liveValue(seat, id) ?? getCard(id)?.value ?? 0)
+            : 0;
+        };
+        return value(other(bot)) - value(bot) > 0;
+      }
       case "promptSleightReturn": {
         if (!houdiniOn(bot)) return false;
         const pick = sleightChoice(bot);
@@ -4380,7 +4474,11 @@ export function useBot(options = {}) {
       ) {
         available.attack = false;
         available.scheme = false;
-      } else if (available.attack && turnManeuvers > 0) {
+      } else if (
+        available.attack &&
+        turnManeuvers > 0 &&
+        !(weightsOf(bot).houdiniRetreat !== false && houdiniBehind(bot))
+      ) {
         available.maneuver = false;
       }
     }
@@ -4463,7 +4561,8 @@ export function useBot(options = {}) {
       !desperate &&
       !firstHero &&
       weightsOf(bot).guardReserve !== false &&
-      !houdiniOn(bot)
+      (!houdiniOn(bot) ||
+        (weightsOf(bot).houdiniRetreat !== false && houdiniBehind(bot)))
     ) {
       const attackers = hand.filter(fitAttack);
       const spare = attackers.some((card) => !fitDefense(card));
@@ -5061,6 +5160,7 @@ export function useBot(options = {}) {
             ? forced.value
             : answer(prompt, bot);
       }
+      if (repeats < 2) reply = houdiniFix(prompt, reply, bot);
       if (coaching && COACH_KEEP.includes(prompt.title)) {
         const empty =
           reply === null ||
