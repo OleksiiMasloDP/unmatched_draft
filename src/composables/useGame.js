@@ -5211,7 +5211,7 @@ function* runEffect(player, card, phase, combat) {
     if (!String(text).trim()) return;
     if (phase === (combat ? "after" : "scheme")) {
       beginAnnounce(player, card, phase);
-      log("logNoAuto", { card: card.name });
+      log("logNoAuto", { card: card.name, cardId: card.id });
       endAnnounce();
     }
     return;
@@ -7629,7 +7629,11 @@ function* attack(me, forced = null) {
     pl(foe).discard.some((id) => getCard(id).key === combat.cards[foe].key)
   ) {
     activeCard = hero(me).passive.name;
-    log("logSymbioticBond", { player: me, card: combat.cards[foe].name });
+    log("logSymbioticBond", {
+      player: me,
+      card: combat.cards[foe].name,
+      cardId: combat.cards[foe].id,
+    });
     heal(me, 2, "hero");
     activeCard = null;
   }

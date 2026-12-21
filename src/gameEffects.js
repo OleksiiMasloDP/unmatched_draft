@@ -382,11 +382,14 @@ function cancelOpponentCard(c) {
     c.g.holmesLocked(target, targetCard) ||
     cardEffects[targetCard.key]?.uncancelable
   ) {
-    c.g.log("logCantCancel", { card: targetCard.name });
+    c.g.log("logCantCancel", {
+      card: targetCard.name,
+      cardId: targetCard.id,
+    });
     return false;
   }
   c.combat.canceled[target] = true;
-  c.g.log("logCancel", { card: targetCard.name });
+  c.g.log("logCancel", { card: targetCard.name, cardId: targetCard.id });
   return true;
 }
 
@@ -5644,6 +5647,7 @@ export const cardEffects = {
       c.g.log("logMackerelGuess", {
         player: c.me,
         card: c.g.cardName(id || options[0]),
+        cardId: id || options[0],
       });
       const hits = c.g
         .handOf(c.foe)
@@ -8156,11 +8160,11 @@ export const cardEffects = {
       const effect = card && cardEffects[card.key];
       if (!effect?.after) return;
       if (effect.uncancelable) {
-        c.g.log("logCantCancel", { card: card.name });
+        c.g.log("logCantCancel", { card: card.name, cardId: card.id });
         return;
       }
       c.combat.noAfter = { ...(c.combat.noAfter || {}), [c.foe]: true };
-      c.g.log("logShortCircuit", { card: card.name });
+      c.g.log("logShortCircuit", { card: card.name, cardId: card.id });
     },
   },
 
