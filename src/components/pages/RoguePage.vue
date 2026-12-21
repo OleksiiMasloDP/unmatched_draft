@@ -493,14 +493,16 @@
         </template>
         <template
           v-else-if="
-            run.event.step === 'pickCard' || run.event.step === 'pickRemove'
+            ['pickCard', 'pickRemove', 'pickReplace'].includes(run.event.step)
           "
         >
           <p class="rogue-hint">
             {{
               run.event.step === "pickCard"
                 ? t("rogueEventPickCard")
-                : t("rogueEventPickRemove")
+                : run.event.step === "pickReplace"
+                  ? t("rogueEventPickReplacement")
+                  : t("rogueEventPickRemove")
             }}
           </p>
           <div class="rogue-cards">
@@ -745,7 +747,9 @@ const eventSigns = computed(() => {
 const eventCards = computed(() => cardsOf(run.event?.cards || []));
 const eventPickList = computed(() => {
   const stepName = run.event?.step;
-  if (stepName === "pickCard") return cardsOf(run.event.options);
+  if (stepName === "pickCard" || stepName === "pickReplace") {
+    return cardsOf(run.event.options);
+  }
   return myDeck.value;
 });
 const encounterTitle = computed(() =>
@@ -772,7 +776,6 @@ const nodeLabels = computed(() => ({
 
 function eventBlocked(choice) {
   if (run.gold < (choice.cost || 0)) return true;
-  if (choice.remove && run.deck.length <= constants.MIN_DECK) return true;
   return false;
 }
 
