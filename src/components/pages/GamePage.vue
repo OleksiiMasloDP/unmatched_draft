@@ -2050,23 +2050,34 @@
                 </div>
               </template>
 
-              <div
-                v-else-if="blockingPrompt.kind === 'confirm'"
-                class="game-modal-actions"
-              >
-                <button
-                  class="btn btn-success btn-sm action-btn"
-                  @click="answerPrompt(true)"
+              <template v-else-if="blockingPrompt.kind === 'confirm'">
+                <div
+                  v-if="blockingPrompt.cardIds?.length"
+                  class="row g-2 justify-content-center mb-2"
                 >
-                  {{ t("gameYes") }}
-                </button>
-                <button
-                  class="btn btn-danger btn-sm action-btn"
-                  @click="answerPrompt(false)"
-                >
-                  {{ t("gameNo") }}
-                </button>
-              </div>
+                  <div
+                    v-for="id in blockingPrompt.cardIds"
+                    :key="id"
+                    class="col-6 col-md-3"
+                  >
+                    <PackCard :card="getCard(id)" />
+                  </div>
+                </div>
+                <div class="game-modal-actions">
+                  <button
+                    class="btn btn-success btn-sm action-btn"
+                    @click="answerPrompt(true)"
+                  >
+                    {{ t("gameYes") }}
+                  </button>
+                  <button
+                    class="btn btn-danger btn-sm action-btn"
+                    @click="answerPrompt(false)"
+                  >
+                    {{ t("gameNo") }}
+                  </button>
+                </div>
+              </template>
 
               <div
                 v-else-if="blockingPrompt.kind === 'choice'"
