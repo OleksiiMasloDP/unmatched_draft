@@ -7868,6 +7868,7 @@ export const cardEffects = {
       const id = hand.includes(pick) ? pick : hand[0];
       const prompt = c.g.askConfirm(c.foe, "promptPainfulDiscard");
       prompt.params = { card: c.g.cardName(id) };
+      prompt.cardIds = [id];
       if (yield prompt) {
         c.g.discardChosen(c.foe, id);
         return;
@@ -8597,6 +8598,7 @@ export const cardEffects = {
       const boost = (yield* c.g.rollBoost(c.foe, id, "min")) || 0;
       const prompt = c.g.askConfirm(c.foe, "promptStolenDiscard");
       prompt.params = { n: boost, card: c.g.cardName(id) };
+      prompt.cardIds = [id];
       if (yield prompt) {
         c.g.discardChosen(c.foe, id);
         return;

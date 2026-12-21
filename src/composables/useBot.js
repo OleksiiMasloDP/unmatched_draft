@@ -3173,8 +3173,25 @@ export function useBot(options = {}) {
         return hand >= 2;
       case "promptStealDiscard":
         return hand >= 4;
-      case "promptDoubleIdentity":
-        return false;
+      case "promptDoubleIdentity": {
+        const combat = game.combat;
+        if (!combat) return false;
+        const foe = other(bot);
+        const total = (seat) => {
+          const id = combat.cardIds?.[seat];
+          return id
+            ? (engine.liveValue(seat, id) ?? getCard(id)?.value ?? 0)
+            : 0;
+        };
+        const hit = total(foe) - total(bot);
+        if (hit <= 0) return false;
+        const team = fightersOf(bot);
+        const mine = team.find((item) => item.id === combat.fighters?.[bot]);
+        const swap = team.find((item) => item !== mine && item.hp > 0);
+        if (!mine || !swap) return false;
+        if (hit >= mine.hp) return !swap.isHero || hit < swap.hp;
+        return mine.isHero && !swap.isHero && hit < swap.hp && hit >= 2;
+      }
       case "promptBoxMore":
       case "promptBoxHope": {
         const shown = prompt.box?.revealed?.length || 0;
