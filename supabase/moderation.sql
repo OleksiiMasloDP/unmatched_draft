@@ -90,11 +90,29 @@ begin
   return jsonb_build_object(
     'uid', uid,
     'moderator', exists (select 1 from public.moderators where user_id = uid),
+    'claimable', not exists (select 1 from public.moderators),
     'bans', coalesce((
       select jsonb_agg(jsonb_build_object('kind', kind, 'reason', reason, 'until', until) order by created_at)
       from public.active_bans(uid)
     ), '[]'::jsonb)
   );
+end;
+$$;
+
+create or replace function public.claim_moderator()
+returns boolean
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'auth-required';
+  end if;
+  lock table public.moderators in exclusive mode;
+  if exists (select 1 from public.moderators) then
+    raise exception 'already-claimed';
+  end if;
+  insert into public.moderators (user_id) values (auth.uid());
+  return true;
 end;
 $$;
 
@@ -459,6 +477,7 @@ revoke all on function public.mod_player_json(uuid) from public, anon, authentic
 
 grant execute on function public.is_moderator() to authenticated;
 grant execute on function public.my_moderation() to authenticated;
+grant execute on function public.claim_moderator() to authenticated;
 grant execute on function public.report_player(uuid, text, text, text, jsonb) to authenticated;
 grant execute on function public.mod_reports(text) to authenticated;
 grant execute on function public.mod_bans() to authenticated;
@@ -469,7 +488,3 @@ grant execute on function public.mod_unban(bigint) to authenticated;
 grant execute on function public.mod_images(uuid, text) to authenticated;
 grant execute on function public.mod_close_reports(uuid, text) to authenticated;
 grant execute on function public.mod_settings(boolean) to authenticated;
-
-insert into public.moderators (user_id)
-select id from auth.users where lower(email) = lower('YOUR_EMAIL@example.com')
-on conflict do nothing;

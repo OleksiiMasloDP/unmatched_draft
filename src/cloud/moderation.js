@@ -5,6 +5,7 @@ import { user } from "./useAuth.js";
 export const moderation = reactive({
   loaded: false,
   moderator: false,
+  claimable: false,
   bans: [],
 });
 
@@ -45,6 +46,7 @@ export async function loadModeration() {
   try {
     const data = await rpc("my_moderation");
     moderation.moderator = Boolean(data?.moderator);
+    moderation.claimable = Boolean(data?.claimable);
     moderation.bans = Array.isArray(data?.bans) ? data.bans : [];
   } catch {
     moderation.moderator = false;
@@ -124,6 +126,11 @@ export const sendReport = ({ reason, details }) =>
     p_details: details || "",
     p_context: reportDialog.context || {},
   });
+
+export async function claimModerator() {
+  await rpc("claim_moderator");
+  await loadModeration();
+}
 
 export const modApi = {
   reports: (status = "open") => rpc("mod_reports", { p_status: status }),

@@ -3,6 +3,16 @@
     <h1>{{ L.title }}</h1>
     <p v-if="!user" class="md-note">{{ L.signIn }}</p>
     <p v-else-if="!moderation.loaded" class="md-note">…</p>
+    <div
+      v-else-if="!moderation.moderator && moderation.claimable"
+      class="md-note"
+    >
+      <p>{{ L.claimHint }}</p>
+      <button type="button" class="md-claim" @click="claim">
+        {{ L.claim }}
+      </button>
+      <p v-if="error" class="md-error">{{ error }}</p>
+    </div>
     <p v-else-if="!moderation.moderator" class="md-note">{{ L.noAccess }}</p>
     <template v-else>
       <nav class="md-tabs">
@@ -180,7 +190,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from "vue";
 import { user } from "../../cloud/useAuth.js";
-import { moderation, modApi } from "../../cloud/moderation.js";
+import { claimModerator, moderation, modApi } from "../../cloud/moderation.js";
 import { useDraftState } from "../../composables/useDraftState";
 
 const { lang } = useDraftState();
@@ -206,6 +216,9 @@ const L = computed(() =>
         title: "Модерація",
         signIn: "Увійдіть в акаунт модератора.",
         noAccess: "У вас немає прав модератора.",
+        claimHint:
+          "Модератора ще немає. Перший, хто натисне кнопку, стане модератором.",
+        claim: "Стати модератором",
         tabs: {
           reports: "Скарги",
           hidden: "Сховані картинки",
@@ -245,6 +258,9 @@ const L = computed(() =>
         title: "Moderation",
         signIn: "Sign in with a moderator account.",
         noAccess: "You have no moderator rights.",
+        claimHint:
+          "There is no moderator yet. The first person to press the button becomes the moderator.",
+        claim: "Become the moderator",
         tabs: {
           reports: "Reports",
           hidden: "Hidden pictures",
@@ -353,6 +369,15 @@ const ban = (player) => {
   act(() => modApi.ban(player.id, kind, days, reason));
 };
 
+const claim = async () => {
+  error.value = "";
+  try {
+    await claimModerator();
+  } catch (failure) {
+    error.value = `${L.value.failed}: ${failure.message}`;
+  }
+};
+
 const toggleRequire = (value) =>
   act(async () => {
     settings.value = await modApi.settings(value);
@@ -372,6 +397,16 @@ watch(() => moderation.moderator, load, { immediate: true });
 .md-note {
   padding: 24px 0;
   color: var(--text-dim, #94a3b8);
+}
+.md-claim {
+  min-height: 42px;
+  padding: 0 18px;
+  font-weight: 700;
+  color: #fff;
+  background: #2563eb;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
 }
 .md-error {
   color: #fca5a5;
