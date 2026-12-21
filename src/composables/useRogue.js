@@ -267,10 +267,12 @@ function ownedKeys() {
 function freshPool(extra = new Set()) {
   const owned = new Set(run.deck.map(baseId));
   const seen = new Set();
+  const hasKid = Boolean(getHero(run.heroId)?.sidekick);
   return allCards.filter((card) => {
     if (owned.has(card.id) || extra.has(card.id) || seen.has(card.id)) {
       return false;
     }
+    if (!hasKid && card.kind === "sidekick") return false;
     seen.add(card.id);
     return true;
   });
