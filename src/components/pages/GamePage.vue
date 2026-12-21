@@ -2344,8 +2344,19 @@
               <div class="vs-step-text">
                 <b>{{ item.card?.name }}</b>
                 <span class="vs-step-owner"> · {{ item.label }}</span>
-                <div v-for="(line, index) in item.lines" :key="index">
-                  {{ line }}
+                <div
+                  v-for="(line, index) in item.lines"
+                  :key="index"
+                  class="vs-step-line"
+                >
+                  <img
+                    v-if="line.card?.image"
+                    class="vs-line-thumb"
+                    :src="line.card.image"
+                    :alt="line.card.name"
+                    @click="logCardView = line.card"
+                  />
+                  <span>{{ line.text }}</span>
                 </div>
               </div>
             </div>
@@ -2407,8 +2418,19 @@
                   <div class="vs-step-text">
                     <b>{{ item.card?.name }}</b>
                     <span class="vs-step-owner"> · {{ item.label }}</span>
-                    <div v-for="(line, index) in item.lines" :key="index">
-                      {{ line }}
+                    <div
+                      v-for="(line, index) in item.lines"
+                      :key="index"
+                      class="vs-step-line"
+                    >
+                      <img
+                        v-if="line.card?.image"
+                        class="vs-line-thumb"
+                        :src="line.card.image"
+                        :alt="line.card.name"
+                        @click="logCardView = line.card"
+                      />
+                      <span>{{ line.text }}</span>
                     </div>
                   </div>
                 </div>
@@ -5536,8 +5558,11 @@ const combatStepsAll = computed(() => {
         label: playerLabel(item.player),
         card: getCard(item.cardId),
         lines: [
-          ...(item.picks || []).map(pickText),
-          ...(item.lines || []).map(formatLog),
+          ...(item.picks || []).map((text) => ({ text, card: null })),
+          ...(item.lines || []).map((line) => ({
+            text: formatLog(line),
+            card: line.params?.cardId ? getCard(line.params.cardId) : null,
+          })),
         ],
       })),
   }));
@@ -10097,6 +10122,19 @@ function onResultAction() {
 .vs-step-item.is-p2 {
   border-left-color: #e0485a;
 }
+.vs-step-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vs-line-thumb {
+  width: 34px;
+  border-radius: 4px;
+  cursor: zoom-in;
+  flex-shrink: 0;
+}
+
 .vs-step-thumb {
   width: 40px;
   border-radius: 4px;

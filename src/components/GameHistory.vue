@@ -176,17 +176,8 @@ const lineClass = (entry) => ({
   "is-move": entry.key === "logMove",
 });
 
-const DISCARDS = new Set([
-  "logDiscard",
-  "logGlamourDiscard",
-  "logMistsDiscard",
-  "logMillCard",
-  "logOngoingEnd",
-  "logToSpent",
-]);
-
 function addLine(lines, entry) {
-  const card = DISCARDS.has(entry.key) ? cardOf(entry) : null;
+  const card = t(entry.key).includes("{card}") ? cardOf(entry) : null;
   if (!card) {
     lines.push(entry);
     return;
