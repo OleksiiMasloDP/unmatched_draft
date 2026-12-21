@@ -1111,7 +1111,6 @@ export function useRogue() {
     if (run.phase !== "event" || run.event.step !== "choose") return;
     const choice = eventData()?.choices[index];
     if (!choice || run.gold < (choice.cost || 0)) return;
-    if (choice.remove && run.deck.length <= MIN_DECK) return;
     const before = run.gold;
     run.gold -= choice.cost || 0;
     run.event.gold -= before - run.gold;
@@ -1145,10 +1144,34 @@ export function useRogue() {
     save();
   }
 
+  function replaceOptions(oldId) {
+    const keys = ownedKeys();
+    const fresh = uniqueByKey(freshPool()).filter(
+      (card) => !keys.has(card.key) && card.id !== oldId,
+    );
+    const pool = eventPool(fresh, run.event.hero ? "ally" : "any");
+    return pickMany(pool.length ? pool : fresh, 3).map((card) => card.id);
+  }
+
+  function finishReplace(newId) {
+    const choice = eventData()?.choices[run.event.choice];
+    const oldId = run.event.replace;
+    const index = run.deck.indexOf(oldId);
+    if (index >= 0) {
+      if (newId) run.deck.splice(index, 1, newId);
+      else removeCard(oldId);
+    }
+    run.event.removed = oldId;
+    run.event.cards = newId ? [newId] : [];
+    const before = run.gold;
+    run.gold += bonusGold(choice?.gold || 0);
+    run.event.gold += run.gold - before;
+    run.event.result = choice?.text || { en: "Done.", ua: "Готово." };
+  }
+
   function eventPick(cardId) {
     if (run.phase !== "event") return;
     const step = run.event.step;
-    const choice = eventData()?.choices[run.event.choice];
     if (step === "pickCard" && run.event.options.includes(cardId)) {
       run.deck.push(cardId);
       run.event.cards = [cardId];
@@ -1157,12 +1180,17 @@ export function useRogue() {
         ua: "Ти береш карту.",
       };
     } else if (step === "pickRemove") {
-      removeCard(cardId);
-      run.event.removed = cardId;
-      const before = run.gold;
-      run.gold += bonusGold(choice?.gold || 0);
-      run.event.gold += run.gold - before;
-      run.event.result = choice?.text || { en: "Done.", ua: "Готово." };
+      if (!run.deck.includes(cardId)) return;
+      run.event.replace = cardId;
+      run.event.options = replaceOptions(cardId);
+      if (run.event.options.length) {
+        run.event.step = "pickReplace";
+        save();
+        return;
+      }
+      finishReplace(null);
+    } else if (step === "pickReplace" && run.event.options.includes(cardId)) {
+      finishReplace(cardId);
     } else {
       return;
     }
