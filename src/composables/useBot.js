@@ -1618,17 +1618,48 @@ export function useBot(options = {}) {
     );
   };
 
-  const chooseMulligan = (bot) => {
+  const mulliganPlan = (bot) => {
     const hand = handOf(bot);
-    if (hand.some((card) => (profile.keepInHand || []).includes(card.key))) {
-      return engine.chooseMulligan(false, bot);
-    }
+    const kept = hand.find((card) =>
+      (profile.keepInHand || []).includes(card.key),
+    );
+    if (kept) return { redraw: false, reason: "keepCard", card: kept.id };
     const good = hand.filter(fitAttack).length;
     const power = hand.reduce((sum, card) => sum + cardPower(card), 0);
-    engine.chooseMulligan(
-      good < 2 || power / Math.max(hand.length, 1) < 2.2,
-      bot,
-    );
+    const average = power / Math.max(hand.length, 1);
+    if (good < 2) return { redraw: true, reason: "fewAttacks", good };
+    if (average < 2.2) return { redraw: true, reason: "weakHand" };
+    return { redraw: false, reason: "fineHand", good };
+  };
+
+  const chooseMulligan = (bot) => {
+    const plan = mulliganPlan(bot);
+    const key = `mulligan:${bot}:${game.players[bot].hand.join(",")}`;
+    if (botCoach.on && !dry && !inSim) {
+      if (botCoach.reply?.key === key) {
+        const { value } = botCoach.reply;
+        botCoach.reply = null;
+        return engine.chooseMulligan(Boolean(value), bot);
+      }
+      if (botCoach.ask) return;
+      botCoach.ask = {
+        key,
+        kind: "mulligan",
+        title: "promptMulligan",
+        options: [false, true],
+        labels: {},
+        bot: plan.redraw,
+        reason: plan.reason,
+        reasonCard: plan.card || null,
+        seat: bot,
+        hand: [...game.players[bot].hand],
+        turn: 0,
+        actions: 0,
+        snapshot: engine.stateView?.() || null,
+      };
+      return;
+    }
+    engine.chooseMulligan(plan.redraw, bot);
   };
 
   const startScore = (id, bot) => {

@@ -3063,6 +3063,9 @@
             </div>
           </template>
 
+          <template v-else-if="coach && botCoach.ask?.kind === 'mulligan'">
+            <CoachPanel />
+          </template>
           <template v-else-if="mulliganTurn">
             <h3 class="game-modal-title">
               {{ t("mulliganTitle") }} · {{ playerTag(mulliganTurn) }}
@@ -5114,7 +5117,9 @@ watch(
   },
 );
 const coachInModal = computed(() => coachOpen.value && hubShown.value);
-const coachDocked = computed(() => coachOpen.value && !hubShown.value);
+const coachDocked = computed(
+  () => coachOpen.value && !hubShown.value && game.phase !== "mulligan",
+);
 function hideModal() {
   if (coachOpen.value) coachHidden.value = true;
   if (hubShown.value) hubHidden.value = true;
