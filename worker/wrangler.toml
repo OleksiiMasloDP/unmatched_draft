@@ -17,3 +17,7 @@ new_sqlite_classes = ["Room"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Lobby"]
+
+[vars]
+SUPABASE_URL = "https://fmtsigngcrjavvrxkycb.supabase.co"
+SUPABASE_KEY = "sb_publishable_yPF670phAaRYApQ9ctCupw_1rmNLPCd"

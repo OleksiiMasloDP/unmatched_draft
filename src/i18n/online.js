@@ -26,6 +26,7 @@ export const onlineText = {
     onlineError: "Connection failed: {error}",
     onlineErrorNotFound: "Room not found",
     onlineErrorFull: "Room is already full",
+    onlineErrorBanned: "Online play is blocked for your account by a moderator",
     onlineErrorConfig: "Online server is not configured",
     onlineErrorServer:
       "Connection server is not responding. Try again later or check that your network allows WebSockets",
@@ -49,6 +50,8 @@ export const onlineText = {
     chatOpponent: "Opponent",
     chatPlaceholder: "Message…",
     chatSend: "Send",
+    chatReport: "Report",
+    chatMuted: "A moderator has blocked chat for you.",
   },
   ua: {
     modeLocalTitle: "Один екран",
@@ -79,6 +82,7 @@ export const onlineText = {
     onlineError: "Помилка з'єднання: {error}",
     onlineErrorNotFound: "Кімнату не знайдено",
     onlineErrorFull: "Кімната вже заповнена",
+    onlineErrorBanned: "Модератор заблокував вам гру онлайн",
     onlineErrorConfig: "Онлайн-сервер не налаштований",
     onlineErrorServer:
       "Сервер з'єднання не відповідає. Спробуйте пізніше або перевірте, чи мережа дозволяє WebSocket",
@@ -102,5 +106,7 @@ export const onlineText = {
     chatOpponent: "Суперник",
     chatPlaceholder: "Повідомлення…",
     chatSend: "Надіслати",
+    chatReport: "Поскаржитися",
+    chatMuted: "Модератор заблокував вам чат.",
   },
 };

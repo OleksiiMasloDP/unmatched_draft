@@ -3,6 +3,15 @@
     <div v-if="open" class="game-chat-panel">
       <div class="game-chat-head">
         <b>{{ t("chatTitle") }}</b>
+        <button
+          v-if="reportable"
+          type="button"
+          class="game-chat-report"
+          :title="t('chatReport')"
+          @click="report"
+        >
+          {{ t("chatReport") }}
+        </button>
         <button type="button" class="game-chat-close" @click="toggle">×</button>
       </div>
       <div ref="listEl" class="game-chat-list">
@@ -21,7 +30,8 @@
           <span class="game-chat-text">{{ message.text }}</span>
         </div>
       </div>
-      <form class="game-chat-form" @submit.prevent="submit">
+      <p v-if="muted" class="game-chat-muted">{{ t("chatMuted") }}</p>
+      <form v-else class="game-chat-form" @submit.prevent="submit">
         <input
           v-model="draft"
           class="form-control form-control-sm"
@@ -47,10 +57,26 @@ import { computed, nextTick, ref, watch } from "vue";
 import { useChat } from "../composables/useChat";
 import { useDraftState } from "../composables/useDraftState";
 import { useOnline } from "../composables/useOnline";
+import { canReport, openReport } from "../cloud/moderation.js";
 
 const { t } = useDraftState();
 const { net } = useOnline();
-const { messages, unread, open, toggle, sendMessage, maxLength } = useChat();
+const { messages, unread, open, toggle, sendMessage, maxLength, muted } =
+  useChat();
+const reportable = computed(() => canReport(net.foe?.id));
+
+function report() {
+  openReport({
+    target: net.foe?.id,
+    nick: net.foe?.nick || "",
+    place: "chat",
+    context: {
+      chat: messages
+        .slice(-40)
+        .map((message) => ({ own: message.own, text: message.text })),
+    },
+  });
+}
 const draft = ref("");
 const listEl = ref(null);
 const foeName = computed(() => net.foe?.nick || t("chatOpponent"));
@@ -70,6 +96,25 @@ watch(open, (value) => value && scrollDown());
 </script>
 
 <style scoped>
+.game-chat-report {
+  margin-left: auto;
+  margin-right: 6px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: #fca5a5;
+  background: transparent;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.game-chat-muted {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  color: #fca5a5;
+}
+
 .game-chat {
   position: fixed;
   right: 16px;

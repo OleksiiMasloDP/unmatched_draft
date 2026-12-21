@@ -40,8 +40,13 @@ const fromRow = (row) => ({
   stats: { ...summary(matchStats), ...row.stats },
   heroes: row.heroes || {},
   rating: serverRanked ? null : row.stats?.rating || null,
-  card: row.card || null,
+  card: visibleCard(row.card),
 });
+
+const visibleCard = (card) =>
+  card && card.imagesHidden
+    ? { ...card, avatarImg: "", bannerImg: "", cardImg: "" }
+    : card || null;
 
 const pct = (stats) =>
   stats.games >= 10 ? Math.round((stats.wins / stats.games) * 100) : 0;

@@ -6,6 +6,7 @@ import { profile } from "../profile/profileStore.js";
 import { matchStats } from "../profile/matchStats.js";
 import { DAILY_PAIR_LIMIT, rankedTodayWith } from "../profile/rating.js";
 import { rankedToday, serverRanked } from "../profile/rankedServer.js";
+import { accessToken } from "../cloud/moderation.js";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const JOIN_TIMEOUT = 15000;
 
@@ -214,6 +215,7 @@ function broadcastTransport(role, code, handlers) {
 async function relayTransport(role, code, handlers) {
   if (!RELAY_URL) throw new Error("relay-not-configured");
   const base = RELAY_URL.replace(/\/+$/, "");
+  const token = await accessToken();
   const socket = new WebSocket(`${base}/room/${code}?role=${role}`);
   let pingTimer = null;
   let closed = false;
@@ -224,6 +226,7 @@ async function relayTransport(role, code, handlers) {
   }, JOIN_TIMEOUT);
 
   socket.onopen = () => {
+    if (token) socket.send(JSON.stringify({ t: "auth", token }));
     pingTimer = setInterval(() => {
       if (socket.readyState === 1) socket.send('{"t":"ping"}');
     }, 20000);

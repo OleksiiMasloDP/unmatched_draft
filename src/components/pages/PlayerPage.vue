@@ -38,6 +38,16 @@
           <router-link v-if="isMe" :to="{ name: 'profile' }" class="pp-edit">
             {{ L.tabs.customize }}
           </router-link>
+          <button
+            v-else-if="canReport(row.id)"
+            type="button"
+            class="pp-edit pp-report"
+            @click="
+              openReport({ target: row.id, nick: row.nick, place: 'profile' })
+            "
+          >
+            {{ L.reportPlayer }}
+          </button>
         </section>
 
         <div class="pp-grid">
@@ -122,6 +132,7 @@ import { empty } from "../../profile/matchStats";
 import { knownPlayer } from "../../lobby/presence";
 import { blankRow } from "../../profile/leaderboard";
 import { mainTotals } from "../../profile/publicProfile";
+import { canReport, openReport } from "../../cloud/moderation.js";
 
 const { lang } = useDraftState();
 const route = useRoute();
@@ -217,6 +228,12 @@ const goBack = () => {
   color: inherit;
   font-weight: 700;
   text-decoration: none;
+}
+
+.pp-report {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.45);
+  cursor: pointer;
 }
 
 .pp-note {
