@@ -1,6 +1,52 @@
+const VERIFY_MS = 300000;
+const verified = new Map();
+
+const whoIs = async (env, token) => {
+  if (!env || !env.SUPABASE_URL || !env.SUPABASE_KEY || !token) return null;
+  const hit = verified.get(token);
+  if (hit && Date.now() - hit.at < VERIFY_MS) return hit.value;
+  let value = null;
+  try {
+    const response = await fetch(
+      `${env.SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/my_moderation`,
+      {
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_KEY,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      },
+    );
+    if (response.ok) {
+      const data = await response.json();
+      value =
+        data && data.uid ? { uid: data.uid, bans: data.bans || [] } : null;
+    } else if (response.status >= 500) {
+      value = { uid: null, bans: [], unknown: true };
+    }
+  } catch {
+    value = { uid: null, bans: [], unknown: true };
+  }
+  if (verified.size > 5000) verified.clear();
+  verified.set(token, { at: Date.now(), value });
+  return value;
+};
+
+const banFor = (bans, kind) =>
+  (bans || []).find(
+    (ban) =>
+      (ban.kind === "full" || ban.kind === kind) &&
+      (!ban.until || Date.parse(ban.until) > Date.now()),
+  ) || null;
+
+const checking = (env) => Boolean(env && env.SUPABASE_URL && env.SUPABASE_KEY);
+
 export class Room {
-  constructor(state) {
+  constructor(state, env) {
     this.state = state;
+    this.env = env;
   }
 
   sockets(role) {
@@ -57,9 +103,40 @@ export class Room {
       socket.send(JSON.stringify({ t: "pong" }));
       return;
     }
+    if (parsed.t === "auth") {
+      this.auth(socket, String(parsed.token || "").slice(0, 4096));
+      return;
+    }
     if (parsed.t !== "msg") return;
+    const who = socket.deserializeAttachment();
+    if (parsed.d && parsed.d.t === "chat" && who) {
+      const ban = banFor(who.bans, "chat");
+      if (ban) {
+        socket.send(
+          JSON.stringify({
+            t: "msg",
+            d: { t: "chat-muted", p: { until: ban.until || null } },
+          }),
+        );
+        return;
+      }
+    }
     const target = tag === "host" ? "guest" : "host";
     for (const other of this.sockets(target)) other.send(message);
+  }
+
+  async auth(socket, token) {
+    const who = await whoIs(this.env, token);
+    if (!who) return;
+    socket.serializeAttachment({ uid: who.uid, bans: who.bans });
+    const ban = banFor(who.bans, "play");
+    if (ban && ban.kind === "full") {
+      socket.send(
+        JSON.stringify({ t: "error", e: "banned", until: ban.until || null }),
+      );
+      socket.close(1000, "banned");
+      this.release(socket);
+    }
   }
 
   webSocketClose(socket) {
@@ -256,6 +333,7 @@ export class Lobby {
   roster() {
     const byId = new Map();
     for (const { info } of this.live()) {
+      if (info.banned) continue;
       const known = byId.get(info.id);
       if (!known) {
         byId.set(info.id, {
@@ -278,7 +356,7 @@ export class Lobby {
 
   tables() {
     return this.live()
-      .filter(({ info }) => info.table)
+      .filter(({ info }) => info.table && !info.banned)
       .map(({ info }) => ({
         id: info.table.id,
         name: info.table.name,
@@ -483,13 +561,34 @@ export class Lobby {
     const info = socket.deserializeAttachment();
 
     if (data.t === "hello") {
-      const id = text(data.id, 64);
+      let id = text(data.id, 64);
       if (!id) return;
+      let account = Boolean(data.account);
+      let banned = null;
+      let trusted = !checking(this.env);
+      const token = text(data.token, 4096);
+      if (!token && this.env.STRICT_AUTH !== "1") trusted = true;
+      if (checking(this.env) && token) {
+        const who = await whoIs(this.env, token);
+        if (who && who.uid) {
+          id = `u-${who.uid}`;
+          account = true;
+          trusted = true;
+          const ban = banFor(who.bans, "play");
+          banned = ban && ban.kind === "full" ? ban : null;
+        } else if (who && who.unknown) {
+          trusted = true;
+        } else {
+          account = false;
+        }
+      }
       const next = {
         id,
         nick: text(data.nick, 40) || "Player",
         avatar: text(data.avatar, 40),
-        account: Boolean(data.account),
+        account,
+        trusted,
+        banned: banned ? { until: banned.until || null } : null,
         status: ["idle", "hosting", "playing"].includes(data.status)
           ? data.status
           : "idle",
@@ -502,12 +601,32 @@ export class Lobby {
       socket.serializeAttachment(next);
       this.touch(socket, next);
       socket.serializeAttachment(next);
+      if (next.banned)
+        socket.send(JSON.stringify({ t: "banned", ...next.banned }));
       this.broadcast();
       await this.watchStale();
       return;
     }
 
     if (!info) return;
+    if (
+      ["challenge", "answer", "table", "join-table"].includes(data.t) &&
+      (info.banned || !info.trusted)
+    ) {
+      socket.send(
+        JSON.stringify(
+          info.banned
+            ? { t: "banned", ...info.banned }
+            : { t: "auth-required" },
+        ),
+      );
+      if (data.t === "challenge") {
+        socket.send(
+          JSON.stringify({ t: "challenge-fail", to: text(data.to, 64) }),
+        );
+      }
+      return;
+    }
     info.at = Date.now();
     if (data.t !== "time") this.touch(socket, info);
     socket.serializeAttachment(info);

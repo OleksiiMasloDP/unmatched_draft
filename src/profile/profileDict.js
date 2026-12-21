@@ -61,6 +61,12 @@ export const profileDict = {
     orStyle: "Or pick a style",
     resetImg: "Reset",
     uploadFail: "Could not read this image.",
+    uploadBlocked:
+      "This image did not pass the check: adult or violent content is not allowed.",
+    uploadBanned:
+      "You cannot upload pictures right now: a moderator restricted it.",
+    uploadChecking: "Checking the picture…",
+    reportPlayer: "Report",
     styleTabs: {
       card: "Mini profile",
       avatar: "Avatar",
@@ -422,6 +428,12 @@ export const profileDict = {
     orStyle: "Або оберіть стиль",
     resetImg: "Скинути",
     uploadFail: "Не вдалося прочитати це зображення.",
+    uploadBlocked:
+      "Зображення не пройшло перевірку: вміст 18+ і насильство заборонені.",
+    uploadBanned:
+      "Зараз не можна завантажувати картинки: модератор обмежив це.",
+    uploadChecking: "Перевіряємо картинку…",
+    reportPlayer: "Поскаржитися",
     styleTabs: {
       card: "Мініпрофіль",
       avatar: "Аватар",

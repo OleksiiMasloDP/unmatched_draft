@@ -140,6 +140,7 @@ const errorText = computed(() => {
   if (net.error === "relay-not-configured") return t("onlineErrorConfig");
   if (net.error === "server-timeout") return t("onlineErrorServer");
   if (net.error === "room-full") return t("onlineErrorFull");
+  if (net.error === "banned") return t("onlineErrorBanned");
   return net.error;
 });
 

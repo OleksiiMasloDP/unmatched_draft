@@ -1,4 +1,5 @@
 import { computed, reactive, watch } from "vue";
+import { accessToken } from "../cloud/moderation.js";
 import { RELAY_URL } from "../relayConfig.js";
 import { useOnline } from "../composables/useOnline";
 import { authReady, needAccount, user } from "../cloud/useAuth";
@@ -95,7 +96,8 @@ const send = (payload) => {
   if (socket && socket.readyState === 1) socket.send(JSON.stringify(payload));
 };
 
-const hello = () =>
+const hello = async () => {
+  const token = await accessToken();
   send({
     t: "hello",
     id: myId.value,
@@ -104,7 +106,9 @@ const hello = () =>
     account: Boolean(user.value),
     status: myStatus.value,
     kind: myKind(),
+    token,
   });
+};
 
 const sendPage = () => {
   const name = router && String(router.currentRoute.value.name || "");
@@ -232,6 +236,10 @@ const handle = (data) => {
         ? { ok: true, code: data.code }
         : { ok: false, reason: data.reason || "closed" },
     );
+  } else if (data.t === "banned") {
+    flash("banned");
+  } else if (data.t === "auth-required") {
+    flash("authRequired");
   } else if (data.t === "hidden") {
     presence.statsHidden = Boolean(data.on);
   } else if (data.t === "challenge-fail") {

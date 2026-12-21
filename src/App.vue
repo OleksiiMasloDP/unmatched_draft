@@ -4,6 +4,7 @@
   </div>
   <div v-else class="app-wrapper">
     <Header :lang="lang" :t="t" @update:lang="lang = $event" />
+    <BanNotice />
 
     <main class="content">
       <router-view v-slot="{ Component }">
@@ -14,6 +15,7 @@
     <ScrollToTop />
     <AuthModal />
     <BugReportModal />
+    <ReportDialog />
     <ChallengeLayer />
     <AchievementAlert />
   </div>
@@ -29,6 +31,10 @@ import Header from "./components/Header.vue";
 import ScrollToTop from "./components/ScrollToTop.vue";
 import AuthModal from "./components/AuthModal.vue";
 import BugReportModal from "./components/BugReportModal.vue";
+import BanNotice from "./components/BanNotice.vue";
+const ReportDialog = defineAsyncComponent(
+  () => import("./components/ReportDialog.vue"),
+);
 const AchievementAlert = defineAsyncComponent(
   () => import("./components/AchievementAlert.vue"),
 );

@@ -374,6 +374,9 @@
                         {{ L.resetImg }}
                       </button>
                     </div>
+                    <p v-if="uploading" class="pf-note">
+                      {{ L.uploadChecking }}
+                    </p>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
                     <label class="pf-label">{{ L.orHero }}</label>
                     <div class="pf-picker">
@@ -432,6 +435,9 @@
                         {{ L.resetImg }}
                       </button>
                     </div>
+                    <p v-if="uploading" class="pf-note">
+                      {{ L.uploadChecking }}
+                    </p>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
                     <label class="pf-label">{{ L.orHero }}</label>
                     <div class="pf-picker">
@@ -487,6 +493,9 @@
                         {{ L.resetImg }}
                       </button>
                     </div>
+                    <p v-if="uploading" class="pf-note">
+                      {{ L.uploadChecking }}
+                    </p>
                     <p v-if="uploadError" class="pf-note">{{ uploadError }}</p>
                     <label class="pf-label">{{ L.orStyle }}</label>
                     <div class="pf-picker pf-picker-wide">
@@ -625,6 +634,7 @@ import {
 } from "../../profile/achievements";
 import { loadBoard, seasonBoard } from "../../profile/leaderboard";
 import { profileDict } from "../../profile/profileDict";
+import { banOf, checkImage } from "../../cloud/moderation.js";
 
 const { lang } = useDraftState();
 const router = useRouter();
@@ -749,16 +759,31 @@ const cardBadges = computed(() =>
 );
 
 const uploadError = ref("");
+const uploading = ref(false);
 const upload = async (event, size, key) => {
   const file = event.target.files && event.target.files[0];
   event.target.value = "";
   if (!file) return;
   uploadError.value = "";
+  if (banOf("images")) {
+    uploadError.value = L.value.uploadBanned;
+    return;
+  }
+  let image = "";
   try {
-    profile[key] = await readImage(file, size);
+    image = await readImage(file, size);
   } catch {
     uploadError.value = L.value.uploadFail;
+    return;
   }
+  uploading.value = true;
+  const verdict = await checkImage(image);
+  uploading.value = false;
+  if (verdict === "blocked") {
+    uploadError.value = L.value.uploadBlocked;
+    return;
+  }
+  profile[key] = image;
 };
 const uploadAvatar = (event) =>
   upload(event, { width: 256, height: 256 }, "avatarImg");
