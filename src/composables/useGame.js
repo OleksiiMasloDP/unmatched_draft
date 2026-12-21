@@ -3174,6 +3174,34 @@ function notePaths(player, from, to, through) {
   pl(player).paths = list.length;
 }
 
+function trailBetween(player, from, to, through) {
+  if (!from || !to || from === to) return [];
+  const foes = occupiedBy(other(player));
+  const blocked = through || dannyThrough(player) ? [] : foes;
+  const busy = occupied();
+  const seeds = seedsFrom(player, from);
+  const best = new Map(seeds.map((id) => [id, { hits: 0, route: [id] }]));
+  let layer = [...seeds];
+  while (layer.length && !best.has(to)) {
+    const next = new Map();
+    for (const node of layer) {
+      const { hits, route } = best.get(node);
+      for (const id of stepsFor(player, node)) {
+        if (best.has(id) || blocked.includes(id)) continue;
+        if (id !== to && !busy.includes(id)) continue;
+        const total = hits + (foes.includes(id) ? 1 : 0);
+        if (next.has(id) && next.get(id).hits >= total) continue;
+        next.set(id, { hits: total, route: [...route, id] });
+      }
+    }
+    for (const [id, entry] of next) best.set(id, entry);
+    layer = [...next.keys()];
+  }
+  const route = best.get(to)?.route;
+  if (!route) return pathBetween(player, from, to, through);
+  return route.slice(1, -1);
+}
+
 function pathBetween(player, from, to, through) {
   through = through || dannyThrough(player);
   const foes = through ? [] : occupiedBy(other(player));
@@ -3506,7 +3534,7 @@ function* walkSteps(
     if (!space) break;
     if (ways.has(space)) {
       if (trail) {
-        trail.push(...pathBetween(player, at, space, through), space);
+        trail.push(...trailBetween(player, at, space, through), space);
       }
       left -= ways.get(space);
       crossDanger(player, hopRoute(player, at, space, through));
@@ -3516,7 +3544,7 @@ function* walkSteps(
       continue;
     }
     if (!hops.has(space)) break;
-    if (trail) trail.push(...pathBetween(player, at, space, through));
+    if (trail) trail.push(...trailBetween(player, at, space, through));
     const fromSpace = spaceOf(player);
     for (const id of passedSpaces(player, at, space, through)) {
       if (!enemyTraps(player).includes(id)) continue;
