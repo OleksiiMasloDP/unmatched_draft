@@ -58,7 +58,7 @@ jobs:
             else
               git checkout -f --orphan results && git rm -rqf . || true
             fi
-            mkdir -p results && cp /tmp/out/* results/
+            mkdir -p results/${{ github.run_id }} && cp /tmp/out/* results/${{ github.run_id }}/
             git add results && git commit -qm "Results ${{ github.run_id }} shard ${{ matrix.shard }}" || true
             if git push origin HEAD:bot-lab-results; then exit 0; fi
             sleep $((RANDOM % 20 + 5))
