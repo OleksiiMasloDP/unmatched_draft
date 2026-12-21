@@ -148,27 +148,6 @@
     </g>
 
     <g
-      v-for="mark in insightViews"
-      :key="'insight-' + mark.space"
-      class="board-insight"
-      :transform="`translate(${mark.x + 26} ${mark.y + 22})`"
-    >
-      <image
-        :href="'images/tokens/insight.webp'"
-        x="-17"
-        y="-17"
-        width="34"
-        height="34"
-      />
-      <g v-if="mark.count > 1" transform="translate(13 -13)">
-        <circle r="9" class="board-insight-badge" />
-        <text class="board-insight-count" text-anchor="middle" dy="4">
-          {{ mark.count }}
-        </text>
-      </g>
-    </g>
-
-    <g
       v-for="trap in trapViews"
       :key="'trap-' + trap.space"
       class="board-trap"
@@ -415,6 +394,28 @@
       :strikes="strikes"
       @done="strikes = strikes.filter((item) => item.id !== $event)"
     />
+
+    <g
+      v-for="mark in insightViews"
+      :key="'insight-' + mark.space"
+      class="board-insight"
+      :transform="`translate(${mark.x + 30} ${mark.y + 30})`"
+    >
+      <circle r="27" class="board-insight-back" />
+      <image
+        :href="'images/tokens/insight.webp'"
+        x="-24"
+        y="-24"
+        width="48"
+        height="48"
+      />
+      <g v-if="mark.count > 1" transform="translate(22 -22)">
+        <circle r="13" class="board-insight-badge" />
+        <text class="board-insight-count" text-anchor="middle" dy="5">
+          {{ mark.count }}
+        </text>
+      </g>
+    </g>
 
     <g
       v-for="item in footViews"
@@ -1386,6 +1387,12 @@ const initials = (heroId) =>
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
 }
 
+.board-insight-back {
+  fill: #f4ead8;
+  stroke: #e0a15a;
+  stroke-width: 3;
+}
+
 .board-insight-badge {
   fill: #1f2a3a;
   stroke: #f2c6a0;
@@ -1394,7 +1401,7 @@ const initials = (heroId) =>
 
 .board-insight-count {
   fill: #fff;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
