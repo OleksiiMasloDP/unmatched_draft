@@ -649,7 +649,12 @@ export function createSearch(api) {
       action: best.action,
       overrides: best.overrides,
       scores: starts.map((row) => [row.action, value(row)]),
-      field: seen.map((row) => [row.action, [...row.overrides], value(row)]),
+      field: seen.map((row) => [
+        row.action,
+        [...row.overrides],
+        value(row),
+        row.scores.length,
+      ]),
     };
   }
 

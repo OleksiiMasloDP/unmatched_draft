@@ -10,3 +10,4 @@ minutes=$(node -e "console.log(require('./$job').minutes || 300)")
 args=$(pick "console.log([...r.args,'--seed='+(require('./$job').seed*100+Number(process.argv[1]))].map(a=>JSON.stringify(a)).join(' '))")
 mkdir -p lab-out
 eval "timeout -k 5 $((minutes * 60)) npx -y vite-node --config scripts/arena.config.mjs scripts/${name}.mjs -- $args" > "lab-out/${tag}-${shard}.txt" 2>&1 || true
+gzip -f lab-out/*.txt

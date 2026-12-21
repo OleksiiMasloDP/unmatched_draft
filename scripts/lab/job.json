@@ -1,36 +1,11 @@
 {
   "minutes": 300,
-  "seed": 502,
+  "seed": 601,
   "runs": [
     {
-      "tag": "x16",
-      "args": [
-        "--duplicate=1",
-        "--games=100000",
-        "--shared={\"budget\":100000000,\"lethalBudget\":80}",
-        "--a={\"deals\":384,\"contestWide\":320}",
-        "--b={\"deals\":24,\"contestWide\":20}"
-      ]
-    },
-    {
-      "tag": "x4",
-      "args": [
-        "--duplicate=1",
-        "--games=100000",
-        "--shared={\"budget\":100000000,\"lethalBudget\":80}",
-        "--a={\"deals\":96,\"contestWide\":80}",
-        "--b={\"deals\":24,\"contestWide\":20}"
-      ]
-    },
-    {
-      "tag": "x16",
-      "args": [
-        "--duplicate=1",
-        "--games=100000",
-        "--shared={\"budget\":100000000,\"lethalBudget\":80}",
-        "--a={\"deals\":384,\"contestWide\":320}",
-        "--b={\"deals\":24,\"contestWide\":20}"
-      ]
+      "tag": "selfplay",
+      "name": "selfplay",
+      "args": ["--games=400"]
     }
   ]
 }
