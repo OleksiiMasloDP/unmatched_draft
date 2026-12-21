@@ -126,7 +126,6 @@ while (Date.now() - started < seconds * 1000) {
     Math.random = random;
     const fast = solve(moment.seat, moment.snap, small);
     const deep = solve(moment.seat, moment.snap, big);
-    const sees = solve(moment.seat, moment.snap, { ...big, honest: false });
     const again = solve(moment.seat, moment.snap, big);
     const fast2 = solve(moment.seat, moment.snap, small);
     seed = saved;
@@ -143,10 +142,8 @@ while (Date.now() - started < seconds * 1000) {
         turn: moment.turn,
         fast: planKey(fast),
         deep: planKey(deep),
-        sees: planKey(sees),
         fastFirst: firstKey(fast),
         deepFirst: firstKey(deep),
-        seesFirst: firstKey(sees),
         againFirst: firstKey(again),
         fast2First: firstKey(fast2),
         listed: field.includes(planKey(deep)),
@@ -155,6 +152,15 @@ while (Date.now() - started < seconds * 1000) {
             firstKey({ action: row[0], overrides: new Map(row[1]) }) ===
             firstKey(deep),
         ),
+        fastKind: fast ? JSON.parse(firstKey(fast))[0] : null,
+        deepField: (deep?.field || []).map((row) => [
+          firstKey({ action: row[0], overrides: new Map(row[1]) }),
+          row[2],
+        ]),
+        againField: (again?.field || []).map((row) => [
+          firstKey({ action: row[0], overrides: new Map(row[1]) }),
+          row[2],
+        ]),
         fastScores: fast?.scores,
         deepScores: deep?.scores,
       }) + "\n",
