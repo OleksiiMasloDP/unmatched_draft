@@ -87,7 +87,7 @@ export const routes = [
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
-  { path: "/:pathMatch(.*)*", redirect: { name: "main" } },
+  { path: "/:pathMatch(.*)*", redirect: { name: "home" } },
 ];
 
 const LOCALIZED = new Set([
