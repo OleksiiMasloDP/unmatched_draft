@@ -766,8 +766,36 @@ export function useBot(options = {}) {
       ? sharesZone(from, targetSpace)
       : linked(from, targetSpace));
 
-  const handOf = (seat) => (toRaw(game).players[seat]?.hand || []).map(getCard);
-  const deckOf = (seat) => (toRaw(game).players[seat]?.deck || []).map(getCard);
+  let simRoot = null;
+  let mask = null;
+  const masked = (seat) => {
+    if (!inSim || !simRoot || seat !== simRoot) return null;
+    const raw = toRaw(game);
+    if (raw.bot === simRoot) return null;
+    if (weightsOf(simRoot).foeBlind === false) return null;
+    const state = raw.players[seat];
+    if (!state) return null;
+    const hand = state.hand || [];
+    const deck = state.deck || [];
+    const key = `${hand.length}|${deck.length}|${hand.join()}`;
+    if (mask?.key !== key) {
+      const pool = [...hand, ...deck].sort();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      mask = {
+        key,
+        hand: pool.slice(0, hand.length),
+        deck: pool.slice(hand.length),
+      };
+    }
+    return mask;
+  };
+  const handOf = (seat) =>
+    (masked(seat)?.hand || toRaw(game).players[seat]?.hand || []).map(getCard);
+  const deckOf = (seat) =>
+    (masked(seat)?.deck || toRaw(game).players[seat]?.deck || []).map(getCard);
 
   const unseenOf = (bot) =>
     [...handOf(other(bot)), ...deckOf(other(bot))].filter(Boolean);
@@ -4551,7 +4579,11 @@ export function useBot(options = {}) {
         act(seat);
       }),
     startSim: (action) => {
-      if (!inSim) saveSim = { turnManeuvers, lastTarget };
+      if (!inSim) {
+        saveSim = { turnManeuvers, lastTarget };
+        simRoot = toRaw(game).bot;
+      }
+      mask = null;
       turnManeuvers = saveSim.turnManeuvers;
       inSim = true;
       simTurn = game.turnNo;
