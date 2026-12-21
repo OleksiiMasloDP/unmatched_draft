@@ -2,7 +2,7 @@ set -u
 shard=$1
 job=scripts/lab/job.json
 pick() {
-  node -e "const j=require('./$job');const r=j.runs[(Number(process.argv[1])-1)%j.runs.length];$2" "$shard"
+  node -e "const j=require('./$job');const r=j.runs[(Number(process.argv[1])-1)%j.runs.length];$1" "$shard"
 }
 tag=$(pick "console.log(r.tag)")
 name=$(pick "console.log(r.name||'arena')")
