@@ -3801,9 +3801,21 @@ function* forceFoeCard(me, combat) {
       attackReaches(foe, getCard(id), combat),
   );
   const outer = currentNote;
-  const ids = options.length
-    ? yield askCards(me, "promptDoMyBidding", options, { min: 1, max: 1 })
-    : [];
+  const hand = [...pl(foe).hand];
+  let ids = [];
+  if (options.length) {
+    ids = yield askCards(me, "promptDoMyBidding", options, {
+      min: 1,
+      max: 1,
+      shown: hand,
+    });
+  } else {
+    yield askCards(me, "promptLookHand", hand, {
+      min: 0,
+      max: 0,
+      skip: "gameLookDone",
+    });
+  }
   const card = getCard(ids[0] || old.id);
   pl(foe).hand.splice(pl(foe).hand.indexOf(card.id), 1);
   combat.cards[foe] = card;
