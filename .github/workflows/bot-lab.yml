@@ -1,0 +1,67 @@
+name: Bot lab
+
+on:
+  push:
+    branches: [bot-lab]
+    paths: [scripts/lab/job.json]
+
+permissions:
+  contents: write
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+          ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/lab/run.sh ${{ matrix.shard }}
+      - name: Save results
+        run: |
+          git config user.name "bot-lab"
+          git config user.email "bot-lab@users.noreply.github.com"
+          mkdir -p /tmp/out && cp lab-out/* /tmp/out/
+          git fetch origin bot-lab-results || true
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if git rev-parse --verify origin/bot-lab-results >/dev/null 2>&1; then
+              git checkout -f -B results origin/bot-lab-results
+            else
+              git checkout -f --orphan results && git rm -rqf . || true
+            fi
+            mkdir -p results && cp /tmp/out/* results/
+            git add results && git commit -qm "Results ${{ github.run_id }} shard ${{ matrix.shard }}" || true
+            if git push origin HEAD:bot-lab-results; then exit 0; fi
+            sleep $((RANDOM % 20 + 5))
+            git fetch origin bot-lab-results
+          done
+          exit 1
