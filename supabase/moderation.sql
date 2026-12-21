@@ -1,5 +1,8 @@
 create extension if not exists pgcrypto with schema extensions;
 
+alter table public.leaderboard add column if not exists card jsonb;
+alter table public.leaderboard add column if not exists updated_at timestamptz not null default now();
+
 create table if not exists public.moderators (
   user_id uuid primary key references auth.users (id) on delete cascade
 );
