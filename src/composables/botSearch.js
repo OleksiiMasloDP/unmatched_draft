@@ -112,12 +112,42 @@ export function createSearch(api) {
   const SAMPLES = (bot) => api.weightsOf(bot).samples ?? 3;
   const DEPTH = 7;
 
+  const guardLike = (id, seat) => {
+    const card = getCard(id);
+    return Boolean(card) && card.type !== "attack" && card.type !== "scheme";
+  };
+
+  const keptSince = (seat) => {
+    const skip = game.skips?.[seat];
+    const state = game.players[seat];
+    if (!skip || !state) return 0;
+    const drawn = Math.max(0, skip.deck - (state.deck || []).length);
+    return Math.max(0, Math.min(skip.hand, (state.hand || []).length - drawn));
+  };
+
   const redeal = (bot, order = shuffled) => {
-    if (api.weightsOf(bot).honest === false) return;
-    const state = game.players[other(bot)];
+    if ([false, "all"].includes(api.weightsOf(bot).honest)) return;
+    const seat = other(bot);
+    const state = game.players[seat];
     if (!state) return;
     const size = (state.hand || []).length;
     const pool = order([...(state.hand || []), ...(state.deck || [])].sort());
+    const weight = api.weightsOf(bot).skipRead ?? 0;
+    const old = weight ? keptSince(seat) : 0;
+    if (old) {
+      const hand = [];
+      for (let i = 0; i < old && pool.length; i++) {
+        const marks = pool.map((id) => (guardLike(id, seat) ? weight : 1));
+        let roll = Math.random() * marks.reduce((sum, mark) => sum + mark, 0);
+        let at = 0;
+        while (at < pool.length - 1 && roll >= marks[at]) roll -= marks[at++];
+        hand.push(...pool.splice(at, 1));
+      }
+      hand.push(...pool.splice(0, size - hand.length));
+      state.hand = hand;
+      state.deck = pool;
+      return;
+    }
     state.hand = pool.slice(0, size);
     state.deck = pool.slice(size);
   };
@@ -397,7 +427,7 @@ export function createSearch(api) {
 
   const playout = (bot, saved, action, overrides, trace) => {
     engine.restore(saved);
-    engine.shuffleDecks();
+    if (api.weightsOf(bot).honest !== "all") engine.shuffleDecks();
     redeal(bot);
     const ctx = { bot, overrides, trace, index: 0 };
     api.startSim(action);
@@ -865,6 +895,7 @@ export function createSearch(api) {
 
   return {
     begin,
+    redeal,
     choose,
     evaluate,
     features,

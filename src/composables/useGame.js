@@ -163,6 +163,7 @@ const game = reactive({
   lobby: { p1: null, p2: null },
   prompt: null,
   log: [],
+  skips: { p1: null, p2: null },
   fx: [],
   notice: null,
   fxSeq: 0,
@@ -6785,6 +6786,12 @@ function* attack(me, forced = null) {
     defensePrompt.hint = { key: "promptSpideySense", n: attackCard.value };
   }
   const defenseIds = yield defensePrompt;
+  if (game.skips) {
+    game.skips[foe] =
+      defenseOptions.length && !defenseIds.length
+        ? { hand: pl(foe).hand.length, deck: pl(foe).deck.length }
+        : null;
+  }
   if (defenseIds.length) {
     defenseCard = getCard(defenseIds[0]);
     pl(foe).hand.splice(pl(foe).hand.indexOf(defenseCard.id), 1);
@@ -8111,6 +8118,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   game.tally = freshTally();
   game.overActive = false;
   game.log = [];
+  game.skips = { p1: null, p2: null };
   game.toss = null;
   log("logFirstPlayer", { player: first });
   game.combat = null;
@@ -8474,6 +8482,7 @@ function resetGame(clearNotice = true) {
   game.winner = null;
   game.overActive = false;
   game.log = [];
+  game.skips = { p1: null, p2: null };
   game.combat = null;
   game.announce = null;
   game.announces = [];

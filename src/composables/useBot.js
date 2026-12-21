@@ -5135,6 +5135,7 @@ export function useBot(options = {}) {
     stepNow,
     propose: fresh(propose),
     think,
+    redeal: fresh((seat) => search.redeal(seat)),
     choose: fresh(choose),
     preview: fresh(preview),
     forget,
