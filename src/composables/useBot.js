@@ -4126,7 +4126,8 @@ export function useBot(options = {}) {
 
   const act = (bot) => {
     if (!inSim) planned = null;
-    const available = { ...engine.availableActions(true) };
+    const base = engine.availableActions(true);
+    const available = { ...base };
     heroGate(bot, available);
     lastGuard(bot, available);
     if (
@@ -4161,16 +4162,6 @@ export function useBot(options = {}) {
     }
     if (
       !inSim &&
-      weightsOf(bot).hydeRule !== false &&
-      game.players[bot].heroId === "jekyll-hyde" &&
-      game.players[bot].lead === "Mr. Hyde" &&
-      available.maneuver &&
-      (available.attack || available.scheme)
-    ) {
-      available.maneuver = false;
-    }
-    if (
-      !inSim &&
       weightsOf(bot).pizzaRule !== false &&
       game.players[bot].heroId === "michelangelo" &&
       handOf(bot).length >= (weightsOf(bot).pizzaHand ?? 2) &&
@@ -4197,6 +4188,27 @@ export function useBot(options = {}) {
     }
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) available.attack = false;
+    if (
+      !inSim &&
+      weightsOf(bot).hydeRule !== false &&
+      game.players[bot].heroId === "jekyll-hyde" &&
+      game.players[bot].lead === "Mr. Hyde" &&
+      available.maneuver &&
+      (available.attack ||
+        (available.scheme &&
+          hand.some((card) => card.type === "scheme" && schemeOk(card, bot))))
+    ) {
+      available.maneuver = false;
+    }
+    if (
+      !available.attack &&
+      !available.scheme &&
+      !available.maneuver &&
+      base.maneuver &&
+      (tries.count?.maneuver || 0) < 2
+    ) {
+      available.maneuver = true;
+    }
     const committed = available.attack && (approached(bot) || engaged(bot));
     if (committed) available.maneuver = false;
     const me = heroOf(bot);
@@ -4468,6 +4480,8 @@ export function useBot(options = {}) {
       const gain = bestMoveGain(bot) * (available.attack ? 0.4 : 1);
       options.push(["maneuver", draw + styleDraw + need + repeat + gain]);
     }
+    if (!options.length && base.maneuver) options.push(["maneuver", 0]);
+    if (!options.length && scheme?.card) options.push(["scheme", 0]);
     if (!options.length) {
       if (!inSim && !dry) engine.forceEndTurn();
       return;
