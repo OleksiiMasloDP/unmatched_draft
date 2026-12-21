@@ -261,6 +261,74 @@ export function useBot(options = {}) {
   const houdiniOn = (bot) =>
     game.players[bot]?.heroId === "harry-houdini" &&
     weightsOf(bot).houdiniPlan !== false;
+  const revealGuard = (bot) => {
+    const combat = game.combat;
+    const seat = other(bot);
+    if (!combat?.cardIds?.[seat]) return 0;
+    const card = foeCombatCard(bot);
+    if (!card) return foeAverageAttack(seat);
+    const live = engine.liveValue?.(seat, card.id);
+    return live ?? (card.value ?? 0) + (combat.boostTotal?.[seat] ?? 0);
+  };
+  const revealBoost = (options, bot) => {
+    const combat = game.combat;
+    const used = combat.boostLists?.[bot] || [];
+    const pool = options.filter(
+      (card) => card.key !== "set-the-stage" && (card.boost ?? 0) > 0,
+    );
+    if (!pool.length) return null;
+    const byBoost = [...pool].sort((x, y) => (y.boost ?? 0) - (x.boost ?? 0));
+    const trick = pool.find((card) => card.key === "misdirection");
+    const open = !combat.cardIds?.[other(bot)];
+    if (open) return byBoost[0];
+    const value =
+      engine.liveValue?.(bot, combat.cardIds[bot]) ??
+      2 + (combat.boostTotal?.[bot] ?? 0);
+    const guard = revealGuard(bot);
+    if (!used.length) {
+      const top = (byBoost[0]?.boost ?? 0) + (byBoost[1]?.boost ?? 0);
+      if (value + top <= guard) return trick || null;
+      if (trick) {
+        const rest = byBoost.find((card) => card !== trick);
+        if (value + (trick.boost ?? 0) + (rest?.boost ?? 0) > guard)
+          return trick;
+      }
+      return byBoost[0];
+    }
+    const trickOnly =
+      used.length === 1 &&
+      getCard(used[0])?.key === "misdirection" &&
+      value + (byBoost[0]?.boost ?? 0) <= guard;
+    if (trickOnly) return null;
+    return byBoost[0];
+  };
+  const sleightChoice = (bot) => {
+    const combat = game.combat;
+    if (!combat || combat.attacker !== bot) return null;
+    const hand = handOf(bot).filter(fitAttack);
+    if (!hand.length) return null;
+    const boosts = handOf(bot)
+      .filter((card) => card.key !== "set-the-stage")
+      .map((card) => card.boost ?? 0)
+      .sort((x, y) => y - x);
+    const reach = (card) =>
+      (card.value ?? 0) +
+      (card.key === "the-big-reveal"
+        ? (boosts[0] ?? 0) + (boosts[1] ?? 0)
+        : ["flourish", "an-illusion-of-my-own-design", "grand-escape"].includes(
+              card.key,
+            )
+          ? (boosts[0] ?? 0)
+          : 0);
+    const guard = revealGuard(bot);
+    const best = bestBy(
+      hand,
+      (card) => reach(card) + (card.key === "the-big-reveal" ? 0.5 : 0),
+    );
+    const now = getCard(combat.cardIds?.[bot])?.value ?? 1;
+    if (reach(best) > guard && reach(best) > now) return best;
+    return hand.find((card) => card.key === "for-my-next-trick") || null;
+  };
   const houdiniPrep = (bot, ids) => {
     const cards = ids.map(getCard).filter(Boolean);
     const byKey = (key) => cards.find((card) => card.key === key);
@@ -502,6 +570,7 @@ export function useBot(options = {}) {
   let boostedAt = -1;
   let passedAt = -1;
   let turnManeuvers = 0;
+  let sleightPick = null;
   let turnStart = { turn: null, space: null };
   let chain = { turn: null, attacks: 0 };
   const jeetsOf = (bot) =>
@@ -2486,6 +2555,11 @@ export function useBot(options = {}) {
   const answerCards = (prompt, bot) => {
     let options = prompt.options.map(getCard).filter(Boolean);
     const title = prompt.title;
+    if (sleightPick && title === "promptAttackCard") {
+      const pick = options.find((card) => card.id === sleightPick);
+      sleightPick = null;
+      if (pick) return [pick.id];
+    }
     if (houdiniOn(bot) && options.length) {
       const combat = game.combat;
       const played = combat?.cardIds?.[bot] && getCard(combat.cardIds[bot]);
@@ -2494,17 +2568,8 @@ export function useBot(options = {}) {
         combat?.attacker === bot &&
         played?.key === "the-big-reveal"
       ) {
-        const used = combat.boostLists?.[bot] || [];
-        const trick = options.find((card) => card.key === "misdirection");
-        if (trick && !used.some((id) => getCard(id)?.key === "misdirection")) {
-          return [trick.id];
-        }
-        const big = options
-          .filter(
-            (card) => card.key !== "set-the-stage" && (card.boost ?? 0) > 0,
-          )
-          .sort((x, y) => (y.boost ?? 0) - (x.boost ?? 0))[0];
-        if (big) return [big.id];
+        const pick = revealBoost(options, bot);
+        return pick ? [pick.id] : [];
       }
       if (
         title === "promptBoost" &&
@@ -3217,8 +3282,13 @@ export function useBot(options = {}) {
         return hand < 6 && (game.players[bot].deck || []).length > 1;
       case "promptSwap":
       case "promptSmokeSwap":
-      case "promptSleightReturn":
         return false;
+      case "promptSleightReturn": {
+        if (!houdiniOn(bot)) return false;
+        const pick = sleightChoice(bot);
+        sleightPick = pick?.id ?? null;
+        return Boolean(pick);
+      }
       case "promptScareTactics":
         return myHp(bot) > 5 && handOf(other(bot)).length > 0;
       case "promptSavage":
