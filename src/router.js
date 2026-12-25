@@ -22,6 +22,7 @@ const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
+const BattlePassPage = () => import("./components/pages/BattlePassPage.vue");
 const ModerationPage = () => import("./components/pages/ModerationPage.vue");
 
 export const routes = [
@@ -36,6 +37,7 @@ export const routes = [
   { path: "/map-rate-vwwa", name: "map-rate", component: MapRatePage },
   { path: "/insights-7q4m", name: "stats", component: StatsAdminPage },
   { path: "/moderation-r8k3", name: "moderation", component: ModerationPage },
+  { path: "/battlepass-k3m9", name: "battlepass", component: BattlePassPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
   { path: "/formats/new", name: "format-new", component: FormatEditor },
