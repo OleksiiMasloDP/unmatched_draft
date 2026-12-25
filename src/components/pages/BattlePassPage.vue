@@ -363,6 +363,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useDraftState } from "../../composables/useDraftState";
 import TitleBadge from "../../battlepass/TitleBadge.vue";
+import { titleDefs } from "../../battlepass/titles.js";
 import RingFrame from "../../battlepass/RingFrame.vue";
 import FoilCard from "../../battlepass/FoilCard.vue";
 import BpBadge from "../../battlepass/BpBadge.vue";
@@ -555,14 +556,14 @@ const altRed = (n) => ({
   ...alt(n, "Little Red", "into_the_woods", "Into the Woods"),
   image: card("Little Red", "into_the_woods_rose"),
 });
-const title = (n, name, rarity, extra = {}) => ({
+const title = (n, id, extra = {}) => ({
   n,
   kind: "title",
-  rarity,
-  title: t(name, name),
+  rarity: titleDefs[id].rarity,
+  title: titleDefs[id].label,
   note: t(
-    "Титул з назви карти — показується біля ніка в лобі й таблицях.",
-    "A title taken from a card name — shown next to your nick in the lobby and leaderboards.",
+    `Титул з назви карти «${titleDefs[id].card}» (${titleDefs[id].hero}). Показується біля ніка в лобі й таблицях.`,
+    `A title from the card “${titleDefs[id].card}” (${titleDefs[id].hero}). Shown next to your nick in the lobby and leaderboards.`,
   ),
   ...extra,
 });
@@ -570,28 +571,28 @@ const title = (n, name, rarity, extra = {}) => ({
 const tiers = [
   frame(1, "chain"),
   promo(2, "Sinbad", "commanding_impact", "rare"),
-  title(3, "Bring It On", "common"),
+  title(3, "studentofwar"),
   altShakespeare(4),
   frame(5, "marble"),
   promo(6, "Dracula", "baptism_of_blood", "rare"),
   alt(7, "Robin Hood", "a_hunters_eye", "A Hunter's Eye"),
-  title(8, "Wily Fighting", "rare", { ring: "chain" }),
+  title(8, "shapeshifter", { ring: "chain" }),
   frame(9, "goldchain"),
   promo(10, "Alice", "drink_me", "rare"),
   frame(11, "plasma"),
   alt(12, "Medusa", "hiss_and_slither", "Hiss and Slither"),
   altRed(13),
   frame(14, "frostrunes"),
-  title(15, "Brothers in Arms", "rare", { ring: "marble" }),
+  title(15, "littledragon", { ring: "marble" }),
   frame(16, "cursedfire"),
   alt(17, "Dracula", "beastform", "Beastform"),
   frame(18, "redlightning"),
-  title(19, "God of Mischief", "epic", { ring: "plasma" }),
+  title(19, "strategist", { ring: "plasma" }),
   frame(20, "arcane"),
   promo(21, "King Arthur", "command_the_storms", "epic"),
   alt(22, "Leonardo", "spatial_awareness", "Spatial Awareness"),
   frame(23, "voidfire"),
-  title(24, "Hot for the Battle", "epic", { ring: "cursedfire" }),
+  title(24, "withoutfear", { ring: "cursedfire" }),
   frame(25, "soulfire"),
   alt(26, "Beowulf", "the_war_king", "The War-King", "legendary"),
   frame(27, "runes"),
@@ -608,13 +609,13 @@ const tiers = [
       "Pick any card of any hero — that card turns holo in your matches.",
     ),
   },
-  title(30, "Ragnarok", "legendary", {
+  title(30, "mischief", {
     big: true,
     ring: "fire",
     kind: "frame",
     note: t(
-      "Головна нагорода сезону: титул «Ragnarok» і жива рамка «Полум'я».",
-      "The season's top reward: the “Ragnarok” title and the living “Flame” frame.",
+      "Головна нагорода сезону: титул «Бог пустощів» і жива рамка «Полум'я».",
+      "The season's top reward: the “God of Mischief” title and the living “Flame” frame.",
     ),
   }),
 ];

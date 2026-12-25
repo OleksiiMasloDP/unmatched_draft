@@ -32,7 +32,7 @@
         :class="{ on: tab === 'titles' }"
         @click="tab = 'titles'"
       >
-        {{ L.titles }} <small>{{ titleCount || "…" }}</small>
+        {{ L.titles }} <small>{{ titles.length }}</small>
       </button>
     </div>
 
@@ -82,29 +82,22 @@
 
     <template v-else>
       <div class="pk-filters">
-        <input
-          v-model="query"
-          type="search"
-          class="pk-search"
-          :placeholder="L.search"
-        />
         <label class="pk-only">
           <input v-model="onlyChosen" type="checkbox" />
           {{ L.onlyChosen }}
         </label>
       </div>
-      <p v-if="!titleGroups.length" class="pk-dim">{{ L.loading }}</p>
       <section
-        v-for="group in shownGroups"
-        :key="group.id"
+        v-for="rarity in rarityOrder"
+        :key="rarity"
         class="pk-title-group"
       >
-        <h3>{{ group.name }}</h3>
-        <div class="pk-chips">
+        <h3 :class="rarity">{{ L.rarity[rarity] }}</h3>
+        <div class="pk-titles">
           <label
-            v-for="item in group.titles"
+            v-for="item in titlesBy(rarity)"
             :key="item.id"
-            class="pk-chip"
+            class="pk-title"
             :class="{ on: picks.titles[item.id] }"
           >
             <input
@@ -112,10 +105,14 @@
               type="checkbox"
               @change="save"
             />
-            <TitleBadge
-              :text="item.label"
-              :rarity="picks.titles[item.id] ? 'legendary' : 'common'"
-            />
+            <img :src="avatar" alt="" class="pk-ava" />
+            <span class="pk-title-body">
+              <b>Player</b>
+              <TitleBadge :text="tr(item.label)" :rarity="item.rarity" />
+              <small
+                >{{ L.fromCard }} «{{ item.card }}» · {{ item.hero }}</small
+              >
+            </span>
           </label>
         </div>
       </section>
@@ -142,11 +139,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, shallowRef } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useDraftState } from "../../composables/useDraftState";
 import RingFrame from "../../battlepass/RingFrame.vue";
 import TitleBadge from "../../battlepass/TitleBadge.vue";
 import { rings, ringStyles } from "../../battlepass/rings.js";
+import { titles } from "../../battlepass/titles.js";
 
 const { lang } = useDraftState();
 const STORE = "bp-picks-v1";
@@ -187,40 +185,17 @@ const shownRings = computed(() =>
       (!onlyChosen.value || picks.rings[ring.id]),
   ),
 );
-const titleGroups = shallowRef([]);
-const query = ref("");
-const titleCount = computed(() =>
-  titleGroups.value.reduce((sum, group) => sum + group.titles.length, 0),
-);
-const allTitles = computed(() =>
-  titleGroups.value.flatMap((group) =>
-    group.titles.map((item) => ({ ...item, hero: group.name })),
-  ),
-);
-const shownGroups = computed(() => {
-  const q = query.value.trim().toLowerCase();
-  return titleGroups.value
-    .map((group) => ({
-      ...group,
-      titles: group.titles.filter(
-        (item) =>
-          (!onlyChosen.value || picks.titles[item.id]) &&
-          (!q ||
-            item.label.toLowerCase().includes(q) ||
-            group.name.toLowerCase().includes(q)),
-      ),
-    }))
-    .filter((group) => group.titles.length);
-});
-onMounted(async () => {
-  const { cardTitleGroups } = await import("../../battlepass/cardTitles.js");
-  titleGroups.value = cardTitleGroups();
-});
+const rarityOrder = ["common", "rare", "epic", "legendary"];
+const titlesBy = (rarity) =>
+  titles.filter(
+    (item) =>
+      item.rarity === rarity && (!onlyChosen.value || picks.titles[item.id]),
+  );
 const chosenRings = computed(() =>
   rings.filter((ring) => picks.rings[ring.id]),
 );
 const chosenTitles = computed(() =>
-  allTitles.value.filter((item) => picks.titles[item.id]),
+  titles.filter((item) => picks.titles[item.id]),
 );
 const clearAll = () => {
   Object.keys(picks.rings).forEach((key) => delete picks.rings[key]);
@@ -231,7 +206,7 @@ const copied = ref(false);
 const copy = async () => {
   const text = [
     `${L.value.frames}: ${chosenRings.value.map((ring) => `${tr(ring.label)} (${ring.id})`).join(", ") || "—"}`,
-    `${L.value.titles}: ${chosenTitles.value.map((item) => `${item.label} (${item.hero})`).join(", ") || "—"}`,
+    `${L.value.titles}: ${chosenTitles.value.map((item) => `${tr(item.label)} — ${item.card} (${item.id})`).join(", ") || "—"}`,
   ].join("\n");
   try {
     await navigator.clipboard.writeText(text);
@@ -247,7 +222,7 @@ const L = computed(() =>
     ? {
         title: "Вибір нагород для перепустки",
         intro:
-          "Позначте рамки й титули (назви карт), які подобаються. Вибір зберігається в цьому браузері. Потім натисніть «Скопіювати вибір» і надішліть мені.",
+          "Позначте рамки й титули, які подобаються. Титули взяті з назв карт. Вибір зберігається в цьому браузері. Потім натисніть «Скопіювати вибір» і надішліть мені.",
         chosen: "Обрано",
         clear: "Очистити",
         copy: "Скопіювати вибір",
@@ -256,8 +231,7 @@ const L = computed(() =>
         titles: "Титули",
         all: "Усі",
         onlyChosen: "Лише обрані",
-        search: "Пошук за назвою карти або героєм",
-        loading: "Завантаження…",
+        fromCard: "з карти",
         like: "Подобається",
         close: "Закрити",
         rarity: {
@@ -270,7 +244,7 @@ const L = computed(() =>
     : {
         title: "Pick battle pass rewards",
         intro:
-          "Tick the frames and titles (card names) you like. Picks are saved in this browser. Then press “Copy picks” and send them to me.",
+          "Tick the frames and titles you like. Titles come from card names. Picks are saved in this browser. Then press “Copy picks” and send them to me.",
         chosen: "Chosen",
         clear: "Clear",
         copy: "Copy picks",
@@ -279,8 +253,7 @@ const L = computed(() =>
         titles: "Titles",
         all: "All",
         onlyChosen: "Only chosen",
-        search: "Search by card name or hero",
-        loading: "Loading…",
+        fromCard: "from card",
         like: "I like it",
         close: "Close",
         rarity: {
@@ -515,6 +488,10 @@ const L = computed(() =>
   height: 42px;
   object-fit: cover;
   border-radius: 50%;
+}
+.pk-title-body small {
+  font-size: 0.7rem;
+  color: #64748b;
 }
 .pk-title-body {
   display: grid;
