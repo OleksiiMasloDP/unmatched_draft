@@ -63,6 +63,13 @@ def clean(img, lay):
         r = lay["rule"] * S
         mask[r - 2 * S:r + 3 * S, :] = 0
         region[r - 2 * S:r + 3 * S, :] = 0
+    a0, a1 = int((x0 + w * 0.07) * S), int((x0 + w * 0.85) * S)
+    y_from, y_to = int((y0 + h * 0.45) * S), int(y1 * S)
+    bright = (lum[y_from:y_to, a0:a1] > max(110, thr - 20)).mean(1)
+    for i in np.where(bright > 0.75)[0]:
+        y = y_from + i
+        mask[y - 2 * S:y + 2 * S + 1, :] = 0
+        region[y - 2 * S:y + 2 * S + 1, :] = 0
     k = max(3, int(S * 2.6)) | 1
     mask = cv2.dilate(mask, np.ones((k, k), np.uint8)) & region
     out = cv2.inpaint(big, mask, max(3, S * 2), cv2.INPAINT_TELEA)
