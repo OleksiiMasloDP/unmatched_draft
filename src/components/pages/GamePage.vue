@@ -1051,7 +1051,7 @@
               <img
                 v-for="id in lokiTricks(player)"
                 :key="id"
-                :src="getCard(id)?.image"
+                :src="uaCardSrc(getCard(id), lang)"
                 :alt="getCard(id)?.name"
                 :title="getCard(id)?.name"
                 class="line-mini"
@@ -1117,7 +1117,7 @@
             </span>
             <img
               v-if="game.players[player].glamour"
-              :src="getCard(game.players[player].glamour)?.image"
+              :src="uaCardSrc(getCard(game.players[player].glamour), lang)"
               :alt="getCard(game.players[player].glamour)?.name"
               class="glamour-face"
               @click="
@@ -1142,7 +1142,7 @@
               <img
                 v-for="id in game.players[player].line"
                 :key="id"
-                :src="getCard(id)?.image"
+                :src="uaCardSrc(getCard(id), lang)"
                 :alt="getCard(id)?.name"
                 :title="getCard(id)?.name"
                 class="line-mini"
@@ -2337,7 +2337,7 @@
               <img
                 v-if="item.card?.image"
                 class="vs-step-thumb"
-                :src="item.card.image"
+                :src="uaCardSrc(item.card, lang)"
                 :alt="item.card.name"
                 @click="logCardView = item.card"
               />
@@ -2352,7 +2352,7 @@
                   <img
                     v-if="line.card?.image"
                     class="vs-line-thumb"
-                    :src="line.card.image"
+                    :src="uaCardSrc(line.card, lang)"
                     :alt="line.card.name"
                     @click="logCardView = line.card"
                   />
@@ -2369,7 +2369,10 @@
                   :class="'is-' + item.player"
                   @click="logCardView = item.card"
                 >
-                  <img :src="item.card.image" :alt="item.card.name" />
+                  <img
+                    :src="uaCardSrc(item.card, lang)"
+                    :alt="item.card.name"
+                  />
                   <span>{{ item.text }}</span>
                 </div>
               </div>
@@ -2411,7 +2414,7 @@
                   <img
                     v-if="item.card?.image"
                     class="vs-step-thumb"
-                    :src="item.card.image"
+                    :src="uaCardSrc(item.card, lang)"
                     :alt="item.card.name"
                     @click="logCardView = item.card"
                   />
@@ -2426,7 +2429,7 @@
                       <img
                         v-if="line.card?.image"
                         class="vs-line-thumb"
-                        :src="line.card.image"
+                        :src="uaCardSrc(line.card, lang)"
                         :alt="line.card.name"
                         @click="logCardView = line.card"
                       />
@@ -2445,7 +2448,10 @@
                     :class="'is-' + item.player"
                     @click="logCardView = item.card"
                   >
-                    <img :src="item.card.image" :alt="item.card.name" />
+                    <img
+                      :src="uaCardSrc(item.card, lang)"
+                      :alt="item.card.name"
+                    />
                     <span>{{ item.text }}</span>
                   </div>
                 </div>
@@ -2502,7 +2508,7 @@
                 <img
                   v-for="card in glamourInfo.deck"
                   :key="card.id"
-                  :src="card.image"
+                  :src="uaCardSrc(card, lang)"
                   :alt="card.name"
                   :title="card.name"
                   class="glamour-view-thumb"
@@ -2522,7 +2528,7 @@
                 <img
                   v-for="card in glamourInfo.discard"
                   :key="card.id"
-                  :src="card.image"
+                  :src="uaCardSrc(card, lang)"
                   :alt="card.name"
                   :title="card.name"
                   class="glamour-view-thumb is-discarded"
@@ -3306,7 +3312,10 @@
               class="cauldron-card"
               @click="logCardView = getCard(id)"
             >
-              <img :src="getCard(id)?.image" :alt="getCard(id)?.name" />
+              <img
+                :src="uaCardSrc(getCard(id), lang)"
+                :alt="getCard(id)?.name"
+              />
               <img
                 v-if="ingredientOfCard(id)"
                 class="cauldron-card-ing"
@@ -3330,7 +3339,10 @@
                 class="cauldron-card"
                 @click="logCardView = getCard(id)"
               >
-                <img :src="getCard(id)?.image" :alt="getCard(id)?.name" />
+                <img
+                  :src="uaCardSrc(getCard(id), lang)"
+                  :alt="getCard(id)?.name"
+                />
               </button>
             </div>
           </template>
@@ -3459,6 +3471,7 @@
 
 <script setup>
 import AppIcon from "../AppIcon.vue";
+import { uaCardSrc } from "../../cardsUa/browser.js";
 import {
   computed,
   nextTick,

@@ -1,0 +1,657 @@
+<template>
+  <div class="cue">
+    <header class="cue-head">
+      <h1>{{ L.title }}</h1>
+      <div class="cue-tools">
+        <select v-model="heroId" class="form-select form-select-sm">
+          <option v-for="hero in heroes" :key="hero.id" :value="hero.id">
+            {{ hero.name }} · {{ editedCount(hero.id) }}/{{
+              cardsOf(hero.id).length
+            }}
+          </option>
+        </select>
+        <button
+          class="btn btn-sm btn-outline-light"
+          @click="showExport = !showExport"
+        >
+          {{ L.export }}
+        </button>
+      </div>
+    </header>
+
+    <section v-if="showExport" class="cue-export">
+      <p>{{ L.exportHint }}</p>
+      <textarea class="form-control" rows="8" readonly :value="exportText" />
+      <div class="cue-row">
+        <button class="btn btn-sm btn-primary" @click="copyExport">
+          {{ copied ? L.copied : L.copy }}
+        </button>
+      </div>
+      <p class="mt-3">{{ L.importHint }}</p>
+      <textarea v-model="importText" class="form-control" rows="4" />
+      <div class="cue-row">
+        <button class="btn btn-sm btn-outline-light" @click="applyImport">
+          {{ L.import }}
+        </button>
+        <span v-if="importError" class="text-danger">{{ L.importBad }}</span>
+      </div>
+    </section>
+
+    <div class="cue-strip">
+      <button
+        v-for="card in cardsOf(heroId)"
+        :key="card.image"
+        class="cue-thumb"
+        :class="{
+          on: current && current.image === card.image,
+          edited: isEdited(card),
+        }"
+        @click="pick(card)"
+      >
+        <img :src="thumb(card)" :alt="card.name" loading="lazy" />
+        <span v-if="!hasUaCard(card)" class="cue-none">EN</span>
+      </button>
+    </div>
+
+    <section v-if="current" class="cue-main">
+      <div class="cue-view">
+        <div class="cue-pair">
+          <figure>
+            <canvas
+              ref="canvas"
+              class="cue-canvas"
+              @pointerdown="dragStart"
+              @pointermove="dragMove"
+              @pointerup="dragEnd"
+              @pointercancel="dragEnd"
+            />
+            <figcaption>{{ L.dragHint }}</figcaption>
+          </figure>
+          <figure v-if="showOriginal">
+            <img :src="current.image" class="cue-canvas" :alt="current.name" />
+            <figcaption>{{ L.original }}</figcaption>
+          </figure>
+        </div>
+        <div class="cue-row">
+          <label class="form-check">
+            <input
+              v-model="showOriginal"
+              type="checkbox"
+              class="form-check-input"
+            />
+            <span class="form-check-label">{{ L.showOriginal }}</span>
+          </label>
+          <span class="cue-block">{{ L.dragBlock }}</span>
+          <select
+            v-model="dragBlock"
+            class="form-select form-select-sm cue-narrow"
+          >
+            <option v-for="block in blocks" :key="block" :value="block">
+              {{ L[block] }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cue-form">
+        <p v-if="!hasUaCard(current)" class="text-warning">{{ L.noLayout }}</p>
+        <div v-for="field in fields" :key="field" class="cue-field">
+          <div class="cue-label">
+            <span>{{ fieldName(field) }}</span>
+            <button
+              v-if="edit[field] !== undefined"
+              class="btn btn-link btn-sm"
+              @click="resetField(field)"
+            >
+              {{ L.reset }}
+            </button>
+          </div>
+          <textarea
+            v-if="field === 'body'"
+            class="form-control"
+            rows="5"
+            :value="value(field)"
+            @input="setField(field, $event.target.value)"
+          />
+          <input
+            v-else
+            class="form-control"
+            :value="value(field)"
+            @input="setField(field, $event.target.value)"
+          />
+        </div>
+        <p class="cue-small">{{ L.bodyHint }}</p>
+
+        <div class="cue-tune">
+          <div v-for="knob in knobs" :key="knob.key" class="cue-knob">
+            <span>{{ L[knob.key] }}</span>
+            <input
+              type="range"
+              :min="knob.min"
+              :max="knob.max"
+              :step="knob.step"
+              :value="tuneValue(knob.key)"
+              @input="setTune(knob.key, Number($event.target.value))"
+            />
+            <output>{{ tuneValue(knob.key) }}</output>
+          </div>
+        </div>
+        <div class="cue-row">
+          <button class="btn btn-sm btn-outline-warning" @click="resetCard">
+            {{ L.resetCard }}
+          </button>
+          <button
+            class="btn btn-sm btn-outline-light"
+            :disabled="!prev"
+            @click="pick(prev)"
+          >
+            ←
+          </button>
+          <button
+            class="btn btn-sm btn-outline-light"
+            :disabled="!next"
+            @click="pick(next)"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { everyHero, buildAllCards } from "../../packDraftData";
+import { useDraftState } from "../../composables/useDraftState";
+import { DEFAULT_TUNE } from "../../cardsUa/render.js";
+import { defaultTexts, cardKey } from "../../cardsUa/texts.js";
+import committed from "../../cardsUa/edits.json";
+import {
+  uaCardSrc,
+  hasUaCard,
+  renderUaCanvas,
+  readLocalEdits,
+  writeLocalEdits,
+  refreshUaCard,
+  countOf,
+} from "../../cardsUa/browser.js";
+
+const { lang } = useDraftState();
+
+const TEXT = {
+  en: {
+    title: "Ukrainian cards",
+    export: "Export / import",
+    exportHint:
+      "Your changes are saved in this browser. Copy them and send to Claude to put them into the game for everyone.",
+    importHint: "Paste exported changes here to load them:",
+    copy: "Copy",
+    copied: "Copied",
+    import: "Load",
+    importBad: "Could not read this text",
+    dragHint: "Drag the preview to move the chosen block",
+    original: "Original",
+    showOriginal: "Show original",
+    dragBlock: "Drag moves:",
+    noLayout: "This card has no clean background yet, it stays in English.",
+    reset: "default",
+    resetCard: "Reset card",
+    bodyHint:
+      "New paragraph: line break. Keywords like «Одразу:» at the start of a paragraph become bold. Text in (brackets) is italic.",
+    title_: "Title",
+    body: "Text",
+    pill: "Boost text",
+    label: "Ribbon",
+    footer: "Footer name",
+    titleSize: "Title size",
+    titleDx: "Title ←→",
+    titleDy: "Title ↑↓",
+    bodySize: "Text size",
+    bodyDx: "Text ←→",
+    bodyDy: "Text ↑↓",
+    bodyLine: "Line spacing",
+    pillSize: "Boost text size",
+    pillDy: "Boost text ↑↓",
+    labelSize: "Ribbon size",
+    labelDy: "Ribbon ↑↓",
+    footerSize: "Footer size",
+    blockTitle: "Title",
+    blockBody: "Text",
+    blockPill: "Boost text",
+    blockLabel: "Ribbon",
+  },
+  ua: {
+    title: "Українські карти",
+    export: "Експорт / імпорт",
+    exportHint:
+      "Зміни зберігаються в цьому браузері. Скопіюйте їх і надішліть Claude, щоб вони потрапили в гру для всіх.",
+    importHint: "Вставте сюди експортовані зміни, щоб завантажити їх:",
+    copy: "Скопіювати",
+    copied: "Скопійовано",
+    import: "Завантажити",
+    importBad: "Не вдалося прочитати цей текст",
+    dragHint: "Тягніть превʼю, щоб посунути вибраний блок",
+    original: "Оригінал",
+    showOriginal: "Показати оригінал",
+    dragBlock: "Перетягування рухає:",
+    noLayout:
+      "Для цієї карти ще немає чистого фону, вона лишається англійською.",
+    reset: "типово",
+    resetCard: "Скинути карту",
+    bodyHint:
+      "Новий абзац — з нового рядка. Ключові слова на кшталт «Одразу:» на початку абзацу стають жирними. Текст у (дужках) — курсивом.",
+    title_: "Назва",
+    body: "Текст",
+    pill: "Текст буста",
+    label: "Стрічка",
+    footer: "Імʼя внизу",
+    titleSize: "Розмір назви",
+    titleDx: "Назва ←→",
+    titleDy: "Назва ↑↓",
+    bodySize: "Розмір тексту",
+    bodyDx: "Текст ←→",
+    bodyDy: "Текст ↑↓",
+    bodyLine: "Міжрядковий інтервал",
+    pillSize: "Розмір тексту буста",
+    pillDy: "Текст буста ↑↓",
+    labelSize: "Розмір стрічки",
+    labelDy: "Стрічка ↑↓",
+    footerSize: "Розмір імені внизу",
+    blockTitle: "Назва",
+    blockBody: "Текст",
+    blockPill: "Текст буста",
+    blockLabel: "Стрічка",
+  },
+};
+
+const L = computed(() => TEXT[lang.value] || TEXT.ua);
+const fieldName = (field) =>
+  field === "title" ? L.value.title_ : L.value[field];
+
+const fields = ["title", "body", "pill", "label", "footer"];
+const blocks = ["blockTitle", "blockBody", "blockPill", "blockLabel"];
+const knobs = [
+  { key: "titleSize", min: 0.6, max: 1.4, step: 0.02 },
+  { key: "titleDx", min: -20, max: 20, step: 0.5 },
+  { key: "titleDy", min: -30, max: 30, step: 0.5 },
+  { key: "bodySize", min: 0.6, max: 1.4, step: 0.02 },
+  { key: "bodyDx", min: -20, max: 20, step: 0.5 },
+  { key: "bodyDy", min: -30, max: 30, step: 0.5 },
+  { key: "bodyLine", min: 0.8, max: 1.4, step: 0.02 },
+  { key: "pillSize", min: 0.5, max: 1.4, step: 0.02 },
+  { key: "pillDy", min: -10, max: 10, step: 0.5 },
+  { key: "labelSize", min: 0.5, max: 1.4, step: 0.02 },
+  { key: "labelDy", min: -30, max: 30, step: 0.5 },
+  { key: "footerSize", min: 0.6, max: 1.4, step: 0.02 },
+];
+
+const all = buildAllCards();
+const unique = [];
+const seen = new Set();
+for (const card of all) {
+  if (seen.has(card.image)) continue;
+  seen.add(card.image);
+  unique.push(card);
+}
+const heroes = everyHero.filter((hero) =>
+  unique.some((card) => card.heroId === hero.id),
+);
+const cardsOf = (id) => unique.filter((card) => card.heroId === id);
+
+const local = ref(readLocalEdits());
+const heroId = ref(
+  heroes.find((h) => h.id === "harry-houdini")?.id || heroes[0]?.id,
+);
+const current = ref(null);
+const canvas = ref(null);
+const showOriginal = ref(true);
+const showExport = ref(false);
+const importText = ref("");
+const importError = ref(false);
+const copied = ref(false);
+const dragBlock = ref("blockTitle");
+const tick = ref(0);
+
+const keyOf = (card) => cardKey(card.image);
+const edit = computed(() =>
+  current.value ? local.value[keyOf(current.value)] || {} : {},
+);
+const isEdited = (card) =>
+  Boolean(local.value[keyOf(card)] || committed[keyOf(card)]);
+const editedCount = (id) => cardsOf(id).filter(isEdited).length;
+
+const index = computed(() =>
+  cardsOf(heroId.value).findIndex((c) => c.image === current.value?.image),
+);
+const prev = computed(() => cardsOf(heroId.value)[index.value - 1] || null);
+const next = computed(() => cardsOf(heroId.value)[index.value + 1] || null);
+
+function thumb(card) {
+  void tick.value;
+  return uaCardSrc(card, "ua");
+}
+
+function value(field) {
+  const card = current.value;
+  const mine = edit.value[field];
+  if (typeof mine === "string") return mine;
+  const saved = committed[keyOf(card)]?.[field];
+  if (typeof saved === "string") return saved;
+  return defaultTexts(card, countOf(card.image))[field] || "";
+}
+
+function tuneValue(key) {
+  const card = current.value;
+  return (
+    edit.value.tune?.[key] ??
+    committed[keyOf(card)]?.tune?.[key] ??
+    DEFAULT_TUNE[key]
+  );
+}
+
+function save(card, change) {
+  const key = keyOf(card);
+  const next = { ...local.value };
+  const entry = { ...(next[key] || {}) };
+  change(entry);
+  if (entry.tune && !Object.keys(entry.tune).length) delete entry.tune;
+  if (Object.keys(entry).length) next[key] = entry;
+  else delete next[key];
+  local.value = next;
+  writeLocalEdits(next);
+  refreshUaCard(card);
+  tick.value += 1;
+  draw();
+}
+
+function setField(field, text) {
+  save(current.value, (entry) => {
+    entry[field] = text;
+  });
+}
+
+function resetField(field) {
+  save(current.value, (entry) => {
+    delete entry[field];
+  });
+}
+
+function setTune(key, number) {
+  save(current.value, (entry) => {
+    entry.tune = { ...(entry.tune || {}), [key]: number };
+    if (number === DEFAULT_TUNE[key]) delete entry.tune[key];
+  });
+}
+
+function resetCard() {
+  save(current.value, (entry) => {
+    for (const k of Object.keys(entry)) delete entry[k];
+  });
+}
+
+let drawing = 0;
+async function draw() {
+  const card = current.value;
+  if (!card || !canvas.value) return;
+  const job = ++drawing;
+  const merged = {};
+  for (const [key, value] of Object.entries(committed)) merged[key] = value;
+  for (const [key, value] of Object.entries(local.value)) {
+    merged[key] = {
+      ...(committed[key] || {}),
+      ...value,
+      tune: { ...(committed[key]?.tune || {}), ...(value.tune || {}) },
+    };
+  }
+  const out = await renderUaCanvas(card, merged, 4);
+  if (job !== drawing || !canvas.value) return;
+  const el = canvas.value;
+  if (!out) {
+    el.width = 0;
+    return;
+  }
+  const [w, h] = [out.width, out.height];
+  el.width = w * 2;
+  el.height = h * 2;
+  const ctx = el.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(out, 0, 0, el.width, el.height);
+}
+
+function pick(card) {
+  if (!card) return;
+  current.value = card;
+  nextTick(draw);
+}
+
+let drag = null;
+function dragStart(event) {
+  if (!current.value) return;
+  event.target.setPointerCapture?.(event.pointerId);
+  const rect = event.target.getBoundingClientRect();
+  const [w] = current.value ? [event.target.width / 2] : [1];
+  drag = {
+    x: event.clientX,
+    y: event.clientY,
+    scale: w / rect.width,
+    start: { ...tuneSnapshot() },
+  };
+}
+function tuneSnapshot() {
+  const out = {};
+  for (const knob of knobs) out[knob.key] = tuneValue(knob.key);
+  return out;
+}
+function dragMove(event) {
+  if (!drag) return;
+  const dx = (event.clientX - drag.x) * drag.scale;
+  const dy = (event.clientY - drag.y) * drag.scale;
+  const map = {
+    blockTitle: ["titleDx", "titleDy"],
+    blockBody: ["bodyDx", "bodyDy"],
+    blockPill: [null, "pillDy"],
+    blockLabel: [null, "labelDy"],
+  }[dragBlock.value];
+  save(current.value, (entry) => {
+    const tune = { ...(entry.tune || {}) };
+    if (map[0]) tune[map[0]] = Math.round((drag.start[map[0]] + dx) * 2) / 2;
+    if (map[1])
+      tune[map[1]] =
+        Math.round(
+          (drag.start[map[1]] + (dragBlock.value === "blockLabel" ? -dy : dy)) *
+            2,
+        ) / 2;
+    entry.tune = tune;
+  });
+}
+function dragEnd() {
+  drag = null;
+}
+
+const exportText = computed(() => JSON.stringify(local.value, null, 1));
+
+async function copyExport() {
+  try {
+    await navigator.clipboard.writeText(exportText.value);
+    copied.value = true;
+    setTimeout(() => (copied.value = false), 1500);
+  } catch {
+    copied.value = false;
+  }
+}
+
+function applyImport() {
+  try {
+    const data = JSON.parse(importText.value);
+    if (!data || typeof data !== "object") throw new Error("bad");
+    const next = { ...local.value, ...data };
+    local.value = next;
+    writeLocalEdits(next);
+    for (const card of unique) if (data[keyOf(card)]) refreshUaCard(card);
+    importError.value = false;
+    importText.value = "";
+    tick.value += 1;
+    draw();
+  } catch {
+    importError.value = true;
+  }
+}
+
+watch(heroId, () => pick(cardsOf(heroId.value)[0]));
+onMounted(() => pick(cardsOf(heroId.value)[0]));
+</script>
+
+<style scoped>
+.cue {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px;
+  color: #ece8e0;
+}
+.cue-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.cue-head h1 {
+  font-size: 28px;
+  margin: 0;
+}
+.cue-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cue-tools select {
+  min-width: 260px;
+}
+.cue-export {
+  margin: 12px 0;
+  padding: 12px;
+  background: rgb(255 255 255 / 0.05);
+  border-radius: 8px;
+}
+.cue-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 0;
+}
+.cue-thumb {
+  position: relative;
+  flex: none;
+  width: 92px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+}
+.cue-thumb img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+.cue-thumb.on {
+  border-color: #f0c050;
+}
+.cue-thumb.edited::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4caf50;
+}
+.cue-none {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  font-size: 11px;
+  background: #c33;
+  color: #fff;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.cue-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+}
+@media (max-width: 900px) {
+  .cue-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cue-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.cue-pair figure {
+  margin: 0;
+}
+.cue-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  touch-action: none;
+  cursor: grab;
+}
+figcaption {
+  font-size: 13px;
+  opacity: 0.7;
+  margin-top: 6px;
+}
+.cue-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.cue-narrow {
+  width: auto;
+}
+.cue-block {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.cue-field {
+  margin-bottom: 10px;
+}
+.cue-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.cue-small {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.cue-tune {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 16px;
+}
+.cue-knob {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: 13px;
+}
+.cue-knob input {
+  grid-column: 1 / -1;
+}
+.cue-knob output {
+  grid-row: 1;
+  grid-column: 2;
+  opacity: 0.7;
+}
+</style>

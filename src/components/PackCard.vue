@@ -23,7 +23,7 @@
     <slot name="overlay" />
     <div v-if="showImage" class="pack-card-image">
       <img
-        :src="card.image"
+        :src="uaCardSrc(card, lang)"
         :alt="card.name"
         loading="lazy"
         @error="imageFailed = true"
@@ -60,6 +60,7 @@
 import { computed, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { everyHero } from "../packDraftData";
+import { uaCardSrc } from "../cardsUa/browser.js";
 
 const props = defineProps({
   card: {

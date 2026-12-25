@@ -13,6 +13,7 @@ const GamePage = () => import("./components/pages/GamePage.vue");
 const RoguePage = () => import("./components/pages/RoguePage.vue");
 const PlayPage = () => import("./components/pages/PlayPage.vue");
 const MapEditor = () => import("./components/pages/MapEditor.vue");
+const CardsUaEditor = () => import("./components/pages/CardsUaEditor.vue");
 const HomePage = () => import("./components/pages/HomePage.vue");
 const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
 const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
@@ -122,6 +123,7 @@ const routes = [
   },
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
+  { path: "/cards-ua-x7k2", name: "cards-ua", component: CardsUaEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
   { path: "/:pathMatch(.*)*", beforeEnter: unknownPage, component: {} },
 ];
