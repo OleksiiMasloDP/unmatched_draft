@@ -25,7 +25,37 @@ const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
 const BattlePassPage = () => import("./components/pages/BattlePassPage.vue");
 const ModerationPage = () => import("./components/pages/ModerationPage.vue");
 
-export const routes = [
+export const FRESH_KEY = "fresh-reload";
+
+async function unknownPage(to) {
+  try {
+    if (sessionStorage.getItem(FRESH_KEY) === to.path) {
+      sessionStorage.removeItem(FRESH_KEY);
+      return { name: "home" };
+    }
+    const current = [...document.scripts]
+      .map((script) => script.src)
+      .find((src) => /\/assets\/index-[^/]+\.js$/.test(src));
+    const response = await fetch(
+      `${import.meta.env.BASE_URL}index.html?v=${Date.now()}`,
+      { cache: "no-store" },
+    );
+    const html = response.ok ? await response.text() : "";
+    const latest = html.match(/assets\/index-[^"']+\.js/)?.[0];
+    if (current && latest && !current.endsWith(latest)) {
+      sessionStorage.setItem(FRESH_KEY, to.path);
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", String(Date.now()));
+      window.location.replace(url.toString());
+      return false;
+    }
+  } catch {
+    return { name: "home" };
+  }
+  return { name: "home" };
+}
+
+const routes = [
   { path: "/", name: "home", component: HomePage },
   { path: "/profile", name: "profile", component: ProfilePage },
   { path: "/player/:id", name: "player", component: PlayerPage },
@@ -89,7 +119,7 @@ export const routes = [
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
-  { path: "/:pathMatch(.*)*", redirect: { name: "home" } },
+  { path: "/:pathMatch(.*)*", beforeEnter: unknownPage, component: {} },
 ];
 
 const LOCALIZED = new Set([
