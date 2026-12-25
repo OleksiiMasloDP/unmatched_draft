@@ -438,15 +438,15 @@ const wallCards = [
   "Alice/looking_glass",
   "Robin Hood/a_hunters_eye_alt",
   "Sinbad/voyage_to_the_island_that_was_a_whale",
-  "Little Red/into_the_woods_rose",
-  "Shakespeare/horror_3",
+  "Leonardo/spatial_awareness_alt",
+  "Dracula/beastform_alt",
   "Geralt/gear_wolf_medallion",
   "Loki/ragnarok",
   "Bloody Mary/bloody_requiem",
   "Elektra/hands_of_red",
   "Ghost Rider/penance_stare",
   "Moon Knight/let_your_insanity_guide_you",
-  "Donatello/electro_grenade_alt",
+  "King Arthur/excalibur_alt",
   "Raphael/raphael_is_cool_but_rude",
   "Daredevil/devil_of_hells_kitchen",
   "Black Panther/vibranium_shockwave",
@@ -581,14 +581,6 @@ const alt = (n, hero, name, label, rarity = "epic") => ({
     "Pick it in your profile. In your matches the card looks like this.",
   ),
 });
-const altShakespeare = (n) => ({
-  ...alt(n, "Shakespeare", "horror", "Horror"),
-  image: card("Shakespeare", "horror_3"),
-});
-const altRed = (n) => ({
-  ...alt(n, "Little Red", "into_the_woods", "Into the Woods"),
-  image: card("Little Red", "into_the_woods_rose"),
-});
 const title = (n, id, extra = {}) => ({
   n,
   kind: "title",
@@ -605,7 +597,7 @@ const tiers = [
   frame(1, "chain"),
   promo(2, "Sinbad", "commanding_impact", "rare"),
   title(3, "studentofwar"),
-  altShakespeare(4),
+  promo(4, "Medusa", "a_momentary_glance", "rare"),
   frame(5, "marble"),
   promo(6, "Dracula", "baptism_of_blood", "rare"),
   alt(7, "Robin Hood", "a_hunters_eye", "A Hunter's Eye"),
@@ -614,7 +606,7 @@ const tiers = [
   promo(10, "Alice", "drink_me", "rare"),
   frame(11, "plasma"),
   alt(12, "Medusa", "hiss_and_slither", "Hiss and Slither"),
-  altRed(13),
+  promo(13, "Ciri", "blink", "epic"),
   frame(14, "frostrunes"),
   title(15, "littledragon", { ring: "marble" }),
   frame(16, "cursedfire"),
@@ -1706,7 +1698,8 @@ const L = computed(() =>
   border-radius: 10px;
 }
 .bp-select option {
-  color: #0b0e1a;
+  color: #f8fafc;
+  background: #151a2e;
 }
 .bp-choose-grid {
   display: grid;
@@ -1807,14 +1800,17 @@ const L = computed(() =>
   position: fixed;
   inset: 0;
   z-index: 2000;
-  display: grid;
-  place-items: center;
-  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 4vh 16px;
   background: rgba(3, 4, 10, 0.75);
   backdrop-filter: blur(8px);
 }
 .bp-modal-box {
   position: relative;
+  margin: auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   width: min(900px, 100%);
