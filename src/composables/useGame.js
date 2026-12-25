@@ -6436,7 +6436,7 @@ function* scheme(me) {
     spendAction();
     pl(me).schemedTurn = game.turnNo;
     yield* useSchemeToken(me, fighter);
-    pizzaParty(me);
+    yield* afterScheme(me, fighter === "hero", null);
     return true;
   }
   const ids = yield askCards(me, "promptSchemeCard", options, {
@@ -6461,10 +6461,15 @@ function* scheme(me) {
   schemeDeck = false;
   yield* runEffect(me, card, "scheme", null);
   settleScheme(me, card);
+  yield* afterScheme(me, allowedFor(card, "hero", me), card);
+  return true;
+}
+
+function* afterScheme(me, byHero, card) {
   if (
     game.phase === "play" &&
     inventionOf(me, "smoke-bomb") &&
-    card.key !== "smoke-bomb"
+    card?.key !== "smoke-bomb"
   ) {
     activeCard = getCard(inventionOf(me, "smoke-bomb")).name;
     gainAction(1);
@@ -6472,9 +6477,9 @@ function* scheme(me) {
   }
   if (
     game.phase === "play" &&
+    byHero &&
     leadIs(me, "Triss") &&
-    fightersOf(me).includes("hero") &&
-    allowedFor(card, "hero", me)
+    fightersOf(me).includes("hero")
   ) {
     yield* trissBlast(me);
   }
@@ -6484,7 +6489,6 @@ function* scheme(me) {
     activeCard = null;
   }
   pizzaParty(me);
-  return true;
 }
 
 function* trissBlast(me) {
