@@ -1,14 +1,13 @@
 <template>
   <span class="rf" :style="{ width: `${size}px`, height: `${size}px` }">
-    <canvas ref="canvas" class="rf-canvas"></canvas>
     <img :src="image" alt="" class="rf-img" :style="imageStyle" />
+    <canvas ref="canvas" class="rf-canvas"></canvas>
   </span>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { attachShader } from "./ringShaders.js";
-import { drawCrystal, drawInk } from "./ringCanvas.js";
+import { attachRing } from "./ringRenderer.js";
 import { ringDefs } from "./rings.js";
 
 const props = defineProps({
@@ -21,7 +20,7 @@ const canvas = ref(null);
 let stop = () => {};
 
 const imageStyle = computed(() => {
-  const side = Math.round(props.size * 0.74);
+  const side = Math.round(props.size * 0.8);
   return { width: `${side}px`, height: `${side}px` };
 });
 
@@ -32,11 +31,7 @@ const start = () => {
   const scale = Math.min(2, window.devicePixelRatio || 1);
   element.width = Math.round(props.size * scale);
   element.height = element.width;
-  const def = ringDefs[props.ring];
-  if (!def) return;
-  if (def.kind === "shader") stop = attachShader(element, def.shader);
-  else if (def.kind === "crystal") stop = drawCrystal(element, def);
-  else if (def.kind === "ink") stop = drawInk(element, def);
+  stop = attachRing(element, ringDefs[props.ring]);
 };
 
 onMounted(start);
@@ -56,9 +51,9 @@ onBeforeUnmount(() => stop());
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 .rf-img {
-  position: relative;
   object-fit: cover;
   border-radius: 50%;
 }

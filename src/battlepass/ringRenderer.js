@@ -1,0 +1,152 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { COMMON, VERTEX, shaders } from "./ringShaders.js";
+import { builders } from "./ring3d.js";
+
+const MAX = 512;
+let renderer = null;
+let camera = null;
+let quad = null;
+let env = null;
+const shaderMaterials = new Map();
+const models = new Map();
+const targets = new Set();
+let frame = 0;
+const start = performance.now();
+
+const setup = () => {
+  if (renderer) return true;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      premultipliedAlpha: true,
+    });
+  } catch {
+    renderer = null;
+    return false;
+  }
+  renderer.setSize(MAX, MAX, false);
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setScissorTest(true);
+  camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -5, 5);
+  camera.position.z = 2;
+  quad = new THREE.Scene();
+  quad.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2)));
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  return true;
+};
+
+const shaderFor = (name) => {
+  if (!shaderMaterials.has(name)) {
+    shaderMaterials.set(
+      name,
+      new THREE.ShaderMaterial({
+        vertexShader: VERTEX,
+        fragmentShader: COMMON + shaders[name],
+        uniforms: { uTime: { value: 0 } },
+        transparent: true,
+        toneMapped: false,
+      }),
+    );
+  }
+  return shaderMaterials.get(name);
+};
+
+const modelFor = (name) => {
+  if (!models.has(name)) {
+    const scene = new THREE.Scene();
+    scene.environment = env;
+    scene.environmentIntensity = 1.1;
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    scene.add(key);
+    const root = new THREE.Group();
+    scene.add(root);
+    builders[name](root);
+    models.set(name, { scene, key });
+  }
+  return models.get(name);
+};
+
+const draw = (target, time) => {
+  const { canvas, kind, name } = target;
+  const size = Math.min(MAX, canvas.width);
+  renderer.setViewport(0, 0, size, size);
+  renderer.setScissor(0, 0, size, size);
+  renderer.clear();
+  const t = time + target.offset;
+  if (kind === "shader") {
+    const material = shaderFor(name);
+    material.uniforms.uTime.value = t;
+    quad.children[0].material = material;
+    renderer.render(quad, camera);
+  } else {
+    const { scene, key } = modelFor(name);
+    const sweep = t * 0.35;
+    key.position.set(Math.cos(sweep) * 2, Math.sin(sweep) * 2, 2.5);
+    scene.environmentRotation.set(0.3 * Math.sin(t * 0.2), t * 0.15, 0);
+    renderer.render(scene, camera);
+  }
+  const ctx = target.ctx;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(
+    renderer.domElement,
+    0,
+    MAX - size,
+    size,
+    size,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+};
+
+const tick = () => {
+  frame = targets.size ? requestAnimationFrame(tick) : 0;
+  const time = (performance.now() - start) / 1000;
+  for (const target of targets) {
+    if (!target.visible || !target.canvas.isConnected) continue;
+    draw(target, time);
+  }
+};
+
+let observer = null;
+const watch = (target) => {
+  if (typeof IntersectionObserver === "undefined") {
+    target.visible = true;
+    return;
+  }
+  if (!observer) {
+    observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const found = [...targets].find((item) => item.canvas === entry.target);
+        if (found) found.visible = entry.isIntersecting;
+      }
+    });
+  }
+  observer.observe(target.canvas);
+};
+
+export const attachRing = (canvas, def) => {
+  if (!def || !setup()) return () => {};
+  const target = {
+    canvas,
+    kind: def.kind,
+    name: def.name,
+    ctx: canvas.getContext("2d"),
+    offset: Math.random() * 10,
+    visible: false,
+  };
+  targets.add(target);
+  watch(target);
+  if (!frame) frame = requestAnimationFrame(tick);
+  return () => {
+    targets.delete(target);
+    observer?.unobserve(canvas);
+  };
+};

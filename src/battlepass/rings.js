@@ -1,30 +1,99 @@
-export const ringDefs = {
-  fire: { kind: "shader", shader: "fire" },
-  plasma: { kind: "shader", shader: "plasma" },
-  aurora: { kind: "shader", shader: "aurora" },
-  vortex: { kind: "shader", shader: "vortex" },
-  storm: { kind: "shader", shader: "storm" },
-  galaxy: { kind: "shader", shader: "galaxy" },
-  molten: { kind: "shader", shader: "molten" },
-  amethyst: {
-    kind: "crystal",
-    seed: 3,
-    colors: ["#2e1065", "#6d28d9", "#c4b5fd", "#f5f3ff"],
-    rim: "#e9d5ff",
-    speed: 7,
+const t = (ua, en) => ({ ua, en });
+
+export const rings = [
+  {
+    id: "laurel",
+    kind: "model",
+    name: "laurel",
+    label: t("Золотий лавр", "Golden laurel"),
+    rarity: "epic",
   },
-  ice: {
-    kind: "crystal",
-    seed: 8,
-    colors: ["#0c4a6e", "#0ea5e9", "#bae6fd", "#ffffff"],
-    rim: "#e0f2fe",
-    lines: "rgba(255,255,255,0.35)",
-    speed: 5,
+  {
+    id: "regal",
+    kind: "model",
+    name: "regal",
+    label: t("Королівська оправа", "Royal setting"),
+    rarity: "legendary",
   },
-  ink: {
-    kind: "ink",
-    stroke: "#f8fafc",
-    accent: "#fbbf24",
-    fill: "#f43f5e",
+  {
+    id: "fire",
+    kind: "shader",
+    name: "fire",
+    label: t("Полум'я", "Flame"),
+    rarity: "legendary",
   },
-};
+  {
+    id: "plasma",
+    kind: "shader",
+    name: "plasma",
+    label: t("Плазма", "Plasma"),
+    rarity: "epic",
+  },
+  {
+    id: "braid",
+    kind: "model",
+    name: "braid",
+    label: t("Тройна коса", "Triple braid"),
+    rarity: "rare",
+  },
+  {
+    id: "chain",
+    kind: "model",
+    name: "chain",
+    label: t("Сталевий ланцюг", "Steel chain"),
+    rarity: "rare",
+  },
+  {
+    id: "thorns",
+    kind: "model",
+    name: "thorns",
+    label: t("Терни й троянди", "Thorns and roses"),
+    rarity: "epic",
+  },
+  {
+    id: "scales",
+    kind: "model",
+    name: "scales",
+    label: t("Луска дракона", "Dragon scales"),
+    rarity: "epic",
+  },
+  {
+    id: "obsidian",
+    kind: "model",
+    name: "obsidian",
+    label: t("Обсидіан", "Obsidian"),
+    rarity: "rare",
+  },
+  {
+    id: "marble",
+    kind: "model",
+    name: "marble",
+    label: t("Мармур", "Marble"),
+    rarity: "rare",
+  },
+  {
+    id: "wood",
+    kind: "model",
+    name: "wood",
+    label: t("Дуб і залізо", "Oak and iron"),
+    rarity: "common",
+  },
+  {
+    id: "sun",
+    kind: "model",
+    name: "sun",
+    label: t("Сонце", "Sunburst"),
+    rarity: "epic",
+  },
+  {
+    id: "frost",
+    kind: "model",
+    name: "frost",
+    label: t("Крига", "Frost"),
+    rarity: "rare",
+  },
+];
+
+export const ringDefs = Object.fromEntries(
+  rings.map((ring) => [ring.id, ring]),
+);
