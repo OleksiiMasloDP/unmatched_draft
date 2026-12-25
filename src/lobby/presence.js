@@ -347,7 +347,6 @@ export async function knownPlayer(userId) {
 }
 
 export async function challenge(player) {
-  if (needAccount()) return;
   if (!player || player.status === "playing" || player.id === myId.value) {
     return;
   }
@@ -379,7 +378,7 @@ export function cancelChallenge() {
 }
 
 export async function acceptChallenge(item) {
-  if (needAccount()) return;
+  if (item.ranked && needAccount()) return;
   dropIncoming(item.from.id);
   if (presence.outgoing) cancelChallenge();
   if (mine.value) closeMine();

@@ -117,13 +117,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 });
 
-const MEMBER_ROUTES = new Set([
-  "play",
-  "game",
-  "pack-draft",
-  "rogue",
-  "bot-coach",
-]);
+const MEMBER_ROUTES = new Set(["bot-coach"]);
 
 const whenAuthReady = () =>
   authReady.value

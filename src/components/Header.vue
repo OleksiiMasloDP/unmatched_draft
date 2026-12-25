@@ -323,9 +323,7 @@ const nav = computed(() => {
       also: ["game", "pack-draft", "rogue", "leaderboard"],
     },
   ];
-  return cloudEnabled && !user.value
-    ? items.filter((item) => item.id !== "play")
-    : items;
+  return items;
 });
 
 function closeAll() {
