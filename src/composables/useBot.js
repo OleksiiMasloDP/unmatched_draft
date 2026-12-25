@@ -3243,8 +3243,14 @@ export function useBot(options = {}) {
         .map((card) => card.id);
     }
     if (title === "promptSindri") {
+      const cost = penaltyCost(bot, 3);
+      if (cost.damage <= 0) return [];
       const weak = options.filter((card) => cardPower(card) <= 3);
-      return weak.length ? [weak[0].id] : [];
+      if (weak.length) return [weak[0].id];
+      if (!cost.lethal) return [];
+      return [
+        options.reduce((a, b) => (cardPower(b) < cardPower(a) ? b : a)).id,
+      ];
     }
     if (title === "promptLookingTrouble" || title === "promptLokiPileTop") {
       return [
@@ -3292,6 +3298,35 @@ export function useBot(options = {}) {
   const myHp = (bot) => game.players[bot].hp;
   const foeLead = (bot) =>
     fightersOf(other(bot)).find((fighter) => fighter.isHero);
+
+  const penaltyCost = (bot, penalty) => {
+    const combat = game.combat;
+    const seat = other(bot);
+    const mineId = combat?.cardIds?.[bot];
+    const theirId = combat?.cardIds?.[seat];
+    if (!mineId || !theirId) return { damage: 1, lethal: false };
+    const valueOf = (who, id) =>
+      engine.liveValue?.(who, id) ??
+      (getCard(id)?.value ?? 0) + (combat.boostTotal?.[who] ?? 0);
+    const mine = valueOf(bot, mineId);
+    const theirs = valueOf(seat, theirId);
+    const boost = combat.boostTotal?.[bot] ?? 0;
+    const lowered = Math.max(0, mine - boost - penalty) + boost;
+    const attacking = combat.attacker === bot;
+    const result = (value) =>
+      attacking ? Math.max(0, value - theirs) : Math.max(0, theirs - value);
+    const damage = attacking
+      ? result(mine) - result(lowered)
+      : result(lowered) - result(mine);
+    const target = attacking
+      ? combatFoe(bot)
+      : fightersOf(bot).find((item) => item.id === combat.fighters?.[bot]);
+    const hp = target?.hp ?? (attacking ? 99 : myHp(bot));
+    const lethal = attacking
+      ? result(mine) >= hp && result(lowered) < hp
+      : result(lowered) >= hp && result(mine) < hp;
+    return { damage, lethal };
+  };
 
   const defenseBoostPointless = (bot) => {
     const combat = game.combat;
