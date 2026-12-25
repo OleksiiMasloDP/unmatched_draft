@@ -172,7 +172,7 @@
             />
             <img
               v-else-if="tier.image"
-              :src="img(tier.image)"
+              :src="img(imageOf(tier))"
               alt=""
               class="bp-tile-card"
               :class="{ holo: tier.kind === 'promo' }"
@@ -207,31 +207,7 @@
 
     <section class="bp-collection">
       <h2 class="bp-h2">{{ L.collection }}</h2>
-      <div class="bp-tabs">
-        <button
-          v-for="item in tabs"
-          :key="item"
-          type="button"
-          :class="{ on: tab === item }"
-          @click="tab = item"
-        >
-          {{ L.tabs[item] }}
-        </button>
-      </div>
-      <div v-if="tab === 'frames'" class="bp-collect-grid">
-        <button
-          v-for="ring in rings"
-          :key="ring.id"
-          type="button"
-          class="bp-cell"
-          :class="ring.rarity"
-          @click="openFrame(ring)"
-        >
-          <RingFrame :ring="ring.id" :size="110" :image="avatar" />
-          <span>{{ tr(ring.label) }}</span>
-        </button>
-      </div>
-      <div v-else class="bp-collect-grid cards">
+      <div class="bp-collect-grid cards">
         <button
           v-for="item in cardTiers"
           :key="item.n"
@@ -240,9 +216,13 @@
           :class="item.rarity"
           @click="open(item)"
         >
-          <img :src="img(item.image)" alt="" />
+          <img :src="img(imageOf(item))" alt="" />
         </button>
       </div>
+      <router-link to="/bp-pick-r7t2" class="bp-pick-link">
+        <span>{{ L.pickLink }}</span>
+        <small>{{ L.pickLinkSub }}</small>
+      </router-link>
     </section>
 
     <Teleport to="body">
@@ -271,7 +251,7 @@
               </div>
               <FoilCard
                 v-else-if="viewing.kind === 'promo'"
-                :image="img(viewing.image)"
+                :image="img(imageOf(viewing))"
                 foil="foil-holo"
                 :size="250"
               />
@@ -289,7 +269,10 @@
                 />
                 <div>
                   <b>Player</b>
-                  <span class="bp-badge">{{ tr(viewing.title) }}</span>
+                  <TitleBadge
+                    :text="tr(viewing.title)"
+                    :rarity="viewing.rarity"
+                  />
                 </div>
               </div>
             </div>
@@ -300,6 +283,29 @@
               >
               <h2>{{ tr(viewing.title) }}</h2>
               <p>{{ tr(viewing.note) }}</p>
+              <div v-if="viewing.choose" class="bp-chooser">
+                <select v-model="chooseHero" class="bp-select">
+                  <option
+                    v-for="hero in heroSets"
+                    :key="hero.id"
+                    :value="hero.id"
+                  >
+                    {{ hero.name }}
+                  </option>
+                </select>
+                <div class="bp-choose-grid">
+                  <button
+                    v-for="file in chooseFiles"
+                    :key="file"
+                    type="button"
+                    class="bp-choose-card"
+                    :class="{ on: holoPick === cardPath(file) }"
+                    @click="pickHolo(file)"
+                  >
+                    <img :src="img(cardPath(file))" alt="" loading="lazy" />
+                  </button>
+                </div>
+              </div>
               <template v-if="viewing.n">
                 <p class="bp-dim">
                   {{
@@ -356,7 +362,7 @@ import { useRoute } from "vue-router";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useDraftState } from "../../composables/useDraftState";
-import { loadFonts } from "../../scenes/comic.js";
+import TitleBadge from "../../battlepass/TitleBadge.vue";
 import RingFrame from "../../battlepass/RingFrame.vue";
 import FoilCard from "../../battlepass/FoilCard.vue";
 import BpBadge from "../../battlepass/BpBadge.vue";
@@ -455,7 +461,12 @@ const persist = () => {
   try {
     localStorage.setItem(
       STORE,
-      JSON.stringify({ total: total.value, equipped, claimed }),
+      JSON.stringify({
+        total: total.value,
+        equipped,
+        claimed,
+        holo: holoPick.value,
+      }),
     );
   } catch {
     return;
@@ -557,7 +568,7 @@ const title = (n, ua, en, rarity, extra = {}) => ({
 });
 
 const tiers = [
-  frame(1, "barbed"),
+  frame(1, "rope"),
   promo(2, "Sinbad", "commanding_impact", "rare"),
   title(3, "Новачок арени", "Arena Rookie", "common"),
   altShakespeare(4),
@@ -566,26 +577,37 @@ const tiers = [
   alt(7, "Robin Hood", "a_hunters_eye", "A Hunter's Eye"),
   frame(8, "marble"),
   promo(9, "Alice", "drink_me", "rare"),
-  frame(10, "ivy"),
+  frame(10, "nero"),
   title(11, "Тактик", "Tactician", "rare", { ring: "chain" }),
   alt(12, "Medusa", "hiss_and_slither", "Hiss and Slither"),
   altRed(13),
-  frame(14, "wheel"),
+  frame(14, "runestone"),
   promo(15, "Ciri", "blink", "epic"),
   frame(16, "plasma"),
-  alt(17, "Donatello", "electro_grenade", "Electro Grenade"),
-  title(18, "Майстер колоди", "Deck Master", "epic", { ring: "ivy" }),
-  frame(19, "geode"),
+  alt(17, "Dracula", "beastform", "Beastform"),
+  title(18, "Майстер колоди", "Deck Master", "epic", { ring: "nero" }),
+  frame(19, "lightning"),
   promo(20, "King Arthur", "command_the_storms", "epic"),
   frame(21, "thorns"),
-  promo(22, "Achilles", "blessed_by_hermes", "epic"),
-  title(23, "Неперевершений", "Unmatched", "epic", { ring: "geode" }),
+  alt(22, "Leonardo", "spatial_awareness", "Spatial Awareness"),
+  title(23, "Неперевершений", "Unmatched", "epic", { ring: "runestone" }),
   promo(24, "Hellboy", "right_hand_of_doom", "legendary"),
-  frame(25, "gears"),
+  frame(25, "crown"),
   alt(26, "Beowulf", "the_war_king", "The War-King", "legendary"),
-  title(27, "Легенда сезону", "Season Legend", "legendary", { ring: "gears" }),
-  promo(28, "Bruce Lee", "one_inch_punch", "epic"),
-  promo(29, "Achilles", "the_day_of_your_doom", "legendary"),
+  title(27, "Легенда сезону", "Season Legend", "legendary", { ring: "crown" }),
+  alt(28, "King Arthur", "excalibur", "Excalibur", "legendary"),
+  {
+    ...promo(29, "Achilles", "the_day_of_your_doom", "legendary"),
+    choose: true,
+    title: t(
+      "Легендарна голо-карта на вибір",
+      "Legendary holo card of your choice",
+    ),
+    note: t(
+      "Оберіть будь-яку карту будь-якого героя — саме вона стане голографічною у ваших матчах.",
+      "Pick any card of any hero — that card turns holo in your matches.",
+    ),
+  },
   title(30, "Чемпіон грудня", "December Champion", "legendary", {
     big: true,
     ring: "fire",
@@ -619,6 +641,34 @@ const railFill = computed(() =>
 );
 
 const viewing = ref(null);
+const holoPick = ref(saved.holo || "");
+const imageOf = (item) =>
+  item.choose && holoPick.value ? holoPick.value : item.image;
+const heroSets = ref([]);
+const chooseHero = ref("achilles");
+const chooseFiles = computed(() => {
+  const hero = heroSets.value.find((item) => item.id === chooseHero.value);
+  return hero
+    ? hero.files
+        .filter((file) => file !== "cover")
+        .map((file) => `${hero.dir}/${file}`)
+    : [];
+});
+const cardPath = (file) => `images/cards/${file}.webp`;
+const pickHolo = (file) => {
+  holoPick.value = cardPath(file);
+  persist();
+};
+watch(
+  () => viewing.value?.choose,
+  async (on) => {
+    if (!on || heroSets.value.length) return;
+    const { cardImageSets } = await import("../../packDraftData.js");
+    heroSets.value = cardImageSets().sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+  },
+);
 const open = (tier) => {
   viewing.value = tier;
 };
@@ -696,7 +746,6 @@ const equip = (item) => {
 
 let triggers = [];
 onMounted(async () => {
-  loadFonts();
   window.addEventListener("keydown", onKey);
   await nextTick();
   Object.values(tierEls).forEach((el) => {
@@ -813,6 +862,8 @@ const L = computed(() =>
         locked: "Ще закрито",
         close: "Закрити",
         collection: "Колекція сезону",
+        pickLink: "Усі рамки й титули — обрати, що подобається",
+        pickLinkSub: `${rings.length} рамки і 42 титули з галочками`,
         tabs: { frames: "Рамки", cards: "Карти" },
       }
     : {
@@ -859,6 +910,8 @@ const L = computed(() =>
         locked: "Locked",
         close: "Close",
         collection: "Season collection",
+        pickLink: "All frames and titles — pick what you like",
+        pickLinkSub: `${rings.length} frames and 42 titles with checkboxes`,
         tabs: { frames: "Frames", cards: "Cards" },
       },
 );
@@ -870,7 +923,7 @@ const L = computed(() =>
   --rare: #38bdf8;
   --epic: #c084fc;
   --legendary: #fbbf24;
-  --loud: "Dela Gothic One", Impact, "Arial Black", sans-serif;
+  --loud: "Plus Jakarta Sans", system-ui, sans-serif;
   position: relative;
   isolation: isolate;
   min-height: 100vh;
@@ -891,11 +944,16 @@ const L = computed(() =>
 }
 
 .bp-wall {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: -1;
+  height: calc(100vh + 220px);
   overflow: hidden;
   background: #06070d;
+  mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
 }
 .bp-wall-grid {
   position: absolute;
@@ -1021,7 +1079,7 @@ const L = computed(() =>
   margin: 8px 0 10px;
   font-family: var(--loud);
   font-size: clamp(2.6rem, 8vw, 5.6rem);
-  font-weight: 400;
+  font-weight: 800;
   line-height: 0.95;
   background: linear-gradient(180deg, #fff 25%, #fde68a 55%, #f97316 92%);
   -webkit-background-clip: text;
@@ -1070,7 +1128,7 @@ const L = computed(() =>
   margin-top: -18px;
   font-family: var(--loud);
   font-size: 2rem;
-  font-weight: 400;
+  font-weight: 800;
   text-shadow: 0 2px 0 #7c2d12;
 }
 .bp-xp {
@@ -1158,7 +1216,7 @@ const L = computed(() =>
   margin: 0 0 20px;
   font-family: var(--loud);
   font-size: clamp(1.6rem, 3.5vw, 2.3rem);
-  font-weight: 400;
+  font-weight: 800;
   text-align: center;
   text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
 }
@@ -1274,7 +1332,7 @@ const L = computed(() =>
   width: 38px;
   height: 38px;
   font-family: var(--loud);
-  font-weight: 400;
+  font-weight: 800;
   background: linear-gradient(160deg, #fde68a, #f59e0b 50%, #9a3412);
   border-radius: 10px;
 }
@@ -1522,7 +1580,7 @@ const L = computed(() =>
   margin: 0;
   font-family: var(--loud);
   font-size: 1.1rem;
-  font-weight: 400;
+  font-weight: 800;
   line-height: 1.2;
 }
 .bp-tile-info p {
@@ -1587,6 +1645,64 @@ const L = computed(() =>
   box-shadow: 0 0 12px currentColor;
 }
 
+.bp-pick-link {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 18px 22px;
+  color: #1c1917;
+  text-decoration: none;
+  background: linear-gradient(135deg, #fde68a, #f59e0b);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.3);
+}
+.bp-pick-link span {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.bp-pick-link small {
+  font-weight: 600;
+  opacity: 0.75;
+}
+.bp-chooser {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.bp-select {
+  padding: 9px 12px;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+}
+.bp-select option {
+  color: #0b0e1a;
+}
+.bp-choose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.bp-choose-card {
+  padding: 2px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.bp-choose-card.on {
+  border-color: #c084fc;
+  box-shadow: 0 0 12px rgba(192, 132, 252, 0.6);
+}
+.bp-choose-card img {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+}
 .bp-collection {
   max-width: 1100px;
   margin: 90px auto 0;
@@ -1658,7 +1774,7 @@ const L = computed(() =>
   --rare: #38bdf8;
   --epic: #c084fc;
   --legendary: #fbbf24;
-  --loud: "Dela Gothic One", Impact, "Arial Black", sans-serif;
+  --loud: "Plus Jakarta Sans", system-ui, sans-serif;
   position: fixed;
   inset: 0;
   z-index: 2000;
@@ -1776,7 +1892,7 @@ const L = computed(() =>
   margin: 0;
   font-family: var(--loud);
   font-size: 1.8rem;
-  font-weight: 400;
+  font-weight: 800;
   line-height: 1.15;
 }
 .bp-modal-info p {

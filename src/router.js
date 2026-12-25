@@ -24,6 +24,7 @@ const MapRatePage = () => import("./components/pages/MapRatePage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
 const BattlePassPage = () => import("./components/pages/BattlePassPage.vue");
 const AchIconsPage = () => import("./components/pages/AchIconsPage.vue");
+const BpPickPage = () => import("./components/pages/BpPickPage.vue");
 const ModerationPage = () => import("./components/pages/ModerationPage.vue");
 
 export const FRESH_KEY = "fresh-reload";
@@ -70,6 +71,7 @@ const routes = [
   { path: "/moderation-r8k3", name: "moderation", component: ModerationPage },
   { path: "/battlepass-k3m9", name: "battlepass", component: BattlePassPage },
   { path: "/ach-icons-p5d2", name: "ach-icons", component: AchIconsPage },
+  { path: "/bp-pick-r7t2", name: "bp-pick", component: BpPickPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
   { path: "/formats/new", name: "format-new", component: FormatEditor },

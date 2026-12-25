@@ -12,6 +12,7 @@ const shaderMaterials = new Map();
 const models = new Map();
 const targets = new Set();
 let frame = 0;
+let tickCount = 0;
 const start = performance.now();
 
 const setup = () => {
@@ -41,24 +42,36 @@ const setup = () => {
   return true;
 };
 
-const shaderFor = (name) => {
-  if (!shaderMaterials.has(name)) {
+const vec = (value) => {
+  if (Array.isArray(value)) return new THREE.Vector3(...value);
+  const color = new THREE.Color(value || "#ffffff");
+  return new THREE.Vector3(color.r, color.g, color.b);
+};
+
+const shaderFor = (def) => {
+  if (!shaderMaterials.has(def.id)) {
+    const [c1, c2, c3] = def.c || [];
     shaderMaterials.set(
-      name,
+      def.id,
       new THREE.ShaderMaterial({
         vertexShader: VERTEX,
-        fragmentShader: COMMON + shaders[name],
-        uniforms: { uTime: { value: 0 } },
+        fragmentShader: COMMON + shaders[def.name],
+        uniforms: {
+          uTime: { value: 0 },
+          uC1: { value: vec(c1) },
+          uC2: { value: vec(c2) },
+          uC3: { value: vec(c3) },
+        },
         transparent: true,
         toneMapped: false,
       }),
     );
   }
-  return shaderMaterials.get(name);
+  return shaderMaterials.get(def.id);
 };
 
-const modelFor = (name) => {
-  if (!models.has(name)) {
+const modelFor = (def) => {
+  if (!models.has(def.id)) {
     const scene = new THREE.Scene();
     scene.environment = env;
     scene.environmentIntensity = 1.1;
@@ -66,26 +79,26 @@ const modelFor = (name) => {
     scene.add(key);
     const root = new THREE.Group();
     scene.add(root);
-    const update = builders[name](root);
-    models.set(name, { scene, key, update });
+    const update = builders[def.name](root, def.params || {});
+    models.set(def.id, { scene, key, update });
   }
-  return models.get(name);
+  return models.get(def.id);
 };
 
 const draw = (target, time) => {
-  const { canvas, kind, name } = target;
+  const { canvas, kind, def } = target;
   const size = Math.min(MAX, canvas.width);
   renderer.setViewport(0, 0, size, size);
   renderer.setScissor(0, 0, size, size);
   renderer.clear();
   const t = time + target.offset;
   if (kind === "shader") {
-    const material = shaderFor(name);
+    const material = shaderFor(def);
     material.uniforms.uTime.value = t;
     quad.children[0].material = material;
     renderer.render(quad, camera);
   } else {
-    const { scene, key, update } = modelFor(name);
+    const { scene, key, update } = modelFor(def);
     if (update) update(t);
     const sweep = t * 0.35;
     key.position.set(Math.cos(sweep) * 2, Math.sin(sweep) * 2, 2.5);
@@ -110,8 +123,10 @@ const draw = (target, time) => {
 const tick = () => {
   frame = targets.size ? requestAnimationFrame(tick) : 0;
   const time = (performance.now() - start) / 1000;
+  tickCount += 1;
   for (const target of targets) {
     if (!target.visible || !target.canvas.isConnected) continue;
+    if (tickCount % target.every) continue;
     draw(target, time);
   }
 };
@@ -138,7 +153,8 @@ export const attachRing = (canvas, def) => {
   const target = {
     canvas,
     kind: def.kind,
-    name: def.name,
+    def,
+    every: canvas.width > 300 ? 1 : def.kind === "shader" ? 2 : 3,
     ctx: canvas.getContext("2d"),
     offset: Math.random() * 10,
     visible: false,

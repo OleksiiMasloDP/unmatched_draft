@@ -3447,3 +3447,11 @@ export const everyHero = [...packDraftHeroes, ...customHeroes];
 export function buildCustomCards() {
   return customHeroes.flatMap(expandDeck);
 }
+
+export const cardImageSets = () =>
+  Object.entries(CARD_IMAGES).map(([id, entry]) => ({
+    id,
+    name: everyHero.find((hero) => hero.id === id)?.name || entry.dir,
+    dir: entry.dir,
+    files: Object.keys(entry.files),
+  }));
