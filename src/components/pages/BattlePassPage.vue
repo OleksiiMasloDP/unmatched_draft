@@ -120,14 +120,6 @@
           {{ L.rarityMany[rarity] }} <b>{{ rarityCount[rarity] }}</b>
         </button>
       </div>
-      <button
-        v-if="claimable.length"
-        type="button"
-        class="bp-claim-all"
-        @click="claimAll"
-      >
-        {{ L.claimAll }} · {{ claimable.length }}
-      </button>
     </div>
 
     <section ref="roadEl" class="bp-road">
@@ -202,59 +194,6 @@
             </span>
           </div>
         </article>
-      </div>
-    </section>
-
-    <section class="bp-collection">
-      <h2 class="bp-h2">{{ L.collection }}</h2>
-      <div class="bp-tabs">
-        <button
-          v-for="item in tabs"
-          :key="item"
-          type="button"
-          :class="{ on: tab === item }"
-          @click="tab = item"
-        >
-          {{ L.tabs[item] }}
-        </button>
-      </div>
-      <div v-if="tab === 'frames'" class="bp-collect-grid">
-        <button
-          v-for="ring in rings"
-          :key="ring.id"
-          type="button"
-          class="bp-cell"
-          :class="ring.rarity"
-          @click="openFrame(ring)"
-        >
-          <RingFrame :ring="ring.id" :size="110" :image="avatar" />
-          <span>{{ tr(ring.label) }}</span>
-        </button>
-      </div>
-      <div v-else-if="tab === 'titles'" class="bp-collect-grid titles">
-        <button
-          v-for="item in titleTiers"
-          :key="item.n"
-          type="button"
-          class="bp-cell bp-title-cell"
-          :class="item.rarity"
-          @click="open(item)"
-        >
-          <TitleBadge :text="tr(item.title)" :rarity="item.rarity" />
-          <small>{{ L.levelWord }} {{ item.n }}</small>
-        </button>
-      </div>
-      <div v-else class="bp-collect-grid cards">
-        <button
-          v-for="item in cardTiers"
-          :key="item.n"
-          type="button"
-          class="bp-cell"
-          :class="item.rarity"
-          @click="open(item)"
-        >
-          <img :src="img(imageOf(item))" alt="" />
-        </button>
       </div>
     </section>
 
@@ -759,9 +698,6 @@ const claim = (tier) => {
   persist();
   burst(tier);
 };
-const claimAll = () => {
-  claimable.value.forEach((tier, i) => setTimeout(() => claim(tier), i * 110));
-};
 
 const slotOf = (item) =>
   item.kind === "bundle"
@@ -867,7 +803,6 @@ const L = computed(() =>
         quests: "Завдання тижня",
         questsReset: "оновляться через 3 дні",
         claim: "Забрати",
-        claimAll: "Забрати все",
         gotShort: "Отримано",
         kinds: {
           bundle: "Рамка й титул",
@@ -914,7 +849,6 @@ const L = computed(() =>
         quests: "Weekly quests",
         questsReset: "refresh in 3 days",
         claim: "Claim",
-        claimAll: "Claim all",
         gotShort: "Claimed",
         kinds: {
           bundle: "Frame and title",
@@ -958,6 +892,7 @@ const L = computed(() =>
   position: relative;
   isolation: isolate;
   min-height: 100vh;
+  overflow-x: clip;
   padding: 0 16px 80px;
   color: #f8fafc;
 }
@@ -1337,9 +1272,7 @@ const L = computed(() =>
 }
 
 .bp-bar-sticky {
-  position: sticky;
-  top: 70px;
-  z-index: 5;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1599,10 +1532,13 @@ const L = computed(() =>
 }
 .bp-tile-info {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
   min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .bp-step.right .bp-tile-info {
   align-items: flex-end;
@@ -1676,15 +1612,6 @@ const L = computed(() =>
   box-shadow: 0 0 12px currentColor;
 }
 
-.bp-title-cell {
-  padding: 22px 12px 14px;
-}
-.bp-title-cell small {
-  color: #94a3b8;
-}
-.bp-collect-grid.titles {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
 .bp-chooser {
   display: grid;
   gap: 10px;
@@ -1724,41 +1651,6 @@ const L = computed(() =>
   display: block;
   width: 100%;
   border-radius: 5px;
-}
-.bp-collection {
-  max-width: 1100px;
-  margin: 90px auto 0;
-}
-.bp-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-  width: max-content;
-  margin: 0 auto 20px;
-  padding: 4px;
-  background: rgba(8, 10, 20, 0.7);
-  border-radius: 12px;
-}
-.bp-tabs button {
-  padding: 8px 18px;
-  font-weight: 700;
-  color: #94a3b8;
-  background: none;
-  border: 0;
-  border-radius: 9px;
-  cursor: pointer;
-}
-.bp-tabs button.on {
-  color: #1c1917;
-  background: linear-gradient(180deg, #fde68a, #f59e0b);
-}
-.bp-collect-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-}
-.bp-collect-grid.cards {
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
 }
 .bp-cell {
   display: grid;
@@ -1914,6 +1806,8 @@ const L = computed(() =>
   padding: 36px 40px;
 }
 .bp-modal-info h2 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   margin: 0;
   font-family: var(--loud);
   font-size: 1.8rem;
@@ -2005,34 +1899,141 @@ const L = computed(() =>
 }
 
 @media (max-width: 800px) {
+  .bp {
+    padding: 0 12px 60px;
+  }
+  .bp-hero {
+    min-height: auto;
+    padding: 24px 0 30px;
+  }
+  .bp-prize :deep(.rf) {
+    transform: scale(0.8);
+  }
+  .bp-kicker {
+    margin-top: 12px;
+    letter-spacing: 0.18em;
+  }
+  .bp-sub {
+    font-size: 0.95rem;
+  }
+  .bp-progress {
+    gap: 12px;
+    padding: 12px;
+  }
+  .bp-shield {
+    width: 62px;
+    height: 70px;
+  }
+  .bp-shield b {
+    font-size: 1.6rem;
+  }
+  .bp-xp-row {
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+  }
+  .bp-quests {
+    margin-bottom: 40px;
+  }
   .bp-quest-row {
     grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .bp-quest {
+    padding: 18px 10px 14px;
+  }
+  .bp-quest p {
+    font-size: 0.85rem;
   }
   .bp-bar-sticky {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .bp-bar-level {
+    min-width: 0;
+  }
+  .bp-rarities {
+    justify-content: flex-start;
+  }
+  .bp-rar {
+    padding: 5px 10px;
+    font-size: 0.75rem;
   }
   .bp-rail {
-    left: 22px;
+    left: 18px;
   }
   .bp-node {
-    left: 22px;
+    left: 18px;
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+    font-size: 0.75rem;
   }
+  .bp-step,
   .bp-step.left,
   .bp-step.right {
     justify-content: flex-end;
+    min-height: 0;
     margin-bottom: 14px;
   }
   .bp-tile,
   .bp-step.right .bp-tile {
-    flex-direction: row;
-    width: calc(100% - 56px);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: calc(100% - 46px);
+    min-height: 0;
+    padding: 14px;
     text-align: left;
+  }
+  .bp-tile-art {
+    min-width: 0;
+    min-height: 110px;
+  }
+  .bp-tile-art :deep(.rf) {
+    transform: scale(0.85);
+  }
+  .bp-tile-card {
+    width: 84px;
   }
   .bp-step.right .bp-tile-info {
     align-items: flex-start;
   }
+  .bp-tile-info h3 {
+    font-size: 1rem;
+  }
+  .bp-modal {
+    padding: 12px 10px;
+  }
   .bp-modal-box {
     grid-template-columns: 1fr;
+    border-radius: 22px;
+  }
+  .bp-modal-stage {
+    min-height: 0;
+    padding: 46px 12px 12px;
+  }
+  .bp-modal-stage :deep(.rf) {
+    transform: scale(0.85);
+  }
+  .bp-pair {
+    gap: 8px;
+    font-size: 1.1rem;
+  }
+  .bp-card {
+    width: min(42vw, 180px);
+  }
+  .bp-card.dim {
+    width: min(30vw, 120px);
+  }
+  .bp-modal-info {
+    padding: 18px 20px 24px;
+  }
+  .bp-modal-info h2 {
+    font-size: 1.35rem;
+  }
+  .bp-action {
+    width: 100%;
   }
 }
 </style>
