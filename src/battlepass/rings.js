@@ -1,0 +1,30 @@
+export const ringDefs = {
+  fire: { kind: "shader", shader: "fire" },
+  plasma: { kind: "shader", shader: "plasma" },
+  aurora: { kind: "shader", shader: "aurora" },
+  vortex: { kind: "shader", shader: "vortex" },
+  storm: { kind: "shader", shader: "storm" },
+  galaxy: { kind: "shader", shader: "galaxy" },
+  molten: { kind: "shader", shader: "molten" },
+  amethyst: {
+    kind: "crystal",
+    seed: 3,
+    colors: ["#2e1065", "#6d28d9", "#c4b5fd", "#f5f3ff"],
+    rim: "#e9d5ff",
+    speed: 7,
+  },
+  ice: {
+    kind: "crystal",
+    seed: 8,
+    colors: ["#0c4a6e", "#0ea5e9", "#bae6fd", "#ffffff"],
+    rim: "#e0f2fe",
+    lines: "rgba(255,255,255,0.35)",
+    speed: 5,
+  },
+  ink: {
+    kind: "ink",
+    stroke: "#f8fafc",
+    accent: "#fbbf24",
+    fill: "#f43f5e",
+  },
+};
