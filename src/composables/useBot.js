@@ -761,7 +761,8 @@ export function useBot(options = {}) {
       const id = queue.shift();
       if (seen.get(id) >= steps) continue;
       const node = spaceOf(id);
-      for (const next of [...(node?.moves || []), ...(node?.secret || [])]) {
+      const passages = large ? [] : node?.secret || [];
+      for (const next of [...(node?.moves || []), ...passages]) {
         if (
           large &&
           seen.get(id) + 1 >= steps &&
