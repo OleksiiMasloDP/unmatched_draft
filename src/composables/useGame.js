@@ -7162,6 +7162,47 @@ function* attack(me, forced = null) {
   for (const player of players) {
     if (combat.cards[player] && wished(player)) locked[player] = true;
   }
+  const slotOrder = [combat.defender, other(combat.defender)];
+  const swapSlot =
+    combat.freyja && combat.cards[me] && combat.cards[foe]
+      ? slotOrder.indexOf(combat.freyja)
+      : -1;
+  const swapStart = {};
+  if (swapSlot >= 0) {
+    const before = {};
+    for (const player of players) {
+      const card = combat.cards[player];
+      const effect = cardEffects[card.key];
+      const otherCard = combat.cards[other(player)];
+      const otherEffect = cardEffects[otherCard.key];
+      let value = card.value;
+      if (otherEffect?.foeBase && !combat.canceled[other(player)]) {
+        const base = otherEffect.foeBase(
+          context(other(player), otherCard, combat),
+          card,
+        );
+        if (base !== null && base !== undefined) value = base;
+      }
+      if (combat.shrink?.[player]) {
+        value = Math.max(0, value - combat.shrink[player]);
+      }
+      for (const slot of slotOrder.slice(0, swapSlot + 1)) {
+        if (slot === player) {
+          if (effect?.value && !combat.canceled[player]) {
+            value = effect.value(context(player, card, combat), value);
+          }
+        } else if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
+          value = otherEffect.foeValue(
+            context(other(player), otherCard, combat),
+            card,
+            value,
+          );
+        }
+      }
+      before[player] = value;
+    }
+    for (const player of players) swapStart[player] = before[other(player)];
+  }
   for (const player of players) {
     const card = combat.cards[player];
     if (!card) continue;
@@ -7193,8 +7234,12 @@ function* attack(me, forced = null) {
         Math.max(0, value - combat.shrink[player]),
       );
     }
-    const applyFoeValue = () => {
-      if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
+    const applySlot = (slot) => {
+      if (slot === player) {
+        if (effect?.value && !combat.canceled[player]) {
+          step(card, effect.value(context(player, card, combat), value));
+        }
+      } else if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
         step(
           otherCard,
           otherEffect.foeValue(
@@ -7205,12 +7250,17 @@ function* attack(me, forced = null) {
         );
       }
     };
-    const foeFirst = other(player) === combat.defender;
-    if (foeFirst) applyFoeValue();
-    if (effect?.value && !combat.canceled[player]) {
-      step(card, effect.value(context(player, card, combat), value));
+    if (swapSlot >= 0) {
+      slotOrder.slice(0, swapSlot + 1).forEach(applySlot);
+      const swapped = swapStart[player];
+      if (swapped !== value) {
+        steps.push({ key: "gameFreyjaSwap", n: swapped - value });
+      }
+      value = swapped;
+      slotOrder.slice(swapSlot + 1).forEach(applySlot);
+    } else {
+      slotOrder.forEach(applySlot);
     }
-    if (!foeFirst) applyFoeValue();
     if (locked[player]) value = lockedTo(player, card);
     if (ignored[player]) value = 0;
     baseValues[player] = value;
@@ -7293,14 +7343,6 @@ function* attack(me, forced = null) {
       }
     }
     combat.values[player] = total;
-  }
-  if (combat.freyja && combat.cards[me] && combat.cards[foe]) {
-    const mineBase = baseValues[me] ?? 0;
-    const foeBase = baseValues[foe] ?? 0;
-    combat.values[me] += foeBase - mineBase;
-    combat.values[foe] += mineBase - foeBase;
-    extras[me].push({ key: "gameFreyjaSwap", n: foeBase - mineBase });
-    extras[foe].push({ key: "gameFreyjaSwap", n: mineBase - foeBase });
   }
   const terrain = terrainBonus(
     me,

@@ -5356,7 +5356,7 @@ export const cardEffects = {
   "trick-freyja-s-rescue": {
     *during(c) {
       if (c.g.trickForeign(c.me, c.card.id)) return;
-      c.combat.freyja = true;
+      c.combat.freyja = c.me;
     },
     *after(c) {
       if (!c.g.trickForeign(c.me, c.card.id)) return;
