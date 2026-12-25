@@ -17,7 +17,7 @@ Vue 3 + Vite app with i18n (en/ua). Repo OleksiiMasloDP/unmatched_draft. Work br
 
 ## Release state
 
-Everything on claude/all-changes went live on 2026-12-19 (prod-live merges it in). Game modes are open to guests (ranked needs an account); secret-link pages: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, players stats /insights-7q4m, moderation /moderation-r8k3, battle pass test /battlepass-k3m9, achievement icons /ach-icons-p5d2, battle pass reward picker /bp-pick-r7t2. There is no demo or fake data mode.
+Everything on claude/all-changes went live on 2026-12-19 (prod-live merges it in). Game modes are open to guests (ranked needs an account); secret-link pages: matchup rate /rate-kl40, map rate /map-rate-vwwa, bot coach /bot-coach-1ac6, bot trainer /bot-train-sxe2, map editor /map-editor-gw0g, players stats /insights-7q4m, moderation /moderation-r8k3, battle pass test /battlepass-k3m9, achievement icons /ach-icons-p5d2, battle pass reward picker /bp-pick-r7t2, Ukrainian card editor /cards-ua-x7k2. There is no demo or fake data mode.
 
 ## Tools
 
@@ -27,4 +27,5 @@ Everything on claude/all-changes went live on 2026-12-19 (prod-live merges it in
 - `scripts/losses.mjs --seed=N --seconds=S --out=file`: plays bot games, re-solves the loser's moves with 15x more trials, with a repeat and with the true hand (to tell noise, weak evaluation and hand guessing apart).
 - Bot lab on GitHub Actions: edit `scripts/lab/job.json` (runs are spread over 20 shards, up to 300 minutes) and push it to branch `bot-lab`; each shard commits its output to branch `bot-lab-results` under `results/`. Fetch that branch to read the results.
 - `scripts/selfplay.mjs --games=N --seed=S`: self-play recorder for training the evaluation; one JSON line per game with heroes, map, winner and, for every root decision, the mover's features and the searched moves with values and trial counts. Results are gzipped in the lab.
+- Ukrainian cards: `python3 scripts/cards-ua/clean.py <cards.json> [heroId...]` erases English text from card images into public/images/cards-ua and writes src/cardsUa/layout.json; texts come from src/cardsUa/titles.js, names.js and edits.json (exports from the editor go there); `vite-node scripts/cards-ua/preview.mjs --heroes=a,b --both=1` renders a check sheet (needs @napi-rs/canvas and the TTF fonts in /tmp/uacards).
 - `npx vite --port 5199`, then open `/playground.html?view=cards|stats&lang=en|ua` to check profile cards and StatsPanel with fake data.
