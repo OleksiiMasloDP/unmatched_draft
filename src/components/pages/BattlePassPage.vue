@@ -39,7 +39,19 @@
       >
         <span class="bp-tier-n">{{ tier.n }}</span>
         <span class="bp-tier-ico">
-          <img v-if="tier.thumb" :src="tier.thumb" alt="" />
+          <span
+            v-if="tier.kind === 'emote'"
+            class="bp-svg"
+            v-html="emoteSvg(tier.emote)"
+          ></span>
+          <span
+            v-else-if="tier.kind === 'frame'"
+            class="bp-ring mini"
+            :class="tier.ring"
+          >
+            <img :src="img('images/sinbad.webp')" alt="" />
+          </span>
+          <img v-else-if="tier.thumb" :src="tier.thumb" alt="" />
           <span v-else>{{ tier.icon }}</span>
         </span>
         <span class="bp-tier-kind">{{ L.kinds[tier.kind] }}</span>
@@ -109,13 +121,11 @@
       <div v-else-if="selected.kind === 'emote'" class="bp-chat">
         <div class="bp-chat-msg">
           <b>{{ L.you }}:</b>
-          <img
-            :src="img(selected.image)"
-            alt=""
-            class="bp-emote"
+          <span
+            class="bp-emote bp-svg"
             :class="selected.anim"
-          />
-          <span class="bp-emote-text">{{ selected.text }}</span>
+            v-html="emoteSvg(selected.emote)"
+          ></span>
         </div>
         <div class="bp-emote-row">
           <button
@@ -123,33 +133,74 @@
             :key="item.n"
             type="button"
             class="bp-emote-pick"
-            :class="{ off: item.n > level }"
+            :class="{ off: item.n > level, on: item.n === selected.n }"
             @click="selected = item"
           >
-            <img :src="img(item.image)" alt="" />
-            <span>{{ item.text }}</span>
+            <span class="bp-svg" v-html="emoteSvg(item.emote)"></span>
           </button>
         </div>
+      </div>
+
+      <div v-else-if="selected.kind === 'back'" class="bp-compare">
+        <figure>
+          <img
+            :src="img('images/cards/card_back.webp')"
+            alt=""
+            class="bp-card"
+          />
+          <figcaption>{{ L.standard }}</figcaption>
+        </figure>
+        <span class="bp-arrow">→</span>
+        <figure>
+          <div
+            class="bp-foil"
+            :class="selected.foil"
+            @pointermove="tilt"
+            @pointerleave="untilt"
+          >
+            <img
+              :src="img('images/cards/card_back.webp')"
+              alt=""
+              class="bp-card"
+            />
+            <span class="bp-back-pattern" :class="selected.pattern"></span>
+            <span class="bp-foil-shine"></span>
+            <span class="bp-foil-glare"></span>
+          </div>
+          <figcaption>{{ L.backHint }}</figcaption>
+        </figure>
       </div>
 
       <div v-else-if="selected.kind === 'frame'" class="bp-frame-demo">
         <span class="bp-ring" :class="selected.ring">
           <img :src="img('images/sinbad.webp')" alt="" />
         </span>
+        <div class="bp-frame-row">
+          <button
+            v-for="item in frames"
+            :key="item.n"
+            type="button"
+            class="bp-frame-pick"
+            :class="{ off: item.n > level, on: item.n === selected.n }"
+            @click="selected = item"
+          >
+            <span class="bp-ring mini" :class="item.ring">
+              <img :src="img('images/sinbad.webp')" alt="" />
+            </span>
+          </button>
+        </div>
       </div>
 
       <div v-else-if="selected.kind === 'title'" class="bp-title-demo">
-        <img :src="img('images/hamlet.webp')" alt="" />
+        <span class="bp-ring mid" :class="selected.ring || 'ring-plain'">
+          <img :src="img('images/hamlet.webp')" alt="" />
+        </span>
         <div>
           <b>Player</b>
           <span class="bp-title-badge">{{
             selected.title[lang] || selected.title.en
           }}</span>
         </div>
-      </div>
-
-      <div v-else-if="selected.kind === 'xp'" class="bp-xp-demo">
-        <span>{{ selected.icon }}</span>
       </div>
     </section>
 
@@ -209,7 +260,9 @@
 
 <script setup>
 import { computed, reactive, ref } from "vue";
+import { useRoute } from "vue-router";
 import { useDraftState } from "../../composables/useDraftState";
+import { emoteSvg } from "../../battlepass/emotes.js";
 
 const { lang } = useDraftState();
 const XP_PER = 1000;
@@ -222,7 +275,9 @@ const load = () => {
     return {};
   }
 };
+const route = useRoute();
 const saved = load();
+if (route.query.lvl) saved.total = (Number(route.query.lvl) - 1) * 1000;
 const total = ref(saved.total ?? 4200);
 const equipped = reactive(saved.equipped || {});
 const persist = () => {
@@ -254,150 +309,246 @@ const base = import.meta.env.BASE_URL || "/";
 const img = (path) => encodeURI(`${base}${path}`.replace(/\/{2,}/g, "/"));
 
 const t = (ua, en) => ({ ua, en });
-const rewards = [
-  {
-    n: 2,
-    kind: "emote",
-    image: "images/achilles.webp",
-    text: "GG",
-    anim: "bounce",
-    title: t("Смайлик «GG»", "“GG” emote"),
-    note: t(
-      "Надсилається в чат матчу одним натиском.",
-      "Sent to the match chat with one tap.",
-    ),
-  },
-  {
-    n: 4,
-    kind: "alt",
-    base: "images/cards/Shakespeare/horror.webp",
-    image: "images/cards/Shakespeare/horror_3.webp",
-    slot: "shakespeare-horror",
-    title: t("Альтернативний арт: Horror", "Alternative art: Horror"),
-    note: t(
-      "Обирається в профілі. У ваших матчах ця карта виглядатиме так.",
-      "Pick it in your profile. In your matches the card will look like this.",
-    ),
-  },
-  {
-    n: 6,
-    kind: "frame",
-    ring: "ring-ember",
-    title: t("Рамка «Жар»", "“Ember” frame"),
-    note: t(
-      "Анімована рамка аватара в лобі й таблицях.",
-      "Animated avatar frame in the lobby and leaderboards.",
-    ),
-  },
-  {
-    n: 8,
-    kind: "emote",
-    image: "images/alice.webp",
-    text: "?!",
-    anim: "shake",
-    title: t("Смайлик «?!»", "“?!” emote"),
-    note: t(
-      "Для моментів, коли суперник зіграв щось дивне.",
-      "For when the opponent plays something odd.",
-    ),
-  },
-  {
-    n: 10,
-    kind: "promo",
-    image: "images/cards/Sinbad/commanding_impact.webp",
-    foil: "foil-gold",
-    slot: "sinbad-commanding",
-    title: t("Промо-карта: золота фольга", "Promo card: gold foil"),
-    note: t(
-      "Карта блищить і реагує на рух курсора.",
-      "The card shines and follows your cursor.",
-    ),
-  },
-  {
-    n: 13,
-    kind: "alt",
-    base: "images/cards/Little Red/into_the_woods.webp",
-    image: "images/cards/Little Red/into_the_woods_rose.webp",
-    slot: "little-red-woods",
-    title: t(
-      "Альтернативний арт: Into the Woods",
-      "Alternative art: Into the Woods",
-    ),
-    note: t(
-      "Ще один варіант арту, обирається в профілі.",
-      "Another art variant, picked in your profile.",
-    ),
-  },
-  {
-    n: 16,
-    kind: "emote",
-    image: "images/bigfoot.webp",
-    text: "😂",
-    anim: "spin",
-    title: t("Смайлик «😂»", "“😂” emote"),
-    note: t("Анімований смайлик для чату.", "Animated chat emote."),
-  },
-  {
-    n: 20,
-    kind: "promo",
-    image: "images/cards/Ciri/blink.webp",
-    foil: "foil-holo",
-    slot: "ciri-blink",
-    title: t("Промо-карта: голограма", "Promo card: holo"),
-    note: t("Райдужний переливчастий ефект.", "Rainbow holographic shimmer."),
-  },
-  {
-    n: 25,
-    kind: "frame",
-    ring: "ring-aurora",
-    title: t("Рамка «Сяйво»", "“Aurora” frame"),
-    note: t(
-      "Сезонна рамка, лише цього сезону.",
-      "Seasonal frame, this season only.",
-    ),
-  },
-  {
-    n: 30,
-    kind: "title",
-    big: true,
-    title: t("Чемпіон грудня", "December Champion"),
-    note: t(
-      "Ексклюзив сезону: титул біля ніка, видно в лобі й таблицях.",
-      "Season exclusive: a title next to your nick, shown in the lobby and leaderboards.",
-    ),
-  },
-];
-const byTier = new Map(rewards.map((item) => [item.n, item]));
-const tiers = Array.from({ length: 30 }, (_, index) => {
-  const n = index + 1;
-  const reward = byTier.get(n);
-  if (reward) {
-    return {
-      ...reward,
-      thumb:
-        reward.kind === "alt" ||
-        reward.kind === "promo" ||
-        reward.kind === "emote"
-          ? img(reward.image)
-          : null,
-      icon: reward.kind === "frame" ? "◎" : reward.kind === "title" ? "👑" : "",
-    };
-  }
-  return {
-    n,
-    kind: "xp",
-    icon: "✦",
-    title: t("Бонус досвіду", "XP boost"),
-    note: t("+25% досвіду до кінця дня.", "+25% XP until the end of the day."),
-  };
+const emote = (n, key, anim, ua, en) => ({
+  n,
+  kind: "emote",
+  emote: key,
+  anim,
+  title: t(`Смайлик «${ua}»`, `“${en}” emote`),
+  note: t(
+    "Надсилається в чат матчу одним натиском.",
+    "Sent to the match chat with one tap.",
+  ),
 });
+const frame = (n, ring, ua, en, noteUa, noteEn) => ({
+  n,
+  kind: "frame",
+  ring,
+  title: t(`Рамка «${ua}»`, `“${en}” frame`),
+  note: t(noteUa, noteEn),
+});
+const promo = (n, image, foil, ua, en) => ({
+  n,
+  kind: "promo",
+  image,
+  foil,
+  slot: image,
+  title: t(`Промо-карта: ${ua}`, `Promo card: ${en}`),
+  note: t(
+    "Карта блищить і нахиляється за курсором.",
+    "The card shines and tilts with your cursor.",
+  ),
+});
+const titleReward = (n, ua, en, extra = {}) => ({
+  n,
+  kind: "title",
+  title: t(ua, en),
+  note: t(
+    "Титул біля ніка в лобі й таблицях.",
+    "A title next to your nick in the lobby and leaderboards.",
+  ),
+  ...extra,
+});
+const back = (n, pattern, foil, ua, en) => ({
+  n,
+  kind: "back",
+  pattern,
+  foil,
+  title: t(`Сорочка карт «${ua}»`, `“${en}” card back`),
+  note: t(
+    "Так вашу колоду бачить суперник.",
+    "This is how the opponent sees your deck.",
+  ),
+});
+const alt = (n, base, image, slot, name) => ({
+  n,
+  kind: "alt",
+  base,
+  image,
+  slot,
+  title: t(`Альтернативний арт: ${name}`, `Alternative art: ${name}`),
+  note: t(
+    "Обирається в профілі. У ваших матчах карта виглядатиме так.",
+    "Pick it in your profile. In your matches the card looks like this.",
+  ),
+});
+const rewards = [
+  emote(1, "gg", "bounce", "GG", "GG"),
+  frame(
+    2,
+    "ring-ember",
+    "Жар",
+    "Ember",
+    "Вогняне кільце, що повільно обертається.",
+    "A slowly spinning ring of fire.",
+  ),
+  promo(
+    3,
+    "images/cards/Sinbad/commanding_impact.webp",
+    "foil-gold",
+    "золота фольга",
+    "gold foil",
+  ),
+  alt(
+    4,
+    "images/cards/Shakespeare/horror.webp",
+    "images/cards/Shakespeare/horror_3.webp",
+    "horror",
+    "Horror",
+  ),
+  emote(5, "stone", "shake", "Скам'янів", "Petrified"),
+  frame(
+    6,
+    "ring-frost",
+    "Іній",
+    "Frost",
+    "Крижані уламки по колу.",
+    "Ice shards around the edge.",
+  ),
+  titleReward(7, "Сміливець", "Daredevil"),
+  promo(
+    8,
+    "images/cards/Medusa/a_momentary_glance.webp",
+    "foil-frost",
+    "крижана фольга",
+    "frost foil",
+  ),
+  back(9, "pat-stars", "foil-holo", "Зоряне небо", "Starry sky"),
+  frame(
+    10,
+    "ring-toxic",
+    "Отрута",
+    "Toxic",
+    "Зелене кільце з бульбашками.",
+    "A bubbling green ring.",
+  ),
+  emote(11, "dice", "spin", "Пощастило", "Lucky roll"),
+  promo(
+    12,
+    "images/cards/Alice/drink_me.webp",
+    "foil-holo",
+    "голограма",
+    "holo",
+  ),
+  alt(
+    13,
+    "images/cards/Little Red/into_the_woods.webp",
+    "images/cards/Little Red/into_the_woods_rose.webp",
+    "woods",
+    "Into the Woods",
+  ),
+  frame(
+    14,
+    "ring-storm",
+    "Гроза",
+    "Storm",
+    "Іскри, що бігають по колу.",
+    "Sparks running around the edge.",
+  ),
+  emote(15, "foot", "dash", "Тікаю", "Running away"),
+  promo(
+    16,
+    "images/cards/Robin Hood/a_hunters_eye.webp",
+    "foil-emerald",
+    "смарагдова фольга",
+    "emerald foil",
+  ),
+  frame(
+    17,
+    "ring-royal",
+    "Корона",
+    "Royal",
+    "Золото з самоцвітами.",
+    "Gold with gems.",
+  ),
+  titleReward(18, "Майстер колоди", "Deck Master"),
+  promo(
+    19,
+    "images/cards/Dracula/baptism_of_blood.webp",
+    "foil-crimson",
+    "багряна фольга",
+    "crimson foil",
+  ),
+  emote(20, "fangs", "bounce", "Ням", "Yum"),
+  frame(
+    21,
+    "ring-void",
+    "Безодня",
+    "Void",
+    "Темний вир, що затягує погляд.",
+    "A dark swirl that pulls you in.",
+  ),
+  promo(
+    22,
+    "images/cards/King Arthur/command_the_storms.webp",
+    "foil-storm",
+    "грозова фольга",
+    "storm foil",
+  ),
+  back(23, "pat-gold", "foil-gold", "Золото", "Gold"),
+  frame(
+    24,
+    "ring-runes",
+    "Руни",
+    "Runes",
+    "Кільце рун, що світяться.",
+    "A ring of glowing runes.",
+  ),
+  emote(25, "hmm", "tilt", "Хм…", "Hmm…"),
+  promo(
+    26,
+    "images/cards/Achilles/battle_frenzy.webp",
+    "foil-gold",
+    "золота фольга",
+    "gold foil",
+  ),
+  frame(
+    27,
+    "ring-blood",
+    "Кривавий місяць",
+    "Blood moon",
+    "Багряне сяйво, що пульсує.",
+    "A pulsing crimson glow.",
+  ),
+  promo(28, "images/cards/Ciri/blink.webp", "foil-holo", "голограма", "holo"),
+  frame(
+    29,
+    "ring-stars",
+    "Сузір'я",
+    "Constellation",
+    "Зірки, що кружляють навколо.",
+    "Stars circling around.",
+  ),
+  titleReward(30, "Чемпіон грудня", "December Champion", {
+    big: true,
+    ring: "ring-aurora",
+    note: t(
+      "Ексклюзив сезону: титул і рамка «Сяйво».",
+      "Season exclusive: a title and the “Aurora” frame.",
+    ),
+  }),
+];
+const tiers = rewards.map((reward) => ({
+  ...reward,
+  thumb:
+    reward.kind === "alt" || reward.kind === "promo"
+      ? img(reward.image)
+      : reward.kind === "back"
+        ? img("images/cards/card_back.webp")
+        : null,
+  icon: reward.kind === "title" ? "👑" : "",
+}));
+const frames = tiers.filter((item) => item.kind === "frame");
 const emotes = tiers.filter((item) => item.kind === "emote");
-const selected = ref(tiers.find((item) => item.kind === "promo"));
+const selected = ref(
+  tiers.find((item) => item.n === Number(route.query.tier)) ||
+    tiers.find((item) => item.kind === "promo"),
+);
 
 const equippable = (item) =>
-  ["alt", "promo", "frame", "title"].includes(item.kind);
+  ["alt", "promo", "frame", "title", "back"].includes(item.kind);
 const slotOf = (item) =>
-  item.kind === "frame" || item.kind === "title" ? item.kind : item.slot;
+  ["frame", "title", "back"].includes(item.kind) ? item.kind : item.slot;
 const isEquipped = (item) => equipped[slotOf(item)] === item.n;
 const equip = (item) => {
   const slot = slotOf(item);
@@ -492,7 +643,7 @@ const L = computed(() =>
           emote: "Смайлик",
           frame: "Рамка",
           title: "Титул",
-          xp: "Досвід",
+          back: "Сорочка",
         },
         equip: "Обрати",
         equipped: "Обрано ✓",
@@ -500,6 +651,7 @@ const L = computed(() =>
         standard: "Звичайна",
         alternative: "Альтернативна",
         promoHint: "Наведіть або проведіть пальцем",
+        backHint: "Так вашу колоду бачить суперник",
         you: "Ви",
         quests: "Завдання тижня",
         sources: "Звідки досвід",
@@ -525,7 +677,7 @@ const L = computed(() =>
           emote: "Emote",
           frame: "Frame",
           title: "Title",
-          xp: "XP",
+          back: "Card back",
         },
         equip: "Equip",
         equipped: "Equipped ✓",
@@ -533,6 +685,7 @@ const L = computed(() =>
         standard: "Standard",
         alternative: "Alternative",
         promoHint: "Hover or drag your finger",
+        backHint: "How the opponent sees your deck",
         you: "You",
         quests: "Weekly quests",
         sources: "Where XP comes from",
@@ -828,10 +981,6 @@ const L = computed(() =>
   border-radius: 50%;
   border: 2px solid #fbbf24;
 }
-.bp-emote-text {
-  font-size: 1.6rem;
-  font-weight: 900;
-}
 .bounce {
   animation: bp-bounce 1s ease-in-out infinite;
 }
@@ -896,8 +1045,8 @@ const L = computed(() =>
   position: relative;
   display: grid;
   place-items: center;
-  width: 132px;
-  height: 132px;
+  width: 148px;
+  height: 148px;
   border-radius: 50%;
 }
 .bp-ring::before {
@@ -917,8 +1066,8 @@ const L = computed(() =>
 }
 .bp-ring img {
   position: relative;
-  width: 116px;
-  height: 116px;
+  width: 118px;
+  height: 118px;
   object-fit: cover;
   border-radius: 50%;
   border: 3px solid #0f172a;
@@ -993,6 +1142,304 @@ const L = computed(() =>
 .bp-ach-reward {
   font-size: 0.85rem;
   color: #fde68a;
+}
+
+.bp-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bp-svg :deep(svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bp-emote {
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 0;
+}
+.bp-emote-pick {
+  width: 56px;
+  height: 56px;
+}
+.bp-emote-pick.on,
+.bp-frame-pick.on {
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+}
+.dash {
+  animation: bp-dash 0.9s ease-in-out infinite;
+}
+.tilt {
+  animation: bp-tiltz 1.6s ease-in-out infinite;
+}
+@keyframes bp-dash {
+  50% {
+    transform: translateX(8px);
+  }
+}
+@keyframes bp-tiltz {
+  50% {
+    transform: rotate(-12deg) scale(1.05);
+  }
+}
+.bp-ring.mini {
+  width: 44px;
+  height: 44px;
+}
+.bp-ring.mini img {
+  width: 36px;
+  height: 36px;
+  border-width: 2px;
+}
+.bp-ring.mid {
+  width: 76px;
+  height: 76px;
+}
+.bp-ring.mid img {
+  width: 64px;
+  height: 64px;
+}
+.bp-ring.mini::after,
+.bp-ring.mid::after {
+  display: none;
+}
+.bp-frame-demo {
+  gap: 16px;
+}
+.bp-frame-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.bp-frame-pick {
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.bp-frame-pick.off {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.ring-plain::before {
+  background: #334155;
+  animation: none;
+}
+.ring-frost::before {
+  background: repeating-conic-gradient(
+    #e0f2fe 0 6deg,
+    #7dd3fc 6deg 14deg,
+    #0ea5e9 14deg 18deg,
+    #e0f2fe 18deg 24deg
+  );
+  filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.8));
+  animation-duration: 12s;
+}
+.ring-toxic::before {
+  background: conic-gradient(#14532d, #4ade80, #a3e635, #16a34a, #14532d);
+  filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.8));
+  animation:
+    bp-spin 4s linear infinite,
+    bp-pulse 1.4s ease-in-out infinite;
+}
+.ring-storm::before {
+  background: repeating-conic-gradient(
+    #1e3a8a 0 10deg,
+    #93c5fd 10deg 12deg,
+    #facc15 12deg 13deg,
+    #1e3a8a 13deg 30deg
+  );
+  filter: drop-shadow(0 0 10px rgba(147, 197, 253, 0.9));
+  animation-duration: 1.2s;
+}
+.ring-royal::before {
+  background: conic-gradient(
+    #fde68a,
+    #b45309 10%,
+    #dc2626 12%,
+    #fde68a 14%,
+    #b45309 35%,
+    #2563eb 37%,
+    #fde68a 39%,
+    #b45309 60%,
+    #16a34a 62%,
+    #fde68a 64%,
+    #b45309 85%,
+    #fde68a
+  );
+  filter: drop-shadow(0 0 8px rgba(253, 230, 138, 0.8));
+  animation-duration: 10s;
+}
+.ring-void::before {
+  background: conic-gradient(#000, #4c1d95, #000, #7e22ce, #000);
+  filter: drop-shadow(0 0 14px rgba(126, 34, 206, 0.9));
+  animation-duration: 2s;
+  animation-direction: reverse;
+}
+.ring-runes::before {
+  background: repeating-conic-gradient(
+    #0f172a 0 8deg,
+    #38bdf8 8deg 10deg,
+    #0f172a 10deg 16deg,
+    #a78bfa 16deg 17deg
+  );
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.8));
+  animation-duration: 16s;
+}
+.ring-blood::before {
+  background: radial-gradient(circle, #7f1d1d 55%, #dc2626 70%, #450a0a 100%);
+  filter: drop-shadow(0 0 14px rgba(220, 38, 38, 0.9));
+  animation: bp-pulse 1.8s ease-in-out infinite;
+}
+.ring-stars::before {
+  background:
+    radial-gradient(circle at 50% 4%, #fff 0 3%, transparent 4%),
+    radial-gradient(circle at 96% 50%, #fde68a 0 3%, transparent 4%),
+    radial-gradient(circle at 50% 96%, #fff 0 2.5%, transparent 3.5%),
+    radial-gradient(circle at 4% 50%, #c4b5fd 0 3%, transparent 4%),
+    radial-gradient(circle at 18% 18%, #fff 0 2%, transparent 3%),
+    radial-gradient(circle at 82% 82%, #fff 0 2%, transparent 3%),
+    radial-gradient(circle, #1e1b4b 60%, #312e81 100%);
+  filter: drop-shadow(0 0 10px rgba(196, 181, 253, 0.7));
+  animation-duration: 8s;
+}
+@keyframes bp-pulse {
+  50% {
+    filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.5)) brightness(1.3);
+  }
+}
+.foil-frost .bp-foil-shine {
+  background: linear-gradient(
+    120deg,
+    transparent 25%,
+    rgba(186, 230, 253, 0.6) 42%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(125, 211, 252, 0.6) 58%,
+    transparent 75%
+  );
+  background-size: 300% 300%;
+  mix-blend-mode: screen;
+  animation: bp-sweep 3.5s linear infinite;
+}
+.foil-emerald .bp-foil-shine {
+  background: linear-gradient(
+    120deg,
+    transparent 25%,
+    rgba(52, 211, 153, 0.55) 42%,
+    rgba(236, 253, 245, 0.8) 50%,
+    rgba(16, 185, 129, 0.55) 58%,
+    transparent 75%
+  );
+  background-size: 300% 300%;
+  mix-blend-mode: overlay;
+  animation: bp-sweep 3.5s linear infinite;
+}
+.foil-crimson .bp-foil-shine {
+  background: linear-gradient(
+    120deg,
+    transparent 25%,
+    rgba(248, 113, 113, 0.6) 42%,
+    rgba(254, 226, 226, 0.8) 50%,
+    rgba(220, 38, 38, 0.6) 58%,
+    transparent 75%
+  );
+  background-size: 300% 300%;
+  mix-blend-mode: overlay;
+  animation: bp-sweep 3.5s linear infinite;
+}
+.foil-storm .bp-foil-shine {
+  background:
+    linear-gradient(
+      100deg,
+      transparent 40%,
+      rgba(191, 219, 254, 0.9) 48%,
+      transparent 52%
+    ),
+    linear-gradient(
+      120deg,
+      transparent 20%,
+      rgba(99, 102, 241, 0.45) 50%,
+      transparent 80%
+    );
+  background-size:
+    300% 300%,
+    250% 250%;
+  mix-blend-mode: screen;
+  animation: bp-sweep 1.6s linear infinite;
+}
+.foil-frost {
+  box-shadow:
+    0 0 0 2px rgba(125, 211, 252, 0.7),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.foil-emerald {
+  box-shadow:
+    0 0 0 2px rgba(52, 211, 153, 0.7),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.foil-crimson {
+  box-shadow:
+    0 0 0 2px rgba(248, 113, 113, 0.7),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.foil-storm {
+  box-shadow:
+    0 0 0 2px rgba(147, 197, 253, 0.8),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.bp-back-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pat-stars {
+  background:
+    radial-gradient(circle at 20% 30%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 20%, #fde68a 0 2px, transparent 3px),
+    radial-gradient(circle at 40% 70%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 80% 80%, #c4b5fd 0 2px, transparent 3px),
+    radial-gradient(circle at 55% 45%, #fff 0 1px, transparent 2px),
+    linear-gradient(160deg, rgba(30, 27, 75, 0.85), rgba(76, 29, 149, 0.7));
+  background-size:
+    60px 60px,
+    80px 80px,
+    70px 70px,
+    90px 90px,
+    40px 40px,
+    100% 100%;
+  mix-blend-mode: hard-light;
+  animation: bp-twinkle 6s linear infinite;
+}
+.pat-gold {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.12) 0 2px,
+      transparent 2px 14px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(120, 53, 15, 0.25) 0 2px,
+      transparent 2px 14px
+    ),
+    linear-gradient(160deg, rgba(253, 230, 138, 0.85), rgba(180, 83, 9, 0.85));
+  mix-blend-mode: hard-light;
+}
+@keyframes bp-twinkle {
+  to {
+    background-position:
+      60px 120px,
+      -80px 80px,
+      70px -70px,
+      -90px 90px,
+      40px 40px,
+      0 0;
+  }
 }
 @media (max-width: 720px) {
   .bp-grid {
