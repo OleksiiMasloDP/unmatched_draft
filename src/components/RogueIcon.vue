@@ -17,10 +17,12 @@ const props = defineProps({
   name: { type: String, required: true },
   metal: { type: String, default: "gold" },
   size: { type: String, default: "1.5em" },
+  body: { type: String, default: "" },
 });
 
 const mask = computed(() => {
-  const body = rogueIcons[props.name] || appIcons[props.name] || "";
+  const body =
+    props.body || rogueIcons[props.name] || appIcons[props.name] || "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${body}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 });
