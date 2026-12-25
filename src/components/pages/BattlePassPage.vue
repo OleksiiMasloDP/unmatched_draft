@@ -165,7 +165,7 @@
         >
           <div class="bp-tile-art">
             <RingFrame
-              v-if="tier.kind === 'frame'"
+              v-if="['frame', 'bundle'].includes(tier.kind)"
               :ring="tier.ring"
               :size="tier.big ? 150 : 124"
               :image="avatar"
@@ -207,7 +207,44 @@
 
     <section class="bp-collection">
       <h2 class="bp-h2">{{ L.collection }}</h2>
-      <div class="bp-collect-grid cards">
+      <div class="bp-tabs">
+        <button
+          v-for="item in tabs"
+          :key="item"
+          type="button"
+          :class="{ on: tab === item }"
+          @click="tab = item"
+        >
+          {{ L.tabs[item] }}
+        </button>
+      </div>
+      <div v-if="tab === 'frames'" class="bp-collect-grid">
+        <button
+          v-for="ring in rings"
+          :key="ring.id"
+          type="button"
+          class="bp-cell"
+          :class="ring.rarity"
+          @click="openFrame(ring)"
+        >
+          <RingFrame :ring="ring.id" :size="110" :image="avatar" />
+          <span>{{ tr(ring.label) }}</span>
+        </button>
+      </div>
+      <div v-else-if="tab === 'titles'" class="bp-collect-grid titles">
+        <button
+          v-for="item in titleTiers"
+          :key="item.n"
+          type="button"
+          class="bp-cell bp-title-cell"
+          :class="item.rarity"
+          @click="open(item)"
+        >
+          <TitleBadge :text="tr(item.title)" :rarity="item.rarity" />
+          <small>{{ L.levelWord }} {{ item.n }}</small>
+        </button>
+      </div>
+      <div v-else class="bp-collect-grid cards">
         <button
           v-for="item in cardTiers"
           :key="item.n"
@@ -219,10 +256,6 @@
           <img :src="img(imageOf(item))" alt="" />
         </button>
       </div>
-      <router-link to="/bp-pick-r7t2" class="bp-pick-link">
-        <span>{{ L.pickLink }}</span>
-        <small>{{ L.pickLinkSub }}</small>
-      </router-link>
     </section>
 
     <Teleport to="body">
@@ -256,7 +289,7 @@
                 :size="250"
               />
               <RingFrame
-                v-else-if="viewing.kind === 'frame'"
+                v-else-if="['frame', 'bundle'].includes(viewing.kind)"
                 :ring="viewing.ring"
                 :size="260"
                 :image="avatar"
@@ -612,7 +645,7 @@ const tiers = [
   title(30, "mischief", {
     big: true,
     ring: "fire",
-    kind: "frame",
+    kind: "bundle",
     note: t(
       "Головна нагорода сезону: титул «Бог пустощів» і жива рамка «Полум'я».",
       "The season's top reward: the “God of Mischief” title and the living “Flame” frame.",
@@ -620,6 +653,9 @@ const tiers = [
   }),
 ];
 const finalTier = tiers[tiers.length - 1];
+const titleTiers = tiers.filter(
+  (item) => item.kind === "title" || item.n === 30,
+);
 const cardTiers = tiers.filter(
   (item) => item.kind === "promo" || item.kind === "alt",
 );
@@ -632,7 +668,7 @@ const rarityCount = computed(() =>
   ),
 );
 const filter = ref("");
-const tabs = ["frames", "cards"];
+const tabs = ["frames", "titles", "cards"];
 const tab = ref("frames");
 const claimable = computed(() =>
   tiers.filter((item) => item.n <= level.value && !claimed[item.n]),
@@ -736,7 +772,11 @@ const claimAll = () => {
 };
 
 const slotOf = (item) =>
-  ["frame", "title"].includes(item.kind) ? item.kind : item.slot;
+  item.kind === "bundle"
+    ? "frame"
+    : ["frame", "title"].includes(item.kind)
+      ? item.kind
+      : item.slot;
 const isEquipped = (item) => equipped[slotOf(item)] === item.n;
 const equip = (item) => {
   const slot = slotOf(item);
@@ -838,6 +878,7 @@ const L = computed(() =>
         claimAll: "Забрати все",
         gotShort: "Отримано",
         kinds: {
+          bundle: "Рамка й титул",
           alt: "Альтернативна карта",
           promo: "Голо-карта",
           frame: "Рамка",
@@ -863,9 +904,7 @@ const L = computed(() =>
         locked: "Ще закрито",
         close: "Закрити",
         collection: "Колекція сезону",
-        pickLink: "Усі рамки й титули — обрати, що подобається",
-        pickLinkSub: `${rings.length} рамок і титули з назв карт`,
-        tabs: { frames: "Рамки", cards: "Карти" },
+        tabs: { frames: "Рамки", titles: "Титули", cards: "Карти" },
       }
     : {
         test: "Test page · progress is fake",
@@ -886,6 +925,7 @@ const L = computed(() =>
         claimAll: "Claim all",
         gotShort: "Claimed",
         kinds: {
+          bundle: "Frame and title",
           alt: "Alternative card",
           promo: "Holo card",
           frame: "Frame",
@@ -911,9 +951,7 @@ const L = computed(() =>
         locked: "Locked",
         close: "Close",
         collection: "Season collection",
-        pickLink: "All frames and titles — pick what you like",
-        pickLinkSub: `${rings.length} frames and titles from card names`,
-        tabs: { frames: "Frames", cards: "Cards" },
+        tabs: { frames: "Frames", titles: "Titles", cards: "Cards" },
       },
 );
 </script>
@@ -1646,24 +1684,14 @@ const L = computed(() =>
   box-shadow: 0 0 12px currentColor;
 }
 
-.bp-pick-link {
-  display: grid;
-  gap: 4px;
-  margin-top: 18px;
-  padding: 18px 22px;
-  color: #1c1917;
-  text-decoration: none;
-  background: linear-gradient(135deg, #fde68a, #f59e0b);
-  border-radius: 18px;
-  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.3);
+.bp-title-cell {
+  padding: 22px 12px 14px;
 }
-.bp-pick-link span {
-  font-size: 1.1rem;
-  font-weight: 800;
+.bp-title-cell small {
+  color: #94a3b8;
 }
-.bp-pick-link small {
-  font-weight: 600;
-  opacity: 0.75;
+.bp-collect-grid.titles {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 .bp-chooser {
   display: grid;
