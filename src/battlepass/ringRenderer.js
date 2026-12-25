@@ -66,8 +66,8 @@ const modelFor = (name) => {
     scene.add(key);
     const root = new THREE.Group();
     scene.add(root);
-    builders[name](root);
-    models.set(name, { scene, key });
+    const update = builders[name](root);
+    models.set(name, { scene, key, update });
   }
   return models.get(name);
 };
@@ -85,7 +85,8 @@ const draw = (target, time) => {
     quad.children[0].material = material;
     renderer.render(quad, camera);
   } else {
-    const { scene, key } = modelFor(name);
+    const { scene, key, update } = modelFor(name);
+    if (update) update(t);
     const sweep = t * 0.35;
     key.position.set(Math.cos(sweep) * 2, Math.sin(sweep) * 2, 2.5);
     scene.environmentRotation.set(0.3 * Math.sin(t * 0.2), t * 0.15, 0);

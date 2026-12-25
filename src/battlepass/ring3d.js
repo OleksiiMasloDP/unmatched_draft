@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const TAU = Math.PI * 2;
 const R = 0.86;
@@ -122,138 +123,6 @@ const noiseTexture = (width, height, paint) => {
   return texture;
 };
 
-const laurel = (scene) => {
-  const leaf = new THREE.Shape();
-  leaf.moveTo(0, 0);
-  leaf.bezierCurveTo(0.075, 0.05, 0.06, 0.15, 0, 0.21);
-  leaf.bezierCurveTo(-0.06, 0.15, -0.075, 0.05, 0, 0);
-  const leafGeo = new THREE.ExtrudeGeometry(leaf, {
-    depth: 0.008,
-    bevelEnabled: true,
-    bevelThickness: 0.014,
-    bevelSize: 0.012,
-    bevelSegments: 4,
-    curveSegments: 16,
-  });
-  const material = gold(0.2);
-  const nodes = 15;
-  const span = Math.PI - 0.42;
-  const leaves = [];
-  for (const side of [1, -1]) {
-    for (let i = 0; i < nodes; i += 1) {
-      const phi = 0.32 + (i / nodes) * span;
-      const angle = -Math.PI / 2 + side * phi;
-      const tangent = Math.atan2(
-        side * Math.cos(angle),
-        -side * Math.sin(angle),
-      );
-      const size = 1 - (0.45 * i) / nodes;
-      for (const lean of [1, -1]) {
-        leaves.push({
-          angle: angle + side * lean * 0.04,
-          rot: tangent - Math.PI / 2 + lean * 0.75 * side,
-          radius: R + lean * 0.03,
-          size,
-          z: lean * 0.012,
-        });
-      }
-    }
-  }
-  scene.add(
-    ringOf(leafGeo, material, leaves.length, (o, i) => {
-      const item = leaves[i];
-      polar(o, item.angle, item.radius, item.z);
-      o.rotation.z = item.rot;
-      o.rotateY(0.35);
-      o.scale.setScalar(item.size * 0.78);
-    }),
-  );
-  for (const side of [1, -1]) {
-    const arc = new THREE.Mesh(
-      new THREE.TorusGeometry(R, 0.009, 8, 80, span - 0.15),
-      material,
-    );
-    arc.rotation.z =
-      side > 0 ? -Math.PI / 2 + 0.25 : -Math.PI / 2 - 0.25 - (span - 0.15);
-    scene.add(arc);
-  }
-  const berry = new THREE.SphereGeometry(0.02, 16, 12);
-  scene.add(
-    ringOf(berry, gold(0.12), 10, (o, i) => {
-      const side = i % 2 ? 1 : -1;
-      const phi = 0.5 + Math.floor(i / 2) * 0.55;
-      polar(o, -Math.PI / 2 + side * phi, R + 0.06, 0.03);
-    }),
-  );
-  const knot = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(0.04, 0.014, 64, 8, 2, 3),
-    material,
-  );
-  knot.position.set(0, -R, 0.03);
-  scene.add(knot);
-};
-
-const regal = (scene) => {
-  const metal = gold(0.18);
-  scene.add(torus(R, 0.07, metal));
-  scene.add(torus(R - 0.09, 0.012, metal, 0.01));
-  scene.add(torus(R + 0.09, 0.012, metal, 0.01));
-  const bead = new THREE.SphereGeometry(1, 12, 10);
-  scene.add(
-    ringOf(bead, metal, 72, (o, i) => {
-      polar(o, (i / 72) * TAU, R + 0.105, 0.01);
-      o.scale.setScalar(0.017);
-    }),
-  );
-  const gemGeo = new THREE.OctahedronGeometry(1, 0);
-  const setting = new THREE.CylinderGeometry(1, 1.15, 0.6, 8);
-  const colors = [
-    0xffffff, 0xc4102c, 0x1d3fbf, 0xc4102c, 0x0e8a4a, 0xc4102c, 0x1d3fbf,
-    0xc4102c,
-  ];
-  colors.forEach((color, i) => {
-    const angle = Math.PI / 2 + (i / colors.length) * TAU;
-    const size = i === 0 ? 0.1 : 0.075;
-    const base = new THREE.Mesh(setting, metal);
-    polar(base, angle, R, 0.05);
-    base.rotation.x = Math.PI / 2;
-    base.scale.set(size * 1.05, size * 0.6, size * 1.05);
-    scene.add(base);
-    const gem = new THREE.Mesh(
-      gemGeo,
-      new THREE.MeshPhysicalMaterial({
-        color,
-        metalness: 0,
-        roughness: 0.02,
-        clearcoat: 1,
-        ior: 2.4,
-        specularIntensity: 1,
-        flatShading: true,
-        envMapIntensity: 2.5,
-      }),
-    );
-    polar(gem, angle, R, 0.09);
-    gem.scale.set(size, size, size * 0.6);
-    gem.rotation.z = angle + Math.PI / 4;
-    scene.add(gem);
-  });
-};
-
-const braid = (scene) => {
-  const materials = [gold(0.25), gold(0.25, 0xd9934a), gold(0.2, 0xeaeaea)];
-  for (let k = 0; k < 3; k += 1) {
-    const curve = new Twist(R, 0.04, 30, (k * TAU) / 3);
-    scene.add(
-      new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 1400, 0.033, 12, true),
-        materials[k],
-      ),
-    );
-  }
-  scene.add(torus(R - 0.1, 0.01, materials[0]));
-  scene.add(torus(R + 0.1, 0.01, materials[0]));
-};
-
 const chain = (scene) => {
   const steel = new THREE.MeshStandardMaterial({
     color: 0xaab4bf,
@@ -332,192 +201,458 @@ const thorns = (scene) => {
   });
 };
 
-const scales = (scene) => {
-  const scale = new THREE.SphereGeometry(1, 20, 10, 0, TAU, 0, Math.PI / 2);
-  const material = new THREE.MeshPhysicalMaterial({
-    color: 0x135c3c,
-    metalness: 0.75,
-    roughness: 0.22,
-    clearcoat: 1,
-    iridescence: 1,
-    iridescenceIOR: 1.7,
-    iridescenceThicknessRange: [200, 700],
-  });
-  const rows = 3;
-  const per = 46;
-  scene.add(
-    ringOf(scale, material, rows * per, (o, i) => {
-      const row = Math.floor(i / per);
-      const k = i % per;
-      const angle = ((k + (row % 2) * 0.5) / per) * TAU;
-      polar(o, angle, R - 0.065 + row * 0.065, row * 0.012);
-      o.rotation.set(0, 0, angle);
-      o.rotateY(0.5);
-      o.scale.set(0.05, 0.065, 0.025);
-    }),
-  );
-  scene.add(torus(R - 0.105, 0.014, gold(0.2)));
-  scene.add(torus(R + 0.105, 0.014, gold(0.2)));
-};
-
-const obsidian = (scene) => {
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: 0x07070b,
-    metalness: 0.1,
-    roughness: 0.06,
-    clearcoat: 1,
-    clearcoatRoughness: 0.03,
-  });
-  scene.add(torus(R, 0.085, glass));
-  const metal = gold(0.15);
-  scene.add(torus(R - 0.09, 0.011, metal, 0.03));
-  scene.add(torus(R + 0.09, 0.011, metal, 0.03));
-  const stud = new THREE.OctahedronGeometry(1, 0);
-  scene.add(
-    ringOf(stud, metal, 16, (o, i) => {
-      const angle = (i / 16) * TAU;
-      polar(o, angle, R, 0.085);
-      o.rotation.z = angle + Math.PI / 4;
-      o.scale.set(i % 4 ? 0.018 : 0.034, i % 4 ? 0.018 : 0.034, 0.014);
-    }),
-  );
-};
-
 const marble = (scene) => {
-  const map = noiseTexture(1024, 128, (u, v, fbm) => {
-    const n = fbm(u * 24, v * 3);
-    const vein = Math.abs(Math.sin(u * 40 + v * 4 + n * 9));
-    const dark = Math.pow(1 - vein, 14);
-    const goldVein = Math.pow(1 - Math.abs(Math.sin(u * 13 + n * 6 + 1.3)), 40);
-    const base = 236 - n * 22;
+  const map = noiseTexture(2048, 192, (u, v, fbm) => {
+    const n = fbm(u * 18, v * 2.5);
+    const m = fbm(u * 50 + 3, v * 6 + 1);
+    const veinA = Math.pow(1 - Math.abs(Math.sin(u * 34 + v * 3 + n * 10)), 5);
+    const veinB = Math.pow(
+      1 - Math.abs(Math.sin(u * 71 - v * 5 + m * 7 + 2)),
+      12,
+    );
+    const goldVein = Math.pow(1 - Math.abs(Math.sin(u * 11 + n * 7 + 1.3)), 60);
+    const cloud = fbm(u * 8, v * 1.5);
+    const base = 242 - cloud * 26;
+    const dark = Math.min(1, veinA * 0.85 + veinB * 0.6);
     return [
-      base - dark * 120 + goldVein * 10,
-      base - 4 - dark * 118 - goldVein * 30,
-      base - 10 - dark * 110 - goldVein * 110,
+      base - dark * 175 + goldVein * 8,
+      base - 3 - dark * 172 - goldVein * 40,
+      base - 6 - dark * 165 - goldVein * 140,
     ];
   });
+  map.repeat.set(1, 1);
   const stone = new THREE.MeshPhysicalMaterial({
     map,
-    roughness: 0.18,
+    roughness: 0.12,
     clearcoat: 1,
-    clearcoatRoughness: 0.08,
+    clearcoatRoughness: 0.05,
   });
-  scene.add(torus(R, 0.08, stone));
-  const metal = gold(0.18);
-  scene.add(torus(R - 0.082, 0.016, metal, 0.01));
-  scene.add(torus(R + 0.082, 0.016, metal, 0.01));
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(R, 0.095, 48, 240),
+    stone,
+  );
+  ring.scale.z = 0.8;
+  scene.add(ring);
+  const metal = gold(0.16);
+  scene.add(torus(R - 0.098, 0.018, metal, 0.015));
+  scene.add(torus(R + 0.098, 0.018, metal, 0.015));
+  const bead = new THREE.SphereGeometry(1, 12, 10);
+  scene.add(
+    ringOf(bead, metal, 64, (o, i) => {
+      polar(o, (i / 64) * TAU, R + 0.098, 0.035);
+      o.scale.setScalar(0.011);
+    }),
+  );
 };
 
-const wood = (scene) => {
-  const map = noiseTexture(1024, 128, (u, v, fbm) => {
-    const n = fbm(u * 8, v * 3);
-    const grain = Math.pow(
-      (Math.sin((v * 10 + n * 5) * Math.PI * 2) + 1) / 2,
-      2,
-    );
-    const fine = fbm(u * 200, v * 30);
-    const k = grain * 0.65 + fine * 0.35;
-    return [58 + k * 120, 30 + k * 78, 14 + k * 40];
-  });
-  const timber = new THREE.MeshStandardMaterial({
-    map,
-    roughness: 0.7,
-    metalness: 0,
-  });
-  scene.add(torus(R, 0.085, timber));
-  const iron = new THREE.MeshStandardMaterial({
-    color: 0x3a3d42,
-    metalness: 1,
-    roughness: 0.45,
-  });
-  for (let i = 0; i < 4; i += 1) {
-    const angle = Math.PI / 4 + (i / 4) * TAU;
-    const strap = new THREE.Mesh(
-      new THREE.TorusGeometry(0.092, 0.028, 12, 40),
-      iron,
-    );
-    polar(strap, angle, R);
-    strap.rotation.order = "ZYX";
-    strap.rotation.set(Math.PI / 2, 0, angle);
-    scene.add(strap);
+const gearGeometry = (teeth, pitch, module, windows) => {
+  const root = pitch - module * 1.15;
+  const tip = pitch + module;
+  const step = TAU / teeth;
+  const shape = new THREE.Shape();
+  for (let i = 0; i < teeth; i += 1) {
+    const a = i * step;
+    const pts = [
+      [root, a],
+      [root, a + step * 0.08],
+      [tip, a + step * 0.2],
+      [tip, a + step * 0.38],
+      [root, a + step * 0.5],
+    ];
+    pts.forEach(([r, angle], k) => {
+      const x = Math.cos(angle) * r;
+      const y = Math.sin(angle) * r;
+      if (i === 0 && k === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    });
+    shape.absarc(0, 0, root, a + step * 0.5, a + step, false);
   }
-  const brass = gold(0.3, 0xc89b4a);
-  const rivet = new THREE.SphereGeometry(1, 14, 10, 0, TAU, 0, Math.PI / 2);
-  scene.add(
-    ringOf(rivet, brass, 24, (o, i) => {
-      const angle = (i / 24) * TAU + Math.PI / 24;
-      polar(o, angle, R, 0.075);
-      o.rotation.x = Math.PI / 2;
-      o.scale.setScalar(0.017);
-    }),
-  );
-};
-
-const sun = (scene) => {
-  const metal = gold(0.2);
-  scene.add(torus(R - 0.02, 0.05, metal));
-  scene.add(torus(R - 0.1, 0.01, metal, 0.01));
-  const ray = new THREE.ConeGeometry(1, 1, 4);
-  ray.translate(0, 0.5, 0);
-  const count = 32;
-  scene.add(
-    ringOf(ray, gold(0.28, 0xffc85a), count, (o, i) => {
-      const angle = (i / count) * TAU;
-      polar(o, angle, R + 0.02, -0.02);
-      o.rotation.z = angle - Math.PI / 2;
-      const long = i % 2 === 0;
-      o.scale.set(long ? 0.03 : 0.022, long ? 0.13 : 0.075, 0.012);
-    }),
-  );
-};
-
-const frost = (scene) => {
-  const ice = new THREE.MeshPhysicalMaterial({
-    color: 0xbfe9ff,
-    metalness: 0,
-    roughness: 0.04,
-    clearcoat: 1,
-    transparent: true,
-    opacity: 0.88,
-    envMapIntensity: 2,
-    flatShading: true,
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, pitch * 0.14, 0, TAU, true);
+  shape.holes.push(hole);
+  if (windows) {
+    const inner = pitch * 0.3;
+    const outer = root - module * 1.4;
+    const span = TAU / windows;
+    for (let w = 0; w < windows; w += 1) {
+      const a0 = w * span + span * 0.16;
+      const a1 = (w + 1) * span - span * 0.16;
+      const path = new THREE.Path();
+      path.absarc(0, 0, outer, a0, a1, false);
+      path.absarc(0, 0, inner, a1, a0, true);
+      path.closePath();
+      shape.holes.push(path);
+    }
+  }
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.022,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.004,
+    bevelSegments: 2,
+    curveSegments: 10,
   });
+  geometry.translate(0, 0, -0.011);
+  return geometry;
+};
+
+const gears = (scene) => {
+  const count = 26;
+  const module = 0.016;
+  const big = { teeth: 16, pitch: (16 * module) / 2 };
+  const small = { teeth: 9, pitch: (9 * module) / 2 };
+  const radius = (count * (big.pitch + small.pitch)) / TAU;
+  const brass = new THREE.MeshStandardMaterial({
+    color: 0xd1a34e,
+    metalness: 1,
+    roughness: 0.32,
+  });
+  const copper = new THREE.MeshStandardMaterial({
+    color: 0xc9724a,
+    metalness: 1,
+    roughness: 0.3,
+  });
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0x8d949c,
+    metalness: 1,
+    roughness: 0.25,
+  });
+  const bigGeo = gearGeometry(big.teeth, big.pitch, module, 5);
+  const smallGeo = gearGeometry(small.teeth, small.pitch, module, 0);
+  const bolt = new THREE.CylinderGeometry(1, 1, 1, 6);
   scene.add(
     torus(
-      R - 0.06,
-      0.03,
-      new THREE.MeshPhysicalMaterial({
-        color: 0x9fd4f0,
-        roughness: 0.15,
-        metalness: 0.2,
-        clearcoat: 1,
+      radius,
+      0.05,
+      new THREE.MeshStandardMaterial({
+        color: 0x2a2420,
+        metalness: 0.8,
+        roughness: 0.55,
       }),
+      -0.04,
     ),
   );
-  const spike = new THREE.ConeGeometry(1, 1, 5);
-  spike.translate(0, 0.5, 0);
-  const random = rand(5);
+  const parts = [];
+  for (let i = 0; i < count; i += 1) {
+    const angle = (i / count) * TAU;
+    const isBig = i % 2 === 0;
+    const gear = new THREE.Mesh(
+      isBig ? bigGeo : smallGeo,
+      isBig ? brass : copper,
+    );
+    polar(gear, angle, radius, isBig ? 0 : 0.004);
+    const toward = angle + Math.PI / 2 + Math.PI / count;
+    const phase = isBig
+      ? toward - (0.29 * TAU) / big.teeth
+      : toward + Math.PI - (0.79 * TAU) / small.teeth;
+    scene.add(gear);
+    const cap = new THREE.Mesh(bolt, steel);
+    polar(cap, angle, radius, 0.02);
+    cap.rotation.x = Math.PI / 2;
+    cap.scale.set(isBig ? 0.022 : 0.014, 0.02, isBig ? 0.022 : 0.014);
+    scene.add(cap);
+    parts.push({ gear, phase, speed: isBig ? 1 : -big.teeth / small.teeth });
+  }
+  return (t) => {
+    const spin = t * 0.35;
+    for (const part of parts)
+      part.gear.rotation.z = part.phase + spin * part.speed;
+  };
+};
+
+const wheel = (scene) => {
+  const map = noiseTexture(1024, 128, (u, v, fbm) => {
+    const n = fbm(u * 10, v * 3);
+    const plank = Math.floor(u * 8);
+    const seam = Math.abs(((u * 8) % 1) - 0.5) > 0.494 ? 0.35 : 1;
+    const grain = Math.pow(
+      (Math.sin((v * 9 + n * 4 + plank * 1.7) * TAU) + 1) / 2,
+      2,
+    );
+    const fine = fbm(u * 260, v * 40);
+    const k = (grain * 0.6 + fine * 0.4) * seam;
+    const tone = (plank % 2) * 10;
+    return [70 + k * 110 + tone, 36 + k * 70 + tone * 0.6, 16 + k * 36];
+  });
+  const timber = new THREE.MeshStandardMaterial({ map, roughness: 0.55 });
+  const rimR = 0.77;
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(rimR, 0.06, 32, 200),
+    timber,
+  );
+  rim.scale.z = 0.75;
+  scene.add(rim);
+  const brass = gold(0.28, 0xd4a650);
+  scene.add(torus(rimR, 0.012, brass, 0.046));
+  scene.add(torus(rimR - 0.062, 0.01, brass, 0));
+  scene.add(torus(rimR + 0.062, 0.01, brass, 0));
+  const profile = [
+    [0.0, 0.0],
+    [0.024, 0.0],
+    [0.024, 0.012],
+    [0.03, 0.018],
+    [0.03, 0.026],
+    [0.019, 0.034],
+    [0.017, 0.05],
+    [0.026, 0.066],
+    [0.03, 0.08],
+    [0.026, 0.094],
+    [0.018, 0.104],
+    [0.022, 0.112],
+    [0.022, 0.12],
+    [0.012, 0.128],
+    [0.0, 0.13],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  const handle = new THREE.LatheGeometry(profile, 28);
+  handle.scale(1.15, 1.35, 1.15);
+  const collar = new THREE.CylinderGeometry(0.028, 0.028, 0.014, 24);
+  const handleMat = new THREE.MeshStandardMaterial({ map, roughness: 0.45 });
+  for (let i = 0; i < 8; i += 1) {
+    const angle = Math.PI / 2 + (i / 8) * TAU;
+    const h = new THREE.Mesh(handle, handleMat);
+    polar(h, angle, rimR + 0.05, 0);
+    h.rotation.z = angle - Math.PI / 2;
+    scene.add(h);
+    const c = new THREE.Mesh(collar, brass);
+    polar(c, angle, rimR + 0.066, 0);
+    c.rotation.z = angle - Math.PI / 2;
+    scene.add(c);
+  }
+  const rivet = new THREE.SphereGeometry(1, 12, 8, 0, TAU, 0, Math.PI / 2);
   scene.add(
-    ringOf(spike, ice, 110, (o, i) => {
-      const angle = (i / 110) * TAU + random() * 0.04;
-      polar(o, angle, R - 0.08, (random() - 0.5) * 0.06);
-      o.rotation.z = angle - Math.PI / 2 + (random() - 0.5) * 0.8;
-      const len = 0.1 + Math.pow(random(), 1.6) * 0.14;
-      o.scale.set(0.022 + random() * 0.016, len, 0.022);
+    ringOf(rivet, brass, 16, (o, i) => {
+      polar(o, (i / 16) * TAU + Math.PI / 16, rimR, 0.04);
+      o.rotation.x = Math.PI / 2;
+      o.scale.setScalar(0.012);
     }),
   );
+};
+
+const barbed = (scene) => {
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0xa7b0b8,
+    metalness: 1,
+    roughness: 0.38,
+  });
+  const rust = new THREE.MeshStandardMaterial({
+    color: 0x8a5a3a,
+    metalness: 0.6,
+    roughness: 0.7,
+  });
+  const strands = [0, Math.PI].map((phase) => new Twist(R, 0.016, 60, phase));
+  strands.forEach((curve) =>
+    scene.add(
+      new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 2400, 0.012, 10, true),
+        steel,
+      ),
+    ),
+  );
+  const coil = new THREE.TorusGeometry(0.026, 0.009, 10, 28);
+  const spike = new THREE.ConeGeometry(0.008, 0.1, 8);
+  spike.translate(0, 0.05, 0);
+  const barbs = 22;
+  const random = rand(4);
+  for (let i = 0; i < barbs; i += 1) {
+    const angle = (i / barbs) * TAU + 0.07;
+    const group = new THREE.Group();
+    polar(group, angle, R);
+    group.rotation.z = angle;
+    const c1 = new THREE.Mesh(coil, i % 5 === 2 ? rust : steel);
+    c1.rotation.y = Math.PI / 2;
+    c1.position.y = -0.008;
+    const c2 = c1.clone();
+    c2.position.y = 0.008;
+    group.add(c1, c2);
+    [0.75, -0.75, Math.PI + 0.75, Math.PI - 0.75].forEach((off, k) => {
+      const sp = new THREE.Mesh(spike, steel);
+      sp.rotation.z = off - Math.PI / 2 + (random() - 0.5) * 0.3;
+      sp.rotateX((k % 2 ? 1 : -1) * (0.25 + random() * 0.2));
+      group.add(sp);
+    });
+    scene.add(group);
+  }
+};
+
+const ivy = (scene) => {
+  const vineMat = new THREE.MeshStandardMaterial({
+    color: 0x4a3420,
+    roughness: 0.85,
+  });
+  const curves = [
+    new Twist(R, 0.03, 5, 0.4, 0.02, 3),
+    new Twist(R, 0.035, 3, 2.2, 0.02, 9),
+  ];
+  curves.forEach((curve) =>
+    scene.add(
+      new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 600, 0.011, 8, true),
+        vineMat,
+      ),
+    ),
+  );
+  const leaf = new THREE.Shape();
+  const L = 0.07;
+  for (let k = 0; k <= 80; k += 1) {
+    const phi = -Math.PI + (k / 80) * TAU;
+    const r =
+      L *
+      (0.42 + 0.58 * Math.pow(Math.abs(Math.cos(2.5 * phi)), 2.5)) *
+      (0.8 + 0.2 * Math.cos(phi));
+    const x = Math.sin(phi) * r;
+    const y = Math.cos(phi) * r + L * 0.42;
+    if (k === 0) leaf.moveTo(x, y);
+    else leaf.lineTo(x, y);
+  }
+  const leafGeo = new THREE.ExtrudeGeometry(leaf, {
+    depth: 0.003,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.004,
+    bevelSegments: 3,
+  });
+  const leafMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0.6,
+    clearcoat: 0.2,
+    clearcoatRoughness: 0.4,
+    envMapIntensity: 0.6,
+  });
+  const random = rand(21);
+  const point = new THREE.Vector3();
+  const count = 130;
+  const leaves = ringOf(leafGeo, leafMat, count, (o) => {
+    const curve = curves[random() < 0.6 ? 0 : 1];
+    const t = random();
+    curve.getPoint(t, point);
+    o.position.copy(point);
+    o.position.z += 0.01 + random() * 0.03;
+    const angle = t * TAU;
+    o.rotation.z = angle - Math.PI / 2 + (random() - 0.5) * 2.4;
+    o.rotateX((random() - 0.5) * 0.9);
+    o.rotateY((random() - 0.5) * 0.9);
+    o.scale.setScalar(0.65 + random() * 0.7);
+  });
+  const color = new THREE.Color();
+  for (let i = 0; i < count; i += 1) {
+    color.setHSL(
+      0.28 + random() * 0.07,
+      0.55 + random() * 0.3,
+      0.03 + random() * 0.06,
+    );
+    leaves.setColorAt(i, color);
+  }
+  scene.add(leaves);
+  const petal = new THREE.SphereGeometry(1, 12, 8);
+  const white = new THREE.MeshPhysicalMaterial({
+    color: 0xfff6fa,
+    roughness: 0.5,
+    sheen: 1,
+    sheenColor: 0xffd6e8,
+  });
+  const yellow = new THREE.MeshStandardMaterial({
+    color: 0xf6c343,
+    roughness: 0.6,
+  });
+  for (let f = 0; f < 9; f += 1) {
+    const angle = (f / 9) * TAU + random() * 0.3;
+    const flower = new THREE.Group();
+    for (let k = 0; k < 5; k += 1) {
+      const p = new THREE.Mesh(petal, white);
+      const a = (k / 5) * TAU;
+      p.position.set(Math.cos(a) * 0.014, Math.sin(a) * 0.014, 0);
+      p.scale.set(0.014, 0.009, 0.004);
+      p.rotation.z = a;
+      flower.add(p);
+    }
+    const center = new THREE.Mesh(petal, yellow);
+    center.scale.setScalar(0.007);
+    center.position.z = 0.004;
+    flower.add(center);
+    polar(flower, angle, R + (random() - 0.5) * 0.06, 0.05);
+    flower.scale.setScalar(0.8 + random() * 0.6);
+    scene.add(flower);
+  }
+};
+
+const geode = (scene) => {
+  const rockGeo = new THREE.TorusGeometry(R, 0.085, 48, 280);
+  const pos = rockGeo.attributes.position;
+  const v = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const d = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i += 1) {
+    v.fromBufferAttribute(pos, i);
+    const a = Math.atan2(v.y, v.x);
+    c.set(Math.cos(a) * R, Math.sin(a) * R, 0);
+    d.copy(v).sub(c);
+    const b = Math.atan2(d.z, d.x * Math.cos(a) + d.y * Math.sin(a));
+    const bump =
+      Math.sin(a * 23 + Math.sin(b * 3) * 2) * 0.5 +
+      Math.sin(a * 57 + b * 4) * 0.3 +
+      Math.sin(a * 131 - b * 7) * 0.2;
+    d.multiplyScalar(1 + bump * 0.12);
+    v.copy(c).add(d);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  rockGeo.computeVertexNormals();
+  const rock = new THREE.Mesh(
+    rockGeo,
+    new THREE.MeshStandardMaterial({
+      color: 0x4a423c,
+      roughness: 0.92,
+      flatShading: true,
+    }),
+  );
+  rock.scale.z = 0.5;
+  scene.add(rock);
+  const crystalParts = [
+    new THREE.CylinderGeometry(1, 1, 1, 6),
+    new THREE.ConeGeometry(1, 0.6, 6),
+  ];
+  crystalParts[0].translate(0, 0.5, 0);
+  crystalParts[1].translate(0, 1.3, 0);
+  const crystal = mergeGeometries(crystalParts);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0.12,
+    metalness: 0,
+    clearcoat: 0.6,
+    flatShading: true,
+    envMapIntensity: 1.1,
+    specularIntensity: 1,
+  });
+  const random = rand(13);
+  const count = 220;
+  const mesh = ringOf(crystal, mat, count, (o, i) => {
+    const angle = (i / count) * TAU + random() * 0.03;
+    const across = (random() - 0.5) * 2;
+    polar(o, angle, R + across * 0.055, 0.05 - Math.abs(across) * 0.02);
+    o.rotation.z = angle - Math.PI / 2 + across * 0.9 + (random() - 0.5) * 0.5;
+    o.rotateX(-0.6 - random() * 0.6);
+    const len = 0.035 + Math.pow(random(), 1.5) * 0.07;
+    const w = 0.009 + random() * 0.011;
+    o.scale.set(w, len, w);
+  });
+  const color = new THREE.Color();
+  for (let i = 0; i < count; i += 1) {
+    color.setHSL(
+      0.75 + random() * 0.06,
+      0.7 + random() * 0.3,
+      0.14 + random() * 0.22,
+    );
+    mesh.setColorAt(i, color);
+  }
+  scene.add(mesh);
 };
 
 export const builders = {
-  laurel,
-  regal,
-  braid,
   chain,
   thorns,
-  scales,
-  obsidian,
   marble,
-  wood,
-  sun,
-  frost,
+  gears,
+  wheel,
+  barbed,
+  ivy,
+  geode,
 };

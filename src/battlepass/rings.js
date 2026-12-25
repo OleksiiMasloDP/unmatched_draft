@@ -2,20 +2,6 @@ const t = (ua, en) => ({ ua, en });
 
 export const rings = [
   {
-    id: "laurel",
-    kind: "model",
-    name: "laurel",
-    label: t("Золотий лавр", "Golden laurel"),
-    rarity: "epic",
-  },
-  {
-    id: "regal",
-    kind: "model",
-    name: "regal",
-    label: t("Королівська оправа", "Royal setting"),
-    rarity: "legendary",
-  },
-  {
     id: "fire",
     kind: "shader",
     name: "fire",
@@ -30,18 +16,12 @@ export const rings = [
     rarity: "epic",
   },
   {
-    id: "braid",
+    id: "gears",
     kind: "model",
-    name: "braid",
-    label: t("Тройна коса", "Triple braid"),
-    rarity: "rare",
-  },
-  {
-    id: "chain",
-    kind: "model",
-    name: "chain",
-    label: t("Сталевий ланцюг", "Steel chain"),
-    rarity: "rare",
+    name: "gears",
+    label: t("Механізм", "Clockwork"),
+    rarity: "legendary",
+    avatar: 0.7,
   },
   {
     id: "thorns",
@@ -51,17 +31,25 @@ export const rings = [
     rarity: "epic",
   },
   {
-    id: "scales",
+    id: "geode",
     kind: "model",
-    name: "scales",
-    label: t("Луска дракона", "Dragon scales"),
+    name: "geode",
+    label: t("Аметистова жеода", "Amethyst geode"),
     rarity: "epic",
   },
   {
-    id: "obsidian",
+    id: "wheel",
     kind: "model",
-    name: "obsidian",
-    label: t("Обсидіан", "Obsidian"),
+    name: "wheel",
+    label: t("Штурвал", "Ship's wheel"),
+    rarity: "epic",
+    avatar: 0.74,
+  },
+  {
+    id: "ivy",
+    kind: "model",
+    name: "ivy",
+    label: t("Плющ", "Ivy"),
     rarity: "rare",
   },
   {
@@ -72,25 +60,18 @@ export const rings = [
     rarity: "rare",
   },
   {
-    id: "wood",
+    id: "chain",
     kind: "model",
-    name: "wood",
-    label: t("Дуб і залізо", "Oak and iron"),
-    rarity: "common",
-  },
-  {
-    id: "sun",
-    kind: "model",
-    name: "sun",
-    label: t("Сонце", "Sunburst"),
-    rarity: "epic",
-  },
-  {
-    id: "frost",
-    kind: "model",
-    name: "frost",
-    label: t("Крига", "Frost"),
+    name: "chain",
+    label: t("Сталевий ланцюг", "Steel chain"),
     rarity: "rare",
+  },
+  {
+    id: "barbed",
+    kind: "model",
+    name: "barbed",
+    label: t("Колючий дріт", "Barbed wire"),
+    rarity: "common",
   },
 ];
 

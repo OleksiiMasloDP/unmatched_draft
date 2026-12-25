@@ -20,7 +20,7 @@ const canvas = ref(null);
 let stop = () => {};
 
 const imageStyle = computed(() => {
-  const side = Math.round(props.size * 0.8);
+  const side = Math.round(props.size * (ringDefs[props.ring]?.avatar || 0.8));
   return { width: `${side}px`, height: `${side}px` };
 });
 

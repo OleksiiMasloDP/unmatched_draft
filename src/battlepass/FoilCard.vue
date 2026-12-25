@@ -83,20 +83,6 @@ const untilt = (event) => {
     background-position: 300% 50%;
   }
 }
-.foil-gold {
-  --edge: rgba(251, 191, 36, 0.65);
-}
-.foil-gold .fc-shine {
-  background-image: linear-gradient(
-    120deg,
-    transparent 32%,
-    rgba(255, 215, 120, 0.45) 45%,
-    rgba(255, 250, 220, 0.65) 50%,
-    rgba(255, 200, 90, 0.45) 55%,
-    transparent 68%
-  );
-  mix-blend-mode: overlay;
-}
 .foil-holo {
   --edge: rgba(216, 180, 254, 0.6);
 }
@@ -114,19 +100,5 @@ const untilt = (event) => {
   background-size: 250% 250%;
   mix-blend-mode: color-dodge;
   animation-duration: 11s;
-}
-.foil-crimson {
-  --edge: rgba(248, 113, 113, 0.65);
-}
-.foil-crimson .fc-shine {
-  background-image: linear-gradient(
-    120deg,
-    transparent 28%,
-    rgba(248, 113, 113, 0.45) 42%,
-    rgba(254, 226, 226, 0.6) 50%,
-    rgba(220, 38, 38, 0.45) 58%,
-    transparent 72%
-  );
-  mix-blend-mode: overlay;
 }
 </style>
