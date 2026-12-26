@@ -1,4 +1,5 @@
 import { reactive } from "vue";
+import { cardLang } from "./cardLang.js";
 import { renderUaCard, UA_FONT_FILES } from "./render.js";
 import { textsFor, layoutFor, cardKey } from "./texts.js";
 import { buildAllCards } from "../packDraftData.js";
@@ -244,8 +245,9 @@ async function produce(card) {
 
 let chain = Promise.resolve();
 
-export function uaCardSrc(card, lang) {
+export function uaCardSrc(card, uiLang, force = false) {
   if (!card?.image) return card?.image;
+  const lang = force || cardLang.value === "auto" ? uiLang : cardLang.value;
   if (lang !== "ua" || !hasUaCard(card))
     return hasAltArt(card) ? altSrc(card.image) : card.image;
   const key = cardKey(card.image);

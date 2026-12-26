@@ -105,15 +105,45 @@
 
       <div class="header-right">
         <div class="acc-desk"><AccountMenu :lang="lang" /></div>
-        <div class="lang-switcher">
-          <button
-            v-for="langOption in ['en', 'ua']"
-            :key="langOption"
-            :class="['lang-btn', { active: lang === langOption }]"
-            @click="changeLang(langOption)"
-          >
-            {{ langOption.toUpperCase() }}
-          </button>
+        <div ref="langBox" class="lang-box">
+          <div class="lang-switcher">
+            <button
+              v-for="langOption in ['en', 'ua']"
+              :key="langOption"
+              :class="['lang-btn', { active: lang === langOption }]"
+              @click="changeLang(langOption)"
+            >
+              {{ langOption.toUpperCase() }}
+            </button>
+            <button
+              type="button"
+              class="lang-btn lang-cards"
+              :class="{ open: cardMenu }"
+              :title="cardText.title"
+              :aria-label="cardText.title"
+              @click="cardMenu = !cardMenu"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="3" width="12" height="18" rx="2" />
+                <path d="M9 8h6M9 12h6M9 16h4" />
+              </svg>
+              <span v-if="cardLang !== 'auto'" class="lang-cards-tag">{{
+                cardLang.toUpperCase()
+              }}</span>
+            </button>
+          </div>
+          <div v-if="cardMenu" class="lang-pop">
+            <p>{{ cardText.title }}</p>
+            <button
+              v-for="option in ['auto', 'en', 'ua']"
+              :key="option"
+              type="button"
+              :class="{ active: cardLang === option }"
+              @click="pickCardLang(option)"
+            >
+              {{ cardText[option] }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -215,6 +245,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useRoute } from "vue-router";
 import AccountMenu from "./AccountMenu.vue";
+import { cardLang, setCardLang } from "../cardsUa/cardLang.js";
 import { cloudEnabled } from "../cloud/client";
 import { authReady, openAuth, user } from "../cloud/useAuth";
 
@@ -334,6 +365,36 @@ function closeAll() {
 const changeLang = (newLang) => {
   emit("update:lang", newLang);
 };
+
+const cardMenu = ref(false);
+const langBox = ref(null);
+const cardText = computed(() =>
+  props.lang === "ua"
+    ? {
+        title: "Мова карт",
+        auto: "Як інтерфейс",
+        en: "Англійська",
+        ua: "Українська",
+      }
+    : {
+        title: "Card language",
+        auto: "Same as interface",
+        en: "English",
+        ua: "Ukrainian",
+      },
+);
+function pickCardLang(option) {
+  setCardLang(option);
+  cardMenu.value = false;
+}
+function closeCardMenu(event) {
+  if (cardMenu.value && langBox.value && !langBox.value.contains(event.target))
+    cardMenu.value = false;
+}
+onMounted(() => document.addEventListener("pointerdown", closeCardMenu));
+onBeforeUnmount(() =>
+  document.removeEventListener("pointerdown", closeCardMenu),
+);
 
 const isHeaderHidden = ref(false);
 
@@ -608,6 +669,69 @@ onBeforeUnmount(() => {
   color: #f1f5f9;
 }
 
+.lang-box {
+  position: relative;
+}
+.lang-cards {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+}
+.lang-cards svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.lang-cards.open {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.08);
+}
+.lang-cards-tag {
+  font-size: 9px;
+}
+.lang-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+  padding: 10px;
+  background: #151a2e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+.lang-pop p {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+.lang-pop button {
+  padding: 7px 10px;
+  font-size: 13px;
+  text-align: left;
+  color: #e2e8f0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lang-pop button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.lang-pop button.active {
+  color: #fff;
+  background: linear-gradient(135deg, #4f7cff, #3b60d1);
+}
 .lang-btn.active {
   background: linear-gradient(135deg, #4f7cff, #3b60d1);
   color: #ffffff;

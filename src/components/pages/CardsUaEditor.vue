@@ -471,7 +471,7 @@ const next = computed(() => cardsOf(heroId.value)[index.value + 1] || null);
 
 function thumb(card) {
   void tick.value;
-  return uaCardSrc(card, "ua");
+  return uaCardSrc(card, "ua", true);
 }
 
 function value(field) {
