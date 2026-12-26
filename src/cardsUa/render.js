@@ -279,9 +279,11 @@ function drawText(
   squeeze = 1,
   align = "left",
   bold = 0,
+  spacing = 0,
 ) {
   ctx.save();
   ctx.font = font(family, px);
+  if (spacing) ctx.letterSpacing = `${spacing}px`;
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
   ctx.textBaseline = "alphabetic";
@@ -701,7 +703,13 @@ export function drawCardText(
     const len = ctx.measureText(label).width * squeeze;
     const full = px;
     if (len > room) px *= room / len;
-    const bold = px < full * 0.92 ? px * 0.07 * (1 - px / full) * 2.2 : 0;
+    const shrunk = px < full * 0.92;
+    const gap = shrunk ? 0.05 : 0;
+    if (shrunk) {
+      const extra = (label.length - 1) * gap * squeeze;
+      px = room / (len / full + extra);
+    }
+    const bold = shrunk ? px * 0.032 * (1 - px / full) * 2.2 : 0;
     ctx.save();
     ctx.translate(
       (x0 + w * 0.088) * S + capOf(px) / 2,
@@ -719,6 +727,7 @@ export function drawCardText(
       squeeze,
       "center",
       bold,
+      px * gap,
     );
     ctx.restore();
   }
