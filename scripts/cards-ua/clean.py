@@ -133,10 +133,16 @@ def clean_band_at(img, lay, m0, m1):
     seeds = [lab2[y, x] for y in range(m0, m1) for x in range(lo + 1, hi - 1) if lab2[y, x] and not bright[y, x]]
     if not seeds:
         return None
-    seed = max(set(seeds), key=seeds.count)
-    region = lab2 == seed
-    rows = np.where(region.any(1))[0]
-    if rows.max() >= d - t - 2:
+    region = np.zeros(lab2.shape, bool)
+    for seed in set(seeds):
+        if seeds.count(seed) < 6:
+            continue
+        part_region = lab2 == seed
+        rows = np.where(part_region.any(1))[0]
+        if rows.max() >= d - t - 2:
+            continue
+        region |= part_region
+    if not region.any():
         return None
     out = img.copy()
     view = out[t:d, a:c]

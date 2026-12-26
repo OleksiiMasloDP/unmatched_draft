@@ -18,6 +18,7 @@ export const DEFAULT_TUNE = {
   titleSize: 1,
   titleDx: 0,
   titleDy: 0,
+  titleLine: 1,
   bodySize: 1,
   bodyDx: 0,
   bodyDy: 0,
@@ -171,7 +172,7 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
       titleSq,
     );
   }
-  const titleStep = titlePx * 0.92;
+  const titleStep = titlePx * 0.92 * (tune.titleLine ?? 1);
   const rule = layout.rule ? layout.rule + tune.ruleDy : 0;
   if (layout.rule) {
     let y = Math.min(

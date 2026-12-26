@@ -308,6 +308,7 @@ const TEXT = {
     bodyDx: "Text ←→",
     bodyDy: "Text ↑↓",
     bodyLine: "Line spacing",
+    titleLine: "Title line spacing",
     pillSize: "Boost text size",
     pillDy: "Boost text ↑↓",
     labelSize: "Ribbon size",
@@ -365,6 +366,7 @@ const TEXT = {
     bodyDx: "Текст ←→",
     bodyDy: "Текст ↑↓",
     bodyLine: "Міжрядковий інтервал",
+    titleLine: "Міжрядковий інтервал назви",
     pillSize: "Розмір тексту буста",
     pillDy: "Текст буста ↑↓",
     labelSize: "Розмір стрічки",
@@ -408,6 +410,7 @@ const knobs = [
   { key: "titleSize", min: 0.6, max: 1.4, step: 0.02 },
   { key: "titleDx", min: -20, max: 20, step: 0.5 },
   { key: "titleDy", min: -30, max: 30, step: 0.5 },
+  { key: "titleLine", min: 0.7, max: 1.5, step: 0.02 },
   { key: "bodySize", min: 0.6, max: 1.4, step: 0.02 },
   { key: "bodyDx", min: -20, max: 20, step: 0.5 },
   { key: "bodyDy", min: -30, max: 30, step: 0.5 },
@@ -698,7 +701,27 @@ function dragEnd() {
   setPatches([...patches.value, { m: box.m, r }]);
 }
 
-const exportText = computed(() => JSON.stringify(local.value, null, 1));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const exportData = computed(() => {
+  const out = {};
+  for (const [key, entry] of Object.entries(local.value)) {
+    const base = committed[key] || {};
+    const next = {};
+    for (const [field, value] of Object.entries(entry)) {
+      if (field === "tune") {
+        const tune = {};
+        for (const [k, v] of Object.entries(value || {})) {
+          const was = base.tune?.[k] ?? DEFAULT_TUNE[k];
+          if (v !== was) tune[k] = v;
+        }
+        if (Object.keys(tune).length) next.tune = tune;
+      } else if (!same(value, base[field])) next[field] = value;
+    }
+    if (Object.keys(next).length) out[key] = next;
+  }
+  return out;
+});
+const exportText = computed(() => JSON.stringify(exportData.value, null, 1));
 
 async function copyExport() {
   try {

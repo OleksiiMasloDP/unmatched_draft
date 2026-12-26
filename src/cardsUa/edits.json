@@ -114,5 +114,78 @@
       "labelDy": 4,
       "bodyDy": 3
     }
+  },
+  "images/cards/Spiderman/disarming_shot.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4
+    }
+  },
+  "images/cards/Spiderman/friendly_neighborhood_spider_man.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/counter_attack.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/momentous_shift.webp": {
+    "tune": {
+      "labelDy": -2.5
+    }
+  },
+  "images/cards/Spiderman/web_shooters.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/right_in_the_face.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/spider_sense_tingling.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/swinging_kick.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/thwip.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.84
+    }
+  },
+  "images/cards/Spiderman/wall_crawler.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
+  },
+  "images/cards/Spiderman/with_great_power.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82,
+      "bodyDy": 5
+    },
+    "body": "Усі атаки Людина-павук у цей хід мають значення +1.\nВізьміть 1 карту.\nОтримайте 1 дію."
+  },
+  "images/cards/Spiderman/snark.webp": {
+    "tune": {
+      "labelDy": 4,
+      "labelSize": 0.82
+    }
   }
 }
