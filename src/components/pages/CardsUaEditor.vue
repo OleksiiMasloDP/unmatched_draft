@@ -18,7 +18,7 @@
           {{ L.tabAlt }}
         </button>
       </div>
-      <div v-if="tab === 'texts'" class="cue-tools">
+      <div class="cue-tools">
         <HeroPicker
           v-model="heroId"
           :heroes="heroes"
@@ -27,6 +27,7 @@
         />
         <button
           class="btn btn-sm btn-outline-light"
+          :style="{ visibility: tab === 'texts' ? 'visible' : 'hidden' }"
           @click="showExport = !showExport"
         >
           {{ L.export }}
@@ -34,7 +35,12 @@
       </div>
     </header>
 
-    <AltArtEditor v-if="tab === 'alt'" :heroes="heroes" :cards-of="cardsOf" />
+    <AltArtEditor
+      v-if="tab === 'alt'"
+      :heroes="heroes"
+      :cards-of="cardsOf"
+      :hero="heroId"
+    />
 
     <section v-if="tab === 'texts' && showExport" class="cue-export">
       <p>{{ L.exportHint }}</p>

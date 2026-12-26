@@ -1,9 +1,5 @@
 <template>
   <div class="aa">
-    <div class="aa-pickers">
-      <HeroPicker v-model="heroId" :heroes="heroes" />
-      <span class="aa-dim">{{ L.pickCard }}</span>
-    </div>
     <div class="aa-strip">
       <button
         v-for="card in cardsOf(heroId)"
@@ -255,7 +251,6 @@
 </template>
 
 <script setup>
-import HeroPicker from "./HeroPicker.vue";
 import {
   computed,
   nextTick,
@@ -281,6 +276,7 @@ import {
 const props = defineProps({
   heroes: { type: Array, required: true },
   cardsOf: { type: Function, required: true },
+  hero: { type: String, required: true },
 });
 
 const { lang } = useDraftState();
@@ -289,9 +285,7 @@ const base = import.meta.env.BASE_URL || "/";
 const src = (path) => `${base}${path}`.replace(/\/{2,}/g, "/");
 const keyOf = (card) => card.image;
 
-const heroId = ref(
-  props.heroes.find((h) => h.id === "dracula")?.id || props.heroes[0]?.id,
-);
+const heroId = computed(() => props.hero);
 const current = ref(null);
 const view = ref(null);
 const sourceEl = ref(null);
@@ -570,7 +564,6 @@ onBeforeUnmount(() => {
 
 const TEXT = {
   ua: {
-    pickCard: "Оберіть карту, на яку ставите новий арт",
     dropTitle: "Перетягніть сюди картинку",
     dropHint: "або вставте з буфера (Ctrl+V), або оберіть файл",
     chooseFile: "Обрати файл",
@@ -615,7 +608,6 @@ const TEXT = {
     savedTitle: "Збережені альтернативні карти",
   },
   en: {
-    pickCard: "Pick the card that gets the new art",
     dropTitle: "Drop an image here",
     dropHint: "or paste from the clipboard (Ctrl+V), or choose a file",
     chooseFile: "Choose file",
@@ -689,7 +681,7 @@ const L = computed(() => TEXT[lang.value] || TEXT.ua);
 .aa-thumb {
   position: relative;
   flex: none;
-  width: 86px;
+  width: 92px;
   padding: 0;
   background: none;
   border: 2px solid transparent;

@@ -123,7 +123,9 @@ def clean_band_at(img, lay, m0, m1):
         if near.mean() < 0.4:
             top = y + 1
             break
-    passable = (~outline).astype(np.uint8)
+    near_all = np.abs(part - base).max(2) < 42
+    grey = sat < 40
+    passable = (~outline & (near_all | grey)).astype(np.uint8)
     passable[:top] = 0
     passable[:, :lo] = 0
     passable[:, hi:] = 0
