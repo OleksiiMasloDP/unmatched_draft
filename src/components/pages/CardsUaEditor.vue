@@ -94,7 +94,27 @@
                 @pointermove="dragMove"
                 @pointerup="dragEnd"
                 @pointercancel="dragEnd"
+                @dblclick="finishPoly"
               />
+              <svg
+                v-if="painting && pts.length"
+                class="cue-poly"
+                :class="dragBlock === 'blockRestore' ? 'restore' : 'fill'"
+                viewBox="0 0 1 1"
+                preserveAspectRatio="none"
+              >
+                <polygon
+                  :points="pts.map((q) => q.join(',')).join(' ')"
+                  vector-effect="non-scaling-stroke"
+                />
+                <circle
+                  v-for="(q, i) in pts"
+                  :key="i"
+                  :cx="q[0]"
+                  :cy="q[1]"
+                  r="0.006"
+                />
+              </svg>
               <div
                 v-if="sel"
                 class="cue-sel"
@@ -152,6 +172,29 @@
           >
             {{ L.blockRestore }}
           </button>
+          <span class="cue-shape">
+            <button
+              class="btn btn-sm"
+              :class="shape === 'rect' ? 'btn-light' : 'btn-outline-light'"
+              @click="setShape('rect')"
+            >
+              {{ L.shapeRect }}
+            </button>
+            <button
+              class="btn btn-sm"
+              :class="shape === 'poly' ? 'btn-light' : 'btn-outline-light'"
+              @click="setShape('poly')"
+            >
+              {{ L.shapePoly }}
+            </button>
+            <button
+              v-if="shape === 'poly' && pts.length >= 3"
+              class="btn btn-sm btn-warning"
+              @click="finishPoly"
+            >
+              {{ L.closePoly }}
+            </button>
+          </span>
           <button
             class="btn btn-sm btn-outline-secondary"
             :disabled="!patches.length"
@@ -256,7 +299,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import { useRoute } from "vue-router";
 import AltArtEditor from "../../cardsUa/AltArtEditor.vue";
 import HeroPicker from "../../cardsUa/HeroPicker.vue";
@@ -321,11 +371,14 @@ const TEXT = {
     ruleDy: "Line ↑↓",
     blockRule: "Line",
     blockErase: "Eraser (fill with background)",
+    shapeRect: "Rectangle",
+    shapePoly: "Points",
+    closePoly: "Close shape",
     blockRestore: "Restore original",
     undoPatch: "Undo last patch",
     clearPatches: "Remove patches",
     paintHint:
-      "Draw a rectangle: the eraser fills it with the darker background colour inside it, restore brings back the original pixels",
+      "Draw a rectangle, or with Points click around the area and close it (click the first point, double-click or Enter). The eraser fills it with the darker background colour, restore brings back the original pixels",
     searchHero: "Search hero…",
     toDeck: "Apply this value to every card of the deck",
     allToDeck: "All settings of this card → whole deck",
@@ -379,11 +432,14 @@ const TEXT = {
     ruleDy: "Лінія ↑↓",
     blockRule: "Лінія",
     blockErase: "Гумка (залити фоном)",
+    shapeRect: "Прямокутник",
+    shapePoly: "Точки",
+    closePoly: "Замкнути фігуру",
     blockRestore: "Повернути оригінал",
     undoPatch: "Скасувати латку",
     clearPatches: "Прибрати латки",
     paintHint:
-      "Виділіть прямокутник: гумка заливає його темнішим кольором фону всередині, «повернути» відновлює оригінальні пікселі",
+      "Виділіть прямокутник або в режимі «Точки» клацайте навколо області й замкніть її (клік по першій точці, подвійний клік або Enter). Гумка заливає темнішим кольором фону, «повернути» відновлює оригінальні пікселі",
     searchHero: "Пошук героя…",
     toDeck: "Застосувати це значення до всіх карт колоди",
     allToDeck: "Усі налаштування цієї карти → на всю колоду",
@@ -606,6 +662,31 @@ const painting = computed(
   () => dragBlock.value === "blockErase" || dragBlock.value === "blockRestore",
 );
 const sel = ref(null);
+const shape = ref("rect");
+const pts = ref([]);
+function setShape(next) {
+  shape.value = next;
+  pts.value = [];
+  if (!painting.value) dragBlock.value = "blockErase";
+}
+function finishPoly() {
+  if (pts.value.length < 3) return;
+  const p = pts.value.map((q) => q.map((v) => Math.round(v * 10000) / 10000));
+  pts.value = [];
+  setPatches([
+    ...patches.value,
+    { m: dragBlock.value === "blockRestore" ? "restore" : "fill", p },
+  ]);
+}
+function polyKeys(event) {
+  if (shape.value !== "poly" || !pts.value.length) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) return;
+  if (event.key === "Enter") finishPoly();
+  if (event.key === "Escape") pts.value = [];
+  if (event.key === "Backspace") pts.value = pts.value.slice(0, -1);
+}
+onMounted(() => window.addEventListener("keydown", polyKeys));
+onBeforeUnmount(() => window.removeEventListener("keydown", polyKeys));
 const patches = computed(() => {
   if (!current.value) return [];
   const key = keyOf(current.value);
@@ -639,6 +720,21 @@ let drag = null;
 function dragStart(event) {
   if (!current.value) return;
   event.target.setPointerCapture?.(event.pointerId);
+  if (painting.value && shape.value === "poly") {
+    const q = frac(event);
+    const first = pts.value[0];
+    if (
+      first &&
+      pts.value.length >= 3 &&
+      Math.hypot(q[0] - first[0], q[1] - first[1]) < 0.015
+    ) {
+      finishPoly();
+      return;
+    }
+    if (event.detail > 1) return;
+    pts.value = [...pts.value, q];
+    return;
+  }
   if (painting.value) {
     paint = frac(event);
     sel.value = {
@@ -929,6 +1025,33 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
 }
 .cue-canvas.brush {
   cursor: crosshair;
+}
+.cue-poly {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cue-poly polygon {
+  fill: rgba(251, 191, 36, 0.2);
+  stroke: #fbbf24;
+  stroke-width: 1.5;
+}
+.cue-poly circle {
+  fill: #fbbf24;
+}
+.cue-poly.restore polygon {
+  fill: rgba(56, 189, 248, 0.2);
+  stroke: #38bdf8;
+}
+.cue-poly.restore circle {
+  fill: #38bdf8;
+}
+.cue-shape {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: 6px;
 }
 .cue-sel {
   position: absolute;

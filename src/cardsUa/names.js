@@ -49,7 +49,7 @@ export const UA_HEROES = {
   "she-hulk": { name: "Жінка-Галк", label: "Жінка-Галк" },
   "annie-christmas": {
     name: "Енні Крістмас",
-    label: "Енні Крістмас",
+    label: "Енні",
     side: "Чарлі",
   },
   "king-arthur": {
@@ -88,7 +88,7 @@ export const UA_HEROES = {
     footer: "Джекіл і Гайд",
   },
   "the-genie": { name: "Джин", label: "Джин" },
-  bullseye: { name: "Яблучко", label: "Яблучко" },
+  bullseye: { name: "Мічений", label: "Мічений" },
   angel: { name: "Ейнджел", label: "Ейнджел", side: "Фейт" },
   beowulf: { name: "Беовульф", label: "Беовульф", side: "Віглаф" },
   bigfoot: { name: "Бігфут", label: "Бігфут", side: "Кроелень" },
@@ -259,7 +259,7 @@ export const UA_TEXT_NAMES = {
   },
   "annie-christmas": {
     "Annie Christmas": "Енні Крістмас",
-    Annie: "Енні Крістмас",
+    Annie: "Енні",
     Charlie: "Чарлі",
   },
   "king-arthur": {
@@ -332,7 +332,7 @@ export const UA_TEXT_NAMES = {
     Genie: "Джин",
   },
   bullseye: {
-    Bullseye: "Яблучко",
+    Bullseye: "Мічений",
   },
   angel: {
     Angel: "Ейнджел",

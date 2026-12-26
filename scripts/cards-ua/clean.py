@@ -115,6 +115,8 @@ def clean_band_at(img, lay, m0, m1):
     if len(pick) < 10:
         return None
     base = np.median(pick.reshape(-1, 3), 0)
+    if base.max() > 120 or base.max() - base.min() > 70:
+        return None
     ym = (m0 + m1) // 2
     top = 0
     for y in range(ym, -1, -1):
@@ -125,23 +127,33 @@ def clean_band_at(img, lay, m0, m1):
             top = y + 1
             break
     near_all = np.abs(part - base).max(2) < 42
-    last = m1
-    gaps = 0
-    for y in range(m1, d - t):
-        line = outline[y, lo + 1:hi - 1]
-        if line.any():
+    ylimit = d - t
+    for y in range(max(top, m0), d - t):
+        if outline[y, lo + 1:hi - 1].any():
+            ylimit = y
             break
-        inner = bright[y, lo + 1:hi - 1].astype(bool) & ~line
-        if inner.any():
-            last = y
-            gaps = 0
+    counts = [int((bright[y, lo + 1:hi - 1].astype(bool) & ~outline[y, lo + 1:hi - 1]).sum()) for y in range(top, ylimit)]
+    clusters = []
+    cur = None
+    gap = 0
+    for i, n in enumerate(counts):
+        y = top + i
+        if n:
+            if cur and gap <= h * 0.03:
+                cur[1] = y
+                cur[2] += n
+            else:
+                cur = [y, y, n]
+                clusters.append(cur)
+            gap = 0
         else:
-            gaps += 1
-            if gaps > h * 0.03:
-                break
-    m1 = max(m1, last)
+            gap += 1
+    if clusters:
+        best = max(clusters, key=lambda c: c[2])
+        if best[2] > 15:
+            m0, m1 = best[0], max(best[1], best[0] + 4)
     grey = sat < 40
-    grey[: max(0, m0)] = False
+    grey[: max(0, int(m0 - h * 0.015))] = False
     grey[m1 + 3:] = False
     passable = (~outline & (near_all | grey)).astype(np.uint8)
     passable[:top] = 0
@@ -161,11 +173,20 @@ def clean_band_at(img, lay, m0, m1):
             continue
         region |= part_region
     region[int(m1 + h * 0.08):] = False
+    region[: max(0, int(m0 - h * 0.03))] = False
     if not region.any():
         return None
     out = img.copy()
     view = out[t:d, a:c]
     view[region] = base.astype(np.uint8)
+    k = h / 325
+    text = [t + m0, t + m1 + 1]
+    old = lay.get("band")
+    inside = 0
+    if old:
+        inside = max(0, min(old[1], text[1]) - max(old[0], text[0])) / max(1, text[1] - text[0])
+    if inside < 0.6:
+        lay["band"] = [int(text[0] - 12 * k), int(text[1] + 8 * k)]
     return out
 
 

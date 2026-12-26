@@ -6138,8 +6138,8 @@
 },
 "images/cards/Blackbeard/avast_ye.webp": {
 "band": [
-126,
-165
+180,
+427
 ],
 "body": [
 53.6,
@@ -9522,8 +9522,8 @@
 },
 "images/cards/Ciri/child_of_the_elder_blood.webp": {
 "band": [
-77,
-89
+107,
+152
 ],
 "body": [
 23.4,
@@ -9564,8 +9564,8 @@
 },
 "images/cards/Ciri/lion_cub_of_cintra.webp": {
 "band": [
-76,
-89
+107,
+148
 ],
 "body": [
 23.4,
@@ -9648,8 +9648,8 @@
 },
 "images/cards/Ciri/pushed_to_the_brink.webp": {
 "band": [
-76,
-89
+107,
+152
 ],
 "body": [
 23.4,
@@ -9732,8 +9732,8 @@
 },
 "images/cards/Ciri/the_lady_of_space_and_time.webp": {
 "band": [
-76,
-88
+107,
+152
 ],
 "body": [
 23.4,
@@ -9825,8 +9825,8 @@
 },
 "images/cards/Ciri/zireael.webp": {
 "band": [
-76,
-89
+107,
+153
 ],
 "body": [
 23.4,
@@ -14318,7 +14318,7 @@
 "images/cards/Eredin/wild_hunt.webp": {
 "band": [
 76,
-104
+122
 ],
 "body": [
 23.4,
@@ -32581,8 +32581,8 @@
 },
 "images/cards/Shredder/swarming_strike.webp": {
 "band": [
-168,
-230
+164,
+363
 ],
 "body": [
 53.1,

@@ -1,4 +1,4 @@
-import { UA_ICONS, ICON_TOKENS, DROP_TOKENS } from "./icons.js";
+import { UA_ICONS, ICON_TOKENS, DROP_TOKENS, prepIcons } from "./icons.js";
 
 export const UA_FONTS = {
   title: "UaTitle",
@@ -44,7 +44,7 @@ const KEY_ANY =
   /(Одразу|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу|Постійно)\s*:/;
 
 function markIcons(text) {
-  let out = String(text || "");
+  let out = prepIcons(text);
   for (const re of DROP_TOKENS) out = out.replace(re, " ");
   for (const [re, id] of ICON_TOKENS)
     out = out.replace(
@@ -91,6 +91,10 @@ function words(text, opts = {}) {
       para.tokens.push([key[1].toUpperCase() + ":", "key"]);
       rest = rest.slice(key[0].length).trim();
       takeLead();
+      if (para.lead && UA_ICONS[para.lead.id]?.keyAbove) {
+        out.push({ tokens: para.tokens, lead: null, tint: para.tint });
+        para.tokens = [];
+      }
     }
     for (const part of rest.split(/(\([^)]*\)|\u0001[^\u0001]+\u0001)/)) {
       if (!part) continue;
@@ -111,10 +115,13 @@ function words(text, opts = {}) {
   return out;
 }
 
-const iconHeight = (id, px) => capOf(px) * (UA_ICONS[id]?.size || 1) * 1.25;
-const iconWidth = (id, px, icons) => {
+const iconHeight = (id, px, inline = false) =>
+  capOf(px) *
+  ((inline ? UA_ICONS[id]?.inline : null) || UA_ICONS[id]?.size || 1) *
+  1.25;
+const iconWidth = (id, px, inline = false) => {
   const def = UA_ICONS[id];
-  const h = iconHeight(id, px);
+  const h = iconHeight(id, px, inline);
   if (!def) return h;
   const [x0, y0, x1, y1] = def.box;
   return (h * (x1 - x0)) / (y1 - y0);
@@ -155,7 +162,8 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
       used = 0;
     };
     for (const [text, kind, id, num] of para.tokens) {
-      const size = kind === "icon" ? iconWidth(id, px) : measure(text, kind);
+      const size =
+        kind === "icon" ? iconWidth(id, px, true) : measure(text, kind);
       const add = size + (line.length ? space : 0);
       if (line.length && used + add > room) push(false);
       line.push([text, kind, size, id, num]);
@@ -188,24 +196,25 @@ function drawIcon(ctx, icons, id, num, x, top, w, h) {
   if (!def || !img) return;
   const [x0, y0, x1, y1] = def.box;
   ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x, top, w, h);
-  if (def.number !== undefined && num && Number(num) !== def.number) {
+  if (def.number !== undefined && Number(num) !== def.number) {
     ctx.save();
     ctx.fillStyle = "#0d2a2e";
     ctx.beginPath();
     ctx.arc(x + w / 2, top + h / 2, w * 0.27, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    drawText(
-      ctx,
-      String(num),
-      x + w / 2,
-      top + h / 2 + capOf(h * 0.5) / 2,
-      UA_FONTS.title,
-      h * 0.5,
-      "#f0efe9",
-      1,
-      "center",
-    );
+    if (num)
+      drawText(
+        ctx,
+        String(num),
+        x + w / 2,
+        top + h / 2 + capOf(h * 0.5) / 2,
+        UA_FONTS.title,
+        h * 0.5,
+        "#f0efe9",
+        1,
+        "center",
+      );
   }
 }
 
@@ -220,7 +229,7 @@ function drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right) {
     let x = left + indent;
     for (const [text, kind, size, id, num] of line) {
       if (kind === "icon") {
-        const h = iconHeight(id, px);
+        const h = iconHeight(id, px, true);
         drawIcon(
           ctx,
           icons,
@@ -350,10 +359,10 @@ export function drawCardText(
       titleSq,
     );
   }
-  const rule = layout.rule ? layout.rule + tune.ruleDy : 0;
+  const ruleBase = layout.rule ? layout.rule + tune.ruleDy : 0;
   if (layout.rule && titleLines.length > 1) {
     const step = titlePx * 0.92 * (tune.titleLine ?? 1);
-    const first = (rule - h * 0.023) * S - step * (titleLines.length - 1);
+    const first = (ruleBase - h * 0.023) * S - step * (titleLines.length - 1);
     if (first - capOf(titlePx) < (layout.title[1] + h * 0.004) * S) {
       const base = h * 0.054 * tune.titleSize * S;
       ctx.font = font(UA_FONTS.title, base);
@@ -365,6 +374,16 @@ export function drawCardText(
       }
     }
   }
+  const titleTall =
+    layout.rule &&
+    !layout.split &&
+    !layout.combo &&
+    (layout.title[3] - layout.title[1]) / h > 0.12;
+  const ruleShift =
+    titleTall && titleLines.length === 1 && !tune.ruleDy
+      ? -Math.round((layout.title[3] - layout.title[1]) * 0.45)
+      : Math.round(tune.ruleDy || 0);
+  const rule = layout.rule ? layout.rule + ruleShift : 0;
   const titleStep = titlePx * 0.92 * (tune.titleLine ?? 1);
   if (layout.rule) {
     let y = Math.min(
@@ -643,6 +662,7 @@ export function drawCardText(
     drawText(ctx, label, 0, 0, UA_FONTS.title, px, white, squeeze, "center");
     ctx.restore();
   }
+  return { ruleShift };
 }
 
 function moveRule(ctx, layout, shift) {
@@ -684,7 +704,7 @@ export function renderUaCard({
   const ctx = big.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  drawCardText(ctx, scale, layout, texts, tune, icons);
+  const info = drawCardText(ctx, scale, layout, texts, tune, icons);
   let src = big;
   let cw = W * scale;
   let ch = H * scale;
@@ -701,7 +721,7 @@ export function renderUaCard({
   const bg = createCanvas(W, H);
   const bctx = bg.getContext("2d");
   bctx.drawImage(background, 0, 0, W, H);
-  const shift = Math.round(tune?.ruleDy || 0);
+  const shift = Math.round(info?.ruleShift ?? (tune?.ruleDy || 0));
   if (shift && layout.rule) moveRule(bctx, layout, shift);
   const out = createCanvas(OW, OH);
   const octx = out.getContext("2d");

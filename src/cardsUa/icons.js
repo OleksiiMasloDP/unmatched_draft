@@ -16,6 +16,7 @@ export const UA_ICONS = {
   star: {
     src: "images/cards/Winter Soldier/bionic_arm.webp",
     box: [39, 462, 73, 496],
+    inline: 1.2,
     size: 1.84,
     lead: true,
     tint: "rgb(184,188,192)",
@@ -44,6 +45,14 @@ export const UA_ICONS = {
     size: 2.13,
     lead: true,
     number: 3,
+    keyAbove: true,
+    inline: 1.3,
+  },
+  check: {
+    src: "images/cards/BlackWidow/the_madripoor_sanction.webp",
+    box: [24, 285, 41, 301],
+    size: 1.5,
+    lead: true,
   },
   doubloon: {
     src: "images/cards/Blackbeard/give_no_quarter.webp",
@@ -65,9 +74,16 @@ export const ICON_TOKENS = [
   [/\[(?:Wolf|Вовк)\]/g, "wolf"],
   [/\[(?:Knife|Ніж)\]/g, "knife"],
   [/\[(?:Rose|Троянда)\]/g, "rose"],
-  [/\[(?:Source|Джерело) (\d+)\]/g, "source"],
+  [/\[(?:Source|Джерело)(?: (\d+))?\]/g, "source"],
+  [/\[(?:Check|Галочка)\]/g, "check"],
   [/🪙/g, "doubloon"],
   [/🎲/g, "die"],
 ];
 
 export const DROP_TOKENS = [/\s*\[(?:Destiny|Доля)\]\s*/g];
+
+export function prepIcons(text) {
+  return String(text || "")
+    .replace(/(^|\s)карт([уи]?) Джерела/g, "$1[Джерело] карт$2")
+    .replace(/^(\s*Місія:[^.\n]*\.)\s+(?!\[)/, "$1\n[Check] ");
+}

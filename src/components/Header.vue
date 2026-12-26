@@ -106,43 +106,49 @@
       <div class="header-right">
         <div class="acc-desk"><AccountMenu :lang="lang" /></div>
         <div ref="langBox" class="lang-box">
-          <div class="lang-switcher">
-            <button
-              v-for="langOption in ['en', 'ua']"
-              :key="langOption"
-              :class="['lang-btn', { active: lang === langOption }]"
-              @click="changeLang(langOption)"
-            >
-              {{ langOption.toUpperCase() }}
-            </button>
-            <button
-              type="button"
-              class="lang-btn lang-cards"
-              :class="{ open: cardMenu }"
-              :title="cardText.title"
-              :aria-label="cardText.title"
-              @click="cardMenu = !cardMenu"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="3" width="12" height="18" rx="2" />
-                <path d="M9 8h6M9 12h6M9 16h4" />
-              </svg>
-              <span v-if="cardLang !== 'auto'" class="lang-cards-tag">{{
-                cardLang.toUpperCase()
-              }}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            class="lang-toggle"
+            :class="{ open: cardMenu }"
+            :aria-label="cardText.lang"
+            @click="cardMenu = !cardMenu"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path
+                d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"
+              />
+            </svg>
+            <span>{{ lang.toUpperCase() }}</span>
+            <small v-if="cardLang !== 'auto' && cardLang !== lang">
+              · {{ cardLang.toUpperCase() }}
+            </small>
+          </button>
           <div v-if="cardMenu" class="lang-pop">
+            <p>{{ cardText.lang }}</p>
+            <div class="lang-row">
+              <button
+                v-for="langOption in ['en', 'ua']"
+                :key="langOption"
+                type="button"
+                :class="{ active: lang === langOption }"
+                @click="changeLang(langOption)"
+              >
+                {{ langOption === "en" ? "English" : "Українська" }}
+              </button>
+            </div>
             <p>{{ cardText.title }}</p>
-            <button
-              v-for="option in ['auto', 'en', 'ua']"
-              :key="option"
-              type="button"
-              :class="{ active: cardLang === option }"
-              @click="pickCardLang(option)"
-            >
-              {{ cardText[option] }}
-            </button>
+            <div class="lang-row">
+              <button
+                v-for="option in ['auto', 'en', 'ua']"
+                :key="option"
+                type="button"
+                :class="{ active: cardLang === option }"
+                @click="pickCardLang(option)"
+              >
+                {{ cardText[option] }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -371,21 +377,22 @@ const langBox = ref(null);
 const cardText = computed(() =>
   props.lang === "ua"
     ? {
+        lang: "Мова інтерфейсу",
         title: "Мова карт",
         auto: "Як інтерфейс",
-        en: "Англійська",
-        ua: "Українська",
+        en: "EN",
+        ua: "UA",
       }
     : {
+        lang: "Interface language",
         title: "Card language",
         auto: "Same as interface",
-        en: "English",
-        ua: "Ukrainian",
+        en: "EN",
+        ua: "UA",
       },
 );
 function pickCardLang(option) {
   setCardLang(option);
-  cardMenu.value = false;
 }
 function closeCardMenu(event) {
   if (cardMenu.value && langBox.value && !langBox.value.contains(event.target))
@@ -672,26 +679,43 @@ onBeforeUnmount(() => {
 .lang-box {
   position: relative;
 }
-.lang-cards {
+.lang-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px 7px;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f1f5f9;
+  background-color: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  cursor: pointer;
 }
-.lang-cards svg {
-  width: 14px;
-  height: 14px;
+.lang-toggle.open,
+.lang-toggle:hover {
+  border-color: rgba(79, 124, 255, 0.6);
+}
+.lang-toggle svg {
+  width: 15px;
+  height: 15px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+  stroke-width: 1.8;
 }
-.lang-cards.open {
-  color: #f1f5f9;
-  background: rgba(255, 255, 255, 0.08);
+.lang-toggle small {
+  font-size: 10px;
+  color: #94a3b8;
 }
-.lang-cards-tag {
-  font-size: 9px;
+.lang-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.lang-row button {
+  flex: 1;
+  text-align: center;
+  white-space: nowrap;
 }
 .lang-pop {
   position: absolute;
@@ -700,7 +724,7 @@ onBeforeUnmount(() => {
   z-index: 60;
   display: grid;
   gap: 4px;
-  min-width: 180px;
+  min-width: 240px;
   padding: 10px;
   background: #151a2e;
   border: 1px solid rgba(255, 255, 255, 0.14);

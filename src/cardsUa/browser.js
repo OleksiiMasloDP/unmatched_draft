@@ -3,7 +3,7 @@ import { cardLang } from "./cardLang.js";
 import { renderUaCard, UA_FONT_FILES } from "./render.js";
 import { textsFor, layoutFor, cardKey } from "./texts.js";
 import { buildAllCards } from "../packDraftData.js";
-import { UA_ICONS, ICON_TOKENS } from "./icons.js";
+import { UA_ICONS, ICON_TOKENS, prepIcons } from "./icons.js";
 
 export const LOCAL_EDITS = "uaCardEdits";
 
@@ -138,25 +138,46 @@ export async function patchBackground(card, background, patches) {
   const base = ctx.getImageData(0, 0, w, h).data;
   let original = null;
   for (const patch of patches) {
-    const r = patch?.r;
+    const poly =
+      Array.isArray(patch?.p) && patch.p.length >= 3 ? patch.p : null;
+    const r = poly
+      ? (() => {
+          const xs = poly.map((q) => q[0]);
+          const ys = poly.map((q) => q[1]);
+          const x0 = Math.min(...xs);
+          const y0 = Math.min(...ys);
+          return [x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0];
+        })()
+      : patch?.r;
     if (!Array.isArray(r) || r.length !== 4) continue;
     const x = Math.max(0, Math.floor(r[0] * w));
     const y = Math.max(0, Math.floor(r[1] * h));
-    const rw = Math.min(w - x, Math.ceil(r[2] * w));
-    const rh = Math.min(h - y, Math.ceil(r[3] * h));
+    const rw = Math.min(w - x, Math.ceil(r[2] * w) + 1);
+    const rh = Math.min(h - y, Math.ceil(r[3] * h) + 1);
     if (rw < 1 || rh < 1) continue;
+    ctx.save();
+    if (poly) {
+      ctx.beginPath();
+      poly.forEach(([px, py], i) =>
+        i ? ctx.lineTo(px * w, py * h) : ctx.moveTo(px * w, py * h),
+      );
+      ctx.closePath();
+      ctx.clip();
+    }
     if (patch.m === "restore") {
       if (!original) original = await loadImage(card.image).catch(() => null);
-      if (!original) continue;
-      const sx = (original.naturalWidth || original.width) / w;
-      const sy = (original.naturalHeight || original.height) / h;
-      ctx.drawImage(original, x * sx, y * sy, rw * sx, rh * sy, x, y, rw, rh);
+      if (original) {
+        const sx = (original.naturalWidth || original.width) / w;
+        const sy = (original.naturalHeight || original.height) / h;
+        ctx.drawImage(original, x * sx, y * sy, rw * sx, rh * sy, x, y, rw, rh);
+      }
     } else {
       ctx.fillStyle = Array.isArray(patch.c)
         ? `rgb(${patch.c.join(",")})`
         : sampleFill(base, w, x, y, rw, rh);
       ctx.fillRect(x, y, rw, rh);
     }
+    ctx.restore();
   }
   return out;
 }
@@ -165,7 +186,7 @@ async function iconsFor(text) {
   const out = {};
   const ids = ICON_TOKENS.filter(([re]) => {
     re.lastIndex = 0;
-    return re.test(String(text || ""));
+    return re.test(prepIcons(text));
   }).map(([, id]) => id);
   await Promise.all(
     [...new Set(ids)].map(async (id) => {
