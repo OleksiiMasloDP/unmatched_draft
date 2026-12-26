@@ -172,8 +172,22 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
       titleSq,
     );
   }
-  const titleStep = titlePx * 0.92 * (tune.titleLine ?? 1);
   const rule = layout.rule ? layout.rule + tune.ruleDy : 0;
+  if (layout.rule && titleLines.length > 1) {
+    const step = titlePx * 0.92 * (tune.titleLine ?? 1);
+    const first = (rule - h * 0.023) * S - step * (titleLines.length - 1);
+    if (first - capOf(titlePx) < (layout.title[1] + h * 0.004) * S) {
+      const base = h * 0.054 * tune.titleSize * S;
+      ctx.font = font(UA_FONTS.title, base);
+      const width = ctx.measureText(titleText).width * titleSq;
+      const fit = base * Math.min(1, (titleRight - titleLeft) / width);
+      if (fit >= base * 0.6) {
+        titlePx = fit;
+        titleLines = [titleText];
+      }
+    }
+  }
+  const titleStep = titlePx * 0.92 * (tune.titleLine ?? 1);
   if (layout.rule) {
     let y = Math.min(
       (rule - h * 0.023 + tune.titleDy) * S -
@@ -210,7 +224,65 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
     }
   }
 
-  if (layout.rule && texts.body) {
+  if (layout.rule && layout.split && texts.body) {
+    const parts = String(texts.body)
+      .split(/\s*Не Локі\s*:\s*/i)
+      .map((t) => t.replace(/^\s*Локі\s*:\s*/i, "").trim());
+    const [g0, g1] = layout.split;
+    const left = (x0 + w * 0.11 + tune.bodyDx) * S;
+    const right = (x1 - w * 0.045) * S;
+    const boxes = [
+      [(rule + h * 0.02 + tune.bodyDy) * S, (g0 - h * 0.012) * S],
+      [(g1 + h * 0.02 + tune.bodyDy) * S, (y1 - h * 0.06) * S],
+    ];
+    const squeeze = 0.95;
+    let px = h * 0.04 * tune.bodySize * S;
+    let laid = [];
+    let step;
+    let gap;
+    for (let guard = 0; guard < 60; guard += 1) {
+      step = px * 1.22 * tune.bodyLine;
+      gap = step * 0.22;
+      laid = parts
+        .slice(0, 2)
+        .map((t) => wrap(ctx, words(t), px, right - left, squeeze));
+      const fits = laid.every((l, i) => {
+        const paras = l.lines.filter((x) => x.end).length;
+        const total =
+          capOf(px) + step * (l.lines.length - 1) + gap * (paras - 1);
+        return total <= boxes[i][1] - boxes[i][0];
+      });
+      if (fits || px < h * 0.022 * S) break;
+      px *= 0.97;
+    }
+    laid.forEach((l, i) => {
+      let y = boxes[i][0] + capOf(px);
+      for (const { line, end } of l.lines) {
+        let x = left;
+        for (const [text, kind, size] of line) {
+          drawText(ctx, text, x, y, l.fam[kind], px, color, squeeze);
+          x += size + l.space;
+        }
+        y += step + (end ? gap : 0);
+      }
+    });
+    (layout.tabs || []).slice(0, 2).forEach(([tx0, ty0, tx1, ty1], i) => {
+      const label = i ? "НЕ ЛОКІ" : "ЛОКІ";
+      let size = (tx1 - tx0) * 1.25 * S;
+      ctx.font = font(UA_FONTS.title, size);
+      const room = (ty1 - ty0 + h * 0.012) * S;
+      const len = ctx.measureText(label).width * 0.85;
+      if (len > room) size *= room / len;
+      ctx.save();
+      ctx.translate(
+        ((tx0 + tx1) / 2) * S + capOf(size) / 2,
+        ((ty0 + ty1) / 2) * S,
+      );
+      ctx.rotate(-Math.PI / 2);
+      drawText(ctx, label, 0, 0, UA_FONTS.title, size, white, 0.85, "center");
+      ctx.restore();
+    });
+  } else if (layout.rule && texts.body) {
     const left = (x0 + w * 0.058 + tune.bodyDx) * S;
     const right = (x1 - w * 0.045) * S;
     const top = (rule + h * 0.0185 + tune.bodyDy) * S;
@@ -366,6 +438,9 @@ export function renderUaCard({
   scale = 4,
 }) {
   const [W, H] = layout.size;
+  const k = W < 450 ? 2 : 1;
+  const OW = W * k;
+  const OH = H * k;
   const big = createCanvas(W * scale, H * scale);
   const ctx = big.getContext("2d");
   ctx.imageSmoothingEnabled = true;
@@ -374,7 +449,7 @@ export function renderUaCard({
   let src = big;
   let cw = W * scale;
   let ch = H * scale;
-  while (cw / 2 >= W) {
+  while (cw / 2 >= OW) {
     const half = createCanvas(Math.round(cw / 2), Math.round(ch / 2));
     const hctx = half.getContext("2d");
     hctx.imageSmoothingEnabled = true;
@@ -384,13 +459,16 @@ export function renderUaCard({
     cw = half.width;
     ch = half.height;
   }
-  const out = createCanvas(W, H);
+  const bg = createCanvas(W, H);
+  const bctx = bg.getContext("2d");
+  bctx.drawImage(background, 0, 0, W, H);
+  const shift = Math.round(tune?.ruleDy || 0);
+  if (shift && layout.rule) moveRule(bctx, layout, shift);
+  const out = createCanvas(OW, OH);
   const octx = out.getContext("2d");
   octx.imageSmoothingEnabled = true;
   octx.imageSmoothingQuality = "high";
-  octx.drawImage(background, 0, 0, W, H);
-  const shift = Math.round(tune?.ruleDy || 0);
-  if (shift && layout.rule) moveRule(octx, layout, shift);
-  octx.drawImage(src, 0, 0, W, H);
+  octx.drawImage(bg, 0, 0, OW, OH);
+  octx.drawImage(src, 0, 0, OW, OH);
   return out;
 }

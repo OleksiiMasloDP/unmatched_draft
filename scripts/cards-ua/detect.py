@@ -36,7 +36,9 @@ def card_frame(lum):
     if bottom > h * 0.9 and top > h - 1 - bottom + 6:
         top = h - 1 - bottom
     if bottom < h - 1 - top - 4:
-        bottom = h - 1 - top
+        gap = lum[bottom + 2:h - 1 - top - 1, int(w * 0.3):int(w * 0.7)]
+        if gap.size and np.median(gap) < edge - 40:
+            bottom = h - 1 - top
     return left, top, right, bottom
 
 

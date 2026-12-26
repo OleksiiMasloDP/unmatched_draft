@@ -150,11 +150,78 @@ def clean_band_at(img, lay, m0, m1):
     return out
 
 
+def find_split(img, lay):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    if not lay.get("rule"):
+        return None
+    lum = lum_of(img)
+    a, c = int(x0 + w * 0.12), int(x1 - w * 0.06)
+    start, end = int(lay["rule"] + h * 0.06), int(y1 - h * 0.08)
+    flags = [(lum[y, a:c] > 150).mean() > 0.85 for y in range(start, end)]
+    runs = []
+    begin = None
+    for k, f in enumerate(flags + [False]):
+        if f and begin is None:
+            begin = k
+        elif not f and begin is not None:
+            if k - begin >= 2:
+                runs.append((start + begin, start + k))
+            begin = None
+    if not runs:
+        return None
+    tab = lum[int(lay["rule"] + 3):int(lay["rule"] + h * 0.1), int(x0 + w * 0.02):int(x0 + w * 0.085)]
+    if tab.size == 0 or (tab > 150).mean() < 0.12:
+        return None
+    return [runs[0][0], runs[0][1]]
+
+
+def clean_split(img, lay, color, extra):
+    out = img.copy()
+    lum = lum_of(img)
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    g0, g1 = lay["split"]
+    rule = lay["rule"]
+    tb = lay["title"]
+    flat_fill(out, lum, [x0 + w * 0.03, tb[1], x1 - w * 0.03, rule + 3], color, extra)
+    flat_fill(out, lum, [x0 + w * 0.095, rule + 3, x1 - w * 0.03, g0 - 1], color, extra)
+    flat_fill(out, lum, [x0 + w * 0.095, g1 + 1, x1 - w * 0.03, y1 - 1], color, extra, corners=int(w * 0.05))
+    tabs = []
+    for top, bottom in ((rule + 2, g0), (g1, y1 - 2)):
+        a, c = int(x0 + w * 0.012), int(x0 + w * 0.095)
+        t, d = int(top), int(bottom)
+        sub = (lum[t:d, a:c] > 140).astype(np.uint8)
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(sub, connectivity=8)
+        text = np.zeros(sub.shape, bool)
+        frame = np.zeros(sub.shape, bool)
+        for i in range(1, n):
+            x, y, bw, bh, area = stats[i]
+            if bh > h * 0.05 or bw > w * 0.05:
+                frame |= lab == i
+            else:
+                text |= lab == i
+        if not text.any():
+            continue
+        ys, xs = np.where(text)
+        tabs.append([a + int(xs.min()), t + int(ys.min()), a + int(xs.max()) + 1, t + int(ys.max()) + 1])
+        grown = cv2.dilate(text.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        grown &= ~(cv2.dilate(frame.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0)
+        view = out[t:d, a:c]
+        view[grown] = color
+    lay["tabs"] = tabs
+    out = clean_band(out, lay)
+    if lay.get("pill"):
+        out = clean_pill(out, lay["pill"])
+    return out
+
+
 def clean(img, lay):
+    split = lay.get("split")
     bx = lay.get("body") or lay["title"]
     sub = lum_of(img)[int(bx[1]):int(bx[3]), int(bx[0]):int(bx[2])]
     low = sub[sub < np.percentile(sub, 60)]
-    if np.median(sub) > 70 or (len(low) and low.std() > 9.5):
+    if not split and (np.median(sub) > 70 or (len(low) and low.std() > 9.5)):
         return clean_inpaint(img, lay)
     out = img.copy()
     lum = lum_of(img)
@@ -171,6 +238,15 @@ def clean(img, lay):
     if lay.get("pill"):
         p0, p1, p2, p3 = lay["pill"]
         extra[int(p1 - 4):int(p3 + 3), int(p0 - w * 0.06):int(x1)] = True
+    if lay.get("rule"):
+        r = int(round(lay["rule"]))
+        bright = lum > panel + 45
+        for y in range(r - 3, r + 4):
+            row = bright[y, int(x0 + w * 0.1):int(x1 - w * 0.25)]
+            if row.size and row.mean() > 0.6:
+                extra[y, int(x0):int(x1)] |= bright[y, int(x0):int(x1)]
+    if lay.get("split"):
+        return clean_split(img, lay, color, extra), thr
     tb = lay["title"]
     top = int(tb[1])
     split = int((lay["rule"] or tb[3]) - h * 0.055)
@@ -305,7 +381,19 @@ def main():
         if not lay:
             layout.pop(rel, None)
             continue
+        if "/Loki/trick_" in rel:
+            split = find_split(img, lay)
+            if split:
+                lay["split"] = split
         out, thr = clean(img, lay)
+        fx0, fy0, fx1, fy1 = [int(v) for v in lay["frame"]]
+        low = img.shape[0] - 1 - fy0
+        if fy1 < low - 6:
+            end = img.shape[0] - max(3, fy0 // 3)
+            zone = out[fy1 + 3:end, fx0 + 4:fx1 - 4]
+            if zone.size:
+                cream = np.median(zone.reshape(-1, 3), 0).astype(np.uint8)
+                out[fy1 + 3:end, fx0 + 4:fx1 - 4] = cream
         target = os.path.join(OUT, os.path.relpath(rel, "images/cards"))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         Image.fromarray(out).save(target, quality=96, method=6)

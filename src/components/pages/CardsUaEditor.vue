@@ -258,7 +258,7 @@ import HeroPicker from "../../cardsUa/HeroPicker.vue";
 import { everyHero, buildAllCards } from "../../packDraftData";
 import { useDraftState } from "../../composables/useDraftState";
 import { DEFAULT_TUNE } from "../../cardsUa/render.js";
-import { defaultTexts, cardKey } from "../../cardsUa/texts.js";
+import { defaultTexts, cardKey, layoutFor } from "../../cardsUa/texts.js";
 import committed from "../../cardsUa/edits.json";
 import {
   uaCardSrc,
@@ -579,8 +579,9 @@ async function draw() {
     return;
   }
   const [w, h] = [out.width, out.height];
-  el.width = w * 2;
-  el.height = h * 2;
+  const zoom = w < 700 ? 2 : 1;
+  el.width = w * zoom;
+  el.height = h * zoom;
   const ctx = el.getContext("2d");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(out, 0, 0, el.width, el.height);
@@ -641,7 +642,7 @@ function dragStart(event) {
     return;
   }
   const rect = event.target.getBoundingClientRect();
-  const [w] = current.value ? [event.target.width / 2] : [1];
+  const w = layoutFor(current.value.image)?.size?.[0] || event.target.width / 2;
   drag = {
     x: event.clientX,
     y: event.clientY,
