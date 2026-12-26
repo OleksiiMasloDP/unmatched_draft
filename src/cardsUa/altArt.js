@@ -69,6 +69,23 @@ export function detectGeometry(canvas) {
       break;
     }
   }
+  const bright = (x, y) => Math.min(...px(x, y)) > 185;
+  const scanOutline = (fx, from) => {
+    const x = Math.round(W * fx);
+    for (let y = Math.round(from); y < Math.round(line - H * 0.02); y += 1) {
+      if (bright(x, y) && bright(x, y + 1)) return y;
+    }
+    return null;
+  };
+  const left = scanOutline(0.056, H * 0.25);
+  const right = scanOutline(0.19, H * 0.25);
+  if (left && right && Math.abs(left - right) < H * 0.04) {
+    const top = Math.min(left, right);
+    const tip = scanOutline(0.131, top);
+    if (tip && tip > top && (tip - top) / H < 0.08) {
+      return { line: line / H, banner: top / H + 0.004, tip: tip / H + 0.004 };
+    }
+  }
   return { line: line / H, banner };
 }
 
@@ -86,6 +103,7 @@ export const DEFAULTS = {
   circlePad: 0,
   lineShift: 0,
   bannerShift: 0,
+  bannerTip: 0,
   sourceFix: true,
   inset: 1,
 };
@@ -97,12 +115,14 @@ export function windowRect(W, H, geo, s) {
 
 export function bannerPath(ctx, W, H, geo, s, pad = 0) {
   const by = geo.banner + s.bannerShift / 1000;
+  const depth =
+    (geo.tip ? geo.tip - geo.banner : 0.042) + (s.bannerTip || 0) / 1000;
   const right = W * 0.218 + pad;
   ctx.beginPath();
   ctx.moveTo(-10, -10);
   ctx.lineTo(right, -10);
   ctx.lineTo(right, H * by + pad);
-  ctx.lineTo(W * 0.131, H * (by + 0.042) + pad);
+  ctx.lineTo(W * 0.131, H * (by + depth) + pad);
   ctx.lineTo(-10, H * by + pad);
   ctx.closePath();
 }

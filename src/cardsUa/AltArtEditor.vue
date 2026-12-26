@@ -324,7 +324,8 @@ const colorKnobs = [
 ];
 const maskKnobs = [
   { key: "lineShift", min: -60, max: 60, step: 1 },
-  { key: "bannerShift", min: -80, max: 120, step: 1 },
+  { key: "bannerShift", min: -150, max: 320, step: 1 },
+  { key: "bannerTip", min: -40, max: 40, step: 1 },
   { key: "bannerPad", min: -6, max: 20, step: 0.5 },
   { key: "circlePad", min: -6, max: 20, step: 0.5 },
 ];
@@ -483,7 +484,7 @@ function handleEnd() {
   rebuildArt();
 }
 watch(
-  () => [s.lineShift, s.bannerShift],
+  () => [s.lineShift, s.bannerShift, s.bannerTip],
   () => {
     if (mode.value === "card") rebuildArt();
   },
@@ -598,6 +599,7 @@ const TEXT = {
       "Визначаються автоматично. Підправте, якщо арт залазить на плашку чи текст.",
     lineShift: "Низ арту",
     bannerShift: "Довжина плашки",
+    bannerTip: "Глибина кута плашки",
     bannerPad: "Запас біля плашки",
     circlePad: "Запас біля кружка",
     download: "Завантажити WebP",
@@ -642,6 +644,7 @@ const TEXT = {
       "Found automatically. Adjust if the art covers the ribbon or the text.",
     lineShift: "Art bottom",
     bannerShift: "Ribbon length",
+    bannerTip: "Ribbon point depth",
     bannerPad: "Ribbon margin",
     circlePad: "Circle margin",
     download: "Download WebP",

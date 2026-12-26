@@ -11,6 +11,8 @@ const ALT_ART = new Set([
   "Dracula/beastform",
   "Leonardo/spatial_awareness",
   "Medusa/hiss_and_slither",
+  "Krang/iq",
+  "Robin Hood/a_hunters_eye",
 ]);
 const HOLO = new Set([
   "Sinbad/commanding_impact",

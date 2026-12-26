@@ -485,7 +485,7 @@ const tiers = [
   promo(4, "Medusa", "a_momentary_glance", "rare"),
   frame(5, "marble"),
   promo(6, "Dracula", "baptism_of_blood", "rare"),
-  title(7, "nighttraveler"),
+  alt(7, "Robin Hood", "a_hunters_eye", "A Hunter's Eye"),
   title(8, "shapeshifter", { ring: "chain" }),
   frame(9, "goldchain"),
   promo(10, "Alice", "drink_me", "rare"),
@@ -504,7 +504,7 @@ const tiers = [
   frame(23, "voidfire"),
   title(24, "withoutfear", { ring: "cursedfire" }),
   frame(25, "soulfire"),
-  title(26, "warking", { ring: "voidfire" }),
+  alt(26, "Krang", "iq", "IQ of 968", "legendary"),
   frame(27, "runes"),
   title(28, "lakelady", { ring: "soulfire" }),
   {
