@@ -33,6 +33,8 @@ def card_frame(lum):
         bottoms.append(first(col, True))
     top = int(np.median(tops))
     bottom = int(min(bottoms))
+    if bottom < h - 1 - top - 4:
+        bottom = h - 1 - top
     return left, top, right, bottom
 
 

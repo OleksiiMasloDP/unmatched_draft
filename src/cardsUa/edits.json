@@ -48,5 +48,71 @@
       "titleDy": -1.5,
       "bodyDy": 1.5
     }
+  },
+  "images/cards/Ms. Marvel/easy_peasy.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/big_wind_up.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/embiggen.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/friends_and_family.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/gyro_and_fries.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/im_not_touching_you.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/shrink_shrink_shrink.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/slingshot.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/fangirl.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/feint.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Ms. Marvel/momentous_shift.webp": {
+    "tune": {
+      "labelDy": 4,
+      "bodyDy": 3
+    }
   }
 }

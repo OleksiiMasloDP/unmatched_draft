@@ -20,7 +20,93 @@ def text_color(img, box, thr):
     return [int(v) for v in np.median(top, 0)]
 
 
+def thin_runs(flags):
+    runs = []
+    start = None
+    for k, f in enumerate(list(flags) + [False]):
+        if f and start is None:
+            start = k
+        elif not f and start is not None:
+            if k - start <= 3:
+                runs.append((start, k))
+            start = None
+    return runs
+
+
+def protected_lines(lum, x0, y0, x1, y1):
+    keep = np.zeros(lum.shape, bool)
+    sub = lum[y0:y1, x0:x1] > 150
+    if sub.size == 0:
+        return keep
+    for a, b in thin_runs(sub.mean(1) > 0.8):
+        keep[y0 + a - 1:y0 + b + 1, x0:x1] = True
+    for a, b in thin_runs(sub.mean(0) > 0.85):
+        keep[y0:y1, x0 + a - 1:x0 + b + 1] = True
+    return keep
+
+
+def flat_fill(img, lum, box, color, extra_keep=None, corners=0, lines=True):
+    h0, w0 = lum.shape
+    x0, y0, x1, y1 = [int(round(v)) for v in box]
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(w0, x1), min(h0, y1)
+    if x1 <= x0 or y1 <= y0:
+        return
+    area = np.zeros(lum.shape, np.uint8)
+    if corners:
+        cv2.rectangle(area, (x0 + corners, y0), (x1 - 1 - corners, y1 - 1), 255, -1)
+        cv2.rectangle(area, (x0, y0), (x1 - 1, y1 - 1 - corners), 255, -1)
+        cv2.circle(area, (x0 + corners, y1 - 1 - corners), corners, 255, -1)
+        cv2.circle(area, (x1 - 1 - corners, y1 - 1 - corners), corners, 255, -1)
+    else:
+        area[y0:y1, x0:x1] = 255
+    keep = protected_lines(lum, x0, y0, x1, y1) if lines else np.zeros(lum.shape, bool)
+    if extra_keep is not None:
+        keep |= extra_keep
+    fill = (area > 0) & ~keep
+    img[fill] = color
+
+
 def clean(img, lay):
+    bx = lay.get("body") or lay["title"]
+    sub = lum_of(img)[int(bx[1]):int(bx[3]), int(bx[0]):int(bx[2])]
+    low = sub[sub < np.percentile(sub, 60)]
+    if np.median(sub) > 70 or (len(low) and low.std() > 9.5):
+        return clean_inpaint(img, lay)
+    out = img.copy()
+    lum = lum_of(img)
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    bx = lay.get("body") or lay["title"]
+    region = img[int(bx[1]):int(bx[3]), int(bx[0]):int(bx[2])].reshape(-1, 3)
+    rlum = region.mean(1)
+    dark = region[rlum < np.percentile(rlum, 40) + 1]
+    color = np.median(dark, 0).astype(np.uint8) if len(dark) else np.array([20, 26, 38], np.uint8)
+    panel = float(np.median(rlum))
+    thr = min(200, panel + 45)
+    extra = np.zeros(lum.shape, bool)
+    if lay.get("pill"):
+        p0, p1, p2, p3 = lay["pill"]
+        extra[int(p1 - 4):int(p3 + 3), int(p0 - w * 0.06):int(x1)] = True
+    tb = lay["title"]
+    top = int(tb[1])
+    split = int((lay["rule"] or tb[3]) - h * 0.055)
+    right_upper = lay.get("title_right", x1 - w * 0.2)
+    left = x0 + w * 0.03
+    right = x1 - w * 0.03
+    if top < split:
+        flat_fill(out, lum, [left, top, right_upper, split], color, extra)
+    flat_fill(out, lum, [left, max(top, split), right, y1 - 1], color, extra, corners=int(w * 0.05))
+    if lay.get("band"):
+        b0, b1 = lay["band"]
+        band = img[int(b0):int(b1), int(x0 + w * 0.025):int(x0 + w * 0.045)].reshape(-1, 3)
+        bcolor = np.median(band, 0).astype(np.uint8) if len(band) else color
+        flat_fill(out, lum, [x0 + w * 0.04, b0, x0 + w * 0.152, b1 + h * 0.012], bcolor, lines=False)
+    if lay.get("pill"):
+        out = clean_pill(out, lay["pill"])
+    return out, thr
+
+
+def clean_inpaint(img, lay):
     h0, w0 = img.shape[:2]
     S = max(1, math.ceil(900 / w0))
     big = cv2.resize(img, (w0 * S, h0 * S), interpolation=cv2.INTER_LANCZOS4)
@@ -39,6 +125,7 @@ def clean(img, lay):
     for key in ("body", "footer"):
         if lay.get(key):
             boxes.append((lay[key], thr))
+    boxes.append(([x0 + w * 0.03, lay["title"][1], x1 - w * 0.03, y1 - 2], thr))
     if lay.get("guess") and lay.get("body"):
         boxes.append(([lay["title"][0], lay["title"][1], lay["body"][2], lay["body"][3]], thr))
     tb = lay["title"]
@@ -73,6 +160,20 @@ def clean(img, lay):
         guard = [int(round(v * S)) for v in (p0 - 3, p1 - 3, p2 + 3, p3 + 4)]
         mask[guard[1]:guard[3], guard[0]:guard[2]] = 0
         region[guard[1]:guard[3], guard[0]:guard[2]] = 0
+    pa, pb = int((x0 + w * 0.03) * S), int((x1 - w * 0.03) * S)
+    pt, pd = int(lay["title"][1] * S), int((y1 - 2) * S)
+    part = big[pt:pd, pa:pb].astype(np.int16)
+    whites = (part.min(2) > 175) & ((part.max(2) - part.min(2)) < 55)
+    extra = np.zeros(lum.shape, np.uint8)
+    extra[pt:pd, pa:pb] = whites.astype(np.uint8) * 255
+    if lay.get("rule"):
+        r = int(lay["rule"] * S)
+        extra[r - 2 * S:r + 3 * S, :] = 0
+    if lay.get("pill"):
+        p0, p1, p2, p3 = lay["pill"]
+        extra[int((p1 - 4) * S):int((p3 + 3) * S), int((p0 - w * 0.06) * S):] = 0
+    mask = mask | extra
+    region = region | extra
     k = max(3, int(S * 2.6)) | 1
     mask = cv2.dilate(mask, np.ones((k, k), np.uint8)) & region
     out = cv2.inpaint(big, mask, max(3, S * 2), cv2.INPAINT_TELEA)
