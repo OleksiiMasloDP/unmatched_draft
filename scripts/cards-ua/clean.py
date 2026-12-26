@@ -383,7 +383,7 @@ def clean(img, lay):
         bright = lum > panel + 45
         for y in range(r - 3, r + 4):
             row = bright[y, int(x0 + w * 0.1):int(x1 - w * 0.25)]
-            if row.size and row.mean() > 0.6:
+            if row.size and row.mean() > 0.35:
                 extra[y, int(x0):int(x1)] |= bright[y, int(x0):int(x1)]
     if lay.get("combo"):
         return clean_combo(img, lay, color, extra), thr
@@ -423,7 +423,9 @@ def clean_inpaint(img, lay):
     for key in ("body", "footer"):
         if lay.get(key):
             boxes.append((lay[key], thr))
-    boxes.append(([x0 + w * 0.03, min(lay["title"][1], panel_top(img, lay)), x1 - w * 0.03, y1 - 2], thr))
+    ptop = min(lay["title"][1], panel_top(img, lay))
+    boxes.append(([x0 + w * 0.03, ptop, lay.get("title_right", x1 - w * 0.2), lay["title"][1]], thr))
+    boxes.append(([x0 + w * 0.03, lay["title"][1], x1 - w * 0.03, y1 - 2], thr))
     if lay.get("guess") and lay.get("body"):
         boxes.append(([lay["title"][0], lay["title"][1], lay["body"][2], lay["body"][3]], thr))
     tb = lay["title"]
@@ -467,9 +469,13 @@ def clean_inpaint(img, lay):
     if lay.get("pill"):
         p0, p1, p2, p3 = lay["pill"]
         extra[int((p1 - 4) * S):int((p3 + 3) * S), int((p0 - w * 0.06) * S):] = 0
+    cx0 = int(min(lay.get("title_right", x1 - w * 0.18), x1 - w * 0.12) * S)
+    cy1 = int((lay["title"][1] + h * 0.05) * S)
+    extra[:cy1, cx0:] = 0
+    mask[:cy1, cx0:] = 0
     mask = mask | extra
     region = region | extra
-    k = max(3, int(S * 2.6)) | 1
+    k = max(3, int(S * 4.2)) | 1
     mask = cv2.dilate(mask, np.ones((k, k), np.uint8)) & region
     out = cv2.inpaint(big, mask, max(3, S * 2), cv2.INPAINT_TELEA)
     small = cv2.resize(out, (w0, h0), interpolation=cv2.INTER_AREA)
@@ -533,6 +539,8 @@ def main():
             split = find_split(img, lay)
             if split:
                 lay["split"] = split
+        if lay.get("title"):
+            lay["ptop"] = int(panel_top(img, lay))
         lay.pop("ongoing", None)
         on = find_ongoing(img, lay)
         if on:

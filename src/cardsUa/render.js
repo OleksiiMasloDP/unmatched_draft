@@ -278,10 +278,12 @@ function drawText(
   color,
   squeeze = 1,
   align = "left",
+  bold = 0,
 ) {
   ctx.save();
   ctx.font = font(family, px);
   ctx.fillStyle = color;
+  ctx.strokeStyle = color;
   ctx.textBaseline = "alphabetic";
   const width = ctx.measureText(text).width * squeeze;
   let left = x;
@@ -289,6 +291,11 @@ function drawText(
   if (align === "right") left = x - width;
   ctx.translate(left, y);
   ctx.scale(squeeze, 1);
+  if (bold > 0) {
+    ctx.lineWidth = bold;
+    ctx.lineJoin = "round";
+    ctx.strokeText(text, 0, 0);
+  }
   ctx.fillText(text, 0, 0);
   ctx.restore();
   return width;
@@ -374,14 +381,14 @@ export function drawCardText(
       }
     }
   }
+  const englishSpan = layout.ptop
+    ? (layout.rule - layout.ptop) / h
+    : (layout.title[3] - layout.title[1]) / h + 0.025;
   const titleTall =
-    layout.rule &&
-    !layout.split &&
-    !layout.combo &&
-    (layout.title[3] - layout.title[1]) / h > 0.12;
+    layout.rule && !layout.split && !layout.combo && englishSpan > 0.12;
   const ruleShift =
     titleTall && titleLines.length === 1 && !tune.ruleDy
-      ? -Math.round((layout.title[3] - layout.title[1]) * 0.45)
+      ? -Math.round((englishSpan - 0.095) * h)
       : Math.round(tune.ruleDy || 0);
   const rule = layout.rule ? layout.rule + ruleShift : 0;
   const titleStep = titlePx * 0.92 * (tune.titleLine ?? 1);
@@ -652,14 +659,27 @@ export function drawCardText(
     ctx.font = font(UA_FONTS.title, px);
     const room = (to - from) * S;
     const len = ctx.measureText(label).width * squeeze;
+    const full = px;
     if (len > room) px *= room / len;
+    const bold = px < full * 0.92 ? px * 0.07 * (1 - px / full) * 2.2 : 0;
     ctx.save();
     ctx.translate(
       (x0 + w * 0.088) * S + capOf(px) / 2,
       ((from + to) / 2 + tune.labelDy) * S,
     );
     ctx.rotate(-Math.PI / 2);
-    drawText(ctx, label, 0, 0, UA_FONTS.title, px, white, squeeze, "center");
+    drawText(
+      ctx,
+      label,
+      0,
+      0,
+      UA_FONTS.title,
+      px,
+      white,
+      squeeze,
+      "center",
+      bold,
+    );
     ctx.restore();
   }
   return { ruleShift };
