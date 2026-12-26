@@ -13,7 +13,10 @@ const ALT_ART = new Set([
   "Medusa/hiss_and_slither",
   "Krang/iq",
   "Robin Hood/a_hunters_eye",
+  "Ciri/blink",
+  "Donatello/quick_strike",
 ]);
+export const altArtKeys = () => [...ALT_ART];
 const HOLO = new Set([
   "Sinbad/commanding_impact",
   "Medusa/a_momentary_glance",

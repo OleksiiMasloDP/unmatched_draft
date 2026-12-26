@@ -27,8 +27,25 @@
           @pointerup="dragEnd"
           @pointercancel="dragEnd"
           @wheel.prevent="onWheel"
+          @dblclick="ptAdd"
         >
           <canvas ref="view" class="aa-canvas" :class="{ grab: art }" />
+          <template v-if="s.poly && art">
+            <svg class="aa-poly" viewBox="0 0 1 1" preserveAspectRatio="none">
+              <polygon
+                :points="s.poly.map((q) => q.join(',')).join(' ')"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <span
+              v-for="(q, i) in s.poly"
+              :key="i"
+              class="aa-pt"
+              :style="{ left: q[0] * 100 + '%', top: q[1] * 100 + '%' }"
+              @pointerdown.stop.prevent="ptStart(i, $event)"
+              @contextmenu.prevent.stop="ptRemove(i)"
+            />
+          </template>
           <div v-if="!art" class="aa-empty">
             <b>{{ L.dropTitle }}</b>
             <span>{{ L.dropHint }}</span>
@@ -193,6 +210,25 @@
             />
             <output>{{ s[knob.key] }}</output>
           </div>
+          <div class="aa-row">
+            <button
+              type="button"
+              class="aa-btn"
+              :class="{ gold: s.poly }"
+              @click="togglePoly"
+            >
+              {{ s.poly ? L.polyOff : L.polyOn }}
+            </button>
+            <button
+              v-if="s.poly"
+              type="button"
+              class="aa-btn"
+              @click="resetPoly"
+            >
+              {{ L.polyReset }}
+            </button>
+          </div>
+          <p v-if="s.poly" class="aa-dim">{{ L.polyHint }}</p>
           <button type="button" class="aa-btn" @click="resetGroup(maskKnobs)">
             {{ L.reset }}
           </button>
@@ -271,12 +307,14 @@ import {
   compose,
   warpQuad,
   artFromCard,
+  defaultPoly,
 } from "./altArt.js";
 
 const props = defineProps({
   heroes: { type: Array, required: true },
   cardsOf: { type: Function, required: true },
   hero: { type: String, required: true },
+  open: { type: String, default: "" },
 });
 
 const { lang } = useDraftState();
@@ -383,6 +421,37 @@ async function pick(card) {
   else schedule();
 }
 
+async function openExisting(image) {
+  if (!image) return;
+  const card = props.cardsOf(props.hero).find((c) => c.image === image);
+  if (!card) return;
+  await pick(card);
+  const alt = String(card.image).replace(/\.webp$/, "_alt.webp");
+  try {
+    sourceImg.value = await loadImage(src(alt));
+  } catch {
+    return;
+  }
+  mode.value = "card";
+  quad.value = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ];
+  Object.assign(s, { dx: 0, dy: 0, zoom: 1, rotate: 0, sourceFix: false });
+  if (!s.poly) s.poly = freshPoly();
+  rebuildArt();
+}
+const hasOpen = () =>
+  props.open && props.cardsOf(props.hero).some((c) => c.image === props.open);
+watch(
+  () => props.open,
+  () => {
+    if (hasOpen()) openExisting(props.open);
+  },
+);
+
 async function useFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
   if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value);
@@ -459,6 +528,74 @@ function onWheel(event) {
   if (!art.value) return;
   const factor = event.deltaY < 0 ? 1.04 : 1 / 1.04;
   s.zoom = Math.min(4, Math.max(0.3, s.zoom * factor));
+}
+
+function freshPoly() {
+  const b = baseCanvas.value;
+  return defaultPoly(b.width, b.height, geo.value, s);
+}
+function togglePoly() {
+  s.poly = s.poly ? null : freshPoly();
+  if (mode.value === "card") rebuildArt();
+}
+function resetPoly() {
+  s.poly = null;
+  s.poly = freshPoly();
+  if (mode.value === "card") rebuildArt();
+}
+let pt = null;
+function stageFrac(event) {
+  const r = view.value.getBoundingClientRect();
+  return [
+    Math.round(((event.clientX - r.left) / r.width) * 10000) / 10000,
+    Math.round(((event.clientY - r.top) / r.height) * 10000) / 10000,
+  ];
+}
+function ptStart(i, event) {
+  pt = i;
+  window.addEventListener("pointermove", ptMove);
+  window.addEventListener("pointerup", ptEnd, { once: true });
+  event.preventDefault();
+}
+function ptMove(event) {
+  if (pt === null || !s.poly) return;
+  const next = s.poly.map((q) => [...q]);
+  next[pt] = stageFrac(event);
+  s.poly = next;
+}
+function ptEnd() {
+  pt = null;
+  window.removeEventListener("pointermove", ptMove);
+}
+function ptRemove(i) {
+  if (!s.poly || s.poly.length <= 3) return;
+  s.poly = s.poly.filter((_, k) => k !== i);
+}
+function ptAdd(event) {
+  if (!s.poly) return;
+  const [x, y] = stageFrac(event);
+  let best = 0;
+  let bestD = Infinity;
+  s.poly.forEach((a, i) => {
+    const b = s.poly[(i + 1) % s.poly.length];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const t = Math.max(
+      0,
+      Math.min(
+        1,
+        ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1),
+      ),
+    );
+    const d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  const next = s.poly.map((q) => [...q]);
+  next.splice(best + 1, 0, [x, y]);
+  s.poly = next;
 }
 
 let handle = null;
@@ -553,10 +690,14 @@ function removeSaved(item) {
   }
 }
 
-watch(heroId, () => pick(props.cardsOf(heroId.value)[0]));
+const startHero = () => {
+  if (hasOpen()) openExisting(props.open);
+  else pick(props.cardsOf(heroId.value)[0]);
+};
+watch(heroId, startHero);
 onMounted(() => {
   window.addEventListener("paste", onPaste);
-  pick(props.cardsOf(heroId.value)[0]);
+  startHero();
 });
 onBeforeUnmount(() => {
   window.removeEventListener("paste", onPaste);
@@ -589,6 +730,14 @@ const TEXT = {
     rotate: "Поворот",
     flip: "Віддзеркалити",
     reset: "Скинути",
+    polyOn: "Контур точками",
+    polyOff: "Вимкнути контур",
+    polyReset: "Скинути контур",
+    polyHint:
+      "Тягніть точки, щоб розширити чи звузити арт. Подвійний клік додає точку, правий клік по точці видаляє її.",
+    doneTitle: "Готові альт-арти",
+    doneHint: "Натисніть, щоб відкрити карту з її альт-артом і поправити його.",
+    noneDone: "Поки немає готових альт-артів.",
     color: "Колір і різкість",
     brightness: "Яскравість",
     contrast: "Контраст",
@@ -634,6 +783,14 @@ const TEXT = {
     rotate: "Rotate",
     flip: "Mirror",
     reset: "Reset",
+    polyOn: "Outline with points",
+    polyOff: "Turn outline off",
+    polyReset: "Reset outline",
+    polyHint:
+      "Drag points to widen or narrow the art. Double-click adds a point, right-click on a point removes it.",
+    doneTitle: "Finished alt arts",
+    doneHint: "Click to open the card with its alt art and adjust it.",
+    noneDone: "No finished alt arts yet.",
     color: "Color and sharpness",
     brightness: "Brightness",
     contrast: "Contrast",
@@ -722,6 +879,29 @@ const L = computed(() => TEXT[lang.value] || TEXT.ua);
   position: relative;
   max-width: 460px;
   margin: 0 auto;
+  touch-action: none;
+}
+.aa-poly {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.aa-poly polygon {
+  fill: rgba(34, 230, 255, 0.08);
+  stroke: #22e6ff;
+  stroke-width: 1.5;
+}
+.aa-pt {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #22e6ff;
+  border: 2px solid #06121a;
+  cursor: grab;
   touch-action: none;
 }
 .aa-canvas {

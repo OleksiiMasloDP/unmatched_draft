@@ -197,9 +197,23 @@ def panel_top(img, lay):
     start = int(lay["title"][1])
     a, c = int(x0 + w * 0.3), int(x0 + w * 0.7)
     for y in range(start, max(0, int(start - h * 0.09)), -1):
-        if (lum[y, a:c] > 150).mean() > 0.8:
+        if (lum[y, a:c] > 150).mean() > 0.65:
             return y + 2
-    return start
+    ta, tc = int(lay["title"][0]), int(lay.get("title_right", lay["title"][2]))
+    top = start
+    gap = 0
+    for y in range(start - 1, max(0, int(start - h * 0.09)), -1):
+        row = lum[y, ta:tc]
+        if (row > 150).mean() > 0.5:
+            break
+        if (row > 180).sum() >= 2:
+            top = y
+            gap = 0
+        else:
+            gap += 1
+            if gap > h * 0.02:
+                break
+    return min(start, top - 2) if top < start else start
 
 
 def find_ongoing(img, lay):
@@ -582,6 +596,18 @@ def main():
             split = find_split(img, lay)
             if split:
                 lay["split"] = split
+        if lay.get("rule"):
+            fx0, fy0, fx1, fy1 = lay["frame"]
+            fw = fx1 - fx0
+            lm = lum_of(img)
+            r0 = int(lay["rule"])
+            best, bestv = r0, 0.0
+            for yy in range(r0 - 8, r0 + 9):
+                v = (lm[yy, int(fx0 + fw * 0.1):int(fx1 - fw * 0.25)] > 150).mean()
+                if v > bestv:
+                    best, bestv = yy, v
+            if bestv > 0.5 and abs(best - r0) > 2:
+                lay["rule"] = best
         if lay.get("title"):
             lay["ptop"] = int(panel_top(img, lay))
         lay.pop("ongoing", None)

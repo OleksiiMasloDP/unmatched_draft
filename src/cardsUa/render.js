@@ -110,6 +110,8 @@ function words(text, opts = {}) {
       for (const word of part.split(/\s+/))
         if (word) para.tokens.push([word, kind]);
     }
+    if (!para.tint && /дублон/i.test(raw) && UA_ICONS.doubloon?.paraTint)
+      para.tint = UA_ICONS.doubloon.paraTint;
     if (para.tokens.length || para.lead) out.push(para);
   }
   return out;

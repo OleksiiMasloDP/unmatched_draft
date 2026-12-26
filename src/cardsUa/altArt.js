@@ -106,10 +106,45 @@ export const DEFAULTS = {
   bannerTip: 0,
   sourceFix: true,
   inset: 1,
+  poly: null,
 };
+
+export function defaultPoly(W, H, geo, s) {
+  const win = windowRect(W, H, geo, { ...s, poly: null });
+  const by = geo.banner + s.bannerShift / 1000;
+  const depth =
+    (geo.tip ? geo.tip - geo.banner : 0.042) + (s.bannerTip || 0) / 1000;
+  const r = (v) => Math.round(v * 10000) / 10000;
+  return [
+    [0.218, 0.033],
+    [0.953, 0.033],
+    [0.953, win.y1 / H],
+    [0.047, win.y1 / H],
+    [0.047, by],
+    [0.131, by + depth],
+    [0.218, by],
+  ].map(([x, y]) => [r(x), r(y)]);
+}
+
+function polyPath(ctx, W, H, poly) {
+  ctx.beginPath();
+  poly.forEach(([x, y], i) =>
+    i ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H),
+  );
+  ctx.closePath();
+}
 
 export function windowRect(W, H, geo, s) {
   const line = (geo.line + s.lineShift / 1000) * H;
+  if (Array.isArray(s.poly) && s.poly.length >= 3) {
+    return {
+      x0: W * 0.022,
+      y0: H * 0.013,
+      x1: W * 0.978,
+      y1: line - 1 + H * 0.02,
+      line,
+    };
+  }
   return { x0: W * 0.047, y0: H * 0.033, x1: W * 0.953, y1: line - 1, line };
 }
 
@@ -200,12 +235,21 @@ export function compose(base, art, geo, s, overlay = false) {
   lc.drawImage(art, -art.width / 2, -art.height / 2);
   lc.restore();
   sharpenCanvas(layer, s.sharpen);
+  const poly = Array.isArray(s.poly) && s.poly.length >= 3 ? s.poly : null;
   lc.globalCompositeOperation = "destination-in";
-  roundedTop(lc, win.x0, win.y0, win.x1, win.y1, W * 0.03);
-  lc.fill();
+  if (poly) {
+    polyPath(lc, W, H, poly);
+    lc.fill();
+    roundedTop(lc, win.x0, win.y0, win.x1, win.y1, W * 0.035);
+    lc.fill();
+  } else {
+    roundedTop(lc, win.x0, win.y0, win.x1, win.y1, W * 0.03);
+    lc.fill();
+    lc.globalCompositeOperation = "destination-out";
+    bannerPath(lc, W, H, geo, s, s.bannerPad);
+    lc.fill();
+  }
   lc.globalCompositeOperation = "destination-out";
-  bannerPath(lc, W, H, geo, s, s.bannerPad);
-  lc.fill();
   const c = circleOf(W, H, geo, s, s.circlePad);
   lc.beginPath();
   lc.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -216,10 +260,15 @@ export function compose(base, art, geo, s, overlay = false) {
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
     ctx.strokeStyle = "#22e6ff";
-    ctx.strokeRect(win.x0, win.y0, ww, wh);
-    ctx.strokeStyle = "#ff3df0";
-    bannerPath(ctx, W, H, geo, s, s.bannerPad);
-    ctx.stroke();
+    if (poly) {
+      polyPath(ctx, W, H, poly);
+      ctx.stroke();
+    } else {
+      ctx.strokeRect(win.x0, win.y0, ww, wh);
+      ctx.strokeStyle = "#ff3df0";
+      bannerPath(ctx, W, H, geo, s, s.bannerPad);
+      ctx.stroke();
+    }
     ctx.beginPath();
     ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
     ctx.stroke();

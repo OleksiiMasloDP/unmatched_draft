@@ -17,6 +17,13 @@
         >
           {{ L.tabAlt }}
         </button>
+        <button
+          type="button"
+          :class="{ on: tab === 'done' }"
+          @click="tab = 'done'"
+        >
+          {{ L.tabDone }}
+        </button>
       </div>
       <div class="cue-tools">
         <HeroPicker
@@ -25,11 +32,21 @@
           :note="(hero) => `${editedCount(hero.id)}/${cardsOf(hero.id).length}`"
           :done="
             (hero) =>
-              cardsOf(hero.id).length > 0 &&
-              editedCount(hero.id) >= cardsOf(hero.id).length
+              heroDone(hero.id) ||
+              (cardsOf(hero.id).length > 0 &&
+                editedCount(hero.id) >= cardsOf(hero.id).length)
           "
           :placeholder="L.searchHero"
         />
+        <label v-if="tab === 'texts'" class="form-check cue-done">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            :checked="heroDone(heroId)"
+            @change="setHeroDone(heroId, $event.target.checked)"
+          />
+          <span class="form-check-label">{{ L.heroDone }}</span>
+        </label>
         <button
           class="btn btn-sm btn-outline-light"
           :style="{ visibility: tab === 'texts' ? 'visible' : 'hidden' }"
@@ -40,11 +57,27 @@
       </div>
     </header>
 
+    <section v-if="tab === 'done'" class="cue-alts">
+      <p class="cue-small">{{ L.doneAltHint }}</p>
+      <div class="cue-alt-grid">
+        <button
+          v-for="item in doneAlts"
+          :key="item.key"
+          type="button"
+          class="cue-alt"
+          @click="openAltCard(item)"
+        >
+          <img :src="item.src" :alt="item.card.name" loading="lazy" />
+          <span>{{ item.card.name }}</span>
+        </button>
+      </div>
+    </section>
     <AltArtEditor
       v-if="tab === 'alt'"
       :heroes="heroes"
       :cards-of="cardsOf"
       :hero="heroId"
+      :open="openAlt"
     />
 
     <section v-if="tab === 'texts' && showExport" class="cue-export">
@@ -331,17 +364,54 @@ import {
   writeLocalEdits,
   refreshUaCard,
   countOf,
+  altArtKeys,
 } from "../../cardsUa/browser.js";
 
 const { lang } = useDraftState();
 const route = useRoute();
-const tab = ref(route.query.tab === "alt" ? "alt" : "texts");
+const tab = ref(
+  route.query.tab === "alt" || route.query.tab === "done"
+    ? route.query.tab
+    : "texts",
+);
+const openAlt = ref("");
+const doneAlts = computed(() => {
+  const out = [];
+  for (const key of altArtKeys()) {
+    for (const hero of heroes) {
+      const card = cardsOf(hero.id).find((c) =>
+        decodeURIComponent(c.image).endsWith(`/${key}.webp`),
+      );
+      if (card) {
+        out.push({
+          key,
+          card,
+          hero: hero.id,
+          src: `${import.meta.env.BASE_URL || "/"}images/cards/${key}_alt.webp`.replace(
+            /\/{2,}/g,
+            "/",
+          ),
+        });
+        break;
+      }
+    }
+  }
+  return out;
+});
+function openAltCard(item) {
+  heroId.value = item.hero;
+  openAlt.value = item.card.image;
+  tab.value = "alt";
+}
 
 const TEXT = {
   en: {
     title: "Ukrainian cards",
     tabTexts: "Ukrainian texts",
     tabAlt: "Alternative art",
+    tabDone: "Finished alt arts",
+    doneAltHint:
+      "Click a card to open it with its alt art and adjust the outline.",
     export: "Export / import",
     exportHint:
       "Your changes are saved in this browser. Copy them and send to Claude to put them into the game for everyone. After copying, only newer changes show up here.",
@@ -392,6 +462,7 @@ const TEXT = {
     paintHint:
       "Draw a rectangle, or with Points click around the area and close it (click the first point, double-click or Enter). The eraser fills it with the darker background colour, restore brings back the original pixels",
     searchHero: "Search hero…",
+    heroDone: "Hero is done",
     toDeck: "Apply this value to every card of the deck",
     allToDeck: "All settings of this card → whole deck",
     toDeckHint: "⇉ next to a slider applies only that value to the deck",
@@ -406,6 +477,9 @@ const TEXT = {
     title: "Українські карти",
     tabTexts: "Українські тексти",
     tabAlt: "Альтернативні арти",
+    tabDone: "Готові альт-арти",
+    doneAltHint:
+      "Натисніть на карту, щоб відкрити її з альт-артом і поправити контур.",
     export: "Експорт / імпорт",
     exportHint:
       "Зміни зберігаються в цьому браузері. Скопіюйте їх і надішліть Claude, щоб вони потрапили в гру для всіх. Після копіювання тут лишаються тільки новіші зміни.",
@@ -457,6 +531,7 @@ const TEXT = {
     paintHint:
       "Виділіть прямокутник або в режимі «Точки» клацайте навколо області й замкніть її (клік по першій точці, подвійний клік або Enter). Гумка заливає темнішим кольором фону, «повернути» відновлює оригінальні пікселі",
     searchHero: "Пошук героя…",
+    heroDone: "Герой готовий",
     toDeck: "Застосувати це значення до всіх карт колоди",
     allToDeck: "Усі налаштування цієї карти → на всю колоду",
     toDeckHint: "⇉ біля повзунка застосовує лише це значення до колоди",
@@ -534,6 +609,22 @@ const edit = computed(() =>
 const isEdited = (card) =>
   Boolean(local.value[keyOf(card)] || committed[keyOf(card)]);
 const editedCount = (id) => cardsOf(id).filter(isEdited).length;
+const DONE = "_done";
+const heroDone = (id) => {
+  const mine = local.value[DONE];
+  if (mine && id in mine) return Boolean(mine[id]);
+  return Boolean(committed[DONE]?.[id]);
+};
+function setHeroDone(id, value) {
+  const next = { ...local.value };
+  const map = { ...(next[DONE] || {}) };
+  if (value === Boolean(committed[DONE]?.[id])) delete map[id];
+  else map[id] = value;
+  if (Object.keys(map).length) next[DONE] = map;
+  else delete next[DONE];
+  local.value = next;
+  writeLocalEdits(next);
+}
 
 const index = computed(() =>
   cardsOf(heroId.value).findIndex((c) => c.image === current.value?.image),
@@ -1063,6 +1154,40 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
 }
 .cue-canvas.brush {
   cursor: crosshair;
+}
+.cue-alts {
+  margin-top: 16px;
+}
+.cue-alt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+.cue-alt {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  color: #e2e8f0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: center;
+}
+.cue-alt img {
+  width: 100%;
+  border-radius: 6%/4.4%;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.cue-alt:hover img {
+  outline: 2px solid #fbbf24;
+}
+.cue-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
 }
 .cue-poly {
   position: absolute;
