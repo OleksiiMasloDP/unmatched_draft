@@ -26,7 +26,8 @@ export const DEFAULT_TUNE = {
   pillDy: 0,
   labelSize: 1,
   labelDy: 0,
-  footerSize: 1,
+  footerSize: 1.2,
+  ruleDy: 0,
 };
 
 const KEYWORDS =
@@ -171,10 +172,13 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
     );
   }
   const titleStep = titlePx * 0.92;
+  const rule = layout.rule ? layout.rule + tune.ruleDy : 0;
   if (layout.rule) {
-    let y =
-      (layout.rule - h * 0.023 + tune.titleDy) * S -
-      titleStep * (titleLines.length - 1);
+    let y = Math.min(
+      (rule - h * 0.023 + tune.titleDy) * S -
+        titleStep * (titleLines.length - 1),
+      (layout.title[1] + h * 0.076 + tune.titleDy) * S,
+    );
     for (const line of titleLines) {
       drawText(
         ctx,
@@ -208,7 +212,7 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
   if (layout.rule && texts.body) {
     const left = (x0 + w * 0.058 + tune.bodyDx) * S;
     const right = (x1 - w * 0.045) * S;
-    const top = (layout.rule + h * 0.0185 + tune.bodyDy) * S;
+    const top = (rule + h * 0.0185 + tune.bodyDy) * S;
     const bottom = (y1 - h * 0.052) * S;
     const squeeze = 0.95;
     let px = h * 0.04 * tune.bodySize * S;
@@ -330,6 +334,28 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
   }
 }
 
+function moveRule(ctx, layout, shift) {
+  const [x0, , x1] = layout.frame;
+  const left = Math.round(x0 + 2);
+  const width = Math.round(x1 - x0 - 4);
+  const r = Math.round(layout.rule);
+  const line = ctx.getImageData(left, r - 2, width, 5);
+  const fill = ctx.getImageData(left, r + 5, width, 5);
+  ctx.putImageData(fill, left, r - 2);
+  const target = r - 2 + shift;
+  const under = ctx.getImageData(left, target, width, 5);
+  const a = line.data;
+  const b = under.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const lum = (a[i] + a[i + 1] + a[i + 2]) / 3;
+    const k = Math.max(0, Math.min(1, (lum - 90) / 90));
+    b[i] = b[i] * (1 - k) + a[i] * k;
+    b[i + 1] = b[i + 1] * (1 - k) + a[i + 1] * k;
+    b[i + 2] = b[i + 2] * (1 - k) + a[i + 2] * k;
+  }
+  ctx.putImageData(under, left, target);
+}
+
 export function renderUaCard({
   createCanvas,
   background,
@@ -362,6 +388,8 @@ export function renderUaCard({
   octx.imageSmoothingEnabled = true;
   octx.imageSmoothingQuality = "high";
   octx.drawImage(background, 0, 0, W, H);
+  const shift = Math.round(tune?.ruleDy || 0);
+  if (shift && layout.rule) moveRule(octx, layout, shift);
   octx.drawImage(src, 0, 0, W, H);
   return out;
 }

@@ -1,3 +1,52 @@
 {
-  "images/cards/Harry Houdini/all_part_of_the_show.webp": { "pill": "Гудіні відновлює 2 здоров’я." }
+  "images/cards/Harry Houdini/all_part_of_the_show.webp": {
+    "pill": "Гудіні відновлює 2 здоров’я.",
+    "tune": {
+      "labelDy": 4.5
+    }
+  },
+  "images/cards/Harry Houdini/smoke_and_mirrors.webp": {
+    "tune": {
+      "footerSize": 1.12,
+      "labelSize": 1.12,
+      "pillSize": 0.94,
+      "labelDy": 5.5
+    }
+  },
+  "images/cards/Harry Houdini/sleight_of_hand.webp": {
+    "tune": {
+      "labelDy": 5.5
+    }
+  },
+  "images/cards/Harry Houdini/set_the_stage.webp": {
+    "tune": {
+      "labelDy": 5
+    }
+  },
+  "images/cards/Harry Houdini/misdirection.webp": {
+    "tune": {
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Harry Houdini/flourish.webp": {
+    "tune": {
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Harry Houdini/for_my_next_trick.webp": {
+    "tune": {
+      "labelDy": 4.5
+    }
+  },
+  "images/cards/Harry Houdini/and_the_beautiful_bess.webp": {
+    "tune": {
+      "labelDy": 2.5
+    }
+  },
+  "images/cards/Harry Houdini/an_illusion_of_my_own_design.webp": {
+    "tune": {
+      "titleDy": -1.5,
+      "bodyDy": 1.5
+    }
+  }
 }

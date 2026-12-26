@@ -151,8 +151,27 @@
               :value="tuneValue(knob.key)"
               @input="setTune(knob.key, Number($event.target.value))"
             />
-            <output>{{ tuneValue(knob.key) }}</output>
+            <output>
+              {{ tuneValue(knob.key) }}
+              <button
+                type="button"
+                class="cue-deck"
+                :title="L.toDeck"
+                @click="applyToDeck([knob.key])"
+              >
+                ⇉
+              </button>
+            </output>
           </div>
+        </div>
+        <div class="cue-row">
+          <button
+            class="btn btn-sm btn-outline-info"
+            @click="applyToDeck(knobs.map((k) => k.key))"
+          >
+            {{ L.allToDeck }}
+          </button>
+          <span class="cue-small">{{ deckFlash || L.toDeckHint }}</span>
         </div>
         <div class="cue-row">
           <button class="btn btn-sm btn-outline-warning" @click="resetCard">
@@ -239,6 +258,12 @@ const TEXT = {
     pillDy: "Boost text ↑↓",
     labelSize: "Ribbon size",
     labelDy: "Ribbon ↑↓",
+    ruleDy: "Line ↑↓",
+    blockRule: "Line",
+    toDeck: "Apply this value to every card of the deck",
+    allToDeck: "All settings of this card → whole deck",
+    toDeckHint: "⇉ next to a slider applies only that value to the deck",
+    toDeckDone: "Applied to {n} cards",
     footerSize: "Footer size",
     blockTitle: "Title",
     blockBody: "Text",
@@ -283,6 +308,12 @@ const TEXT = {
     pillDy: "Текст буста ↑↓",
     labelSize: "Розмір стрічки",
     labelDy: "Стрічка ↑↓",
+    ruleDy: "Лінія ↑↓",
+    blockRule: "Лінія",
+    toDeck: "Застосувати це значення до всіх карт колоди",
+    allToDeck: "Усі налаштування цієї карти → на всю колоду",
+    toDeckHint: "⇉ біля повзунка застосовує лише це значення до колоди",
+    toDeckDone: "Застосовано до {n} карт",
     footerSize: "Розмір імені внизу",
     blockTitle: "Назва",
     blockBody: "Текст",
@@ -296,7 +327,13 @@ const fieldName = (field) =>
   field === "title" ? L.value.title_ : L.value[field];
 
 const fields = ["title", "body", "pill", "label", "footer"];
-const blocks = ["blockTitle", "blockBody", "blockPill", "blockLabel"];
+const blocks = [
+  "blockTitle",
+  "blockBody",
+  "blockRule",
+  "blockPill",
+  "blockLabel",
+];
 const knobs = [
   { key: "titleSize", min: 0.6, max: 1.4, step: 0.02 },
   { key: "titleDx", min: -20, max: 20, step: 0.5 },
@@ -309,7 +346,8 @@ const knobs = [
   { key: "pillDy", min: -10, max: 10, step: 0.5 },
   { key: "labelSize", min: 0.5, max: 1.4, step: 0.02 },
   { key: "labelDy", min: -30, max: 30, step: 0.5 },
-  { key: "footerSize", min: 0.6, max: 1.4, step: 0.02 },
+  { key: "footerSize", min: 0.6, max: 1.6, step: 0.02 },
+  { key: "ruleDy", min: -30, max: 30, step: 1 },
 ];
 
 const all = buildAllCards();
@@ -410,6 +448,36 @@ function setTune(key, number) {
   });
 }
 
+const deckFlash = ref("");
+function applyToDeck(keys) {
+  const card = current.value;
+  if (!card) return;
+  const values = Object.fromEntries(keys.map((k) => [k, tuneValue(k)]));
+  const next = { ...local.value };
+  const deck = cardsOf(card.heroId);
+  for (const other of deck) {
+    const key = keyOf(other);
+    const entry = { ...(next[key] || {}) };
+    const tune = { ...(entry.tune || {}) };
+    for (const [k, v] of Object.entries(values)) {
+      const base = committed[key]?.tune?.[k];
+      if (v === DEFAULT_TUNE[k] && base === undefined) delete tune[k];
+      else tune[k] = v;
+    }
+    if (Object.keys(tune).length) entry.tune = tune;
+    else delete entry.tune;
+    if (Object.keys(entry).length) next[key] = entry;
+    else delete next[key];
+  }
+  local.value = next;
+  writeLocalEdits(next);
+  deck.forEach((other) => refreshUaCard(other));
+  tick.value += 1;
+  draw();
+  deckFlash.value = L.value.toDeckDone.replace("{n}", deck.length);
+  setTimeout(() => (deckFlash.value = ""), 2500);
+}
+
 function resetCard() {
   save(current.value, (entry) => {
     for (const k of Object.keys(entry)) delete entry[k];
@@ -478,6 +546,7 @@ function dragMove(event) {
     blockBody: ["bodyDx", "bodyDy"],
     blockPill: [null, "pillDy"],
     blockLabel: [null, "labelDy"],
+    blockRule: [null, "ruleDy"],
   }[dragBlock.value];
   save(current.value, (entry) => {
     const tune = { ...(entry.tune || {}) };
@@ -626,10 +695,29 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 20px;
+  align-items: start;
+}
+.cue-view {
+  position: sticky;
+  top: 70px;
+}
+.cue-deck {
+  margin-left: 4px;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #7dd3fc;
+  background: rgb(125 211 252 / 0.12);
+  border: 1px solid rgb(125 211 252 / 0.35);
+  border-radius: 5px;
+  cursor: pointer;
 }
 @media (max-width: 900px) {
   .cue-main {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .cue-view {
+    position: static;
   }
 }
 .cue-pair {
