@@ -5,6 +5,29 @@ import { buildAllCards } from "../packDraftData.js";
 
 export const LOCAL_EDITS = "uaCardEdits";
 
+const ALT_ART = new Set([
+  "Dracula/beastform",
+  "Leonardo/spatial_awareness",
+  "Medusa/hiss_and_slither",
+]);
+const HOLO = new Set([
+  "Sinbad/commanding_impact",
+  "Medusa/a_momentary_glance",
+  "Dracula/baptism_of_blood",
+  "Alice/drink_me",
+  "Ciri/blink",
+  "King Arthur/command_the_storms",
+]);
+const cosmeticKey = (image) =>
+  cardKey(image)
+    .replace(/^.*images\/cards\//, "")
+    .replace(/\.webp$/, "");
+export const hasAltArt = (card) =>
+  Boolean(card?.image && ALT_ART.has(cosmeticKey(card.image)));
+export const isHoloCard = (card) =>
+  Boolean(card?.image && HOLO.has(cosmeticKey(card.image)));
+const altSrc = (image) => String(image).replace(/\.webp(\?.*)?$/, "_alt.webp");
+
 const cache = reactive({});
 const pending = new Map();
 let fonts = null;
@@ -88,6 +111,54 @@ export function uaBackground(image) {
   return cardKey(image).replace("images/cards/", "images/cards-ua/");
 }
 
+function sampleFill(data, w, x, y, rw, rh) {
+  const px = [];
+  for (let j = y; j < y + rh; j++)
+    for (let i = x; i < x + rw; i++) {
+      const o = (j * w + i) * 4;
+      px.push([data[o], data[o + 1], data[o + 2]]);
+    }
+  if (!px.length) return "#000";
+  px.sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
+  const dark = px.slice(0, Math.max(1, Math.round(px.length * 0.4)));
+  const mid = (k) =>
+    dark.map((p) => p[k]).sort((a, b) => a - b)[dark.length >> 1];
+  return `rgb(${mid(0)},${mid(1)},${mid(2)})`;
+}
+
+export async function patchBackground(card, background, patches) {
+  if (!patches?.length) return background;
+  const w = background.naturalWidth || background.width;
+  const h = background.naturalHeight || background.height;
+  const out = makeCanvas(w, h);
+  const ctx = out.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(background, 0, 0);
+  const base = ctx.getImageData(0, 0, w, h).data;
+  let original = null;
+  for (const patch of patches) {
+    const r = patch?.r;
+    if (!Array.isArray(r) || r.length !== 4) continue;
+    const x = Math.max(0, Math.floor(r[0] * w));
+    const y = Math.max(0, Math.floor(r[1] * h));
+    const rw = Math.min(w - x, Math.ceil(r[2] * w));
+    const rh = Math.min(h - y, Math.ceil(r[3] * h));
+    if (rw < 1 || rh < 1) continue;
+    if (patch.m === "restore") {
+      if (!original) original = await loadImage(card.image).catch(() => null);
+      if (!original) continue;
+      const sx = (original.naturalWidth || original.width) / w;
+      const sy = (original.naturalHeight || original.height) / h;
+      ctx.drawImage(original, x * sx, y * sy, rw * sx, rh * sy, x, y, rw, rh);
+    } else {
+      ctx.fillStyle = Array.isArray(patch.c)
+        ? `rgb(${patch.c.join(",")})`
+        : sampleFill(base, w, x, y, rw, rh);
+      ctx.fillRect(x, y, rw, rh);
+    }
+  }
+  return out;
+}
+
 export async function renderUaCanvas(
   card,
   edits = readLocalEdits(),
@@ -96,8 +167,9 @@ export async function renderUaCanvas(
   const layout = layoutFor(card.image);
   if (!layout) return null;
   await loadUaFonts();
-  const background = await loadImage(encodeURI(uaBackground(card.image)));
-  const { texts, tune } = textsFor(card, edits, countOf(card.image));
+  const plain = await loadImage(encodeURI(uaBackground(card.image)));
+  const { texts, tune, patches } = textsFor(card, edits, countOf(card.image));
+  const background = await patchBackground(card, plain, patches);
   return renderUaCard({
     createCanvas: makeCanvas,
     background,
@@ -108,11 +180,34 @@ export async function renderUaCanvas(
   });
 }
 
+async function withAltArt(card, canvas) {
+  try {
+    const [alt, plain] = await Promise.all([
+      loadImage(altSrc(card.image)),
+      loadImage(card.image),
+    ]);
+    const { detectGeometry, drawScaled, overlayAltArt } =
+      await import("./altArt.js");
+    const W = alt.naturalWidth;
+    const H = alt.naturalHeight;
+    const geo = detectGeometry(drawScaled(plain, W));
+    const out = makeCanvas(W, H);
+    const ctx = out.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(canvas, 0, 0, W, H);
+    overlayAltArt(ctx, alt, W, H, geo);
+    return out;
+  } catch {
+    return canvas;
+  }
+}
+
 async function produce(card) {
   const key = cardKey(card.image);
   try {
-    const canvas = await renderUaCanvas(card);
+    let canvas = await renderUaCanvas(card);
     if (!canvas) return;
+    if (hasAltArt(card)) canvas = await withAltArt(card, canvas);
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/webp", 0.97),
     );
@@ -130,7 +225,8 @@ let chain = Promise.resolve();
 
 export function uaCardSrc(card, lang) {
   if (!card?.image) return card?.image;
-  if (lang !== "ua" || !hasUaCard(card)) return card.image;
+  if (lang !== "ua" || !hasUaCard(card))
+    return hasAltArt(card) ? altSrc(card.image) : card.image;
   const key = cardKey(card.image);
   const ready = cache[key];
   if (ready) return ready;

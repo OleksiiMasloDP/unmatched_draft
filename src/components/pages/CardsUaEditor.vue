@@ -19,13 +19,12 @@
         </button>
       </div>
       <div v-if="tab === 'texts'" class="cue-tools">
-        <select v-model="heroId" class="form-select form-select-sm">
-          <option v-for="hero in heroes" :key="hero.id" :value="hero.id">
-            {{ hero.name }} · {{ editedCount(hero.id) }}/{{
-              cardsOf(hero.id).length
-            }}
-          </option>
-        </select>
+        <HeroPicker
+          v-model="heroId"
+          :heroes="heroes"
+          :note="(hero) => `${editedCount(hero.id)}/${cardsOf(hero.id).length}`"
+          :placeholder="L.searchHero"
+        />
         <button
           class="btn btn-sm btn-outline-light"
           @click="showExport = !showExport"
@@ -75,15 +74,29 @@
       <div class="cue-view">
         <div class="cue-pair">
           <figure>
-            <canvas
-              ref="canvas"
-              class="cue-canvas"
-              @pointerdown="dragStart"
-              @pointermove="dragMove"
-              @pointerup="dragEnd"
-              @pointercancel="dragEnd"
-            />
-            <figcaption>{{ L.dragHint }}</figcaption>
+            <div class="cue-paint">
+              <canvas
+                ref="canvas"
+                class="cue-canvas"
+                :class="{ brush: painting }"
+                @pointerdown="dragStart"
+                @pointermove="dragMove"
+                @pointerup="dragEnd"
+                @pointercancel="dragEnd"
+              />
+              <div
+                v-if="sel"
+                class="cue-sel"
+                :class="sel.m"
+                :style="{
+                  left: sel.x * 100 + '%',
+                  top: sel.y * 100 + '%',
+                  width: sel.w * 100 + '%',
+                  height: sel.h * 100 + '%',
+                }"
+              />
+            </div>
+            <figcaption>{{ painting ? L.paintHint : L.dragHint }}</figcaption>
           </figure>
           <figure v-if="showOriginal">
             <img :src="current.image" class="cue-canvas" :alt="current.name" />
@@ -108,6 +121,40 @@
               {{ L[block] }}
             </option>
           </select>
+        </div>
+        <div class="cue-row">
+          <button
+            class="btn btn-sm"
+            :class="
+              dragBlock === 'blockErase' ? 'btn-light' : 'btn-outline-light'
+            "
+            @click="dragBlock = 'blockErase'"
+          >
+            {{ L.blockErase }}
+          </button>
+          <button
+            class="btn btn-sm"
+            :class="
+              dragBlock === 'blockRestore' ? 'btn-light' : 'btn-outline-light'
+            "
+            @click="dragBlock = 'blockRestore'"
+          >
+            {{ L.blockRestore }}
+          </button>
+          <button
+            class="btn btn-sm btn-outline-secondary"
+            :disabled="!patches.length"
+            @click="undoPatch"
+          >
+            {{ L.undoPatch }}
+          </button>
+          <button
+            class="btn btn-sm btn-outline-warning"
+            :disabled="!patches.length"
+            @click="clearPatches"
+          >
+            {{ L.clearPatches }} ({{ patches.length }})
+          </button>
         </div>
       </div>
 
@@ -201,6 +248,7 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import AltArtEditor from "../../cardsUa/AltArtEditor.vue";
+import HeroPicker from "../../cardsUa/HeroPicker.vue";
 import { everyHero, buildAllCards } from "../../packDraftData";
 import { useDraftState } from "../../composables/useDraftState";
 import { DEFAULT_TUNE } from "../../cardsUa/render.js";
@@ -260,6 +308,13 @@ const TEXT = {
     labelDy: "Ribbon ↑↓",
     ruleDy: "Line ↑↓",
     blockRule: "Line",
+    blockErase: "Eraser (fill with background)",
+    blockRestore: "Restore original",
+    undoPatch: "Undo last patch",
+    clearPatches: "Remove patches",
+    paintHint:
+      "Draw a rectangle: the eraser fills it with the darker background colour inside it, restore brings back the original pixels",
+    searchHero: "Search hero…",
     toDeck: "Apply this value to every card of the deck",
     allToDeck: "All settings of this card → whole deck",
     toDeckHint: "⇉ next to a slider applies only that value to the deck",
@@ -310,6 +365,13 @@ const TEXT = {
     labelDy: "Стрічка ↑↓",
     ruleDy: "Лінія ↑↓",
     blockRule: "Лінія",
+    blockErase: "Гумка (залити фоном)",
+    blockRestore: "Повернути оригінал",
+    undoPatch: "Скасувати латку",
+    clearPatches: "Прибрати латки",
+    paintHint:
+      "Виділіть прямокутник: гумка заливає його темнішим кольором фону всередині, «повернути» відновлює оригінальні пікселі",
+    searchHero: "Пошук героя…",
     toDeck: "Застосувати це значення до всіх карт колоди",
     allToDeck: "Усі налаштування цієї карти → на всю колоду",
     toDeckHint: "⇉ біля повзунка застосовує лише це значення до колоди",
@@ -333,6 +395,8 @@ const blocks = [
   "blockRule",
   "blockPill",
   "blockLabel",
+  "blockErase",
+  "blockRestore",
 ];
 const knobs = [
   { key: "titleSize", min: 0.6, max: 1.4, step: 0.02 },
@@ -519,10 +583,54 @@ function pick(card) {
   nextTick(draw);
 }
 
+const painting = computed(
+  () => dragBlock.value === "blockErase" || dragBlock.value === "blockRestore",
+);
+const sel = ref(null);
+const patches = computed(() => {
+  if (!current.value) return [];
+  const key = keyOf(current.value);
+  const mine = local.value[key];
+  if (mine && Array.isArray(mine.patches)) return mine.patches;
+  return committed[key]?.patches || [];
+});
+function setPatches(list) {
+  save(current.value, (entry) => {
+    entry.patches = list;
+    if (!list.length && !committed[keyOf(current.value)]?.patches)
+      delete entry.patches;
+  });
+}
+function undoPatch() {
+  setPatches(patches.value.slice(0, -1));
+}
+function clearPatches() {
+  setPatches([]);
+}
+const frac = (event) => {
+  const rect = event.target.getBoundingClientRect();
+  return [
+    Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+    Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+  ];
+};
+let paint = null;
+
 let drag = null;
 function dragStart(event) {
   if (!current.value) return;
   event.target.setPointerCapture?.(event.pointerId);
+  if (painting.value) {
+    paint = frac(event);
+    sel.value = {
+      x: paint[0],
+      y: paint[1],
+      w: 0,
+      h: 0,
+      m: dragBlock.value === "blockRestore" ? "restore" : "fill",
+    };
+    return;
+  }
   const rect = event.target.getBoundingClientRect();
   const [w] = current.value ? [event.target.width / 2] : [1];
   drag = {
@@ -538,6 +646,17 @@ function tuneSnapshot() {
   return out;
 }
 function dragMove(event) {
+  if (paint) {
+    const [x, y] = frac(event);
+    sel.value = {
+      ...sel.value,
+      x: Math.min(x, paint[0]),
+      y: Math.min(y, paint[1]),
+      w: Math.abs(x - paint[0]),
+      h: Math.abs(y - paint[1]),
+    };
+    return;
+  }
   if (!drag) return;
   const dx = (event.clientX - drag.x) * drag.scale;
   const dy = (event.clientY - drag.y) * drag.scale;
@@ -562,6 +681,15 @@ function dragMove(event) {
 }
 function dragEnd() {
   drag = null;
+  if (!paint) return;
+  paint = null;
+  const box = sel.value;
+  sel.value = null;
+  if (!box || box.w < 0.004 || box.h < 0.004) return;
+  const r = [box.x, box.y, box.w, box.h].map(
+    (v) => Math.round(v * 10000) / 10000,
+  );
+  setPatches([...patches.value, { m: box.m, r }]);
 }
 
 const exportText = computed(() => JSON.stringify(local.value, null, 1));
@@ -727,6 +855,22 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
 }
 .cue-pair figure {
   margin: 0;
+}
+.cue-paint {
+  position: relative;
+}
+.cue-canvas.brush {
+  cursor: crosshair;
+}
+.cue-sel {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed #fbbf24;
+  background: rgba(251, 191, 36, 0.18);
+}
+.cue-sel.restore {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
 }
 .cue-canvas {
   display: block;

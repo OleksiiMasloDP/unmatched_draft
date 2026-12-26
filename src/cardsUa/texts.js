@@ -59,5 +59,9 @@ export function textsFor(card, local = {}, count = 0) {
   for (const key of Object.keys(base)) {
     if (typeof edit[key] === "string") out[key] = edit[key];
   }
-  return { texts: out, tune: edit.tune || {} };
+  return {
+    texts: out,
+    tune: edit.tune || {},
+    patches: Array.isArray(edit.patches) ? edit.patches : [],
+  };
 }

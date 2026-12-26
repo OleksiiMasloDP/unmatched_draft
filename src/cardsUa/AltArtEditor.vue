@@ -1,11 +1,7 @@
 <template>
   <div class="aa">
     <div class="aa-pickers">
-      <select v-model="heroId" class="form-select form-select-sm aa-hero">
-        <option v-for="hero in heroes" :key="hero.id" :value="hero.id">
-          {{ hero.name }}
-        </option>
-      </select>
+      <HeroPicker v-model="heroId" :heroes="heroes" />
       <span class="aa-dim">{{ L.pickCard }}</span>
     </div>
     <div class="aa-strip">
@@ -259,6 +255,7 @@
 </template>
 
 <script setup>
+import HeroPicker from "./HeroPicker.vue";
 import {
   computed,
   nextTick,

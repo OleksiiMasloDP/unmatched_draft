@@ -28,6 +28,7 @@
         loading="lazy"
         @error="imageFailed = true"
       />
+      <span v-if="holo" class="pack-holo" aria-hidden="true"></span>
       <div v-if="dead" class="pack-card-dead-badge">
         {{ t("packDeadCard") }}
       </div>
@@ -60,7 +61,7 @@
 import { computed, ref } from "vue";
 import { useDraftState } from "../composables/useDraftState";
 import { everyHero } from "../packDraftData";
-import { uaCardSrc } from "../cardsUa/browser.js";
+import { uaCardSrc, isHoloCard } from "../cardsUa/browser.js";
 
 const props = defineProps({
   card: {
@@ -92,6 +93,7 @@ const props = defineProps({
 const emit = defineEmits(["select"]);
 
 const imageFailed = ref(false);
+const holo = computed(() => isHoloCard(props.card));
 const showImage = computed(
   () => Boolean(props.card.image) && !imageFailed.value,
 );
@@ -234,6 +236,61 @@ const text = computed(
 
 .pack-card-image {
   position: relative;
+}
+
+.pack-holo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 6.5% / 4.7%;
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 0, 128, 0.28) 30%,
+      rgba(255, 200, 0, 0.28) 40%,
+      rgba(0, 255, 170, 0.28) 50%,
+      rgba(0, 160, 255, 0.28) 60%,
+      rgba(170, 0, 255, 0.28) 70%,
+      transparent 80%
+    ),
+    radial-gradient(
+      circle at 30% 20%,
+      rgba(255, 255, 255, 0.22),
+      transparent 50%
+    );
+  background-size:
+    250% 250%,
+    100% 100%;
+  mix-blend-mode: color-dodge;
+  animation: pack-holo 9s linear infinite;
+}
+
+@keyframes pack-holo {
+  0% {
+    background-position:
+      0% 50%,
+      0 0;
+  }
+  100% {
+    background-position:
+      250% 50%,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack-holo {
+    animation: none;
+    background-position:
+      40% 50%,
+      0 0;
+  }
+}
+
+.pack-card.is-discard .pack-holo {
+  display: none;
 }
 
 .pack-card-image img {

@@ -1,61 +1,48 @@
 <template>
   <div class="bp">
     <div class="bp-wall" aria-hidden="true">
-      <div class="bp-wall-grid">
-        <div
-          v-for="(column, c) in wallColumns"
-          :key="c"
-          class="bp-wall-col"
-          :class="{ down: c % 2 }"
-          :style="{ animationDuration: `${70 + c * 9}s` }"
-        >
-          <img
-            v-for="(src, i) in column"
-            :key="i"
-            :src="img(`images/cards/${src}.webp`)"
-            alt=""
-            loading="lazy"
-          />
-        </div>
-      </div>
-      <div class="bp-wall-shade"></div>
+      <AuthBackdrop />
     </div>
 
     <section class="bp-hero">
-      <p class="bp-test">{{ L.test }}</p>
-      <div class="bp-prize" @click="open(finalTier)">
-        <span class="bp-prize-glow"></span>
-        <RingFrame ring="fire" :size="230" :image="avatar" />
-        <span class="bp-prize-tag">{{ L.finalPrize }}</span>
-      </div>
-      <p class="bp-kicker">{{ L.season }}</p>
-      <h1 class="bp-title">{{ L.title }}</h1>
-      <p class="bp-sub">{{ L.subtitle }}</p>
-      <div class="bp-progress">
-        <div class="bp-shield">
-          <small>{{ L.level }}</small>
-          <b ref="levelEl">{{ level }}</b>
+      <div class="bp-hero-card">
+        <div class="bp-prize" @click="open(finalTier)">
+          <span class="bp-prize-glow"></span>
+          <RingFrame ring="fire" :size="230" :image="avatar" />
+          <span class="bp-prize-tag">{{ L.finalPrize }}</span>
         </div>
-        <div class="bp-xp">
-          <div class="bp-xp-row">
-            <span>{{
-              level >= 30 ? L.maxed : `${L.toNext} ${level + 1}`
-            }}</span>
-            <span>{{ xp }} / {{ XP_PER }} XP</span>
-          </div>
-          <div class="bp-xp-bar">
-            <div
-              class="bp-xp-fill"
-              :style="{ width: `${(xp / XP_PER) * 100}%` }"
-            ></div>
-          </div>
-          <div class="bp-xp-row">
-            <span>{{ countdown }}</span>
-            <span class="bp-sim">
-              <button type="button" @click="gain(150)">+150</button>
-              <button type="button" @click="gain(1000)">+1000</button>
-              <button type="button" @click="reset">{{ L.reset }}</button>
-            </span>
+        <div class="bp-hero-main">
+          <p class="bp-test">{{ L.test }}</p>
+          <p class="bp-kicker">{{ L.season }}</p>
+          <h1 class="bp-title">{{ L.title }}</h1>
+          <p class="bp-sub">{{ L.subtitle }}</p>
+          <div class="bp-progress">
+            <div class="bp-shield">
+              <small>{{ L.level }}</small>
+              <b ref="levelEl">{{ level }}</b>
+            </div>
+            <div class="bp-xp">
+              <div class="bp-xp-row">
+                <span>{{
+                  level >= 30 ? L.maxed : `${L.toNext} ${level + 1}`
+                }}</span>
+                <span>{{ xp }} / {{ XP_PER }} XP</span>
+              </div>
+              <div class="bp-xp-bar">
+                <div
+                  class="bp-xp-fill"
+                  :style="{ width: `${(xp / XP_PER) * 100}%` }"
+                ></div>
+              </div>
+              <div class="bp-xp-row">
+                <span>{{ countdown }}</span>
+                <span class="bp-sim">
+                  <button type="button" @click="gain(150)">+150</button>
+                  <button type="button" @click="gain(1000)">+1000</button>
+                  <button type="button" @click="reset">{{ L.reset }}</button>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -336,6 +323,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useDraftState } from "../../composables/useDraftState";
 import TitleBadge from "../../battlepass/TitleBadge.vue";
 import { titleDefs } from "../../battlepass/titles.js";
+import AuthBackdrop from "../AuthBackdrop.vue";
 import RingFrame from "../../battlepass/RingFrame.vue";
 import FoilCard from "../../battlepass/FoilCard.vue";
 import BpBadge from "../../battlepass/BpBadge.vue";
@@ -364,48 +352,6 @@ const toneOf = {
 const rarityOrder = ["common", "rare", "epic", "legendary"];
 const lockSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${appIcons.padlock}</svg>`;
 const lockMask = `url("data:image/svg+xml,${encodeURIComponent(lockSvg)}")`;
-
-const wallCards = [
-  "Achilles/battle_frenzy",
-  "Beowulf/the_war_king_alt",
-  "Bruce Lee/taste_of_blood",
-  "Ciri/channel_the_source",
-  "Dracula/ravening_seduction",
-  "Hellboy/glimpse_of_hell",
-  "King Arthur/the_aid_of_morgana",
-  "Medusa/hiss_and_slither_alt",
-  "Alice/looking_glass",
-  "Robin Hood/a_hunters_eye_alt",
-  "Sinbad/voyage_to_the_island_that_was_a_whale",
-  "Leonardo/spatial_awareness_alt",
-  "Dracula/beastform_alt",
-  "Geralt/gear_wolf_medallion",
-  "Loki/ragnarok",
-  "Bloody Mary/bloody_requiem",
-  "Elektra/hands_of_red",
-  "Ghost Rider/penance_stare",
-  "Moon Knight/let_your_insanity_guide_you",
-  "King Arthur/excalibur_alt",
-  "Raphael/raphael_is_cool_but_rude",
-  "Daredevil/devil_of_hells_kitchen",
-  "Black Panther/vibranium_shockwave",
-  "Spider-Man/with_great_power",
-  "Yennefer & Triss/incinerate",
-  "Oda Nobunaga/sun_and_moon",
-  "Pandora/zeuss_mischief",
-  "Tomoe Gozen/deeds_of_valor",
-  "Hamlet/uncertain_doom",
-  "Sherlock Holmes/service_revolver",
-  "Beowulf/epic_poem",
-  "Ciri/blink",
-  "Dracula/do_my_bidding",
-  "Hellboy/bprd_training",
-  "Achilles/spear_throw",
-];
-const wallColumns = Array.from({ length: 7 }, (_, c) => {
-  const column = wallCards.filter((_, i) => i % 7 === c);
-  return [...column, ...column];
-});
 
 const load = () => {
   try {
@@ -539,7 +485,7 @@ const tiers = [
   promo(4, "Medusa", "a_momentary_glance", "rare"),
   frame(5, "marble"),
   promo(6, "Dracula", "baptism_of_blood", "rare"),
-  alt(7, "Robin Hood", "a_hunters_eye", "A Hunter's Eye"),
+  title(7, "nighttraveler"),
   title(8, "shapeshifter", { ring: "chain" }),
   frame(9, "goldchain"),
   promo(10, "Alice", "drink_me", "rare"),
@@ -558,9 +504,9 @@ const tiers = [
   frame(23, "voidfire"),
   title(24, "withoutfear", { ring: "cursedfire" }),
   frame(25, "soulfire"),
-  alt(26, "Beowulf", "the_war_king", "The War-King", "legendary"),
+  title(26, "warking", { ring: "voidfire" }),
   frame(27, "runes"),
-  alt(28, "King Arthur", "excalibur", "Excalibur", "legendary"),
+  title(28, "lakelady", { ring: "soulfire" }),
   {
     ...promo(29, "Achilles", "the_day_of_your_doom", "legendary"),
     choose: true,
@@ -917,71 +863,41 @@ const L = computed(() =>
   z-index: -1;
   height: calc(100vh + 220px);
   overflow: hidden;
-  background: #06070d;
-  mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
 }
-.bp-wall-grid {
-  position: absolute;
-  top: -30%;
-  left: -15%;
-  display: flex;
-  gap: 18px;
-  width: 130%;
-  height: 160%;
-  transform: rotate(-12deg);
-  filter: blur(1.2px) saturate(1.15);
+.bp-hero-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  width: min(1000px, 100%);
+  padding: 40px 44px;
+  text-align: left;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(18px);
 }
-.bp-wall-col {
-  flex: 1;
+.bp-hero-main {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  animation: bp-up linear infinite;
+  align-items: flex-start;
+  min-width: 0;
 }
-.bp-wall-col.down {
-  animation-name: bp-down;
+.bp-hero-card .bp-title {
+  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+  filter: none;
 }
-.bp-wall-col img {
-  display: block;
+.bp-hero-card .bp-sub {
+  text-shadow: none;
+  color: #cbd5e1;
+}
+.bp-hero-card .bp-progress {
   width: 100%;
-  border-radius: 6.5% / 4.7%;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  background: rgba(2, 6, 23, 0.55);
 }
-.bp-wall-shade {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse at 50% 32%,
-      rgba(6, 7, 13, 0.35),
-      rgba(6, 7, 13, 0.85) 55%,
-      #06070d 90%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(6, 7, 13, 0.2),
-      rgba(6, 7, 13, 0.75) 60%,
-      rgba(6, 7, 13, 0.92)
-    );
-}
-@keyframes bp-up {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-50%);
-  }
-}
-@keyframes bp-down {
-  from {
-    transform: translateY(-50%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
 .bp-hero {
   display: flex;
   flex-direction: column;
@@ -1904,6 +1820,17 @@ const L = computed(() =>
   .bp-hero {
     min-height: auto;
     padding: 24px 0 30px;
+  }
+  .bp-hero-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    border-radius: 22px;
+  }
+  .bp-hero-main {
+    align-items: center;
   }
   .bp-prize :deep(.rf) {
     transform: scale(0.8);

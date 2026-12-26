@@ -344,3 +344,22 @@ export function artFromCard(card, geo, s) {
   cropped.getContext("2d").drawImage(art, -ix, -iy);
   return cropped;
 }
+
+export function overlayAltArt(ctx, alt, W, H, geo) {
+  const s = DEFAULTS;
+  const win = windowRect(W, H, geo, s);
+  const layer = canvasOf(W, H);
+  const lc = layer.getContext("2d");
+  lc.drawImage(alt, 0, 0, W, H);
+  lc.globalCompositeOperation = "destination-in";
+  roundedTop(lc, win.x0, win.y0, win.x1, win.y1, W * 0.03);
+  lc.fill();
+  lc.globalCompositeOperation = "destination-out";
+  bannerPath(lc, W, H, geo, s, 0);
+  lc.fill();
+  const c = circleOf(W, H, geo, s, 0);
+  lc.beginPath();
+  lc.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+  lc.fill();
+  ctx.drawImage(layer, 0, 0);
+}

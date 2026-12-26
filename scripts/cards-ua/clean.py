@@ -66,6 +66,82 @@ def flat_fill(img, lum, box, color, extra_keep=None, corners=0, lines=True):
     img[fill] = color
 
 
+def clean_band(img, lay):
+    x0, y0, x1, y1 = lay["frame"]
+    h = y1 - y0
+    t = int(y0 + h * 0.1)
+    wins = []
+    if lay.get("band"):
+        wins.append((int(lay["band"][0]) - t, int(lay["band"][1]) - t))
+    wins += [(int(h * f), int(h * (f + 0.08))) for f in (0.08, 0.14, 0.2, 0.28)]
+    for m0, m1 in wins:
+        out = clean_band_at(img, lay, m0, m1)
+        if out is not None:
+            return out
+    return img
+
+
+def clean_band_at(img, lay, m0, m1):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    a, c = max(0, int(x0 - w * 0.03)), int(x0 + w * 0.26)
+    t, d = int(y0 + h * 0.1), int(y0 + h * 0.78)
+    m0, m1 = max(0, m0), min(d - t, max(m1, m0 + 8))
+    part = img[t:d, a:c].astype(np.int16)
+    lum = part.mean(2)
+    sat = part.max(2) - part.min(2)
+    dark = lum[m0:m1] < np.percentile(lum[m0:m1], 35)
+    base_lum = float(np.median(lum[m0:m1][dark])) if dark.any() else 30.0
+    if base_lum > 90:
+        return None
+    bright = ((part.min(2) > max(140, base_lum + 80)) & (sat < 60)).astype(np.uint8)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(bright, connectivity=8)
+    outline = np.zeros(bright.shape, bool)
+    for i in range(1, n):
+        if stats[i][3] > (d - t) * 0.3:
+            outline |= lab == i
+    cols = outline[m0:m1].mean(0)
+    edges = np.where(cols > 0.6)[0]
+    mid = (c - a) / 2
+    left, right = edges[edges < mid], edges[edges >= mid]
+    if not len(left) or not len(right):
+        return None
+    lo, hi = int(left.max()) + 1, int(right.min())
+    if hi - lo < w * 0.06 or hi - lo > w * 0.2:
+        return None
+    sub = bright[m0:m1, lo + 1:hi - 1].astype(bool)
+    pick = part[m0:m1, lo + 1:hi - 1][~sub]
+    if len(pick) < 10:
+        return None
+    base = np.median(pick.reshape(-1, 3), 0)
+    ym = (m0 + m1) // 2
+    top = 0
+    for y in range(ym, -1, -1):
+        row = part[y, lo + 1:hi - 1]
+        keep = ~bright[y, lo + 1:hi - 1].astype(bool)
+        near = (np.abs(row - base).max(1) < 40) | ~keep
+        if near.mean() < 0.4:
+            top = y + 1
+            break
+    passable = (~outline).astype(np.uint8)
+    passable[:top] = 0
+    passable[:, :lo] = 0
+    passable[:, hi:] = 0
+    n2, lab2 = cv2.connectedComponents(passable, connectivity=4)
+    seeds = [lab2[y, x] for y in range(m0, m1) for x in range(lo + 1, hi - 1) if lab2[y, x] and not bright[y, x]]
+    if not seeds:
+        return None
+    seed = max(set(seeds), key=seeds.count)
+    region = lab2 == seed
+    rows = np.where(region.any(1))[0]
+    if rows.max() >= d - t - 2:
+        return None
+    out = img.copy()
+    view = out[t:d, a:c]
+    view[region] = base.astype(np.uint8)
+    return out
+
+
 def clean(img, lay):
     bx = lay.get("body") or lay["title"]
     sub = lum_of(img)[int(bx[1]):int(bx[3]), int(bx[0]):int(bx[2])]
@@ -96,11 +172,7 @@ def clean(img, lay):
     if top < split:
         flat_fill(out, lum, [left, top, right_upper, split], color, extra)
     flat_fill(out, lum, [left, max(top, split), right, y1 - 1], color, extra, corners=int(w * 0.05))
-    if lay.get("band"):
-        b0, b1 = lay["band"]
-        band = img[int(b0):int(b1), int(x0 + w * 0.025):int(x0 + w * 0.045)].reshape(-1, 3)
-        bcolor = np.median(band, 0).astype(np.uint8) if len(band) else color
-        flat_fill(out, lum, [x0 + w * 0.04, b0, x0 + w * 0.152, b1 + h * 0.012], bcolor, lines=False)
+    out = clean_band(out, lay)
     if lay.get("pill"):
         out = clean_pill(out, lay["pill"])
     return out, thr
@@ -135,9 +207,6 @@ def clean_inpaint(img, lay):
         boxes.append(([tb[0], split, tb[2], tb[3]], thr))
     else:
         boxes.append((tb, thr))
-    if lay.get("band"):
-        b0, b1 = lay["band"]
-        boxes.append(([x0 + w * 0.04, b0, x0 + w * 0.155, b1 + h * 0.012], 120))
     mask = np.zeros(lum.shape, np.uint8)
     region = np.zeros(lum.shape, np.uint8)
     for box, t in boxes:
@@ -181,6 +250,7 @@ def clean_inpaint(img, lay):
     alpha = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
     alpha = np.clip(alpha * 1.6, 0, 1)[..., None]
     result = (img.astype(np.float32) * (1 - alpha) + small.astype(np.float32) * alpha).round().astype(np.uint8)
+    result = clean_band(result, lay)
     if lay.get("pill"):
         result = clean_pill(result, lay["pill"])
     return result, thr
