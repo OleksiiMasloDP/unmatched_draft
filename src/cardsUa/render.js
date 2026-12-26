@@ -350,7 +350,15 @@ export function drawCardText(
   const titleSq = 0.9;
   const titleLeft = (x0 + w * 0.058 + tune.titleDx) * S;
   const titleRight = (x1 - w * 0.05) * S;
-  const titleText = String(texts.title || "").toUpperCase();
+  const titleText = String(texts.title || "")
+    .toUpperCase()
+    .replace(/\s*[|\n]\s*/g, " ");
+  const manualLines = /[|\n]/.test(String(texts.title || ""))
+    ? String(texts.title)
+        .toUpperCase()
+        .split(/\s*[|\n]\s*/)
+        .filter(Boolean)
+    : null;
   let titleLines = fitLines(
     ctx,
     titleText,
@@ -370,8 +378,19 @@ export function drawCardText(
       titleSq,
     );
   }
+  if (manualLines) {
+    titlePx =
+      h * 0.054 * tune.titleSize * S * (manualLines.length > 1 ? 0.9 : 1);
+    ctx.font = font(UA_FONTS.title, titlePx);
+    const widest = Math.max(
+      ...manualLines.map((l) => ctx.measureText(l).width * titleSq),
+    );
+    const room = (x1 - w * 0.2) * S - titleLeft;
+    if (widest > room) titlePx *= room / widest;
+    titleLines = manualLines;
+  }
   const ruleBase = layout.rule ? layout.rule + tune.ruleDy : 0;
-  if (layout.rule && titleLines.length > 1) {
+  if (layout.rule && titleLines.length > 1 && !manualLines) {
     const step = titlePx * 0.92 * (tune.titleLine ?? 1);
     const first = (ruleBase - h * 0.023) * S - step * (titleLines.length - 1);
     if (first - capOf(titlePx) < (layout.title[1] + h * 0.004) * S) {
@@ -402,6 +421,12 @@ export function drawCardText(
         titleStep * (titleLines.length - 1),
       (layout.title[1] + h * 0.076 + tune.titleDy) * S,
     );
+    if (titleLines.length > 1)
+      y = Math.max(
+        y,
+        ((layout.ptop || layout.title[1]) + h * 0.012 + tune.titleDy) * S +
+          capOf(titlePx),
+      );
     for (const line of titleLines) {
       drawText(
         ctx,

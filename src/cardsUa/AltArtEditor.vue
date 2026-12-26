@@ -157,7 +157,16 @@
               :max="knob.max"
               :step="knob.step"
             />
-            <output>{{ fmt(s[knob.key], knob) }}</output>
+            <output>
+              <input
+                v-model.number="s[knob.key]"
+                type="number"
+                class="aa-num"
+                :min="knob.min"
+                :max="knob.max"
+                :step="knob.step"
+              />
+            </output>
           </div>
           <div class="aa-row">
             <label class="form-check">
@@ -189,7 +198,16 @@
               :max="knob.max"
               :step="knob.step"
             />
-            <output>{{ s[knob.key] }}</output>
+            <output>
+              <input
+                v-model.number="s[knob.key]"
+                type="number"
+                class="aa-num"
+                :min="knob.min"
+                :max="knob.max"
+                :step="knob.step"
+              />
+            </output>
           </div>
           <button type="button" class="aa-btn" @click="resetGroup(colorKnobs)">
             {{ L.reset }}
@@ -208,7 +226,16 @@
               :max="knob.max"
               :step="knob.step"
             />
-            <output>{{ s[knob.key] }}</output>
+            <output>
+              <input
+                v-model.number="s[knob.key]"
+                type="number"
+                class="aa-num"
+                :min="knob.min"
+                :max="knob.max"
+                :step="knob.step"
+              />
+            </output>
           </div>
           <div class="aa-row">
             <button
@@ -367,7 +394,6 @@ const maskKnobs = [
   { key: "bannerPad", min: -6, max: 20, step: 0.5 },
   { key: "circlePad", min: -6, max: 20, step: 0.5 },
 ];
-const fmt = (value, knob) => (knob.step < 0.01 ? value.toFixed(3) : value);
 
 const loadSaves = () => {
   try {
@@ -1051,7 +1077,16 @@ const L = computed(() => TEXT[lang.value] || TEXT.ua);
 .aa-knob output {
   grid-row: 1;
   grid-column: 2;
-  opacity: 0.7;
+}
+.aa-num {
+  width: 64px;
+  padding: 1px 4px;
+  font-size: 12px;
+  color: #f1f5f9;
+  text-align: right;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
 }
 .aa-saves {
   display: grid;

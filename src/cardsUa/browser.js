@@ -10,7 +10,6 @@ export const LOCAL_EDITS = "uaCardEdits";
 const ALT_ART = new Set([
   "Dracula/beastform",
   "Leonardo/spatial_awareness",
-  "Medusa/hiss_and_slither",
   "Krang/iq",
   "Robin Hood/a_hunters_eye",
   "Ciri/blink",

@@ -294,7 +294,18 @@
               @input="setTune(knob.key, Number($event.target.value))"
             />
             <output>
-              {{ tuneValue(knob.key) }}
+              <input
+                type="number"
+                class="cue-num"
+                :min="knob.min"
+                :max="knob.max"
+                :step="knob.step"
+                :value="tuneValue(knob.key)"
+                @change="
+                  Number.isFinite(Number($event.target.value)) &&
+                  setTune(knob.key, Number($event.target.value))
+                "
+              />
               <button
                 type="button"
                 class="cue-deck"
@@ -429,7 +440,7 @@ const TEXT = {
     resetCard: "Reset card",
     bodyHint:
       "New paragraph: line break. Keywords like «Одразу:» at the start of a paragraph become bold. Text in (brackets) is italic.",
-    title_: "Title",
+    title_: "Title (| breaks the line)",
     body: "Text",
     pill: "Boost text",
     label: "Ribbon",
@@ -498,7 +509,7 @@ const TEXT = {
     resetCard: "Скинути карту",
     bodyHint:
       "Новий абзац — з нового рядка. Ключові слова на кшталт «Одразу:» на початку абзацу стають жирними. Текст у (дужках) — курсивом.",
-    title_: "Назва",
+    title_: "Назва (| — новий рядок)",
     body: "Текст",
     pill: "Текст буста",
     label: "Стрічка",
@@ -1283,6 +1294,15 @@ figcaption {
 .cue-knob output {
   grid-row: 1;
   grid-column: 2;
-  opacity: 0.7;
+}
+.cue-num {
+  width: 64px;
+  padding: 1px 4px;
+  font-size: 12px;
+  color: #f1f5f9;
+  text-align: right;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
 }
 </style>

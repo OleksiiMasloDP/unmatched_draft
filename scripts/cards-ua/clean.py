@@ -302,6 +302,22 @@ def erase_ongoing(out, lay):
     return out
 
 
+def circle_bottom(img, lay):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    lum = lum_of(img)
+    a = int(lay.get("title_right", x1 - w * 0.2)) + 2
+    c = int(x1 - 2)
+    top = int(lay.get("ptop") or lay["title"][1])
+    last = None
+    for y in range(max(0, top - int(h * 0.04)), int(top + h * 0.12)):
+        if (lum[y, a:c] > 190).sum() >= 2:
+            last = y
+        elif last is not None and y - last > 3:
+            break
+    return last
+
+
 def find_split(img, lay):
     x0, y0, x1, y1 = lay["frame"]
     w, h = x1 - x0, y1 - y0
@@ -449,6 +465,9 @@ def clean(img, lay):
     tb = lay["title"]
     top = min(int(tb[1]), panel_top(img, lay))
     split = int((lay["rule"] or tb[3]) - h * 0.055)
+    cb = None if lay.get("pill") else circle_bottom(img, lay)
+    if cb and cb + 2 > split and cb < (lay["rule"] or tb[3]) - 2:
+        split = cb + 2
     right_upper = lay.get("title_right", x1 - w * 0.2)
     left = x0 + w * 0.03
     right = x1 - w * 0.03
@@ -528,6 +547,9 @@ def clean_inpaint(img, lay):
         extra[int((p1 - 4) * S):int((p3 + 3) * S), int((p0 - w * 0.06) * S):] = 0
     cx0 = int(min(lay.get("title_right", x1 - w * 0.18), x1 - w * 0.12) * S)
     cy1 = int((lay["title"][1] + h * 0.05) * S)
+    cb = None if lay.get("pill") else circle_bottom(img, lay)
+    if cb:
+        cy1 = max(cy1, int((cb + 2) * S))
     extra[:cy1, cx0:] = 0
     mask[:cy1, cx0:] = 0
     mask = mask | extra
