@@ -829,7 +829,8 @@ const L = computed(() => TEXT[lang.value] || TEXT.ua);
 }
 .aa-source {
   position: relative;
-  margin-top: 10px;
+  max-width: 360px;
+  margin: 10px auto 0;
   user-select: none;
   touch-action: none;
 }
