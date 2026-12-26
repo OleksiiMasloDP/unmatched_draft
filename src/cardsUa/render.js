@@ -559,7 +559,47 @@ export function drawCardText(
     const left = (x0 + w * 0.058 + tune.bodyDx) * S;
     const right = (x1 - w * 0.045) * S;
     const top = (rule + h * 0.0185 + tune.bodyDy) * S;
-    const bottom = (y1 - h * 0.052) * S;
+    let bottom = (y1 - h * 0.052) * S;
+    let bodyText = texts.body;
+    if (layout.bar) {
+      const bar = layout.bar;
+      let barText = "";
+      const inv = String(bodyText).match(/\s*Винахід\s*:\s*([\s\S]*)$/i);
+      if (inv) {
+        barText = inv[1].trim();
+        bodyText = bodyText.slice(0, inv.index).trim();
+      } else {
+        const m = String(bodyText).match(/([^.!?]+[.!?])\s*$/);
+        if (m && m.index > 0) {
+          barText = m[1].trim();
+          bodyText = bodyText.slice(0, m.index).trim();
+        }
+      }
+      bottom = (bar.top - h * 0.06) * S;
+      if (barText) {
+        const [cr, cg, cb] = bar.color;
+        const lightBar = cr * 0.3 + cg * 0.59 + cb * 0.11 > 140;
+        const text = lightBar
+          ? barText.toUpperCase()
+          : barText.charAt(0).toUpperCase() + barText.slice(1);
+        const room = (x1 - x0 - w * 0.1) * S;
+        let bpx = h * 0.036 * S;
+        ctx.font = font(UA_FONTS.body, bpx);
+        const tw = ctx.measureText(text).width * 0.95;
+        if (tw > room) bpx *= room / tw;
+        drawText(
+          ctx,
+          text,
+          ((x0 + x1) / 2) * S,
+          ((bar.top + y1) / 2) * S + capOf(bpx) / 2,
+          UA_FONTS.body,
+          bpx,
+          lightBar ? "#2a2414" : "#f6eef3",
+          0.95,
+          "center",
+        );
+      }
+    }
     const squeeze = 0.95;
     let px = h * 0.04 * tune.bodySize * S;
     let laid;
@@ -568,7 +608,7 @@ export function drawCardText(
           layout.ongoing.color.map((v) => Math.min(255, Math.round(v * 1.06))),
         )
       : null;
-    const paras = words(texts.body, { ongoing });
+    const paras = words(bodyText, { ongoing });
     for (let guard = 0; guard < 60; guard += 1) {
       laid = wrap(ctx, paras, px, right - left, squeeze, tune.bodyLine);
       if (laid.height <= bottom - top || px < h * 0.022 * S) break;
@@ -579,7 +619,7 @@ export function drawCardText(
 
   if (texts.footer) {
     const size = h * 0.0215 * tune.footerSize * S;
-    const base = (y1 - h * 0.026) * S;
+    const base = ((layout.bar ? layout.bar.top : y1) - h * 0.026) * S;
     let right = (x1 - w * 0.035) * S;
     if (texts.count) {
       right -= drawText(

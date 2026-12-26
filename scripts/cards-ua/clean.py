@@ -227,6 +227,48 @@ def find_ongoing(img, lay):
     return {"y": round((group[0] + group[-1]) / 2, 1), "t": len(group), "color": [int(v) for v in color]}
 
 
+def find_bar(img, lay):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    part = img[:, int(x0 + w * 0.12):int(x1 - w * 0.12)].astype(np.int16)
+    top = None
+    y = int(y1) - 2
+    colors = []
+    while y > y1 - h * 0.16:
+        med = np.median(part[y], 0)
+        sat = med.max() - med.min()
+        if sat > 35 and med.mean() > 60:
+            colors.append(med)
+            top = y
+            y -= 1
+            continue
+        if top is not None and (part[y].mean(1) > 120).mean() > 0.15 and y > top - 4:
+            y -= 1
+            continue
+        break
+    if top is None or (y1 - top) < h * 0.04:
+        return None
+    color = np.median(np.array(colors), 0)
+    return {"top": int(top), "color": [int(v) for v in color]}
+
+
+def restore_bar(out, img, lay):
+    bar = lay.get("bar")
+    if not bar:
+        return out
+    x0, y0, x1, y1 = [int(v) for v in lay["frame"]]
+    t = bar["top"]
+    out[t:y1 + 1, x0:x1 + 1] = img[t:y1 + 1, x0:x1 + 1]
+    color = np.array(bar["color"], np.int16)
+    zone = img[t + 2:y1 - 1, x0 + 3:x1 - 2].astype(np.int16)
+    lum = zone.mean(2)
+    text = np.abs(lum - color.mean()) > 30
+    text = cv2.dilate(text.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    view = out[t + 2:y1 - 1, x0 + 3:x1 - 2]
+    view[text] = color.astype(np.uint8)
+    return out
+
+
 def erase_ongoing(out, lay):
     on = lay.get("ongoing")
     if not on:
@@ -542,11 +584,20 @@ def main():
         if lay.get("title"):
             lay["ptop"] = int(panel_top(img, lay))
         lay.pop("ongoing", None)
+        lay.pop("bar", None)
+        bar = find_bar(img, lay) if lay.get("rule") else None
+        if bar:
+            lay["bar"] = bar
+            fh = lay["frame"][3] - lay["frame"][1]
+            if lay.get("footer"):
+                f = lay["footer"]
+                lay["footer"] = [f[0], round(bar["top"] - fh * 0.052, 1), f[2], round(bar["top"] - fh * 0.012, 1)]
         on = find_ongoing(img, lay)
-        if on:
+        if on and not (bar and on["y"] >= bar["top"] - 3):
             lay["ongoing"] = on
         out, thr = clean(img, lay)
         out = erase_ongoing(out, lay)
+        out = restore_bar(out, img, lay)
         fx0, fy0, fx1, fy1 = [int(v) for v in lay["frame"]]
         low = img.shape[0] - 1 - fy0
         if fy1 < low - 6:

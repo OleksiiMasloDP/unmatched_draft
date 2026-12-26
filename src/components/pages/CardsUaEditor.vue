@@ -203,6 +203,14 @@
             {{ L.undoPatch }}
           </button>
           <button
+            class="btn btn-sm btn-outline-info"
+            :disabled="!patches.length"
+            :title="L.patchesToDeckHint"
+            @click="patchesToDeck"
+          >
+            {{ L.patchesToDeck }}
+          </button>
+          <button
             class="btn btn-sm btn-outline-warning"
             :disabled="!patches.length"
             @click="clearPatches"
@@ -372,6 +380,10 @@ const TEXT = {
     blockRule: "Line",
     blockErase: "Eraser (fill with background)",
     shapeRect: "Rectangle",
+    patchesToDeck: "Patches → whole deck",
+    patchesToDeckHint:
+      "Copy this card's patches to every other card of this hero (their own patches are replaced)",
+    patchesDone: "Patches copied to {n} cards",
     shapePoly: "Points",
     closePoly: "Close shape",
     blockRestore: "Restore original",
@@ -433,6 +445,10 @@ const TEXT = {
     blockRule: "Лінія",
     blockErase: "Гумка (залити фоном)",
     shapeRect: "Прямокутник",
+    patchesToDeck: "Латки → вся колода",
+    patchesToDeckHint:
+      "Скопіювати латки цієї карти на всі інші карти героя (їхні власні латки замінюються)",
+    patchesDone: "Латки скопійовано на {n} карт",
     shapePoly: "Точки",
     closePoly: "Замкнути фігуру",
     blockRestore: "Повернути оригінал",
@@ -587,6 +603,28 @@ function setTune(key, number) {
 }
 
 const deckFlash = ref("");
+function patchesToDeck() {
+  const card = current.value;
+  if (!card) return;
+  const list = JSON.parse(JSON.stringify(patches.value));
+  const next = { ...local.value };
+  const deck = cardsOf(card.heroId).filter((o) => keyOf(o) !== keyOf(card));
+  for (const other of deck) {
+    const key = keyOf(other);
+    next[key] = {
+      ...(next[key] || {}),
+      patches: JSON.parse(JSON.stringify(list)),
+    };
+  }
+  local.value = next;
+  writeLocalEdits(next);
+  deck.forEach((other) => refreshUaCard(other));
+  tick.value += 1;
+  draw();
+  deckFlash.value = L.value.patchesDone.replace("{n}", deck.length);
+  setTimeout(() => (deckFlash.value = ""), 2500);
+}
+
 function applyToDeck(keys) {
   const card = current.value;
   if (!card) return;
