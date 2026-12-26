@@ -187,5 +187,210 @@
       "labelDy": 4,
       "labelSize": 0.82
     }
+  },
+  "images/cards/Winter Soldier/a_boy_named_bucky.webp": {
+    "tune": {
+      "labelSize": 0.84,
+      "labelDy": 3.5,
+      "bodyDy": 2.5
+    }
+  },
+  "images/cards/Winter Soldier/bionic_arm.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/complete_the_mission.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5,
+      "bodySize": 1.4
+    }
+  },
+  "images/cards/Winter Soldier/feint.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/manipulation.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/marksman.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/programmed_to_kill.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/reflex_memories.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/reprogram.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/wily_fighting.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/without_remorse.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Winter Soldier/born_in_the_barracks.webp": {
+    "tune": {
+      "bodyDy": 2.5,
+      "labelSize": 0.84,
+      "labelDy": 3.5
+    }
+  },
+  "images/cards/Daredevil/through_adversity.webp": {
+    "tune": {
+      "labelDy": 4.5,
+      "labelSize": 0.82,
+      "bodyDy": 2
+    },
+    "body": "Перемістіть Шибайголову до 4 комірок. Він може рухатися крізь ворожих бійців. Завдайте 1 шкоди кожному ворожому бійцю, крізь якого він пройшов.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8915, 0.9122, 0.0401, 0.0433]
+      },
+      {
+        "m": "fill",
+        "r": [0.9061, 0.6998, 0.0377, 0.2374]
+      }
+    ]
+  },
+  "images/cards/Daredevil/breather.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 2
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8978, 0.919, 0.0252, 0.034]
+      }
+    ]
+  },
+  "images/cards/Daredevil/son_of_a_boxer.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 2
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8881, 0.918, 0.0417, 0.0396]
+      }
+    ],
+    "body": "Після бою: якщо ви програли бій, завдайте 2 шкоди суміжному із Шибайголовою бійцеві."
+  },
+  "images/cards/Daredevil/feint.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 4.5,
+      "titleDy": 4
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9083, 0.6613, 0.0359, 0.3003]
+      }
+    ]
+  },
+  "images/cards/Daredevil/grappling_hook.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 2,
+      "titleDy": 1.5
+    },
+    "body": "Після бою: перемістіть Шибайголову до 2 клітинок.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8726, 0.795, 0.0597, 0.1591]
+      }
+    ]
+  },
+  "images/cards/Daredevil/take_a_knee.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 2
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8737, 0.8764, 0.0597, 0.0763]
+      }
+    ]
+  },
+  "images/cards/Daredevil/man_without_fear.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 2
+    },
+    "body": "Під час бою: ви можете зробити СЛІПИЙ БУСТ цієї атаки. (Це додатково до СЛІПОГО БУСТУ від здібності Шибайголови)",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9076, 0.735, 0.0346, 0.2202]
+      }
+    ]
+  },
+  "images/cards/Daredevil/devil_of_hells_kitchen.webp": {
+    "tune": {
+      "labelSize": 0.82,
+      "labelDy": 4.5,
+      "bodyDy": 5,
+      "bodySize": 1.12
+    },
+    "body": "Під час бою: якщо у вашій колоді немає карт, значення цієї карти натомість 8. Після бою: замішайте цю карту й чотири верхні карти свого скиду у свою колоду.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8939, 0.8929, 0.0419, 0.0588]
+      },
+      {
+        "m": "fill",
+        "r": [0.9073, 0.6823, 0.0333, 0.2203]
+      }
+    ]
   }
 }
