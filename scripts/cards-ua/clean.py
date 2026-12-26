@@ -107,6 +107,7 @@ def clean_band_at(img, lay, m0, m1):
     if not len(left) or not len(right):
         return None
     lo, hi = int(left.max()) + 1, int(right.min())
+    hi = min(hi, int(x0 + w * 0.165) - a)
     if hi - lo < w * 0.06 or hi - lo > w * 0.2:
         return None
     sub = bright[m0:m1, lo + 1:hi - 1].astype(bool)
@@ -124,7 +125,24 @@ def clean_band_at(img, lay, m0, m1):
             top = y + 1
             break
     near_all = np.abs(part - base).max(2) < 42
+    last = m1
+    gaps = 0
+    for y in range(m1, d - t):
+        line = outline[y, lo + 1:hi - 1]
+        if line.any():
+            break
+        inner = bright[y, lo + 1:hi - 1].astype(bool) & ~line
+        if inner.any():
+            last = y
+            gaps = 0
+        else:
+            gaps += 1
+            if gaps > h * 0.03:
+                break
+    m1 = max(m1, last)
     grey = sat < 40
+    grey[: max(0, m0)] = False
+    grey[m1 + 3:] = False
     passable = (~outline & (near_all | grey)).astype(np.uint8)
     passable[:top] = 0
     passable[:, :lo] = 0
@@ -142,6 +160,7 @@ def clean_band_at(img, lay, m0, m1):
         if rows.max() >= d - t - 2:
             continue
         region |= part_region
+    region[int(m1 + h * 0.08):] = False
     if not region.any():
         return None
     out = img.copy()
@@ -397,8 +416,7 @@ def main():
         target = os.path.join(OUT, os.path.relpath(rel, "images/cards"))
         os.makedirs(os.path.dirname(target), exist_ok=True)
         Image.fromarray(out).save(target, quality=96, method=6)
-        src = lay["body"] or lay["title"]
-        lay["color"] = text_color(img, src, thr)
+        lay["color"] = text_color(img, lay["title"], thr)
         lay["size"] = [img.shape[1], img.shape[0]]
         layout[rel] = {k: (round(v, 1) if isinstance(v, float) else [round(x, 1) if isinstance(x, float) else x for x in v] if isinstance(v, list) else v) for k, v in lay.items()}
     os.makedirs(os.path.dirname(path), exist_ok=True)

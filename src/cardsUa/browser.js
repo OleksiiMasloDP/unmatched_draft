@@ -2,6 +2,7 @@ import { reactive } from "vue";
 import { renderUaCard, UA_FONT_FILES } from "./render.js";
 import { textsFor, layoutFor, cardKey } from "./texts.js";
 import { buildAllCards } from "../packDraftData.js";
+import { UA_ICONS, ICON_TOKENS } from "./icons.js";
 
 export const LOCAL_EDITS = "uaCardEdits";
 
@@ -159,6 +160,24 @@ export async function patchBackground(card, background, patches) {
   return out;
 }
 
+async function iconsFor(text) {
+  const out = {};
+  const ids = ICON_TOKENS.filter(([re]) => {
+    re.lastIndex = 0;
+    return re.test(String(text || ""));
+  }).map(([, id]) => id);
+  await Promise.all(
+    [...new Set(ids)].map(async (id) => {
+      try {
+        out[id] = await loadImage(encodeURI(`${base()}${UA_ICONS[id].src}`));
+      } catch {
+        out[id] = null;
+      }
+    }),
+  );
+  return out;
+}
+
 export async function renderUaCanvas(
   card,
   edits = readLocalEdits(),
@@ -170,6 +189,7 @@ export async function renderUaCanvas(
   const plain = await loadImage(encodeURI(uaBackground(card.image)));
   const { texts, tune, patches } = textsFor(card, edits, countOf(card.image));
   const background = await patchBackground(card, plain, patches);
+  const icons = await iconsFor(texts.body);
   return renderUaCard({
     createCanvas: makeCanvas,
     background,
@@ -177,6 +197,7 @@ export async function renderUaCanvas(
     texts,
     tune,
     scale,
+    icons,
   });
 }
 

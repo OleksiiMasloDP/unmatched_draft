@@ -1,3 +1,5 @@
+import { UA_ICONS, ICON_TOKENS, DROP_TOKENS } from "./icons.js";
+
 export const UA_FONTS = {
   title: "UaTitle",
   body: "UaBody",
@@ -38,54 +40,202 @@ const font = (family, px) => `${px}px "${family}"`;
 
 const capOf = (px) => px * 0.689;
 
+const KEY_ANY =
+  /(Одразу|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу)\s*:/;
+
+function markIcons(text) {
+  let out = String(text || "");
+  for (const re of DROP_TOKENS) out = out.replace(re, " ");
+  for (const [re, id] of ICON_TOKENS)
+    out = out.replace(
+      re,
+      (m, num) => ` \u0001${id}${num ? ":" + num : ""}\u0001 `,
+    );
+  out = out.replace(
+    new RegExp(`([.!?])\\s+(?=${KEY_ANY.source})`, "g"),
+    "$1\n",
+  );
+  out = out.replace(/([.!?])\s+(?=\u0001(\w+))/g, (m, dot, id) =>
+    UA_ICONS[id]?.lead ? `${dot}\n` : m,
+  );
+  return out;
+}
+
 function words(text) {
   const out = [];
-  for (const para of String(text || "").split("\n")) {
-    const tokens = [];
-    let rest = para.trim();
+  for (const raw of markIcons(text).split("\n")) {
+    let rest = raw.trim();
+    const para = { tokens: [], lead: null, tint: null };
+    const manual = rest.match(/^\{(#[0-9a-f]{3,8})\}\s*/i);
+    if (manual) {
+      para.tint = manual[1];
+      rest = rest.slice(manual[0].length);
+    }
+    const takeLead = () => {
+      const m = rest.match(/^\u0001(\w+)(?::(\d+))?\u0001\s*/);
+      if (m && UA_ICONS[m[1]]?.lead && !para.lead) {
+        para.lead = { id: m[1], num: m[2] };
+        para.tint = para.tint || UA_ICONS[m[1]].tint || null;
+        rest = rest.slice(m[0].length);
+      }
+    };
+    takeLead();
     const key = rest.match(KEYWORDS);
     if (key) {
-      tokens.push([key[1].toUpperCase() + ":", "key"]);
-      rest = rest.slice(key[0].length);
+      para.tokens.push([key[1].toUpperCase() + ":", "key"]);
+      rest = rest.slice(key[0].length).trim();
+      takeLead();
     }
-    for (const part of rest.split(/(\([^)]*\))/)) {
+    for (const part of rest.split(/(\([^)]*\)|\u0001[^\u0001]+\u0001)/)) {
       if (!part) continue;
+      if (part.startsWith("\u0001")) {
+        const [id, num] = part.slice(1, -1).split(":");
+        if (!UA_ICONS[id]) continue;
+        para.tokens.push(["", "icon", id, num]);
+        if (UA_ICONS[id].paraTint && !para.tint)
+          para.tint = UA_ICONS[id].paraTint;
+        continue;
+      }
       const kind = part.startsWith("(") ? "ital" : "body";
-      for (const word of part.split(/\s+/)) if (word) tokens.push([word, kind]);
+      for (const word of part.split(/\s+/))
+        if (word) para.tokens.push([word, kind]);
     }
-    if (tokens.length) out.push(tokens);
+    if (para.tokens.length || para.lead) out.push(para);
   }
   return out;
 }
 
-function wrap(ctx, paras, px, width, squeeze) {
+const iconHeight = (id, px) => capOf(px) * (UA_ICONS[id]?.size || 1) * 1.25;
+const iconWidth = (id, px, icons) => {
+  const def = UA_ICONS[id];
+  const h = iconHeight(id, px);
+  if (!def) return h;
+  const [x0, y0, x1, y1] = def.box;
+  return (h * (x1 - x0)) / (y1 - y0);
+};
+
+function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
   const fam = { body: UA_FONTS.body, key: UA_FONTS.key, ital: UA_FONTS.ital };
   const measure = (text, kind) => {
     ctx.font = font(fam[kind], px);
     return ctx.measureText(text).width * squeeze;
   };
   const space = measure(" ", "body");
+  const step = px * 1.22 * lineK;
+  const gap = step * 0.22;
   const lines = [];
-  for (const tokens of paras) {
+  const leads = [];
+  let y = 0;
+  paras.forEach((para, pi) => {
+    const indent = para.lead ? iconWidth(para.lead.id, px) + px * 0.45 : 0;
+    const room = width - indent;
+    const first = lines.length;
     let line = [];
     let used = 0;
-    for (const [text, kind] of tokens) {
-      const size = measure(text, kind);
+    const push = (end) => {
+      lines.push({ line, end, indent, y, color: para.tint });
+      y += step;
+      line = [];
+      used = 0;
+    };
+    for (const [text, kind, id, num] of para.tokens) {
+      const size = kind === "icon" ? iconWidth(id, px) : measure(text, kind);
       const add = size + (line.length ? space : 0);
-      if (line.length && used + add > width) {
-        lines.push({ line, end: false });
-        line = [];
-        used = 0;
-        line.push([text, kind, size]);
-        used = size;
-        continue;
-      }
-      line.push([text, kind, size]);
-      used += add;
+      if (line.length && used + add > room) push(false);
+      line.push([text, kind, size, id, num]);
+      used += line.length > 1 ? add : size;
     }
-    lines.push({ line, end: true });
+    push(true);
+    const count = lines.length - first;
+    if (para.lead) {
+      const h = iconHeight(para.lead.id, px);
+      const startY = lines[first].y;
+      const span = Math.min(count, Math.max(1, Math.round(h / step)));
+      const blockTop = startY - capOf(px);
+      const blockBottom = startY + step * (span - 1);
+      const mid = (blockTop + blockBottom) / 2;
+      const top = Math.max(blockTop - px * 0.15, mid - h / 2);
+      leads.push({ ...para.lead, top, h, w: iconWidth(para.lead.id, px) });
+      const bottom = top + h + capOf(px);
+      if (bottom > y) y = bottom;
+    }
+    if (pi < paras.length - 1) y += gap;
+    else y -= step;
+  });
+  const height = capOf(px) + Math.max(0, y);
+  return { lines, leads, space, fam, height, step };
+}
+
+function drawIcon(ctx, icons, id, num, x, top, w, h) {
+  const def = UA_ICONS[id];
+  const img = icons?.[id];
+  if (!def || !img) return;
+  const [x0, y0, x1, y1] = def.box;
+  ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x, top, w, h);
+  if (def.number !== undefined && num && Number(num) !== def.number) {
+    ctx.save();
+    ctx.fillStyle = "#0d2a2e";
+    ctx.beginPath();
+    ctx.arc(x + w / 2, top + h / 2, w * 0.27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    drawText(
+      ctx,
+      String(num),
+      x + w / 2,
+      top + h / 2 + capOf(h * 0.5) / 2,
+      UA_FONTS.title,
+      h * 0.5,
+      "#f0efe9",
+      1,
+      "center",
+    );
   }
-  return { lines, space, fam };
+}
+
+function drawLaid(ctx, laid, left, top, px, color, squeeze, icons) {
+  const base = top + capOf(px);
+  for (const { line, indent, y, color: tint } of laid.lines) {
+    let x = left + indent;
+    for (const [text, kind, size, id, num] of line) {
+      if (kind === "icon") {
+        const h = iconHeight(id, px);
+        drawIcon(
+          ctx,
+          icons,
+          id,
+          num,
+          x,
+          base + y - capOf(px) / 2 - h / 2,
+          size,
+          h,
+        );
+      } else {
+        drawText(
+          ctx,
+          text,
+          x,
+          base + y,
+          laid.fam[kind],
+          px,
+          tint || color,
+          squeeze,
+        );
+      }
+      x += size + laid.space;
+    }
+  }
+  for (const lead of laid.leads)
+    drawIcon(
+      ctx,
+      icons,
+      lead.id,
+      lead.num,
+      left,
+      base + lead.top,
+      lead.w,
+      lead.h,
+    );
 }
 
 function drawText(
@@ -140,7 +290,14 @@ export function cardGeometry(layout) {
   return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
 }
 
-export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
+export function drawCardText(
+  ctx,
+  scale,
+  layout,
+  texts,
+  tuneIn = {},
+  icons = null,
+) {
   const tune = { ...DEFAULT_TUNE, ...tuneIn };
   const g = cardGeometry(layout);
   const S = scale;
@@ -238,34 +395,19 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
     const squeeze = 0.95;
     let px = h * 0.04 * tune.bodySize * S;
     let laid = [];
-    let step;
-    let gap;
     for (let guard = 0; guard < 60; guard += 1) {
-      step = px * 1.22 * tune.bodyLine;
-      gap = step * 0.22;
       laid = parts
         .slice(0, 2)
-        .map((t) => wrap(ctx, words(t), px, right - left, squeeze));
-      const fits = laid.every((l, i) => {
-        const paras = l.lines.filter((x) => x.end).length;
-        const total =
-          capOf(px) + step * (l.lines.length - 1) + gap * (paras - 1);
-        return total <= boxes[i][1] - boxes[i][0];
-      });
+        .map((t) =>
+          wrap(ctx, words(t), px, right - left, squeeze, tune.bodyLine),
+        );
+      const fits = laid.every((l, i) => l.height <= boxes[i][1] - boxes[i][0]);
       if (fits || px < h * 0.022 * S) break;
       px *= 0.97;
     }
-    laid.forEach((l, i) => {
-      let y = boxes[i][0] + capOf(px);
-      for (const { line, end } of l.lines) {
-        let x = left;
-        for (const [text, kind, size] of line) {
-          drawText(ctx, text, x, y, l.fam[kind], px, color, squeeze);
-          x += size + l.space;
-        }
-        y += step + (end ? gap : 0);
-      }
-    });
+    laid.forEach((l, i) =>
+      drawLaid(ctx, l, left, boxes[i][0], px, color, squeeze, icons),
+    );
     (layout.tabs || []).slice(0, 2).forEach(([tx0, ty0, tx1, ty1], i) => {
       const label = i ? "НЕ ЛОКІ" : "ЛОКІ";
       let size = (tx1 - tx0) * 1.25 * S;
@@ -290,27 +432,13 @@ export function drawCardText(ctx, scale, layout, texts, tuneIn = {}) {
     const squeeze = 0.95;
     let px = h * 0.04 * tune.bodySize * S;
     let laid;
-    let step;
-    let gap;
+    const paras = words(texts.body);
     for (let guard = 0; guard < 60; guard += 1) {
-      laid = wrap(ctx, words(texts.body), px, right - left, squeeze);
-      step = px * 1.22 * tune.bodyLine;
-      gap = step * 0.22;
-      const paras = laid.lines.filter((l) => l.end).length;
-      const total =
-        capOf(px) + step * (laid.lines.length - 1) + gap * (paras - 1);
-      if (total <= bottom - top || px < h * 0.022 * S) break;
+      laid = wrap(ctx, paras, px, right - left, squeeze, tune.bodyLine);
+      if (laid.height <= bottom - top || px < h * 0.022 * S) break;
       px *= 0.97;
     }
-    let y = top + capOf(px);
-    for (const { line, end } of laid.lines) {
-      let x = left;
-      for (const [text, kind, size] of line) {
-        drawText(ctx, text, x, y, laid.fam[kind], px, color, squeeze);
-        x += size + laid.space;
-      }
-      y += step + (end ? gap : 0);
-    }
+    drawLaid(ctx, laid, left, top, px, color, squeeze, icons);
   }
 
   if (texts.footer) {
@@ -436,6 +564,7 @@ export function renderUaCard({
   texts,
   tune,
   scale = 4,
+  icons = null,
 }) {
   const [W, H] = layout.size;
   const k = W < 450 ? 2 : 1;
@@ -445,7 +574,7 @@ export function renderUaCard({
   const ctx = big.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  drawCardText(ctx, scale, layout, texts, tune);
+  drawCardText(ctx, scale, layout, texts, tune, icons);
   let src = big;
   let cw = W * scale;
   let ch = H * scale;

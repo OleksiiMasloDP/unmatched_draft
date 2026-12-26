@@ -26,7 +26,11 @@ export const UA_HEROES = {
     side: "Дейзі",
   },
   "robin-hood": { name: "Робін Гуд", label: "Робін Гуд", side: "Розбійник" },
-  "wyatt-earp": { name: "Вайетт Ерп", label: "Ерп", side: "Док Голлідей" },
+  "wyatt-earp": {
+    name: "Вайетт Ерп",
+    label: "Вайетт Ерп",
+    side: "Док Голлідей",
+  },
   raptors: { name: "Раптори", label: "Раптор", side: "Раптор" },
   "invisible-man": { name: "Людина-невидимка", label: "Людина-невидимка" },
   hamlet: {
