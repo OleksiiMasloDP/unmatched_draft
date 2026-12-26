@@ -23,25 +23,25 @@ export const DEFAULT_TUNE = {
   titleLine: 1,
   bodySize: 1,
   bodyDx: 0,
-  bodyDy: 0,
+  bodyDy: 2.5,
   bodyLine: 1,
   pillSize: 1,
   pillDy: 0,
   labelSize: 1,
-  labelDy: 0,
+  labelDy: 4,
   footerSize: 1.2,
   ruleDy: 0,
 };
 
 const KEYWORDS =
-  /^(Одразу|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу)\s*:\s*/i;
+  /^(Одразу|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу|Постійно)\s*:\s*/i;
 
 const font = (family, px) => `${px}px "${family}"`;
 
 const capOf = (px) => px * 0.689;
 
 const KEY_ANY =
-  /(Одразу|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу)\s*:/;
+  /(Одразу|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу|Постійно)\s*:/;
 
 function markIcons(text) {
   let out = String(text || "");
@@ -61,8 +61,9 @@ function markIcons(text) {
   return out;
 }
 
-function words(text) {
+function words(text, opts = {}) {
   const out = [];
+  let restTint = null;
   for (const raw of markIcons(text).split("\n")) {
     let rest = raw.trim();
     const para = { tokens: [], lead: null, tint: null };
@@ -81,6 +82,11 @@ function words(text) {
     };
     takeLead();
     const key = rest.match(KEYWORDS);
+    if (key && opts.ongoing && /^Постійно/i.test(key[1]) && !restTint) {
+      para.divider = true;
+      restTint = opts.ongoing;
+    }
+    if (restTint) para.tint = para.tint || restTint;
     if (key) {
       para.tokens.push([key[1].toUpperCase() + ":", "key"]);
       rest = rest.slice(key[0].length).trim();
@@ -125,8 +131,17 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
   const gap = step * 0.22;
   const lines = [];
   const leads = [];
+  const dividers = [];
   let y = 0;
+  let lastBase = null;
   paras.forEach((para, pi) => {
+    if (para.divider && pi > 0 && lastBase !== null) {
+      y += px * 0.6;
+      dividers.push({
+        y: (lastBase + px * 0.22 + (y - capOf(px))) / 2,
+        color: para.tint,
+      });
+    }
     const indent = para.lead ? iconWidth(para.lead.id, px) + px * 0.45 : 0;
     const room = width - indent;
     const first = lines.length;
@@ -134,6 +149,7 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
     let used = 0;
     const push = (end) => {
       lines.push({ line, end, indent, y, color: para.tint });
+      lastBase = y;
       y += step;
       line = [];
       used = 0;
@@ -163,7 +179,7 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
     else y -= step;
   });
   const height = capOf(px) + Math.max(0, y);
-  return { lines, leads, space, fam, height, step };
+  return { lines, leads, dividers, space, fam, height, step };
 }
 
 function drawIcon(ctx, icons, id, num, x, top, w, h) {
@@ -193,8 +209,13 @@ function drawIcon(ctx, icons, id, num, x, top, w, h) {
   }
 }
 
-function drawLaid(ctx, laid, left, top, px, color, squeeze, icons) {
+function drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right) {
   const base = top + capOf(px);
+  for (const d of laid.dividers || []) {
+    ctx.fillStyle = d.color || color;
+    const thick = Math.max(1, px * 0.1);
+    ctx.fillRect(left, base + d.y - thick / 2, (right || left) - left, thick);
+  }
   for (const { line, indent, y, color: tint } of laid.lines) {
     let x = left + indent;
     for (const [text, kind, size, id, num] of line) {
@@ -381,7 +402,91 @@ export function drawCardText(
     }
   }
 
-  if (layout.rule && layout.split && texts.body) {
+  if (layout.rule && layout.combo && texts.body) {
+    const m = String(texts.body).match(
+      /^\s*(?:([^:]{2,30}):)?\s*(.+?)\s*\((\d+)\)\s*[—–-]\s*([\s\S]*)$/,
+    );
+    const key = (m?.[1] || "").trim();
+    const name = (m?.[2] || texts.body).trim().toUpperCase();
+    const rest = (m?.[4] || "")
+      .replace(/^проведіть ще одну атаку[^.]*\.\s*/i, "")
+      .trim();
+    const { split, badge } = layout.combo;
+    const red = rgb(layout.combo.color);
+    const left = (x0 + w * 0.058 + tune.bodyDx) * S;
+    const right = (x1 - w * 0.045) * S;
+    const squeeze = 0.95;
+    let px = h * 0.04 * tune.bodySize * S;
+    const keyText = key ? key.toUpperCase() + ":" : "";
+    const pillW = (k) => capOf(k) * 1.7;
+    const measureAll = (k) => {
+      ctx.font = font(UA_FONTS.key, k);
+      const kw = keyText ? ctx.measureText(keyText + " ").width * squeeze : 0;
+      ctx.font = font(UA_FONTS.body, k);
+      const nw = ctx.measureText(name).width * squeeze;
+      return kw + pillW(k) + k * 0.35 + nw;
+    };
+    while (measureAll(px) > right - left && px > h * 0.022 * S) px *= 0.97;
+    const lineY = ((rule + split[0]) / 2 + tune.bodyDy) * S + capOf(px) / 2;
+    let x = left;
+    if (keyText) {
+      x += drawText(ctx, keyText, x, lineY, UA_FONTS.key, px, color, squeeze);
+      ctx.font = font(UA_FONTS.key, px);
+      x += ctx.measureText(" ").width * squeeze;
+    }
+    const ph = capOf(px);
+    const pw = pillW(px);
+    ctx.fillStyle = red;
+    ctx.beginPath();
+    ctx.moveTo(x + ph * 0.25, lineY - ph);
+    ctx.lineTo(x + pw - ph * 0.45, lineY - ph);
+    ctx.lineTo(x + pw, lineY - ph / 2);
+    ctx.lineTo(x + pw - ph * 0.45, lineY);
+    ctx.lineTo(x + ph * 0.25, lineY);
+    ctx.quadraticCurveTo(x, lineY, x, lineY - ph * 0.25);
+    ctx.lineTo(x, lineY - ph * 0.75);
+    ctx.quadraticCurveTo(x, lineY - ph, x + ph * 0.25, lineY - ph);
+    ctx.fill();
+    x += pw + px * 0.35;
+    drawText(ctx, name, x, lineY, UA_FONTS.body, px, color, squeeze);
+    const [bx0, by0, bx1, by1] = badge;
+    const headLeft = (bx1 + w * 0.045) * S;
+    let hs = h * 0.052 * tune.titleSize * S;
+    ctx.font = font(UA_FONTS.title, hs);
+    const hw = ctx.measureText(name).width * 0.9;
+    const room = (x1 - w * 0.05) * S - headLeft;
+    if (hw > room) hs *= room / hw;
+    drawText(
+      ctx,
+      name,
+      headLeft,
+      ((by0 + by1) / 2) * S + capOf(hs) / 2,
+      UA_FONTS.title,
+      hs,
+      color,
+      0.9,
+    );
+    if (rest) {
+      const top = (by1 + h * 0.03) * S;
+      const bottom = (y1 - h * 0.06) * S;
+      const text = KEYWORDS.test(rest) ? rest : `Під час бою: ${rest}`;
+      let bpx = h * 0.034 * tune.bodySize * S;
+      let laid;
+      for (let guard = 0; guard < 60; guard += 1) {
+        laid = wrap(
+          ctx,
+          words(text),
+          bpx,
+          right - left,
+          squeeze,
+          tune.bodyLine,
+        );
+        if (laid.height <= bottom - top || bpx < h * 0.02 * S) break;
+        bpx *= 0.97;
+      }
+      drawLaid(ctx, laid, left, top, bpx, color, squeeze, icons, right);
+    }
+  } else if (layout.rule && layout.split && texts.body) {
     const parts = String(texts.body)
       .split(/\s*Не Локі\s*:\s*/i)
       .map((t) => t.replace(/^\s*Локі\s*:\s*/i, "").trim());
@@ -432,13 +537,18 @@ export function drawCardText(
     const squeeze = 0.95;
     let px = h * 0.04 * tune.bodySize * S;
     let laid;
-    const paras = words(texts.body);
+    const ongoing = layout.ongoing
+      ? rgb(
+          layout.ongoing.color.map((v) => Math.min(255, Math.round(v * 1.06))),
+        )
+      : null;
+    const paras = words(texts.body, { ongoing });
     for (let guard = 0; guard < 60; guard += 1) {
       laid = wrap(ctx, paras, px, right - left, squeeze, tune.bodyLine);
       if (laid.height <= bottom - top || px < h * 0.022 * S) break;
       px *= 0.97;
     }
-    drawLaid(ctx, laid, left, top, px, color, squeeze, icons);
+    drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right);
   }
 
   if (texts.footer) {

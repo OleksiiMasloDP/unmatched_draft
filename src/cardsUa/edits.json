@@ -2,7 +2,8 @@
   "images/cards/Harry Houdini/all_part_of_the_show.webp": {
     "pill": "Гудіні відновлює 2 здоров’я.",
     "tune": {
-      "labelDy": 4.5
+      "labelDy": 4.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/smoke_and_mirrors.webp": {
@@ -10,173 +11,170 @@
       "footerSize": 1.12,
       "labelSize": 1.12,
       "pillSize": 0.94,
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/sleight_of_hand.webp": {
     "tune": {
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/set_the_stage.webp": {
     "tune": {
-      "labelDy": 5
+      "labelDy": 5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/misdirection.webp": {
     "tune": {
-      "labelDy": 3.5
+      "labelDy": 3.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/flourish.webp": {
     "tune": {
-      "labelDy": 3.5
+      "labelDy": 3.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/for_my_next_trick.webp": {
     "tune": {
-      "labelDy": 4.5
+      "labelDy": 4.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/and_the_beautiful_bess.webp": {
     "tune": {
-      "labelDy": 2.5
+      "labelDy": 2.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Harry Houdini/an_illusion_of_my_own_design.webp": {
     "tune": {
       "titleDy": -1.5,
-      "bodyDy": 1.5
+      "bodyDy": 1.5,
+      "labelDy": 0
     }
   },
   "images/cards/Ms. Marvel/easy_peasy.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/big_wind_up.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/embiggen.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/friends_and_family.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/gyro_and_fries.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/im_not_touching_you.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/shrink_shrink_shrink.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/slingshot.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/fangirl.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/feint.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Ms. Marvel/momentous_shift.webp": {
     "tune": {
-      "labelDy": 4,
       "bodyDy": 3
     }
   },
   "images/cards/Spiderman/disarming_shot.webp": {
     "tune": {
       "labelSize": 0.82,
-      "labelDy": 4
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/friendly_neighborhood_spider_man.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/counter_attack.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/momentous_shift.webp": {
     "tune": {
-      "labelDy": -2.5
+      "labelDy": -2.5,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/web_shooters.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/right_in_the_face.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/spider_sense_tingling.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/swinging_kick.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/thwip.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.84
+      "labelSize": 0.84,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/wall_crawler.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Spiderman/with_great_power.webp": {
     "tune": {
-      "labelDy": 4,
       "labelSize": 0.82,
       "bodyDy": 5
     },
@@ -184,27 +182,24 @@
   },
   "images/cards/Spiderman/snark.webp": {
     "tune": {
-      "labelDy": 4,
-      "labelSize": 0.82
+      "labelSize": 0.82,
+      "bodyDy": 0
     }
   },
   "images/cards/Winter Soldier/a_boy_named_bucky.webp": {
     "tune": {
       "labelSize": 0.84,
-      "labelDy": 3.5,
-      "bodyDy": 2.5
+      "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/bionic_arm.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/complete_the_mission.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5,
       "bodySize": 1.4
@@ -212,63 +207,54 @@
   },
   "images/cards/Winter Soldier/feint.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/manipulation.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/marksman.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/programmed_to_kill.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/reflex_memories.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/reprogram.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/wily_fighting.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/without_remorse.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
   },
   "images/cards/Winter Soldier/born_in_the_barracks.webp": {
     "tune": {
-      "bodyDy": 2.5,
       "labelSize": 0.84,
       "labelDy": 3.5
     }
@@ -339,7 +325,7 @@
       "bodyDy": 2,
       "titleDy": 1.5
     },
-    "body": "Після бою: перемістіть Шибайголову до 2 клітинок.",
+    "body": "Після бою: перемістіть Шибайголову до 2 комірок.",
     "patches": [
       {
         "m": "fill",
@@ -392,5 +378,679 @@
         "r": [0.9073, 0.6823, 0.0333, 0.2203]
       }
     ]
+  },
+  "images/cards/Achilles/spear_throw.webp": {
+    "tune": {
+      "labelDy": 3,
+      "labelSize": 1.12,
+      "bodySize": 1.08,
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.889, 0.9032, 0.0449, 0.0479]
+      },
+      {
+        "m": "fill",
+        "r": [0.9125, 0.7684, 0.0324, 0.0754]
+      },
+      {
+        "m": "fill",
+        "r": [0.0539, 0.8845, 0.0589, 0.065]
+      },
+      {
+        "m": "fill",
+        "r": [0.0556, 0.7952, 0.0387, 0.049]
+      },
+      {
+        "m": "fill",
+        "r": [0.0539, 0.6615, 0.0314, 0.0884]
+      }
+    ],
+    "body": "Завдайте 2 шкоди ворожому бійцеві в зоні Ахіллеса."
+  },
+  "images/cards/Achilles/under_achilles_helm.webp": {
+    "tune": {
+      "labelDy": 3,
+      "bodyDy": 1.5
+    },
+    "body": "Одразу: якщо Патрокл не загинув, Ахіллес може помінятися з ним місцями. Якщо він це зробив, захисником тепер є Патрокл.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8899, 0.9115, 0.0389, 0.0456]
+      },
+      {
+        "m": "fill",
+        "r": [0.9135, 0.7147, 0.0311, 0.1873]
+      },
+      {
+        "m": "fill",
+        "r": [0.0511, 0.6629, 0.0401, 0.2914]
+      }
+    ]
+  },
+  "images/cards/Achilles/achilles_heel.webp": {
+    "tune": {
+      "labelDy": 3,
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8911, 0.7831, 0.0523, 0.1659]
+      },
+      {
+        "m": "fill",
+        "r": [0.0527, 0.6595, 0.033, 0.2886]
+      }
+    ]
+  },
+  "images/cards/Achilles/battle_hardened.webp": {
+    "tune": {
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9061, 0.7696, 0.0389, 0.1326]
+      },
+      {
+        "m": "fill",
+        "r": [0.0503, 0.6595, 0.0421, 0.2917]
+      }
+    ]
+  },
+  "images/cards/Achilles/feint.webp": {
+    "tune": {
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9051, 0.7728, 0.0398, 0.1767]
+      },
+      {
+        "m": "fill",
+        "r": [0.0538, 0.6596, 0.0369, 0.2844]
+      }
+    ]
+  },
+  "images/cards/Achilles/blessed_by_hermes.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 1.5,
+      "titleSize": 0.98
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9046, 0.7711, 0.04, 0.1789]
+      },
+      {
+        "m": "fill",
+        "r": [0.0523, 0.6592, 0.0376, 0.285]
+      }
+    ],
+    "body": "Після бою: перемістіть кожного вашого бійця до 3 комірок. Вони можуть проходити крізь ворожих бійців."
+  },
+  "images/cards/Achilles/wily_fighting.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9086, 0.7689, 0.0337, 0.1787]
+      },
+      {
+        "m": "fill",
+        "r": [0.0513, 0.6585, 0.0397, 0.2904]
+      }
+    ]
+  },
+  "images/cards/Achilles/skirmish.webp": {
+    "tune": {
+      "labelDy": 4.5,
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9041, 0.7743, 0.0377, 0.1684]
+      },
+      {
+        "m": "fill",
+        "r": [0.0527, 0.655, 0.0428, 0.2951]
+      }
+    ],
+    "body": "Після бою: якщо ви виграли бій, оберіть одного з бійців цього бою й перемістіть його до 2 комірок."
+  },
+  "images/cards/Achilles/test_for_weakness.webp": {
+    "tune": {
+      "bodyDy": 1.5
+    }
+  },
+  "images/cards/Achilles/the_day_of_your_doom.webp": {
+    "tune": {
+      "labelDy": 3,
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8976, 0.7736, 0.0433, 0.1747]
+      },
+      {
+        "m": "fill",
+        "r": [0.0512, 0.6584, 0.0386, 0.2896]
+      }
+    ],
+    "body": "Під час бою: можете завдати 2 шкоди Патрокл. Якщо ви це зробили, значення цієї атаки натомість 5."
+  },
+  "images/cards/Achilles/battle_frenzy.webp": {
+    "tune": {
+      "labelDy": 3,
+      "bodyDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9034, 0.7763, 0.0388, 0.1736]
+      },
+      {
+        "m": "fill",
+        "r": [0.0533, 0.6572, 0.0403, 0.2901]
+      }
+    ],
+    "body": "Після бою: завдайте 2 шкоди обом бійцям в цьому бою."
+  },
+  "images/cards/Achilles/brothers_in_arms.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 1.5,
+      "titleDy": 1
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.8991, 0.7623, 0.0443, 0.1858]
+      },
+      {
+        "m": "fill",
+        "r": [0.049, 0.6567, 0.0468, 0.2905]
+      }
+    ],
+    "body": "Після бою: якщо Патрокл не загинув, отримайте 1 дію."
+  },
+  "images/cards/Alice/looking_glass.webp": {
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7674, 0.645, 0.0403, 0.0186]
+      },
+      {
+        "m": "fill",
+        "r": [0.9241, 0.6721, 0.0237, 0.0622]
+      },
+      {
+        "m": "fill",
+        "r": [0.9127, 0.811, 0.0344, 0.1315]
+      },
+      {
+        "m": "fill",
+        "r": [0.0502, 0.6457, 0.0375, 0.2976]
+      },
+      {
+        "m": "fill",
+        "r": [0.0739, 0.942, 0.0403, 0.0175]
+      }
+    ],
+    "tune": {
+      "bodyDy": 5,
+      "bodyLine": 0.82,
+      "labelDy": 5
+    },
+    "body": "Після бою: оберіть 2 різні ефекти:\n- візьміть 2 карти\n- Аліса відновлює 3 здоров'я\n- поставте Аліса на будь-яку іншу комірку"
+  },
+  "images/cards/Alice/drink_me.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5,
+      "titleDy": 1.5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9063, 0.7976, 0.0391, 0.1472]
+      },
+      {
+        "m": "fill",
+        "r": [0.9182, 0.6683, 0.0312, 0.0686]
+      },
+      {
+        "m": "fill",
+        "r": [0.7631, 0.6457, 0.0439, 0.0138]
+      },
+      {
+        "m": "fill",
+        "r": [0.0522, 0.6458, 0.036, 0.3016]
+      },
+      {
+        "m": "fill",
+        "r": [0.0662, 0.9493, 0.047, 0.0132]
+      }
+    ]
+  },
+  "images/cards/Alice/eat_me.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "body": "Перемістіть Алісу до 3 комірок. Змініть розмір.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9205, 0.665, 0.0272, 0.2802]
+      },
+      {
+        "m": "fill",
+        "r": [0.7662, 0.6447, 0.039, 0.0168]
+      },
+      {
+        "m": "fill",
+        "r": [0.0512, 0.6443, 0.0318, 0.3102]
+      },
+      {
+        "m": "fill",
+        "r": [0.0753, 0.9468, 0.0477, 0.0154]
+      }
+    ]
+  },
+  "images/cards/Alice/manxome_foe.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.9209, 0.6597, 0.0272, 0.2885]
+      },
+      {
+        "m": "fill",
+        "r": [0.7678, 0.6448, 0.0384, 0.018]
+      },
+      {
+        "m": "fill",
+        "r": [0.0509, 0.6466, 0.0335, 0.2971]
+      },
+      {
+        "m": "fill",
+        "r": [0.0773, 0.9492, 0.047, 0.0135]
+      }
+    ]
+  },
+  "images/cards/Alice/feint.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7623, 0.6428, 0.0411, 0.0231]
+      },
+      {
+        "m": "fill",
+        "r": [0.9241, 0.6619, 0.0256, 0.2812]
+      },
+      {
+        "m": "fill",
+        "r": [0.0535, 0.6448, 0.0358, 0.3064]
+      },
+      {
+        "m": "fill",
+        "r": [0.0767, 0.9509, 0.0389, 0.0121]
+      }
+    ]
+  },
+  "images/cards/Alice/im_late_im_late.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7648, 0.6436, 0.0403, 0.022]
+      },
+      {
+        "m": "fill",
+        "r": [0.9201, 0.6612, 0.0267, 0.2886]
+      },
+      {
+        "m": "fill",
+        "r": [0.0512, 0.6429, 0.0376, 0.3021]
+      },
+      {
+        "m": "fill",
+        "r": [0.0768, 0.9472, 0.0528, 0.0175]
+      }
+    ],
+    "body": "Після бою: перемістіть Аліса до 5 комірок. Змініть розмір."
+  },
+  "images/cards/Alice/regroup.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7624, 0.6444, 0.0466, 0.0172]
+      },
+      {
+        "m": "fill",
+        "r": [0.9208, 0.6622, 0.0284, 0.2798]
+      },
+      {
+        "m": "fill",
+        "r": [0.0699, 0.9505, 0.0487, 0.0141]
+      },
+      {
+        "m": "fill",
+        "r": [0.0512, 0.642, 0.0385, 0.3161]
+      }
+    ]
+  },
+  "images/cards/Alice/snicker_snack.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7679, 0.6432, 0.0412, 0.019]
+      },
+      {
+        "m": "fill",
+        "r": [0.9203, 0.6614, 0.0282, 0.2894]
+      },
+      {
+        "m": "fill",
+        "r": [0.054, 0.6436, 0.0315, 0.3056]
+      },
+      {
+        "m": "fill",
+        "r": [0.08, 0.9457, 0.0488, 0.0162]
+      }
+    ],
+    "body": "Після бою: якщо ви виграли бій, подивіться руку суперника й оберіть 1 карту, яку він має скинути."
+  },
+  "images/cards/Alice/skirmish.webp": {
+    "tune": {
+      "labelDy": 6,
+      "bodyDy": 5
+    },
+    "body": "Після бою: якщо ви виграли бій, оберіть одного з бійців у бою й перемістіть його до 2 комірок.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7653, 0.6451, 0.0433, 0.022]
+      },
+      {
+        "m": "fill",
+        "r": [0.9226, 0.6617, 0.0237, 0.268]
+      },
+      {
+        "m": "fill",
+        "r": [0.0521, 0.6416, 0.0418, 0.3084]
+      },
+      {
+        "m": "fill",
+        "r": [0.0705, 0.9479, 0.0526, 0.0157]
+      }
+    ]
+  },
+  "images/cards/Alice/mad_as_a_hatter.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5,
+      "titleSize": 0.9,
+      "bodySize": 0.94
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7638, 0.6442, 0.0428, 0.0191]
+      },
+      {
+        "m": "fill",
+        "r": [0.9157, 0.6618, 0.0315, 0.2894]
+      },
+      {
+        "m": "fill",
+        "r": [0.0513, 0.6438, 0.0297, 0.3093]
+      },
+      {
+        "m": "fill",
+        "r": [0.0739, 0.9517, 0.04, 0.0121]
+      }
+    ],
+    "body": "Після бою: перемістіть кожного свого бійця до 2 комірок. Змініть розмір."
+  },
+  "images/cards/Alice/momentous_shift.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "body": "Під час бою: якщо ваш боєць почав цей хід на іншій комірці, значення цієї карти дорівнює 5.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7657, 0.643, 0.041, 0.025]
+      },
+      {
+        "m": "fill",
+        "r": [0.9197, 0.6578, 0.0274, 0.2909]
+      },
+      {
+        "m": "fill",
+        "r": [0.0511, 0.6427, 0.0431, 0.309]
+      },
+      {
+        "m": "fill",
+        "r": [0.0773, 0.9478, 0.0446, 0.0145]
+      }
+    ]
+  },
+  "images/cards/Alice/jaws_that_bite.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5,
+      "labelSize": 1.22
+    },
+    "body": "Після бою: завдайте 2 шкоди будь-якому одному бійцю, суміжному з Бармаглотом.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7646, 0.6407, 0.045, 0.0293]
+      },
+      {
+        "m": "fill",
+        "r": [0.9249, 0.6588, 0.0249, 0.2914]
+      },
+      {
+        "m": "fill",
+        "r": [0.051, 0.6397, 0.0411, 0.3146]
+      },
+      {
+        "m": "fill",
+        "r": [0.0711, 0.9481, 0.0531, 0.0143]
+      }
+    ]
+  },
+  "images/cards/Alice/o_frabjous_day.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7656, 0.6415, 0.0415, 0.0216]
+      },
+      {
+        "m": "fill",
+        "r": [0.9194, 0.6598, 0.027, 0.2636]
+      },
+      {
+        "m": "fill",
+        "r": [0.051, 0.6407, 0.0429, 0.3188]
+      }
+    ]
+  },
+  "images/cards/Alice/the_other_side_of_the_mushroom.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5
+    }
+  },
+  "images/cards/Alice/claws_that_catch.webp": {
+    "tune": {
+      "labelDy": 5,
+      "bodyDy": 5,
+      "labelSize": 1.22
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7685, 0.6431, 0.0372, 0.0204]
+      },
+      {
+        "m": "fill",
+        "r": [0.9183, 0.6581, 0.0307, 0.2921]
+      },
+      {
+        "m": "fill",
+        "r": [0.0529, 0.6413, 0.035, 0.3117]
+      },
+      {
+        "m": "fill",
+        "r": [0.0734, 0.9464, 0.0507, 0.0154]
+      }
+    ]
+  },
+  "images/cards/Angel/haunted_by_the_faces.webp": {
+    "label": "Енджел",
+    "footer": "Енджел",
+    "tune": {
+      "labelDy": 3.5,
+      "labelSize": 0.92,
+      "bodyDy": 3,
+      "titleSize": 0.94
+    },
+    "body": "Після бою: якщо ви програли бій, ви можете поставити Енджела на будь-яку комірку в його зоні."
+  },
+  "images/cards/Angel/regroup.webp": {
+    "tune": {
+      "labelSize": 0.66,
+      "bodyDy": 3,
+      "labelDy": 18
+    }
+  },
+  "images/cards/Angel/killer_of_the_dead.webp": {
+    "tune": {
+      "labelDy": 3.5,
+      "bodyDy": 3,
+      "labelSize": 1.04
+    },
+    "body": "Завдайте 2 шкоди одному ворожому бійцю суміжному із Фейт."
+  },
+  "images/cards/Angel/feint.webp": {
+    "tune": {
+      "labelSize": 0.66,
+      "bodyDy": 3,
+      "labelDy": 18
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.0493, 0.2205, 0.0127, 0.1193]
+      }
+    ]
+  },
+  "images/cards/Angel/momentous_shift.webp": {
+    "tune": {
+      "labelSize": 0.66,
+      "labelDy": 18,
+      "bodyDy": 3
+    }
+  },
+  "images/cards/Angel/the_rogue_slayer.webp": {
+    "tune": {
+      "bodyDy": 3,
+      "labelDy": 16.5,
+      "labelSize": 1.04,
+      "titleSize": 0.96
+    },
+    "body": "Після бою: завдайте 1 шкоди кожному ворожому бійцю суміжному із Фейт."
+  },
+  "images/cards/Angel/brooding.webp": {
+    "tune": {
+      "labelSize": 0.92,
+      "bodyDy": 3,
+      "labelDy": 17
+    },
+    "label": "Енджел",
+    "footer": "Енджел"
+  },
+  "images/cards/Angel/wisdom_of_ages.webp": {
+    "tune": {
+      "labelSize": 0.92,
+      "labelDy": 3.5,
+      "bodyDy": 3
+    },
+    "label": "Енджел",
+    "footer": "Енджел"
+  },
+  "images/cards/Angel/cursed_with_a_soul.webp": {
+    "tune": {
+      "labelSize": 0.92,
+      "labelDy": 3.5,
+      "bodyDy": 3
+    },
+    "label": "Енджел",
+    "footer": "Енджел"
+  },
+  "images/cards/Angel/five_by_five.webp": {
+    "tune": {
+      "labelDy": 3.5,
+      "bodyDy": 3,
+      "labelSize": 1.04
+    },
+    "body": "Після бою: перемістіть Фейт до 5 комірок. Вона може рухатися крізь ворожих бійців."
+  },
+  "images/cards/Angel/angelus_scourge_of_europe.webp": {
+    "tune": {
+      "labelSize": 0.92,
+      "labelDy": 3.5,
+      "bodyDy": 3,
+      "titleSize": 1.08,
+      "titleDy": 3
+    },
+    "footer": "Енджел",
+    "label": "Енджел"
+  },
+  "images/cards/Angel/disengage.webp": {
+    "tune": {
+      "labelSize": 0.92,
+      "labelDy": 4.5,
+      "bodyDy": 3
+    }
   }
 }

@@ -169,6 +169,61 @@ def clean_band_at(img, lay, m0, m1):
     return out
 
 
+def panel_top(img, lay):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    lum = lum_of(img)
+    start = int(lay["title"][1])
+    a, c = int(x0 + w * 0.3), int(x0 + w * 0.7)
+    for y in range(start, max(0, int(start - h * 0.09)), -1):
+        if (lum[y, a:c] > 150).mean() > 0.8:
+            return y + 2
+    return start
+
+
+def find_ongoing(img, lay):
+    if not lay.get("rule") or lay.get("split") or lay.get("combo"):
+        return None
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    a, c = int(x0 + w * 0.1), int(x1 - w * 0.1)
+    part = img.astype(np.int16)
+    rows = []
+    for y in range(int(lay["rule"] + h * 0.03), int(y1 - h * 0.06)):
+        row = part[y, a:c]
+        sat = row.max(1) - row.min(1)
+        if ((sat > 60) & (row.mean(1) > 110)).mean() > 0.6:
+            rows.append(y)
+    if not rows:
+        return None
+    group = [rows[0]]
+    for y in rows[1:]:
+        if y == group[-1] + 1:
+            group.append(y)
+        else:
+            break
+    color = np.median(part[group[0]:group[-1] + 1, a:c].reshape(-1, 3), 0)
+    return {"y": round((group[0] + group[-1]) / 2, 1), "t": len(group), "color": [int(v) for v in color]}
+
+
+def erase_ongoing(out, lay):
+    on = lay.get("ongoing")
+    if not on:
+        return out
+    x0, y0, x1, y1 = lay["frame"]
+    w = x1 - x0
+    a, c = int(x0 + w * 0.02), int(x1 - w * 0.02)
+    t0 = int(on["y"] - on["t"] / 2 - 2)
+    t1 = int(on["y"] + on["t"] / 2 + 3)
+    above = out[max(0, t0 - 4):t0, a:c].reshape(-1, 3)
+    below = out[t1:t1 + 4, a:c].reshape(-1, 3)
+    pool = np.concatenate([above, below])
+    lum = pool.mean(1)
+    fill = np.median(pool[lum <= np.percentile(lum, 60)], 0).astype(np.uint8)
+    out[t0:t1, a:c] = fill
+    return out
+
+
 def find_split(img, lay):
     x0, y0, x1, y1 = lay["frame"]
     w, h = x1 - x0, y1 - y0
@@ -193,6 +248,51 @@ def find_split(img, lay):
     if tab.size == 0 or (tab > 150).mean() < 0.12:
         return None
     return [runs[0][0], runs[0][1]]
+
+
+def find_combo(img, lay, split):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    g0, g1 = split
+    part = img.astype(np.int16)
+    t, d = int(g1 + 2), int(min(y1, g1 + h * 0.12))
+    a, c = int(x0), int(x0 + w * 0.45)
+    sub = part[t:d, a:c]
+    red = (sub[..., 0] > 150) & (sub[..., 1] < 110) & (sub[..., 0] - sub[..., 2] > 60)
+    if red.sum() < 20:
+        return None
+    ys, xs = np.where(red)
+    color = np.median(sub[red], 0)
+    return {
+        "split": split,
+        "badge": [a + int(xs.min()), t + int(ys.min()), a + int(xs.max()) + 1, t + int(ys.max()) + 1],
+        "color": [int(v) for v in color],
+    }
+
+
+def clean_combo(img, lay, color, extra):
+    out = img.copy()
+    lum = lum_of(img)
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    g0, g1 = lay["combo"]["split"]
+    bx0, by0, bx1, by1 = lay["combo"]["badge"]
+    rule = lay["rule"]
+    top = min(int(lay["title"][1]), panel_top(img, lay))
+    mid = int(rule - h * 0.055)
+    flat_fill(out, lum, [x0 + w * 0.03, top, lay.get("title_right", x1 - w * 0.2), mid], color, extra)
+    flat_fill(out, lum, [x0 + w * 0.03, mid, x1 - w * 0.03, g0 - 1], color, extra)
+    sub = img[int(g1 + 2):int(by1), int(bx1 + w * 0.05):int(x1 - w * 0.03)].reshape(-1, 3)
+    if len(sub):
+        dark = sub[sub.mean(1) < np.percentile(sub.mean(1), 40) + 1]
+        lower = np.median(dark, 0).astype(np.uint8)
+    else:
+        lower = color
+    flat_fill(out, lum, [bx1 + w * 0.02, g1 + 2, x1 - w * 0.03, by1 + 1], lower, extra)
+    flat_fill(out, lum, [x0 + w * 0.03, by1 + 1, x1 - w * 0.03, y1 - 1], lower, extra, corners=int(w * 0.05))
+    lay["combo"]["lower"] = [int(v) for v in lower]
+    out = clean_band(out, lay)
+    return out
 
 
 def clean_split(img, lay, color, extra):
@@ -236,7 +336,7 @@ def clean_split(img, lay, color, extra):
 
 
 def clean(img, lay):
-    split = lay.get("split")
+    split = lay.get("split") or (lay.get("combo") or {}).get("split")
     bx = lay.get("body") or lay["title"]
     sub = lum_of(img)[int(bx[1]):int(bx[3]), int(bx[0]):int(bx[2])]
     low = sub[sub < np.percentile(sub, 60)]
@@ -264,10 +364,12 @@ def clean(img, lay):
             row = bright[y, int(x0 + w * 0.1):int(x1 - w * 0.25)]
             if row.size and row.mean() > 0.6:
                 extra[y, int(x0):int(x1)] |= bright[y, int(x0):int(x1)]
+    if lay.get("combo"):
+        return clean_combo(img, lay, color, extra), thr
     if lay.get("split"):
         return clean_split(img, lay, color, extra), thr
     tb = lay["title"]
-    top = int(tb[1])
+    top = min(int(tb[1]), panel_top(img, lay))
     split = int((lay["rule"] or tb[3]) - h * 0.055)
     right_upper = lay.get("title_right", x1 - w * 0.2)
     left = x0 + w * 0.03
@@ -300,7 +402,7 @@ def clean_inpaint(img, lay):
     for key in ("body", "footer"):
         if lay.get(key):
             boxes.append((lay[key], thr))
-    boxes.append(([x0 + w * 0.03, lay["title"][1], x1 - w * 0.03, y1 - 2], thr))
+    boxes.append(([x0 + w * 0.03, min(lay["title"][1], panel_top(img, lay)), x1 - w * 0.03, y1 - 2], thr))
     if lay.get("guess") and lay.get("body"):
         boxes.append(([lay["title"][0], lay["title"][1], lay["body"][2], lay["body"][3]], thr))
     tb = lay["title"]
@@ -400,11 +502,22 @@ def main():
         if not lay:
             layout.pop(rel, None)
             continue
+        lay.pop("combo", None)
+        if rel.endswith(("Achilles/test_for_weakness.webp", "BloodyMary/bloody_requiem.webp")):
+            sp = find_split(img, lay)
+            combo = find_combo(img, lay, sp) if sp else None
+            if combo:
+                lay["combo"] = combo
         if "/Loki/trick_" in rel:
             split = find_split(img, lay)
             if split:
                 lay["split"] = split
+        lay.pop("ongoing", None)
+        on = find_ongoing(img, lay)
+        if on:
+            lay["ongoing"] = on
         out, thr = clean(img, lay)
+        out = erase_ongoing(out, lay)
         fx0, fy0, fx1, fy1 = [int(v) for v in lay["frame"]]
         low = img.shape[0] - 1 - fy0
         if fy1 < low - 6:

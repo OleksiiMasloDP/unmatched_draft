@@ -522,7 +522,11 @@ function resetField(field) {
 function setTune(key, number) {
   save(current.value, (entry) => {
     entry.tune = { ...(entry.tune || {}), [key]: number };
-    if (number === DEFAULT_TUNE[key]) delete entry.tune[key];
+    if (
+      number === DEFAULT_TUNE[key] &&
+      committed[keyOf(current.value)]?.tune?.[key] === undefined
+    )
+      delete entry.tune[key];
   });
 }
 
