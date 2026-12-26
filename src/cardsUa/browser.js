@@ -114,7 +114,7 @@ async function produce(card) {
     const canvas = await renderUaCanvas(card);
     if (!canvas) return;
     const blob = await new Promise((resolve) =>
-      canvas.toBlob(resolve, "image/webp", 0.92),
+      canvas.toBlob(resolve, "image/webp", 0.97),
     );
     if (!blob) return;
     if (cache[key]?.startsWith("blob:")) URL.revokeObjectURL(cache[key]);

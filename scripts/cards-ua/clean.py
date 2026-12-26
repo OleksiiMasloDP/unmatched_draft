@@ -51,8 +51,6 @@ def clean(img, lay):
     if lay.get("band"):
         b0, b1 = lay["band"]
         boxes.append(([x0 + w * 0.04, b0, x0 + w * 0.155, b1 + h * 0.012], 120))
-    if lay.get("pill"):
-        boxes.append((lay["pill"], 100))
     mask = np.zeros(lum.shape, np.uint8)
     region = np.zeros(lum.shape, np.uint8)
     for box, t in boxes:
@@ -70,10 +68,44 @@ def clean(img, lay):
         y = y_from + i
         mask[y - 2 * S:y + 2 * S + 1, :] = 0
         region[y - 2 * S:y + 2 * S + 1, :] = 0
+    if lay.get("pill"):
+        p0, p1, p2, p3 = lay["pill"]
+        guard = [int(round(v * S)) for v in (p0 - 3, p1 - 3, p2 + 3, p3 + 4)]
+        mask[guard[1]:guard[3], guard[0]:guard[2]] = 0
+        region[guard[1]:guard[3], guard[0]:guard[2]] = 0
     k = max(3, int(S * 2.6)) | 1
     mask = cv2.dilate(mask, np.ones((k, k), np.uint8)) & region
     out = cv2.inpaint(big, mask, max(3, S * 2), cv2.INPAINT_TELEA)
-    return cv2.resize(out, (w0, h0), interpolation=cv2.INTER_AREA), thr
+    small = cv2.resize(out, (w0, h0), interpolation=cv2.INTER_AREA)
+    alpha = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+    alpha = np.clip(alpha * 1.6, 0, 1)[..., None]
+    result = (img.astype(np.float32) * (1 - alpha) + small.astype(np.float32) * alpha).round().astype(np.uint8)
+    if lay.get("pill"):
+        result = clean_pill(result, lay["pill"])
+    return result, thr
+
+
+def clean_pill(img, box):
+    x0, y0, x1, y1 = [int(round(v)) for v in box]
+    h = y1 - y0
+    lum = lum_of(img)
+    ia, ib = y0 + 3, y1 - 3
+    ja, jb = x0 - 3, x1 - 1
+    if ib <= ia or jb <= ja:
+        return img
+    inner = img[ia:ib, ja:jb]
+    il = lum[ia:ib, ja:jb]
+    dark = inner[il < 90]
+    if len(dark) < 10:
+        return img
+    fill = np.median(dark, 0)
+    text = (il > 90).astype(np.uint8)
+    text = cv2.dilate(text, np.ones((3, 3), np.uint8))
+    out = img.copy()
+    region = out[ia:ib, ja:jb]
+    region[text > 0] = fill
+    out[ia:ib, ja:jb] = cv2.GaussianBlur(region, (3, 3), 0) * (text[..., None] > 0) + region * (text[..., None] == 0)
+    return out
 
 
 def main():
@@ -97,7 +129,7 @@ def main():
         out, thr = clean(img, lay)
         target = os.path.join(OUT, os.path.relpath(rel, "images/cards"))
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        Image.fromarray(out).save(target, quality=90)
+        Image.fromarray(out).save(target, quality=96, method=6)
         src = lay["body"] or lay["title"]
         lay["color"] = text_color(img, src, thr)
         lay["size"] = [img.shape[1], img.shape[0]]

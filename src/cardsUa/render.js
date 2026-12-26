@@ -343,7 +343,6 @@ export function renderUaCard({
   const ctx = big.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(background, 0, 0, W * scale, H * scale);
   drawCardText(ctx, scale, layout, texts, tune);
   let src = big;
   let cw = W * scale;
@@ -358,13 +357,11 @@ export function renderUaCard({
     cw = half.width;
     ch = half.height;
   }
-  if (cw !== W) {
-    const out = createCanvas(W, H);
-    const octx = out.getContext("2d");
-    octx.imageSmoothingEnabled = true;
-    octx.imageSmoothingQuality = "high";
-    octx.drawImage(src, 0, 0, W, H);
-    src = out;
-  }
-  return src;
+  const out = createCanvas(W, H);
+  const octx = out.getContext("2d");
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = "high";
+  octx.drawImage(background, 0, 0, W, H);
+  octx.drawImage(src, 0, 0, W, H);
+  return out;
 }
