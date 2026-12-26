@@ -260,12 +260,13 @@ def restore_bar(out, img, lay):
     t = bar["top"]
     out[t:y1 + 1, x0:x1 + 1] = img[t:y1 + 1, x0:x1 + 1]
     color = np.array(bar["color"], np.int16)
-    zone = img[t + 2:y1 - 1, x0 + 3:x1 - 2].astype(np.int16)
-    lum = zone.mean(2)
-    text = np.abs(lum - color.mean()) > 30
-    text = cv2.dilate(text.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-    view = out[t + 2:y1 - 1, x0 + 3:x1 - 2]
-    view[text] = color.astype(np.uint8)
+    zone = img[t + 1:y1, x0 + 1:x1].astype(np.int16)
+    cream = ((zone.min(2) > 195) & ((zone.max(2) - zone.min(2)) < 45)).astype(np.uint8)
+    n, lab = cv2.connectedComponents(cream, connectivity=4)
+    edge = set(np.unique(np.concatenate([lab[:, 0], lab[:, -1], lab[-1, :]]))) - {0}
+    outside = np.isin(lab, list(edge)) if edge else np.zeros(cream.shape, bool)
+    view = out[t + 1:y1, x0 + 1:x1]
+    view[~outside] = color.astype(np.uint8)
     return out
 
 
