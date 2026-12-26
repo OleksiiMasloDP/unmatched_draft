@@ -18,7 +18,11 @@
       <li
         v-for="(hero, i) in shown"
         :key="hero.id"
-        :class="{ on: hero.id === modelValue, hot: i === active }"
+        :class="{
+          on: hero.id === modelValue,
+          hot: i === active,
+          done: done && done(hero),
+        }"
         @mousedown.prevent="choose(hero)"
         @mouseenter="active = i"
       >
@@ -37,6 +41,7 @@ const props = defineProps({
   modelValue: { type: String, default: "" },
   heroes: { type: Array, required: true },
   note: { type: Function, default: null },
+  done: { type: Function, default: null },
   placeholder: { type: String, default: "" },
 });
 const emit = defineEmits(["update:modelValue"]);
@@ -56,10 +61,15 @@ const fold = (s) =>
 const currentLabel = computed(
   () => props.heroes.find((h) => h.id === props.modelValue)?.name || "",
 );
+const sorted = computed(() =>
+  [...props.heroes].sort((a, b) =>
+    String(a.name).localeCompare(String(b.name)),
+  ),
+);
 const shown = computed(() => {
   const q = fold(query.value).trim();
-  if (!q) return props.heroes;
-  return props.heroes.filter(
+  if (!q) return sorted.value;
+  return sorted.value.filter(
     (h) => fold(h.name).includes(q) || fold(h.id).includes(q),
   );
 });
@@ -146,6 +156,12 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
 }
 .hp-list li.hot {
   background: rgba(255, 255, 255, 0.08);
+}
+.hp-list li.done {
+  color: #4ade80;
+}
+.hp-list li.done small {
+  color: rgba(74, 222, 128, 0.75);
 }
 .hp-list li.on {
   color: #fbbf24;

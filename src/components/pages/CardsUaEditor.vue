@@ -23,6 +23,11 @@
           v-model="heroId"
           :heroes="heroes"
           :note="(hero) => `${editedCount(hero.id)}/${cardsOf(hero.id).length}`"
+          :done="
+            (hero) =>
+              cardsOf(hero.id).length > 0 &&
+              editedCount(hero.id) >= cardsOf(hero.id).length
+          "
           :placeholder="L.searchHero"
         />
         <button
@@ -281,7 +286,7 @@ const TEXT = {
     tabAlt: "Alternative art",
     export: "Export / import",
     exportHint:
-      "Your changes are saved in this browser. Copy them and send to Claude to put them into the game for everyone.",
+      "Your changes are saved in this browser. Copy them and send to Claude to put them into the game for everyone. After copying, only newer changes show up here.",
     importHint: "Paste exported changes here to load them:",
     copy: "Copy",
     copied: "Copied",
@@ -338,7 +343,7 @@ const TEXT = {
     tabAlt: "Альтернативні арти",
     export: "Експорт / імпорт",
     exportHint:
-      "Зміни зберігаються в цьому браузері. Скопіюйте їх і надішліть Claude, щоб вони потрапили в гру для всіх.",
+      "Зміни зберігаються в цьому браузері. Скопіюйте їх і надішліть Claude, щоб вони потрапили в гру для всіх. Після копіювання тут лишаються тільки новіші зміни.",
     importHint: "Вставте сюди експортовані зміни, щоб завантажити їх:",
     copy: "Скопіювати",
     copied: "Скопійовано",
@@ -703,10 +708,24 @@ function dragEnd() {
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const SENT = "uaCardEditsSent";
+const readSent = () => {
+  try {
+    return JSON.parse(localStorage.getItem(SENT) || "{}") || {};
+  } catch {
+    return {};
+  }
+};
+const sent = ref(readSent());
+const baseOf = (key) => {
+  const a = committed[key] || {};
+  const b = sent.value[key] || {};
+  return { ...a, ...b, tune: { ...(a.tune || {}), ...(b.tune || {}) } };
+};
 const exportData = computed(() => {
   const out = {};
   for (const [key, entry] of Object.entries(local.value)) {
-    const base = committed[key] || {};
+    const base = baseOf(key);
     const next = {};
     for (const [field, value] of Object.entries(entry)) {
       if (field === "tune") {
@@ -727,6 +746,21 @@ const exportText = computed(() => JSON.stringify(exportData.value, null, 1));
 async function copyExport() {
   try {
     await navigator.clipboard.writeText(exportText.value);
+    const next = { ...sent.value };
+    for (const [key, entry] of Object.entries(exportData.value)) {
+      const was = next[key] || {};
+      next[key] = {
+        ...was,
+        ...entry,
+        tune: { ...(was.tune || {}), ...(entry.tune || {}) },
+      };
+    }
+    sent.value = next;
+    try {
+      localStorage.setItem(SENT, JSON.stringify(next));
+    } catch {
+      sent.value = next;
+    }
     copied.value = true;
     setTimeout(() => (copied.value = false), 1500);
   } catch {
