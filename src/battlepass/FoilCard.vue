@@ -43,13 +43,11 @@ const untilt = (event) => {
   --ry: 0deg;
   --edge: rgba(255, 255, 255, 0.2);
   position: relative;
-  border-radius: 12px;
+  border-radius: 6.5% / 4.7%;
   overflow: hidden;
   transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform 0.25s;
-  box-shadow:
-    0 0 0 2px var(--edge),
-    0 14px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
   touch-action: none;
 }
 .fc-img {

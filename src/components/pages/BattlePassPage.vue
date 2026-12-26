@@ -945,7 +945,7 @@ const L = computed(() =>
 .bp-wall-col img {
   display: block;
   width: 100%;
-  border-radius: 12px;
+  border-radius: 6.5% / 4.7%;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 .bp-wall-shade {
@@ -1507,15 +1507,14 @@ const L = computed(() =>
 }
 .bp-tile-card {
   width: 98px;
-  border-radius: 9px;
+  border-radius: 6.5% / 4.7%;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
   transform: rotate(-4deg);
 }
 .bp-tile-card.holo {
-  box-shadow:
-    0 0 0 2px rgba(216, 180, 254, 0.6),
-    0 0 18px rgba(192, 132, 252, 0.4),
-    0 10px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.55))
+    drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
 }
 .bp-plate {
   max-width: 130px;
@@ -1650,7 +1649,7 @@ const L = computed(() =>
 .bp-choose-card img {
   display: block;
   width: 100%;
-  border-radius: 5px;
+  border-radius: 6.5% / 4.7%;
 }
 .bp-cell {
   display: grid;
@@ -1767,7 +1766,7 @@ const L = computed(() =>
 }
 .bp-card {
   width: 200px;
-  border-radius: 12px;
+  border-radius: 6.5% / 4.7%;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
 }
 .bp-card.dim {

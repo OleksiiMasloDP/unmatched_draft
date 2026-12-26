@@ -2,7 +2,23 @@
   <div class="cue">
     <header class="cue-head">
       <h1>{{ L.title }}</h1>
-      <div class="cue-tools">
+      <div class="cue-tabs">
+        <button
+          type="button"
+          :class="{ on: tab === 'texts' }"
+          @click="tab = 'texts'"
+        >
+          {{ L.tabTexts }}
+        </button>
+        <button
+          type="button"
+          :class="{ on: tab === 'alt' }"
+          @click="tab = 'alt'"
+        >
+          {{ L.tabAlt }}
+        </button>
+      </div>
+      <div v-if="tab === 'texts'" class="cue-tools">
         <select v-model="heroId" class="form-select form-select-sm">
           <option v-for="hero in heroes" :key="hero.id" :value="hero.id">
             {{ hero.name }} · {{ editedCount(hero.id) }}/{{
@@ -19,7 +35,9 @@
       </div>
     </header>
 
-    <section v-if="showExport" class="cue-export">
+    <AltArtEditor v-if="tab === 'alt'" :heroes="heroes" :cards-of="cardsOf" />
+
+    <section v-if="tab === 'texts' && showExport" class="cue-export">
       <p>{{ L.exportHint }}</p>
       <textarea class="form-control" rows="8" readonly :value="exportText" />
       <div class="cue-row">
@@ -37,7 +55,7 @@
       </div>
     </section>
 
-    <div class="cue-strip">
+    <div v-if="tab === 'texts'" class="cue-strip">
       <button
         v-for="card in cardsOf(heroId)"
         :key="card.image"
@@ -53,7 +71,7 @@
       </button>
     </div>
 
-    <section v-if="current" class="cue-main">
+    <section v-if="tab === 'texts' && current" class="cue-main">
       <div class="cue-view">
         <div class="cue-pair">
           <figure>
@@ -162,6 +180,8 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import AltArtEditor from "../../cardsUa/AltArtEditor.vue";
 import { everyHero, buildAllCards } from "../../packDraftData";
 import { useDraftState } from "../../composables/useDraftState";
 import { DEFAULT_TUNE } from "../../cardsUa/render.js";
@@ -178,10 +198,14 @@ import {
 } from "../../cardsUa/browser.js";
 
 const { lang } = useDraftState();
+const route = useRoute();
+const tab = ref(route.query.tab === "alt" ? "alt" : "texts");
 
 const TEXT = {
   en: {
     title: "Ukrainian cards",
+    tabTexts: "Ukrainian texts",
+    tabAlt: "Alternative art",
     export: "Export / import",
     exportHint:
       "Your changes are saved in this browser. Copy them and send to Claude to put them into the game for everyone.",
@@ -223,6 +247,8 @@ const TEXT = {
   },
   ua: {
     title: "Українські карти",
+    tabTexts: "Українські тексти",
+    tabAlt: "Альтернативні арти",
     export: "Експорт / імпорт",
     exportHint:
       "Зміни зберігаються в цьому браузері. Скопіюйте їх і надішліть Claude, щоб вони потрапили в гру для всіх.",
@@ -519,6 +545,25 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
 .cue-head h1 {
   font-size: 28px;
   margin: 0;
+}
+.cue-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgb(255 255 255 / 0.06);
+  border-radius: 10px;
+}
+.cue-tabs button {
+  padding: 7px 14px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+.cue-tabs button.on {
+  color: #1c1917;
+  background: #f0c050;
 }
 .cue-tools {
   display: flex;
