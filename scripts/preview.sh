@@ -38,7 +38,7 @@ done
 rm -rf preview/*
 cp -r /tmp/pv/* preview/
 mkdir -p preview/assets/.builds
-ls "${keep}"/builds/ | grep -v '^0-legacy$' | sort | tail -n 9 | while read -r list; do
+find "${keep}/builds" -type f ! -name 0-legacy -printf '%f\n' | sort | tail -n 9 | while read -r list; do
   cp "${keep}/builds/${list}" preview/assets/.builds/
 done
 ls /tmp/pv/assets > "preview/assets/.builds/$(date +%s)"
