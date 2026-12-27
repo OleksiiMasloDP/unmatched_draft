@@ -30,7 +30,9 @@ mkdir -p "${keep}/builds"
 for list in "${keep}"/builds/*; do
   [ -f "${list}" ] || continue
   while read -r name; do
-    [ -f "preview/assets/${name}" ] && cp -n "preview/assets/${name}" "${keep}/"
+    if [ -f "preview/assets/${name}" ] && [ ! -e "${keep}/${name}" ]; then
+      cp "preview/assets/${name}" "${keep}/"
+    fi
   done < "${list}"
 done
 rm -rf preview/*
@@ -43,7 +45,9 @@ ls /tmp/pv/assets > "preview/assets/.builds/$(date +%s)"
 ls /tmp/pv/assets > preview/assets/.manifest
 cat preview/assets/.builds/* | sort -u > "${keep}/wanted"
 while read -r name; do
-  [ -f "${keep}/${name}" ] && cp -n "${keep}/${name}" preview/assets/
+  if [ -f "${keep}/${name}" ] && [ ! -e "preview/assets/${name}" ]; then
+    cp "${keep}/${name}" preview/assets/
+  fi
 done < "${keep}/wanted"
 rm -rf "${keep}"
 for route in rate-kl40 map-rate-vwwa insights-7q4m moderation-r8k3 battlepass-k3m9 ach-icons-p5d2 bp-pick-r7t2 leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g cards-ua-x7k2 game ranked play login pack-draft roguelike; do
