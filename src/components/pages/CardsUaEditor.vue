@@ -37,6 +37,7 @@
                 editedCount(hero.id) >= cardsOf(hero.id).length)
           "
           :placeholder="L.searchHero"
+          :done-label="L.doneGroup"
         />
         <label v-if="tab === 'texts'" class="form-check cue-done">
           <input
@@ -474,6 +475,7 @@ const TEXT = {
       "Draw a rectangle, or with Points click around the area and close it (click the first point, double-click or Enter). The eraser fills it with the darker background colour, restore brings back the original pixels",
     searchHero: "Search hero…",
     heroDone: "Hero is done",
+    doneGroup: "Done",
     toDeck: "Apply this value to every card of the deck",
     allToDeck: "All settings of this card → whole deck",
     toDeckHint: "⇉ next to a slider applies only that value to the deck",
@@ -543,6 +545,7 @@ const TEXT = {
       "Виділіть прямокутник або в режимі «Точки» клацайте навколо області й замкніть її (клік по першій точці, подвійний клік або Enter). Гумка заливає темнішим кольором фону, «повернути» відновлює оригінальні пікселі",
     searchHero: "Пошук героя…",
     heroDone: "Герой готовий",
+    doneGroup: "Готові",
     toDeck: "Застосувати це значення до всіх карт колоди",
     allToDeck: "Усі налаштування цієї карти → на всю колоду",
     toDeckHint: "⇉ біля повзунка застосовує лише це значення до колоди",

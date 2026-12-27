@@ -15,20 +15,23 @@
       currentLabel
     }}</span>
     <ul v-if="open" class="hp-list">
-      <li
-        v-for="(hero, i) in shown"
-        :key="hero.id"
-        :class="{
-          on: hero.id === modelValue,
-          hot: i === active,
-          done: done && done(hero),
-        }"
-        @mousedown.prevent="choose(hero)"
-        @mouseenter="active = i"
-      >
-        <span>{{ hero.name }}</span>
-        <small v-if="note">{{ note(hero) }}</small>
-      </li>
+      <template v-for="(hero, i) in shown" :key="hero.id">
+        <li v-if="doneLabel && i === firstDone" class="hp-group">
+          {{ doneLabel }}
+        </li>
+        <li
+          :class="{
+            on: hero.id === modelValue,
+            hot: i === active,
+            done: done && done(hero),
+          }"
+          @mousedown.prevent="choose(hero)"
+          @mouseenter="active = i"
+        >
+          <span>{{ hero.name }}</span>
+          <small v-if="note">{{ note(hero) }}</small>
+        </li>
+      </template>
       <li v-if="!shown.length" class="hp-empty">—</li>
     </ul>
   </div>
@@ -42,6 +45,7 @@ const props = defineProps({
   heroes: { type: Array, required: true },
   note: { type: Function, default: null },
   done: { type: Function, default: null },
+  doneLabel: { type: String, default: "" },
   placeholder: { type: String, default: "" },
 });
 const emit = defineEmits(["update:modelValue"]);
@@ -61,9 +65,12 @@ const fold = (s) =>
 const currentLabel = computed(
   () => props.heroes.find((h) => h.id === props.modelValue)?.name || "",
 );
+const isDone = (hero) => Boolean(props.done && props.done(hero));
 const sorted = computed(() =>
-  [...props.heroes].sort((a, b) =>
-    String(a.name).localeCompare(String(b.name)),
+  [...props.heroes].sort(
+    (a, b) =>
+      Number(isDone(a)) - Number(isDone(b)) ||
+      String(a.name).localeCompare(String(b.name)),
   ),
 );
 const shown = computed(() => {
@@ -73,6 +80,8 @@ const shown = computed(() => {
     (h) => fold(h.name).includes(q) || fold(h.id).includes(q),
   );
 });
+
+const firstDone = computed(() => shown.value.findIndex(isDone));
 
 watch(query, () => {
   active.value = 0;
@@ -156,6 +165,20 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
 }
 .hp-list li.hot {
   background: rgba(255, 255, 255, 0.08);
+}
+.hp-list li.hp-group {
+  margin-top: 4px;
+  padding: 8px 10px 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(74, 222, 128, 0.8);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: default;
+}
+.hp-list li.hp-group:hover {
+  background: none;
 }
 .hp-list li.done {
   color: #4ade80;
