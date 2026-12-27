@@ -84,6 +84,12 @@ def panel_edge(lum, frame):
         below = lum[y + 4:y + int(h * 0.03), a:b]
         if np.mean(row > 110) > 0.9 and np.median(below) < 80:
             return y + 1
+    a2, b2 = x0 + int(w * 0.05), x1 - int(w * 0.05)
+    for y in range(y0 + int(h * 0.5), y0 + int(h * 0.85)):
+        row = np.maximum(lum[y, a2:b2], lum[y + 1, a2:b2])
+        below = lum[y + 4:y + int(h * 0.03), a:b]
+        if np.mean(row > 110) > 0.6 and np.median(below) < 60:
+            return y + 1
     return None
 
 

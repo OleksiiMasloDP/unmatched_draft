@@ -29523,6 +29523,50 @@
 ],
 "title_right": 191.8
 },
+"images/cards/Raptors/eviscerate.webp": {
+"band": [
+76,
+123
+],
+"body": [
+24.4,
+252,
+230.2,
+320.4
+],
+"color": [
+251,
+253,
+252
+],
+"footer": [
+135.8,
+318.8,
+232.5,
+331.1
+],
+"frame": [
+12,
+10,
+237,
+335
+],
+"guess": true,
+"panel": 223,
+"ptop": 219,
+"rule": 249,
+"size": [
+249,
+348
+],
+"title": [
+24.4,
+223,
+230.2,
+247
+],
+"title_right": 192.0
+},
 "images/cards/Raptors/feint.webp": {
 "band": [
 75,

@@ -590,6 +590,10 @@ def clean_pill(img, box):
     return out
 
 
+KEEP_ORIGINAL = {"images/cards/Angel/angelus_scourge_of_europe.webp"}
+KEEP_PILL = {"images/cards/Harry Houdini/and_the_beautiful_bess.webp"}
+
+
 def main():
     cards = json.load(open(sys.argv[1]))
     only = set(sys.argv[2:])
@@ -604,6 +608,11 @@ def main():
         if card["heroId"] == "deadpool":
             continue
         img = np.array(Image.open(os.path.join(PUB, rel)).convert("RGB"))
+        if rel in KEEP_ORIGINAL:
+            if rel in layout:
+                target = os.path.join(OUT, os.path.relpath(rel, "images/cards"))
+                Image.fromarray(img).save(target, quality=96, method=6)
+            continue
         lay = detect(img, card["heroId"] in ("harry-houdini", "the-genie"))
         if not lay:
             layout.pop(rel, None)
@@ -645,6 +654,9 @@ def main():
         if on and not (bar and on["y"] >= bar["top"] - 3):
             lay["ongoing"] = on
         out, thr = clean(img, lay)
+        if rel in KEEP_PILL and lay.get("pill"):
+            p0, p1, p2, p3 = [int(round(v)) for v in lay["pill"]]
+            out[p1 - 4:p3 + 4, p0 - 8:p2 + 8] = img[p1 - 4:p3 + 4, p0 - 8:p2 + 8]
         out = erase_ongoing(out, lay)
         out = restore_bar(out, img, lay)
         fx0, fy0, fx1, fy1 = [int(v) for v in lay["frame"]]
