@@ -50,12 +50,40 @@ create policy "bp_look_read_all" on public.bp_look for select using (true);
 drop policy if exists "bp_rewards_read_all" on public.bp_rewards;
 create policy "bp_rewards_read_all" on public.bp_rewards for select using (true);
 
+create or replace function public.bp_season_no(t timestamptz default now())
+returns integer
+language sql
+stable
+as $$
+  select case when (t at time zone 'Europe/Kiev')::date < date '2026-12-28' then 0
+    else ((t at time zone 'Europe/Kiev')::date - date '2026-12-28') / 28 + 1 end;
+$$;
+
 create or replace function public.bp_season()
 returns text
 language sql
-immutable
+stable
 as $$
-  select 'S1'::text;
+  select 'S' || public.bp_season_no();
+$$;
+
+create or replace function public.bp_season_end()
+returns timestamptz
+language sql
+stable
+as $$
+  select ((date '2026-12-28' + 28 * public.bp_season_no()) :: timestamp) at time zone 'Europe/Kiev';
+$$;
+
+create or replace function public.bp_reward_season(p_season text)
+returns text
+language sql
+stable
+as $$
+  select coalesce(
+    (select season from public.bp_rewards where season = p_season limit 1),
+    (select max(season) from public.bp_rewards)
+  );
 $$;
 
 create or replace function public.bp_xp_per_level()
@@ -129,10 +157,10 @@ declare
   heroes integer := 3 + (seed / 7) % 2;
 begin
   return jsonb_build_array(
-    jsonb_build_object('id', 'games', 'goal', games, 'xp', 1500),
-    jsonb_build_object('id', 'wins', 'goal', wins, 'xp', 1500),
-    jsonb_build_object('id', 'heroes', 'goal', heroes, 'xp', 1000),
-    jsonb_build_object('id', 'map', 'goal', 1, 'xp', 1000, 'map', maps[1 + (seed / 11) % array_length(maps, 1)])
+    jsonb_build_object('id', 'games', 'goal', games, 'xp', 2000),
+    jsonb_build_object('id', 'wins', 'goal', wins, 'xp', 2000),
+    jsonb_build_object('id', 'heroes', 'goal', heroes, 'xp', 1750),
+    jsonb_build_object('id', 'map', 'goal', 1, 'xp', 1500, 'map', maps[1 + (seed / 11) % array_length(maps, 1)])
   );
 end;
 $$;
@@ -174,6 +202,10 @@ stable
 as $$
   select jsonb_build_object(
     'season', s.season,
+    'seasonNo', public.bp_season_no(),
+    'seasonEnd', public.bp_season_end(),
+    'weekNo', case when public.bp_season_no() = 0 then 0
+      else ((now() at time zone 'Europe/Kiev')::date - date '2026-12-28') % 28 / 7 + 1 end,
     'xp', s.xp,
     'level', public.bp_level(s.xp),
     'perLevel', public.bp_xp_per_level(),
@@ -216,7 +248,7 @@ declare
 begin
   select * into s from public.bp_state where user_id = uid;
   for slot, tier_n in select key, (value ->> 'tier')::integer from jsonb_each(s.equipped) loop
-    select * into r from public.bp_rewards where season = s.season and tier = tier_n;
+    select * into r from public.bp_rewards where season = public.bp_reward_season(s.season) and tier = tier_n;
     if r.tier is null or not (tier_n = any (s.claimed)) then
       continue;
     end if;
@@ -248,7 +280,7 @@ begin
   end if;
   s := public.bp_roll(me);
   if p_tier between 1 and public.bp_level(s.xp) and not (p_tier = any (s.claimed))
-    and exists (select 1 from public.bp_rewards where season = s.season and tier = p_tier) then
+    and exists (select 1 from public.bp_rewards where season = public.bp_reward_season(s.season) and tier = p_tier) then
     s.claimed := s.claimed || p_tier;
     update public.bp_state set claimed = s.claimed, updated_at = now() where user_id = me;
   end if;
@@ -273,7 +305,7 @@ begin
     raise exception 'no-user';
   end if;
   s := public.bp_roll(me);
-  select * into r from public.bp_rewards where season = s.season and tier = p_tier;
+  select * into r from public.bp_rewards where season = public.bp_reward_season(s.season) and tier = p_tier;
   if r.tier is null or not (p_tier = any (s.claimed)) then
     return public.bp_view(s);
   end if;

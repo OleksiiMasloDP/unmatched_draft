@@ -21,7 +21,7 @@
           >
             {{ L.signIn }}
           </button>
-          <p class="bp-kicker">{{ L.season }}</p>
+          <p class="bp-kicker">{{ seasonLabel }}</p>
           <h1 class="bp-title">{{ L.title }}</h1>
           <p class="bp-sub">{{ L.subtitle }}</p>
           <div class="bp-progress">
@@ -395,9 +395,21 @@ watch(level, (now, before) => {
   }
 });
 
-const seasonEnd = new Date("2026-12-31T23:59:00+02:00").getTime();
+const seasonEnd = computed(() =>
+  bp.state?.seasonEnd ? Date.parse(bp.state.seasonEnd) : 0,
+);
+const seasonLabel = computed(() => {
+  const no = bp.state?.seasonNo;
+  const week = bp.state?.weekNo || 0;
+  const ua = lang.value === "ua";
+  if (!no) return ua ? "Передсезон" : "Pre-season";
+  return ua
+    ? `Сезон ${no} · тиждень ${week} з 4`
+    : `Season ${no} · week ${week} of 4`;
+});
 const countdown = computed(() => {
-  const left = Math.max(0, seasonEnd - Date.now());
+  if (!seasonEnd.value) return "";
+  const left = Math.max(0, seasonEnd.value - Date.now());
   const days = Math.floor(left / 86400000);
   const hours = Math.floor((left % 86400000) / 3600000);
   return lang.value === "ua"
@@ -775,10 +787,10 @@ const L = computed(() =>
     ? {
         test: "Тестова сторінка · досвід дають завдання тижня за онлайн-партії",
         signIn: "Увійдіть, щоб отримувати нагороди",
-        season: "Сезон I · Грудень 2026",
+
         title: "Бойова перепустка",
         subtitle:
-          "30 рівнів нагород: живі рамки, голографічні та альтернативні карти, титули.",
+          "30 рівнів нагород. Сезон триває 4 тижні: виконайте всі 16 завдань — отримаєте всі нагороди. Рівень перепустки не пов'язаний з рівнем акаунта.",
         level: "рівень",
         levelWord: "Рівень",
         toNext: "До рівня",
@@ -820,10 +832,10 @@ const L = computed(() =>
     : {
         test: "Test page · XP comes from weekly quests in online games",
         signIn: "Sign in to earn rewards",
-        season: "Season I · December 2026",
+
         title: "Battle Pass",
         subtitle:
-          "30 reward tiers: living frames, holo and alternative cards, titles.",
+          "30 reward tiers. A season lasts 4 weeks: complete all 16 quests to get every reward. The pass level is separate from your account level.",
         level: "level",
         levelWord: "Level",
         toNext: "To level",
