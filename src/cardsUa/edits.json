@@ -339,7 +339,18 @@
   "images/cards/Ms. Marvel/shrink_shrink_shrink.webp": {
     "tune": {
       "bodyDy": 3
-    }
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.0828, 0.7866],
+          [0.1237, 0.7878],
+          [0.1179, 0.878],
+          [0.0903, 0.8757]
+        ]
+      }
+    ]
   },
   "images/cards/Ms. Marvel/slingshot.webp": {
     "tune": {
@@ -354,7 +365,8 @@
   "images/cards/Ms. Marvel/feint.webp": {
     "tune": {
       "bodyDy": 3
-    }
+    },
+    "body": "Одразу: скасуйте всі ефекти на карті супротивника."
   },
   "images/cards/Ms. Marvel/momentous_shift.webp": {
     "tune": {

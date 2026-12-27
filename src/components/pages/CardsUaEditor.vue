@@ -30,12 +30,7 @@
           v-model="heroId"
           :heroes="heroes"
           :note="(hero) => `${editedCount(hero.id)}/${cardsOf(hero.id).length}`"
-          :done="
-            (hero) =>
-              heroDone(hero.id) ||
-              (cardsOf(hero.id).length > 0 &&
-                editedCount(hero.id) >= cardsOf(hero.id).length)
-          "
+          :done="(hero) => heroDone(hero.id)"
           :placeholder="L.searchHero"
           :done-label="L.doneGroup"
         />
