@@ -1782,6 +1782,8 @@
         :right="versus.right"
         :left-hero="versus.leftHero"
         :right-hero="versus.rightHero"
+        :left-id="versus.leftId"
+        :right-id="versus.rightId"
         :match="versus.match"
         :skip="profileL.skip"
         @close="versus = null"
@@ -3527,6 +3529,7 @@ import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
 import { lastRated, matchStats, recordMatch } from "../../profile/matchStats";
+import { reportBpMatch, setMatchScope } from "../../battlepass/cosmetics.js";
 import { DAILY_PAIR_LIMIT, rankedTodayWith } from "../../profile/rating";
 import VersusIntro from "../VersusIntro.vue";
 import RankedDraft from "../RankedDraft.vue";
@@ -3729,6 +3732,12 @@ async function openSeat(seat) {
   seatModal.value = await seatCard(seat);
 }
 
+function seatUid(seat) {
+  if (!solo.value) return "";
+  if (seat === meSeat.value) return user.value?.id || "";
+  return online.value && netState.foe ? netState.foe.id : "";
+}
+
 async function showVersus() {
   const [left, right] = await Promise.all([seatCard("p1"), seatCard("p2")]);
   versus.value = {
@@ -3736,6 +3745,8 @@ async function showVersus() {
     right,
     leftHero: heroOf("p1").name,
     rightHero: heroOf("p2").name,
+    leftId: seatUid("p1"),
+    rightId: seatUid("p2"),
     match: versusMatch(),
   };
 }
@@ -6164,6 +6175,50 @@ function onNewGame() {
 const resultOpen = ref(false);
 let resultTimer = null;
 
+const scopeKey = computed(() => {
+  if (!solo.value || !game.players?.p1 || !game.players?.p2) return "";
+  const me = game.players[meSeat.value];
+  return [
+    meSeat.value,
+    game.players.p1.heroId,
+    game.players.p2.heroId,
+    online.value && netState.foe ? netState.foe.id : "",
+    game.match?.id || "",
+  ].join("|");
+});
+
+let myCards = new Set();
+const collectMine = () => {
+  const me = game.players?.[meSeat.value];
+  if (!me) return;
+  for (const id of [...me.deck, ...me.hand, ...me.discard])
+    if (id !== "?") myCards.add(id);
+};
+
+watch(
+  scopeKey,
+  (key) => {
+    if (!key) {
+      setMatchScope(null);
+      return;
+    }
+    myCards = new Set();
+    collectMine();
+    setMatchScope({
+      mine: myCards,
+      foeId: online.value && netState.foe ? netState.foe.id : "",
+    });
+  },
+  { immediate: true },
+);
+
+watch(() => {
+  const me = game.players?.[meSeat.value];
+  return me ? [...me.hand, ...me.discard].join(",") : "";
+}, collectMine);
+
+onBeforeUnmount(() => setMatchScope(null));
+
 function logMatch() {
   if (!solo.value || !game.winner) return;
   const me = meSeat.value;
@@ -6171,6 +6226,16 @@ function logMatch() {
   const mine = game.players[me];
   const theirs = game.players[foe];
   if (!mine || !theirs) return;
+  if (online.value && netState.foe?.id && game.match?.id)
+    reportBpMatch({
+      matchId: game.match.id,
+      foeId: netState.foe.id,
+      hero: mine.heroId,
+      foeHero: theirs.heroId,
+      map: game.mapId,
+      win: game.winner === me,
+      turns: game.turnNo || 0,
+    });
   recordMatch({
     mode: online.value
       ? "online"

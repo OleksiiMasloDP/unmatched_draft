@@ -59,13 +59,16 @@
             :class="['p' + Math.min(row.rank, 4), { me: row.id === myId }]"
           >
             <span class="lb-rank">{{ row.rank }}</span>
-            <img class="lb-ava" :src="heroImage(row.avatar)" alt="" />
+            <LookFrame :uid="row.id" :image="heroImage(row.avatar)" :size="44">
+              <img class="lb-ava" :src="heroImage(row.avatar)" alt="" />
+            </LookFrame>
             <div class="lb-who">
               <router-link
                 class="lb-nick"
                 :to="{ name: 'player', params: { id: row.id } }"
                 >{{ row.nick }}</router-link
               >
+              <LookTitle :uid="row.id" />
               <span v-if="row.id === myId" class="lb-you">{{ L.you }}</span>
               <small
                 >{{ titleOf(row.title) }} · {{ L.units.level }}
@@ -100,6 +103,8 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
 import RogueIcon from "../RogueIcon.vue";
+import LookFrame from "../../battlepass/LookFrame.vue";
+import LookTitle from "../../battlepass/LookTitle.vue";
 import { useDraftState } from "../../composables/useDraftState";
 import { openAuth, user } from "../../cloud/useAuth";
 import {

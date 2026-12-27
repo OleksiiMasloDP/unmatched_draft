@@ -1,6 +1,8 @@
 <template>
   <span class="pa" :style="{ width: `${size}px`, height: `${size}px` }">
-    <img v-if="src" :src="src" alt="" class="pa-img" />
+    <LookFrame v-if="src" :uid="player.id" :image="src" :size="size">
+      <img :src="src" alt="" class="pa-img" />
+    </LookFrame>
     <span
       v-else
       class="pa-img pa-initial"
@@ -19,6 +21,7 @@
 <script setup>
 import { computed } from "vue";
 import { playerPicture } from "../profile/foeAvatars";
+import LookFrame from "../battlepass/LookFrame.vue";
 
 const props = defineProps({
   player: { type: Object, required: true },

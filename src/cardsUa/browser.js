@@ -4,6 +4,7 @@ import { renderUaCard, UA_FONT_FILES } from "./render.js";
 import { textsFor, layoutFor, cardKey } from "./texts.js";
 import { buildAllCards } from "../packDraftData.js";
 import { UA_ICONS, ICON_TOKENS, prepIcons } from "./icons.js";
+import { cardLook } from "../battlepass/cosmetics.js";
 
 export const LOCAL_EDITS = "uaCardEdits";
 
@@ -16,22 +17,14 @@ const ALT_ART = new Set([
   "Donatello/quick_strike",
 ]);
 export const altArtKeys = () => [...ALT_ART];
-const HOLO = new Set([
-  "Sinbad/commanding_impact",
-  "Medusa/a_momentary_glance",
-  "Dracula/baptism_of_blood",
-  "Alice/drink_me",
-  "Ciri/blink",
-  "King Arthur/command_the_storms",
-]);
 const cosmeticKey = (image) =>
   cardKey(image)
     .replace(/^.*images\/cards\//, "")
     .replace(/\.webp$/, "");
 export const hasAltArt = (card) =>
-  Boolean(card?.image && ALT_ART.has(cosmeticKey(card.image)));
-export const isHoloCard = (card) =>
-  Boolean(card?.image && HOLO.has(cosmeticKey(card.image)));
+  Boolean(card?.image && ALT_ART.has(cosmeticKey(card.image))) &&
+  cardLook(card) === "alt";
+export const isHoloCard = (card) => cardLook(card) === "holo";
 const altSrc = (image) => String(image).replace(/\.webp(\?.*)?$/, "_alt.webp");
 
 const cache = reactive({});
@@ -249,12 +242,12 @@ async function withAltArt(card, canvas) {
   }
 }
 
-async function produce(card) {
-  const key = cardKey(card.image);
+async function produce(card, alt) {
+  const key = cardKey(card.image) + (alt ? "#alt" : "");
   try {
     let canvas = await renderUaCanvas(card);
     if (!canvas) return;
-    if (hasAltArt(card)) canvas = await withAltArt(card, canvas);
+    if (alt) canvas = await withAltArt(card, canvas);
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/webp", 0.97),
     );
@@ -275,19 +268,22 @@ export function uaCardSrc(card, uiLang, force = false) {
   const lang = force || cardLang.value === "auto" ? uiLang : cardLang.value;
   if (lang !== "ua" || !hasUaCard(card))
     return hasAltArt(card) ? altSrc(card.image) : card.image;
-  const key = cardKey(card.image);
+  const alt = hasAltArt(card);
+  const key = cardKey(card.image) + (alt ? "#alt" : "");
   const ready = cache[key];
   if (ready) return ready;
   if (ready === undefined && !pending.has(key)) {
     pending.set(key, true);
-    chain = chain.then(() => produce(card));
+    chain = chain.then(() => produce(card, alt));
   }
   return card.image;
 }
 
 export function refreshUaCard(card) {
   const key = cardKey(card.image);
-  delete cache[key];
-  pending.delete(key);
+  for (const k of [key, `${key}#alt`]) {
+    delete cache[k];
+    pending.delete(k);
+  }
   localEdits = null;
 }

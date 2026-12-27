@@ -1,0 +1,423 @@
+create table if not exists public.bp_state (
+  user_id    uuid        primary key references auth.users (id) on delete cascade,
+  season     text        not null,
+  xp         integer     not null default 0,
+  claimed    integer[]   not null default '{}',
+  equipped   jsonb       not null default '{}'::jsonb,
+  week       text        not null default '',
+  progress   jsonb       not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.bp_look (
+  user_id    uuid        primary key references auth.users (id) on delete cascade,
+  look       jsonb       not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.bp_matches (
+  id         text        primary key check (char_length(id) between 6 and 64),
+  p1         uuid        not null references auth.users (id) on delete cascade,
+  p2         uuid        not null references auth.users (id) on delete cascade,
+  reports    jsonb       not null default '{}'::jsonb,
+  status     text        not null default 'pending',
+  created_at timestamptz not null default now(),
+  applied_at timestamptz
+);
+
+create index if not exists bp_matches_pair_idx on public.bp_matches (p1, p2, applied_at);
+
+create table if not exists public.bp_rewards (
+  season text    not null,
+  tier   integer not null,
+  kind   text    not null,
+  key    text    not null default '',
+  extra  text    not null default '',
+  primary key (season, tier)
+);
+
+alter table public.bp_state enable row level security;
+alter table public.bp_look enable row level security;
+alter table public.bp_matches enable row level security;
+alter table public.bp_rewards enable row level security;
+
+drop policy if exists "bp_state_read_own" on public.bp_state;
+create policy "bp_state_read_own" on public.bp_state for select using (auth.uid() = user_id);
+
+drop policy if exists "bp_look_read_all" on public.bp_look;
+create policy "bp_look_read_all" on public.bp_look for select using (true);
+
+drop policy if exists "bp_rewards_read_all" on public.bp_rewards;
+create policy "bp_rewards_read_all" on public.bp_rewards for select using (true);
+
+create or replace function public.bp_season()
+returns text
+language sql
+immutable
+as $$
+  select 'S1'::text;
+$$;
+
+create or replace function public.bp_xp_per_level()
+returns integer
+language sql
+immutable
+as $$
+  select 1000;
+$$;
+
+create or replace function public.bp_level(p_xp integer)
+returns integer
+language sql
+immutable
+as $$
+  select least(30, 1 + greatest(0, p_xp) / public.bp_xp_per_level());
+$$;
+
+delete from public.bp_rewards where season = 'S1';
+insert into public.bp_rewards (season, tier, kind, key, extra) values
+  ('S1', 1, 'frame', 'chain', ''),
+  ('S1', 2, 'holo', 'Sinbad/commanding_impact', ''),
+  ('S1', 3, 'title', 'studentofwar', ''),
+  ('S1', 4, 'holo', 'Medusa/a_momentary_glance', ''),
+  ('S1', 5, 'frame', 'marble', ''),
+  ('S1', 6, 'holo', 'Dracula/baptism_of_blood', ''),
+  ('S1', 7, 'alt', 'Robin Hood/a_hunters_eye', ''),
+  ('S1', 8, 'title', 'shapeshifter', ''),
+  ('S1', 9, 'frame', 'goldchain', ''),
+  ('S1', 10, 'holo', 'Alice/drink_me', ''),
+  ('S1', 11, 'frame', 'plasma', ''),
+  ('S1', 12, 'alt', 'Ciri/blink', ''),
+  ('S1', 13, 'holo', 'Ciri/blink', ''),
+  ('S1', 14, 'frame', 'frostrunes', ''),
+  ('S1', 15, 'title', 'littledragon', ''),
+  ('S1', 16, 'frame', 'cursedfire', ''),
+  ('S1', 17, 'alt', 'Dracula/beastform', ''),
+  ('S1', 18, 'frame', 'redlightning', ''),
+  ('S1', 19, 'alt', 'Donatello/quick_strike', ''),
+  ('S1', 20, 'frame', 'arcane', ''),
+  ('S1', 21, 'holo', 'King Arthur/command_the_storms', ''),
+  ('S1', 22, 'alt', 'Leonardo/spatial_awareness', ''),
+  ('S1', 23, 'frame', 'voidfire', ''),
+  ('S1', 24, 'title', 'withoutfear', ''),
+  ('S1', 25, 'frame', 'soulfire', ''),
+  ('S1', 26, 'alt', 'Krang/iq', ''),
+  ('S1', 27, 'frame', 'runes', ''),
+  ('S1', 28, 'title', 'lakelady', ''),
+  ('S1', 29, 'holo', '*', ''),
+  ('S1', 30, 'bundle', 'fire', 'mischief');
+
+create or replace function public.bp_week(t timestamptz default now())
+returns text
+language sql
+stable
+as $$
+  select to_char(t at time zone 'Europe/Kiev', 'IYYY-"W"IW');
+$$;
+
+create or replace function public.bp_quests(p_week text)
+returns jsonb
+language plpgsql
+immutable
+as $$
+declare
+  seed integer := abs(hashtext(p_week));
+  maps text[] := array['hells-kitchen', 'sherwood-forest', 'soho', 'baskerville-manor', 'marmoreal',
+    'sarpedon', 'yukon', 'sanctum-sanctorum', 'king-solomons-mine', 'globe-theatre', 'venice', 'point-pleasant'];
+  games integer := 4 + seed % 3;
+  wins integer := 2 + (seed / 3) % 2;
+  heroes integer := 3 + (seed / 7) % 2;
+begin
+  return jsonb_build_array(
+    jsonb_build_object('id', 'games', 'goal', games, 'xp', 1500),
+    jsonb_build_object('id', 'wins', 'goal', wins, 'xp', 1500),
+    jsonb_build_object('id', 'heroes', 'goal', heroes, 'xp', 1000),
+    jsonb_build_object('id', 'map', 'goal', 1, 'xp', 1000, 'map', maps[1 + (seed / 11) % array_length(maps, 1)])
+  );
+end;
+$$;
+
+create or replace function public.bp_roll(uid uuid)
+returns public.bp_state
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  s public.bp_state;
+begin
+  insert into public.bp_state (user_id, season, week)
+    values (uid, public.bp_season(), public.bp_week())
+    on conflict (user_id) do nothing;
+  select * into s from public.bp_state where user_id = uid for update;
+  if s.season <> public.bp_season() then
+    s.season := public.bp_season();
+    s.xp := 0;
+    s.claimed := '{}';
+    s.equipped := '{}'::jsonb;
+    s.week := public.bp_week();
+    s.progress := '{}'::jsonb;
+  elsif s.week <> public.bp_week() then
+    s.week := public.bp_week();
+    s.progress := '{}'::jsonb;
+  end if;
+  update public.bp_state set season = s.season, xp = s.xp, claimed = s.claimed,
+    equipped = s.equipped, week = s.week, progress = s.progress where user_id = uid;
+  return s;
+end;
+$$;
+
+create or replace function public.bp_view(s public.bp_state)
+returns jsonb
+language sql
+stable
+as $$
+  select jsonb_build_object(
+    'season', s.season,
+    'xp', s.xp,
+    'level', public.bp_level(s.xp),
+    'perLevel', public.bp_xp_per_level(),
+    'claimed', to_jsonb(s.claimed),
+    'equipped', s.equipped,
+    'week', s.week,
+    'progress', s.progress,
+    'quests', public.bp_quests(s.week)
+  );
+$$;
+
+create or replace function public.bp_me()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    return null;
+  end if;
+  return public.bp_view(public.bp_roll(me));
+end;
+$$;
+
+create or replace function public.bp_relook(uid uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  s public.bp_state;
+  look jsonb := jsonb_build_object('cards', '{}'::jsonb);
+  slot text;
+  tier_n integer;
+  r public.bp_rewards;
+begin
+  select * into s from public.bp_state where user_id = uid;
+  for slot, tier_n in select key, (value ->> 'tier')::integer from jsonb_each(s.equipped) loop
+    select * into r from public.bp_rewards where season = s.season and tier = tier_n;
+    if r.tier is null or not (tier_n = any (s.claimed)) then
+      continue;
+    end if;
+    if slot = 'frame' then
+      look := look || jsonb_build_object('frame', case when r.kind = 'bundle' then r.key else r.key end);
+    elsif slot = 'title' then
+      look := look || jsonb_build_object('title', case when r.kind = 'bundle' then r.extra else r.key end);
+    elsif r.kind in ('alt', 'holo') then
+      look := jsonb_set(look, array['cards', slot], to_jsonb(r.kind));
+    end if;
+  end loop;
+  insert into public.bp_look (user_id, look, updated_at) values (uid, look, now())
+    on conflict (user_id) do update set look = excluded.look, updated_at = now();
+end;
+$$;
+
+create or replace function public.bp_claim(p_tier integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  s public.bp_state;
+begin
+  if me is null then
+    raise exception 'no-user';
+  end if;
+  s := public.bp_roll(me);
+  if p_tier between 1 and public.bp_level(s.xp) and not (p_tier = any (s.claimed))
+    and exists (select 1 from public.bp_rewards where season = s.season and tier = p_tier) then
+    s.claimed := s.claimed || p_tier;
+    update public.bp_state set claimed = s.claimed, updated_at = now() where user_id = me;
+  end if;
+  return public.bp_view(s);
+end;
+$$;
+
+create or replace function public.bp_equip(p_tier integer, p_card text default '')
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  s public.bp_state;
+  r public.bp_rewards;
+  slot text;
+  pick text := coalesce(p_card, '');
+begin
+  if me is null then
+    raise exception 'no-user';
+  end if;
+  s := public.bp_roll(me);
+  select * into r from public.bp_rewards where season = s.season and tier = p_tier;
+  if r.tier is null or not (p_tier = any (s.claimed)) then
+    return public.bp_view(s);
+  end if;
+  if r.kind in ('frame', 'bundle') then
+    slot := 'frame';
+  elsif r.kind = 'title' then
+    slot := 'title';
+  elsif r.key = '*' then
+    if pick !~ '^[A-Za-z0-9 ._''-]{1,40}/[a-z0-9_]{1,80}$' then
+      return public.bp_view(s);
+    end if;
+    slot := pick;
+  else
+    slot := r.key;
+  end if;
+  if r.key = '*' then
+    s.equipped := (select coalesce(jsonb_object_agg(key, value), '{}'::jsonb)
+      from jsonb_each(s.equipped) where (value ->> 'tier')::integer <> p_tier);
+  end if;
+  if (s.equipped -> slot ->> 'tier')::integer = p_tier then
+    s.equipped := s.equipped - slot;
+  else
+    s.equipped := s.equipped || jsonb_build_object(slot, jsonb_build_object('tier', p_tier));
+    if r.kind = 'bundle' then
+      s.equipped := s.equipped || jsonb_build_object('title', jsonb_build_object('tier', p_tier));
+    end if;
+  end if;
+  update public.bp_state set equipped = s.equipped, updated_at = now() where user_id = me;
+  perform public.bp_relook(me);
+  return public.bp_view(s);
+end;
+$$;
+
+create or replace function public.bp_progress(uid uuid, p_hero text, p_map text, p_win boolean)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  s public.bp_state;
+  p jsonb;
+  q jsonb;
+  done jsonb;
+  heroes jsonb;
+  value integer;
+  gained integer := 0;
+begin
+  s := public.bp_roll(uid);
+  p := s.progress;
+  heroes := coalesce(p -> 'heroList', '[]'::jsonb);
+  if not heroes ? p_hero then
+    heroes := heroes || to_jsonb(p_hero);
+  end if;
+  p := p || jsonb_build_object(
+    'games', coalesce((p ->> 'games')::integer, 0) + 1,
+    'wins', coalesce((p ->> 'wins')::integer, 0) + (case when p_win then 1 else 0 end),
+    'heroList', heroes,
+    'heroes', jsonb_array_length(heroes)
+  );
+  done := coalesce(p -> 'done', '[]'::jsonb);
+  for q in select * from jsonb_array_elements(public.bp_quests(s.week)) loop
+    if q ->> 'id' = 'map' then
+      if p_win and p_map = q ->> 'map' then
+        p := p || jsonb_build_object('map', 1);
+      end if;
+    end if;
+    value := coalesce((p ->> (q ->> 'id'))::integer, 0);
+    if value >= (q ->> 'goal')::integer and not done ? (q ->> 'id') then
+      done := done || to_jsonb(q ->> 'id');
+      gained := gained + (q ->> 'xp')::integer;
+    end if;
+  end loop;
+  p := p || jsonb_build_object('done', done);
+  update public.bp_state set progress = p, xp = xp + gained, updated_at = now() where user_id = uid;
+end;
+$$;
+
+create or replace function public.bp_report(p_match text, p_foe uuid, p_info jsonb)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  m public.bp_matches;
+  mine jsonb;
+  theirs jsonb;
+  today_count integer;
+begin
+  if me is null or p_foe is null or me = p_foe or p_match is null then
+    raise exception 'bad-report';
+  end if;
+  mine := jsonb_build_object(
+    'hero', left(coalesce(p_info ->> 'hero', ''), 40),
+    'foeHero', left(coalesce(p_info ->> 'foeHero', ''), 40),
+    'map', left(coalesce(p_info ->> 'map', ''), 40),
+    'win', coalesce((p_info ->> 'win')::boolean, false),
+    'turns', least(999, greatest(0, coalesce((p_info ->> 'turns')::integer, 0)))
+  );
+  insert into public.bp_matches (id, p1, p2)
+    values (p_match, least(me, p_foe), greatest(me, p_foe))
+    on conflict (id) do nothing;
+  select * into m from public.bp_matches where id = p_match for update;
+  if not (me in (m.p1, m.p2) and p_foe in (m.p1, m.p2)) then
+    raise exception 'bad-match';
+  end if;
+  if m.status <> 'pending' then
+    return m.status;
+  end if;
+  m.reports := m.reports || jsonb_build_object(me::text, mine);
+  theirs := m.reports -> p_foe::text;
+  if theirs is null then
+    update public.bp_matches set reports = m.reports where id = m.id;
+    return 'pending';
+  end if;
+  if mine ->> 'hero' = '' or mine ->> 'hero' <> theirs ->> 'foeHero' or mine ->> 'foeHero' <> theirs ->> 'hero'
+    or mine ->> 'map' <> theirs ->> 'map' or (mine ->> 'win')::boolean = (theirs ->> 'win')::boolean then
+    m.status := 'conflict';
+  elsif least((mine ->> 'turns')::integer, (theirs ->> 'turns')::integer) < 3 then
+    m.status := 'short';
+  else
+    select count(*) into today_count from public.bp_matches
+      where p1 = m.p1 and p2 = m.p2 and status = 'applied'
+        and (applied_at at time zone 'Europe/Kiev')::date = (now() at time zone 'Europe/Kiev')::date;
+    if today_count >= 3 then
+      m.status := 'limit';
+    else
+      perform public.bp_progress(me, mine ->> 'hero', mine ->> 'map', (mine ->> 'win')::boolean);
+      perform public.bp_progress(p_foe, theirs ->> 'hero', theirs ->> 'map', (theirs ->> 'win')::boolean);
+      m.status := 'applied';
+      m.applied_at := now();
+    end if;
+  end if;
+  update public.bp_matches set reports = m.reports, status = m.status, applied_at = m.applied_at where id = m.id;
+  return m.status;
+end;
+$$;
+
+revoke all on function public.bp_roll(uuid) from public, anon, authenticated;
+revoke all on function public.bp_relook(uuid) from public, anon, authenticated;
+revoke all on function public.bp_progress(uuid, text, text, boolean) from public, anon, authenticated;
+grant execute on function public.bp_me() to authenticated;
+grant execute on function public.bp_claim(integer) to authenticated;
+grant execute on function public.bp_equip(integer, text) to authenticated;
+grant execute on function public.bp_report(text, uuid, jsonb) to authenticated;

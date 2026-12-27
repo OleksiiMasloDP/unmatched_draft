@@ -13,6 +13,14 @@
         </div>
         <div class="bp-hero-main">
           <p class="bp-test">{{ L.test }}</p>
+          <button
+            v-if="!signedIn"
+            type="button"
+            class="bp-signin"
+            @click="signIn"
+          >
+            {{ L.signIn }}
+          </button>
           <p class="bp-kicker">{{ L.season }}</p>
           <h1 class="bp-title">{{ L.title }}</h1>
           <p class="bp-sub">{{ L.subtitle }}</p>
@@ -36,11 +44,6 @@
               </div>
               <div class="bp-xp-row">
                 <span>{{ countdown }}</span>
-                <span class="bp-sim">
-                  <button type="button" @click="gain(150)">+150</button>
-                  <button type="button" @click="gain(1000)">+1000</button>
-                  <button type="button" @click="reset">{{ L.reset }}</button>
-                </span>
               </div>
             </div>
           </div>
@@ -54,7 +57,7 @@
 
     <section class="bp-quests">
       <h2 class="bp-h2">
-        {{ L.quests }} <small>{{ L.questsReset }}</small>
+        {{ L.quests }} <small>{{ questsReset }}</small>
       </h2>
       <div class="bp-quest-row">
         <article
@@ -68,7 +71,7 @@
             :tone="quest.done >= quest.goal ? '#4ade80' : '#38bdf8'"
             :size="58"
           />
-          <p>{{ tr(quest.text) }}</p>
+          <p>{{ quest.text }}</p>
           <svg class="bp-ring-progress" viewBox="0 0 64 64">
             <circle cx="32" cy="32" r="27" class="track" />
             <circle
@@ -313,7 +316,6 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
-  reactive,
   ref,
   watch,
 } from "vue";
@@ -330,13 +332,19 @@ import BpBadge from "../../battlepass/BpBadge.vue";
 import { rings, ringDefs } from "../../battlepass/rings.js";
 import { bpIcons as icons } from "../../battlepass/bpIcons.js";
 import { appIcons } from "../../appIcons";
+import { user, authModal } from "../../cloud/useAuth.js";
+import {
+  bp,
+  loadBp,
+  claimTier,
+  equipTier,
+} from "../../battlepass/cosmetics.js";
+import { gameMaps } from "../../gameMaps.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const { lang } = useDraftState();
 const route = useRoute();
-const XP_PER = 1000;
-const STORE = "bp-test-v4";
 
 const base = import.meta.env.BASE_URL || "/";
 const img = (path) => encodeURI(`${base}${path}`.replace(/\/{2,}/g, "/"));
@@ -353,59 +361,30 @@ const rarityOrder = ["common", "rare", "epic", "legendary"];
 const lockSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${appIcons.padlock}</svg>`;
 const lockMask = `url("data:image/svg+xml,${encodeURIComponent(lockSvg)}")`;
 
-const load = () => {
-  try {
-    return JSON.parse(localStorage.getItem(STORE) || "{}");
-  } catch {
-    return {};
-  }
+const signedIn = computed(() => Boolean(user.value));
+const signIn = () => {
+  authModal.mode = "signin";
+  authModal.open = true;
 };
-const saved = load();
-if (route.query.lvl) saved.total = (Number(route.query.lvl) - 1) * XP_PER;
-const total = ref(saved.total ?? 11400);
-const equipped = reactive(saved.equipped || {});
-const claimed = reactive(
-  saved.claimed || {
-    1: true,
-    2: true,
-    3: true,
-    4: true,
-    5: true,
-    6: true,
-    7: true,
-    8: true,
-  },
+const XP_PER = computed(() => bp.state?.perLevel || 1000);
+const total = computed(() => bp.state?.xp || 0);
+const claimed = computed(() =>
+  Object.fromEntries((bp.state?.claimed || []).map((n) => [n, true])),
 );
-const persist = () => {
-  try {
-    localStorage.setItem(
-      STORE,
-      JSON.stringify({
-        total: total.value,
-        equipped,
-        claimed,
-        holo: holoPick.value,
-      }),
-    );
-  } catch {
-    return;
-  }
-};
+const equippedMap = computed(() => bp.state?.equipped || {});
+const busy = ref(false);
+watch(
+  () => user.value?.id || "",
+  () => loadBp(),
+  { immediate: true },
+);
 const level = computed(() =>
-  Math.min(30, 1 + Math.floor(total.value / XP_PER)),
+  Math.min(30, 1 + Math.floor(total.value / XP_PER.value)),
 );
-const xp = computed(() => (level.value >= 30 ? XP_PER : total.value % XP_PER));
+const xp = computed(() =>
+  level.value >= 30 ? XP_PER.value : total.value % XP_PER.value,
+);
 const levelEl = ref(null);
-const gain = (n) => {
-  total.value += n;
-  persist();
-};
-const reset = () => {
-  total.value = 0;
-  Object.keys(equipped).forEach((key) => delete equipped[key]);
-  Object.keys(claimed).forEach((key) => delete claimed[key]);
-  persist();
-};
 watch(level, (now, before) => {
   if (now > before && levelEl.value) {
     gsap.fromTo(
@@ -555,7 +534,24 @@ const railFill = computed(() =>
 );
 
 const viewing = ref(null);
-const holoPick = ref(saved.holo || "");
+const keyOfPath = (path) =>
+  String(path || "")
+    .replace(/^.*images\/cards\//, "")
+    .replace(/\.webp$/, "");
+const equippedPick = computed(
+  () =>
+    Object.entries(equippedMap.value).find(
+      ([slot, value]) => value?.tier === 29 && slot !== "frame",
+    )?.[0] || "",
+);
+const localPick = ref("");
+const holoPick = computed(() =>
+  localPick.value
+    ? localPick.value
+    : equippedPick.value
+      ? cardPath(equippedPick.value)
+      : "",
+);
 const imageOf = (item) =>
   item.choose && holoPick.value ? holoPick.value : item.image;
 const heroSets = ref([]);
@@ -569,9 +565,18 @@ const chooseFiles = computed(() => {
     : [];
 });
 const cardPath = (file) => `images/cards/${file}.webp`;
-const pickHolo = (file) => {
-  holoPick.value = cardPath(file);
-  persist();
+const pickHolo = async (file) => {
+  localPick.value = cardPath(file);
+  if (!equippedPick.value || equippedPick.value === file || busy.value) return;
+  busy.value = true;
+  try {
+    await equipTier(29, file);
+    localPick.value = "";
+  } catch {
+    return;
+  } finally {
+    busy.value = false;
+  }
 };
 watch(
   () => viewing.value?.choose,
@@ -638,11 +643,19 @@ const burst = (tier) => {
     );
   }
 };
-const claim = (tier) => {
-  if (!tier.n || tier.n > level.value || claimed[tier.n]) return;
-  claimed[tier.n] = true;
-  persist();
-  burst(tier);
+const claim = async (tier) => {
+  if (!signedIn.value) return signIn();
+  if (!tier.n || tier.n > level.value || claimed.value[tier.n] || busy.value)
+    return;
+  busy.value = true;
+  try {
+    await claimTier(tier.n);
+    if (claimed.value[tier.n]) burst(tier);
+  } catch {
+    return;
+  } finally {
+    busy.value = false;
+  }
 };
 
 const slotOf = (item) =>
@@ -651,12 +664,29 @@ const slotOf = (item) =>
     : ["frame", "title"].includes(item.kind)
       ? item.kind
       : item.slot;
-const isEquipped = (item) => equipped[slotOf(item)] === item.n;
-const equip = (item) => {
+const slotKey = (item) => {
+  if (item.choose) return equippedPick.value;
   const slot = slotOf(item);
-  if (equipped[slot] === item.n) delete equipped[slot];
-  else equipped[slot] = item.n;
-  persist();
+  return slot === "frame" || slot === "title" ? slot : keyOfPath(slot);
+};
+const isEquipped = (item) =>
+  Boolean(slotKey(item)) && equippedMap.value[slotKey(item)]?.tier === item.n;
+const equip = async (item) => {
+  if (!signedIn.value) return signIn();
+  if (!claimed.value[item.n] || busy.value) return;
+  let card = "";
+  if (item.choose) {
+    card = keyOfPath(holoPick.value || item.image);
+  }
+  busy.value = true;
+  try {
+    await equipTier(item.n, card);
+    localPick.value = "";
+  } catch {
+    return;
+  } finally {
+    busy.value = false;
+  }
 };
 
 let triggers = [];
@@ -696,45 +726,55 @@ onBeforeUnmount(() => {
   triggers = [];
 });
 
-const quests = [
-  {
-    id: 1,
-    icon: "bow-arrow",
-    text: t("Зіграйте 3 партії за стрільця", "Play 3 games with a ranged hero"),
-    done: 2,
-    goal: 3,
-    xp: 300,
-  },
-  {
-    id: 2,
-    icon: "treasure-map",
-    text: t("Переможіть на Hell's Kitchen", "Win on Hell's Kitchen"),
-    done: 0,
-    goal: 1,
-    xp: 250,
-  },
-  {
-    id: 3,
-    icon: "castle",
-    text: t("Пройдіть 2 поверхи роглайку", "Clear 2 roguelike floors"),
-    done: 1,
-    goal: 2,
-    xp: 200,
-  },
-  {
-    id: 4,
-    icon: "rolling-dices",
-    text: t("Зіграйте 5 будь-яких партій", "Play any 5 games"),
-    done: 5,
-    goal: 5,
-    xp: 150,
-  },
-];
+const questIcons = {
+  games: "rolling-dices",
+  wins: "castle",
+  heroes: "bow-arrow",
+  map: "treasure-map",
+};
+const mapName = (id) => gameMaps.find((m) => m.id === id)?.name || id;
+const questText = (quest) => {
+  const n = quest.goal;
+  const ua = lang.value === "ua";
+  if (quest.id === "games")
+    return ua ? `Зіграйте онлайн-партій: ${n}` : `Play ${n} online games`;
+  if (quest.id === "wins")
+    return ua ? `Виграйте онлайн-партій: ${n}` : `Win ${n} online games`;
+  if (quest.id === "heroes")
+    return ua
+      ? `Зіграйте онлайн різними героями: ${n}`
+      : `Play online with ${n} different heroes`;
+  return ua
+    ? `Виграйте онлайн на мапі ${mapName(quest.map)}`
+    : `Win an online game on ${mapName(quest.map)}`;
+};
+const quests = computed(() => {
+  const list = bp.state?.quests || [];
+  const progress = bp.state?.progress || {};
+  return list.map((quest) => ({
+    id: quest.id,
+    icon: questIcons[quest.id] || "rolling-dices",
+    text: questText(quest),
+    done: Math.min(quest.goal, Number(progress[quest.id]) || 0),
+    goal: quest.goal,
+    xp: quest.xp,
+  }));
+});
+const questsReset = computed(() => {
+  const now = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "Europe/Kiev" }),
+  );
+  const days = (8 - (now.getDay() || 7)) % 7 || 7;
+  return lang.value === "ua"
+    ? `оновляться через ${days} д`
+    : `refresh in ${days}d`;
+});
 
 const L = computed(() =>
   lang.value === "ua"
     ? {
-        test: "Тестова сторінка · прогрес не справжній",
+        test: "Тестова сторінка · досвід дають завдання тижня за онлайн-партії",
+        signIn: "Увійдіть, щоб отримувати нагороди",
         season: "Сезон I · Грудень 2026",
         title: "Бойова перепустка",
         subtitle:
@@ -743,11 +783,9 @@ const L = computed(() =>
         levelWord: "Рівень",
         toNext: "До рівня",
         maxed: "Усі нагороди відкрито",
-        reset: "Скинути",
         scroll: "До нагород",
         finalPrize: "Нагорода 30 рівня",
         quests: "Завдання тижня",
-        questsReset: "оновляться через 3 дні",
         claim: "Забрати",
         gotShort: "Отримано",
         kinds: {
@@ -780,7 +818,8 @@ const L = computed(() =>
         tabs: { frames: "Рамки", titles: "Титули", cards: "Карти" },
       }
     : {
-        test: "Test page · progress is fake",
+        test: "Test page · XP comes from weekly quests in online games",
+        signIn: "Sign in to earn rewards",
         season: "Season I · December 2026",
         title: "Battle Pass",
         subtitle:
@@ -789,11 +828,9 @@ const L = computed(() =>
         levelWord: "Level",
         toNext: "To level",
         maxed: "All rewards unlocked",
-        reset: "Reset",
         scroll: "To the rewards",
         finalPrize: "Tier 30 reward",
         quests: "Weekly quests",
-        questsReset: "refresh in 3 days",
         claim: "Claim",
         gotShort: "Claimed",
         kinds: {
@@ -915,6 +952,21 @@ const L = computed(() =>
   background: rgba(250, 204, 21, 0.1);
   border: 1px solid rgba(250, 204, 21, 0.3);
   border-radius: 99px;
+}
+.bp-signin {
+  display: block;
+  margin: 0 0 14px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: #0b1120;
+  background: #fbbf24;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.bp-signin:hover {
+  background: #fcd34d;
 }
 .bp-prize {
   position: relative;
@@ -1053,19 +1105,6 @@ const L = computed(() =>
   );
   background-size: 200% 100%;
   animation: bp-shimmer 2.4s linear infinite;
-}
-.bp-sim {
-  display: inline-flex;
-  gap: 4px;
-}
-.bp-sim button {
-  padding: 3px 8px;
-  font-size: 0.72rem;
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 7px;
-  cursor: pointer;
 }
 .bp-scroll {
   display: grid;

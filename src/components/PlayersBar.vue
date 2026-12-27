@@ -90,6 +90,7 @@
                 <div class="pb-main">
                   <b class="pb-name">
                     {{ item.nick }}
+                    <LookTitle v-if="item.account" :uid="item.id" />
                     <em v-if="item.id === myId" class="pb-tag">{{ P.you }}</em>
                     <em v-else-if="!item.account" class="pb-tag">{{
                       P.guest
@@ -145,6 +146,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
+import LookTitle from "../battlepass/LookTitle.vue";
 import { useDraftState } from "../composables/useDraftState";
 import { playersDict } from "../lobby/playersDict";
 import { challenge, loadOffline, myId, presence } from "../lobby/presence";

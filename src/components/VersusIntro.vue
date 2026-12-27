@@ -12,6 +12,7 @@
       <div class="vs-stage">
         <div class="vs-side vs-left">
           <ProfileCard v-bind="left" />
+          <LookTitle :uid="leftId" :small="false" />
           <b class="vs-hero">{{ leftHero }}</b>
           <span v-if="match && match.left" class="vs-elo">{{
             match.left
@@ -23,6 +24,7 @@
         </div>
         <div class="vs-side vs-right">
           <ProfileCard v-bind="right" />
+          <LookTitle :uid="rightId" :small="false" />
           <b class="vs-hero">{{ rightHero }}</b>
           <span v-if="match && match.right" class="vs-elo">{{
             match.right
@@ -39,12 +41,15 @@
 <script setup>
 import { onBeforeUnmount, onMounted } from "vue";
 import ProfileCard from "./ProfileCard.vue";
+import LookTitle from "../battlepass/LookTitle.vue";
 
 defineProps({
   left: { type: Object, required: true },
   right: { type: Object, required: true },
   leftHero: { type: String, default: "" },
   rightHero: { type: String, default: "" },
+  leftId: { type: String, default: "" },
+  rightId: { type: String, default: "" },
   skip: { type: String, default: "" },
   match: { type: Object, default: null },
 });
