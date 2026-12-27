@@ -82,13 +82,18 @@ function words(text, opts = {}) {
     };
     takeLead();
     const key = rest.match(KEYWORDS);
-    if (key && opts.ongoing && /^Постійно/i.test(key[1]) && !restTint) {
+    let keyTint = null;
+    if (key && opts.ongoingKey && /^Постійно/i.test(key[1]) && !para.divider) {
+      para.divider = opts.ongoingKey.line;
+      para.after = opts.ongoingKey.line;
+      keyTint = opts.ongoingKey.color;
+    } else if (key && opts.ongoing && /^Постійно/i.test(key[1]) && !restTint) {
       para.divider = true;
       restTint = opts.ongoing;
     }
     if (restTint) para.tint = para.tint || restTint;
     if (key) {
-      para.tokens.push([key[1].toUpperCase() + ":", "key"]);
+      para.tokens.push([key[1].toUpperCase() + ":", "key", keyTint]);
       rest = rest.slice(key[0].length).trim();
       takeLead();
       if (para.lead && UA_ICONS[para.lead.id]?.keyAbove) {
@@ -144,11 +149,13 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
   let y = 0;
   let lastBase = null;
   paras.forEach((para, pi) => {
-    if (para.divider && pi > 0 && lastBase !== null) {
+    const prev = paras[pi - 1];
+    const sep = para.divider || (prev && prev.after);
+    if (sep && pi > 0 && lastBase !== null) {
       y += px * 0.6;
       dividers.push({
         y: (lastBase + px * 0.22 + (y - capOf(px))) / 2,
-        color: para.tint,
+        color: typeof sep === "string" ? sep : para.tint,
       });
     }
     const indent = para.lead ? iconWidth(para.lead.id, px) + px * 0.45 : 0;
@@ -250,7 +257,7 @@ function drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right) {
           base + y,
           laid.fam[kind],
           px,
-          tint || color,
+          (kind === "key" && id) || tint || color,
           squeeze,
         );
       }
@@ -663,7 +670,22 @@ export function drawCardText(
           layout.ongoing.color.map((v) => Math.min(255, Math.round(v * 1.06))),
         )
       : null;
-    const paras = words(bodyText, { ongoing });
+    const ongoingKey =
+      layout.ongoing?.style === "key"
+        ? {
+            color: rgb(layout.ongoing.color),
+            line: rgb(layout.ongoing.line),
+          }
+        : null;
+    const paras = words(
+      ongoingKey
+        ? String(bodyText).replace(
+            /(Постійно:[^\n]*?[.!])\s+(Скиньте)/i,
+            "$1\n$2",
+          )
+        : bodyText,
+      ongoingKey ? { ongoingKey } : { ongoing },
+    );
     for (let guard = 0; guard < 60; guard += 1) {
       laid = wrap(ctx, paras, px, right - left, squeeze, tune.bodyLine);
       if (laid.height <= bottom - top || px < h * 0.022 * S) break;

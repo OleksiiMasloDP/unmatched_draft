@@ -284,9 +284,40 @@ def restore_bar(out, img, lay):
     return out
 
 
+KEY_ONGOING = ("ciri", "geralt-of-rivia", "yennefer-triss", "philippa", "eredin")
+
+
+def find_ongoing_key(img, lay):
+    if not lay.get("rule") or lay.get("split") or lay.get("combo"):
+        return None
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    a, c = int(x0 + w * 0.03), int(x1 - w * 0.03)
+    part = img.astype(np.int16)
+    lines = []
+    for y in range(int(lay["rule"] + h * 0.02), int(y1 - h * 0.06)):
+        row = part[y, a:c]
+        if (row.mean(1) > 110).mean() > 0.85:
+            if lines and y - lines[-1][-1] <= 1:
+                lines[-1].append(y)
+            else:
+                lines.append([y])
+    lines = [g for g in lines if len(g) <= 3]
+    if not lines:
+        return None
+    g = lines[0]
+    line = np.median(part[g[-1], a:c].reshape(-1, 3), 0)
+    t0, t1 = g[-1] + 2, int(g[-1] + h * 0.06)
+    zone = part[t0:t1, a:int(x0 + w * 0.4)].reshape(-1, 3)
+    warm = zone[(zone.mean(1) > 120) & (zone[:, 0] - zone[:, 2] > 40)]
+    if len(warm) < 15:
+        return None
+    return {"style": "key", "color": [240, 176, 72], "line": [int(v) for v in line]}
+
+
 def erase_ongoing(out, lay):
     on = lay.get("ongoing")
-    if not on:
+    if not on or on.get("style") == "key":
         return out
     x0, y0, x1, y1 = lay["frame"]
     w = x1 - x0
@@ -590,7 +621,12 @@ def clean_pill(img, box):
     return out
 
 
-KEEP_ORIGINAL = {"images/cards/Angel/angelus_scourge_of_europe.webp"}
+KEEP_ORIGINAL = {
+    "images/cards/Angel/angelus_scourge_of_europe.webp",
+    "images/cards/Raptors/eviscerate.webp",
+    "images/cards/Raptors/eaten_alive.webp",
+    "images/cards/Raptors/working_things_out.webp",
+}
 KEEP_PILL = {"images/cards/Harry Houdini/and_the_beautiful_bess.webp"}
 
 
@@ -653,6 +689,10 @@ def main():
         on = find_ongoing(img, lay)
         if on and not (bar and on["y"] >= bar["top"] - 3):
             lay["ongoing"] = on
+        elif card["heroId"] in KEY_ONGOING:
+            on = find_ongoing_key(img, lay)
+            if on:
+                lay["ongoing"] = on
         out, thr = clean(img, lay)
         if rel in KEEP_PILL and lay.get("pill"):
             p0, p1, p2, p3 = [int(round(v)) for v in lay["pill"]]
