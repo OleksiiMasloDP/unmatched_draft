@@ -459,11 +459,12 @@ export function drawCardText(
 
   if (layout.rule && layout.combo && texts.body) {
     const m = String(texts.body).match(
-      /^\s*(?:([^:]{2,30}):)?\s*(.+?)\s*\((\d+)\)\s*[—–-]\s*([\s\S]*)$/,
+      /^\s*(?:([^:]{2,30}):)?\s*(?:([\s\S]*,)\s+)?(.+?)\s*\((\d+)\)\s*(?:[—–-]\s*([\s\S]*))?$/,
     );
     const key = (m?.[1] || "").trim();
-    const name = (m?.[2] || texts.body).trim().toUpperCase();
-    const rest = (m?.[4] || "")
+    const cond = (m?.[2] || "").trim();
+    const name = (m?.[3] || texts.body).trim().toUpperCase();
+    const rest = (m?.[5] || "")
       .replace(/^проведіть ще одну атаку[^.]*\.\s*/i, "")
       .trim();
     const { split, badge } = layout.combo;
@@ -474,20 +475,45 @@ export function drawCardText(
     let px = h * 0.04 * tune.bodySize * S;
     const keyText = key ? key.toUpperCase() + ":" : "";
     const pillW = (k) => capOf(k) * 1.7;
-    const measureAll = (k) => {
+    const headW = (k) => {
       ctx.font = font(UA_FONTS.key, k);
       const kw = keyText ? ctx.measureText(keyText + " ").width * squeeze : 0;
       ctx.font = font(UA_FONTS.body, k);
-      const nw = ctx.measureText(name).width * squeeze;
-      return kw + pillW(k) + k * 0.35 + nw;
+      return kw + (cond ? ctx.measureText(cond + " ").width * squeeze : 0);
     };
+    const tailW = (k) => {
+      ctx.font = font(UA_FONTS.body, k);
+      return pillW(k) + k * 0.35 + ctx.measureText(name).width * squeeze;
+    };
+    const measureAll = (k) => headW(k) + tailW(k);
     while (measureAll(px) > right - left && px > h * 0.022 * S) px *= 0.97;
-    const lineY = ((rule + split[0]) / 2 + tune.bodyDy) * S + capOf(px) / 2;
+    let two = false;
+    if (cond && px < h * 0.033 * S) {
+      two = true;
+      px = h * 0.036 * tune.bodySize * S;
+      while (
+        Math.max(headW(px), tailW(px)) > right - left &&
+        px > h * 0.022 * S
+      )
+        px *= 0.97;
+    }
+    const mid = ((rule + split[0]) / 2 + tune.bodyDy) * S;
+    const gap = px * 1.2 * tune.bodyLine;
+    let lineY = two ? mid - gap / 2 + capOf(px) / 2 : mid + capOf(px) / 2;
     let x = left;
     if (keyText) {
       x += drawText(ctx, keyText, x, lineY, UA_FONTS.key, px, color, squeeze);
       ctx.font = font(UA_FONTS.key, px);
       x += ctx.measureText(" ").width * squeeze;
+    }
+    if (cond) {
+      x += drawText(ctx, cond, x, lineY, UA_FONTS.body, px, color, squeeze);
+      ctx.font = font(UA_FONTS.body, px);
+      x += ctx.measureText(" ").width * squeeze;
+    }
+    if (two) {
+      x = left;
+      lineY += gap;
     }
     const ph = capOf(px);
     const pw = pillW(px);

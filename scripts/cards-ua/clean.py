@@ -318,7 +318,7 @@ def circle_bottom(img, lay):
     return last
 
 
-def find_split(img, lay):
+def find_split(img, lay, need_tab=True):
     x0, y0, x1, y1 = lay["frame"]
     w, h = x1 - x0, y1 - y0
     if not lay.get("rule"):
@@ -339,7 +339,7 @@ def find_split(img, lay):
     if not runs:
         return None
     tab = lum[int(lay["rule"] + 3):int(lay["rule"] + h * 0.1), int(x0 + w * 0.02):int(x0 + w * 0.085)]
-    if tab.size == 0 or (tab > 150).mean() < 0.12:
+    if need_tab and (tab.size == 0 or (tab > 150).mean() < 0.12):
         return None
     return [runs[0][0], runs[0][1]]
 
@@ -618,8 +618,8 @@ def main():
             layout.pop(rel, None)
             continue
         lay.pop("combo", None)
-        if rel.endswith(("Achilles/test_for_weakness.webp", "BloodyMary/bloody_requiem.webp")):
-            sp = find_split(img, lay)
+        if rel.endswith(("Achilles/test_for_weakness.webp", "BloodyMary/bloody_requiem.webp", "Sun Wukong/ruyi_jingu_bang.webp")):
+            sp = find_split(img, lay, False)
             combo = find_combo(img, lay, sp) if sp else None
             if combo:
                 lay["combo"] = combo
