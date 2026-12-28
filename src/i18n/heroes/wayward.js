@@ -67,7 +67,7 @@ export const waywardText = {
     promptFireBurn: "Оберіть карту зі скиду, щоб покласти в казан",
     promptHurlyBurly: "Куди йде відкрита карта суперника?",
     gameHurlyHand: "Йому в руку",
-    gameHurlyPot: "У його казан (+БУСТ до його карти)",
+    gameHurlyPot: "У його казан (+ПОЛІПШЕННЯ до його карти)",
     promptAllSeeing: "Куди покласти верхню карту?",
     gameAllSeeingHand: "У руку",
     gameAllSeeingPot: "У казан",

@@ -169,7 +169,7 @@ export const packDraftText = {
     packDoneTitle: "Драфт завершено",
     packDeckSize: "Колода: {n} карт",
     packSetAside: "Відкладено",
-    packBoost: "Буст",
+    packBoost: "Поліпшення",
     packDeadCard: "Мертва карта",
     packOwnerAny: "Будь-який",
     packType_attack: "Атака",

@@ -130,7 +130,7 @@ const TACTICS = [
       opt(
         "wait",
         "Wait for a boost or a bigger card",
-        "Чекаю на буст чи сильнішу карту",
+        "Чекаю на поліпшення чи сильнішу карту",
         "cold",
       ),
     ],
@@ -153,7 +153,7 @@ const TACTICS = [
   {
     id: "boostUse",
     en: "When do you boost an attack?",
-    ua: "Коли ви бустите атаку?",
+    ua: "Коли ви поліпшуєте атаку?",
     options: [
       opt("often", "Whenever I can", "Щоразу, коли можу", "hot"),
       opt(
@@ -242,7 +242,7 @@ const CARD_QUESTIONS = [
         "Берегти",
         "hot",
         "Never a boost or a throwaway attack, play it when it matters",
-        "Не скидати в буст і не віддавати в атаку навмання, грати у вирішальний момент",
+        "Не скидати в поліпшення і не віддавати в атаку навмання, грати у вирішальний момент",
       ),
       opt(
         5,
@@ -258,7 +258,7 @@ const CARD_QUESTIONS = [
         "Не шкода",
         "cold",
         "First to go as a boost, a discard or a throwaway attack",
-        "Першою йде в буст, у скид чи в атаку навмання",
+        "Першою йде в поліпшення, у скид чи в атаку навмання",
       ),
     ],
   },
@@ -267,7 +267,7 @@ const CARD_QUESTIONS = [
     field: "boostWill",
     when: (card) => (card.boost ?? 0) > 0,
     en: "Discard this card as a boost?",
-    ua: "Скидати цю карту як буст?",
+    ua: "Скидати цю карту як поліпшення?",
     options: [
       opt(
         9,
@@ -275,7 +275,7 @@ const CARD_QUESTIONS = [
         "Охоче",
         "hot",
         "A good boost, the bot discards it first",
-        "Добрий буст, бот скидатиме її першою",
+        "Добре поліпшення, бот скидатиме її першою",
       ),
       opt(
         5,
@@ -283,7 +283,7 @@ const CARD_QUESTIONS = [
         "Якщо треба",
         "mid",
         "Only when the boost decides the combat",
-        "Лише коли буст вирішує бій",
+        "Лише коли поліпшення вирішує бій",
       ),
       opt(
         1,
@@ -291,7 +291,7 @@ const CARD_QUESTIONS = [
         "Ніколи",
         "cold",
         "The bot never spends it as a boost",
-        "Бот ніколи не витрачатиме її на буст",
+        "Бот ніколи не витрачатиме її на поліпшення",
       ),
     ],
   },

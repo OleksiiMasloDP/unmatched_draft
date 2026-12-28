@@ -76,7 +76,7 @@ export const themes = [
     test: (card) => (card.boost ?? 0) >= 3,
     icon: "boltSpellCast",
     colors: ["#f7971e", "#ffd200"],
-    name: { en: "Boosts", ua: "Бусти" },
+    name: { en: "Boosts", ua: "Поліпшення" },
   },
   {
     id: "tempo",

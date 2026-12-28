@@ -3,7 +3,7 @@ import { UA_TITLES } from "./titles.js";
 import edits from "./edits.json";
 import layouts from "./layout.json";
 
-const BOOST = /^БУСТ ЦІЄЮ КАРТОЮ\s*:\s*/i;
+const BOOST = /^ПОЛІПШЕННЯ ЦІЄЮ КАРТОЮ\s*:\s*/i;
 
 const capFirst = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 

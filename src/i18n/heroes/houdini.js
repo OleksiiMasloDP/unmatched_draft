@@ -27,10 +27,10 @@ export const houdiniText = {
     promptPlaceAny: "Поставте вашого бійця на будь-яку клітинку",
     promptDamageAny: "Оберіть бійця, який отримає 2 шкоди",
     promptPutOnTop: "Покладіть карту з руки на верх колоди",
-    promptReturnBoosted: "Поверніть у руку одну карту, якою ви робили БУСТ",
+    promptReturnBoosted: "Поверніть у руку одну карту, якою ви ПОЛІПШУВАЛИ",
     promptSecretsReveal:
       "Розкрити A Magician Never Reveals His Secrets і скасувати цей ефект?",
-    effectHeadBoosted: "{player} · Буст картою",
+    effectHeadBoosted: "{player} · Поліпшення картою",
     logSmokeSwap: "{player}: Houdini і Bess міняються клітинками",
     logSleightReturn: "{player} повертає {card} у руку та грає {next}",
     logSecretsCancel: "{player} розкриває {card} і скасовує ефект",

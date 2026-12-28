@@ -85,7 +85,7 @@ export const agentVenomCards = [
     3,
     2,
     "During combat: You may BOOST this card.\nAfter combat: Deal damage to the opposing fighter equal to the amount of combat damage you took.",
-    "Під час бою: ви можете зробити БУСТ цієї карти.\nПісля бою: завдайте ворожому бійцю шкоди, що дорівнює шкоді від бою, яку ви отримали.",
+    "Під час бою: ви можете ПОЛІПШИТИ цю карту.\nПісля бою: завдайте ворожому бійцю шкоди, що дорівнює шкоді від бою, яку ви отримали.",
     "hero",
     "defense",
   ],

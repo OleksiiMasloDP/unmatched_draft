@@ -22,7 +22,7 @@ export const ghostRiderText = {
     promptBlazeSpend: "Скільки Hellfire витратити на полум'я?",
     promptEscapedHell:
       "Витратити 1 Hellfire, щоб переміститися на до 2 клітинок?",
-    promptPenanceSpend: "Витратити 2 Hellfire, щоб додати БУСТ ще раз?",
+    promptPenanceSpend: "Витратити 2 Hellfire, щоб додати ПОЛІПШЕННЯ ще раз?",
     promptDevilAction: "Витратити 2 Hellfire, щоб отримати 1 дію?",
     promptVengeanceDraw: "Витратити 1 Hellfire, щоб узяти 2 карти?",
   },

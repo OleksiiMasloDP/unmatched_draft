@@ -220,9 +220,10 @@ export const gameLogText = {
     promptAttackCard: "Оберіть карту для атаки",
     promptDefenseCard: "Оберіть карту захисту (або жодної)",
     promptSchemeCard: "Оберіть карту схеми",
-    promptBoostMove: "Буст руху: скиньте карту, щоб додати її значення бусту",
+    promptBoostMove:
+      "Поліпшення руху: скиньте карту, щоб додати її значення поліпшення",
     promptBoost:
-      "Буст цієї карти: скиньте карту з руки, щоб додати її значення бусту",
+      "Поліпшення цієї карти: скиньте карту з руки, щоб додати її значення поліпшення",
     promptMoveSpace: "Оберіть, куди рухатись",
     promptDoor: "Ще можна скористатися дверима",
     promptManeuverDone: "Маневр завершено. Підтвердіть або скасуйте",
@@ -250,7 +251,7 @@ export const gameLogText = {
     logRevealDefense: "{player} захищається картою {card} (значення {n})",
     logRevealNoDefense: "{player} не захищається",
     logRevealCanceled: "{player}: ефекти карти скасовано",
-    logRevealBoost: "{player} робить буст картою {card} (+{n})",
+    logRevealBoost: "{player} поліпшує картою {card} (+{n})",
     logManeuver: "{player} робить маневр",
     logActionNo: "Дія {n}",
     logMove: "{player} переміщує {who}",
@@ -286,15 +287,15 @@ export const gameLogText = {
     promptAttackWith: "Оберіть, який боєць атакує",
     promptAttackTarget: "Оберіть, якого бійця атакувати",
     promptSwapFoeHero: "Оберіть, з яким героєм помінятися місцями",
-    promptBlindBoost: "Сліпий буст: скинути верхню карту колоди?",
-    promptBlindBoostTimes: "Сліпий буст: скільки разів?",
+    promptBlindBoost: "Сліпе поліпшення: скинути верхню карту колоди?",
+    promptBlindBoostTimes: "Сліпе поліпшення: скільки разів?",
     promptOrderTop: "Покладіть ці карти назад на верх колоди",
     promptOrderBottom: "Покладіть ці карти під низ колоди",
     gameOrderTopHint:
       "Торкайтесь карт по черзі: 1 стане верхньою картою колоди. Повторний дотик скасовує.",
     gameOrderBottomHint:
       "Торкайтесь карт по черзі: 1 стане найнижчою картою колоди. Повторний дотик скасовує.",
-    gameBlindNone: "Не бустити",
+    gameBlindNone: "Не поліпшувати",
     gameBlindOnce: "Один раз",
     gameBlindTwice: "Двічі",
     promptScareTactics:
@@ -325,9 +326,9 @@ export const gameLogText = {
     logHealSk: "{who} відновлює {n} здоров'я",
     logMoveSk: "{who} переміщується",
     logSidekickDown: "{who} переможено",
-    logBlindBoost: "{player} робить сліпий буст картою {card} (+{n})",
+    logBlindBoost: "{player} робить сліпе поліпшення картою {card} (+{n})",
     logArthurBoostUsed:
-      "{player} відкриває БУСТ сорочкою догори: {card} (+{n})",
+      "{player} відкриває ПОЛІПШЕННЯ сорочкою догори: {card} (+{n})",
     logDarkPact:
       "{player} використовує Темний договір: {card} іде на низ колоди",
     logMistsDiscard: "Скинуто: {card}",
@@ -367,7 +368,7 @@ export const gameLogText = {
     promptPlaceAny: "Поставте вашого бійця на будь-яку клітинку",
     promptDamageAny: "Оберіть бійця, який отримає 2 шкоди",
     promptPutOnTop: "Покладіть карту з руки на верх колоди",
-    promptReturnBoosted: "Поверніть у руку одну карту, якою ви робили БУСТ",
+    promptReturnBoosted: "Поверніть у руку одну карту, якою ви ПОЛІПШУВАЛИ",
     promptSecretsReveal:
       "Розкрити A Magician Never Reveals His Secrets і скасувати цей ефект?",
     logSmokeSwap: "{player}: Houdini і Bess міняються клітинками",
@@ -402,8 +403,8 @@ export const gameLogText = {
     promptProphecyTop: "Оберіть карту, яку покласти на верх колоди",
     promptSpiritsSpace: "Оберіть клітинку в зоні Merlin",
     promptSpiritsNear: "Оберіть сусідню клітинку",
-    logBoostLost: "БУСТ {card} гравця {player} скинуто без ефекту",
-    logBoostSkip: "{player} не робить буст",
+    logBoostLost: "ПОЛІПШЕННЯ {card} гравця {player} скинуто без ефекту",
+    logBoostSkip: "{player} не поліпшує",
     logLookTop: "{player} дивиться верхні {n} карт своєї колоди",
     logLookFoeTop: "{player} дивиться верхні {n} карт колоди супротивника",
     logAddToHand: "{player} додає {card} у руку",

@@ -34,7 +34,7 @@ export const hellboyText = {
     logFormDetective: "{player} переходить у режим Окультного детектива",
     logFormAnung: "{player} переходить у режим Anung Un Rama",
     promptAnungDiscard:
-      "Скиньте 1 карту, потім перемістіть героя на кількість клітинок до її БУСТУ",
+      "Скиньте 1 карту, потім перемістіть героя на кількість клітинок до її ПОЛІПШЕННЯ",
     promptDetectiveDraw: "Ви на стартовій клітинці суперника. Взяти 2 карти?",
     promptPancakes: "Оберіть перший ефект",
     promptPancakesSecond: "Оберіть другий ефект",

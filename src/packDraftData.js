@@ -218,7 +218,7 @@ export const packDraftHeroes = [
       name: "Vibranium Suit",
       text: {
         en: "Whenever you BOOST, draw 1 card. Cards stored in your Vibranium Suit can only be used to BOOST.",
-        ua: "Щоразу, коли ви робите БУСТ, беріть 1 карту. Карти, що лежать у вашому Віброніумному костюмі, можна використовувати лише для БУСТУ.",
+        ua: "Щоразу, коли ви ПОЛІПШУЄТЕ, беріть 1 карту. Карти, що лежать у вашому Віброніумному костюмі, можна використовувати лише для ПОЛІПШЕННЯ.",
       },
     },
     sidekick: {
@@ -240,7 +240,7 @@ export const packDraftHeroes = [
       name: "Gadgetology",
       text: {
         en: "At the start of your turn, activate one of your gadgets. Whenever Jill Trent attacks, resolve the active gadget's effect. Hypnoray Blaster: during combat, if your card's printed value is lower than your opponent's, reveal the top card of your opponent's deck and increase the value of your attack by its BOOST value. Ultrabiotic Tonic: after combat, if your card's printed value is higher than your opponent's, Jill Trent recovers 1 health.",
-        ua: "На початку вашого ходу активуйте один зі своїх гаджетів. Щоразу, коли Jill Trent атакує, застосуйте ефект активного гаджета. Hypnoray Blaster: під час бою, якщо надруковане значення вашої карти менше, ніж у супротивника, розкрийте верхню карту його колоди й збільште значення атаки на її значення БУСТУ. Ultrabiotic Tonic: після бою, якщо надруковане значення вашої карти більше, ніж у супротивника, Jill Trent відновлює 1 здоров'я.",
+        ua: "На початку вашого ходу активуйте один зі своїх гаджетів. Щоразу, коли Jill Trent атакує, застосуйте ефект активного гаджета. Hypnoray Blaster: під час бою, якщо надруковане значення вашої карти менше, ніж у супротивника, розкрийте верхню карту його колоди й збільште значення атаки на її значення ПОЛІПШЕННЯ. Ultrabiotic Tonic: після бою, якщо надруковане значення вашої карти більше, ніж у супротивника, Jill Trent відновлює 1 здоров'я.",
       },
     },
     sidekick: {
@@ -463,7 +463,7 @@ export const packDraftHeroes = [
       name: "Just Throw Something",
       text: {
         en: "At the start of your turn, you may discard a card to deal damage equal to its BOOST value to a fighter in your zone.",
-        ua: "На початку вашого ходу ви можете скинути карту, щоб завдати шкоди, що дорівнює її значенню БУСТУ, бійцю у вашій зоні.",
+        ua: "На початку вашого ходу ви можете скинути карту, щоб завдати шкоди, що дорівнює її значенню ПОЛІПШЕННЯ, бійцю у вашій зоні.",
       },
     },
     sidekick: null,
@@ -503,7 +503,7 @@ export const packDraftHeroes = [
       name: "Sword of Kings",
       text: {
         en: "When King Arthur attacks, you may BOOST that attack. Play the BOOST card face down along with your attack card. If your opponent cancels the effects on your attack card, the BOOST is discarded without effect.",
-        ua: "Коли King Arthur атакує, ви можете зробити БУСТ цієї атаки. Зіграйте карту БУСТУ сорочкою догори разом із картою атаки. Якщо суперник скасовує ефекти вашої карти атаки, БУСТ скидається без ефекту.",
+        ua: "Коли King Arthur атакує, ви можете ПОЛІПШИТИ цю атаку. Зіграйте карту ПОЛІПШЕННЯ сорочкою догори разом із картою атаки. Якщо суперник скасовує ефекти вашої карти атаки, ПОЛІПШЕННЯ скидається без ефекту.",
       },
     },
     sidekick: {
@@ -634,7 +634,7 @@ export const packDraftHeroes = [
       name: "Escape Artist",
       text: {
         en: "When you take the maneuver action and BOOST, you may place Houdini in any space instead of moving. (Bess moves as normal.)",
-        ua: "Коли ви виконуєте дію маневру та робите БУСТ, ви можете поставити Houdini на будь-яку клітинку замість руху. (Bess рухається як зазвичай.)",
+        ua: "Коли ви виконуєте дію маневру та ПОЛІПШУЄТЕ, ви можете поставити Houdini на будь-яку клітинку замість руху. (Bess рухається як зазвичай.)",
       },
     },
     sidekick: {
@@ -1400,7 +1400,7 @@ export const packDraftHeroes = [
       name: "Ahh Crap!",
       text: {
         en: "Occult Detective: at the start of your turn, if Hellboy is in an opponent's starting space, you may draw 2 cards. With 6 or more destiny cards in your discard pile, switch to Anung Un Rama. Anung Un Rama: at the start of your turn, discard 1 card and move Hellboy up to its BOOST value. Add +2 to Hellboy's attacks. With 5 or fewer destiny cards in your discard pile, switch back to Occult Detective.",
-        ua: "Окультний детектив: на початку вашого ходу, якщо Hellboy на стартовій клітинці суперника, можете взяти 2 карти. Якщо у скиді 6 або більше карт долі, перейдіть до Anung Un Rama. Anung Un Rama: на початку вашого ходу скиньте 1 карту й перемістіть Hellboy на кількість клітинок до її БУСТУ. +2 до атак Hellboy. Якщо у скиді 5 або менше карт долі, поверніться до Окультного детектива.",
+        ua: "Окультний детектив: на початку вашого ходу, якщо Hellboy на стартовій клітинці суперника, можете взяти 2 карти. Якщо у скиді 6 або більше карт долі, перейдіть до Anung Un Rama. Anung Un Rama: на початку вашого ходу скиньте 1 карту й перемістіть Hellboy на кількість клітинок до її ПОЛІПШЕННЯ. +2 до атак Hellboy. Якщо у скиді 5 або менше карт долі, поверніться до Окультного детектива.",
       },
     },
     cards: hellboyCards,
@@ -1423,7 +1423,7 @@ export const packDraftHeroes = [
       name: "Master of the Clan",
       text: {
         en: "At the start of your turn, deploy a Foot soldier to a path adjacent to a friendly fighter. You may attack opposing fighters adjacent to Foot soldiers. If an opponent boosts their maneuver, they may remove any Foot soldier their hero moves through.",
-        ua: "На початку вашого ходу виставте Foot soldier на шлях поруч із дружнім бійцем. Ви можете атакувати ворожих бійців, що стоять поруч із Foot soldiers. Якщо супротивник бустить свій маневр, він може прибрати будь-якого Foot soldier, через якого проходить його герой.",
+        ua: "На початку вашого ходу виставте Foot soldier на шлях поруч із дружнім бійцем. Ви можете атакувати ворожих бійців, що стоять поруч із Foot soldiers. Якщо супротивник поліпшує свій маневр, він може прибрати будь-якого Foot soldier, через якого проходить його герой.",
       },
     },
     cards: shredderCards,
@@ -1529,7 +1529,7 @@ export const packDraftHeroes = [
       name: "Sorceress of Vengerberg / Merigold the Fearless",
       text: {
         en: "At the beginning of the game, choose Yennefer or Triss to be your hero. Yennefer: IMMEDIATELY: if Yennefer is attacking, you may BOOST her attack (cannot be canceled). Triss: after Triss plays a scheme, deal 2 damage to a fighter adjacent to Triss.",
-        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете зробити БУСТ її атаки (не скасовується). Triss: після того як Triss зіграє схему, завдайте 2 шкоди бійцю поруч із Triss.",
+        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете ПОЛІПШИТИ її атаку (не скасовується). Triss: після того як Triss зіграє схему, завдайте 2 шкоди бійцю поруч із Triss.",
       },
     },
     cards: yenneferTrissCards,
@@ -1546,7 +1546,7 @@ export const packDraftHeroes = [
       name: "Radar Sense",
       text: {
         en: "During combat: if you have 2 or fewer cards in your hand, you may BLIND BOOST your attack or defense.",
-        ua: "Під час бою: якщо у вас у руці 2 або менше карт, можете зробити СЛІПИЙ БУСТ своєї атаки чи захисту.",
+        ua: "Під час бою: якщо у вас у руці 2 або менше карт, можете зробити СЛІПЕ ПОЛІПШЕННЯ своєї атаки чи захисту.",
       },
     },
     cards: daredevilCards,
@@ -1774,7 +1774,7 @@ export const packDraftHeroes = [
       name: "Mischief-monger",
       text: {
         en: "After you play a TRICK, put that card into your opponent's hand instead of your discard pile. If an opponent discards a TRICK from their hand, return that card to your hand or the top of your deck. Add +1 to your move value for each TRICK in your opponent's hand. TRICKs have no BOOST value and cannot be used to boost.",
-        ua: "Після того як ви зіграли TRICK, покладіть цю карту в руку суперника замість свого скиду. Якщо суперник скидає TRICK з руки, поверніть цю карту собі в руку або на верх колоди. +1 до вашого руху за кожну TRICK у руці суперника. TRICK не мають значення БУСТУ й не можуть бути бустом.",
+        ua: "Після того як ви зіграли TRICK, покладіть цю карту в руку суперника замість свого скиду. Якщо суперник скидає TRICK з руки, поверніть цю карту собі в руку або на верх колоди. +1 до вашого руху за кожну TRICK у руці суперника. TRICK не мають значення ПОЛІПШЕННЯ й не можуть бути поліпшенням.",
       },
     },
     cards: lokiCards,
