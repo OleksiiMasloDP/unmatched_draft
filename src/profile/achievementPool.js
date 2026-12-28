@@ -1,3 +1,4 @@
+import { achIconOf } from "./achIcons.js";
 const R = { c: "common", r: "rare", e: "epic", l: "legendary" };
 
 export const rarityXp = { common: 25, rare: 75, epic: 200, legendary: 500 };
@@ -2290,7 +2291,7 @@ export const achievementPool = Object.entries(rows).flatMap(([cat, list]) =>
       id,
       cat,
       rarity,
-      icon,
+      icon: achIconOf[id] || icon,
       goal,
       xp: rarityXp[rarity],
       pvp: pvp.has(cat),

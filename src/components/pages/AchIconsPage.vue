@@ -202,6 +202,7 @@ import {
 import { rarityMetal } from "../../profile/achievementPool.js";
 import { rogueIcons } from "../../rogueIcons";
 import { appIcons } from "../../appIcons";
+import { achIcons } from "../../profile/achIcons.js";
 
 const { lang } = useDraftState();
 const STORE = "ach-icons-v1";
@@ -236,7 +237,11 @@ const iconOf = (def) => picks[def.id] || def.icon;
 const bodyOf = (def) =>
   picks[def.id]
     ? giBody(picks[def.id])
-    : rogueIcons[def.icon] || appIcons[def.icon] || "";
+    : rogueIcons[def.icon] ||
+      appIcons[def.icon] ||
+      achIcons[def.icon] ||
+      giBody(def.icon.replace(/^gi:/, "")) ||
+      "";
 const groupKey = (def) =>
   byColor.value ? `${keyOf(def)}|${rarityMetal[def.rarity]}` : keyOf(def);
 

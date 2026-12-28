@@ -12,6 +12,7 @@
 import { computed } from "vue";
 import { rogueIcons } from "../rogueIcons";
 import { appIcons } from "../appIcons";
+import { achIcons } from "../profile/achIcons.js";
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -22,7 +23,11 @@ const props = defineProps({
 
 const mask = computed(() => {
   const body =
-    props.body || rogueIcons[props.name] || appIcons[props.name] || "";
+    props.body ||
+    rogueIcons[props.name] ||
+    appIcons[props.name] ||
+    achIcons[props.name] ||
+    "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${body}</svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 });
