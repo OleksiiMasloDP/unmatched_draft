@@ -84,7 +84,9 @@
     "tune": {
       "labelDy": 5.5,
       "bodyDy": 0,
-      "labelSize": 1.08
+      "labelSize": 1.08,
+      "titleDx": 3,
+      "titleDy": -1
     },
     "patches": [
       {
@@ -541,7 +543,8 @@
     "tune": {
       "labelSize": 0.88,
       "labelDy": 5.5,
-      "bodySize": 1
+      "bodySize": 1.4,
+      "bodyDx": -18.5
     },
     "patches": [
       {
@@ -4912,7 +4915,8 @@
   "images/cards/Beowulf/vigor_and_courage.webp": {
     "tune": {
       "titleDy": 0.5,
-      "bodyDy": 3
+      "bodyDy": 3,
+      "bodySize": 0.8
     },
     "patches": [
       {
@@ -5912,7 +5916,8 @@
   },
   "images/cards/Harry Houdini/grand_escape.webp": {
     "tune": {
-      "labelSize": 1.08
+      "labelSize": 1.08,
+      "bodyDy": -16.5
     },
     "patches": [
       {
@@ -6002,7 +6007,8 @@
   },
   "images/cards/Harry Houdini/the_big_reveal.webp": {
     "tune": {
-      "labelSize": 1.08
+      "labelSize": 1.08,
+      "titleDx": -13
     },
     "patches": [
       {
@@ -6203,7 +6209,8 @@
     "spike": true,
     "tomoe-gozen": true,
     "loki": true,
-    "sun-wukong": true
+    "sun-wukong": true,
+    "jekyll-hyde": true
   },
   "images/cards/Blackbeard/plunder.webp": {
     "tune": {
@@ -13918,5 +13925,69 @@
   },
   "images/cards/Robert Muldoon/second_shot.webp": {
     "body": "Під час бою: ви можете ПОЛІПШИТИ цю атаку."
+  },
+  "images/cards/Jekyll & Hyde/calming_research.webp": {
+    "body": "Відновіть 2 здоров'я.\nВізьміть до 3 карт. Залиште одну, а решту покладіть під низ колоди в будь-якому порядку."
+  },
+  "images/cards/Jekyll & Hyde/pure_evil.webp": {
+    "body": "Поставте Містеа Гайда на будь-яку комірку в його зоні. Містер Гайд завдає 2 шкоди всім суміжним бійцям.",
+    "tune": {
+      "titleDx": 1,
+      "titleDy": 1,
+      "bodySize": 1.14
+    }
+  },
+  "images/cards/Jekyll & Hyde/with_haste.webp": {
+    "body": "Після бою: перемістіть Доктор Джекіл до 4 комірок.",
+    "tune": {
+      "bodySize": 1.16,
+      "titleDx": 1
+    }
+  },
+  "images/cards/Jekyll & Hyde/feint.webp": {
+    "body": "Одразу: скасуйте всі ефекти на карті супротивника.",
+    "tune": {
+      "bodySize": 1.14
+    }
+  },
+  "images/cards/Jekyll & Hyde/succumb_to_compulsion.webp": {
+    "body": "Після бою: перемістіться до 2 комірок. Перетворіться на Містера Гайда.",
+    "tune": {
+      "bodySize": 1.14
+    }
+  },
+  "images/cards/Jekyll & Hyde/madness_relents.webp": {
+    "body": "Після бою: перетворіться на Доктора Джекіла.",
+    "tune": {
+      "bodySize": 1.14
+    }
+  },
+  "images/cards/Jekyll & Hyde/distracted_triage.webp": {
+    "tune": {
+      "bodyLine": 1.06,
+      "bodySize": 1.14
+    }
+  },
+  "images/cards/Jekyll & Hyde/scientific_method.webp": {
+    "tune": {
+      "bodySize": 1.14,
+      "bodyDx": 1,
+      "titleDx": 1
+    }
+  },
+  "images/cards/Jekyll & Hyde/skirmish.webp": {
+    "body": "Після бою: якщо ви виграли бій, оберіть одного з бійців у бою й перемістіть його до 2 комірок.",
+    "tune": {
+      "bodySize": 1.14
+    }
+  },
+  "images/cards/Jekyll & Hyde/recoiling_blow.webp": {
+    "body": "Після бою: поставте Містера Гайда на будь-яку комірку в його зоні. Перетворіться на Доктора Джекіла.",
+    "tune": {
+      "bodySize": 1.16
+    }
+  },
+  "images/cards/Jekyll & Hyde/forever_hyde.webp": {
+    "body": "Під час бою: ви можете скинути карти Доктора Джекіла. Додайте 2 до значення цієї карти за кожну скинуту карту."
   }
 }
