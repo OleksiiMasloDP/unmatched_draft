@@ -709,9 +709,27 @@ def main():
         rel = urllib.parse.unquote(card["image"])
         if only and card["heroId"] not in only:
             continue
-        if card["heroId"] == "deadpool":
-            continue
         img = np.array(Image.open(os.path.join(PUB, rel)).convert("RGB"))
+        if card["heroId"] == "deadpool":
+            if rel.endswith("/cover.webp"):
+                continue
+            H, W = img.shape[:2]
+            x0, y0, x1, y1 = round(W * 0.044), round(H * 0.032), round(W * 0.952), round(H * 0.966)
+            w, h = x1 - x0, y1 - y0
+            rule = round(y0 + h * 0.7)
+            layout[rel] = {
+                "manual": True,
+                "frame": [x0, y0, x1, y1],
+                "title": [round(x0 + w * 0.058, 1), round(y0 + h * 0.62), round(x1 - w * 0.05, 1), rule - 2],
+                "rule": rule,
+                "body": [round(x0 + w * 0.058, 1), rule + 3, round(x1 - w * 0.045, 1), round(y1 - h * 0.05, 1)],
+                "color": [246, 246, 246],
+                "size": [img.shape[1], img.shape[0]],
+            }
+            target = os.path.join(OUT, os.path.relpath(rel, "images/cards"))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            Image.fromarray(img).save(target, quality=96, method=6)
+            continue
         if rel in KEEP_ORIGINAL:
             if rel in layout:
                 target = os.path.join(OUT, os.path.relpath(rel, "images/cards"))

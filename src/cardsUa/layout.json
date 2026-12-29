@@ -10967,6 +10967,936 @@
 ],
 "title_right": 191.2
 },
+"images/cards/Deadpool/and_for_my_next_move.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/call_me.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/cha_ching.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/chimichanga_break.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/deadpool_merc_for_hire_llc.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/dumpster_divin_deadpool.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/eat_me.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/excuse_me_while_i_grow_some_limbs.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/exploding_card.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/faint.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/feint.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/gaze_of_stone.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/gimme_gimme_chimichanga.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/holy_mackerel.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/i_always_get_the_last_word.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/im_not_wearing_pants.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/klunkin_heads.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/non_retinal_scan_access_to_danger.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/passwords.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/push_to_teleport.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/robs_pouch_shoe_emporium.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/super_feint.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/sweeet.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/they_have_an_amazing_buffet.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/three_of_hearts.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/time_out_time_out_time_out.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/transit_card.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/underrated_super_heroes.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/wanna_bet.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
+"images/cards/Deadpool/xavier_institute_faculty.webp": {
+"body": [
+24.1,
+241,
+226.8,
+319.8
+],
+"color": [
+246,
+246,
+246
+],
+"frame": [
+11,
+11,
+237,
+336
+],
+"manual": true,
+"rule": 238,
+"size": [
+249,
+348
+],
+"title": [
+24.1,
+212,
+225.7,
+236
+]
+},
 "images/cards/Doctor Strange/bolts_of_balthakk.webp": {
 "band": [
 119,

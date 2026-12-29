@@ -31,6 +31,8 @@ export const DEFAULT_TUNE = {
   labelDy: 4,
   labelDx: 0,
   labelRot: 0,
+  bodyRight: 0,
+  ink: 0,
   footerSize: 1.2,
   ruleDy: 0,
 };
@@ -358,7 +360,7 @@ export function drawCardText(
     };
   const g = cardGeometry(layout);
   const S = scale;
-  const color = rgb(layout.color);
+  const color = tune.ink >= 0.5 ? "#1c1a17" : rgb(layout.color);
   const white = "#f0efe9";
   const { x0, x1, y1, w, h } = g;
 
@@ -643,7 +645,7 @@ export function drawCardText(
     });
   } else if (layout.rule && texts.body) {
     const left = (x0 + w * 0.058 + tune.bodyDx) * S;
-    const right = (x1 - w * 0.045) * S;
+    const right = (x1 - w * 0.045 + tune.bodyRight) * S;
     const top = (rule + h * 0.0185 + tune.bodyDy) * S;
     let bottom = (y1 - h * 0.052) * S;
     let bodyText = texts.body;
@@ -718,7 +720,7 @@ export function drawCardText(
     drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right);
   }
 
-  if (texts.footer) {
+  if (texts.footer && !layout.manual) {
     const size = h * 0.0215 * tune.footerSize * S;
     const base = ((layout.bar ? layout.bar.top : y1) - h * 0.026) * S;
     let right = (x1 - w * 0.035) * S;

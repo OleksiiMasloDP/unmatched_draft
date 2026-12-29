@@ -455,6 +455,8 @@ const TEXT = {
     labelDy: "Ribbon ↑↓",
     labelDx: "Ribbon ←→",
     labelRot: "Ribbon rotation",
+    bodyRight: "Text right edge",
+    ink: "Dark text (0/1)",
     ruleDy: "Line ↑↓",
     blockRule: "Line",
     blockErase: "Eraser (fill with background)",
@@ -527,6 +529,8 @@ const TEXT = {
     labelDy: "Стрічка ↑↓",
     labelDx: "Стрічка ←→",
     labelRot: "Поворот стрічки",
+    bodyRight: "Правий край тексту",
+    ink: "Темний текст (0/1)",
     ruleDy: "Лінія ↑↓",
     blockRule: "Лінія",
     blockErase: "Гумка (залити фоном)",
@@ -580,6 +584,8 @@ const knobs = [
   { key: "bodyDx", min: -20, max: 20, step: 0.5 },
   { key: "bodyDy", min: -30, max: 30, step: 0.5 },
   { key: "bodyLine", min: 0.8, max: 1.4, step: 0.02 },
+  { key: "bodyRight", min: -120, max: 20, step: 0.5 },
+  { key: "ink", min: 0, max: 1, step: 1 },
   { key: "pillSize", min: 0.5, max: 1.4, step: 0.02 },
   { key: "pillDy", min: -10, max: 10, step: 0.5 },
   { key: "labelSize", min: 0.5, max: 1.4, step: 0.02 },
@@ -587,7 +593,7 @@ const knobs = [
   { key: "labelDx", min: -20, max: 20, step: 0.5 },
   { key: "labelRot", min: -45, max: 45, step: 1 },
   { key: "footerSize", min: 0.6, max: 1.6, step: 0.02 },
-  { key: "ruleDy", min: -30, max: 30, step: 1 },
+  { key: "ruleDy", min: -120, max: 60, step: 1 },
 ];
 
 const all = buildAllCards();

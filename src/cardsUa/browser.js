@@ -1,7 +1,7 @@
 import { reactive } from "vue";
 import { cardLang } from "./cardLang.js";
 import { renderUaCard, UA_FONT_FILES } from "./render.js";
-import { textsFor, layoutFor, cardKey } from "./texts.js";
+import { textsFor, layoutFor, cardKey, editFor } from "./texts.js";
 import { buildAllCards } from "../packDraftData.js";
 import { UA_ICONS, ICON_TOKENS, prepIcons } from "./icons.js";
 import { cardLook } from "../battlepass/cosmetics.js";
@@ -101,6 +101,12 @@ const makeCanvas = (w, h) => {
   canvas.height = h;
   return canvas;
 };
+
+function manualReady(card) {
+  if (!layoutFor(card.image)?.manual) return true;
+  const edit = editFor(card.image, readLocalEdits());
+  return Array.isArray(edit.patches) && edit.patches.length > 0;
+}
 
 export function hasUaCard(card) {
   return Boolean(card?.image && layoutFor(card.image));
@@ -266,7 +272,7 @@ let chain = Promise.resolve();
 export function uaCardSrc(card, uiLang, force = false) {
   if (!card?.image) return card?.image;
   const lang = force || cardLang.value === "auto" ? uiLang : cardLang.value;
-  if (lang !== "ua" || !hasUaCard(card))
+  if (lang !== "ua" || !hasUaCard(card) || !manualReady(card))
     return hasAltArt(card) ? altSrc(card.image) : card.image;
   const alt = hasAltArt(card);
   const key = cardKey(card.image) + (alt ? "#alt" : "");
