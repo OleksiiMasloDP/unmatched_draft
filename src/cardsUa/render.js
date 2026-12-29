@@ -83,10 +83,10 @@ function words(text, opts = {}) {
     takeLead();
     const key = rest.match(KEYWORDS);
     let keyTint = null;
-    if (key && opts.ongoingKey && /^Постійно/i.test(key[1]) && !para.divider) {
-      para.divider = opts.ongoingKey.line;
-      para.after = opts.ongoingKey.line;
+    if (key && opts.ongoingKey && /^Постійно/i.test(key[1]) && !restTint) {
+      para.divider = opts.ongoingKey.color;
       keyTint = opts.ongoingKey.color;
+      restTint = opts.ongoingKey.text;
     } else if (key && opts.ongoing && /^Постійно/i.test(key[1]) && !restTint) {
       para.divider = true;
       restTint = opts.ongoing;
@@ -347,6 +347,13 @@ export function drawCardText(
   icons = null,
 ) {
   const tune = { ...DEFAULT_TUNE, ...tuneIn };
+  const blazing =
+    /^\s*Палаюча\.\s*/.test(String(texts.body || "")) && icons?.flame;
+  if (blazing)
+    texts = {
+      ...texts,
+      body: String(texts.body).replace(/^\s*Палаюча\.\s*/, ""),
+    };
   const g = cardGeometry(layout);
   const S = scale;
   const color = rgb(layout.color);
@@ -355,7 +362,9 @@ export function drawCardText(
 
   let titlePx = h * 0.054 * tune.titleSize * S;
   const titleSq = 0.9;
-  const titleLeft = (x0 + w * 0.058 + tune.titleDx) * S;
+  const flameW = blazing ? h * 0.054 * S * 0.78 : 0;
+  const titleLeft =
+    (x0 + w * 0.058 + tune.titleDx) * S + (flameW ? flameW * 1.3 : 0);
   const titleRight = (x1 - w * 0.05) * S;
   const titleText = String(texts.title || "")
     .toUpperCase()
@@ -434,6 +443,19 @@ export function drawCardText(
         ((layout.ptop || layout.title[1]) + h * 0.012 + tune.titleDy) * S +
           capOf(titlePx),
       );
+    if (flameW) {
+      const fh = flameW * 1.31;
+      drawIcon(
+        ctx,
+        icons,
+        "flame",
+        null,
+        titleLeft - flameW * 1.3,
+        y - capOf(titlePx) / 2 - fh / 2,
+        flameW,
+        fh,
+      );
+    }
     for (const line of titleLines) {
       drawText(
         ctx,
@@ -674,7 +696,7 @@ export function drawCardText(
       layout.ongoing?.style === "key"
         ? {
             color: rgb(layout.ongoing.color),
-            line: rgb(layout.ongoing.line),
+            text: "rgb(236,206,132)",
           }
         : null;
     const paras = words(

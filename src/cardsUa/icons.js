@@ -24,19 +24,19 @@ export const UA_ICONS = {
   wolf: {
     src: "images/cards/Little Red/never_leave_the_path.webp",
     box: [24, 258, 41, 275],
-    size: 1.49,
+    size: 1.95,
     lead: true,
   },
   knife: {
     src: "images/cards/Little Red/never_leave_the_path.webp",
     box: [25, 277, 42, 298],
-    size: 1.72,
+    size: 2.25,
     lead: true,
   },
   rose: {
     src: "images/cards/Little Red/never_leave_the_path.webp",
     box: [24, 306, 41, 324],
-    size: 1.55,
+    size: 2.05,
     lead: true,
   },
   source: {
@@ -60,6 +60,42 @@ export const UA_ICONS = {
     size: 1.15,
     paraTint: "rgb(236,232,160)",
   },
+  hand: {
+    src: "images/cards/Elektra/intercept.webp",
+    box: [24, 259, 48, 287],
+    size: 2.3,
+    lead: true,
+    tint: "rgb(226,92,66)",
+  },
+  ruse: {
+    src: "images/cards/GeorgeWashington/agent_711.webp",
+    box: [22, 259, 41, 275],
+    size: 1.6,
+    lead: true,
+    tint: "rgb(168,206,236)",
+  },
+  quill: {
+    src: "images/cards/Shakespeare/horror.webp",
+    box: [19, 284, 41, 316],
+    size: 2.4,
+    lead: true,
+    tint: "rgb(118,206,236)",
+  },
+  coil: {
+    src: "images/cards/Nikola Tesla/7_hertz.webp",
+    box: [28, 281, 35, 296],
+    size: 1.25,
+  },
+  coils: {
+    src: "images/cards/Nikola Tesla/7_hertz.webp",
+    box: [23, 301, 38, 316],
+    size: 1.25,
+  },
+  flame: {
+    src: "images/cards/LizSherman/fireball.webp",
+    box: [21, 224, 37, 245],
+    size: 1,
+  },
   die: {
     src: "images/cards/Krang/iq.webp",
     box: [120, 611, 151, 643],
@@ -78,6 +114,12 @@ export const ICON_TOKENS = [
   [/\[(?:Check|Галочка)\]/g, "check"],
   [/🪙/g, "doubloon"],
   [/🎲/g, "die"],
+  [/\[(?:Hand|Рука)\]/g, "hand"],
+  [/\[(?:Ruse|Хитрість)\]/g, "ruse"],
+  [/\[(?:Quill|Перо)\]/g, "quill"],
+  [/\[(?:Coil|Котушка)\]/g, "coil"],
+  [/\[(?:Coils|Котушки)\]/g, "coils"],
+  [/\[(?:Blazing|Палаюча)\]/g, "flame"],
 ];
 
 export const DROP_TOKENS = [/\s*\[(?:Destiny|Доля)\]\s*/g];
@@ -85,5 +127,11 @@ export const DROP_TOKENS = [/\s*\[(?:Destiny|Доля)\]\s*/g];
 export function prepIcons(text) {
   return String(text || "")
     .replace(/(^|\s)карт([уи]?) Джерела/g, "$1[Джерело] карт$2")
-    .replace(/^(\s*Місія:[^.\n]*\.)\s+(?!\[)/, "$1\n[Check] ");
+    .replace(/^(\s*Місія:[^.\n]*\.)\s+(?!\[)/, "$1\n[Check] ")
+    .replace(/^\s*Палаюча\.\s*/, "[Палаюча] ")
+    .replace(/Воскресла:\s*/g, "[Рука] ")
+    .replace(/Хитрість\s*[—–:-]\s*/g, "[Хитрість] ")
+    .replace(/Рядок:\s*/g, "[Перо] ")
+    .replace(/\s*1 котушка\s*[—–-]\s*/g, "\n[Котушка] - ")
+    .replace(/\s*2 котушки\s*[—–-]\s*/g, "\n[Котушки] - ");
 }

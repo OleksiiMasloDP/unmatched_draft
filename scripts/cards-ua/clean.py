@@ -284,6 +284,57 @@ def restore_bar(out, img, lay):
     return out
 
 
+def band_whiteout(out, lay):
+    band = lay.get("band")
+    if not band:
+        return out
+    x0, y0, x1, y1 = lay["frame"]
+    w = x1 - x0
+    b0, b1 = int(band[0]), int(band[1]) + 3
+    lum = lum_of(out).astype(np.int16)
+    cols = []
+    for x in range(int(x0) + 1, int(x0 + w * 0.22)):
+        if np.median(lum[b0:b1, x]) < 45:
+            cols.append(x)
+        elif cols:
+            break
+    if len(cols) < 10:
+        return out
+    c0, c1 = cols[0] + 2, cols[-1] - 1
+    zone = out[b0:b1, c0:c1].astype(np.int16)
+    text = (zone.min(2) > 120) & ((zone.max(2) - zone.min(2)) < 70)
+    text = cv2.dilate(text.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    base = np.median(zone[lum[b0:b1, c0:c1] < 45].reshape(-1, 3), 0)
+    zone[text] = base
+    out = out.copy()
+    out[b0:b1, c0:c1] = zone.astype(np.uint8)
+    return out
+
+
+def blue_rule(img, lay):
+    if not lay.get("rule"):
+        return
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    a, c = int(x0 + w * 0.12), int(x0 + w * 0.85)
+    part = img.astype(np.int16)
+    found = None
+    for y in range(int(lay["rule"]), int(lay["rule"] + h * 0.13)):
+        row = part[y, a:c]
+        light = (row.mean(1) > 95) & (row[:, 2] - row[:, 0] > 25)
+        white = row.mean(1) > 140
+        if (light | white).mean() > 0.85 and abs(y - lay["rule"]) > 3:
+            found = y
+    if found is None:
+        return
+    shift = found - lay["rule"]
+    t = lay["title"]
+    lay["title"] = [t[0], t[1] + shift, t[2], t[3] + shift]
+    b = lay["body"]
+    lay["body"] = [b[0], b[1] + shift, b[2], b[3]]
+    lay["rule"] = found
+
+
 KEY_ONGOING = ("ciri", "geralt-of-rivia", "yennefer-triss", "philippa", "eredin")
 
 
@@ -465,6 +516,8 @@ def clean(img, lay):
     bx = lay.get("body") or lay["title"]
     sub = lum_of(img)[int(bx[1]):int(bx[3]), int(bx[0]):int(bx[2])]
     low = sub[sub < np.percentile(sub, 60)]
+    if lay.get("fire"):
+        return clean_inpaint(img, lay)
     if not split and (np.median(sub) > 70 or (len(low) and low.std() > 9.5)):
         return clean_inpaint(img, lay)
     out = img.copy()
@@ -583,6 +636,17 @@ def clean_inpaint(img, lay):
         cy1 = max(cy1, int((cb + 2) * S))
     extra[:cy1, cx0:] = 0
     mask[:cy1, cx0:] = 0
+    if lay.get("fire"):
+        keep = np.zeros_like(mask)
+        tb = lay["title"]
+        keep[int(tb[1] * S):int(tb[3] * S), :] = 255
+        if lay.get("footer"):
+            fx = lay["footer"]
+            keep[int((fx[1] - 2) * S):int((fx[3] + 2) * S), int(fx[0] * S):int(fx[2] * S)] = 255
+        mask = (mask & keep) | extra
+        fa, fb = int((x0 + w * 0.03) * S), int((x0 + w * 0.13) * S)
+        mask[int(tb[1] * S):int(tb[3] * S), fa:fb] = 255
+        region[int(tb[1] * S):int(tb[3] * S), fa:fb] = 255
     mask = mask | extra
     region = region | extra
     k = max(3, int(S * 4.2)) | 1
@@ -627,6 +691,10 @@ KEEP_ORIGINAL = {
     "images/cards/Raptors/eaten_alive.webp",
     "images/cards/Raptors/working_things_out.webp",
 }
+FIRE_CARDS = {
+    f"images/cards/LizSherman/{name}.webp"
+    for name in ("burning_barrier", "fireball", "flame_lash", "incinerate", "pyrotechnics", "searing_clarity")
+}
 KEEP_PILL = {"images/cards/Harry Houdini/and_the_beautiful_bess.webp"}
 
 
@@ -654,6 +722,10 @@ def main():
             layout.pop(rel, None)
             continue
         lay.pop("combo", None)
+        if card["heroId"] == "shakespeare":
+            blue_rule(img, lay)
+        if rel in FIRE_CARDS:
+            lay["fire"] = True
         if rel.endswith(("Achilles/test_for_weakness.webp", "BloodyMary/bloody_requiem.webp", "Sun Wukong/ruyi_jingu_bang.webp")):
             sp = find_split(img, lay, False)
             combo = find_combo(img, lay, sp) if sp else None
@@ -694,6 +766,8 @@ def main():
             if on:
                 lay["ongoing"] = on
         out, thr = clean(img, lay)
+        if card["heroId"] == "shakespeare":
+            out = band_whiteout(out, lay)
         if rel in KEEP_PILL and lay.get("pill"):
             p0, p1, p2, p3 = [int(round(v)) for v in lay["pill"]]
             out[p1 - 4:p3 + 4, p0 - 8:p2 + 8] = img[p1 - 4:p3 + 4, p0 - 8:p2 + 8]

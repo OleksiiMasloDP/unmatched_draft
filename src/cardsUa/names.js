@@ -159,7 +159,7 @@ export const UA_HEROES = {
   shakespeare: { name: "Шекспір", label: "Шекспір", side: "Актор" },
   "sun-wukong": { name: "Сунь Укун", label: "Сунь Укун", side: "Клон" },
   titania: { name: "Титанія", label: "Титанія", side: "Оберон" },
-  "t-rex": { name: "Тиранозавр", label: "Тиранозавр" },
+  "t-rex": { name: "Рекс", label: "Рекс" },
   "dr-sattler": {
     name: "Доктор Саттлер",
     label: "Саттлер",
@@ -506,8 +506,8 @@ export const UA_TEXT_NAMES = {
     Oberon: "Оберон",
   },
   "t-rex": {
-    "T-Rex": "Тиранозавр",
-    "T. rex": "Тиранозавр",
+    "T-Rex": "Рекс",
+    "T. rex": "Рекс",
   },
   "dr-sattler": {
     "Dr. Sattler": "Доктор Саттлер",

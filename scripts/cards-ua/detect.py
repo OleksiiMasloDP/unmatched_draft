@@ -59,6 +59,7 @@ def rule_row(lum, frame):
             groups[-1].append(y)
         else:
             groups.append([y])
+    good = []
     for group in groups:
         if len(group) > 4:
             continue
@@ -71,8 +72,15 @@ def rule_row(lum, frame):
             continue
         if np.median(lum[top - int(h * 0.03):top - 2, right]) > 90:
             continue
-        return group[len(group) // 2]
-    return None
+        good.append(group)
+    if not good:
+        return None
+    first = good[0]
+    if len(first) >= 3 and len(good) > 1:
+        nxt = good[1]
+        if len(nxt) <= 2 and h * 0.06 < nxt[0] - first[-1] < h * 0.13:
+            return nxt[len(nxt) // 2]
+    return first[len(first) // 2]
 
 
 def panel_edge(lum, frame):
