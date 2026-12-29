@@ -6210,7 +6210,10 @@
     "tomoe-gozen": true,
     "loki": true,
     "sun-wukong": true,
-    "jekyll-hyde": true
+    "jekyll-hyde": true,
+    "robert-muldoon": true,
+    "buffy": true,
+    "t-rex": true
   },
   "images/cards/Blackbeard/plunder.webp": {
     "tune": {
@@ -13989,5 +13992,383 @@
   },
   "images/cards/Jekyll & Hyde/forever_hyde.webp": {
     "body": "Під час бою: ви можете скинути карти Доктора Джекіла. Додайте 2 до значення цієї карти за кожну скинуту карту."
+  },
+  "images/cards/Buffy/training.webp": {
+    "label": "Джайлз"
+  },
+  "images/cards/Buffy/insight.webp": {
+    "label": "Джайлз"
+  },
+  "images/cards/Buffy/cartwheel_kick.webp": {
+    "body": "Після бою: можете перемістити Баффі до 3 комірок. Потім завдайте 1 шкоди кожному ворожому бійцеві, суміжному із нею."
+  },
+  "images/cards/Buffy/right_hand_man.webp": {
+    "label": "Ксандер",
+    "body": "Під час бою: якщо Ксандер суміжний із Баффі, значення цієї карти натомість дорівнює 6.",
+    "tune": {
+      "labelDy": 16
+    }
+  },
+  "images/cards/Buffy/regroup.webp": {
+    "tune": {
+      "labelSize": 0.6,
+      "labelDy": 18
+    }
+  },
+  "images/cards/Buffy/feint.webp": {
+    "tune": {
+      "labelSize": 0.6,
+      "labelDy": 18
+    },
+    "body": "Одразу: скасуйте всі ефекти на карті супротивника."
+  },
+  "images/cards/Buffy/rapid_recovery.webp": {
+    "tune": {
+      "labelDy": 14
+    }
+  },
+  "images/cards/Buffy/skirmish.webp": {
+    "tune": {
+      "labelSize": 0.6,
+      "labelDy": 18
+    },
+    "body": "Після бою: якщо ви виграли бій, перемістіть одного з бійців цього бою до 2 комірок."
+  },
+  "images/cards/Buffy/swift_strike.webp": {
+    "body": "Після бою: перемістіть вашого бійця до 4 комірок."
+  },
+  "images/cards/Buffy/military_knowledge.webp": {
+    "label": "Ксандер"
+  },
+  "images/cards/Buffy/mr_pointy.webp": {
+    "tune": {
+      "titleDy": 4,
+      "titleSize": 1.08
+    }
+  },
+  "images/cards/T-Rex/commanding_impact.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/15000_pounds_of_muscle.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/reckless_lunge.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/when_dinosaurs_ruled_the_earth.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04,
+      "titleLine": 1.1
+    },
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8049, 0.6143],
+          [0.092, 0.617],
+          [0.0515, 0.6161],
+          [0.0521, 0.7399],
+          [0.9466, 0.7377],
+          [0.9442, 0.635],
+          [0.865, 0.6477],
+          [0.8147, 0.6389]
+        ]
+      },
+      {
+        "m": "fill",
+        "p": [
+          [0.0512, 0.751],
+          [0.9424, 0.7485],
+          [0.9413, 0.9477],
+          [0.9285, 0.9602],
+          [0.0716, 0.9602],
+          [0.0535, 0.9414]
+        ]
+      }
+    ],
+    "body": "Під час бою: ви можете ПОЛІПШИТИ цю карту. Після бою: якщо ви виграли бій, візьміть 1 карту, отримайте 1 дію та 2 шкоди.",
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/momentous_shift.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/terrifying_roar.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/thrash.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "body": "Під час бою: ви можете ПОЛІПШИТИ цю карту. Після бою: якщо ви виграли бій, завдайте 1 шкоди кожному ворожому бійцю в зоні Рексі.",
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/youre_just_making_her_angry.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі"
+  },
+  "images/cards/T-Rex/ripples_in_the_water.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі",
+    "body": "Поставте Рексі на будь-яку комірку в її зоні. Потім кожен супротивник, чий боєць стоїть суміжно із Рексі, скидає 1 випадкову карту."
+  },
+  "images/cards/T-Rex/65_million_years_of_gut_instinct.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі",
+    "body": "Оберіть карту у своєму скиді, крім 65 мільйонів років інстинкту, і додайте її в руку."
+  },
+  "images/cards/T-Rex/closer_than_she_appears.webp": {
+    "tune": {
+      "titleSize": 1.04,
+      "bodySize": 1.04
+    },
+    "label": "Рексі",
+    "footer": "Рексі",
+    "body": "Перемістіть Рексі до 1 комірки.\nВізьміть 1 карту.\nОтримайте 1 дію."
+  },
+  "images/cards/MuhammadAli/louisville_lip.webp": {
+    "body": "Мохаммед Алі відновлює 1 здоров'я. Візьміть 2 карти.\nЯкщо цього ходу ви перемогли в бою, кожен суперник скидає 1 випадкову карту.",
+    "footer": "Мухаммед Алі",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/answer_the_bell.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "Перемістіть Алі до 3 комірок.\nАлі відновлює 2 здоров'я.\nОтримайте 1 дію.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/rope_a_dope.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "[Метелик] Після бою: якщо ви програли бій, Алі відновлює 3 здоров'я.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/hard_to_be_humble.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "[Метелик] Під час бою: подивіться на руку суперника. Після бою: перемістіть Алі до 2 комірок.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/fancy_footwork.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "Негайно: перемістіть Алі до 1 комірки. Під час бою: якщо Алі не має спільних зон із бійцем суперника, ігноруйте значення карти суперника.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/stick_and_move.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "[Метелик] Під час бою: значення карти суперника дорівнює надрукованому і не може бути змінене. Після бою: завдайте 1 шкоди суміжному бійцю.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/momentous_shift.webp": {
+    "footer": "Мухаммед Алі",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/close_and_clinch.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "Негайно: поставте Алі суміжним із бійцем суперника. Жоден із бійців не може покинути свою комірку цього ходу.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/champion_of_the_world.webp": {
+    "footer": "Мухаммед Алі",
+    "body": "Після бою: перемістіть бійця з цього бою до 2 комірок. [Метелик] Візьміть 1 карту.",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/jab.webp": {
+    "footer": "Мухаммед Алі",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ],
+    "body": "Після бою: візьміть 1 карту. Отримайте 1 дію. [Метелик] Перемістіть свого бійця до 2 комірок."
+  },
+  "images/cards/MuhammadAli/ali_shuffle.webp": {
+    "footer": "Мухаммед Алі",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/stronger_than_the_skill.webp": {
+    "footer": "Мухаммед Алі",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      }
+    ]
+  },
+  "images/cards/MuhammadAli/the_greatest.webp": {
+    "footer": "Мухаммед Алі",
+    "patches": [
+      {
+        "m": "fill",
+        "p": [
+          [0.8834, 0.9121],
+          [0.9289, 0.9109],
+          [0.9327, 0.9528],
+          [0.8786, 0.9458]
+        ]
+      },
+      {
+        "m": "fill",
+        "p": [
+          [0.0609, 0.3291],
+          [0.1274, 0.3058],
+          [0.1749, 0.364],
+          [0.1156, 0.3944],
+          [0.0719, 0.3736]
+        ]
+      }
+    ],
+    "tune": {
+      "labelSize": 1.04,
+      "labelDy": 30
+    }
   }
 }

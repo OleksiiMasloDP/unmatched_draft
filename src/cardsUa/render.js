@@ -29,6 +29,8 @@ export const DEFAULT_TUNE = {
   pillDy: 0,
   labelSize: 1,
   labelDy: 4,
+  labelDx: 0,
+  labelRot: 0,
   footerSize: 1.2,
   ruleDy: 0,
 };
@@ -809,10 +811,10 @@ export function drawCardText(
     const bold = shrunk ? px * 0.032 * (1 - px / full) * 2.2 : 0;
     ctx.save();
     ctx.translate(
-      (x0 + w * 0.088) * S + capOf(px) / 2,
+      (x0 + w * 0.088 + tune.labelDx) * S + capOf(px) / 2,
       ((from + to) / 2 + tune.labelDy) * S,
     );
-    ctx.rotate(-Math.PI / 2);
+    ctx.rotate(-Math.PI / 2 + (tune.labelRot * Math.PI) / 180);
     drawText(
       ctx,
       label,

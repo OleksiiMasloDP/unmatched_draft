@@ -453,6 +453,8 @@ const TEXT = {
     pillDy: "Boost text ↑↓",
     labelSize: "Ribbon size",
     labelDy: "Ribbon ↑↓",
+    labelDx: "Ribbon ←→",
+    labelRot: "Ribbon rotation",
     ruleDy: "Line ↑↓",
     blockRule: "Line",
     blockErase: "Eraser (fill with background)",
@@ -523,6 +525,8 @@ const TEXT = {
     pillDy: "Текст поліпшення ↑↓",
     labelSize: "Розмір стрічки",
     labelDy: "Стрічка ↑↓",
+    labelDx: "Стрічка ←→",
+    labelRot: "Поворот стрічки",
     ruleDy: "Лінія ↑↓",
     blockRule: "Лінія",
     blockErase: "Гумка (залити фоном)",
@@ -579,7 +583,9 @@ const knobs = [
   { key: "pillSize", min: 0.5, max: 1.4, step: 0.02 },
   { key: "pillDy", min: -10, max: 10, step: 0.5 },
   { key: "labelSize", min: 0.5, max: 1.4, step: 0.02 },
-  { key: "labelDy", min: -30, max: 30, step: 0.5 },
+  { key: "labelDy", min: -80, max: 80, step: 0.5 },
+  { key: "labelDx", min: -20, max: 20, step: 0.5 },
+  { key: "labelRot", min: -45, max: 45, step: 1 },
   { key: "footerSize", min: 0.6, max: 1.6, step: 0.02 },
   { key: "ruleDy", min: -30, max: 30, step: 1 },
 ];
@@ -917,7 +923,7 @@ function dragMove(event) {
     blockTitle: ["titleDx", "titleDy"],
     blockBody: ["bodyDx", "bodyDy"],
     blockPill: [null, "pillDy"],
-    blockLabel: [null, "labelDy"],
+    blockLabel: ["labelDx", "labelDy"],
     blockRule: [null, "ruleDy"],
   }[dragBlock.value];
   save(current.value, (entry) => {
