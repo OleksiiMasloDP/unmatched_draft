@@ -128,7 +128,7 @@
               <svg
                 v-if="painting && pts.length"
                 class="cue-poly"
-                :class="dragBlock === 'blockRestore' ? 'restore' : 'fill'"
+                :class="patchMode()"
                 viewBox="0 0 1 1"
                 preserveAspectRatio="none"
               >
@@ -201,6 +201,25 @@
           >
             {{ L.blockRestore }}
           </button>
+          <button
+            class="btn btn-sm"
+            :class="
+              dragBlock === 'blockHeal' ? 'btn-light' : 'btn-outline-light'
+            "
+            @click="dragBlock = 'blockHeal'"
+          >
+            {{ L.blockHeal }}
+          </button>
+          <label v-if="dragBlock === 'blockHeal'" class="cue-heal">
+            {{ L.healT }} {{ healT }}
+            <input
+              v-model.number="healT"
+              type="range"
+              min="20"
+              max="160"
+              step="5"
+            />
+          </label>
           <span class="cue-shape">
             <button
               class="btn btn-sm"
@@ -468,6 +487,8 @@ const TEXT = {
     shapePoly: "Points",
     closePoly: "Close shape",
     blockRestore: "Restore original",
+    blockHeal: "Erase text (keep background)",
+    healT: "Sensitivity",
     undoPatch: "Undo last patch",
     clearPatches: "Remove patches",
     paintHint:
@@ -542,6 +563,8 @@ const TEXT = {
     shapePoly: "Точки",
     closePoly: "Замкнути фігуру",
     blockRestore: "Повернути оригінал",
+    blockHeal: "Стерти текст (фон лишається)",
+    healT: "Чутливість",
     undoPatch: "Скасувати латку",
     clearPatches: "Прибрати латки",
     paintHint:
@@ -574,6 +597,7 @@ const blocks = [
   "blockLabel",
   "blockErase",
   "blockRestore",
+  "blockHeal",
 ];
 const knobs = [
   { key: "titleSize", min: 0.6, max: 1.4, step: 0.02 },
@@ -809,8 +833,21 @@ function pick(card) {
 }
 
 const painting = computed(
-  () => dragBlock.value === "blockErase" || dragBlock.value === "blockRestore",
+  () =>
+    dragBlock.value === "blockErase" ||
+    dragBlock.value === "blockRestore" ||
+    dragBlock.value === "blockHeal",
 );
+const healT = ref(60);
+function patchMode() {
+  if (dragBlock.value === "blockRestore") return "restore";
+  if (dragBlock.value === "blockHeal") return "heal";
+  return "fill";
+}
+function newPatch(extra) {
+  const m = patchMode();
+  return m === "heal" ? { m, t: healT.value, ...extra } : { m, ...extra };
+}
 const sel = ref(null);
 const shape = ref("rect");
 const pts = ref([]);
@@ -823,10 +860,7 @@ function finishPoly() {
   if (pts.value.length < 3) return;
   const p = pts.value.map((q) => q.map((v) => Math.round(v * 10000) / 10000));
   pts.value = [];
-  setPatches([
-    ...patches.value,
-    { m: dragBlock.value === "blockRestore" ? "restore" : "fill", p },
-  ]);
+  setPatches([...patches.value, newPatch({ p })]);
 }
 function polyKeys(event) {
   if (shape.value !== "poly" || !pts.value.length) return;
@@ -892,7 +926,7 @@ function dragStart(event) {
       y: paint[1],
       w: 0,
       h: 0,
-      m: dragBlock.value === "blockRestore" ? "restore" : "fill",
+      m: patchMode(),
     };
     return;
   }
@@ -954,7 +988,10 @@ function dragEnd() {
   const r = [box.x, box.y, box.w, box.h].map(
     (v) => Math.round(v * 10000) / 10000,
   );
-  setPatches([...patches.value, { m: box.m, r }]);
+  setPatches([
+    ...patches.value,
+    box.m === "heal" ? { m: box.m, t: healT.value, r } : { m: box.m, r },
+  ]);
 }
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -1231,6 +1268,23 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
 }
 .cue-poly.restore circle {
   fill: #38bdf8;
+}
+.cue-poly.heal polygon {
+  fill: rgba(74, 222, 128, 0.2);
+  stroke: #4ade80;
+}
+.cue-poly.heal circle {
+  fill: #4ade80;
+}
+.cue-sel.heal {
+  border-color: #4ade80;
+  background: rgba(74, 222, 128, 0.18);
+}
+.cue-heal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
 }
 .cue-shape {
   display: inline-flex;

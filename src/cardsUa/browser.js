@@ -131,6 +131,92 @@ function sampleFill(data, w, x, y, rw, rh) {
   return `rgb(${mid(0)},${mid(1)},${mid(2)})`;
 }
 
+function healPatch(ctx, w, h, poly, x, y, rw, rh, t) {
+  const mask = makeCanvas(rw, rh);
+  const mctx = mask.getContext("2d", { willReadFrequently: true });
+  mctx.fillStyle = "#fff";
+  mctx.beginPath();
+  poly.forEach(([px, py], i) =>
+    i
+      ? mctx.lineTo(px * w - x, py * h - y)
+      : mctx.moveTo(px * w - x, py * h - y),
+  );
+  mctx.closePath();
+  mctx.fill();
+  const inside = mctx.getImageData(0, 0, rw, rh).data;
+  const img = ctx.getImageData(x, y, rw, rh);
+  const d = img.data;
+  const n = rw * rh;
+  const ins = new Uint8Array(n);
+  const cols = [[], [], []];
+  for (let i = 0; i < n; i++) {
+    if (inside[i * 4 + 3] < 128) continue;
+    ins[i] = 1;
+    for (let k = 0; k < 3; k++) cols[k].push(d[i * 4 + k]);
+  }
+  if (!cols[0].length) return;
+  const med = cols.map((c) => c.sort((a, b) => a - b)[c.length >> 1]);
+  const ink = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (!ins[i]) continue;
+    const dr = d[i * 4] - med[0];
+    const dg = d[i * 4 + 1] - med[1];
+    const db = d[i * 4 + 2] - med[2];
+    if (Math.sqrt(dr * dr + dg * dg + db * db) > t) ink[i] = 1;
+  }
+  const hole = new Uint8Array(n);
+  for (let j = 0; j < rh; j++)
+    for (let i = 0; i < rw; i++) {
+      const o = j * rw + i;
+      if (!ins[o]) continue;
+      let hit = 0;
+      for (let dy = -1; dy <= 1 && !hit; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const a = i + dx;
+          const b = j + dy;
+          if (a >= 0 && b >= 0 && a < rw && b < rh && ink[b * rw + a]) {
+            hit = 1;
+            break;
+          }
+        }
+      hole[o] = hit;
+    }
+  let left = hole.reduce((s, v) => s + v, 0);
+  for (let pass = 0; left > 0 && pass < 400; pass++) {
+    const done = [];
+    for (let j = 0; j < rh; j++)
+      for (let i = 0; i < rw; i++) {
+        const o = j * rw + i;
+        if (!hole[o]) continue;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        let c = 0;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const a = i + dx;
+            const e = j + dy;
+            if (a < 0 || e < 0 || a >= rw || e >= rh) continue;
+            const q = e * rw + a;
+            if (hole[q]) continue;
+            r += d[q * 4];
+            g += d[q * 4 + 1];
+            b += d[q * 4 + 2];
+            c++;
+          }
+        if (c >= (pass < 200 ? 2 : 1)) done.push([o, r / c, g / c, b / c]);
+      }
+    for (const [o, r, g, b] of done) {
+      d[o * 4] = r;
+      d[o * 4 + 1] = g;
+      d[o * 4 + 2] = b;
+      hole[o] = 0;
+    }
+    left -= done.length;
+  }
+  ctx.putImageData(img, x, y);
+}
+
 export async function patchBackground(card, background, patches) {
   if (!patches?.length) return background;
   const w = background.naturalWidth || background.width;
@@ -158,6 +244,16 @@ export async function patchBackground(card, background, patches) {
     const rw = Math.min(w - x, Math.ceil(r[2] * w) + 1);
     const rh = Math.min(h - y, Math.ceil(r[3] * h) + 1);
     if (rw < 1 || rh < 1) continue;
+    if (patch.m === "heal") {
+      const shape = poly || [
+        [r[0], r[1]],
+        [r[0] + r[2], r[1]],
+        [r[0] + r[2], r[1] + r[3]],
+        [r[0], r[1] + r[3]],
+      ];
+      healPatch(ctx, w, h, shape, x, y, rw, rh, patch.t || 60);
+      continue;
+    }
     ctx.save();
     if (poly) {
       ctx.beginPath();
