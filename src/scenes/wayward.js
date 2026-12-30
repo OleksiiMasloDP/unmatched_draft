@@ -3,7 +3,6 @@ import {
   TAU,
   clamp,
   easeBack,
-  easeBoth,
   easeIn,
   easeOut,
   gate,
@@ -26,9 +25,6 @@ const HUES = {
 };
 const MURK = [92, 120, 70];
 const FIRE = "255,140,40";
-const DROP_FROM = 1000;
-const DROP_GAP = 620;
-const DROP_FLY = 760;
 
 const seq = (seed) => {
   let i = 0;
@@ -37,26 +33,6 @@ const seq = (seed) => {
 const rgb = (text) => text.split(",").map(Number);
 const blend = (a, b, k) =>
   a.map((value, i) => Math.round(mix(value, b[i], k))).join(",");
-
-const spot = (s) => {
-  const mine = (s.fighters || []).filter((unit) => unit.owner === s.me.owner);
-  const sisters = mine.length ? mine : [s.me];
-  const cx = sisters.reduce((sum, unit) => sum + unit.x, 0) / sisters.length;
-  const cy = sisters.reduce((sum, unit) => sum + unit.y, 0) / sisters.length;
-  const size = Math.max(70, Math.min(s.width, s.height) * 0.17);
-  const far = Math.max(
-    ...sisters.map((unit) => Math.hypot(unit.x - cx, unit.y - cy)),
-  );
-  const lift = far < size ? size * 1.2 : 0;
-  const px = mix(cx, s.width / 2, 0.3);
-  const py = mix(cy - lift, s.height / 2, 0.3);
-  return {
-    sisters,
-    size,
-    x: clamp(px, size * 1.4, s.width - size * 1.4),
-    y: clamp(py, size * 2.2, s.height - size * 0.9),
-  };
-};
 
 const flames = (g, x, y, w, t, power) => {
   for (let i = 0; i < 7; i++) {
@@ -205,17 +181,6 @@ const runes = (g, x, y, r, t, hue, alpha) =>
     true,
   );
 
-const stream = (g, from, to, t, hue, alpha, seed) => {
-  const rand = seq(seed);
-  for (let i = 0; i < 14; i++) {
-    const k = (t / 900 + i / 14 + rand() * 0.05) % 1;
-    const sway = Math.sin(k * Math.PI) * 40 * (rand() - 0.5);
-    const x = mix(from.x, to.x, k) + sway;
-    const y = mix(from.y, to.y, k) - Math.sin(k * Math.PI) * 60;
-    glow(g, x, y, 10 + 6 * Math.sin(k * Math.PI), hue, alpha * (1 - k * 0.6));
-  }
-};
-
 const icon = (g, image, x, y, r, turn) =>
   place(g, x, y, turn, 1, () => {
     g.save();
@@ -257,152 +222,180 @@ const title = (g, text, x, y, size, hue, k, fade) => {
   );
 };
 
+const KINDS = ["snake", "bat", "claw"];
+const DROP_EVERY = 300;
+const FALL = 520;
+
+const badge = (g, image, x, y, r, count, on, pulse, hue, bump) => {
+  layer(g, on ? 1 : 0.45, () => {
+    if (on) glow(g, x, y, r * 2.4, hue, 0.35 + 0.45 * pulse);
+    place(g, x, y, 0, 1 + bump * 0.25, () => {
+      icon(g, image, 0, 0, r, 0);
+      g.beginPath();
+      g.arc(0, 0, r, 0, TAU);
+      g.strokeStyle = on
+        ? `rgba(${hue},${0.7 + 0.3 * pulse})`
+        : "rgba(255,255,255,0.35)";
+      g.lineWidth = r * 0.12;
+      g.stroke();
+    });
+    g.font = `${r * 0.95}px ${HAND}, "Segoe Print", cursive`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    g.lineWidth = r * 0.22;
+    g.strokeStyle = "rgba(12,8,6,0.95)";
+    const text = `×${count}`;
+    g.strokeText(text, x, y + r * 1.55);
+    g.fillStyle = count ? "#fff3d6" : "rgba(255,255,255,0.5)";
+    g.fillText(text, x, y + r * 1.55);
+  });
+};
+
 const spell = (g, s, t) => {
   const W = s.width;
   const H = s.height;
   const hue = HUES[s.spell] || HUES.brew;
-  const drops = (s.ingredients || []).length ? s.ingredients : [{}, {}];
-  const at = spot(s);
-  const { size, sisters } = at;
-  const lastIn = DROP_FROM + (drops.length - 1) * DROP_GAP + DROP_FLY;
-  const burst = lastIn + 650;
+  const needs = new Set((s.ingredients || []).map((item) => item.key));
+  const images = Object.fromEntries(
+    (s.kinds || []).map((item) => [item.key, item.image]),
+  );
+  const brewed = (s.cauldron || []).slice(0, 12);
   const end = s.ms;
+  const dropsEnd = 900 + brewed.length * DROP_EVERY + FALL;
+  const ready = dropsEnd + 250;
+  const burst = ready + 700;
   const out = 1 - easeIn(seg(t, end - 520, end));
 
-  layer(g, gate(t, 0, 350, end - 500, end) * 0.6, () => {
-    const dim = g.createRadialGradient(
-      at.x,
-      at.y,
-      size * 0.6,
-      at.x,
-      at.y,
-      Math.max(W, H) * 0.7,
-    );
-    dim.addColorStop(0, "rgba(8,4,14,0.05)");
-    dim.addColorStop(1, "rgba(8,4,14,0.9)");
-    g.fillStyle = dim;
+  layer(g, gate(t, 0, 350, end - 500, end) * 0.7, () => {
+    g.fillStyle = "rgba(10,6,16,0.9)";
     g.fillRect(0, 0, W, H);
   });
 
-  const call = gate(t, 250, 650, lastIn, lastIn + 500);
-  sisters.forEach((unit, i) => {
-    glow(
-      g,
-      unit.x,
-      unit.y,
-      unit.r * 2.2,
-      hue,
-      call * (0.45 + 0.2 * Math.sin(t / 140 + i * 2)),
-    );
-    ring(
-      g,
-      unit.x,
-      unit.y,
-      unit.r * (1.15 + 0.1 * Math.sin(t / 160 + i)),
-      hue,
-      3,
-      call * 0.8,
-    );
-    stream(
-      g,
-      unit,
-      { x: at.x, y: at.y - size * 0.3 },
-      t + i * 300,
-      hue,
-      call * 0.5,
-      11 + i,
-    );
-  });
-
-  const rise = easeBack(seg(t, 150, 700)) * out;
+  const size = Math.min(W * 0.34, H * 0.5);
+  const cx = W / 2;
+  const cy = H * 0.62;
+  const rise =
+    mix(0.85, 1, easeOut(seg(t, 100, 600))) * easeOut(seg(t, 100, 400)) * out;
   if (rise <= 0.01) return;
 
-  let filled = 0;
-  drops.forEach((_, i) => {
-    filled += seg(
-      t,
-      DROP_FROM + i * DROP_GAP + DROP_FLY,
-      DROP_FROM + i * DROP_GAP + DROP_FLY + 250,
-    );
-  });
-  const share = filled / drops.length;
-  const liquid = blend(
-    MURK,
-    rgb(hue),
-    clamp(share * 0.8 + easeOut(seg(t, burst - 200, burst + 300)) * 0.2),
+  const landed = brewed.map((_, i) =>
+    seg(t, 900 + i * DROP_EVERY + FALL, 900 + i * DROP_EVERY + FALL + 1),
   );
+  const share = brewed.length
+    ? landed.reduce((sum, k) => sum + k, 0) / brewed.length
+    : 1;
+  const done = easeOut(seg(t, burst - 150, burst + 350));
+  const liquid = blend(MURK, rgb(hue), clamp(share * 0.12 + done * 0.88));
   const boil = clamp(
-    0.15 +
-      share * 0.6 +
-      gate(t, lastIn, lastIn + 300, burst + 400, burst + 1200) * 0.4,
+    0.2 +
+      share * 0.45 +
+      gate(t, ready, ready + 300, burst + 600, burst + 1600) * 0.45,
   );
 
   runes(
     g,
-    at.x,
-    at.y + size * 0.42,
-    size * 1.15,
+    cx,
+    cy + size * 0.45,
+    size * 0.95,
     t,
     hue,
-    gate(t, 500, 1100, end - 700, end) * (0.5 + share * 0.5),
+    gate(t, ready, ready + 400, end - 700, end) * 0.9,
   );
 
-  place(g, at.x, at.y, 0, rise, () => {
+  place(g, cx, cy, 0, rise, () => {
     flames(g, 0, size * 0.5, size, t, 0.6 + boil * 0.5);
-    const shake =
-      boil > 0.7 ? Math.sin(t / 30) * size * 0.012 * (boil - 0.7) * 3 : 0;
+    const shake = boil > 0.75 ? Math.sin(t / 28) * size * 0.01 : 0;
     place(g, shake, 0, 0, 1, () => pot(g, size, t, liquid, boil, 5));
   });
 
-  const mouth = { x: at.x, y: at.y - size * 0.28 };
-  drops.forEach((drop, i) => {
-    const from = sisters[i % sisters.length];
-    const start = DROP_FROM + i * DROP_GAP;
-    const k = seg(t, start, start + DROP_FLY);
+  const mouth = { x: cx, y: cy - size * 0.28 * rise };
+  brewed.forEach((kind, i) => {
+    const start = 900 + i * DROP_EVERY;
+    const k = seg(t, start, start + FALL);
+    const spread = (i % 5) / 4 - 0.5;
     if (k > 0 && k < 1) {
-      const e = easeBoth(k);
-      const x = mix(from.x, mouth.x, e);
-      const top = Math.min(from.y, mouth.y) - size * 1.3;
-      const y = (1 - e) ** 2 * from.y + 2 * (1 - e) * e * top + e * e * mouth.y;
-      const r = size * 0.3 * mix(1.1, 0.5, easeIn(k));
-      glow(g, x, y, r * 2.4, hue, 0.5);
-      icon(g, drop.image, x, y, r, k * TAU * 1.5);
+      const e = easeIn(k);
+      const x = mix(cx + spread * size * 0.9, mouth.x + spread * size * 0.3, e);
+      const y = mix(cy - size * 1.2, mouth.y, e);
+      const r = size * 0.12 * mix(1.1, 0.75, e);
+      glow(g, x, y, r * 2.2, needs.has(kind) ? hue : "255,240,210", 0.4);
+      icon(g, images[kind], x, y, r, k * TAU * (i % 2 ? 1 : -1));
     }
-    const hit = start + DROP_FLY;
-    const splash = seg(t, hit, hit + 520);
+    const splash = seg(t, start + FALL, start + FALL + 420);
     if (splash > 0 && splash < 1) {
       ring(
         g,
-        mouth.x,
+        mouth.x + spread * size * 0.3,
         mouth.y,
-        size * mix(0.15, 0.6, easeOut(splash)),
-        hue,
-        4 * (1 - splash),
-        1 - splash,
-        0.32,
+        size * mix(0.05, 0.25, easeOut(splash)),
+        "255,255,255",
+        3 * (1 - splash),
+        (1 - splash) * 0.8,
+        0.3,
       );
-      sparks(g, mouth.x, mouth.y - size * 0.05, splash, {
-        count: 14,
-        reach: size * 0.8,
-        color: hue,
+      sparks(g, mouth.x + spread * size * 0.3, mouth.y, splash, {
+        count: 8,
+        reach: size * 0.25,
+        color: blend(MURK, [255, 255, 255], 0.4),
         seed: 40 + i,
         from: Math.PI * 1.1,
         span: Math.PI * 0.8,
-        drop: size * 0.9,
+        drop: size * 0.4,
+        width: 3,
       });
     }
   });
 
-  const steam = gate(t, lastIn - 200, lastIn + 300, end - 600, end);
+  const pulse = 0.5 + 0.5 * Math.sin(t / 150);
+  const slots = gate(t, 600, 900, end - 520, end) * rise;
+  layer(g, slots, () => {
+    const plateY = cy + size * 0.06;
+    g.fillStyle = "rgba(10,7,5,0.55)";
+    g.beginPath();
+    g.roundRect(
+      cx - size * 0.44,
+      plateY - size * 0.11,
+      size * 0.88,
+      size * 0.3,
+      size * 0.06,
+    );
+    g.fill();
+    KINDS.forEach((kind, i) => {
+      const x = cx + (i - 1) * size * 0.29;
+      const count = brewed.filter(
+        (item, j) => item === kind && landed[j] > 0,
+      ).length;
+      const lastHit = brewed.reduce(
+        (at, item, j) => (item === kind ? 900 + j * DROP_EVERY + FALL : at),
+        -1e9,
+      );
+      const bump = 1 - seg(t, lastHit, lastHit + 260);
+      const lit = t >= ready && needs.has(kind);
+      badge(
+        g,
+        images[kind],
+        x,
+        plateY,
+        size * 0.085,
+        count,
+        t < ready || lit,
+        lit ? pulse : 0,
+        hue,
+        lastHit > 0 && t > lastHit ? bump : 0,
+      );
+    });
+  });
+
+  const steam = gate(t, burst - 100, burst + 300, end - 600, end);
   if (steam > 0) {
-    const rand = seq(77);
-    for (let i = 0; i < 18; i++) {
-      const speed = 1400 + rand() * 900;
-      const k = ((t + rand() * speed) / speed) % 1;
-      const a = rand() * TAU + k * 3;
-      const x = mouth.x + Math.cos(a) * size * 0.35 * k;
-      const y = mouth.y - k * size * 2.2;
-      puff(g, x, y, size * (0.18 + k * 0.4), hue, steam * 0.35 * (1 - k));
+    for (let i = 0; i < 22; i++) {
+      const speed = 1500 + rnd(i * 7) * 900;
+      const k = ((t + rnd(i * 13) * speed) / speed) % 1;
+      const a = rnd(i * 3) * TAU + k * 3;
+      const x = mouth.x + Math.cos(a) * size * 0.28 * k;
+      const y = mouth.y - k * size * 1.3;
+      puff(g, x, y, size * (0.1 + k * 0.28), hue, steam * 0.35 * (1 - k));
     }
   }
 
@@ -410,24 +403,25 @@ const spell = (g, s, t) => {
   if (blast > 0 && blast < 1) {
     ring(
       g,
-      at.x,
-      at.y - size * 0.3,
-      size * mix(0.3, 3.2, easeOut(blast)),
+      mouth.x,
+      mouth.y,
+      size * mix(0.3, 1.8, easeOut(blast)),
       hue,
       10 * (1 - blast),
       1 - blast,
+      0.45,
     );
     glow(
       g,
-      at.x,
-      at.y - size * 0.4,
-      size * mix(1, 3, blast),
+      mouth.x,
+      mouth.y,
+      size * mix(0.6, 1.6, blast),
       hue,
       0.9 * (1 - blast),
     );
-    sparks(g, at.x, at.y - size * 0.35, blast, {
-      count: 36,
-      reach: size * 2.6,
+    sparks(g, mouth.x, mouth.y - size * 0.1, blast, {
+      count: 34,
+      reach: size * 1.3,
       color: hue,
       seed: 91,
       width: 5,
@@ -435,19 +429,42 @@ const spell = (g, s, t) => {
   }
 
   const word = seg(t, burst + 80, burst + 620);
-  const size2 = clamp(size * 0.55, 30, 70);
-  title(
-    g,
-    s.title,
-    at.x,
-    at.y - size * 1.55,
-    size2,
-    hue,
-    word,
-    gate(t, burst, burst + 200, end - 520, end),
-  );
+  const fade = gate(t, burst, burst + 200, end - 520, end);
+  const top = cy - size * 0.98;
+  title(g, s.title, cx, top, size * 0.2, hue, word, fade);
+  const recipe = seg(t, burst + 350, burst + 800);
+  if (recipe > 0) {
+    const list = [...needs];
+    const r = size * 0.075;
+    const gap = r * 3;
+    layer(g, fade * easeOut(recipe), () => {
+      list.forEach((kind, i) => {
+        const x = cx + (i - (list.length - 1) / 2) * gap;
+        const y = top + size * 0.22;
+        icon(g, images[kind], x, y, r, 0);
+        if (i < list.length - 1) {
+          g.font = `${r * 1.3}px ${HAND}, cursive`;
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillStyle = "#fff3d6";
+          g.fillText("+", x + gap / 2, y);
+        }
+      });
+      if (s.effect) {
+        g.font = `${size * 0.085}px ${HAND}, "Segoe Print", cursive`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.lineJoin = "round";
+        g.lineWidth = size * 0.016;
+        g.strokeStyle = "rgba(12,8,6,0.9)";
+        g.strokeText(s.effect, cx, top + size * 0.4);
+        g.fillStyle = "#fff3d6";
+        g.fillText(s.effect, cx, top + size * 0.4);
+      }
+    });
+  }
 };
 
 export const waywardScenes = {
-  "wayward-sisters/spell": { ms: 5400, draw: spell },
+  "wayward-sisters/spell": { ms: 6800, draw: spell },
 };

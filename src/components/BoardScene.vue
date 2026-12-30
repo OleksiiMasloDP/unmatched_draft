@@ -204,6 +204,14 @@ const build = (event) => {
       key,
       image: load(`images/tokens/ingredient_${key}.webp`),
     })),
+    kinds: event.spell
+      ? ["snake", "bat", "claw"].map((key) => ({
+          key,
+          image: load(`images/tokens/ingredient_${key}.webp`),
+        }))
+      : [],
+    cauldron: event.cauldron || [],
+    effect: event.spell ? t(`gameSpell_${event.spell}`) : "",
     words: Object.fromEntries(
       sceneWords.map((key) => [
         key,

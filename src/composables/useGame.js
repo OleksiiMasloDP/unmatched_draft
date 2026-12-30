@@ -1207,6 +1207,7 @@ function* offerSpell(me) {
     space: fighterSpace(me, caster),
     spell: pick,
     needs: waywardSpells.find((spell) => spell.key === pick).needs,
+    cauldron: (pl(me).discard || []).map(ingredientOf).filter(Boolean),
   });
   yield* castSpell(me, pick);
   const state = pl(me);

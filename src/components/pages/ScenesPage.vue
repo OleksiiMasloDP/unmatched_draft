@@ -316,6 +316,9 @@ const play = (item) => {
     needs: item.spell
       ? waywardSpells.find((spell) => spell.key === item.spell).needs
       : undefined,
+    cauldron: item.spell
+      ? ["snake", "bat", "claw", "bat", "snake", "claw", "bat"]
+      : undefined,
   };
 };
 
