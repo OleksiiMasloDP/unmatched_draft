@@ -205,12 +205,51 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
   return { lines, leads, dividers, space, fam, height, step };
 }
 
+const keyed = new WeakMap();
+
+function keyedIcon(img, def) {
+  const id = def.box.join(",");
+  const cache = keyed.get(img) || {};
+  keyed.set(img, cache);
+  if (id in cache) return cache[id];
+  const [x0, y0, x1, y1] = def.box;
+  const cw = x1 - x0;
+  const ch = y1 - y0;
+  let canvas = null;
+  try {
+    canvas =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(cw, ch)
+        : Object.assign(document.createElement("canvas"), {
+            width: cw,
+            height: ch,
+          });
+    const c = canvas.getContext("2d", { willReadFrequently: true });
+    c.drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+    const data = c.getImageData(0, 0, cw, ch);
+    const d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const hi = Math.max(d[i], d[i + 1], d[i + 2]);
+      const lo = Math.min(d[i], d[i + 1], d[i + 2]);
+      const strength = Math.max((hi - 60) / 50, (hi - lo - 25) / 35);
+      d[i + 3] = Math.round(255 * Math.min(1, Math.max(0, strength)));
+    }
+    c.putImageData(data, 0, 0);
+  } catch {
+    canvas = null;
+  }
+  cache[id] = canvas;
+  return canvas;
+}
+
 function drawIcon(ctx, icons, id, num, x, top, w, h) {
   const def = UA_ICONS[id];
   const img = icons?.[id];
   if (!def || !img) return;
   const [x0, y0, x1, y1] = def.box;
-  ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x, top, w, h);
+  const src = def.keyDark ? keyedIcon(img, def) : null;
+  if (src) ctx.drawImage(src, x, top, w, h);
+  else ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x, top, w, h);
   if (def.number !== undefined && Number(num) !== def.number) {
     ctx.save();
     ctx.fillStyle = "#0d2a2e";
