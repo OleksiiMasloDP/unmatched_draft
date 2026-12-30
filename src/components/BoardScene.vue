@@ -16,6 +16,7 @@ import { TOKENS } from "../gameTokens";
 import { sceneOf } from "../scenes/index.js";
 import { sceneWords } from "../i18n/scenes.js";
 import { textsFor } from "../cardsUa/texts.js";
+import { uaCardSrc } from "../cardsUa/browser.js";
 
 const props = defineProps({
   map: { type: Object, required: true },
@@ -186,7 +187,13 @@ const build = (event) => {
         if (!card) return null;
         const title =
           lang.value === "ua" ? textsFor(card).texts.title : card.name;
-        return { text: String(title || "").replace(/\s*\|\s*/g, " "), n };
+        const src = uaCardSrc(card, lang.value);
+        const image = load(src);
+        return {
+          text: String(title || "").replace(/\s*\|\s*/g, " "),
+          n,
+          image,
+        };
       })
       .filter(Boolean),
     words: Object.fromEntries(

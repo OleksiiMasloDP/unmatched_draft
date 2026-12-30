@@ -6,10 +6,44 @@
     </header>
     <div class="sc-body">
       <nav class="sc-list">
-        <section v-for="group in groups" :key="group.id">
-          <h2>{{ group.label }}</h2>
+        <div class="sc-tabs">
           <button
-            v-for="item in group.items"
+            v-for="one in tabs"
+            :key="one.id"
+            type="button"
+            :class="{ on: tab === one.id }"
+            @click="tab = one.id"
+          >
+            {{ one.label }}
+          </button>
+        </div>
+        <input
+          v-if="tab === 'heroes'"
+          v-model="query"
+          class="sc-search"
+          type="search"
+          :placeholder="L.search"
+        />
+        <template v-if="tab === 'maps'">
+          <h3>{{ L.tokens }}</h3>
+        </template>
+        <p v-if="!groups.length" class="sc-dim">{{ L.none }}</p>
+        <section v-for="group in groups" :key="group.id">
+          <h2 v-if="tab === 'maps'">{{ group.label }}</h2>
+          <button
+            v-else
+            type="button"
+            class="sc-hero"
+            :class="{ open: openHero === group.id }"
+            @click="openHero = openHero === group.id ? '' : group.id"
+          >
+            <span>{{ group.label }}</span>
+            <small>{{ group.items.length }}</small>
+          </button>
+          <button
+            v-for="item in tab === 'maps' || openHero === group.id
+              ? group.items
+              : []"
             :key="item.key"
             type="button"
             :class="{ on: current?.key === item.key }"
@@ -18,6 +52,10 @@
             {{ item.label }}
           </button>
         </section>
+        <template v-if="tab === 'maps'">
+          <h3>{{ L.effects }}</h3>
+          <p class="sc-dim">{{ L.noEffects }}</p>
+        </template>
       </nav>
       <div class="sc-stage">
         <div
@@ -61,6 +99,8 @@ import { SCENES } from "../../scenes/index.js";
 import { getHero, testDecks, getCard } from "../../gameDecks";
 import { shakespeareSyllables } from "../../packDraftCards";
 import { textsFor } from "../../cardsUa/texts.js";
+import { UA_HEROES } from "../../cardsUa/names.js";
+import { tokensText } from "../../i18n/tokens.js";
 
 const { lang } = useDraftState();
 const base = import.meta.env.BASE_URL || "/";
@@ -71,18 +111,26 @@ const L = computed(() =>
         title: "Анімації",
         intro:
           "Усі анімації на полі. Натисніть на назву, щоб програти анімацію на тестовому полі.",
-        tokens: "Жетони мап",
-        deadpool: "Дедпул",
-        shakespeare: "Шекспір",
+        maps: "Мапи",
+        heroes: "Герої",
+        tokens: "Жетони",
+        effects: "Ефекти мап",
+        noEffects: "Поки немає анімацій ефектів мап.",
+        search: "Пошук героя",
+        none: "Нічого не знайдено.",
         replay: "Ще раз",
         line: "Рядок склався",
       }
     : {
         title: "Animations",
         intro: "All board animations. Click a name to play it on a test board.",
-        tokens: "Map tokens",
-        deadpool: "Deadpool",
-        shakespeare: "Shakespeare",
+        maps: "Maps",
+        heroes: "Heroes",
+        tokens: "Tokens",
+        effects: "Map effects",
+        noEffects: "No map effect animations yet.",
+        search: "Search heroes",
+        none: "Nothing found.",
         replay: "Replay",
         line: "Line completed",
       },
@@ -101,41 +149,78 @@ const cardLabel = (heroId, key) => {
     : card.name;
 };
 
+const tab = ref("maps");
+const query = ref("");
+const openHero = ref("");
+const tabs = computed(() => [
+  { id: "maps", label: L.value.maps },
+  { id: "heroes", label: L.value.heroes },
+]);
+
+const heroName = (heroId) =>
+  (lang.value === "ua" && UA_HEROES[heroId]?.name) ||
+  getHero(heroId)?.name ||
+  heroId;
+
+const sceneLabel = (key) => {
+  const [heroId, name] = key.split("/");
+  if (heroId === "shakespeare" && name === "line") return L.value.line;
+  return cardLabel(heroId, name);
+};
+
 const groups = computed(() => {
   const keys = Object.keys(SCENES);
-  return [
-    {
-      id: "tokens",
-      label: L.value.tokens,
-      items: keys
-        .filter((key) => !key.includes("/"))
-        .map((key) => ({ key, kind: "token", label: key.replace(/-/g, " ") })),
-    },
-    {
-      id: "deadpool",
-      label: L.value.deadpool,
-      items: keys
-        .filter((key) => key.startsWith("deadpool/"))
-        .map((key) => ({
+  const words = tokensText[lang.value] || tokensText.en;
+  if (tab.value === "maps") {
+    const byMap = new Map();
+    keys
+      .filter((key) => !key.includes("/"))
+      .forEach((key) => {
+        const mapId = TOKENS[key]?.map || "other";
+        if (!byMap.has(mapId)) byMap.set(mapId, []);
+        byMap.get(mapId).push({
           key,
-          kind: "scene",
-          hero: "deadpool",
-          label: cardLabel("deadpool", key.split("/")[1]),
-        })),
-    },
-    {
-      id: "shakespeare",
-      label: L.value.shakespeare,
-      items: keys
-        .filter((key) => key.startsWith("shakespeare/"))
-        .map((key) => ({
-          key,
-          kind: "scene",
-          hero: "shakespeare",
-          label: L.value.line,
-        })),
-    },
-  ].filter((group) => group.items.length);
+          kind: "token",
+          label: words[`token_${key}`] || key.replace(/-/g, " "),
+        });
+      });
+    return [...byMap].map(([mapId, items]) => ({
+      id: mapId,
+      label: gameMaps.find((one) => one.id === mapId)?.name || mapId,
+      items,
+    }));
+  }
+  const byHero = new Map();
+  keys
+    .filter((key) => key.includes("/"))
+    .forEach((key) => {
+      const heroId = key.split("/")[0];
+      if (!byHero.has(heroId)) byHero.set(heroId, []);
+      byHero.get(heroId).push({
+        key,
+        kind: "scene",
+        hero: heroId,
+        label: sceneLabel(key),
+      });
+    });
+  const needle = query.value.trim().toLowerCase();
+  return [...byHero]
+    .map(([heroId, items]) => ({ id: heroId, label: heroName(heroId), items }))
+    .filter(
+      (group) =>
+        !needle ||
+        [
+          group.label,
+          getHero(group.id)?.name,
+          UA_HEROES[group.id]?.name,
+          group.id,
+        ].some((text) =>
+          String(text || "")
+            .toLowerCase()
+            .includes(needle),
+        ),
+    )
+    .sort((a, b) => a.label.localeCompare(b.label));
 });
 
 const current = shallowRef(null);
@@ -248,6 +333,47 @@ const units = computed(() =>
   gap: 12px;
   max-height: 80vh;
   overflow: auto;
+}
+.sc-tabs {
+  display: flex;
+  gap: 6px;
+}
+.sc-list .sc-tabs button {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+  font-weight: 600;
+}
+.sc-search {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font-size: 14px;
+}
+.sc-list h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 4px 0 0;
+  opacity: 0.6;
+}
+.sc-list .sc-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.sc-list .sc-hero.open {
+  background: rgba(244, 189, 18, 0.18);
+}
+.sc-hero small {
+  opacity: 0.6;
 }
 .sc-list h2 {
   font-size: 15px;

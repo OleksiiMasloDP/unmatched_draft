@@ -21,8 +21,8 @@ const SHEET = "#f2e2bd";
 const SHADE = "#d9c091";
 const EDGE = "#8a5a2b";
 
-const WRITE_FROM = 520;
-const WRITE_SPAN = 1750;
+const WRITE_FROM = 950;
+const WRITE_SPAN = 2800;
 
 const phraseOf = (s) => {
   const parts = (s.phrase || []).filter((item) => item.text);
@@ -172,20 +172,25 @@ const line = (g, s, t) => {
   const parts = phraseOf(s);
   const text = lineText(parts);
   const total = parts.reduce((sum, part) => sum + (part.n || 0), 0) || 10;
-  const each = Math.min(430, WRITE_SPAN / parts.length);
+  const each = Math.min(800, WRITE_SPAN / parts.length);
   const writeEnd = WRITE_FROM + parts.length * each;
-  const shineAt = writeEnd + 120;
-  const fadeAt = shineAt + 800;
+  const shineAt = writeEnd + 150;
+  const fadeAt = shineAt + 1500;
 
   const w = Math.min(W * 0.82, W - 40);
-  const h = Math.max(H * 0.2, 110);
+  const h = Math.max(H * 0.17, 100);
   const cx = W / 2;
   const above = me.y > H * 0.5;
-  const cy = clamp(
-    above ? me.y - me.r * 2.6 - h / 2 : me.y + me.r * 2.6 + h / 2,
-    h * 0.9,
-    H - h * 0.9,
+  const ch = Math.min(H * 0.32, (w / parts.length / 1.1) * (348 / 249));
+  const cw = (ch * 249) / 348;
+  const block = ch + h * 0.35 + h;
+  const mid = clamp(
+    above ? H * 0.34 : H * 0.64,
+    block / 2 + 10,
+    H - block / 2 - 10,
   );
+  const cardsY = mid - block / 2 + ch / 2;
+  const cy = mid + block / 2 - h / 2;
 
   const veil = gate(t, 0, 260, fadeAt + 200, s.ms);
   layer(g, veil * 0.55, () => {
@@ -215,6 +220,8 @@ const line = (g, s, t) => {
     }
     glow(g, me.x, me.y, me.r * 2.2, GILT, 0.35 + 0.15 * Math.sin(t / 120));
   });
+
+  cards(g, s, t, parts, { cw, ch, cx, cardsY, each, writeEnd, fadeAt });
 
   const open =
     easeBoth(seg(t, 120, 520)) * (1 - easeIn(seg(t, fadeAt, fadeAt + 380)));
@@ -345,6 +352,68 @@ const line = (g, s, t) => {
   dust(g, s, t, cx, cy, w, h, fadeAt);
 };
 
+const cards = (g, s, t, parts, o) => {
+  const { me } = s;
+  const gap = o.cw * 0.1;
+  const row = parts.length * o.cw + (parts.length - 1) * gap;
+  parts.forEach((part, i) => {
+    const start = WRITE_FROM + i * o.each - 420;
+    const fly = easeOut(seg(t, start, start + 460));
+    if (fly <= 0) return;
+    const back = easeIn(seg(t, o.fadeAt + i * 60, o.fadeAt + i * 60 + 520));
+    if (back >= 1) return;
+    const sx = o.cx - row / 2 + o.cw / 2 + i * (o.cw + gap);
+    const sy = o.cardsY;
+    const tilt = (i - (parts.length - 1) / 2) * 0.05;
+    let x = mix(me.x, sx, fly);
+    let y = mix(me.y, sy, fly) - Math.sin(Math.PI * fly) * o.ch * 0.35;
+    x = mix(x, me.x, back);
+    y = mix(y, me.y, back);
+    const scale = mix(0.25, 1, fly) * mix(1, 0.15, back);
+    const writing = seg(
+      t,
+      WRITE_FROM + i * o.each,
+      WRITE_FROM + (i + 1) * o.each,
+    );
+    const lift = writing > 0 && writing < 1 ? Math.sin(Math.PI * writing) : 0;
+    const settled = seg(t, WRITE_FROM + (i + 1) * o.each, o.writeEnd + 400);
+    place(
+      g,
+      x,
+      y - lift * o.ch * 0.06,
+      mix(-0.5, tilt, fly),
+      scale * (1 + lift * 0.08),
+      () => {
+        if (lift > 0) glow(g, 0, 0, o.ch * 0.85, WARM, 0.55 * lift);
+        if (settled > 0) glow(g, 0, 0, o.ch * 0.7, GILT, 0.18 * settled);
+        const r = o.cw * 0.06;
+        g.save();
+        g.shadowColor = "rgba(0,0,0,0.55)";
+        g.shadowBlur = o.ch * 0.12;
+        g.shadowOffsetY = o.ch * 0.04;
+        g.beginPath();
+        g.roundRect(-o.cw / 2, -o.ch / 2, o.cw, o.ch, r);
+        g.fillStyle = "#1b120a";
+        g.fill();
+        g.restore();
+        g.save();
+        g.beginPath();
+        g.roundRect(-o.cw / 2, -o.ch / 2, o.cw, o.ch, r);
+        g.clip();
+        const image = part.image;
+        if (image?.complete && image.naturalWidth)
+          g.drawImage(image, -o.cw / 2, -o.ch / 2, o.cw, o.ch);
+        g.restore();
+        g.beginPath();
+        g.roundRect(-o.cw / 2, -o.ch / 2, o.cw, o.ch, r);
+        g.strokeStyle = `rgba(${GILT},${0.5 + 0.5 * lift})`;
+        g.lineWidth = Math.max(1.5, o.cw * 0.02);
+        g.stroke();
+      },
+    );
+  });
+};
+
 const many = (count, each) => {
   for (let i = 0; i < count; i++) each(i);
 };
@@ -368,5 +437,5 @@ const dust = (g, s, t, cx, cy, w, h, fadeAt) => {
 };
 
 export const shakespeareScenes = {
-  "shakespeare/line": { ms: 3800, draw: line },
+  "shakespeare/line": { ms: 6400, draw: line },
 };
