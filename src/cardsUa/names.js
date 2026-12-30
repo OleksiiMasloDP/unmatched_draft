@@ -13,7 +13,7 @@ export const UA_HEROES = {
   blackbeard: {
     name: "Чорна Борода",
     label: "Чорна Борода",
-    side: "Морський вовк",
+    side: "Морські пси",
   },
   "black-panther": {
     name: "Чорна Пантера",
@@ -200,8 +200,8 @@ export const UA_TEXT_NAMES = {
   },
   blackbeard: {
     Blackbeard: "Чорна Борода",
-    "Sea Dogs": "Морські вовки",
-    "Sea Dog": "Морський вовк",
+    "Sea Dogs": "Морські пси",
+    "Sea Dog": "Морський пес",
   },
   "black-panther": {
     "Black Panther": "Чорна Пантера",
