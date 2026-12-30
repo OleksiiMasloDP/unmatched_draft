@@ -407,9 +407,9 @@ export function drawCardText(
 
   let titlePx = h * 0.054 * tune.titleSize * S;
   const titleSq = 0.9;
-  const flameW = blazing ? h * 0.054 * S * 0.78 : 0;
+  const flameW = blazing ? h * 0.054 * S * 1.38 : 0;
   const titleLeft =
-    (x0 + w * 0.058 + tune.titleDx) * S + (flameW ? flameW * 1.3 : 0);
+    (x0 + w * 0.058 + tune.titleDx) * S + (flameW ? flameW * 0.92 : 0);
   const titleRight = (x1 - w * 0.05) * S;
   const titleText = String(texts.title || "")
     .toUpperCase()
@@ -489,13 +489,13 @@ export function drawCardText(
           capOf(titlePx),
       );
     if (flameW) {
-      const fh = flameW * 1.31;
+      const fh = (flameW * 28) / 23;
       drawIcon(
         ctx,
         icons,
         "flame",
         null,
-        titleLeft - flameW * 1.3,
+        titleLeft - flameW * 1.02,
         y - capOf(titlePx) / 2 - fh / 2,
         flameW,
         fh,

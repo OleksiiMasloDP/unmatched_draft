@@ -95,9 +95,10 @@ export const UA_ICONS = {
     size: 1.25,
   },
   flame: {
-    src: "images/cards/LizSherman/fireball.webp",
-    box: [21, 224, 37, 245],
+    src: "images/cards/LizSherman/searing_clarity.webp",
+    box: [19, 221, 42, 249],
     size: 1,
+    keyDark: true,
   },
   die: {
     src: "images/cards/Krang/iq.webp",
