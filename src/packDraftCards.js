@@ -7062,7 +7062,7 @@ export const geraltCards = [
     null,
     3,
     "Search your deck or discard pile for a GEAR card and add it to your hand. If you took it from your deck, shuffle this card back into your deck.",
-    "Знайдіть у колоді або скиді карту СПОРЯДЖЕННЯ й додайте її в руку. Якщо ви взяли її з колоди, замішайте цю карту назад у колоду.",
+    "Знайдіть у своїй колоді або своєму скиді карту СПОРЯДЖЕННЯ й додайте її в руку. Якщо ви взяли її зі своєї колоди, замішайте цю карту назад у свою колоду.",
     "hero",
     "scheme",
   ],
