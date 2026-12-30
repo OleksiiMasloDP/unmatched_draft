@@ -1,11 +1,26 @@
 {
   "minutes": 300,
-  "seed": 601,
+  "seed": 604,
   "runs": [
     {
-      "tag": "selfplay",
-      "name": "selfplay",
-      "args": ["--games=400"]
+      "tag": "deals96",
+      "args": [
+        "--duplicate=1",
+        "--games=5000",
+        "--shared={\"budget\":800,\"lethalBudget\":300}",
+        "--a={\"deals\":96}",
+        "--b={}"
+      ]
+    },
+    {
+      "tag": "deals96x2",
+      "args": [
+        "--duplicate=1",
+        "--games=5000",
+        "--shared={\"budget\":800,\"lethalBudget\":300}",
+        "--a={\"deals\":96,\"knockScale\":2}",
+        "--b={}"
+      ]
     }
   ]
 }
