@@ -604,12 +604,13 @@ export function createSearch(api) {
       }
       order(rows);
     }
+    const scale = knobs.knockScale ?? 1;
     function* knockout(rows) {
-      yield* round(rows, 2);
+      yield* round(rows, 2 * scale);
       let field = rows.slice(0, 6);
-      yield* round(field, 2);
+      yield* round(field, 2 * scale);
       field = field.slice(0, 3);
-      yield* round(field, 4);
+      yield* round(field, 4 * scale);
       field = field.slice(0, 2);
       yield* round(field, deals);
       return field[0];
