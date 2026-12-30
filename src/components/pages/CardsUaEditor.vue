@@ -156,11 +156,9 @@
                 }"
               />
             </div>
-            <figcaption>{{ painting ? L.paintHint : L.dragHint }}</figcaption>
           </figure>
           <figure v-if="showOriginal">
             <img :src="current.image" class="cue-canvas" :alt="current.name" />
-            <figcaption>{{ L.original }}</figcaption>
           </figure>
         </div>
         <div class="cue-row">
@@ -446,8 +444,6 @@ const TEXT = {
     copied: "Copied",
     import: "Load",
     importBad: "Could not read this text",
-    dragHint: "Drag the preview to move the chosen block",
-    original: "Original",
     showOriginal: "Show original",
     dragBlock: "Drag moves:",
     noLayout: "This card has no clean background yet, it stays in English.",
@@ -493,8 +489,6 @@ const TEXT = {
     healT: "Sensitivity",
     undoPatch: "Undo last patch",
     clearPatches: "Remove patches",
-    paintHint:
-      "Draw a rectangle, or with Points click around the area and close it (click the first point, double-click or Enter). The eraser fills it with the darker background colour, restore brings back the original pixels",
     searchHero: "Search hero…",
     heroDone: "Hero is done",
     doneGroup: "Done",
@@ -523,8 +517,6 @@ const TEXT = {
     copied: "Скопійовано",
     import: "Завантажити",
     importBad: "Не вдалося прочитати цей текст",
-    dragHint: "Тягніть превʼю, щоб посунути вибраний блок",
-    original: "Оригінал",
     showOriginal: "Показати оригінал",
     dragBlock: "Перетягування рухає:",
     noLayout:
@@ -571,8 +563,6 @@ const TEXT = {
     healT: "Чутливість",
     undoPatch: "Скасувати латку",
     clearPatches: "Прибрати латки",
-    paintHint:
-      "Виділіть прямокутник або в режимі «Точки» клацайте навколо області й замкніть її (клік по першій точці, подвійний клік або Enter). Гумка заливає темнішим кольором фону, «повернути» відновлює оригінальні пікселі",
     searchHero: "Пошук героя…",
     heroDone: "Герой готовий",
     doneGroup: "Готові",
@@ -1314,11 +1304,6 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
   border-radius: 12px;
   touch-action: none;
   cursor: grab;
-}
-figcaption {
-  font-size: 13px;
-  opacity: 0.7;
-  margin-top: 6px;
 }
 .cue-row {
   display: flex;
