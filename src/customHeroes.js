@@ -127,7 +127,7 @@ export const deadmanDannyCards = [
     3,
     2,
     "After combat: Gain 1 Heat.\nOngoing: Danny's attacks get +1 value. Discard this card at the start of your turn.",
-    "Після бою: Здобудьте 1 Heat.\nПостійно: додайте 1 до значення атак Danny. Скиньте цю карту на початку вашого ходу.",
+    "Після бою: Здобудьте 1 Heat.\nПостійно: Додайте 1 до значення атак Danny. Скиньте цю карту на початку вашого ходу.",
     "hero",
     "attack",
   ],
