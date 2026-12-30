@@ -127,8 +127,8 @@ export const UA_HEROES = {
   "muhammad-ali": { name: "Мохаммед Алі", label: "Алі" },
   philippa: { name: "Філіппа", label: "Філіппа", side: "Дійкстра" },
   "ancient-leshen": {
-    name: "Прадавній Лісовик",
-    label: "Лісовик",
+    name: "Прадавній Лєший",
+    label: "Лєший",
     side: "Вовк",
   },
   "geralt-of-rivia": {
@@ -432,8 +432,8 @@ export const UA_TEXT_NAMES = {
     Dijkstra: "Дійкстра",
   },
   "ancient-leshen": {
-    "Ancient Leshen": "Прадавній Лісовик",
-    Leshen: "Лісовик",
+    "Ancient Leshen": "Прадавній Лєший",
+    Leshen: "Лєший",
     Wolves: "Вовки",
     Wolf: "Вовк",
   },
