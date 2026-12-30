@@ -15,6 +15,7 @@ import { loadFonts } from "../scenes/comic.js";
 import { TOKENS } from "../gameTokens";
 import { sceneOf } from "../scenes/index.js";
 import { sceneWords } from "../i18n/scenes.js";
+import { textsFor } from "../cardsUa/texts.js";
 
 const props = defineProps({
   map: { type: Object, required: true },
@@ -23,7 +24,7 @@ const props = defineProps({
   speed: { type: Number, default: 1 },
 });
 
-const { t } = useDraftState();
+const { t, lang } = useDraftState();
 const canvas = ref(null);
 const images = new Map();
 let frame = 0;
@@ -179,6 +180,15 @@ const build = (event) => {
     fighters,
     route: event.token === "map-token" ? routeOf(event.space) : null,
     zone: zoneOf(event.zone),
+    phrase: (event.phrase || [])
+      .map(({ id, n }) => {
+        const card = getCard(id);
+        if (!card) return null;
+        const title =
+          lang.value === "ua" ? textsFor(card).texts.title : card.name;
+        return { text: String(title || "").replace(/\s*\|\s*/g, " "), n };
+      })
+      .filter(Boolean),
     words: Object.fromEntries(
       sceneWords.map((key) => [
         key,

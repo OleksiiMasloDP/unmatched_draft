@@ -979,6 +979,12 @@ function* checkLine(player, combat) {
   if (total < 10) return;
   if (total === 10 && game.phase === "play") {
     log("logLineDone", { player, card: last.name, cardId: last.id });
+    fx("scene", player, {
+      scene: "shakespeare/line",
+      fighter: "hero",
+      space: fighterSpace(player, "hero"),
+      phrase: state.line.map((id) => ({ id, n: syllablesOf(id) })),
+    });
     yield* runEffect(player, last, "complete", combat);
   } else if (total > 10) {
     log("logLineOver", { player, n: total });
