@@ -27,8 +27,8 @@ export const UA_HEROES = {
   },
   "robin-hood": { name: "Робін Гуд", label: "Робін Гуд", side: "Розбійник" },
   "wyatt-earp": {
-    name: "Вайетт Ерп",
-    label: "Вайетт Ерп",
+    name: "Ваєтт Ерп",
+    label: "Ваєтт Ерп",
     side: "Док Голлідей",
   },
   raptors: { name: "Раптори", label: "Раптор", side: "Раптор" },
@@ -215,7 +215,7 @@ export const UA_TEXT_NAMES = {
     Outlaw: "Розбійник",
   },
   "wyatt-earp": {
-    "Wyatt Earp": "Вайетт Ерп",
+    "Wyatt Earp": "Ваєтт Ерп",
     "Doc Holliday": "Док Голлідей",
     Earp: "Ерп",
     Holliday: "Док Голлідей",
