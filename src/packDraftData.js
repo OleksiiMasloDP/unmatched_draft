@@ -733,7 +733,7 @@ export const packDraftHeroes = [
       name: "Umbra & Refraction",
       text: {
         en: "Umbra: after you attack, if Cloak dealt at least 2 combat damage, your opponent discards 1 card. Refraction: after you attack, if Dagger dealt at least 2 combat damage, gain 1 action. You lose only when both are defeated.",
-        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, ваш суперник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
+        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, суперник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
       },
     },
     sidekick: {

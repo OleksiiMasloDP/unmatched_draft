@@ -276,7 +276,7 @@ export const gameLogText = {
       "Розмістіть помічника: оберіть клітинку в зоні вашого героя",
     promptPlaceKidConfirm: "Поставити помічника сюди?",
     promptPayAction: "Сплатити 1 дублон, щоб отримати 1 дію?",
-    promptChooseFoeDiscard: "Оберіть карту, яку скине ваш суперник",
+    promptChooseFoeDiscard: "Оберіть карту, яку скине суперник",
     promptSummon: "Оберіть клітинку для призову Sea Dog",
     logSummon: "{who} з'являється на {space}",
     logPayCoin: "{player} сплачує 1 дублон до скарбниці",
