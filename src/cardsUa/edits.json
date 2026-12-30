@@ -2,7 +2,10 @@
   "images/cards/Harry Houdini/all_part_of_the_show.webp": {
     "pill": "Гудіні відновлює 2 одиниці здоров'я.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 4.5,
+      "bodyDy": 3.5,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -55,7 +58,11 @@
     "tune": {
       "titleSize": 1.08,
       "titleDy": 1,
-      "bodyDy": 2
+      "bodyDy": 2,
+      "footerSize": 1.12,
+      "labelSize": 1.06,
+      "pillSize": 0.94,
+      "labelDy": 5.5
     },
     "patches": [
       {
@@ -81,7 +88,12 @@
   },
   "images/cards/Harry Houdini/sleight_of_hand.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 5.5,
+      "bodyDy": 0,
+      "labelSize": 1.08,
+      "titleDx": 3,
+      "titleDy": -1
     },
     "patches": [
       {
@@ -117,7 +129,10 @@
   },
   "images/cards/Harry Houdini/set_the_stage.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 5,
+      "bodyDy": 2.5,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -155,7 +170,9 @@
   "images/cards/Harry Houdini/misdirection.webp": {
     "tune": {
       "titleSize": 1.08,
-      "bodyDy": 2
+      "bodyDy": 2,
+      "labelDy": 3.5,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -192,7 +209,10 @@
   },
   "images/cards/Harry Houdini/flourish.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 3.5,
+      "bodyDy": 0,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -219,7 +239,10 @@
   },
   "images/cards/Harry Houdini/for_my_next_trick.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 4.5,
+      "bodyDy": 0,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -246,7 +269,10 @@
   },
   "images/cards/Harry Houdini/and_the_beautiful_bess.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 2.5,
+      "bodyDy": 0,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -277,7 +303,11 @@
   },
   "images/cards/Harry Houdini/an_illusion_of_my_own_design.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "titleDy": -1.5,
+      "bodyDy": 1.5,
+      "labelDy": 0,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -499,12 +529,14 @@
           [0.0592, 0.9526]
         ]
       }
-    ]
+    ],
+    "body": "Ігноруйте будь-які ефекти RED ROOM на ваших картах до кінця вашого ходу.\nЗдобудьте 1 дію."
   },
   "images/cards/Winter Soldier/bionic_arm.webp": {
     "tune": {
       "labelSize": 0.88,
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "bodySize": 1.18
     },
     "patches": [
       {
@@ -536,14 +568,14 @@
         ]
       }
     ],
-    "body": "Під час бою: Якщо Зимовий солдат суміжний із ворожим бійцем, значення цієї карти натомість дорівнює 6.\nПісля бою: RED ROOM суперник переміщує кожного зі своїх бійців максимум на 5 комірок."
+    "body": "Під час бою: якщо Зимовий солдат суміжний із ворожим бійцем, значення цієї карти дорівнює 6.\nПісля бою: RED ROOM ваш супротивник переміщує кожного зі своїх бійців на відстань до 5 комірок."
   },
   "images/cards/Winter Soldier/complete_the_mission.webp": {
     "tune": {
       "labelSize": 0.88,
       "labelDy": 5.5,
       "bodySize": 1.4,
-      "bodyDx": -18.5
+      "bodyDx": 0
     },
     "patches": [
       {
@@ -593,7 +625,7 @@
         ]
       }
     ],
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
   },
   "images/cards/Winter Soldier/manipulation.webp": {
@@ -4703,7 +4735,7 @@
         ]
       }
     ],
-    "body": "Перемістіть кожного з ваших бійців максимум на 2 комірки. Кожен з ваших бійців відновлює 1 одиницю здоров'я. Візьміть 1 карту.",
+    "body": "Перемістіть кожного вашого бійця максимум на 2 комірки.\nКожен ваш боєць відновлює 1 здоров'я.\nВізьміть 1 карту.",
     "title": "Рідні землі"
   },
   "images/cards/Yennenga/master_of_the_hunt.webp": {
@@ -4879,7 +4911,7 @@
         ]
       }
     ],
-    "body": "Під час бою: Якщо ваш боєць не в зоні з Єненґою, значення цієї карти дорівнює 4.",
+    "body": "Під час бою: якщо ваш боєць не в зоні Єнненґи, значення цієї карти дорівнює 4.",
     "title": "Розділяй і завойовуй"
   },
   "images/cards/Yennenga/stallion_charge.webp": {
@@ -4913,7 +4945,7 @@
         ]
       }
     ],
-    "body": "Після бою: Перемістіть Єненґу максимум на 5 комірок. Можете переміщувати її через комірки з ворожими бійцями. Потім завдайте по 1 пораненню кожному ворожому бійцеві, чиїми комірками Єненґа пройшла.",
+    "body": "Після бою: перемістіть Єнненґу максимум на 5 комірок. Вона може проходити крізь ворожих бійців. Потім завдайте по 1 пораненню кожному ворожому бійцеві, чиїми комірками Єнненґа переміщувалася.",
     "title": "Вірний кінь"
   },
   "images/cards/Yennenga/momentous_shift.webp": {
@@ -5017,7 +5049,7 @@
         ]
       }
     ],
-    "body": "Після бою: Якщо ви перемогли, виберіть одного з учасників бою й перемістіть цього бійця максимум на 2 комірки (можна на 0)."
+    "body": "Після бою: якщо ви виграли бій, оберіть одного з бійців цього бою й перемістіть його максимум на 2 комірки."
   },
   "images/cards/Yennenga/jaws_of_the_beast.webp": {
     "tune": {
@@ -5052,7 +5084,7 @@
       }
     ],
     "title": "Щелепи звіра",
-    "body": "Під час бою: За кожну зону, в якій перебуває ворожий боєць, що бере участь у бою, збільште значення цієї карти на +1."
+    "body": "Під час бою: За кожну зону, в якій перебуває ворожий боєць, що бере участь у бою, збільште значення цієї карти на 1."
   },
   "images/cards/BabaYaga/exploit.webp": {
     "patches": [
@@ -6024,7 +6056,7 @@
     "tune": {
       "labelSize": 1.14
     },
-    "body": "Здобудьте 1 дію і виберіть 1 ефект:\n- Узяти 5 карт;\n- До кінця вашого ходу значення кожної вашої карти дорівнює 4 (його не можна змінити);\n- Кожен суперник скидає 2 карти."
+    "body": "Отримайте 1 дію й оберіть 1 ефект:\n- узяти 5 карт\n- до кінця вашого ходу значення кожної вашої карти дорівнює 4 (його не можна змінити)\n- кожен супротивник скидає 2 карти."
   },
   "images/cards/The Genie/back_in_the_lamp.webp": {
     "tune": {
@@ -6043,26 +6075,28 @@
     "tune": {
       "labelSize": 1.14
     },
-    "body": "Під час бою: Значення карти суперника дорівнює її значенню ПОЛІПШЕННЯ.",
-    "title": "Це вам не дешевий|фокус"
+    "body": "Під час бою: значення карти вашого супротивника дорівнює її значенню ПОЛІПШЕННЯ.",
+    "title": "Це вам не дешевий фокус"
   },
   "images/cards/The Genie/i_grant_you_death.webp": {
     "tune": {
       "labelSize": 1.14
     },
-    "body": "Після бою: Можете завдати 1 поранення суміжному бійцеві.",
+    "body": "Після бою: ви можете завдати 1 поранення суміжному бійцеві.",
     "title": "Я дарую вам...смерть"
   },
   "images/cards/The Genie/feint.webp": {
     "tune": {
       "labelSize": 1.14
     },
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
   },
   "images/cards/The Genie/ive_made_sultans_out_of_less.webp": {
     "tune": {
-      "labelSize": 1.14
+      "labelSize": 1.14,
+      "titleLine": 1.06,
+      "titleSize": 1.08
     },
     "patches": [
       {
@@ -6103,19 +6137,26 @@
     "tune": {
       "labelSize": 1.14
     },
-    "body": "Після бою: Розмістіть Джина на будь-якій незайнятій комірці. Потім завдайте 1 поранення кожному суміжному бійцеві.",
+    "body": "Після бою: поставте Джина на будь-яку порожню комірку. Потім завдайте 1 поранення кожному суміжному бійцеві.",
     "title": "Я вільний!"
   },
   "images/cards/The Genie/careful_what_you_wish_for.webp": {
     "tune": {
       "labelSize": 1.14
     },
-    "title": "Обережніше з|бажаннями",
-    "body": "Після бою: Якщо ви програли, завдайте 1 поранення суміжному ворожому бійцеві."
+    "title": "Обережніше з бажаннями",
+    "body": "Після бою: Якщо ви програли, завдайте 1 поранення суміжному ворожому бійцеві.",
+    "patches": [
+      {
+        "m": "fill",
+        "r": [0.7521, 0.6626, 0.0708, 0.0535]
+      }
+    ]
   },
   "images/cards/Harry Houdini/a_magician_never_reveals_his_secrets.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 1.08
     },
     "patches": [
       {
@@ -6174,7 +6215,9 @@
   },
   "images/cards/Harry Houdini/grand_escape.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 1.08,
+      "bodyDy": -16.5
     },
     "patches": [
       {
@@ -6261,14 +6304,17 @@
       }
     ],
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 1.08
     },
     "title": "Номер зі зникненням",
     "body": "Після бою: Перемістіть будь-якого бійця, що брав участь у бою, максимум на 3 комірки. Можете перемістити цього бійця через комірки з ворожими йому бійцями."
   },
   "images/cards/Harry Houdini/the_big_reveal.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 1.08,
+      "titleDx": -13
     },
     "patches": [
       {
@@ -6297,7 +6343,8 @@
     "body": "Поставте Золотокрила на будь-якій комірці.",
     "tune": {
       "titleSize": 1.08,
-      "bodySize": 1.06
+      "bodySize": 1.06,
+      "labelSize": 0.96
     },
     "label": "Золотокрил",
     "footer": "Золотокрил",
@@ -6305,7 +6352,8 @@
   },
   "images/cards/Golden Bat/alpine_fortress.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96
     },
     "body": "Оберіть карту зі свого скиду та затасуйте її у свою колоду. Візьміть 2 карти. Перемістіть Золотокрила максимум на 4 комірки.",
     "label": "Золотокрил",
@@ -6314,7 +6362,8 @@
   "images/cards/Golden Bat/imposing_presence.webp": {
     "tune": {
       "titleSize": 1.08,
-      "bodySize": 1.06
+      "bodySize": 1.06,
+      "labelSize": 0.96
     },
     "body": "Негайно: Скасуйте всі ефекти на карті суперника.",
     "label": "Золотокрил",
@@ -6323,7 +6372,9 @@
   },
   "images/cards/Golden Bat/he_laughs_at_your_feebleness.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96,
+      "titleDy": 6.5
     },
     "title": "Він сміється з вашої| слабкості",
     "label": "Золотокрил",
@@ -6331,7 +6382,8 @@
   },
   "images/cards/Golden Bat/sight_beyond_sight.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96
     },
     "label": "Золотокрил",
     "footer": "Золотокрил",
@@ -6340,7 +6392,8 @@
   },
   "images/cards/Golden Bat/like_a_flash_of_golden_light.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96
     },
     "body": "Під час бою: якщо Золотокрил перебуває в іншій зоні, ніж був на початку ходу, значення цієї карти натомість дорівнює 4.\nПісля бою: перемістіть Золотокрила максимум на 5 комірок.",
     "patches": [
@@ -6360,7 +6413,8 @@
   },
   "images/cards/Golden Bat/insight_of_the_ancients.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96
     },
     "label": "Золотокрил",
     "footer": "Золотокрил",
@@ -6370,7 +6424,8 @@
   "images/cards/Golden Bat/terrifying_roar.webp": {
     "tune": {
       "titleSize": 1.08,
-      "bodySize": 1.06
+      "bodySize": 1.06,
+      "labelSize": 0.96
     },
     "label": "Золотокрил",
     "footer": "Золотокрил",
@@ -6379,7 +6434,8 @@
   },
   "images/cards/Golden Bat/skirmish.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96
     },
     "body": "Після бою: якщо ви виграли бій, перемістіть одного з бійців, що брали участь у бою, максимум на 2 комірки.",
     "label": "Золотокрил",
@@ -6388,7 +6444,8 @@
   },
   "images/cards/Golden Bat/a_punch_to_shake_the_earth.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelSize": 0.96
     },
     "patches": [
       {
@@ -6419,7 +6476,8 @@
   "images/cards/Golden Bat/vaporizing_eyebeams.webp": {
     "tune": {
       "titleSize": 1.08,
-      "bodySize": 1.06
+      "bodySize": 1.06,
+      "labelSize": 0.96
     },
     "label": "Золотокрил",
     "footer": "Золотокрил",
@@ -6429,7 +6487,8 @@
   "images/cards/Golden Bat/super_strength.webp": {
     "tune": {
       "titleSize": 1.08,
-      "titleDy": 4.5
+      "titleDy": 4.5,
+      "labelSize": 0.96
     },
     "label": "Золотокрил",
     "footer": "Золотокрил",
@@ -6709,11 +6768,19 @@
     "patches": [
       {
         "m": "fill",
-        "r": [0.0522, 0.6554, 0.9055, 0.1056]
+        "r": [0.0522, 0.6554, 0.9055, 0.3138]
+      },
+      {
+        "m": "restore",
+        "r": [0.0839, 0.7452, 0.8137, 0.0581]
       },
       {
         "m": "fill",
-        "r": [0.0522, 0.773, 0.9055, 0.1962]
+        "r": [0.0845, 0.7343, 0.6261, 0.0209]
+      },
+      {
+        "m": "fill",
+        "r": [0.0859, 0.7777, 0.8211, 0.0618]
       }
     ],
     "body": "Під час бою: Додайте 1 до значення цієї карти за кожну іншу карту зі словом ПОДОРОЖ у вашому скиді. Після бою: Суперник скидає 1 випадкову карту.",
@@ -7625,10 +7692,11 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
     "title": "Дослідник війни",
-    "body": "Після бою: Візьміть стільки карт, скільки бойових поранень ви завдали ворожому бійцеві."
+    "body": "Після бою: Візьміть стільки карт, скільки бойових поранень ви завдали ворожому бійцеві.",
+    "label": "Ода Нобунаґа"
   },
   "images/cards/Oda Nobunaga/lightning_and_thunder.webp": {
     "patches": [
@@ -7687,9 +7755,9 @@
       }
     ],
     "tune": {
-      "labelSize": 0.94
+      "labelSize": 0.98
     },
-    "body": "Негайно: Якщо ворожий боєць оточений, скасуйте всі ефекти карти суперника.\nПісля бою: Перемістіть вашого бійця максимум на 2 комірки.",
+    "body": "Одразу: якщо ворожий боєць оточений, скасуйте всі ефекти на карті суперника.\nПісля бою: перемістіть вашого бійця максимум на 2 комірки.",
     "title": "Грім і блискавка"
   },
   "images/cards/Oda Nobunaga/fire_and_flames.webp": {
@@ -7725,9 +7793,9 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
-    "body": "Під час бою: Якщо ворожий боєць оточений, значення цієї карти дорівнює 5."
+    "body": "Під час бою: якщо ворожий боєць оточений, значення цієї карти дорівнює 5."
   },
   "images/cards/Oda Nobunaga/sun_and_moon.webp": {
     "patches": [
@@ -7762,7 +7830,7 @@
       }
     ],
     "tune": {
-      "labelSize": 0.94
+      "labelSize": 0.98
     },
     "body": "Під час бою: Якщо ворожий боєць оточений, ігноруйте значення карти суперника."
   },
@@ -7799,7 +7867,7 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
     "title": "Істотна зміна",
     "body": "Під час бою: Якщо ваш боєць на початку поточного ходу перебував у іншій комірці, значення цієї карти дорівнює 5."
@@ -7837,9 +7905,9 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
-    "body": "Після бою: Візьміть 1 карту. Потім перемістіть кожного вашого бійця максимум на 2 комірки."
+    "body": "Після бою: візьміть 1 карту. Потім перемістіть кожного вашого бійця максимум на 2 комірки."
   },
   "images/cards/Oda Nobunaga/patience_and_strategy.webp": {
     "patches": [
@@ -7874,9 +7942,9 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
-    "body": "Після бою: Якщо ворожий боєць, що брав участь у бою, оточений, ваш боєць відновлює 2 одиниці здоров'я.",
+    "body": "Після бою: якщо ворожий боєць, що брав участь у бою, оточений, ваш боєць відновлює 2 здоров'я.",
     "title": "Терпеливість і стратегія"
   },
   "images/cards/Oda Nobunaga/pragmatism.webp": {
@@ -7912,9 +7980,10 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
-    "body": "Негайно: Скасуйте всі ефекти карти суперника."
+    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "label": "Ода Нобунаґа"
   },
   "images/cards/Oda Nobunaga/spring_the_trap.webp": {
     "patches": [
@@ -7960,7 +8029,7 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12
     },
     "title": "Заманити в пастку",
     "body": "Негайно: Ваш боєць може помінятися комірками із суміжним дружнім бійцем. Якщо вони зробили це, то оборонцем стає цей інший боєць.\nПісля бою: Завдайте 1 поранення ворожому бійцеві, що брав участь у бою."
@@ -7998,15 +8067,20 @@
       }
     ],
     "tune": {
-      "labelSize": 1.18
+      "labelSize": 1.12,
+      "bodySize": 1.06,
+      "bodyDy": 2,
+      "bodyLine": 0.86,
+      "bodyRight": 1
     },
     "title": "Підсилення",
     "body": "Виберіть 2 різні ефекти:\n- Кожен дружній боєць відновлює 1 одиницю здоров'я;\n- Узяти 2 карти;\n- Здобути 1 дію."
   },
   "images/cards/Oda Nobunaga/demon_king_of_the_sixth_heaven.webp": {
     "tune": {
-      "labelSize": 1.18,
-      "titleSize": 0.96
+      "labelSize": 1.12,
+      "titleSize": 1.12,
+      "titleLine": 1.1
     },
     "patches": [
       {
@@ -8041,10 +8115,11 @@
       }
     ],
     "title": "Демон-повелитель|шостого неба",
-    "body": "Завдайте 2 поранень кожному ворожому оточеному бійцеві."
+    "body": "Завдайте 2 поранень кожному ворожому оточеному бійцеві.",
+    "label": "Ода Нобунаґа"
   },
   "images/cards/The Wayward Sisters/fire_burn_and_cauldron_bubble.webp": {
-    "title": "Хай горить, кипить,|парує!",
+    "title": "Хай горить, кипить | Парує!",
     "tune": {
       "titleLine": 1.06,
       "titleSize": 1.14
@@ -8052,13 +8127,14 @@
     "body": "Негайно: Поверніть будь-яку карту з вашого скиду у ваш казан."
   },
   "images/cards/The Wayward Sisters/hurly_burly.webp": {
-    "body": "Під час бою: Відкрийте верхню карту своєї колоди. Суперник вибирає щось одне:\n- Ви берете відкриту карту на руку;\n- Ви кладете відкриту карту у казан і додаєте її значення ПОЛІПШЕННЯ до значення цієї карти.",
-    "title": "Рев стихії"
+    "body": "Під час бою: відкрийте верхню карту своєї колоди. Суперник вибирає щось одне:\n- Ви берете відкриту карту на руку\n- Ви кладете відкриту карту у казан і додаєте її значення ПОЛІПШЕННЯ до значення цієї карти",
+    "title": "Рев стихій"
   },
   "images/cards/Invisible Man/surprise_attack.webp": {
     "label": "Невидимець",
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "footer": "Невидимець",
     "body": "Одразу: скасуйте всі ефекти на карті супротивника.\nПісля бою: якщо Невидимець перебуває на комірці з жетоном туману, перемістіть цей жетон на іншу комірку.",
@@ -8095,7 +8171,8 @@
   },
   "images/cards/Invisible Man/emerge_from_mist.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8133,7 +8210,8 @@
   },
   "images/cards/Invisible Man/slip_away.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8170,7 +8248,8 @@
   },
   "images/cards/Invisible Man/confound.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8208,7 +8287,8 @@
   },
   "images/cards/Invisible Man/dreaming_of_revenge.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8246,7 +8326,8 @@
   },
   "images/cards/Invisible Man/impossible_to_see.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8310,7 +8391,8 @@
   },
   "images/cards/Invisible Man/covert_preparation.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8348,7 +8430,8 @@
   },
   "images/cards/Invisible Man/into_thin_air.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8386,7 +8469,8 @@
   },
   "images/cards/Invisible Man/coded_notes.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8426,7 +8510,8 @@
     "tune": {
       "titleSize": 1.06,
       "bodySize": 1.1,
-      "bodyDy": 3.5
+      "bodyDy": 3.5,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8464,7 +8549,8 @@
   },
   "images/cards/Invisible Man/rolling_fog.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8502,7 +8588,8 @@
   },
   "images/cards/Invisible Man/step_lightly.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8549,7 +8636,8 @@
   },
   "images/cards/Invisible Man/vanish.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8604,7 +8692,8 @@
   },
   "images/cards/Invisible Man/reign_of_terror.webp": {
     "tune": {
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelSize": 1.1
     },
     "label": "Невидимець",
     "footer": "Невидимець",
@@ -8641,7 +8730,7 @@
     "title": "Панування жаху"
   },
   "images/cards/Sherlock Holmes/administer_aid.webp": {
-    "body": "Розмістіть доктора Вотсона на комірці, суміжній з Голмсом. Голмс відновлює 1 одиницю здоров'я. Візьміть 1 карту.",
+    "body": "Поставте Доктора Вотсона на комірку, суміжну з Голмсом. Голмс відновлює 1 здоров'я. Візьміть 1 карту.",
     "patches": [
       {
         "m": "fill",
@@ -8653,10 +8742,11 @@
         ]
       }
     ],
-    "title": "Невідкладна допомога"
+    "title": "Невідкладна допомога",
+    "label": "Д-р Вотсон"
   },
   "images/cards/Sherlock Holmes/confirm_suspicion.webp": {
-    "body": "Виберіть суперника. Цей суперник повинен вибрати й скинути одну карту з відповідним значенням атаки чи оборони. Його герой зазнає кількість поранень, рівну значенню ПОЛІПШЕННЯ скинутої карти. Якщо суперник не має карти з названим числом, він повинен показати свою руку.",
+    "body": "Оберіть суперника та назвіть число. Цей суперник повинен вибрати й скинути одну карту з відповідним значенням атаки чи оборони. Його герой зазнає кількість поранень, рівну значенню ПОЛІПШЕННЯ скинутої карти. Якщо суперник не має карти з названим числом, він повинен показати свою руку.",
     "patches": [
       {
         "m": "fill",
@@ -8688,10 +8778,13 @@
         ]
       }
     ],
-    "title": "Підтвердити підозру"
+    "title": "Підтвердити підозру",
+    "tune": {
+      "bodyLine": 0.92
+    }
   },
   "images/cards/Sherlock Holmes/feint.webp": {
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "patches": [
       {
         "m": "fill",
@@ -8717,7 +8810,11 @@
         ]
       }
     ],
-    "body": "Зіграйте цю карту горілиць. Спробуйте вгадати значення атаки, вказане на карті суперника.\nПід час бою: Якщо ви вгадали значення на карті суперника, скасуйте всі ефекти карти суперника й ігноруйте її значення атаки."
+    "body": "Зіграйте цю карту горілиць. Спробуйте вгадати значення атаки, вказане на карті суперника.\nПід час бою: Якщо ви вгадали значення на карті суперника, скасуйте всі ефекти карти суперника й ігноруйте її значення атаки.",
+    "tune": {
+      "bodySize": 1.14,
+      "bodyDy": 0
+    }
   },
   "images/cards/Sherlock Holmes/master_of_disguise.webp": {
     "patches": [
@@ -8732,7 +8829,11 @@
       }
     ],
     "title": "Майстер маскування",
-    "body": "Виберіть суперника. Голмс міняється комірками з його героєм. Завдайте 1 поранення цьому героєві."
+    "body": "Виберіть суперника. Голмс міняється комірками з його героєм. Завдайте 1 поранення цьому героєві.",
+    "tune": {
+      "bodySize": 1.16,
+      "bodyDy": -0.5
+    }
   },
   "images/cards/Sherlock Holmes/eliminate_the_impossible.webp": {
     "patches": [
@@ -8762,7 +8863,7 @@
       }
     ],
     "title": "Методи розслідування",
-    "body": "Після бою: Якщо ви перемогли, продивіться руку суперника."
+    "body": "Після бою: Якщо ви перемогли, продивіться руку вашого суперника."
   },
   "images/cards/Sherlock Holmes/deduce_strategy.webp": {
     "patches": [
@@ -8776,7 +8877,7 @@
         ]
       }
     ],
-    "body": "Під час бою: Ви можете змінити значення атаки чи оборони карти суперника на її значення ПОЛІПШЕННЯ. Якщо на карті немає значення ПОЛІПШЕННЯ вважайте, що воно дорівнює 0.",
+    "body": "Під час бою: ви можете змінити надруковане значення карти супротивника на її значення ПОЛІПШЕННЯ. (Якщо в карти немає ПОЛІПШЕННЯ, воно вважається 0.)",
     "title": "Дедуктивний метод"
   },
   "images/cards/Sherlock Holmes/education_never_ends.webp": {
@@ -8792,7 +8893,7 @@
       }
     ],
     "title": "Вік живи - вік учись",
-    "body": "Після бою: Якщо ви перемогли, суперник повинен узяти 1 карту. Якщо вас перемогли, візьміть 2 карти."
+    "body": "Після бою: Якщо ви перемогли, ваш суперник повинен узяти 1 карту. Якщо вас перемогли, візьміть 2 карти."
   },
   "images/cards/Sherlock Holmes/fixed_point_in_a_changing_age.webp": {
     "patches": [
@@ -8807,7 +8908,12 @@
       }
     ],
     "body": "Після бою: Якщо доктор Вотсон суміжний з Голмсом, вони обидва відновлюють по 1 одиниці здоров'я.",
-    "title": "Незмінна опора в мінливому світі"
+    "title": "Незмінна опора в мінливому світі",
+    "label": "Д-р Вотсон",
+    "tune": {
+      "titleSize": 1.16,
+      "titleLine": 1.04
+    }
   },
   "images/cards/Sherlock Holmes/counterpunch.webp": {
     "patches": [
@@ -8821,7 +8927,7 @@
         ]
       }
     ],
-    "body": "Після бою: Якщо Голмс суміжний з ворожим бійцем, що брав участь у битві, завдайте 2 поранення цьому бійцеві.",
+    "body": "Після бою: якщо Голмс суміжний із ворожим бійцем, що брав участь у битві, завдайте 2 поранення цьому бійцеві.",
     "title": "Контрудар"
   },
   "images/cards/Sherlock Holmes/the_game_is_afoot.webp": {
@@ -8836,7 +8942,7 @@
         ]
       }
     ],
-    "body": "Після бою: Перемістіть Голмса максимум на 3 комірки.",
+    "body": "Після бою: перемістіть Голмса максимум на 3 комірки.",
     "title": "Гра починається"
   },
   "images/cards/Sherlock Holmes/service_revolver.webp": {
@@ -8853,7 +8959,8 @@
     ],
     "tune": {
       "titleDy": 4
-    }
+    },
+    "label": "Д-р Вотсон"
   },
   "images/cards/Medusa/second_shot.webp": {
     "patches": [
@@ -8896,7 +9003,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     }
   },
   "images/cards/Medusa/gaze_of_stone.webp": {
@@ -8940,7 +9048,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     },
     "body": "Після бою: Якщо ви перемогли, завдайте 8 поранень ворожому бійцеві."
   },
@@ -8995,7 +9104,8 @@
     ],
     "body": "Після бою: перемістіть кожну Гарпію максимум на 3 комірки.",
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     }
   },
   "images/cards/Medusa/snipe.webp": {
@@ -9039,7 +9149,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     }
   },
   "images/cards/Medusa/clutching_claws.webp": {
@@ -9083,7 +9194,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     },
     "title": "Цупкі кігті"
   },
@@ -9129,7 +9241,8 @@
     ],
     "body": "Після бою: перемістіть вашого бійця максимум на 3 комірки.",
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     }
   },
   "images/cards/Medusa/feint.webp": {
@@ -9173,7 +9286,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     },
     "body": "Негайно: Скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
@@ -9219,7 +9333,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     }
   },
   "images/cards/Medusa/hiss_and_slither.webp": {
@@ -9263,7 +9378,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     },
     "title": "Шепіт і плазування"
   },
@@ -9308,7 +9424,8 @@
       }
     ],
     "tune": {
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "labelDy": 7.5
     },
     "title": "Раптовий позирк",
     "body": "Завдайте 2 поранення будь-якому одному бійцеві в зоні з Медузою."
@@ -9356,14 +9473,16 @@
     "tune": {
       "bodySize": 1.08,
       "titleDy": 2.5,
-      "titleSize": 1.06
+      "titleSize": 1.06,
+      "labelDy": 7.5
     },
     "body": "Перемістіть кожного свого бійця максимум на 3 комірки. Ви можете переміщувати їх комірками, зайнятими ворожими бійцями. Потім розмістіть загиблу Гарпію (якщо є) на будь-яку комірку в зоні з Медузою.",
     "title": "Крилатий шал"
   },
   "images/cards/Hamlet/to_sleep_perchance_to_dream.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9398,7 +9517,8 @@
   },
   "images/cards/Hamlet/uncertain_doom.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9415,7 +9535,8 @@
   },
   "images/cards/Hamlet/cruel_to_be_kind.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9433,7 +9554,8 @@
   },
   "images/cards/Hamlet/the_plays_the_thing.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9451,7 +9573,8 @@
   },
   "images/cards/Hamlet/the_readiness_is_all.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9469,7 +9592,8 @@
   },
   "images/cards/Hamlet/blood_will_have_blood.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9488,7 +9612,8 @@
   "images/cards/Hamlet/outrageous_fortune.webp": {
     "tune": {
       "bodySize": 1.08,
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9515,7 +9640,8 @@
   },
   "images/cards/Hamlet/nothing_either_good_or_bad.webp": {
     "tune": {
-      "titleSize": 0.94
+      "titleSize": 0.94,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9542,7 +9668,8 @@
   },
   "images/cards/Hamlet/the_rest_is_silence.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9559,7 +9686,8 @@
   },
   "images/cards/Hamlet/maddening_insight.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9577,7 +9705,8 @@
   },
   "images/cards/Hamlet/the_ghost.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -9594,7 +9723,8 @@
   },
   "images/cards/Hamlet/method_in_the_madness.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -10017,9 +10147,10 @@
     "title": "У місячному світлі"
   },
   "images/cards/Titania/whisked_away.webp": {
-    "body": "Після бою: Перемістіть вашого бійця максимум на 2 комірки. Можете скинути свою карту чарів. Якщо зробили це, розмістіть свого бійця в будь-якій комірці.",
+    "body": "Після бою: перемістіть свого бійця максимум на 2 комірки. Можете скинути свою карту чару. Якщо зробили це, розмістіть свого бійця на будь-якій комірці.",
     "tune": {
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "bodySize": 1.08
     },
     "title": "Летімо геть"
   },
@@ -10037,7 +10168,8 @@
       }
     ],
     "tune": {
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "bodySize": 1.04
     },
     "title": "Захист чарівного лісу",
     "body": "Негайно: Можете скинути свою карту чарів. Якщо зробили це, скасуйте всі ефекти на карті суперника."
@@ -10072,7 +10204,8 @@
     "tune": {
       "labelDy": 5.5
     },
-    "body": "Після бою: Можете завдати 2 поранень кожному бійцю, що брав участь у бою."
+    "body": "Після бою: Можете завдати 2 поранень кожному бійцю, що брав участь у бою.",
+    "title": "Прощальний подарунок"
   },
   "images/cards/Titania/but_a_dream.webp": {
     "tune": {
@@ -10082,7 +10215,9 @@
   },
   "images/cards/Titania/what_fools_these_mortals_be.webp": {
     "tune": {
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "titleLine": 1.14,
+      "titleSize": 1.1
     },
     "patches": [
       {
@@ -10102,7 +10237,9 @@
   },
   "images/cards/Titania/a_momentary_glance.webp": {
     "tune": {
-      "labelDy": 5.5
+      "labelDy": 5.5,
+      "bodySize": 1.1,
+      "titleSize": 1.1
     },
     "body": "Завдайте 2 поранень будь-якому бійцеві в зоні з Титанією.",
     "title": "Раптовий позирк"
@@ -10111,7 +10248,7 @@
     "tune": {
       "labelDy": 5.5
     },
-    "body": "Виберіть 2 різні ефекти:\n- Один боєць відновлює 2 одиниці здоров'я;\n- Узяти 2 карти;\n- Перемістити двох бійців максимум на 2 комірки кожного.",
+    "body": "Оберіть 2 різні ефекти:\n- один боєць відновлює 2 одиниці здоров'я\n- Узяти 2 карти\n- перемістіть двох бійців максимум на 2 комірки кожного",
     "title": "Подарунок народу фей"
   },
   "images/cards/Sun Wukong/bewilderment.webp": {
@@ -11386,9 +11523,10 @@
   },
   "images/cards/Robin Hood/a_hunters_eye.webp": {
     "tune": {
-      "labelSize": 1.12,
-      "titleSize": 1.08,
-      "titleDy": 5
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "titleDy": 5,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11399,13 +11537,19 @@
           [0.9462, 0.8674],
           [0.9211, 0.8626]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0345, 0.226, 0.0238, 0.2809]
       }
     ],
     "title": "Мисливське око"
   },
   "images/cards/Robin Hood/disarming_shot.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.1,
+      "bodySize": 1.06
     },
     "patches": [
       {
@@ -11416,6 +11560,10 @@
           [0.9462, 0.8674],
           [0.9211, 0.8626]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0316, 0.2391, 0.0324, 0.257]
       }
     ],
     "title": "Обеззброїти пострілом",
@@ -11423,7 +11571,9 @@
   },
   "images/cards/Robin Hood/highway_robbery.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11441,7 +11591,9 @@
   },
   "images/cards/Robin Hood/ambush.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11458,7 +11610,9 @@
   },
   "images/cards/Robin Hood/piercing_shot.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11474,7 +11628,9 @@
   },
   "images/cards/Robin Hood/snark.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11485,14 +11641,20 @@
           [0.9462, 0.8674],
           [0.9211, 0.8626]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0314, 0.2316, 0.0344, 0.1141]
       }
     ],
-    "body": "Після бою: Якщо ваш боєць суміжний з ворожим бійцем, візьміть 1 карту.",
+    "body": "Після бою: якщо ваш боєць суміжний з ворожим бійцем, візьміть 1 карту.",
     "title": "Кепкування"
   },
   "images/cards/Robin Hood/wily_fighting.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11509,7 +11671,9 @@
   },
   "images/cards/Robin Hood/feint.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11520,14 +11684,20 @@
           [0.9462, 0.8674],
           [0.9211, 0.8626]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0369, 0.2331, 0.0241, 0.1192]
       }
     ],
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
   },
   "images/cards/Robin Hood/regroup.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11543,7 +11713,9 @@
   },
   "images/cards/Robin Hood/defenders_of_sherwood.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11556,11 +11728,13 @@
         ]
       }
     ],
-    "body": "Після бою: Візьміть 1 карту. Поверніть загиблого розбійника (якщо такий є) на будь-яку комірку в зоні з Робіном Гудом."
+    "body": "Після бою: візьміть 1 карту. Поверніть загиблого Розбійника (якщо такі є) на будь-яку комірку в зоні з Робін Гудом."
   },
   "images/cards/Robin Hood/steal_from_the_rich.webp": {
     "tune": {
-      "labelSize": 1.12
+      "labelSize": 1.02,
+      "titleSize": 1.06,
+      "bodySize": 1.02
     },
     "patches": [
       {
@@ -11573,7 +11747,7 @@
         ]
       }
     ],
-    "body": "Візьміть 1 карту, потім виберіть суперника. Якщо він не скине з руки 1 карту, візьміть ще 1 карту."
+    "body": "Візьміть 1 карту, потім виберіть суперника.\nЯкщо він не скине з руки 1 карту, візьміть ще 1 карту."
   },
   "images/cards/Sun Wukong/ruyi_jingu_bang.webp": {
     "body": "Після бою: Якщо суперник зіграв карту захисту, ВАС ОБДУРИЛИ(4)",
@@ -11609,11 +11783,23 @@
           [0.9468, 0.9514],
           [0.9479, 0.8238]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0986, 0.6658, 0.8023, 0.0322]
+      },
+      {
+        "m": "fill",
+        "r": [0.0886, 0.6498, 0.7966, 0.0293]
+      },
+      {
+        "m": "fill",
+        "r": [0.0983, 0.6949, 0.7985, 0.0592]
       }
     ],
     "title": "Палиця Руї Джинго",
     "tune": {
-      "bodyDy": -10.5,
+      "bodyDy": -3.5,
       "bodySize": 1.4
     }
   },
@@ -11766,34 +11952,68 @@
         ]
       }
     ],
-    "body": "Візьміть 1 карту за кожне відкрите НЕЩАСТЯ. Перемістіть ворожого бійця максимум на 1 комірку.\nЗдобудьте 1 дію.",
+    "body": "Візьміть 1 карту за кожну відкриту карту НЕЩАСТЯ. Перемістіть ворожого бійця максимум на 1 комірку.\nОтримайте 1 дію.",
     "tune": {
-      "labelDy": 7
-    }
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
+    },
+    "title": "Підступність Зевса"
   },
   "images/cards/Pandora/forged_by_hephaestus.webp": {
     "tune": {
-      "labelDy": 7
-    }
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
+    },
+    "body": "Розмістіть свого бійця на будь-якій комірці.\nЗдобудьте 1 дію.",
+    "title": "Викувано Гефестом"
   },
   "images/cards/Pandora/celestial_raiments.webp": {
     "tune": {
-      "labelDy": 7
-    }
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
+    },
+    "body": "Під час бою: Ігноруйте значення карти вашого суперника."
   },
   "images/cards/Pandora/offering_to_the_gods.webp": {
     "tune": {
-      "labelDy": 7
-    }
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
+    },
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0171, 0.2226, 0.0413, 0.2261]
+      }
+    ],
+    "title": "Підношення богам",
+    "body": "Під час бою: Можете ПОЛІПШИТИ цю карту. Після бою: Якщо ви виграли бій, завдайте 2 поранень ворожому бійцеві, що брав участь у бою."
   },
   "images/cards/Pandora/guided_by_the_fates.webp": {
     "tune": {
-      "labelDy": 7
-    }
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.08,
+      "bodyDy": 4,
+      "bodyLine": 0.92
+    },
+    "title": "За волею провидіння",
+    "body": "Під час бою: Скиньте верхню карту вашої колоди. Додайте значення ПОЛІПШЕННЯ скинутої карти до значення цієї карти. Після бою: Якщо ви виграли бій, Пандора відновлює 2 одиниці здоров'я."
   },
   "images/cards/Pandora/malice.webp": {
     "tune": {
-      "labelDy": 7
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1,
+      "bodySize": 1.06
     },
     "patches": [
       {
@@ -11804,7 +12024,10 @@
   },
   "images/cards/Pandora/feint.webp": {
     "tune": {
-      "labelDy": 7
+      "labelDy": 5,
+      "labelDx": 1.5,
+      "labelSize": 1.06,
+      "bodySize": 1.06
     },
     "body": "Негайно: Скасуйте всі ефекти карти суперника.",
     "title": "Каверза",
@@ -11817,13 +12040,19 @@
   },
   "images/cards/Pandora/divine_intervention.webp": {
     "tune": {
-      "labelDy": 7
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1,
+      "bodySize": 1.06
     },
-    "body": "Після бою: Перемістіть Пандору максимум на 5 комірок."
+    "body": "Після бою: перемістіть Пандору максимум на 5 комірок."
   },
   "images/cards/Pandora/aphrodites_beauty.webp": {
     "tune": {
-      "labelDy": 7
+      "labelDy": 11,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
     },
     "patches": [
       {
@@ -11836,27 +12065,43 @@
           [0.1631, 0.235]
         ]
       }
-    ]
+    ],
+    "title": "Врода Афродіти",
+    "body": "Негайно: Скасуйте всі ефекти карти суперника. Після бою: Пандора відновлює 1 одиницю здоров'я за кожну відкриту карту НЕЩАСТЯ."
   },
   "images/cards/Pandora/hindsight.webp": {
     "tune": {
-      "labelDy": 7
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
     },
     "patches": [
       {
         "m": "restore",
         "r": [0.0295, 0.2239, 0.0256, 0.2126]
       }
-    ]
+    ],
+    "title": "Погляд у минуле",
+    "body": "Після бою: Якщо ви виграли бій, покладіть 1 карту з вашого скиду на верх вашої колоди."
   },
   "images/cards/Pandora/spite.webp": {
     "tune": {
-      "labelDy": 7
-    }
+      "labelDy": 5,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.06
+    },
+    "title": "Помста",
+    "body": "Після бою: Завдайте 1 поранення кожному бійцю, суміжному з вашим бійцем."
   },
   "images/cards/Pandora/heras_curiosity.webp": {
     "tune": {
-      "labelDy": 7
+      "labelDy": 17,
+      "labelSize": 1.06,
+      "labelDx": 1.5,
+      "bodySize": 1.22,
+      "bodyDy": 9.5
     },
     "patches": [
       {
@@ -11869,7 +12114,9 @@
           [0.073, 0.2385]
         ]
       }
-    ]
+    ],
+    "title": "Допитливість Гери",
+    "body": "Під час бою: Додайте 1 до значення цієї карти за кожну відкриту карту НЕЩАСТЯ. Після бою: Продивіться руку суперника."
   },
   "images/cards/Michelangelo/hi_yaaaaah.webp": {
     "patches": [
@@ -13529,7 +13776,8 @@
   "images/cards/Moon Knight/a_totally_sane_thing_to_do.webp": {
     "tune": {
       "titleSize": 0.96,
-      "bodySize": 1.06
+      "bodySize": 1.06,
+      "labelDy": 6
     },
     "patches": [
       {
@@ -13771,24 +14019,24 @@
   "images/cards/Willow/resurrect.webp": {
     "tune": {
       "titleSize": 1.08,
-      "labelSize": 0.64,
-      "labelDy": 17.5
+      "labelSize": 1.08,
+      "labelDy": 2.5
     },
-    "body": "Виберіть переможеного дружнього бійця. Розмістіть його в будь-якій комірці в зоні Віллоу й встановіть на лічильнику здоров'я його значення «3»."
+    "body": "Оберіть загиблого дружнього бійця. Поставте його на будь-яку комірку в зоні Віллоу й установіть його здоров'я на 3."
   },
   "images/cards/Willow/love_loss.webp": {
     "tune": {
       "titleSize": 1.08,
       "bodySize": 1.18,
-      "labelSize": 0.64,
-      "labelDy": 17.5
+      "labelSize": 1.08,
+      "labelDy": 2.05
     }
   },
   "images/cards/Willow/meditation.webp": {
     "tune": {
       "titleSize": 1.08,
-      "labelSize": 0.64,
-      "labelDy": 17.5
+      "labelSize": 1.08,
+      "labelDy": 4.5
     }
   },
   "images/cards/Willow/regroup.webp": {
@@ -13796,7 +14044,13 @@
       "titleSize": 1.08,
       "labelSize": 0.64,
       "labelDy": 17.5
-    }
+    },
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0345, 0.2525, 0.0329, 0.1107]
+      }
+    ]
   },
   "images/cards/Willow/feint.webp": {
     "tune": {
@@ -13804,7 +14058,7 @@
       "labelSize": 0.64,
       "labelDy": 17.5
     },
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
   },
   "images/cards/Willow/hacker.webp": {
@@ -13820,7 +14074,13 @@
       "labelDy": 17.5,
       "labelSize": 1.08
     },
-    "body": "Негайно: Скасуйте всі ефекти на карті суперника."
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0244, 0.2287, 0.0343, 0.1387]
+      }
+    ]
   },
   "images/cards/Willow/black_magic.webp": {
     "tune": {
@@ -13828,7 +14088,13 @@
       "labelSize": 1.08,
       "labelDy": 17.5
     },
-    "body": "[Dark Віллоу] Під час бою: Зробіть СЛІПЕ ПОЛІПШЕННЯ цієї карти."
+    "body": "[Dark Віллоу] Під час бою: зробіть СЛІПЕ ПОЛІПШЕННЯ цієї карти.",
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0328, 0.2382, 0.0304, 0.2113]
+      }
+    ]
   },
   "images/cards/Willow/knowledge_of_the_craft.webp": {
     "tune": {
@@ -13864,7 +14130,7 @@
         ]
       }
     ],
-    "body": "Після бою: Перемістіть вашого бійця максимум на 4 комірки."
+    "body": "Після бою: перемістіть вашого бійця максимум на 4 комірки."
   },
   "images/cards/Willow/rending_shot.webp": {
     "tune": {
@@ -13872,7 +14138,7 @@
       "labelSize": 0.64,
       "labelDy": 6.5
     },
-    "body": "Після бою: Перемістіть ворожого бійця максимум на 3 комірки."
+    "body": "Після бою: перемістіть ворожого бійця максимум на 3 комірки."
   },
   "images/cards/Willow/when_good_magic_fails.webp": {
     "tune": {
@@ -13886,7 +14152,7 @@
       "titleSize": 1.08,
       "labelSize": 1.08
     },
-    "body": "[Dark Віллоу] Під час бою: Зробіть СЛІПЕ ПОЛІПШЕННЯ цієї атаки."
+    "body": "[Dark Віллоу] Під час бою: зробіть СЛІПЕ ПОЛІПШЕННЯ цієї атаки."
   },
   "images/cards/Dr. Sattler/the_future_ex_mrs_malcolm.webp": {
     "patches": [
@@ -14002,7 +14268,7 @@
     "title": "Ніякого контролю, |це ілюзія"
   },
   "images/cards/Spike/seek_the_shadows.webp": {
-    "body": "Візьміть 2 карти.\nПокладіть жетон тіні на комірку Спайк і на кожну суміжну з нею."
+    "body": "Візьміть 2 карти.\nПокладіть жетон тіні на комірку Спайка і на кожну суміжну з нею."
   },
   "images/cards/Spike/the_sight.webp": {
     "tune": {
@@ -14020,7 +14286,7 @@
       "labelSize": 0.7,
       "labelDy": 18
     },
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
   },
   "images/cards/Spike/leap_away.webp": {
@@ -14028,20 +14294,26 @@
       "labelSize": 0.7,
       "labelDy": 18
     },
-    "body": "Після бою: Якщо ви перемогли, виберіть будь-якого бійця в бою й перемістіть його максимум на 4 комірки."
+    "body": "Після бою: якщо ви виграли бій, оберіть будь-якого бійця, що брав участь у бою, й перемістіть його максимум на 4 комірки.",
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0346, 0.2323, 0.0233, 0.1274]
+      }
+    ]
   },
   "images/cards/Spike/skirmish.webp": {
     "tune": {
       "labelSize": 0.7,
       "labelDy": 18
     },
-    "body": "Після бою: Якщо ви перемогли, перемістіть одного з бійців, що брали участь у бою, максимум на 2 комірки."
+    "body": "Після бою: якщо ви виграли бій, перемістіть одного з бійців, що брав участь у бою, максимум на 2 комірки."
   },
   "images/cards/Spike/always_surprising.webp": {
     "tune": {
       "labelDy": 15
     },
-    "body": "Під час бою: Зробіть СЛІПЕ ПОЛІПШЕННЯ цієї карти. Якщо на комірці Друзілла є жетон тіні, подвойте значення ПОЛІПШЕННЯ."
+    "body": "Під час бою: зробіть СЛІПЕ ПОЛІПШЕННЯ цієї карти. Якщо на комірці Друзілли є жетон тіні, подвойте значення ПОЛІПШЕННЯ."
   },
   "images/cards/Spike/empathy.webp": {
     "tune": {
@@ -14059,7 +14331,13 @@
     "tune": {
       "labelDy": 16
     },
-    "body": "Під час бою: Якщо Спайк або ворожий боєць на комірці з жетоном тіні, ви можете ПОЛІПШИТИ цю карту."
+    "body": "Під час бою: якщо Спайк або ворожий боєць на комірці з жетоном тіні, ви можете зробити ПОЛІПШЕННЯ цієї карти.",
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0262, 0.2319, 0.0329, 0.1536]
+      }
+    ]
   },
   "images/cards/Tomoe Gozen/fearsome_strength.webp": {
     "patches": [
@@ -14113,7 +14391,10 @@
       }
     ],
     "title": "Це моя остання битва",
-    "body": "Ціллю цієї атаки може бути лише боєць, суміжний з Томое Ґодзен. Цю карту грають горілиць.\nПісля бою: Завершіть хід."
+    "body": "Ціллю цієї атаки може бути лише боєць, суміжний з Томое Ґодзен. Цю карту грають горілиць.\nПісля бою: Завершіть хід.",
+    "tune": {
+      "titleSize": 1.1
+    }
   },
   "images/cards/Tomoe Gozen/five_against_thousands.webp": {
     "patches": [
@@ -14140,7 +14421,10 @@
       }
     ],
     "title": "П'ятеро проти тисячі",
-    "body": "Після бою: Якщо Томое Ґодзен суміжна з ворожим бійцем, що брав участь у бою, можете скинути будь-яку карту, щоб повернути цю карту на руку."
+    "body": "Після бою: Якщо Томое Ґодзен суміжна з ворожим бійцем, що брав участь у бою, можете скинути будь-яку карту, щоб повернути цю карту на руку.",
+    "tune": {
+      "titleSize": 1.08
+    }
   },
   "images/cards/Tomoe Gozen/a_warriors_way.webp": {
     "patches": [
@@ -14167,7 +14451,7 @@
       }
     ],
     "title": "Шлях войовниці",
-    "body": "Після бою: Перемістіть ворожого бійця, що брав участь у бою, максимум на 3 комірки. Якщо це герой, розмістіть Томое Ґодзен у суміжну комірку."
+    "body": "Після бою: Перемістіть ворожого бійця, що брав участь у бою, максимум на 3 комірки. Якщо це герой, розмістіть Томое Ґодзен у суміжну клітинку."
   },
   "images/cards/Tomoe Gozen/piercing_shot.webp": {
     "patches": [
@@ -14285,7 +14569,7 @@
         ]
       }
     ],
-    "body": "Негайно: Якщо ворожий боєць — це герой, скасуйте всі ефекти карти суперника.\nПісля бою: Якщо ворожий боєць, що брав участь у бою, перебуває в суміжній комірці, завдайте йому 1 поранення.",
+    "body": "Одразу: якщо ворожий боєць — герой, скасуйте всі ефекти карти суперника.\nПісля бою: якщо ворожий боєць, що брав участь у бою, в суміжній комірці, завдайте йому 1 поранення.",
     "title": "Блиск сталі"
   },
   "images/cards/Tomoe Gozen/skirmish.webp": {
@@ -14400,28 +14684,32 @@
     "tune": {
       "titleSize": 1.1,
       "bodySize": 1.18,
-      "bodyDy": 0
+      "bodyDy": 0,
+      "labelDy": 17
     },
     "title": "Леватейн"
   },
   "images/cards/Loki/trick_svadilfaris_lure.webp": {
     "title": "ОБМАН: Зваба Свадільфарі",
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 5.5
     },
     "body": "Локі: Розмістіть ворожого бійця у суміжній з Локі комірці. Не Локі: Локі відкриває карту на вашій руці. Скиньте цю карту."
   },
   "images/cards/Loki/trick_sindris_bet.webp": {
     "title": "ОБМАН: Заклад Сіндрі",
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 6
     },
     "body": "Локі: Під час бою: Суперник може скинути 1 карту. Якщо він не зробив цього, відніміть 3 від значення його карти. Не Локі: Після бою: Локі повертає на руку верхню карту зі свого скиду."
   },
   "images/cards/Loki/trick_freyjas_rescue.webp": {
     "title": "ОБМАН: Порятунок Фреї",
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 6
     },
     "body": "Локі: Під час бою: Ваша карта й карта суперника міняються значеннями. Не Локі: Після бою: Локі відновлює 3 одиниці здоров'я."
   },
@@ -14434,20 +14722,23 @@
   "images/cards/Loki/trick_baldrs_downfall.webp": {
     "title": "ОБМАН: падіння Бальдра",
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 13
     },
     "body": "Локі: Після бою: візьміть 1 карту. Не Локі: Після бою: завдайте 2 поранень своєму герою."
   },
   "images/cards/Loki/god_of_mischief.webp": {
     "body": "Негайно: Якщо суперник зіграв карту ОБМАНУ, ігноруйте значення його карти. Інакше скасуйте всі ефекти карти суперника.",
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 13
     },
     "title": "Бог обману"
   },
   "images/cards/Loki/underhanded.webp": {
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 13
     },
     "title": "Лукавство",
     "body": "Під час бою: Якщо у вашого суперника на руці більше карт, ніж у вас, то значення цієї карти дорівнює 6."
@@ -14456,12 +14747,14 @@
     "title": "Підступне глузування",
     "body": "Після бою: Візьміть 1 карту. Якщо суперник зіграв карту ОБМАНУ, візьміть 2 карти.",
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 13
     }
   },
   "images/cards/Loki/shapeshifter.webp": {
     "tune": {
-      "titleSize": 1.1
+      "titleSize": 1.1,
+      "labelDy": 13
     },
     "patches": [
       {
@@ -14479,7 +14772,8 @@
   },
   "images/cards/Loki/looking_for_trouble.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "labelDy": 5.5
     },
     "title": "Шукаєш Неприємностей?",
     "body": "Негайно: якщо суперник зіграв карту, поверніть її йому на руку, тоді продивіться його руку й виберіть карту, яку він зіграє."
@@ -14514,8 +14808,13 @@
           [0.0713, 0.6926],
           [0.0708, 0.6439]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.016, 0.2392, 0.0371, 0.2124]
       }
-    ]
+    ],
+    "body": "Під час бою: Додайте 1 до значення цієї атаки за кожен жетон пастки, суміжний із ворожим бійцем."
   },
   "images/cards/Robert Muldoon/shoot_her.webp": {
     "patches": [
@@ -14548,7 +14847,11 @@
           [0.0708, 0.6439]
         ]
       }
-    ]
+    ],
+    "body": "Під час бою: Якщо це ваша перша дія цього ходу, значення цієї карти дорівнює 5.",
+    "tune": {
+      "bodySize": 1.06
+    }
   },
   "images/cards/Robert Muldoon/rending_shot.webp": {
     "patches": [
@@ -14589,8 +14892,15 @@
           [0.1145, 0.3567],
           [0.0602, 0.3424]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.03, 0.2277, 0.0402, 0.1217]
       }
-    ]
+    ],
+    "tune": {
+      "bodySize": 1.06
+    }
   },
   "images/cards/Robert Muldoon/leap_away.webp": {
     "patches": [
@@ -14624,7 +14934,7 @@
         ]
       }
     ],
-    "body": "Після бою: Якщо ви перемогли, виберіть одного з бійців у бою й перемістіть його максимум на 4 комірки."
+    "body": "Після бою: якщо ви виграли бій, оберіть одного з бійців, що брав участь у бою, й перемістіть його максимум на 4 комірки."
   },
   "images/cards/Robert Muldoon/tactical_advance.webp": {
     "patches": [
@@ -14656,9 +14966,14 @@
           [0.0713, 0.6926],
           [0.0708, 0.6439]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0253, 0.2405, 0.0348, 0.326]
       }
     ],
-    "body": "Після бою: Перемістіть кожного з ваших Робітників максимум на 2 комірки."
+    "body": "Після бою: перемістіть кожного з ваших Робітників максимум на 2 комірки.",
+    "label": "Робітники"
   },
   "images/cards/Robert Muldoon/feint.webp": {
     "patches": [
@@ -14690,9 +15005,13 @@
           [0.0713, 0.6926],
           [0.0708, 0.6439]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.035, 0.2218, 0.034, 0.1454]
       }
     ],
-    "body": "Негайно: Скасуйте всі ефекти карти суперника.",
+    "body": "Одразу: скасуйте всі ефекти карти суперника.",
     "title": "Каверза"
   },
   "images/cards/Robert Muldoon/regroup.webp": {
@@ -14758,9 +15077,16 @@
           [0.0713, 0.6926],
           [0.0708, 0.6439]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0278, 0.231, 0.0389, 0.2306]
       }
     ],
-    "body": "Після бою: Перемістіть кожного з ваших бійців максимум на 5 комірок. Ви можете переміщувати їх крізь комірки з ворожими бійцями."
+    "body": "Після бою: перемістіть кожного з ваших бійців максимум на 5 комірок. Ви можете переміщувати їх крізь комірки з ворожими бійцями.",
+    "tune": {
+      "titleSize": 1.06
+    }
   },
   "images/cards/Robert Muldoon/call_for_backup.webp": {
     "patches": [
@@ -14794,7 +15120,7 @@
         ]
       }
     ],
-    "body": "Виберіть 2 різні ефекти:\n- Розмістіть до 3 пасток\n- Розмістіть всіх ваших переможених Робітників (якщо є) у зону Малдуна\n- Візьміть 2 карти."
+    "body": "Оберіть 2 різні ефекти:\n- розмістіть до 3 пасток\n- поставте всіх ваших переможених Робітників (якщо є) у зону з Малдуном\n- візьміть 2 карти"
   },
   "images/cards/Robert Muldoon/remote_detonation.webp": {
     "patches": [
@@ -14826,9 +15152,25 @@
           [0.0713, 0.6926],
           [0.0708, 0.6439]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0353, 0.2374, 0.0348, 0.1101]
+      },
+      {
+        "m": "restore",
+        "r": [0.7514, 0.7025, 0.0918, 0.0197]
+      },
+      {
+        "m": "restore",
+        "r": [0.8384, 0.7053, 0.0681, 0.0182]
+      },
+      {
+        "m": "restore",
+        "r": [0.0281, 0.6385, 0.0334, 0.3172]
       }
     ],
-    "body": "Виберіть пастку в тій самій зоні, що й будь-хто з ваших Робітників . Завдайте 1 поранення кожному ворожому бійцю, суміжному із цією пасткою. Поверніть цю пастку в коробку."
+    "body": "Оберіть пастку в тій самій зоні, що й будь-який з ваших Робітників. Завдайте 1 поранення кожному ворожому бійцю, суміжному із цією пасткою. Поверніть цю пастку в коробку."
   },
   "images/cards/Robert Muldoon/second_shot.webp": {
     "body": "Під час бою: Ви можете ПОЛІПШИТИ цю атаку."
@@ -14844,7 +15186,10 @@
   "images/cards/Jekyll & Hyde/pure_evil.webp": {
     "body": "Розмістіть містера Гайда на будь-яку комірку в його зоні. Містер Гайд завдає 2 поранення всім суміжним бійцям.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "titleDx": 1,
+      "titleDy": 1,
+      "bodySize": 1.14
     },
     "title": "Абсолютне зло",
     "label": "М-р Гайд"
@@ -14852,7 +15197,9 @@
   "images/cards/Jekyll & Hyde/with_haste.webp": {
     "body": "Після бою: Перемістіть доктора Джекіла максимум на 4 комірки.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodySize": 1.16,
+      "titleDx": 1
     },
     "title": "Варто поспішити!",
     "label": "Д-р Джекіл"
@@ -14860,14 +15207,16 @@
   "images/cards/Jekyll & Hyde/feint.webp": {
     "body": "Негайно: Скасуйте всі ефекти карти суперника.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodySize": 1.14
     },
     "title": "Каверза"
   },
   "images/cards/Jekyll & Hyde/succumb_to_compulsion.webp": {
     "body": "Після бою: Перемістіться максимум на 2 комірки. Оберніться на містера Гайда.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodySize": 1.14
     },
     "title": "Скоритися примусу",
     "label": "Д-р Джекіл"
@@ -14875,14 +15224,17 @@
   "images/cards/Jekyll & Hyde/madness_relents.webp": {
     "body": "Після бою: Оберніться на доктора Джекіла.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodySize": 1.14
     },
     "title": "Навіженість ущухає",
     "label": "М-р Гайд"
   },
   "images/cards/Jekyll & Hyde/distracted_triage.webp": {
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodyLine": 1.06,
+      "bodySize": 1.14
     },
     "title": "Компоновування напою",
     "label": "Д-р Джекіл"
@@ -14890,20 +15242,24 @@
   "images/cards/Jekyll & Hyde/scientific_method.webp": {
     "tune": {
       "titleSize": 1.08,
-      "bodySize": 1.08
+      "bodySize": 1.08,
+      "bodyDx": 1,
+      "titleDx": 1
     },
     "label": "Д-р Джекіл"
   },
   "images/cards/Jekyll & Hyde/skirmish.webp": {
     "body": "Після бою: Якщо ви перемогли, виберіть одного з учасників бою й перемістіть цього бійця максимум на 2 комірки.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodySize": 1.14
     }
   },
   "images/cards/Jekyll & Hyde/recoiling_blow.webp": {
     "body": "Після бою: Розмістіть містера Гайда на будь-якій комірці в його зоні. Оберніться на доктора Джекіла.",
     "tune": {
-      "titleSize": 1.08
+      "titleSize": 1.08,
+      "bodySize": 1.16
     },
     "label": "М-р Гайд"
   },
@@ -15439,10 +15795,10 @@
     "body": "Дівчина-білка відновлює 2 одиниці здоров'я. Призвіть білку на комірку, суміжну зі Дівчиною-білкою."
   },
   "images/cards/Squirrel Girl/squirgility.webp": {
-    "body": "Після бою: Перемістіть Дівчину-білку максимум на 3 комірки. Вона може рухатися крізь помічників. Комірки з помічниками є безкоштовними при русі через них."
+    "body": "Після бою: перемістіть Дівчину-білку максимум на 3 комірки. Вона може рухатися через комірки з помічниками. Комірки з помічниками є безкоштовними при русі через них."
   },
   "images/cards/Squirrel Girl/dash.webp": {
-    "body": "Після бою: Перемістіть Дівчину-білку максимум на 3 комірки."
+    "body": "Після бою: перемістіть Дівчину-білку максимум на 3 комірки."
   },
   "images/cards/Squirrel Girl/squirmish.webp": {
     "body": "Після бою: Призвіть білку на комірку Дівчини-білки. Потім розмістіть Дівчину-білку в будь-якій комірці в її зоні."
@@ -16165,23 +16521,27 @@
   },
   "images/cards/The Wayward Sisters/unnatural_remedy.webp": {
     "title": "Неприродне зілля",
-    "body": "Негайно: Скиньте до 3 карт з вашого казана. За кожну скинуту карту виберіть бійця, який відновить 1 одиницю здоров'я. (Одного бійця можна вибрати кілька разів.)"
+    "body": "Негайно: Скиньте до 3 карт з вашого казана. За кожну скинуту карту виберіть бійця, який відновить 1 одиницю здоров'я.\n(Одного бійця можна вибрати кілька разів.)"
   },
   "images/cards/The Wayward Sisters/double_double.webp": {
-    "title": "Хай вирує!",
+    "title": "Перемішуй!",
     "body": "Під час бою: Збільште значення цієї карти на 1 за кожен тип інгредієнта у вашому казані."
   },
   "images/cards/The Wayward Sisters/toil_and_trouble.webp": {
-    "title": "Перемішуй!",
+    "title": "Хай вирує!",
     "body": "Під час бою: Збільште значення цієї карти на 1 за кожен тип інгредієнта у вашому казані."
   },
   "images/cards/The Wayward Sisters/all_seeing_familiar.webp": {
     "title": "Всевидющий фамільяр",
-    "body": "Негайно: Поверніть будь-яку карту з вашого скиду у ваш казан.\nПісля бою: Якщо ви перемогли в бою, подивіться верхню карту своєї колоди й візьміть її на руку або покладіть у казан."
+    "body": "Негайно: Поверніть будь-яку карту з вашого скиду у ваш казан.\nПісля бою: Якщо ви виграли бій, подивіться верхню карту своєї колоди й візьміть її на руку або покладіть у казан."
   },
   "images/cards/The Wayward Sisters/something_wicked_this_way_comes.webp": {
     "title": "Грішний хтось|до нас приспів...",
-    "body": "Активуйте будь-яке заклинання. Потім активуйте інше заклинання. (Не скидайте карти з вашого казана, щоб активувати ці заклинання.)"
+    "body": "Активуйте будь-яке заклинання. Потім активуйте інше заклинання. (Не скидайте карти з вашого казана, щоб активувати ці заклинання.)",
+    "tune": {
+      "titleSize": 1.14,
+      "titleLine": 1.06
+    }
   },
   "images/cards/The Wayward Sisters/prophecy.webp": {
     "body": "Подивіться 4 верхні карти вашої колоди. Візьміть 2 з них на руку, а інші 2 поверніть на верх вашої колоди в довільному порядку."
@@ -16589,7 +16949,10 @@
           [0.737, 0.6661]
         ]
       }
-    ]
+    ],
+    "tune": {
+      "titleDy": 3
+    }
   },
   "images/cards/Shakespeare/once_more_unto_the_breach.webp": {
     "title": "Ще раз у бій, ще раз",
@@ -16854,8 +17217,35 @@
           [0.7496, 0.6889],
           [0.7252, 0.6771]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0509, 0.5566, 0.8941, 0.0688]
+      },
+      {
+        "m": "restore",
+        "r": [0.258, 0.444, 0.5357, 0.1482]
+      },
+      {
+        "m": "restore",
+        "r": [0.86, 0.6281, 0.0688, 0.0577]
+      },
+      {
+        "m": "restore",
+        "r": [0.0995, 0.7081, 0.8043, 0.0724]
+      },
+      {
+        "m": "fill",
+        "r": [0.1051, 0.7258, 0.8094, 0.1322]
+      },
+      {
+        "m": "fill",
+        "r": [0.0875, 0.6832, 0.6466, 0.0315]
       }
-    ]
+    ],
+    "tune": {
+      "titleDy": 3.5
+    }
   },
   "images/cards/Shakespeare/such_sweet_sorrow.webp": {
     "title": "Солодкий жаль",
@@ -17150,7 +17540,10 @@
           [0.066, 0.6369]
         ]
       }
-    ]
+    ],
+    "tune": {
+      "titleDy": 4
+    }
   },
   "images/cards/Shakespeare/alas.webp": {
     "body": "Після бою: Якщо ви програли бій, Шекспір відновлює 1 одиницю здоров'я. Рядок: Візьміть 2 карти. Шекспір відновлює 2 одиниці здоров'я.",
@@ -17270,7 +17663,10 @@
           [0.7465, 0.6399]
         ]
       }
-    ]
+    ],
+    "tune": {
+      "titleDy": 3
+    }
   },
   "images/cards/Shakespeare/revise.webp": {
     "title": "Твори",
@@ -17335,8 +17731,31 @@
           [0.919, 0.9633],
           [0.8864, 0.9613]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0389, 0.4362, 0.8951, 0.1692]
+      },
+      {
+        "m": "restore",
+        "r": [0.8084, 0.5989, 0.1232, 0.057]
+      },
+      {
+        "m": "restore",
+        "r": [0.0964, 0.6753, 0.8056, 0.0429]
+      },
+      {
+        "m": "fill",
+        "r": [0.0988, 0.6627, 0.1786, 0.0216]
+      },
+      {
+        "m": "fill",
+        "r": [0.1076, 0.6958, 0.8038, 0.0721]
       }
-    ]
+    ],
+    "tune": {
+      "titleDy": 2.5
+    }
   },
   "images/cards/Shakespeare/my_kingdom_for_a_horse.webp": {
     "title": "Пів царства за коня",
@@ -17699,6 +18118,26 @@
       {
         "m": "restore",
         "r": [0.9442, 0.7888, 0.0239, 0.1754]
+      },
+      {
+        "m": "restore",
+        "r": [0.077, 0.4183, 0.7075, 0.2149]
+      },
+      {
+        "m": "restore",
+        "r": [0.7814, 0.5627, 0.1661, 0.0569]
+      },
+      {
+        "m": "restore",
+        "r": [0.8667, 0.6132, 0.0547, 0.0751]
+      },
+      {
+        "m": "restore",
+        "r": [0.09, 0.7103, 0.8113, 0.0358]
+      },
+      {
+        "m": "fill",
+        "r": [0.1108, 0.726, 0.7871, 0.0965]
       }
     ],
     "tune": {
@@ -20714,6 +21153,32 @@
           [0.7559, 0.6619],
           [0.7217, 0.656]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0597, 0.4093, 0.8978, 0.2059]
+      },
+      {
+        "m": "restore",
+        "r": [0.8456, 0.6154, 0.0868, 0.0373]
+      },
+      {
+        "m": "fill",
+        "p": [
+          [0.0849, 0.518],
+          [0.1294, 0.5341],
+          [0.1872, 0.5119],
+          [0.183, 0.3886],
+          [0.0801, 0.3851]
+        ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0981, 0.6911, 0.7873, 0.0211]
+      },
+      {
+        "m": "fill",
+        "r": [0.1156, 0.7065, 0.2072, 0.0242]
       }
     ],
     "title": "О жах!",
@@ -20825,6 +21290,34 @@
           [0.0829, 0.6624],
           [0.1046, 0.6416]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0397, 0.5537, 0.3012, 0.061]
+      },
+      {
+        "m": "restore",
+        "r": [0.3059, 0.4737, 0.4966, 0.1422]
+      },
+      {
+        "m": "restore",
+        "r": [0.8603, 0.6133, 0.0728, 0.055]
+      },
+      {
+        "m": "restore",
+        "r": [0.0964, 0.6836, 0.7902, 0.0337]
+      },
+      {
+        "m": "fill",
+        "r": [0.0939, 0.6688, 0.2166, 0.0228]
+      },
+      {
+        "m": "fill",
+        "r": [0.1042, 0.7127, 0.6242, 0.0309]
+      },
+      {
+        "m": "fill",
+        "r": [0.1195, 0.7057, 0.1828, 0.0329]
       }
     ],
     "title": "О жах!",
@@ -20934,6 +21427,30 @@
           [0.2995, 0.6927],
           [0.8518, 0.6815]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.0473, 0.5664, 0.8839, 0.044]
+      },
+      {
+        "m": "restore",
+        "r": [0.2023, 0.4695, 0.5921, 0.12]
+      },
+      {
+        "m": "restore",
+        "r": [0.8554, 0.6141, 0.0775, 0.0493]
+      },
+      {
+        "m": "restore",
+        "r": [0.0852, 0.6893, 0.8121, 0.0205]
+      },
+      {
+        "m": "fill",
+        "r": [0.0983, 0.6708, 0.2064, 0.0208]
+      },
+      {
+        "m": "fill",
+        "r": [0.1207, 0.7046, 0.2563, 0.018]
       }
     ],
     "title": "О жах!",
@@ -21043,6 +21560,26 @@
           [0.3507, 0.691],
           [0.8684, 0.68]
         ]
+      },
+      {
+        "m": "restore",
+        "r": [0.2055, 0.442, 0.7342, 0.174]
+      },
+      {
+        "m": "restore",
+        "r": [0.0436, 0.5615, 0.1886, 0.0527]
+      },
+      {
+        "m": "restore",
+        "r": [0.8499, 0.6144, 0.0806, 0.0502]
+      },
+      {
+        "m": "restore",
+        "r": [0.0985, 0.6903, 0.7988, 0.0323]
+      },
+      {
+        "m": "fill",
+        "r": [0.112, 0.7065, 0.8071, 0.0469]
       }
     ],
     "title": "О жах!",
@@ -21172,6 +21709,23 @@
     "tune": {
       "titleSize": 1.04,
       "bodySize": 1.06
+    }
+  },
+  "images/cards/Spike/the_rush.webp": {
+    "patches": [
+      {
+        "m": "restore",
+        "r": [0.0215, 0.2188, 0.04, 0.1611]
+      }
+    ],
+    "body": "Під час бою: Якщо Спайк або ворожий боєць на комірці з жетоном тіні, значення цієї карти дорівнює 5."
+  },
+  "images/cards/Spike/arrogance.webp": {
+    "body": "Під час бою: Ви можете скинути всю руку (навіть порожню). Якщо ви це робите, значення цієї карти дорівнює 6."
+  },
+  "images/cards/Squirrel Girl/bite_of_steel.webp": {
+    "tune": {
+      "labelSize": 1.2
     }
   }
 }
