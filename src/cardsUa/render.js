@@ -496,7 +496,7 @@ export function drawCardText(
         "flame",
         null,
         titleLeft - flameW * 1.02,
-        y - capOf(titlePx) / 2 - fh / 2,
+        y - capOf(titlePx) / 2 - fh * 0.64,
         flameW,
         fh,
       );
