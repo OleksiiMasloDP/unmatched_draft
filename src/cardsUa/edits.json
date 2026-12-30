@@ -16934,7 +16934,7 @@
         ]
       }
     ],
-    "title": "Тренування БПРО"
+    "title": "Тренування Б.П.Р.О."
   },
   "images/cards/Hellboy/confront_any_demon_or_god.webp": {
     "patches": [
@@ -17509,7 +17509,7 @@
     "body": "Після бою: Замішайте до 3 карт зі свого скиду у вашу колоду."
   },
   "images/cards/LizSherman/bprd_training.webp": {
-    "title": "Тренування БПРО",
+    "title": "Тренування Б.П.Р.О.",
     "patches": [
       {
         "m": "fill",

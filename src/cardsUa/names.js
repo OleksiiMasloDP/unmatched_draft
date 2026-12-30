@@ -110,7 +110,11 @@ export const UA_HEROES = {
   achilles: { name: "Ахіллес", label: "Ахіллес", side: "Патрокл" },
   yennenga: { name: "Єненґа", label: "Єненґа", side: "Лучник" },
   "bloody-mary": { name: "Кривава Мері", label: "Кривава Мері" },
-  "abe-sapien": { name: "Ейб Сапієн", label: "Ейб Сапієн", side: "Агент БПРО" },
+  "abe-sapien": {
+    name: "Ейб Сапієн",
+    label: "Ейб Сапієн",
+    side: "Агент Б.П.Р.О.",
+  },
   donatello: { name: "Донателло", label: "Донателло", side: "Металоголовий" },
   "george-washington": {
     name: "Джордж Вашингтон",
@@ -395,8 +399,8 @@ export const UA_TEXT_NAMES = {
   "abe-sapien": {
     "Abe Sapien": "Ейб Сапієн",
     Abe: "Ейб",
-    "B.P.R.D. Agents": "Агенти БПРО",
-    "B.P.R.D. Agent": "Агент БПРО",
+    "B.P.R.D. Agents": "Агенти Б.П.Р.О.",
+    "B.P.R.D. Agent": "Агент Б.П.Р.О.",
   },
   donatello: {
     Donatello: "Донателло",
