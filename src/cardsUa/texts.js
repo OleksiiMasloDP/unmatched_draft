@@ -67,8 +67,6 @@ const SWAPS = [
     /([Кк])літин(к[аиуі]|ок|ці|кою|ками|ках)/g,
     (all, k, end) => `${k === "К" ? "К" : "к"}омір${end === "ці" ? "ці" : end}`,
   ],
-  [/виграли бій/g, "перемогли в бою"],
-  [/виграє бій/g, "переможе в бою"],
   [/[Сс]упротивник/g, (word) => (word[0] === "С" ? "Суперник" : "суперник")],
   [/RED ROOM/g, "ЧЕРВОНА КІМНАТА"],
   [/JEET KUNE DO/g, "ДЖИТ КУН ДО"],
@@ -80,9 +78,16 @@ const SWAPS = [
   [/ +([,.;:!?])/g, "$1"],
 ];
 
-export function tidyUa(text) {
+const DEFAULT_SWAPS = [
+  [/виграли бій/g, "перемогли в бою"],
+  [/виграє бій/g, "переможе в бою"],
+];
+
+export function tidyUa(text, edited = false) {
   if (typeof text !== "string" || !text) return text;
   let out = text;
+  if (!edited)
+    for (const [from, to] of DEFAULT_SWAPS) out = out.replace(from, to);
   for (const [from, to] of SWAPS) out = out.replace(from, to);
   out = out.replace(
     AFTER_KEYWORD,
@@ -100,8 +105,9 @@ export function textsFor(card, local = {}, count = 0) {
   const edit = editFor(card.image, local);
   const out = { ...base };
   for (const key of Object.keys(base)) {
-    if (typeof edit[key] === "string") out[key] = edit[key];
-    out[key] = tidyUa(out[key]);
+    const edited = typeof edit[key] === "string";
+    if (edited) out[key] = edit[key];
+    out[key] = tidyUa(out[key], edited);
   }
   return {
     texts: out,
