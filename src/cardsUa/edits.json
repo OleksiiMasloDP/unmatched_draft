@@ -6431,7 +6431,8 @@
     "tune": {
       "labelSize": 0.92,
       "labelDy": 7.5
-    }
+    },
+    "body": "{#f0efe9}Перемістіть кожного вашого бійця максимум на 3 комірки. Вони можуть проходити крізь ворожих бійців. Украдіть 1 дублон зі скарбниці."
   },
   "images/cards/Doctor Strange/the_mists_of_munnopor.webp": {
     "patches": [
