@@ -32,6 +32,8 @@ export const DEFAULT_TUNE = {
   labelDx: 0,
   labelRot: 0,
   bodyRight: 0,
+  comboSize: 1,
+  comboDy: 0,
   ink: 0,
   footerSize: 1.2,
   ruleDy: 0,
@@ -581,10 +583,10 @@ export function drawCardText(
       0.9,
     );
     if (rest) {
-      const top = (by1 + h * 0.03) * S;
-      const bottom = (y1 - h * 0.06) * S;
+      const top = (by1 + h * 0.022 + tune.comboDy) * S;
+      const bottom = (y1 - h * 0.056) * S;
       const text = KEYWORDS.test(rest) ? rest : `Під час бою: ${rest}`;
-      let bpx = h * 0.034 * tune.bodySize * S;
+      let bpx = h * 0.034 * tune.comboSize * S;
       let laid;
       for (let guard = 0; guard < 60; guard += 1) {
         laid = wrap(

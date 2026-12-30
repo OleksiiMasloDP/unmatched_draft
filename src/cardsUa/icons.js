@@ -24,19 +24,19 @@ export const UA_ICONS = {
   wolf: {
     src: "images/cards/Little Red/never_leave_the_path.webp",
     box: [24, 258, 41, 275],
-    size: 1.95,
+    size: 2.3,
     lead: true,
   },
   knife: {
     src: "images/cards/Little Red/never_leave_the_path.webp",
     box: [25, 277, 42, 298],
-    size: 2.25,
+    size: 2.65,
     lead: true,
   },
   rose: {
     src: "images/cards/Little Red/never_leave_the_path.webp",
     box: [24, 306, 41, 324],
-    size: 2.05,
+    size: 2.4,
     lead: true,
   },
   source: {
