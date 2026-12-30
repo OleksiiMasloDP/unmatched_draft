@@ -33,6 +33,7 @@ export const DEFAULT_TUNE = {
   labelRot: 0,
   bodyRight: 0,
   comboSize: 1,
+  iconSize: 1,
   comboDy: 0,
   ink: 0,
   footerSize: 1.2,
@@ -128,8 +129,11 @@ function words(text, opts = {}) {
   return out;
 }
 
+let iconScale = 1;
+
 const iconHeight = (id, px, inline = false) =>
   capOf(px) *
+  iconScale *
   ((inline ? UA_ICONS[id]?.inline : null) || UA_ICONS[id]?.size || 1) *
   1.25;
 const iconWidth = (id, px, inline = false) => {
@@ -392,6 +396,7 @@ export function drawCardText(
   icons = null,
 ) {
   const tune = { ...DEFAULT_TUNE, ...tuneIn };
+  iconScale = tune.iconSize;
   const blazing =
     /^\s*Палаюча\.\s*/.test(String(texts.body || "")) && icons?.flame;
   if (blazing)
@@ -838,10 +843,20 @@ export function drawCardText(
     const [b0, b1] = layout.band;
     const from = b0 + h * 0.012;
     const to = b1 - h * 0.014;
-    const label = String(texts.label).toUpperCase();
+    const lines = String(texts.label)
+      .toUpperCase()
+      .split("|")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const label = lines.reduce((a, b) => (b.length > a.length ? b : a), "");
     const squeeze = 0.8;
     const grow = Math.max(1, tune.labelSize);
-    let px = h * 0.062 * Math.min(1, tune.labelSize) * S;
+    let px =
+      h *
+      0.062 *
+      Math.min(1, tune.labelSize) *
+      S *
+      (lines.length > 1 ? 0.74 : 1);
     ctx.font = font(UA_FONTS.title, px);
     const room = (to - from) * S;
     const len = ctx.measureText(label).width * squeeze;
@@ -861,18 +876,20 @@ export function drawCardText(
       ((from + to) / 2 + tune.labelDy) * S,
     );
     ctx.rotate(-Math.PI / 2 + (tune.labelRot * Math.PI) / 180);
-    drawText(
-      ctx,
-      label,
-      0,
-      0,
-      UA_FONTS.title,
-      px,
-      white,
-      squeeze,
-      "center",
-      bold,
-      px * gap,
+    lines.forEach((line, k) =>
+      drawText(
+        ctx,
+        line,
+        0,
+        (k - (lines.length - 1) / 2) * px * 0.98,
+        UA_FONTS.title,
+        px,
+        white,
+        squeeze,
+        "center",
+        bold,
+        px * gap,
+      ),
     );
     ctx.restore();
   }
