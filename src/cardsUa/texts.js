@@ -52,12 +52,42 @@ export function defaultTexts(card, count = 0) {
   };
 }
 
+const KEYWORDS =
+  "Негайно|Після бою|Під час бою|Перед боєм|Постійно|Рядок|Винахід|Місія|Воскресла|Після гри|Хитрість|Виберіть одне";
+const AFTER_KEYWORD = new RegExp(
+  `(^|[^\\p{L}])(${KEYWORDS})(\\s*:\\s*)(\\p{Ll})`,
+  "gu",
+);
+const SWAPS = [
+  [/Одразу:/g, "Негайно:"],
+  [/Лісовика/g, "Лєшого"],
+  [/Лісовик/g, "Лєший"],
+  [/Лєшего/g, "Лєшого"],
+  [/[Сс]упротивник/g, (word) => (word[0] === "С" ? "Суперник" : "суперник")],
+];
+
+export function tidyUa(text) {
+  if (typeof text !== "string" || !text) return text;
+  let out = text;
+  for (const [from, to] of SWAPS) out = out.replace(from, to);
+  out = out.replace(
+    AFTER_KEYWORD,
+    (all, lead, word, gap, letter) => lead + word + gap + letter.toUpperCase(),
+  );
+  return out.replace(
+    /(^|\n)(\s*[-–•]\s+)([а-яіїєґ])/gu,
+    (all, lead, dash, letter) =>
+      /[ыэёъ]/.test(letter) ? all : lead + dash + letter.toUpperCase(),
+  );
+}
+
 export function textsFor(card, local = {}, count = 0) {
   const base = defaultTexts(card, count);
   const edit = editFor(card.image, local);
   const out = { ...base };
   for (const key of Object.keys(base)) {
     if (typeof edit[key] === "string") out[key] = edit[key];
+    out[key] = tidyUa(out[key]);
   }
   return {
     texts: out,

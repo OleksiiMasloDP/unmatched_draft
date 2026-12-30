@@ -1529,7 +1529,7 @@ export const packDraftHeroes = [
       name: "Sorceress of Vengerberg / Merigold the Fearless",
       text: {
         en: "At the beginning of the game, choose Yennefer or Triss to be your hero. Yennefer: IMMEDIATELY: if Yennefer is attacking, you may BOOST her attack (cannot be canceled). Triss: after Triss plays a scheme, deal 2 damage to a fighter adjacent to Triss.",
-        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете ПОЛІПШИТИ її атаку (не скасовується). Triss: після того як Triss зіграє виверт, завдайте 2 шкоди бійцю поруч із Triss.",
+        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: Якщо Yennefer атакує, можете ПОЛІПШИТИ її атаку (не скасовується). Triss: після того як Triss зіграє виверт, завдайте 2 шкоди бійцю поруч із Triss.",
       },
     },
     cards: yenneferTrissCards,
@@ -1546,7 +1546,7 @@ export const packDraftHeroes = [
       name: "Radar Sense",
       text: {
         en: "During combat: if you have 2 or fewer cards in your hand, you may BLIND BOOST your attack or defense.",
-        ua: "Під час бою: якщо у вас у руці 2 або менше карт, можете зробити СЛІПЕ ПОЛІПШЕННЯ своєї атаки чи захисту.",
+        ua: "Під час бою: Якщо у вас у руці 2 або менше карт, можете зробити СЛІПЕ ПОЛІПШЕННЯ своєї атаки чи захисту.",
       },
     },
     cards: daredevilCards,
