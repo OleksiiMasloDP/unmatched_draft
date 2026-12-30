@@ -287,11 +287,27 @@ const play = (item) => {
   map.value = chosen;
   const slot = chosen.tokenSlots?.find((one) => one.kind === "scheme");
   const starts = chosen.starts || {};
-  const mine = (token && slot?.space) || starts.p1 || chosen.spaces[0].id;
+  const byCenter = [...chosen.spaces].sort(
+    (a, b) =>
+      Math.hypot(a.x - chosen.width * 0.42, a.y - chosen.height * 0.55) -
+      Math.hypot(b.x - chosen.width * 0.42, b.y - chosen.height * 0.55),
+  );
+  const central = item.hero && byCenter[0]?.id;
+  const mine =
+    (token && slot?.space) || central || starts.p1 || chosen.spaces[0].id;
+  const rival = central
+    ? byCenter.find(
+        (one) =>
+          one.id !== mine &&
+          Math.hypot(one.x - byCenter[0].x, one.y - byCenter[0].y) >
+            chosen.radius * 4,
+      )?.id
+    : null;
   const theirs =
-    starts.p2 && starts.p2 !== mine
+    rival ||
+    (starts.p2 && starts.p2 !== mine
       ? starts.p2
-      : chosen.spaces[chosen.spaces.length - 1].id;
+      : chosen.spaces[chosen.spaces.length - 1].id);
   const hero = getHero(item.hero);
   const used = new Set([mine, theirs]);
   const kids = item.spell
@@ -326,12 +342,22 @@ const play = (item) => {
         ),
       )
       .map((space) => space.id),
+    count: item.hero === "titania" ? 3 : undefined,
+    gift: item.key === "titania/gift-of-the-fair-folk" ? "heal" : undefined,
     targets: [
+      ...(item.key === "titania/parting-gift"
+        ? [{ owner: "p1", fighter: "hero", space: mine }]
+        : []),
       item.effect && ["brew", "haste"].includes(item.spell)
         ? { owner: "p1", fighter: "hero", space: mine }
         : { owner: "p2", fighter: "hero", space: theirs },
     ],
-    from: item.effect && item.spell === "stir" ? near(theirs) : undefined,
+    from:
+      item.effect && item.spell === "stir"
+        ? near(theirs)
+        : item.key === "titania/whisked-away"
+          ? near(near(mine))
+          : undefined,
     phrase: item.hero === "shakespeare" ? linePhrase() : undefined,
     spell: item.spell,
     needs: item.spell
