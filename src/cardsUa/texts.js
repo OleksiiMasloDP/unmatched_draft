@@ -58,6 +58,11 @@ const AFTER_KEYWORD = new RegExp(
   `(^|[^\\p{L}])(${KEYWORDS})(\\s*:\\s*)(\\p{Ll})`,
   "gu",
 );
+const CELLS = /([Кк])літин(к[аиуі]|ок|ці|кою|ками|ках)/g;
+const toCells = (all, k, end) => `${k}омір${end}`;
+
+const OWN_CELLS = ["tomoe-gozen"];
+
 const SWAPS = [
   [/Одразу:/g, "Негайно:"],
   [/Лісовика/g, "Лєшого"],
@@ -75,19 +80,16 @@ const SWAPS = [
 ];
 
 const DEFAULT_SWAPS = [
-  [
-    /([Кк])літин(к[аиуі]|ок|ці|кою|ками|ках)/g,
-    (all, k, end) => `${k === "К" ? "К" : "к"}омір${end === "ці" ? "ці" : end}`,
-  ],
   [/виграли бій/g, "перемогли в бою"],
   [/виграє бій/g, "переможе в бою"],
 ];
 
-export function tidyUa(text, edited = false) {
+export function tidyUa(text, edited = false, heroId = "") {
   if (typeof text !== "string" || !text) return text;
   let out = text;
   if (!edited)
     for (const [from, to] of DEFAULT_SWAPS) out = out.replace(from, to);
+  if (!edited || !OWN_CELLS.includes(heroId)) out = out.replace(CELLS, toCells);
   for (const [from, to] of SWAPS) out = out.replace(from, to);
   out = out.replace(
     AFTER_KEYWORD,
@@ -107,7 +109,7 @@ export function textsFor(card, local = {}, count = 0) {
   for (const key of Object.keys(base)) {
     const edited = typeof edit[key] === "string";
     if (edited) out[key] = edit[key];
-    out[key] = tidyUa(out[key], edited);
+    out[key] = tidyUa(out[key], edited, card.heroId);
   }
   return {
     texts: out,
