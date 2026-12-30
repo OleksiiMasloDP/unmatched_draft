@@ -21,8 +21,8 @@ export const UA_HEROES = {
     side: "Шурі",
   },
   "dr-jill-trent": {
-    name: "Доктор Джилл Трент",
-    label: "Джилл Трент",
+    name: "Д-р Джил Трент",
+    label: "Джил Трент",
     side: "Дейзі",
   },
   "robin-hood": { name: "Робін Гуд", label: "Робін Гуд", side: "Розбійник" },
@@ -32,7 +32,7 @@ export const UA_HEROES = {
     side: "Док Голлідей",
   },
   raptors: { name: "Раптори", label: "Раптор", side: "Раптор" },
-  "invisible-man": { name: "Людина-невидимка", label: "Людина-невидимка" },
+  "invisible-man": { name: "Невидимець", label: "Невидимець" },
   hamlet: {
     name: "Гамлет",
     label: "Гамлет",
@@ -43,12 +43,12 @@ export const UA_HEROES = {
     label: "Нобунаґа",
     side: "Почесна варта",
   },
-  dracula: { name: "Дракула", label: "Дракула", side: "Сестра" },
+  dracula: { name: "Дракула", label: "Дракула", side: "Сестриця" },
   chupacabra: { name: "Чупакабра", label: "Чупакабра" },
   "luke-cage": { name: "Люк Кейдж", label: "Люк Кейдж", side: "Місті Найт" },
   "she-hulk": { name: "Жінка-Галк", label: "Жінка-Галк" },
   "annie-christmas": {
-    name: "Енні Крістмас",
+    name: "Різдвяна Енні",
     label: "Енні",
     side: "Чарлі",
   },
@@ -59,7 +59,7 @@ export const UA_HEROES = {
   },
   medusa: { name: "Медуза", label: "Медуза", side: "Гарпія" },
   sinbad: { name: "Синдбад", label: "Синдбад", side: "Носій" },
-  alice: { name: "Аліса", label: "Аліса", side: "Бармаглот" },
+  alice: { name: "Аліса", label: "Аліса", side: "Жербельковт" },
   michelangelo: {
     name: "Мікеланджело",
     label: "Мікеланджело",
@@ -72,7 +72,7 @@ export const UA_HEROES = {
     footer: "Гудіні",
     side: "Бесс",
   },
-  "golden-bat": { name: "Золотий Кажан", label: "Золотий Кажан" },
+  "golden-bat": { name: "Золотокрил", label: "Золотокрил" },
   leonardo: { name: "Леонардо", label: "Леонардо", side: "Сплінтер" },
   "ghost-rider": { name: "Примарний вершник", label: "Примарний вершник" },
   "nikola-tesla": { name: "Нікола Тесла", label: "Тесла" },
@@ -90,12 +90,12 @@ export const UA_HEROES = {
   "the-genie": { name: "Джин", label: "Джин" },
   bullseye: { name: "Мічений", label: "Мічений" },
   angel: { name: "Ейнджел", label: "Ейнджел", side: "Фейт" },
-  beowulf: { name: "Беовульф", label: "Беовульф", side: "Віглаф" },
-  bigfoot: { name: "Бігфут", label: "Бігфут", side: "Кроелень" },
+  beowulf: { name: "Беовульф", label: "Беовульф", side: "Віґлаф" },
+  bigfoot: { name: "Біґфут", label: "Біґфут", side: "Кролень" },
   "sherlock-holmes": {
     name: "Шерлок Голмс",
     label: "Голмс",
-    side: "Доктор Ватсон",
+    side: "Доктор Вотсон",
   },
   "bruce-lee": { name: "Брюс Лі", label: "Брюс Лі" },
   "little-red": {
@@ -108,7 +108,7 @@ export const UA_HEROES = {
   willow: { name: "Віллоу", label: "Віллоу", side: "Тара" },
   buffy: { name: "Баффі", label: "Баффі", side: "Джайлз / Ксандер" },
   achilles: { name: "Ахіллес", label: "Ахіллес", side: "Патрокл" },
-  yennenga: { name: "Єнненґа", label: "Єнненґа", side: "Лучник" },
+  yennenga: { name: "Єненґа", label: "Єненґа", side: "Лучник" },
   "bloody-mary": { name: "Кривава Мері", label: "Кривава Мері" },
   "abe-sapien": { name: "Ейб Сапієн", label: "Ейб Сапієн", side: "Агент БПРО" },
   donatello: { name: "Донателло", label: "Донателло", side: "Металоголовий" },
@@ -157,7 +157,7 @@ export const UA_HEROES = {
   elektra: { name: "Електра", label: "Електра", side: "Рука" },
   pandora: { name: "Пандора", label: "Пандора", side: "Какодемон" },
   shakespeare: { name: "Шекспір", label: "Шекспір", side: "Актор" },
-  "sun-wukong": { name: "Сунь Укун", label: "Сунь Укун", side: "Клон" },
+  "sun-wukong": { name: "Свень Вукон", label: "Свень Вукон", side: "Клон" },
   titania: { name: "Титанія", label: "Титанія", side: "Оберон" },
   "t-rex": { name: "Рекс", label: "Рекс" },
   "dr-sattler": {
@@ -166,7 +166,7 @@ export const UA_HEROES = {
     side: "Доктор Малкольм",
   },
   loki: { name: "Локі", label: "Локі" },
-  "wayward-sisters": { name: "Відьми-сестри", label: "Сестра", side: "Сестра" },
+  "wayward-sisters": { name: "Сестри-Відьми", label: "Сестра", side: "Сестра" },
   "squirrel-girl": {
     name: "Дівчина-білка",
     label: "Дівчина-білка",
@@ -204,9 +204,9 @@ export const UA_TEXT_NAMES = {
     Shuri: "Шурі",
   },
   "dr-jill-trent": {
-    "Dr. Jill Trent": "Доктор Джилл Трент",
-    "Jill Trent": "Джилл Трент",
-    Jill: "Джилл Трент",
+    "Dr. Jill Trent": "Д-р Джил Трент",
+    "Jill Trent": "Джил Трент",
+    Jill: "Джил Трент",
     Daisy: "Дейзі",
   },
   "robin-hood": {
@@ -225,8 +225,8 @@ export const UA_TEXT_NAMES = {
     Raptor: "Раптор",
   },
   "invisible-man": {
-    "The Invisible Man": "Людина-невидимка",
-    "Invisible Man": "Людина-невидимка",
+    "The Invisible Man": "Невидимець",
+    "Invisible Man": "Невидимець",
   },
   hamlet: {
     Hamlet: "Гамлет",
@@ -242,9 +242,9 @@ export const UA_TEXT_NAMES = {
   },
   dracula: {
     Dracula: "Дракула",
-    "The Sisters": "Сестри",
-    Sisters: "Сестри",
-    Sister: "Сестра",
+    "The Sisters": "Сестриці",
+    Sisters: "Сестриці",
+    Sister: "Сестриця",
   },
   chupacabra: {
     Chupacabra: "Чупакабра",
@@ -258,7 +258,7 @@ export const UA_TEXT_NAMES = {
     "She-Hulk": "Жінка-Галк",
   },
   "annie-christmas": {
-    "Annie Christmas": "Енні Крістмас",
+    "Annie Christmas": "Різдвяна Енні",
     Annie: "Енні",
     Charlie: "Чарлі",
   },
@@ -279,8 +279,8 @@ export const UA_TEXT_NAMES = {
   },
   alice: {
     Alice: "Аліса",
-    "The Jabberwock": "Бармаглот",
-    Jabberwock: "Бармаглот",
+    "The Jabberwock": "Жербельковт",
+    Jabberwock: "Жербельковт",
   },
   michelangelo: {
     Michelangelo: "Мікеланджело",
@@ -296,7 +296,7 @@ export const UA_TEXT_NAMES = {
     Bess: "Бесс",
   },
   "golden-bat": {
-    "Golden Bat": "Золотий Кажан",
+    "Golden Bat": "Золотокрил",
   },
   leonardo: {
     Leonardo: "Леонардо",
@@ -340,18 +340,18 @@ export const UA_TEXT_NAMES = {
   },
   beowulf: {
     Beowulf: "Беовульф",
-    Wiglaf: "Віглаф",
+    Wiglaf: "Віґлаф",
   },
   bigfoot: {
-    Bigfoot: "Бігфут",
-    "The Jackalope": "Кроелень",
-    Jackalope: "Кроелень",
+    Bigfoot: "Біґфут",
+    "The Jackalope": "Кролень",
+    Jackalope: "Кролень",
   },
   "sherlock-holmes": {
     "Sherlock Holmes": "Шерлок Голмс",
     Holmes: "Голмс",
-    "Dr. Watson": "Доктор Ватсон",
-    Watson: "Доктор Ватсон",
+    "Dr. Watson": "Доктор Вотсон",
+    Watson: "Доктор Вотсон",
   },
   "bruce-lee": {
     "Bruce Lee": "Брюс Лі",
@@ -385,7 +385,7 @@ export const UA_TEXT_NAMES = {
     Patroclus: "Патрокл",
   },
   yennenga: {
-    Yennenga: "Єнненґа",
+    Yennenga: "Єненґа",
     Archers: "Лучники",
     Archer: "Лучник",
   },
@@ -497,7 +497,7 @@ export const UA_TEXT_NAMES = {
     Actor: "Актор",
   },
   "sun-wukong": {
-    "Sun Wukong": "Сунь Укун",
+    "Sun Wukong": "Свень Вукон",
     Clones: "Клони",
     Clone: "Клон",
   },
@@ -519,8 +519,8 @@ export const UA_TEXT_NAMES = {
     Loki: "Локі",
   },
   "wayward-sisters": {
-    "The Wayward Sisters": "Відьми-сестри",
-    "Wayward Sisters": "Відьми-сестри",
+    "The Wayward Sisters": "Сестри-Відьми",
+    "Wayward Sisters": "Сестри-Відьми",
   },
   "squirrel-girl": {
     "Squirrel Girl": "Дівчина-білка",
