@@ -34,6 +34,8 @@ export const DEFAULT_TUNE = {
   bodyRight: 0,
   comboSize: 1,
   iconSize: 1,
+  iconDx: 0,
+  iconDy: 0,
   flameSize: 1,
   flameDx: 0,
   flameDy: 0,
@@ -133,6 +135,7 @@ function words(text, opts = {}) {
 }
 
 let iconScale = 1;
+let leadShift = { x: 0, y: 0 };
 
 const iconHeight = (id, px, inline = false) =>
   capOf(px) *
@@ -327,8 +330,8 @@ function drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right) {
       icons,
       lead.id,
       lead.num,
-      left + (lead.dx || 0),
-      base + lead.top,
+      left + (lead.dx || 0) + leadShift.x,
+      base + lead.top + leadShift.y,
       lead.w,
       lead.h,
     );
@@ -405,6 +408,7 @@ export function drawCardText(
 ) {
   const tune = { ...DEFAULT_TUNE, ...tuneIn };
   iconScale = tune.iconSize;
+  leadShift = { x: tune.iconDx * scale, y: tune.iconDy * scale };
   const blazing =
     /^\s*Палаюча\.\s*/.test(String(texts.body || "")) && icons?.flame;
   if (blazing)
