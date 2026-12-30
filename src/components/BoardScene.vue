@@ -17,6 +17,7 @@ import { sceneOf } from "../scenes/index.js";
 import { sceneWords } from "../i18n/scenes.js";
 import { textsFor } from "../cardsUa/texts.js";
 import { uaCardSrc } from "../cardsUa/browser.js";
+import { cardLang } from "../cardsUa/cardLang.js";
 
 const props = defineProps({
   map: { type: Object, required: true },
@@ -185,14 +186,15 @@ const build = (event) => {
       .map(({ id, n }) => {
         const card = getCard(id);
         if (!card) return null;
-        const title =
-          lang.value === "ua" ? textsFor(card).texts.title : card.name;
-        const src = uaCardSrc(card, lang.value);
-        const image = load(src);
+        const ua =
+          (cardLang.value === "auto" ? lang.value : cardLang.value) === "ua";
+        const title = ua ? textsFor(card).texts.title : card.name;
         return {
           text: String(title || "").replace(/\s*\|\s*/g, " "),
           n,
-          image,
+          get image() {
+            return load(uaCardSrc(card, lang.value));
+          },
         };
       })
       .filter(Boolean),
@@ -260,6 +262,7 @@ const start = async (event) => {
     return;
   const mine = build(event);
   if (!mine) return;
+  (mine.phrase || []).forEach((part) => part.image);
   if (event.phrase)
     await Promise.race([
       loadFonts(),
