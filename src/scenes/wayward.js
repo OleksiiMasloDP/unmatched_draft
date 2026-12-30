@@ -23,163 +23,6 @@ const HUES = {
   curse: "196,110,255",
   haste: "255,170,70",
 };
-const MURK = [92, 120, 70];
-const FIRE = "255,140,40";
-
-const seq = (seed) => {
-  let i = 0;
-  return () => rnd(seed * 97 + i++);
-};
-const rgb = (text) => text.split(",").map(Number);
-const blend = (a, b, k) =>
-  a.map((value, i) => Math.round(mix(value, b[i], k))).join(",");
-
-const flames = (g, x, y, w, t, power) => {
-  for (let i = 0; i < 7; i++) {
-    const k = (i / 6 - 0.5) * 2;
-    const flick = 0.75 + 0.25 * Math.sin(t / 70 + i * 1.7);
-    const h = w * 0.42 * flick * (1 - Math.abs(k) * 0.45) * power;
-    const fx = x + k * w * 0.36;
-    g.beginPath();
-    g.moveTo(fx - w * 0.07, y);
-    g.quadraticCurveTo(
-      fx - w * 0.05,
-      y - h * 0.6,
-      fx + Math.sin(t / 90 + i) * w * 0.03,
-      y - h,
-    );
-    g.quadraticCurveTo(fx + w * 0.05, y - h * 0.6, fx + w * 0.07, y);
-    g.closePath();
-    const fill = g.createLinearGradient(0, y, 0, y - h);
-    fill.addColorStop(0, "rgba(255,230,150,0.95)");
-    fill.addColorStop(0.5, `rgba(${FIRE},0.85)`);
-    fill.addColorStop(1, "rgba(200,40,10,0)");
-    g.fillStyle = fill;
-    g.fill();
-  }
-  glow(g, x, y - w * 0.1, w * 0.7, FIRE, 0.45 * power);
-};
-
-const pot = (g, size, t, liquid, boil, seed) => {
-  const w = size;
-  const rimY = -w * 0.28;
-  g.fillStyle = "#15110f";
-  for (const side of [-1, 1]) {
-    g.beginPath();
-    g.moveTo(side * w * 0.34, w * 0.2);
-    g.lineTo(side * w * 0.46, w * 0.5);
-    g.lineTo(side * w * 0.36, w * 0.5);
-    g.lineTo(side * w * 0.26, w * 0.26);
-    g.fill();
-  }
-  const body = g.createRadialGradient(
-    -w * 0.2,
-    -w * 0.1,
-    w * 0.05,
-    0,
-    0,
-    w * 0.62,
-  );
-  body.addColorStop(0, "#5b5550");
-  body.addColorStop(0.55, "#2a2522");
-  body.addColorStop(1, "#0d0a09");
-  g.beginPath();
-  g.ellipse(0, rimY, w * 0.5, w * 0.13, 0, Math.PI, 0, true);
-  g.bezierCurveTo(w * 0.62, w * 0.05, w * 0.5, w * 0.36, 0, w * 0.38);
-  g.bezierCurveTo(-w * 0.5, w * 0.36, -w * 0.62, w * 0.05, -w * 0.5, rimY);
-  g.fillStyle = body;
-  g.fill();
-  g.strokeStyle = "rgba(255,255,255,0.08)";
-  g.lineWidth = w * 0.02;
-  g.beginPath();
-  g.ellipse(0, w * 0.02, w * 0.5, w * 0.12, 0, 0.2, Math.PI - 0.2);
-  g.stroke();
-  g.beginPath();
-  g.ellipse(0, rimY, w * 0.5, w * 0.13, 0, 0, TAU);
-  g.fillStyle = "#0c0908";
-  g.fill();
-  g.save();
-  g.beginPath();
-  g.ellipse(0, rimY + w * 0.015, w * 0.45, w * 0.105, 0, 0, TAU);
-  g.clip();
-  const surf = g.createRadialGradient(0, rimY, w * 0.02, 0, rimY, w * 0.46);
-  surf.addColorStop(0, `rgba(${liquid},1)`);
-  surf.addColorStop(1, `rgba(${blend(rgb(liquid), [10, 20, 10], 0.55)},1)`);
-  g.fillStyle = surf;
-  g.fillRect(-w * 0.5, rimY - w * 0.15, w, w * 0.3);
-  const rand = seq(seed);
-  const count = 4 + Math.round(boil * 10);
-  for (let i = 0; i < count; i++) {
-    const speed = 380 + rand() * 420;
-    const k = ((t + rand() * speed) / speed) % 1;
-    const bx = (rand() - 0.5) * w * 0.8;
-    const by = rimY + (rand() - 0.5) * w * 0.14;
-    const br =
-      w * (0.025 + rand() * 0.04) * Math.sin(Math.PI * k) * (0.5 + boil);
-    if (br <= 0.3) continue;
-    g.beginPath();
-    g.arc(bx, by, br, 0, TAU);
-    g.fillStyle = `rgba(${blend(rgb(liquid), [255, 255, 255], 0.35)},0.9)`;
-    g.fill();
-    g.strokeStyle = "rgba(255,255,255,0.5)";
-    g.lineWidth = Math.max(1, w * 0.006);
-    g.stroke();
-  }
-  g.restore();
-  g.strokeStyle = "#3d3632";
-  g.lineWidth = w * 0.045;
-  g.beginPath();
-  g.ellipse(0, rimY, w * 0.5, w * 0.13, 0, 0, TAU);
-  g.stroke();
-  glow(g, 0, rimY, w * 0.6, liquid, 0.25 + 0.35 * boil);
-};
-
-const runes = (g, x, y, r, t, hue, alpha) =>
-  layer(
-    g,
-    alpha,
-    () => {
-      g.save();
-      g.translate(x, y);
-      g.scale(1, 0.42);
-      g.rotate(t / 2400);
-      g.strokeStyle = `rgba(${hue},0.75)`;
-      g.lineWidth = 3;
-      g.beginPath();
-      g.arc(0, 0, r, 0, TAU);
-      g.stroke();
-      g.lineWidth = 1.5;
-      g.beginPath();
-      g.arc(0, 0, r * 0.84, 0, TAU);
-      g.stroke();
-      for (let i = 0; i < 3; i++) {
-        const a = (i / 3) * TAU;
-        const b = a + TAU / 3;
-        g.beginPath();
-        g.moveTo(Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84);
-        g.lineTo(
-          Math.cos(b + TAU / 6) * r * 0.84,
-          Math.sin(b + TAU / 6) * r * 0.84,
-        );
-        g.stroke();
-      }
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * TAU;
-        g.save();
-        g.rotate(a);
-        g.translate(r * 0.92, 0);
-        g.beginPath();
-        g.moveTo(-4, -5);
-        g.lineTo(4, 0);
-        g.lineTo(-4, 5);
-        if (i % 2) g.lineTo(-4, -5);
-        g.stroke();
-        g.restore();
-      }
-      g.restore();
-    },
-    true,
-  );
 
 const icon = (g, image, x, y, r, turn) =>
   place(g, x, y, turn, 1, () => {
@@ -252,6 +95,16 @@ const badge = (g, image, x, y, r, count, on, pulse, hue, bump) => {
   });
 };
 
+const BOOK = { w: 498, h: 626, cx: 245, cy: 249, r: 172 };
+const COLUMNS = [
+  [65, 161],
+  [161, 249],
+  [249, 340],
+  [340, 432],
+];
+const PAGE = [392, 606];
+const ORDER = ["brew", "stir", "curse", "haste"];
+
 const spell = (g, s, t) => {
   const W = s.width;
   const H = s.height;
@@ -267,135 +120,219 @@ const spell = (g, s, t) => {
   const burst = ready + 700;
   const out = 1 - easeIn(seg(t, end - 520, end));
 
-  layer(g, gate(t, 0, 350, end - 500, end) * 0.7, () => {
+  layer(g, gate(t, 0, 350, end - 500, end) * 0.72, () => {
     g.fillStyle = "rgba(10,6,16,0.9)";
     g.fillRect(0, 0, W, H);
   });
 
-  const size = Math.min(W * 0.34, H * 0.5);
-  const cx = W / 2;
-  const cy = H * 0.62;
-  const rise =
-    mix(0.85, 1, easeOut(seg(t, 100, 600))) * easeOut(seg(t, 100, 400)) * out;
-  if (rise <= 0.01) return;
+  const appear = easeOut(seg(t, 100, 550)) * out;
+  if (appear <= 0.01) return;
+  const k = Math.min((H * 0.92) / BOOK.h, (W * 0.9) / BOOK.w);
+  const left = W / 2 - (BOOK.w * k) / 2;
+  const topY = H / 2 - (BOOK.h * k) / 2 + (1 - appear) * H * 0.04;
+  const at = (x, y) => ({ x: left + x * k, y: topY + y * k });
+  const pool = at(BOOK.cx, BOOK.cy);
+  const R = BOOK.r * k;
 
   const landed = brewed.map((_, i) =>
     seg(t, 900 + i * DROP_EVERY + FALL, 900 + i * DROP_EVERY + FALL + 1),
   );
-  const share = brewed.length
-    ? landed.reduce((sum, k) => sum + k, 0) / brewed.length
-    : 1;
   const done = easeOut(seg(t, burst - 150, burst + 350));
-  const liquid = blend(MURK, rgb(hue), clamp(share * 0.12 + done * 0.88));
   const boil = clamp(
     0.2 +
-      share * 0.45 +
-      gate(t, ready, ready + 300, burst + 600, burst + 1600) * 0.45,
+      (landed.reduce((sum, v) => sum + v, 0) / Math.max(1, brewed.length)) *
+        0.4 +
+      gate(t, ready, ready + 300, burst + 600, burst + 1600) * 0.4,
   );
 
-  runes(
-    g,
-    cx,
-    cy + size * 0.45,
-    size * 0.95,
-    t,
-    hue,
-    gate(t, ready, ready + 400, end - 700, end) * 0.9,
-  );
+  layer(g, appear, () => {
+    const book = s.book;
+    if (book?.complete && book.naturalWidth)
+      g.drawImage(book, left, topY, BOOK.w * k, BOOK.h * k);
 
-  place(g, cx, cy, 0, rise, () => {
-    flames(g, 0, size * 0.5, size, t, 0.6 + boil * 0.5);
-    const shake = boil > 0.75 ? Math.sin(t / 28) * size * 0.01 : 0;
-    place(g, shake, 0, 0, 1, () => pot(g, size, t, liquid, boil, 5));
+    g.save();
+    g.beginPath();
+    g.arc(pool.x, pool.y, R, 0, TAU);
+    g.clip();
+    layer(g, done * 0.6, () => {
+      g.fillStyle = `rgb(${hue})`;
+      g.fillRect(pool.x - R, pool.y - R, R * 2, R * 2);
+    });
+    layer(
+      g,
+      0.25 + boil * 0.35,
+      () => {
+        for (let i = 0; i < 4; i++) {
+          const a = t / (900 - i * 120) + i * 1.7;
+          g.beginPath();
+          g.arc(pool.x, pool.y, R * (0.3 + i * 0.17), a, a + Math.PI * 1.2);
+          g.strokeStyle = `rgba(${done > 0.2 ? hue : "220,255,170"},0.5)`;
+          g.lineWidth = R * 0.025;
+          g.stroke();
+        }
+        const count = 6 + Math.round(boil * 14);
+        for (let i = 0; i < count; i++) {
+          const speed = 420 + rnd(i * 5) * 520;
+          const q = ((t + rnd(i * 11) * speed) / speed) % 1;
+          const a = rnd(i * 17) * TAU;
+          const d = Math.sqrt(rnd(i * 23)) * R * 0.85;
+          const br = R * (0.03 + rnd(i * 29) * 0.05) * Math.sin(Math.PI * q);
+          if (br < 0.5) continue;
+          g.beginPath();
+          g.arc(pool.x + Math.cos(a) * d, pool.y + Math.sin(a) * d, br, 0, TAU);
+          g.strokeStyle = "rgba(240,255,220,0.8)";
+          g.lineWidth = Math.max(1, R * 0.008);
+          g.stroke();
+        }
+      },
+      true,
+    );
+    g.restore();
+    glow(
+      g,
+      pool.x,
+      pool.y,
+      R * 1.3,
+      hue,
+      done * (0.35 + 0.15 * Math.sin(t / 160)),
+    );
   });
 
-  const mouth = { x: cx, y: cy - size * 0.28 * rise };
   brewed.forEach((kind, i) => {
     const start = 900 + i * DROP_EVERY;
-    const k = seg(t, start, start + FALL);
-    const spread = (i % 5) / 4 - 0.5;
-    if (k > 0 && k < 1) {
-      const e = easeIn(k);
-      const x = mix(cx + spread * size * 0.9, mouth.x + spread * size * 0.3, e);
-      const y = mix(cy - size * 1.2, mouth.y, e);
-      const r = size * 0.12 * mix(1.1, 0.75, e);
-      glow(g, x, y, r * 2.2, needs.has(kind) ? hue : "255,240,210", 0.4);
-      icon(g, images[kind], x, y, r, k * TAU * (i % 2 ? 1 : -1));
-    }
-    const splash = seg(t, start + FALL, start + FALL + 420);
-    if (splash > 0 && splash < 1) {
-      ring(
-        g,
-        mouth.x + spread * size * 0.3,
-        mouth.y,
-        size * mix(0.05, 0.25, easeOut(splash)),
-        "255,255,255",
-        3 * (1 - splash),
-        (1 - splash) * 0.8,
-        0.3,
-      );
-      sparks(g, mouth.x + spread * size * 0.3, mouth.y, splash, {
-        count: 8,
-        reach: size * 0.25,
-        color: blend(MURK, [255, 255, 255], 0.4),
-        seed: 40 + i,
-        from: Math.PI * 1.1,
-        span: Math.PI * 0.8,
-        drop: size * 0.4,
-        width: 3,
+    const q = seg(t, start, start + FALL);
+    const a = rnd(i * 31 + 3) * TAU;
+    const d = (0.25 + rnd(i * 37) * 0.45) * R;
+    const spot = { x: pool.x + Math.cos(a) * d, y: pool.y + Math.sin(a) * d };
+    if (q > 0 && q < 1) {
+      const e = easeIn(q);
+      const r = R * 0.2 * mix(1.6, 0.7, e);
+      layer(g, Math.min(1, q * 4), () => {
+        glow(
+          g,
+          spot.x,
+          spot.y,
+          r * 2,
+          needs.has(kind) ? hue : "255,240,210",
+          0.35,
+        );
+        icon(
+          g,
+          images[kind],
+          spot.x,
+          spot.y,
+          r,
+          (1 - e) * (i % 2 ? 1.2 : -1.2),
+        );
       });
+    }
+    const sink = seg(t, start + FALL, start + FALL + 600);
+    if (sink > 0 && sink < 1) {
+      layer(g, (1 - sink) * 0.8, () =>
+        icon(g, images[kind], spot.x, spot.y, R * 0.14 * (1 - sink * 0.6), 0),
+      );
+      for (let j = 0; j < 2; j++) {
+        const w = clamp(sink * 1.2 - j * 0.25);
+        ring(
+          g,
+          spot.x,
+          spot.y,
+          R * mix(0.08, 0.35, easeOut(w)),
+          "235,255,200",
+          3 * (1 - w),
+          (1 - w) * 0.9,
+        );
+      }
     }
   });
 
   const pulse = 0.5 + 0.5 * Math.sin(t / 150);
-  const slots = gate(t, 600, 900, end - 520, end) * rise;
-  layer(g, slots, () => {
-    const plateY = cy + size * 0.06;
-    g.fillStyle = "rgba(10,7,5,0.55)";
+  const row = at(BOOK.cx, BOOK.cy + BOOK.r * 0.62);
+  layer(g, gate(t, 600, 900, end - 520, end) * appear, () => {
+    g.fillStyle = "rgba(10,7,5,0.6)";
     g.beginPath();
     g.roundRect(
-      cx - size * 0.44,
-      plateY - size * 0.11,
-      size * 0.88,
-      size * 0.3,
-      size * 0.06,
+      row.x - R * 0.62,
+      row.y - R * 0.17,
+      R * 1.24,
+      R * 0.44,
+      R * 0.1,
     );
     g.fill();
     KINDS.forEach((kind, i) => {
-      const x = cx + (i - 1) * size * 0.29;
+      const x = row.x + (i - 1) * R * 0.4;
       const count = brewed.filter(
         (item, j) => item === kind && landed[j] > 0,
       ).length;
       const lastHit = brewed.reduce(
-        (at, item, j) => (item === kind ? 900 + j * DROP_EVERY + FALL : at),
+        (when, item, j) => (item === kind ? 900 + j * DROP_EVERY + FALL : when),
         -1e9,
       );
-      const bump = 1 - seg(t, lastHit, lastHit + 260);
+      const bump =
+        lastHit > 0 && t > lastHit ? 1 - seg(t, lastHit, lastHit + 260) : 0;
       const lit = t >= ready && needs.has(kind);
       badge(
         g,
         images[kind],
         x,
-        plateY,
-        size * 0.085,
+        row.y - R * 0.02,
+        R * 0.11,
         count,
         t < ready || lit,
         lit ? pulse : 0,
         hue,
-        lastHit > 0 && t > lastHit ? bump : 0,
+        bump,
       );
     });
   });
 
+  const pick = ORDER.indexOf(s.spell);
+  const mark =
+    easeOut(seg(t, ready, ready + 400)) * gate(t, 0, 1, end - 520, end);
+  if (pick >= 0 && mark > 0) {
+    COLUMNS.forEach(([x0, x1], i) => {
+      const a = at(x0, PAGE[0]);
+      const b = at(x1, PAGE[1]);
+      if (i === pick) {
+        glow(
+          g,
+          (a.x + b.x) / 2,
+          (a.y + b.y) / 2,
+          (b.y - a.y) * 0.8,
+          hue,
+          mark * (0.3 + 0.25 * pulse),
+        );
+        layer(g, mark, () => {
+          g.beginPath();
+          g.roundRect(a.x + 2, a.y, b.x - a.x - 4, b.y - a.y, 8);
+          g.strokeStyle = `rgba(${hue},${0.75 + 0.25 * pulse})`;
+          g.lineWidth = 5;
+          g.stroke();
+        });
+      } else {
+        layer(g, mark * 0.55, () => {
+          g.fillStyle = "rgba(20,12,8,0.85)";
+          g.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+        });
+      }
+    });
+  }
+
   const steam = gate(t, burst - 100, burst + 300, end - 600, end);
   if (steam > 0) {
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 20; i++) {
       const speed = 1500 + rnd(i * 7) * 900;
-      const k = ((t + rnd(i * 13) * speed) / speed) % 1;
-      const a = rnd(i * 3) * TAU + k * 3;
-      const x = mouth.x + Math.cos(a) * size * 0.28 * k;
-      const y = mouth.y - k * size * 1.3;
-      puff(g, x, y, size * (0.1 + k * 0.28), hue, steam * 0.35 * (1 - k));
+      const q = ((t + rnd(i * 13) * speed) / speed) % 1;
+      const a = rnd(i * 3) * TAU;
+      const d = rnd(i * 19) * R * 0.8;
+      puff(
+        g,
+        pool.x + Math.cos(a) * d,
+        pool.y + Math.sin(a) * d - q * R * 0.6,
+        R * (0.15 + q * 0.3),
+        hue,
+        steam * 0.3 * (1 - q),
+      );
     }
   }
 
@@ -403,25 +340,16 @@ const spell = (g, s, t) => {
   if (blast > 0 && blast < 1) {
     ring(
       g,
-      mouth.x,
-      mouth.y,
-      size * mix(0.3, 1.8, easeOut(blast)),
+      pool.x,
+      pool.y,
+      R * mix(0.4, 1.5, easeOut(blast)),
       hue,
       10 * (1 - blast),
       1 - blast,
-      0.45,
     );
-    glow(
-      g,
-      mouth.x,
-      mouth.y,
-      size * mix(0.6, 1.6, blast),
-      hue,
-      0.9 * (1 - blast),
-    );
-    sparks(g, mouth.x, mouth.y - size * 0.1, blast, {
+    sparks(g, pool.x, pool.y, blast, {
       count: 34,
-      reach: size * 1.3,
+      reach: R * 1.4,
       color: hue,
       seed: 91,
       width: 5,
@@ -430,39 +358,7 @@ const spell = (g, s, t) => {
 
   const word = seg(t, burst + 80, burst + 620);
   const fade = gate(t, burst, burst + 200, end - 520, end);
-  const top = cy - size * 0.98;
-  title(g, s.title, cx, top, size * 0.2, hue, word, fade);
-  const recipe = seg(t, burst + 350, burst + 800);
-  if (recipe > 0) {
-    const list = [...needs];
-    const r = size * 0.075;
-    const gap = r * 3;
-    layer(g, fade * easeOut(recipe), () => {
-      list.forEach((kind, i) => {
-        const x = cx + (i - (list.length - 1) / 2) * gap;
-        const y = top + size * 0.22;
-        icon(g, images[kind], x, y, r, 0);
-        if (i < list.length - 1) {
-          g.font = `${r * 1.3}px ${HAND}, cursive`;
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          g.fillStyle = "#fff3d6";
-          g.fillText("+", x + gap / 2, y);
-        }
-      });
-      if (s.effect) {
-        g.font = `${size * 0.085}px ${HAND}, "Segoe Print", cursive`;
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.lineJoin = "round";
-        g.lineWidth = size * 0.016;
-        g.strokeStyle = "rgba(12,8,6,0.9)";
-        g.strokeText(s.effect, cx, top + size * 0.4);
-        g.fillStyle = "#fff3d6";
-        g.fillText(s.effect, cx, top + size * 0.4);
-      }
-    });
-  }
+  title(g, s.title, pool.x, pool.y - R * 0.15, R * 0.3, hue, word, fade);
 };
 
 export const waywardScenes = {

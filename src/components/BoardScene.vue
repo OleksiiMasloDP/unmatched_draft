@@ -211,6 +211,7 @@ const build = (event) => {
         }))
       : [],
     cauldron: event.cauldron || [],
+    book: event.spell ? load("images/tokens/spellbook.webp") : null,
     effect: event.spell ? t(`gameSpell_${event.spell}`) : "",
     words: Object.fromEntries(
       sceneWords.map((key) => [
