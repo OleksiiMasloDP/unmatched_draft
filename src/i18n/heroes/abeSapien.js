@@ -26,7 +26,7 @@ export const abeSapienText = {
     promptPerfectShot:
       "Зіграти відкритою й передбачити надруковане значення карти суперника?",
     promptSummonAgent: "Оберіть клітинку в зоні героя для агента",
-    promptWardScheme: "Оберіть схему, щоб повернути в руку",
+    promptWardScheme: "Оберіть виверт, щоб повернути в руку",
     promptAngleTop: "Оберіть карту, щоб покласти на верх його колоди",
   },
 };

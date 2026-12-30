@@ -61,7 +61,7 @@ const TACTICS = [
     ua: "Перший хід, ворог далеко. Найкращий старт?",
     options: [
       opt("close", "Close in fast", "Швидко зближуюсь", "hot"),
-      opt("scheme", "Useful scheme first", "Спершу корисна схема", "mid"),
+      opt("scheme", "Useful scheme first", "Спершу корисний виверт", "mid"),
       opt(
         "draw",
         "Two maneuvers, collect cards",
@@ -106,7 +106,7 @@ const TACTICS = [
         "Атакую, щоб витратити карти",
         "hot",
       ),
-      opt("scheme", "Play a scheme", "Граю схему", "mid"),
+      opt("scheme", "Play a scheme", "Граю виверт", "mid"),
       opt(
         "move",
         "Maneuver anyway and discard",
@@ -333,7 +333,7 @@ const CARD_QUESTIONS = [
     field: "timing",
     when: (card) => card.type === "scheme",
     en: "When to play this scheme?",
-    ua: "Коли грати цю схему?",
+    ua: "Коли грати цей виверт?",
     options: [
       opt(
         8,
@@ -988,7 +988,7 @@ export const exportTrainer = () => ({
 const ACTION_TONE = { attack: "hot", scheme: "mid", maneuver: "cold" };
 const ACTION_TEXT = {
   attack: ["Attack", "Атака"],
-  scheme: ["Scheme", "Схема"],
+  scheme: ["Scheme", "Виверт"],
   maneuver: ["Maneuver", "Маневр"],
 };
 
@@ -1016,7 +1016,7 @@ export function positionQuestions(positions = []) {
           ? "The schemes in hand can't be played right now: they belong to another fighter (another form, or a defeated sidekick)."
           : "",
         noteUa: blocked
-          ? "Схеми в руці зараз не можна зіграти: їх грає інший боєць (інша форма героя або помічник, що вибув)."
+          ? "Виверти в руці зараз не можна зіграти: їх грає інший боєць (інша форма героя або помічник, що вибув)."
           : "",
         kind: "position",
         heroes: pos.heroes,
@@ -1077,7 +1077,7 @@ export function positionQuestions(positions = []) {
         pos,
         bot: pos.botScheme,
         en: `${hero?.name} plays a scheme. Which one?`,
-        ua: `${hero?.name} грає схему. Яку?`,
+        ua: `${hero?.name} грає виверт. Яку?`,
         options: schemes.map((card) =>
           opt(card.key, card.name, card.name, "mid"),
         ),

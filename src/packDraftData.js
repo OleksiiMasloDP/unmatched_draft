@@ -595,7 +595,7 @@ export const packDraftHeroes = [
       name: "Pizza Party",
       text: {
         en: "After you attack or scheme, draw 1 card. Your starting and maximum hand size is 3.",
-        ua: "Після вашої атаки або схеми візьміть 1 карту. Ваш початковий і максимальний розмір руки — 3.",
+        ua: "Після вашої атаки або виверту візьміть 1 карту. Ваш початковий і максимальний розмір руки — 3.",
       },
     },
     sidekick: {
@@ -1529,7 +1529,7 @@ export const packDraftHeroes = [
       name: "Sorceress of Vengerberg / Merigold the Fearless",
       text: {
         en: "At the beginning of the game, choose Yennefer or Triss to be your hero. Yennefer: IMMEDIATELY: if Yennefer is attacking, you may BOOST her attack (cannot be canceled). Triss: after Triss plays a scheme, deal 2 damage to a fighter adjacent to Triss.",
-        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете ПОЛІПШИТИ її атаку (не скасовується). Triss: після того як Triss зіграє схему, завдайте 2 шкоди бійцю поруч із Triss.",
+        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете ПОЛІПШИТИ її атаку (не скасовується). Triss: після того як Triss зіграє виверт, завдайте 2 шкоди бійцю поруч із Triss.",
       },
     },
     cards: yenneferTrissCards,

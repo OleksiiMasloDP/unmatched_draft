@@ -542,7 +542,11 @@ const ACTION_WHY = {
     { value: "first", en: "Strike before they do", ua: "Вдарити першим" },
   ],
   scheme: [
-    { value: "effect", en: "Strong scheme effect", ua: "Сильний ефект схеми" },
+    {
+      value: "effect",
+      en: "Strong scheme effect",
+      ua: "Сильний ефект виверту",
+    },
     { value: "draw", en: "Draws cards", ua: "Добір карт" },
     { value: "action", en: "Extra action", ua: "Додаткова дія" },
     { value: "move", en: "Movement", ua: "Переміщення" },

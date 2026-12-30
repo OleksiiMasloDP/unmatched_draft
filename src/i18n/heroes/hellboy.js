@@ -39,7 +39,8 @@ export const hellboyText = {
     promptPancakes: "Оберіть перший ефект",
     promptPancakesSecond: "Оберіть другий ефект",
     gamePancakeHeal: "Відновити 2 здоров'я",
-    gamePancakeBottom: "Покласти до 2 карт (не схем) зі скиду під низ колоди",
+    gamePancakeBottom:
+      "Покласти до 2 карт (не вивертів) зі скиду під низ колоди",
     gamePancakeDraw: "Взяти 2 карти",
     promptPancakeBottom: "Оберіть до 2 карт, щоб покласти під низ колоди",
     promptGlimpseShuffle: "Оберіть карту з руки, щоб замішати її в колоду",

@@ -261,7 +261,7 @@ const rows = [
     "Grand Scheme",
     "Великий задум",
     "Play {n} schemes in one turn",
-    "Зіграй {n} схеми за один хід",
+    "Зіграй {n} виверти за один хід",
   ],
   [
     "fun_emptyHand",

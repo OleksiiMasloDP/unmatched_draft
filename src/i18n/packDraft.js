@@ -175,7 +175,7 @@ export const packDraftText = {
     packType_attack: "Атака",
     packType_defense: "Захист",
     packType_versatile: "Універсальна",
-    packType_scheme: "Схема",
+    packType_scheme: "Виверт",
     packMarkKeep: "Взяти",
     packMarkDiscard: "Скинути",
     packClearMark: "Скасувати",

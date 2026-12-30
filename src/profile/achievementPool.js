@@ -1057,7 +1057,7 @@ const rows = {
       "Schemer",
       "Інтриган",
       "Play {n} scheme cards",
-      "Зіграй {n} карт схем",
+      "Зіграй {n} карт вивертів",
     ],
     [
       "schemes500",
@@ -1067,7 +1067,7 @@ const rows = {
       "Mastermind",
       "Геній інтриг",
       "Play {n} scheme cards",
-      "Зіграй {n} карт схем",
+      "Зіграй {n} карт вивертів",
     ],
     [
       "boosts100",
@@ -1117,7 +1117,7 @@ const rows = {
       "Purist",
       "Пурист",
       "Win without playing a single scheme",
-      "Виграй, не зігравши жодної схеми",
+      "Виграй, не зігравши жодного виверту",
     ],
     [
       "noBoost",

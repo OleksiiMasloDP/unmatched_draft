@@ -13,7 +13,7 @@ export const shredderText = {
     promptFootDeploy: "Виставте Foot soldier на шлях",
     logFootDeploy: "{player} виставляє Foot soldier (лишилось {n})",
     logFootRemove: "{player} прибирає Foot soldiers: {n}",
-    promptPlanDiscard: "Ви не зіграли схему: скиньте 2 карти",
+    promptPlanDiscard: "Ви не зіграли виверт: скиньте 2 карти",
     promptBackToWork: "Поставте Bebop & Rocksteady",
     gameFootCount: "Foot soldiers: {n}",
   },
