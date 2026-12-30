@@ -161,6 +161,10 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
   const dividers = [];
   let y = 0;
   let lastBase = null;
+  const leadW = Math.max(
+    0,
+    ...paras.filter((p) => p.lead).map((p) => iconWidth(p.lead.id, px)),
+  );
   paras.forEach((para, pi) => {
     const prev = paras[pi - 1];
     const sep = para.divider || (prev && prev.after);
@@ -171,7 +175,7 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
         color: typeof sep === "string" ? sep : para.tint,
       });
     }
-    const indent = para.lead ? iconWidth(para.lead.id, px) + px * 0.45 : 0;
+    const indent = para.lead ? leadW + px * 0.45 : 0;
     const room = width - indent;
     const first = lines.length;
     let line = [];
@@ -201,8 +205,9 @@ function wrap(ctx, paras, px, width, squeeze, lineK = 1) {
       const blockBottom = startY + step * (span - 1);
       const mid = (blockTop + blockBottom) / 2;
       const top = Math.max(blockTop - px * 0.15, mid - h / 2);
-      leads.push({ ...para.lead, top, h, w: iconWidth(para.lead.id, px) });
-      const bottom = top + h + capOf(px);
+      const w = iconWidth(para.lead.id, px);
+      leads.push({ ...para.lead, top, h, w, dx: (leadW - w) / 2 });
+      const bottom = top + h + capOf(px) - step * 0.6;
       if (bottom > y) y = bottom;
     }
     if (pi < paras.length - 1) y += gap;
@@ -322,7 +327,7 @@ function drawLaid(ctx, laid, left, top, px, color, squeeze, icons, right) {
       icons,
       lead.id,
       lead.num,
-      left,
+      left + (lead.dx || 0),
       base + lead.top,
       lead.w,
       lead.h,
