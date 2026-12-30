@@ -253,6 +253,11 @@ const start = async (event) => {
     return;
   const mine = build(event);
   if (!mine) return;
+  if (event.phrase)
+    await Promise.race([
+      loadFonts(),
+      new Promise((done) => setTimeout(done, PREP_MS)),
+    ]);
   scene = mine;
   last = performance.now();
   const used = Object.values(mine.arts);
