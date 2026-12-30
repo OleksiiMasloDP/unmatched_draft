@@ -97,11 +97,7 @@ import { gameMaps } from "../../gameMaps";
 import { TOKENS } from "../../gameTokens";
 import { SCENES } from "../../scenes/index.js";
 import { getHero, testDecks, getCard } from "../../gameDecks";
-import {
-  shakespeareSyllables,
-  titaniaGlamours,
-  waywardSpells,
-} from "../../packDraftCards";
+import { shakespeareSyllables, waywardSpells } from "../../packDraftCards";
 import { textsFor } from "../../cardsUa/texts.js";
 import { UA_HEROES } from "../../cardsUa/names.js";
 import { tokensText } from "../../i18n/tokens.js";
@@ -126,7 +122,6 @@ const L = computed(() =>
         line: "Рядок склався",
         spell: "Закляття",
         effect: "Дія закляття",
-        flip: "Відкриття чари",
         glamour: "Чара спрацювала",
       }
     : {
@@ -143,7 +138,6 @@ const L = computed(() =>
         line: "Line completed",
         spell: "Spell",
         effect: "Spell effect",
-        flip: "Glamour revealed",
         glamour: "Glamour triggers",
       },
 );
@@ -210,19 +204,6 @@ const groups = computed(() => {
     .forEach((key) => {
       const heroId = key.split("/")[0];
       if (!byHero.has(heroId)) byHero.set(heroId, []);
-      if (key === "titania/glamour-flip") {
-        titaniaGlamours.forEach((glamour) =>
-          byHero.get(heroId).push({
-            key: `${key}#${glamour.key}`,
-            scene: key,
-            glamour: `glamour-${glamour.key}`,
-            kind: "scene",
-            hero: heroId,
-            label: `${L.value.flip}: ${cardLabel(heroId, `glamour-${glamour.key}`)}`,
-          }),
-        );
-        return;
-      }
       if (key.startsWith("titania/glamour-")) {
         const glamour = key.replace("titania/", "");
         byHero.get(heroId).push({
@@ -376,15 +357,10 @@ const play = (item) => {
         ),
       )
       .map((space) => space.id),
-    count: item.hero === "titania" ? 3 : undefined,
-    gift: item.key === "titania/gift-of-the-fair-folk" ? "heal" : undefined,
     glamour: item.glamour,
     targets: [
       ...(item.key === "titania/glamour-jealousy"
         ? [{ owner: "p1", fighter: "hero", space: near(mine) }]
-        : []),
-      ...(item.key === "titania/parting-gift"
-        ? [{ owner: "p1", fighter: "hero", space: mine }]
         : []),
       item.effect && ["brew", "haste"].includes(item.spell)
         ? { owner: "p1", fighter: "hero", space: mine }
@@ -395,9 +371,7 @@ const play = (item) => {
         ? near(theirs)
         : item.key === "titania/glamour-love"
           ? near(theirs)
-          : item.key === "titania/whisked-away"
-            ? near(near(mine))
-            : undefined,
+          : undefined,
     phrase: item.hero === "shakespeare" ? linePhrase() : undefined,
     spell: item.spell,
     needs: item.spell

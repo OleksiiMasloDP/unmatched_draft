@@ -1045,7 +1045,6 @@ function glamourFx(player, key, fighter, extra = {}) {
     scene: `titania/glamour-${key}`,
     fighter: who,
     space: fighterSpace(player, who),
-    glamour: pl(player).glamour,
     ...extra,
   });
 }
@@ -1059,7 +1058,6 @@ function flipGlamour(player) {
     card: getCard(state.glamour).name,
     cardId: state.glamour,
   });
-  glamourFx(player, "flip");
 }
 
 function discardGlamour(player) {
@@ -5203,21 +5201,6 @@ function pruneFreeAttacks() {
   game.actions = game.freeAttacks.length;
 }
 
-const TITANIA_SCENES = new Set([
-  "met-by-moonlight",
-  "queen-of-the-fairies",
-  "whisked-away",
-  "the-moon-looks-down",
-  "fairy-song",
-  "as-wise-as-beautiful",
-  "parting-gift",
-  "protection-of-the-fairy-woods",
-  "but-a-dream",
-  "what-fools-these-mortals-be",
-  "a-momentary-glance",
-  "gift-of-the-fair-folk",
-]);
-
 function showCard(player, scene, combat, extra = {}) {
   const foe = other(player);
   const fighter = combat?.fighters?.[player] || "hero";
@@ -5243,9 +5226,6 @@ function context(player, card, combat = null) {
     show: (extra) => {
       if (card?.heroId === "deadpool") {
         showCard(player, `deadpool/${card.key}`, combat, extra);
-      }
-      if (card?.heroId === "titania" && TITANIA_SCENES.has(card.key)) {
-        showCard(player, `titania/${card.key}`, combat, extra);
       }
     },
   };

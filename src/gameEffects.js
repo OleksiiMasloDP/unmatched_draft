@@ -1449,10 +1449,8 @@ export const cardEffects = {
         (yield c.g.askChoice(c.me, "promptLookingGlass", rest)) ||
         rest[0].value;
       for (const pick of [first, second]) {
-        if (pick === "draw") {
-          c.g.draw(c.me, 2);
-          c.show({ gift: "draw", targets: [] });
-        } else if (pick === "heal") c.g.heal(c.me, 3, who);
+        if (pick === "draw") c.g.draw(c.me, 2);
+        else if (pick === "heal") c.g.heal(c.me, 3, who);
         else {
           const options = c.g.freeSpaces();
           if (!options.length) continue;
@@ -4319,10 +4317,7 @@ export const cardEffects = {
       if (c.g.fighterDefeated(c.me, who)) return;
       const options = [c.g.fighterSpace(c.me, who), ...c.g.freeSpaces()];
       const space = yield c.g.askSpace(c.me, "promptPlaceAny", options);
-      if (!space || !options.includes(space)) return;
-      const before = c.g.fighterSpace(c.me, who);
-      c.g.placeFighter(c.me, who, space);
-      c.show({ fighter: who, space, from: before });
+      if (space && options.includes(space)) c.g.placeFighter(c.me, who, space);
     },
   },
 
@@ -4889,14 +4884,10 @@ export const cardEffects = {
       if (!options.length) return;
       const space = yield c.g.askSpace(c.me, "promptMoonlight", options);
       c.g.placeFighter(c.me, who, options.includes(space) ? space : options[0]);
-      c.show({ fighter: who, space: c.g.fighterSpace(c.me, who) });
     },
   },
 
   "queen-of-the-fairies": {
-    *during(c) {
-      c.show({ count: c.g.glamourDiscardOf(c.me).length });
-    },
     value: (c, value) => value + c.g.glamourDiscardOf(c.me).length,
   },
 
@@ -4905,7 +4896,6 @@ export const cardEffects = {
       const who = c.combat.fighters[c.me];
       if (!who || !c.g.friends(c.me).includes(who)) return;
       if (c.g.fighterDefeated(c.me, who)) return;
-      const start = c.g.fighterSpace(c.me, who);
       yield* c.g.walk(
         c.me,
         c.me,
@@ -4913,7 +4903,6 @@ export const cardEffects = {
         who === "hero" ? "promptMoveSpace" : "promptMoveSidekick",
         { fighter: who },
       );
-      c.show({ fighter: who, space: c.g.fighterSpace(c.me, who), from: start });
       if (!c.g.hasGlamour(c.me)) return;
       if (!(yield c.g.askConfirm(c.me, "promptWhiskedAway"))) return;
       c.g.discardGlamour(c.me);
@@ -4933,7 +4922,6 @@ export const cardEffects = {
         max: 1,
       });
       c.g.glamourToBottom(c.me, pile.includes(id) ? id : pile[0]);
-      c.show({ glamour: pile.includes(id) ? id : pile[0] });
     },
   },
 
@@ -4943,7 +4931,6 @@ export const cardEffects = {
       if (!(yield c.g.askConfirm(c.me, "promptFairySong"))) return;
       c.g.discardGlamour(c.me);
       c.combat.fairySong = { ...(c.combat.fairySong || {}), [c.me]: true };
-      c.show();
     },
     value: (c, value) => (c.combat.fairySong?.[c.me] ? 5 : value),
   },
@@ -4956,11 +4943,9 @@ export const cardEffects = {
       ) {
         c.g.discardGlamour(c.me);
         c.g.draw(c.me, 2);
-        c.show({ count: 2 });
         return;
       }
       c.g.draw(c.me, 1);
-      c.show({ count: 1 });
     },
   },
 
@@ -4976,13 +4961,6 @@ export const cardEffects = {
         );
       if (!hits.length) return;
       if (!(yield c.g.askConfirm(c.me, "promptPartingGift"))) return;
-      c.show({
-        targets: hits.map(([owner, fighter]) => ({
-          owner,
-          fighter,
-          space: c.g.fighterSpace(owner, fighter),
-        })),
-      });
       for (const [owner, fighter] of hits) c.g.damage(owner, 2, fighter);
     },
   },
@@ -4992,14 +4970,12 @@ export const cardEffects = {
       if (!c.g.hasGlamour(c.me)) return;
       if (!(yield c.g.askConfirm(c.me, "promptFairyWoods"))) return;
       c.g.discardGlamour(c.me);
-      c.show();
       cancelOpponentCard(c);
     },
   },
 
   "but-a-dream": {
     *immediate(c) {
-      c.show();
       cancelOpponentCard(c);
       if (!c.combat.cards[c.foe]) return;
       c.combat.dream = { ...(c.combat.dream || {}), [c.me]: true };
@@ -5020,17 +4996,6 @@ export const cardEffects = {
         max: 1,
       });
       c.g.shuffleHandCardIntoDeck(c.foe, hand.includes(id) ? id : hand[0]);
-      c.show({
-        targets: c.g.friends(c.foe).includes("hero")
-          ? [
-              {
-                owner: c.foe,
-                fighter: "hero",
-                space: c.g.fighterSpace(c.foe, "hero"),
-              },
-            ]
-          : [],
-      });
     },
   },
 
@@ -5056,11 +5021,6 @@ export const cardEffects = {
         targets.map((target) => target[2]),
       );
       const pick = targets.find((target) => target[2] === space) || targets[0];
-      c.show({
-        fighter: "hero",
-        space: c.g.fighterSpace(c.me, "hero"),
-        targets: [{ owner: pick[0], fighter: pick[1], space: pick[2] }],
-      });
       c.g.damage(pick[0], 2, pick[1]);
     },
   },
@@ -5095,12 +5055,6 @@ export const cardEffects = {
           );
           const target =
             targets.find((item) => item[2] === space) || targets[0];
-          c.show({
-            targets: [
-              { owner: target[0], fighter: target[1], space: target[2] },
-            ],
-            gift: "heal",
-          });
           c.g.heal(target[0], 2, target[1]);
         }
         if (pick === "move") {
