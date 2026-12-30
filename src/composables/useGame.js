@@ -1200,6 +1200,14 @@ function* offerSpell(me) {
     { value: "skip", label: "gameSpellSkip" },
   ]);
   if (!ready.includes(pick)) return;
+  const caster = fightersOf(me)[0] || "hero";
+  fx("scene", me, {
+    scene: "wayward-sisters/spell",
+    fighter: caster,
+    space: fighterSpace(me, caster),
+    spell: pick,
+    needs: waywardSpells.find((spell) => spell.key === pick).needs,
+  });
   yield* castSpell(me, pick);
   const state = pl(me);
   const n = state.discard.length;

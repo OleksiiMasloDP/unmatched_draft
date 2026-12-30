@@ -198,6 +198,12 @@ const build = (event) => {
         };
       })
       .filter(Boolean),
+    spell: event.spell,
+    title: event.spell ? t(`fxSpell_${event.spell}`) : "",
+    ingredients: (event.needs || []).map((key) => ({
+      key,
+      image: load(`images/tokens/ingredient_${key}.webp`),
+    })),
     words: Object.fromEntries(
       sceneWords.map((key) => [
         key,
@@ -263,7 +269,7 @@ const start = async (event) => {
   const mine = build(event);
   if (!mine) return;
   (mine.phrase || []).forEach((part) => part.image);
-  if (event.phrase)
+  if (event.phrase || event.spell)
     await Promise.race([
       loadFonts(),
       new Promise((done) => setTimeout(done, PREP_MS)),

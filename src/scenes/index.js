@@ -1,6 +1,7 @@
 import { deadpoolScenes } from "./deadpool.js";
 import { tokenScenes } from "./tokens.js";
 import { shakespeareScenes } from "./shakespeare.js";
+import { waywardScenes } from "./wayward.js";
 
 const LEAD = 250;
 const TOKEN_PACE = 0.75;
@@ -25,6 +26,7 @@ export const SCENES = {
   ...paced(tokenScenes, TOKEN_PACE, 0),
   ...paced(deadpoolScenes, HERO_PACE, LEAD),
   ...paced(shakespeareScenes, 1, LEAD),
+  ...paced(waywardScenes, 1, LEAD),
 };
 
 export const sceneOf = (event) =>

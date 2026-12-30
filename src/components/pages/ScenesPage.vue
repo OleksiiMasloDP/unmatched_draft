@@ -97,12 +97,12 @@ import { gameMaps } from "../../gameMaps";
 import { TOKENS } from "../../gameTokens";
 import { SCENES } from "../../scenes/index.js";
 import { getHero, testDecks, getCard } from "../../gameDecks";
-import { shakespeareSyllables } from "../../packDraftCards";
+import { shakespeareSyllables, waywardSpells } from "../../packDraftCards";
 import { textsFor } from "../../cardsUa/texts.js";
 import { UA_HEROES } from "../../cardsUa/names.js";
 import { tokensText } from "../../i18n/tokens.js";
 
-const { lang } = useDraftState();
+const { lang, t } = useDraftState();
 const base = import.meta.env.BASE_URL || "/";
 
 const L = computed(() =>
@@ -120,6 +120,7 @@ const L = computed(() =>
         none: "Нічого не знайдено.",
         replay: "Ще раз",
         line: "Рядок склався",
+        spell: "Закляття",
       }
     : {
         title: "Animations",
@@ -133,6 +134,7 @@ const L = computed(() =>
         none: "Nothing found.",
         replay: "Replay",
         line: "Line completed",
+        spell: "Spell",
       },
 );
 
@@ -196,6 +198,19 @@ const groups = computed(() => {
     .forEach((key) => {
       const heroId = key.split("/")[0];
       if (!byHero.has(heroId)) byHero.set(heroId, []);
+      if (key === "wayward-sisters/spell") {
+        waywardSpells.forEach((spell) =>
+          byHero.get(heroId).push({
+            key: `${key}#${spell.key}`,
+            scene: key,
+            spell: spell.key,
+            kind: "scene",
+            hero: heroId,
+            label: `${L.value.spell}: ${t(`fxSpell_${spell.key}`).replace(/!$/, "")}`,
+          }),
+        );
+        return;
+      }
       byHero.get(heroId).push({
         key,
         kind: "scene",
@@ -261,8 +276,20 @@ const play = (item) => {
     starts.p2 && starts.p2 !== mine
       ? starts.p2
       : chosen.spaces[chosen.spaces.length - 1].id;
+  const hero = getHero(item.hero);
+  const used = new Set([mine, theirs]);
+  const kids = item.spell
+    ? (hero?.sidekick?.images || []).map((image, i) => {
+        const space =
+          chosen.spaces
+            .find((one) => one.id === mine)
+            ?.links?.find((id) => !used.has(id)) || mine;
+        used.add(space);
+        return { id: `sister${i + 1}`, space, image };
+      })
+    : [];
   players.value = {
-    p1: { heroId: item.hero || "medusa", space: mine, sidekicks: [] },
+    p1: { heroId: item.hero || "medusa", space: mine, sidekicks: kids },
     p2: { heroId: "king-arthur", space: theirs, sidekicks: [] },
   };
   seq += 1;
@@ -270,7 +297,7 @@ const play = (item) => {
     id: seq,
     type: item.kind,
     token: token ? item.key : undefined,
-    scene: token ? undefined : item.key,
+    scene: token ? undefined : item.scene || item.key,
     player: "p1",
     fighter: "hero",
     space: mine,
@@ -285,29 +312,41 @@ const play = (item) => {
       .map((space) => space.id),
     targets: [{ owner: "p2", fighter: "hero", space: theirs }],
     phrase: item.hero === "shakespeare" ? linePhrase() : undefined,
+    spell: item.spell,
+    needs: item.spell
+      ? waywardSpells.find((spell) => spell.key === item.spell).needs
+      : undefined,
   };
 };
 
 const replay = () => current.value && play(current.value);
 
+const unitAt = (key, spaceId, image, size) => {
+  const space = map.value.spaces.find((one) => one.id === spaceId);
+  if (!space || !image) return null;
+  return {
+    key,
+    image: /^(https?:|\/)/.test(image) ? image : base + image,
+    style: {
+      left: `${(space.x / map.value.width) * 100}%`,
+      top: `${(space.y / map.value.height) * 100}%`,
+      width: `${(size / map.value.width) * 100}%`,
+    },
+  };
+};
+
 const units = computed(() =>
   ["p1", "p2"]
-    .map((owner) => {
+    .flatMap((owner) => {
       const player = players.value[owner];
-      const space = map.value.spaces.find((one) => one.id === player?.space);
       const hero = getHero(player?.heroId);
-      if (!space || !hero) return null;
-      return {
-        key: owner,
-        image: /^(https?:|\/)/.test(hero.image || "")
-          ? hero.image
-          : base + hero.image,
-        style: {
-          left: `${(space.x / map.value.width) * 100}%`,
-          top: `${(space.y / map.value.height) * 100}%`,
-          width: `${(76 / map.value.width) * 100}%`,
-        },
-      };
+      if (!player || !hero) return [];
+      return [
+        unitAt(owner, player.space, hero.image, 76),
+        ...(player.sidekicks || []).map((kid) =>
+          unitAt(`${owner}-${kid.id}`, kid.space, kid.image, 60),
+        ),
+      ];
     })
     .filter(Boolean),
 );
