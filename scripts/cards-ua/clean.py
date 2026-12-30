@@ -676,6 +676,7 @@ def fire_band(img, lay):
     fixed = cv2.inpaint(part, mask, 10, cv2.INPAINT_TELEA)
     out = img.copy()
     out[t:d, a:c] = cv2.resize(fixed, (c - a, d - t), interpolation=cv2.INTER_AREA)
+    lay["band"] = [int(b0), int(d)]
     return out
 
 
