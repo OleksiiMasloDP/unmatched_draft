@@ -1108,6 +1108,20 @@ const spellsReady = (player) => {
     .map((spell) => spell.key);
 };
 
+function spellFx(me, spell, owner, fighter, space, from) {
+  if (!space) return;
+  const caster = fightersOf(me)[0] || "hero";
+  const mine = owner === me;
+  fx("scene", me, {
+    scene: "wayward-sisters/effect",
+    fighter: mine ? fighter : caster,
+    space: mine ? space : fighterSpace(me, caster),
+    spell,
+    from,
+    targets: [{ owner, fighter, space }],
+  });
+}
+
 function* castSpell(me, key) {
   const foe = other(me);
   activeCard = hero(me).passive.name;
@@ -1129,6 +1143,7 @@ function* castSpell(me, key) {
           mine.find((fighter) => fighterSpace(me, fighter) === picked) || who;
       }
       heal(me, 1, who);
+      spellFx(me, key, me, who, fighterSpace(me, who));
     }
   } else if (key === "stir") {
     const all = [];
@@ -1152,6 +1167,14 @@ function* castSpell(me, key) {
         3,
         target[0] === me ? "promptMoveSpace" : "promptMoveFoe",
         { fighter: target[1] },
+      );
+      spellFx(
+        me,
+        key,
+        target[0],
+        target[1],
+        fighterSpace(target[0], target[1]),
+        target[2],
       );
       cur[target[0]] = "hero";
     }
@@ -1177,11 +1200,14 @@ function* castSpell(me, key) {
       prompt.undo = false;
       const picked = yield prompt;
       const target = targets.find((item) => item[2] === picked) || targets[0];
+      spellFx(me, key, target[0], target[1], target[2]);
       damage(target[0], 1, target[1]);
       if (game.shield?.length) yield* resolveShield();
     }
   } else if (key === "haste") {
     gainAction(1);
+    const caster = fightersOf(me)[0] || "hero";
+    spellFx(me, key, me, caster, fighterSpace(me, caster));
   }
   activeCard = null;
 }

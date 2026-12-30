@@ -121,6 +121,7 @@ const L = computed(() =>
         replay: "Ще раз",
         line: "Рядок склався",
         spell: "Закляття",
+        effect: "Дія закляття",
       }
     : {
         title: "Animations",
@@ -135,6 +136,7 @@ const L = computed(() =>
         replay: "Replay",
         line: "Line completed",
         spell: "Spell",
+        effect: "Spell effect",
       },
 );
 
@@ -198,6 +200,20 @@ const groups = computed(() => {
     .forEach((key) => {
       const heroId = key.split("/")[0];
       if (!byHero.has(heroId)) byHero.set(heroId, []);
+      if (key === "wayward-sisters/effect") {
+        waywardSpells.forEach((spell) =>
+          byHero.get(heroId).push({
+            key: `${key}#${spell.key}`,
+            scene: key,
+            spell: spell.key,
+            effect: true,
+            kind: "scene",
+            hero: heroId,
+            label: `${L.value.effect}: ${t(`fxSpell_${spell.key}`).replace(/!$/, "")}`,
+          }),
+        );
+        return;
+      }
       if (key === "wayward-sisters/spell") {
         waywardSpells.forEach((spell) =>
           byHero.get(heroId).push({
@@ -310,7 +326,12 @@ const play = (item) => {
         ),
       )
       .map((space) => space.id),
-    targets: [{ owner: "p2", fighter: "hero", space: theirs }],
+    targets: [
+      item.effect && ["brew", "haste"].includes(item.spell)
+        ? { owner: "p1", fighter: "hero", space: mine }
+        : { owner: "p2", fighter: "hero", space: theirs },
+    ],
+    from: item.effect && item.spell === "stir" ? near(theirs) : undefined,
     phrase: item.hero === "shakespeare" ? linePhrase() : undefined,
     spell: item.spell,
     needs: item.spell

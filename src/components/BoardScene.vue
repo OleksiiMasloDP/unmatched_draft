@@ -176,6 +176,7 @@ const build = (event) => {
     mode: event.mode,
     count: event.count,
     to: event.to ? spot(event.to) : null,
+    from: event.from ? spot(event.from) : null,
     target: hurt[0] || heroes.find((unit) => unit.owner === foe) || null,
     hurt,
     heroes,
