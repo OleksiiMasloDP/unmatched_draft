@@ -176,6 +176,15 @@ const build = (event) => {
     mode: event.mode,
     count: event.count,
     gift: event.gift,
+    glamour: event.glamour
+      ? {
+          key: event.glamour.replace(/^glamour-/, ""),
+          get image() {
+            const card = getCard(event.glamour);
+            return card ? load(uaCardSrc(card, lang.value)) : null;
+          },
+        }
+      : null,
     to: event.to ? spot(event.to) : null,
     from: event.from ? spot(event.from) : null,
     target: hurt[0] || heroes.find((unit) => unit.owner === foe) || null,

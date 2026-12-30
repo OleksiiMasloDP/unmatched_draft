@@ -1036,6 +1036,20 @@ function* wukongStart(me) {
 
 const glamourOn = (player, key) => pl(player)?.glamour === `glamour-${key}`;
 
+function glamourFx(player, key, fighter, extra = {}) {
+  const who =
+    fighter ||
+    (fightersOf(player).includes("hero") ? "hero" : fightersOf(player)[0]);
+  if (!who) return;
+  fx("scene", player, {
+    scene: `titania/glamour-${key}`,
+    fighter: who,
+    space: fighterSpace(player, who),
+    glamour: pl(player).glamour,
+    ...extra,
+  });
+}
+
 function flipGlamour(player) {
   const state = pl(player);
   if (!state.glamours || state.glamour || !state.glamours.length) return;
@@ -1045,6 +1059,7 @@ function flipGlamour(player) {
     card: getCard(state.glamour).name,
     cardId: state.glamour,
   });
+  glamourFx(player, "flip");
 }
 
 function discardGlamour(player) {
@@ -1072,7 +1087,12 @@ function* glamourLove(me) {
   const who = foes.find((fighter) => fighterSpace(foe, fighter) === picked);
   if (!who) return;
   activeCard = getCard(pl(me).glamour).name;
+  const start = fighterSpace(foe, who);
   yield* walk(me, foe, 1, "promptMoveFoe", { fighter: who });
+  glamourFx(me, "love", null, {
+    from: start,
+    targets: [{ owner: foe, fighter: who, space: fighterSpace(foe, who) }],
+  });
   activeCard = null;
   cur[foe] = "hero";
 }
@@ -1088,6 +1108,12 @@ function* glamourJealousy(foe, theirs) {
   cur[foe] = partner;
   if (game.combat) game.combat.fighters[foe] = partner;
   log("logGlamourJealousy", { player: foe });
+  glamourFx(foe, "jealousy", partner, {
+    from: spaceA,
+    targets: [
+      { owner: foe, fighter: theirs, space: fighterSpace(foe, theirs) },
+    ],
+  });
   return partner;
 }
 
@@ -1517,6 +1543,7 @@ function damage(player, amount, fighter = cur[player]) {
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
   if (!combatHit && glamourOn(player, "sleep")) {
     log("logGlamourSleep", { player });
+    glamourFx(player, "sleep", fighter);
     return;
   }
   if (!combatHit && turnFlags.reckless?.[player]) return;
@@ -5749,6 +5776,7 @@ function* endTurn() {
   ) {
     activeCard = getCard(pl(me).glamour).name;
     draw(me, 1);
+    glamourFx(me, "greed");
     activeCard = null;
   }
   if (pactActive("pact-of-peace") && game.phase === "play") {
@@ -6545,6 +6573,7 @@ function* afterScheme(me, byHero, card) {
   if (game.phase === "play" && glamourOn(me, "rhyme")) {
     activeCard = getCard(pl(me).glamour).name;
     gainAction(1);
+    glamourFx(me, "rhyme");
     activeCard = null;
   }
   pizzaParty(me);
