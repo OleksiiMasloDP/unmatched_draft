@@ -825,6 +825,8 @@ def main():
         layout[rel] = {k: (round(v, 1) if isinstance(v, float) else [round(x, 1) if isinstance(x, float) else x for x in v] if isinstance(v, list) else v) for k, v in lay.items()}
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(layout, open(path, "w"), indent=0, sort_keys=True)
+    if not only or "winter-soldier" in only:
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "star.py")], check=True)
 
 
 main()
