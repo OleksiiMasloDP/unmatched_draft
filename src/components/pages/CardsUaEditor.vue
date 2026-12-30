@@ -295,7 +295,99 @@
         </div>
         <p class="cue-small">{{ L.bodyHint }}</p>
 
-        <div class="cue-tune">
+        <div class="cue-subtabs">
+          <button
+            type="button"
+            :class="{ on: subTab === 'tune' }"
+            @click="subTab = 'tune'"
+          >
+            {{ L.subTune }}
+          </button>
+          <button
+            type="button"
+            :class="{ on: subTab === 'dp' }"
+            @click="subTab = 'dp'"
+          >
+            {{ L.subDp }}
+          </button>
+        </div>
+
+        <div v-if="subTab === 'dp'" class="cue-dp">
+          <label class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              :checked="tuneValue('dpOn') >= 0.5"
+              @change="setTune('dpOn', $event.target.checked ? 1 : 0)"
+            />
+            <span class="form-check-label">{{ L.dpOn }}</span>
+          </label>
+          <p class="cue-small">{{ L.dpHint }}</p>
+          <div class="cue-dp-grid">
+            <label>
+              <span>{{ L.dpInk }}</span>
+              <select
+                class="form-select form-select-sm"
+                :value="tuneValue('dpInk') >= 0.5 ? 1 : 0"
+                @change="setTune('dpInk', Number($event.target.value))"
+              >
+                <option :value="1">{{ L.dpBlack }}</option>
+                <option :value="0">{{ L.dpWhite }}</option>
+              </select>
+            </label>
+            <label>
+              <span>{{ L.dpTitleFont }}</span>
+              <select
+                class="form-select form-select-sm"
+                :value="Math.round(tuneValue('dpTitleFont'))"
+                @change="setTune('dpTitleFont', Number($event.target.value))"
+              >
+                <option v-for="(f, i) in DP_FONTS" :key="i" :value="i">
+                  {{ f.label }}
+                </option>
+              </select>
+            </label>
+            <label>
+              <span>{{ L.dpBodyFont }}</span>
+              <select
+                class="form-select form-select-sm"
+                :value="Math.round(tuneValue('dpBodyFont'))"
+                @change="setTune('dpBodyFont', Number($event.target.value))"
+              >
+                <option v-for="(f, i) in DP_FONTS" :key="i" :value="i">
+                  {{ f.label }}
+                </option>
+              </select>
+            </label>
+          </div>
+          <div class="cue-tune">
+            <div v-for="knob in dpKnobs" :key="knob.key" class="cue-knob">
+              <span>{{ L[knob.key] }}</span>
+              <input
+                type="range"
+                :min="knob.min"
+                :max="knob.max"
+                :step="knob.step"
+                :value="tuneValue(knob.key)"
+                @input="setTune(knob.key, Number($event.target.value))"
+              />
+              <output>
+                <input
+                  type="number"
+                  class="cue-num"
+                  :step="knob.step"
+                  :value="tuneValue(knob.key)"
+                  @change="
+                    Number.isFinite(Number($event.target.value)) &&
+                    setTune(knob.key, Number($event.target.value))
+                  "
+                />
+              </output>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="subTab === 'tune'" class="cue-tune">
           <div v-for="knob in knobs" :key="knob.key" class="cue-knob">
             <span>{{ L[knob.key] }}</span>
             <input
@@ -330,7 +422,7 @@
             </output>
           </div>
         </div>
-        <div class="cue-row">
+        <div v-if="subTab === 'tune'" class="cue-row">
           <button
             class="btn btn-sm btn-outline-info"
             @click="applyToDeck(knobs.map((k) => k.key))"
@@ -377,7 +469,7 @@ import AltArtEditor from "../../cardsUa/AltArtEditor.vue";
 import HeroPicker from "../../cardsUa/HeroPicker.vue";
 import { everyHero, buildAllCards } from "../../packDraftData";
 import { useDraftState } from "../../composables/useDraftState";
-import { DEFAULT_TUNE } from "../../cardsUa/render.js";
+import { DEFAULT_TUNE, DP_FONTS } from "../../cardsUa/render.js";
 import { defaultTexts, cardKey, layoutFor } from "../../cardsUa/texts.js";
 import committed from "../../cardsUa/edits.json";
 import {
@@ -449,6 +541,27 @@ const TEXT = {
     noLayout: "This card has no clean background yet, it stays in English.",
     reset: "default",
     resetCard: "Reset card",
+    subTune: "Settings",
+    subDp: "Deadpool mode",
+    dpOn: "Deadpool mode for this card",
+    dpHint:
+      "Free placement: any font, white or black text, move and rotate title and text anywhere. Erase the English text with the eraser first.",
+    dpInk: "Text colour",
+    dpBlack: "Black",
+    dpWhite: "White",
+    dpTitleFont: "Title font",
+    dpBodyFont: "Text font",
+    dpTitleX: "Title ←→",
+    dpTitleY: "Title ↑↓",
+    dpTitleSize: "Title size",
+    dpTitleRot: "Title rotation",
+    dpTitleW: "Title width",
+    dpBodyX: "Text ←→",
+    dpBodyY: "Text ↑↓",
+    dpBodySize: "Text size",
+    dpBodyRot: "Text rotation",
+    dpBodyW: "Text width",
+    dpBodyLine: "Line spacing",
     bodyHint:
       "New paragraph: line break. Keywords like «Негайно:» at the start of a paragraph become bold. Text in (brackets) is italic.",
     title_: "Title (| breaks the line)",
@@ -529,6 +642,27 @@ const TEXT = {
       "Для цієї карти ще немає чистого фону, вона лишається англійською.",
     reset: "типово",
     resetCard: "Скинути карту",
+    subTune: "Налаштування",
+    subDp: "Режим Дедпула",
+    dpOn: "Режим Дедпула для цієї карти",
+    dpHint:
+      "Вільне розміщення: будь-який шрифт, білий чи чорний текст, назву й текст можна рухати й крутити будь-де. Спершу зітріть англійський текст гумкою.",
+    dpInk: "Колір тексту",
+    dpBlack: "Чорний",
+    dpWhite: "Білий",
+    dpTitleFont: "Шрифт назви",
+    dpBodyFont: "Шрифт тексту",
+    dpTitleX: "Назва ←→",
+    dpTitleY: "Назва ↑↓",
+    dpTitleSize: "Розмір назви",
+    dpTitleRot: "Поворот назви",
+    dpTitleW: "Ширина назви",
+    dpBodyX: "Текст ←→",
+    dpBodyY: "Текст ↑↓",
+    dpBodySize: "Розмір тексту",
+    dpBodyRot: "Поворот тексту",
+    dpBodyW: "Ширина тексту",
+    dpBodyLine: "Міжрядковий інтервал",
     bodyHint:
       "Новий абзац — з нового рядка. Ключові слова на кшталт «Негайно:» на початку абзацу стають жирними. Текст у (дужках) — курсивом.",
     title_: "Назва (| — новий рядок)",
@@ -604,6 +738,20 @@ const blocks = [
   "blockErase",
   "blockRestore",
   "blockHeal",
+];
+const subTab = ref("tune");
+const dpKnobs = [
+  { key: "dpTitleX", min: -200, max: 200, step: 0.5 },
+  { key: "dpTitleY", min: -300, max: 150, step: 0.5 },
+  { key: "dpTitleSize", min: 0.3, max: 3, step: 0.02 },
+  { key: "dpTitleRot", min: -90, max: 90, step: 0.5 },
+  { key: "dpTitleW", min: 0.3, max: 2, step: 0.02 },
+  { key: "dpBodyX", min: -200, max: 200, step: 0.5 },
+  { key: "dpBodyY", min: -300, max: 150, step: 0.5 },
+  { key: "dpBodySize", min: 0.3, max: 3, step: 0.02 },
+  { key: "dpBodyRot", min: -90, max: 90, step: 0.5 },
+  { key: "dpBodyW", min: 0.3, max: 2, step: 0.02 },
+  { key: "dpBodyLine", min: 0.6, max: 2, step: 0.02 },
 ];
 const knobs = [
   { key: "titleSize", min: 0.6, max: 1.4, step: 0.02 },
@@ -955,7 +1103,8 @@ function dragStart(event) {
 }
 function tuneSnapshot() {
   const out = {};
-  for (const knob of knobs) out[knob.key] = tuneValue(knob.key);
+  for (const knob of [...knobs, ...dpKnobs])
+    out[knob.key] = tuneValue(knob.key);
   return out;
 }
 function dragMove(event) {
@@ -973,9 +1122,10 @@ function dragMove(event) {
   if (!drag) return;
   const dx = (event.clientX - drag.x) * drag.scale;
   const dy = (event.clientY - drag.y) * drag.scale;
+  const free = tuneValue("dpOn") >= 0.5;
   const map = {
-    blockTitle: ["titleDx", "titleDy"],
-    blockBody: ["bodyDx", "bodyDy"],
+    blockTitle: free ? ["dpTitleX", "dpTitleY"] : ["titleDx", "titleDy"],
+    blockBody: free ? ["dpBodyX", "dpBodyY"] : ["bodyDx", "bodyDy"],
     blockPill: [null, "pillDy"],
     blockLabel: ["labelDx", "labelDy"],
     blockRule: [null, "ruleDy"],
@@ -1350,6 +1500,35 @@ onMounted(() => pick(cardsOf(heroId.value)[0]));
 .cue-small {
   font-size: 13px;
   opacity: 0.7;
+}
+.cue-subtabs {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.cue-subtabs button {
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: none;
+  color: inherit;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.cue-subtabs button.on {
+  background: #f0c050;
+  color: #1a1a1a;
+  border-color: #f0c050;
+}
+.cue-dp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cue-dp-grid label {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
 }
 .cue-tune {
   display: grid;

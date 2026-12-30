@@ -1,6 +1,6 @@
 import { reactive } from "vue";
 import { cardLang } from "./cardLang.js";
-import { renderUaCard, UA_FONT_FILES } from "./render.js";
+import { renderUaCard, UA_FONT_FILES, DP_FONTS } from "./render.js";
 import { textsFor, layoutFor, cardKey, editFor } from "./texts.js";
 import { buildAllCards } from "../packDraftData.js";
 import { UA_ICONS, ICON_TOKENS, prepIcons } from "./icons.js";
@@ -80,6 +80,32 @@ export function loadUaFonts() {
     }),
   ).catch(() => {});
   return fonts;
+}
+
+const dpLoaded = new Map();
+export function loadDpFonts(indices = []) {
+  if (typeof FontFace === "undefined" || typeof document === "undefined")
+    return Promise.resolve();
+  return Promise.all(
+    indices.map((index) => {
+      const entry = DP_FONTS[Math.round(index)];
+      if (!entry?.file) return null;
+      if (!dpLoaded.has(entry.family)) {
+        const face = new FontFace(
+          entry.family,
+          `url(${base()}fonts/ua/dp/${entry.file}.woff2)`,
+        );
+        dpLoaded.set(
+          entry.family,
+          face
+            .load()
+            .then(() => document.fonts.add(face))
+            .catch(() => {}),
+        );
+      }
+      return dpLoaded.get(entry.family);
+    }),
+  );
 }
 
 function loadImage(src) {
@@ -309,6 +335,8 @@ export async function renderUaCanvas(
   await loadUaFonts();
   const plain = await loadImage(encodeURI(uaBackground(card.image)));
   const { texts, tune, patches } = textsFor(card, edits, countOf(card.image));
+  if (tune.dpOn >= 0.5)
+    await loadDpFonts([tune.dpTitleFont ?? 1, tune.dpBodyFont ?? 1]);
   const background = await patchBackground(card, plain, patches);
   const icons = await iconsFor(texts.body);
   return renderUaCard({

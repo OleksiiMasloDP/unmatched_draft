@@ -16,6 +16,37 @@ export const UA_FONT_FILES = [
   ["UaPill", "FiraSansExtraCondensed-Medium"],
 ];
 
+export const DP_FONTS = [
+  { family: "UaBody", bold: "UaKey", label: "Fira (звичайний)", file: null },
+  { family: "UaDpNeucha", label: "Neucha (рукопис)", file: "Neucha" },
+  { family: "UaDpCaveat", label: "Caveat (маркер)", file: "Caveat" },
+  {
+    family: "UaDpAmatic",
+    label: "Amatic SC (високий маркер)",
+    file: "AmaticSC-Bold",
+  },
+  {
+    family: "UaDpBadScript",
+    label: "Bad Script (каліграфія)",
+    file: "BadScript-Regular",
+  },
+  {
+    family: "UaDpMarck",
+    label: "Marck Script (розчерк)",
+    file: "MarckScript-Regular",
+  },
+  { family: "UaDpMono", label: "PT Mono (чек, машинка)", file: "PTM55FT" },
+  {
+    family: "UaDpRusso",
+    label: "Russo One (комікс)",
+    file: "RussoOne-Regular",
+  },
+  { family: "UaDpOswald", label: "Oswald (вузький друк)", file: "Oswald" },
+  { family: "UaDpComfortaa", label: "Comfortaa (округлий)", file: "Comfortaa" },
+  { family: "UaDpKurale", label: "Kurale (книжковий)", file: "Kurale-Regular" },
+  { family: "UaTitle", label: "Fira вузький жирний", file: null },
+];
+
 export const DEFAULT_TUNE = {
   titleSize: 1,
   titleDx: 0,
@@ -43,7 +74,181 @@ export const DEFAULT_TUNE = {
   ink: 0,
   footerSize: 1.2,
   ruleDy: 0,
+  dpOn: 0,
+  dpInk: 1,
+  dpTitleFont: 1,
+  dpBodyFont: 1,
+  dpTitleX: 0,
+  dpTitleY: 0,
+  dpTitleSize: 1,
+  dpTitleRot: 0,
+  dpTitleW: 1,
+  dpBodyX: 0,
+  dpBodyY: 0,
+  dpBodySize: 1,
+  dpBodyRot: 0,
+  dpBodyW: 1,
+  dpBodyLine: 1,
 };
+
+const dpFont = (index) => DP_FONTS[Math.round(index)] || DP_FONTS[1];
+
+function freeLines(ctx, paras, family, px, width) {
+  const lines = [];
+  for (const tokens of paras) {
+    let line = [];
+    let used = 0;
+    for (const [text, kind] of tokens) {
+      ctx.font = font(
+        kind === "key" && family.bold ? family.bold : family.family,
+        px,
+      );
+      const size = ctx.measureText(text).width;
+      const space = ctx.measureText(" ").width;
+      const add = size + (line.length ? space : 0);
+      if (line.length && used + add > width) {
+        lines.push({ line, end: false });
+        line = [[text, kind, size, space]];
+        used = size;
+        continue;
+      }
+      line.push([text, kind, size, space]);
+      used += add;
+    }
+    lines.push({ line, end: true });
+  }
+  return lines;
+}
+
+function freeParas(text) {
+  return String(text || "")
+    .split("\n")
+    .map((raw) => {
+      let rest = raw.trim();
+      const tokens = [];
+      const key = rest.match(KEYWORDS);
+      if (key) {
+        tokens.push([key[1].toUpperCase() + ":", "key"]);
+        rest = rest.slice(key[0].length).trim();
+      }
+      for (const part of rest.split(/(\([^)]*\))/)) {
+        if (!part) continue;
+        const kind = part.startsWith("(") ? "ital" : "body";
+        for (const word of part.split(/\s+/))
+          if (word) tokens.push([word, kind]);
+      }
+      return tokens;
+    })
+    .filter((tokens) => tokens.length);
+}
+
+function drawFreeBlock(ctx, lines, family, px, step, gap, box, rot, ink) {
+  const height =
+    px * 0.75 +
+    step * (lines.length - 1) +
+    gap * (lines.filter((l) => l.end).length - 1);
+  const cx = box.x + box.w / 2;
+  const cy = box.y + height / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((rot * Math.PI) / 180);
+  ctx.translate(-cx, -cy);
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.textBaseline = "alphabetic";
+  let y = box.y + px * 0.75;
+  for (const { line, end } of lines) {
+    let x = box.x;
+    for (const [text, kind, size, space] of line) {
+      ctx.font = font(
+        kind === "key" && family.bold ? family.bold : family.family,
+        px,
+      );
+      ctx.save();
+      ctx.translate(x, y);
+      if (kind === "ital") ctx.transform(1, 0, -0.2, 1, 0, 0);
+      ctx.fillText(text, 0, 0);
+      if (kind === "key" && !family.bold) {
+        ctx.lineWidth = px * 0.045;
+        ctx.strokeText(text, 0, 0);
+      }
+      ctx.restore();
+      x += size + space;
+    }
+    y += step + (end ? gap : 0);
+  }
+  ctx.restore();
+}
+
+export function drawFreeText(ctx, scale, layout, texts, tune) {
+  const S = scale;
+  const g = cardGeometry(layout);
+  const ink = tune.dpInk >= 0.5 ? "#151515" : "#f6f4ee";
+  const titleBox = layout.title || [
+    g.x0 + g.w * 0.06,
+    g.y1 - g.h * 0.36,
+    g.x1 - g.w * 0.05,
+    g.y1 - g.h * 0.3,
+  ];
+  const bodyBox = layout.body || [
+    g.x0 + g.w * 0.06,
+    g.y1 - g.h * 0.28,
+    g.x1 - g.w * 0.05,
+    g.y1 - g.h * 0.04,
+  ];
+  const title = String(texts.title || "").trim();
+  if (title) {
+    const fam = dpFont(tune.dpTitleFont);
+    const px = g.h * 0.06 * tune.dpTitleSize * S;
+    const width = (titleBox[2] - titleBox[0]) * tune.dpTitleW * S;
+    const paras = title.split(/\s*\|\s*|\n/).map((line) =>
+      line
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((w) => [w, "body"]),
+    );
+    const lines = freeLines(ctx, paras, fam, px, width);
+    drawFreeBlock(
+      ctx,
+      lines,
+      fam,
+      px,
+      px * 1.02,
+      0,
+      {
+        x: (titleBox[0] + tune.dpTitleX) * S,
+        y: (titleBox[1] + tune.dpTitleY) * S,
+        w: width,
+      },
+      tune.dpTitleRot,
+      ink,
+    );
+  }
+  const body = String(texts.body || "").trim();
+  if (body) {
+    const fam = dpFont(tune.dpBodyFont);
+    const px = g.h * 0.042 * tune.dpBodySize * S;
+    const width = (bodyBox[2] - bodyBox[0]) * tune.dpBodyW * S;
+    const step = px * 1.18 * tune.dpBodyLine;
+    const lines = freeLines(ctx, freeParas(body), fam, px, width);
+    drawFreeBlock(
+      ctx,
+      lines,
+      fam,
+      px,
+      step,
+      step * 0.2,
+      {
+        x: (bodyBox[0] + tune.dpBodyX) * S,
+        y: (bodyBox[1] + tune.dpBodyY) * S,
+        w: width,
+      },
+      tune.dpBodyRot,
+      ink,
+    );
+  }
+  return {};
+}
 
 const KEYWORDS =
   /^(Одразу|Негайно|Під час бою|Після бою|Перед боєм|На початку ходу|Наприкінці ходу|Наприкінці вашого ходу|На початку вашого ходу|Постійно)\s*:\s*/i;
@@ -407,6 +612,7 @@ export function drawCardText(
   icons = null,
 ) {
   const tune = { ...DEFAULT_TUNE, ...tuneIn };
+  if (tune.dpOn >= 0.5) return drawFreeText(ctx, scale, layout, texts, tune);
   iconScale = tune.iconSize;
   leadShift = { x: tune.iconDx * scale, y: tune.iconDy * scale };
   const blazing =
