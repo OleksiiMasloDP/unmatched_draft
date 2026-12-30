@@ -840,7 +840,8 @@ export function drawCardText(
     const to = b1 - h * 0.014;
     const label = String(texts.label).toUpperCase();
     const squeeze = 0.8;
-    let px = h * 0.062 * tune.labelSize * S;
+    const grow = Math.max(1, tune.labelSize);
+    let px = h * 0.062 * Math.min(1, tune.labelSize) * S;
     ctx.font = font(UA_FONTS.title, px);
     const room = (to - from) * S;
     const len = ctx.measureText(label).width * squeeze;
@@ -852,7 +853,8 @@ export function drawCardText(
       const extra = (label.length - 1) * gap * squeeze;
       px = room / (len / full + extra);
     }
-    const bold = shrunk ? px * 0.032 * (1 - px / full) * 2.2 : 0;
+    const bold = shrunk ? px * 0.032 * (1 - px / full) * 2.2 * grow : 0;
+    px *= grow;
     ctx.save();
     ctx.translate(
       (x0 + w * 0.088 + tune.labelDx) * S + capOf(px) / 2,
