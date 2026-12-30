@@ -454,7 +454,7 @@ const TEXT = {
     reset: "default",
     resetCard: "Reset card",
     bodyHint:
-      "New paragraph: line break. Keywords like «Одразу:» at the start of a paragraph become bold. Text in (brackets) is italic.",
+      "New paragraph: line break. Keywords like «Негайно:» at the start of a paragraph become bold. Text in (brackets) is italic.",
     title_: "Title (| breaks the line)",
     body: "Text",
     pill: "Boost text",
@@ -530,7 +530,7 @@ const TEXT = {
     reset: "типово",
     resetCard: "Скинути карту",
     bodyHint:
-      "Новий абзац — з нового рядка. Ключові слова на кшталт «Одразу:» на початку абзацу стають жирними. Текст у (дужках) — курсивом.",
+      "Новий абзац — з нового рядка. Ключові слова на кшталт «Негайно:» на початку абзацу стають жирними. Текст у (дужках) — курсивом.",
     title_: "Назва (| — новий рядок)",
     body: "Текст",
     pill: "Текст поліпшення",

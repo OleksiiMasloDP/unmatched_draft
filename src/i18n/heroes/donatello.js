@@ -52,7 +52,7 @@ export const donatelloText = {
       "Можете повернути в руку карту атаки, універсальну чи захисту",
     promptNinjutsuDeck: "Чию колоду переглянути?",
     gameNinjutsuMine: "Мою колоду",
-    gameNinjutsuFoe: "Колоду супротивника",
+    gameNinjutsuFoe: "Колоду суперника",
     promptNinjutsuBottom:
       "Виберіть карту, щоб покласти її під низ, або залиште зверху",
     gameNinjutsuKeep: "Залишити зверху",

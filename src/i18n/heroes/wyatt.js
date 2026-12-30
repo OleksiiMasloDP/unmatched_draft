@@ -9,7 +9,7 @@ export const wyattText = {
   ua: {
     promptShowdown: "Showdown: оберіть один ефект",
     promptSwearBottom:
-      "Верхня карта колоди супротивника. Покладіть її вниз або залиште",
+      "Верхня карта колоди суперника. Покладіть її вниз або залиште",
     gameKeepOnTop: "Залишити зверху",
     logAttackAction: "Отримано 1 вільну дію атаки",
   },

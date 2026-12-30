@@ -32,7 +32,7 @@ export const krangText = {
     promptDoomReroll:
       "Випало {n}. Вимкнути машину й перекинути? Активних машин: {left}",
     promptTechnodrome: "Оберіть одне",
-    gameTechnodromeCancel: "Скасувати ефекти на карті супротивника",
+    gameTechnodromeCancel: "Скасувати ефекти на карті суперника",
     gameTechnodromeMachine: "Активувати машину",
     promptPortalWho: "Оберіть бійця з цього бою, щоб поставити",
     promptPortalWhere: "Оберіть будь-яку клітинку для цього бійця",

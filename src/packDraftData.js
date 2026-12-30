@@ -240,7 +240,7 @@ export const packDraftHeroes = [
       name: "Gadgetology",
       text: {
         en: "At the start of your turn, activate one of your gadgets. Whenever Jill Trent attacks, resolve the active gadget's effect. Hypnoray Blaster: during combat, if your card's printed value is lower than your opponent's, reveal the top card of your opponent's deck and increase the value of your attack by its BOOST value. Ultrabiotic Tonic: after combat, if your card's printed value is higher than your opponent's, Jill Trent recovers 1 health.",
-        ua: "На початку вашого ходу активуйте один зі своїх гаджетів. Щоразу, коли Jill Trent атакує, застосуйте ефект активного гаджета. Hypnoray Blaster: під час бою, якщо надруковане значення вашої карти менше, ніж у супротивника, розкрийте верхню карту його колоди й збільште значення атаки на її значення ПОЛІПШЕННЯ. Ultrabiotic Tonic: після бою, якщо надруковане значення вашої карти більше, ніж у супротивника, Jill Trent відновлює 1 здоров'я.",
+        ua: "На початку вашого ходу активуйте один зі своїх гаджетів. Щоразу, коли Jill Trent атакує, застосуйте ефект активного гаджета. Hypnoray Blaster: під час бою, якщо надруковане значення вашої карти менше, ніж у суперника, розкрийте верхню карту його колоди й збільште значення атаки на її значення ПОЛІПШЕННЯ. Ultrabiotic Tonic: після бою, якщо надруковане значення вашої карти більше, ніж у суперника, Jill Trent відновлює 1 здоров'я.",
       },
     },
     sidekick: {
@@ -733,7 +733,7 @@ export const packDraftHeroes = [
       name: "Umbra & Refraction",
       text: {
         en: "Umbra: after you attack, if Cloak dealt at least 2 combat damage, your opponent discards 1 card. Refraction: after you attack, if Dagger dealt at least 2 combat damage, gain 1 action. You lose only when both are defeated.",
-        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, ваш супротивник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
+        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, ваш суперник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
       },
     },
     sidekick: {
@@ -911,7 +911,7 @@ export const packDraftHeroes = [
       name: "Mind Palace",
       text: {
         en: "Effects on HOLMES and DR. WATSON cards cannot be canceled by an opponent. Effects on ANY cards can be canceled.",
-        ua: "Ефекти на картах HOLMES і DR. WATSON супротивник не може скасувати. Ефекти на картах ANY можна скасувати.",
+        ua: "Ефекти на картах HOLMES і DR. WATSON суперник не може скасувати. Ефекти на картах ANY можна скасувати.",
       },
     },
     sidekick: {
@@ -1200,7 +1200,7 @@ export const packDraftHeroes = [
       name: "Espionage",
       text: {
         en: "You start with 4 ruse tokens. When you attack, you may use a ruse token, placing it next to the card. Before your opponent chooses whether or not to defend, they may discard 1 random card to remove the ruse token. Ruse effects work only while the token stays.",
-        ua: "Ви починаєте з 4 жетонами хитрощів. Атакуючи, можете використати жетон, поклавши його біля карти. Перш ніж вирішити, чи захищатися, супротивник може скинути 1 випадкову карту, щоб прибрати жетон. Ефекти «Хитрість» діють, лише поки жетон лежить.",
+        ua: "Ви починаєте з 4 жетонами хитрощів. Атакуючи, можете використати жетон, поклавши його біля карти. Перш ніж вирішити, чи захищатися, суперник може скинути 1 випадкову карту, щоб прибрати жетон. Ефекти «Хитрість» діють, лише поки жетон лежить.",
       },
     },
     sidekick: {
@@ -1423,7 +1423,7 @@ export const packDraftHeroes = [
       name: "Master of the Clan",
       text: {
         en: "At the start of your turn, deploy a Foot soldier to a path adjacent to a friendly fighter. You may attack opposing fighters adjacent to Foot soldiers. If an opponent boosts their maneuver, they may remove any Foot soldier their hero moves through.",
-        ua: "На початку вашого ходу виставте Foot soldier на шлях поруч із дружнім бійцем. Ви можете атакувати ворожих бійців, що стоять поруч із Foot soldiers. Якщо супротивник поліпшує свій маневр, він може прибрати будь-якого Foot soldier, через якого проходить його герой.",
+        ua: "На початку вашого ходу виставте Foot soldier на шлях поруч із дружнім бійцем. Ви можете атакувати ворожих бійців, що стоять поруч із Foot soldiers. Якщо суперник поліпшує свій маневр, він може прибрати будь-якого Foot soldier, через якого проходить його герой.",
       },
     },
     cards: shredderCards,
@@ -3394,7 +3394,7 @@ export const virtualCards = [
     virtual: true,
     text: {
       en: "If your opponent played a card against Bloody Requiem, this attack's value is that card's printed value.",
-      ua: "Якщо супротивник зіграв карту проти Bloody Requiem, значення цієї атаки дорівнює надрукованому значенню тієї карти.",
+      ua: "Якщо суперник зіграв карту проти Bloody Requiem, значення цієї атаки дорівнює надрукованому значенню тієї карти.",
     },
     image: encodeURI("images/cards/BloodyMary/bloody_requiem.webp"),
   },

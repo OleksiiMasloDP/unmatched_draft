@@ -386,7 +386,7 @@ function getPickPercent(char, enemies = opponent?.picks || []) {
     ? ((clamped - MIN_ELO) / (MAX_ELO - MIN_ELO)) * 100
     : 50;
 
-  // Якщо супротивників взагалі ще не обрано — показуємо чистий рейтинг за ELO
+  // Якщо суперників взагалі ще не обрано — показуємо чистий рейтинг за ELO
   if (!enemies.length) return Math.round(baseEloRating);
 
   let totalWinrate = 0;
