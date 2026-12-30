@@ -34,6 +34,9 @@ export const DEFAULT_TUNE = {
   bodyRight: 0,
   comboSize: 1,
   iconSize: 1,
+  flameSize: 1,
+  flameDx: 0,
+  flameDy: 0,
   comboDy: 0,
   ink: 0,
   footerSize: 1.2,
@@ -412,7 +415,7 @@ export function drawCardText(
 
   let titlePx = h * 0.054 * tune.titleSize * S;
   const titleSq = 0.9;
-  const flameW = blazing ? h * 0.054 * S * 1.38 : 0;
+  const flameW = blazing ? h * 0.054 * S * 1.38 * tune.flameSize : 0;
   const titleLeft =
     (x0 + w * 0.058 + tune.titleDx) * S + (flameW ? flameW * 0.92 : 0);
   const titleRight = (x1 - w * 0.05) * S;
@@ -500,8 +503,8 @@ export function drawCardText(
         icons,
         "flame",
         null,
-        titleLeft - flameW * 1.02,
-        y - capOf(titlePx) / 2 - fh * 0.64,
+        titleLeft - flameW * 1.02 + tune.flameDx * S,
+        y - capOf(titlePx) / 2 - fh * 0.64 + tune.flameDy * S,
         flameW,
         fh,
       );
