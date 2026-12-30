@@ -722,6 +722,7 @@ export function drawCardText(
 
   if (texts.footer && !layout.manual) {
     const size = h * 0.0215 * tune.footerSize * S;
+    const ink = layout.fire ? "#1f1410" : white;
     const base = ((layout.bar ? layout.bar.top : y1) - h * 0.026) * S;
     let right = (x1 - w * 0.035) * S;
     if (texts.count) {
@@ -732,12 +733,12 @@ export function drawCardText(
         base,
         UA_FONTS.pill,
         size * 1.05,
-        white,
+        ink,
         1,
         "right",
       );
       right -= size * 0.35;
-      ctx.fillStyle = white;
+      ctx.fillStyle = ink;
       ctx.fillRect(
         right - size * 0.08,
         base - size * 0.95,
@@ -753,7 +754,7 @@ export function drawCardText(
       base,
       UA_FONTS.title,
       size,
-      white,
+      ink,
       1,
       "right",
     );

@@ -656,10 +656,27 @@ def clean_inpaint(img, lay):
     alpha = cv2.resize(mask, (w0, h0), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
     alpha = np.clip(alpha * 1.6, 0, 1)[..., None]
     result = (img.astype(np.float32) * (1 - alpha) + small.astype(np.float32) * alpha).round().astype(np.uint8)
-    result = clean_band(result, lay)
+    result = fire_band(result, lay) if lay.get("fire") else clean_band(result, lay)
     if lay.get("pill"):
         result = clean_pill(result, lay["pill"])
     return result, thr
+
+
+def fire_band(img, lay):
+    x0, y0, x1, y1 = lay["frame"]
+    w, h = x1 - x0, y1 - y0
+    b0, b1 = lay.get("band") or (y0 + h * 0.2, y0 + h * 0.42)
+    a, c = int(x0 + w * 0.025), int(x0 + w * 0.155)
+    t, d = int(b0 - h * 0.02), int(min(b1 + h * 0.08, y0 + h * 0.52))
+    S = 4
+    part = cv2.resize(img[t:d, a:c], ((c - a) * S, (d - t) * S), interpolation=cv2.INTER_LANCZOS4)
+    q = part.astype(np.int16)
+    mask = ((q.min(2) > 150) & ((q.max(2) - q.min(2)) < 80)).astype(np.uint8) * 255
+    mask = cv2.dilate(mask, np.ones((15, 15), np.uint8))
+    fixed = cv2.inpaint(part, mask, 10, cv2.INPAINT_TELEA)
+    out = img.copy()
+    out[t:d, a:c] = cv2.resize(fixed, (c - a, d - t), interpolation=cv2.INTER_AREA)
+    return out
 
 
 def clean_pill(img, box):
