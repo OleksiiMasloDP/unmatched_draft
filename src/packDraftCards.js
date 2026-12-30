@@ -53,7 +53,7 @@ export const msMarvelCards = [
     2,
     2,
     "After combat: Choose one effect. If Ms. Marvel's space shares no zones with the opposing fighter, do both:\n- your opponent discards 1 card\n- move the opposing fighter up to 3 spaces",
-    "Після бою: Виберіть один ефект. Якщо комірка Ms. Marvel не має спільних зон із ворожим бійцем, виконайте обидва:\n- ваш суперник скидає 1 карту\n- перемістіть ворожого бійця максимум на 3 комірки",
+    "Після бою: Виберіть один ефект. Якщо комірка Ms. Marvel не має спільних зон із ворожим бійцем, виконайте обидва:\n- Ваш суперник скидає 1 карту\n- Перемістіть ворожого бійця максимум на 3 комірки",
   ],
   [
     3,
@@ -382,7 +382,7 @@ export const tomoeGozenCards = [
     null,
     2,
     "Move Tomoe Gozen up to 3 spaces. She may move through sidekicks. Then, choose one:\n- Tomoe Gozen recovers 2 health\n- gain 1 action",
-    "Перемістіть Tomoe Gozen максимум на 3 комірки. Вона може проходити крізь помічників. Потім виберіть одне:\n- Tomoe Gozen відновлює 2 одиниці здоров'я\n- здобудьте 1 дію",
+    "Перемістіть Tomoe Gozen максимум на 3 комірки. Вона може проходити крізь помічників. Потім виберіть одне:\n- Tomoe Gozen відновлює 2 одиниці здоров'я\n- Здобудьте 1 дію",
   ],
 ];
 
@@ -1436,7 +1436,7 @@ export const invisibleManCards = [
     2,
     2,
     "After combat: Draw 1 card and choose 1 effect:\n- Move Invisible Man to a space with a fog token.\n- Move 1 fog token up to 2 spaces.",
-    "Після бою: Візьміть 1 карту та виберіть 1 ефект:\n- перемістіть Invisible Man на комірку з жетоном туману;\n- перемістіть 1 жетон туману максимум на 2 комірки.",
+    "Після бою: Візьміть 1 карту та виберіть 1 ефект:\n- Перемістіть Invisible Man на комірку з жетоном туману;\n- Перемістіть 1 жетон туману максимум на 2 комірки.",
     "hero",
     "defense",
   ],
@@ -2771,7 +2771,7 @@ export const aliceCards = [
     2,
     4,
     "After combat: Choose 2 different effects:\n- Draw 2 cards.\n- Alice recovers 3 health.\n- Place Alice in any other space.",
-    "Після бою: Виберіть 2 різні ефекти:\n- візьміть 2 карти;\n- Alice відновлює 3 одиниці здоров'я;\n- розмістіть Alice в будь-якій іншій комірці.",
+    "Після бою: Виберіть 2 різні ефекти:\n- Візьміть 2 карти;\n- Alice відновлює 3 одиниці здоров'я;\n- Розмістіть Alice в будь-якій іншій комірці.",
     "hero",
     "defense",
   ],
