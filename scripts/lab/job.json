@@ -1,24 +1,14 @@
 {
   "minutes": 300,
-  "seed": 604,
+  "seed": 605,
   "runs": [
     {
-      "tag": "deals96",
+      "tag": "deals96b1500",
       "args": [
         "--duplicate=1",
         "--games=5000",
-        "--shared={\"budget\":800,\"lethalBudget\":300}",
+        "--shared={\"budget\":1500,\"lethalBudget\":300}",
         "--a={\"deals\":96}",
-        "--b={}"
-      ]
-    },
-    {
-      "tag": "deals96x2",
-      "args": [
-        "--duplicate=1",
-        "--games=5000",
-        "--shared={\"budget\":800,\"lethalBudget\":300}",
-        "--a={\"deals\":96,\"knockScale\":2}",
         "--b={}"
       ]
     }
