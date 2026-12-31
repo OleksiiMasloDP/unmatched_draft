@@ -3473,7 +3473,8 @@
 
 <script setup>
 import AppIcon from "../AppIcon.vue";
-import { uaCardSrc } from "../../cardsUa/browser.js";
+import { uaCardSrc, warmUaCards } from "../../cardsUa/browser.js";
+import { cardLang } from "../../cardsUa/cardLang.js";
 import {
   computed,
   nextTick,
@@ -6218,6 +6219,17 @@ watch(() => {
 }, collectMine);
 
 onBeforeUnmount(() => setMatchScope(null));
+
+watch(
+  () => [
+    game.players?.p1?.heroId || "",
+    game.players?.p2?.heroId || "",
+    lang.value,
+    cardLang.value,
+  ],
+  ([first, second]) => warmUaCards([first, second], lang.value),
+  { immediate: true },
+);
 
 function logMatch() {
   if (!solo.value || !game.winner) return;
