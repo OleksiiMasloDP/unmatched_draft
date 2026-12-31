@@ -875,15 +875,14 @@ export function useBot(options = {}) {
     }
     for (const kid of state.sidekicks || []) {
       if (!kid.down && kid.space) {
+        const info = kidInfo(state.heroId, store);
         list.push({
           id: kid.id,
           seat,
           isHero: false,
-          core:
-            KID_HEROES.includes(state.heroId) ||
-            kidInfo(state.heroId, store).importance >= 8,
-          importance: kidInfo(state.heroId, store).importance,
-          block: kidInfo(state.heroId, store).block,
+          core: KID_HEROES.includes(state.heroId) || info.importance >= 8,
+          importance: info.importance,
+          block: info.block,
           space: kid.space,
           hp: kid.hp,
           max: kid.maxHp || kid.hp,

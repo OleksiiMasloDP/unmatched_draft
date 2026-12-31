@@ -13,7 +13,11 @@ const cardById = new Map(
 
 export const getCard = (id) => cardById.get(id);
 
-export const getHero = (id) => everyHero.find((hero) => hero.id === id);
+const heroById = new Map();
+for (const hero of everyHero)
+  if (!heroById.has(hero.id)) heroById.set(hero.id, hero);
+
+export const getHero = (id) => heroById.get(id);
 
 function buildTestDecks() {
   return [

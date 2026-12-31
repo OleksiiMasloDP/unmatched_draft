@@ -1,6 +1,6 @@
 const fixedSeed = process.argv.find((item) => item.startsWith("--fixed="));
 if (fixedSeed) {
-  let state = (Number(fixedSeed.split("=")[1]) >>> 0) || 1;
+  let state = Number(fixedSeed.split("=")[1]) >>> 0 || 1;
   Math.random = () => {
     state = (state + 0x6d2b79f5) | 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
@@ -424,7 +424,9 @@ quiet(
     se: Number(se.toFixed(3)),
     seconds: Math.round((Date.now() - started) / 1000),
     ms: Date.now() - started,
-    playouts: (await import(`${root}src/composables/botSearch.js`)).playouts.count,
+    cpu: Math.round(process.cpuUsage().user / 1000),
+    playouts: (await import(`${root}src/composables/botSearch.js`)).playouts
+      .count,
     ...(args.coach ? { coached } : {}),
   }),
 );
