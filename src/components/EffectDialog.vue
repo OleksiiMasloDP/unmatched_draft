@@ -39,7 +39,7 @@
               <img
                 v-if="line.card && line.card.image"
                 class="fx-thumb"
-                :src="line.card.image"
+                :src="uaCardSrc(line.card, lang)"
                 :alt="line.card.name"
                 @click="emit('card', line.card)"
               />
@@ -167,6 +167,7 @@
 import AppIcon from "./AppIcon.vue";
 import { computed } from "vue";
 import { useDraftState } from "../composables/useDraftState";
+import { uaCardSrc } from "../cardsUa/browser.js";
 import { getCard } from "../gameDecks";
 import PackCard from "./PackCard.vue";
 import CombatPopup from "./CombatPopup.vue";
@@ -188,7 +189,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["answer", "toggle", "confirm", "close", "card"]);
-const { t } = useDraftState();
+const { t, lang } = useDraftState();
 
 const card = computed(() => getCard(props.entry.cardId));
 

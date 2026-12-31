@@ -1,0 +1,11 @@
+{
+  "minutes": 300,
+  "seed": 601,
+  "runs": [
+    {
+      "tag": "selfplay",
+      "name": "selfplay",
+      "args": ["--games=400"]
+    }
+  ]
+}

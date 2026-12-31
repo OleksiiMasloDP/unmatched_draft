@@ -1,3 +1,13 @@
+const fixedSeed = process.argv.find((item) => item.startsWith("--fixed="));
+if (fixedSeed) {
+  let state = Number(fixedSeed.split("=")[1]) >>> 0 || 1;
+  Math.random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 const store = new Map();
 globalThis.localStorage = {
   getItem: (key) => (store.has(key) ? store.get(key) : null),
@@ -322,6 +332,12 @@ const seeded = (seed) => {
   };
 };
 
+const splitRandom = (seed) => {
+  const table = seeded(seed);
+  const search = seeded(seed ^ 0x2545f491);
+  return () => (engine.isSimulating() ? search() : table());
+};
+
 const points = (result) =>
   result.error || result.draw ? 0.5 : result.winner === "a" ? 1 : 0;
 
@@ -333,9 +349,9 @@ const duel = (seed) => {
   let second = pickWith(foePool);
   while (second === first) second = pickWith(foePool);
   const mapId = pickWith(mapPool);
-  Math.random = seeded(seed);
+  Math.random = splitRandom(seed);
   const one = play(first, second, mapId, "p1");
-  Math.random = seeded(seed);
+  Math.random = splitRandom(seed);
   const two = play(second, first, mapId, "p2");
   return {
     seed,
@@ -361,6 +377,11 @@ if (args.serve) {
     quiet(JSON.stringify({ job: job.id, total, pairs: job.pairs }));
   }
   process.exit(0);
+}
+
+if (args.stats) {
+  const { playouts } = await import(`${root}src/composables/botSearch.js`);
+  process.on("exit", () => quiet("PLAYOUTS", JSON.stringify(playouts)));
 }
 
 if (args.duplicate) {
@@ -402,6 +423,10 @@ quiet(
     rateA: Number(rate.toFixed(3)),
     se: Number(se.toFixed(3)),
     seconds: Math.round((Date.now() - started) / 1000),
+    ms: Date.now() - started,
+    cpu: Math.round(process.cpuUsage().user / 1000),
+    playouts: (await import(`${root}src/composables/botSearch.js`)).playouts
+      .count,
     ...(args.coach ? { coached } : {}),
   }),
 );

@@ -5,6 +5,7 @@
       <p class="coach-bot">
         {{ L.botWants }}: <b>{{ botLabel }}</b>
       </p>
+      <p v-if="botReason" class="coach-hint">{{ botReason }}</p>
       <p class="coach-hand-title">
         {{ ask.kind === "card" ? L.pickCard : L.hand }}
       </p>
@@ -160,6 +161,13 @@ const dict = {
     attack: "Attack",
     scheme: "Scheme",
     maneuver: "Maneuver",
+    promptMulligan: "Should the bot keep this hand or mulligan?",
+    keep: "Keep",
+    redraw: "Mulligan",
+    why_keepCard: "Keeps it because of {card}",
+    why_fewAttacks: "Fewer than 2 attack cards",
+    why_weakHand: "Cards are weak on average",
+    why_fineHand: "Enough attacks and the cards are strong enough",
   },
   ua: {
     askKey: "Питає: лише сумнівні ходи",
@@ -186,19 +194,26 @@ const dict = {
     many: "Можна вибрати кілька причин і дописати свою",
     notePlaceholder: "Своя причина своїми словами (необов'язково)",
     none: "Без карти",
-    noBoost: "Без бусту",
+    noBoost: "Без поліпшення",
     unknown: "не знає",
     action: "Дія бота. Що йому зробити?",
     promptAttackCard: "Якою картою боту атакувати?",
     promptDefenseCard: "Якою картою боту захищатися?",
-    promptSchemeCard: "Яку схему боту зіграти?",
+    promptSchemeCard: "Який виверт боту зіграти?",
     promptBoost: "Якою картою боту підсилитися?",
-    promptManeuverBoost: "Чи бустити рух? Якою картою?",
+    promptManeuverBoost: "Чи поліпшувати рух? Якою картою?",
     promptAttackWith: "Яким бійцем атакувати?",
     promptAttackTarget: "Кого боту атакувати?",
     attack: "Атака",
-    scheme: "Схема",
+    scheme: "Виверт",
     maneuver: "Маневр",
+    promptMulligan: "Боту залишити цю руку чи переробити?",
+    keep: "Залишити",
+    redraw: "Переробити",
+    why_keepCard: "Залишає через {card}",
+    why_fewAttacks: "Менше 2 карт атаки",
+    why_weakHand: "Карти в середньому слабкі",
+    why_fineHand: "Атак достатньо, карти досить сильні",
   },
 };
 const L = computed(() => dict[lang.value]);
@@ -270,7 +285,7 @@ const CARD_WHY = [
     en: "Saving a versatile card",
     ua: "Бережу універсальну",
   },
-  { value: "boost", en: "Better used as a boost", ua: "Краще як буст" },
+  { value: "boost", en: "Better used as a boost", ua: "Краще як поліпшення" },
   { value: "nodef", en: "Not worth defending", ua: "Не варто захищатися" },
   { value: "cancel", en: "Fear of a cancel", ua: "Боюся відміни" },
   { value: "theirs", en: "Counter their card", ua: "Проти їхньої карти" },
@@ -328,6 +343,20 @@ const TARGET_WHY = [
   { value: "other", en: "Other", ua: "Інше" },
 ];
 
+const MULLIGAN_WHY = [
+  { value: "attacks", en: "Enough attacks", ua: "Вистачає атак" },
+  { value: "noattacks", en: "Too few attacks", ua: "Замало атак" },
+  { value: "defense", en: "Good defenses", ua: "Добрий захист" },
+  { value: "nodefense", en: "No defenses", ua: "Немає захисту" },
+  { value: "keycard", en: "Has a key card", ua: "Є ключова карта" },
+  { value: "nokey", en: "Need a key card", ua: "Потрібна ключова карта" },
+  { value: "combo", en: "Cards work together", ua: "Карти працюють разом" },
+  { value: "boosts", en: "Good boosts", ua: "Добрі поліпшення" },
+  { value: "matchup", en: "Fits this matchup", ua: "Підходить під суперника" },
+  { value: "weak", en: "Weak cards", ua: "Слабкі карти" },
+  { value: "other", en: "Other", ua: "Інше" },
+];
+
 const coach = botCoach;
 const ask = computed(() => botCoach.ask);
 const toggleAll = () => {
@@ -365,6 +394,7 @@ const labelOf = (value) => {
       : L.value.unknown;
   }
   if (item.kind === "action") return L.value[value] || value;
+  if (item.kind === "mulligan") return value ? L.value.redraw : L.value.keep;
   if (item.kind === "board") return L.value.marked;
   if (item.kind === "space") return item.labels[value] || value;
   const card = cardInfo(value);
@@ -407,11 +437,18 @@ const question = computed(() =>
     : "",
 );
 const botLabel = computed(() => (ask.value ? labelOf(ask.value.bot) : ""));
+const botReason = computed(() => {
+  const reason = ask.value?.reason;
+  if (!reason) return "";
+  const text = L.value[`why_${reason}`] || "";
+  return text.replace("{card}", cardInfo(ask.value.reasonCard).name);
+});
 const reasons = computed(() => {
   const kind = ask.value?.kind;
   if (kind === "action") return ACTION_WHY;
   if (kind === "space") return TARGET_WHY;
   if (kind === "board") return MOVE_WHY;
+  if (kind === "mulligan") return MULLIGAN_WHY;
   return CARD_WHY;
 });
 

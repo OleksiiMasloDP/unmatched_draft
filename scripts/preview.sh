@@ -24,17 +24,33 @@ cd "$ghp"
 git fetch -q origin gh-pages
 git reset -q --hard origin/gh-pages
 keep="$(mktemp -d)"
-if [ -f preview/assets/.manifest ]; then
+mkdir -p "${keep}/builds"
+[ -d preview/assets/.builds ] && cp preview/assets/.builds/* "${keep}/builds/" 2>/dev/null || true
+[ -f preview/assets/.manifest ] && cp preview/assets/.manifest "${keep}/builds/0-legacy"
+for list in "${keep}"/builds/*; do
+  [ -f "${list}" ] || continue
   while read -r name; do
-    [ -f "preview/assets/${name}" ] && cp "preview/assets/${name}" "${keep}/"
-  done < preview/assets/.manifest
-fi
+    if [ -f "preview/assets/${name}" ] && [ ! -e "${keep}/${name}" ]; then
+      cp "preview/assets/${name}" "${keep}/"
+    fi
+  done < "${list}"
+done
 rm -rf preview/*
 cp -r /tmp/pv/* preview/
+mkdir -p preview/assets/.builds
+find "${keep}/builds" -type f ! -name 0-legacy -printf '%f\n' | sort | tail -n 9 | while read -r list; do
+  cp "${keep}/builds/${list}" preview/assets/.builds/
+done
+ls /tmp/pv/assets > "preview/assets/.builds/$(date +%s)"
 ls /tmp/pv/assets > preview/assets/.manifest
-cp -n "${keep}"/* preview/assets/ 2>/dev/null || true
+cat preview/assets/.builds/* | sort -u > "${keep}/wanted"
+while read -r name; do
+  if [ -f "${keep}/${name}" ] && [ ! -e "preview/assets/${name}" ]; then
+    cp "${keep}/${name}" preview/assets/
+  fi
+done < "${keep}/wanted"
 rm -rf "${keep}"
-for route in rate-kl40 map-rate-vwwa insights-7q4m moderation-r8k3 leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g game ranked play login pack-draft roguelike; do
+for route in rate-kl40 map-rate-vwwa insights-7q4m moderation-r8k3 battlepass-k3m9 ach-icons-p5d2 scenes-f6n1 bp-pick-r7t2 leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g cards-ua-x7k2 game ranked play login pack-draft roguelike; do
   mkdir -p "preview/${route}"
   cp preview/index.html "preview/${route}/index.html"
 done

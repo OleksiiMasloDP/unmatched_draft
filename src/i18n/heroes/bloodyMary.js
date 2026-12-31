@@ -14,7 +14,7 @@ export const bloodyMaryText = {
   ua: {
     logSayHerName: "{player}: у руці рівно 3 карти, +1 дія",
     logReprise: "{player}: Кривава реприза, ще одна атака",
-    promptStolenPick: "Оберіть карту з руки супротивника",
+    promptStolenPick: "Оберіть карту з руки суперника",
     promptStolenDiscard: "Скинути {card}? Якщо ні, ваш герой отримає {n} шкоди",
     promptTrickOfLight: "Можете поставити героя поруч із ворожим бійцем",
     promptBrokenGlass: "Змінити значення цієї карти?",

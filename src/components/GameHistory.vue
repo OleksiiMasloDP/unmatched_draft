@@ -81,7 +81,7 @@
                 class="ghist-card"
                 @click="emit('card', item.card)"
               >
-                <img :src="item.card.image" :alt="item.card.name" />
+                <img :src="uaCardSrc(item.card, lang)" :alt="item.card.name" />
               </button>
             </div>
 
@@ -103,7 +103,7 @@
                     :title="card.name"
                     @click="emit('card', card)"
                   >
-                    <img :src="card.image" :alt="card.name" />
+                    <img :src="uaCardSrc(card, lang)" :alt="card.name" />
                   </button>
                 </div>
               </li>
@@ -119,6 +119,7 @@
 import { computed, inject } from "vue";
 import { getCard } from "../gameDecks";
 import { useDraftState } from "../composables/useDraftState";
+import { uaCardSrc } from "../cardsUa/browser.js";
 
 const props = defineProps({
   entries: { type: Array, required: true },
@@ -126,7 +127,7 @@ const props = defineProps({
 
 const emit = defineEmits(["close", "card"]);
 
-const { t } = useDraftState();
+const { t, lang } = useDraftState();
 
 const seatLabel = inject("seatLabel", null);
 const playerLabel = (player) =>

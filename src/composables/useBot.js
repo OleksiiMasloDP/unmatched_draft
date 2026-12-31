@@ -1,3 +1,4 @@
+import { centreOf } from "../mapCentre";
 import { botDiag } from "../botDiag.js";
 import { BOT_STYLES } from "../botStyles";
 import { archetypeLean, archetypeOf } from "../botArchetypes";
@@ -143,6 +144,45 @@ const LEVEL_WEIGHTS = {
 
 export { botDiag };
 
+const brain = { worker: null, broken: false, asked: 0, waiting: new Map() };
+
+const remoteBrain = () => {
+  if (brain.broken || typeof document === "undefined") return null;
+  if (globalThis.botWorker) return null;
+  if (typeof Worker === "undefined") return null;
+  if (brain.worker) return brain.worker;
+  try {
+    brain.worker = new Worker(new URL("../botWorker.js", import.meta.url), {
+      type: "module",
+    });
+    brain.worker.onmessage = ({ data }) => {
+      const reply = brain.waiting.get(data.id);
+      brain.waiting.delete(data.id);
+      if (data.error) botDiag.error = `worker: ${data.error}`;
+      reply?.(data.error ? undefined : data.found);
+    };
+    brain.worker.onerror = () => {
+      brain.broken = true;
+      for (const reply of brain.waiting.values()) reply(undefined);
+      brain.waiting.clear();
+    };
+  } catch {
+    brain.broken = true;
+    return null;
+  }
+  return brain.worker;
+};
+
+const plain = (value) => (value ? JSON.parse(JSON.stringify(value)) : value);
+
+const storedCopy = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
 export function useBot(options = {}) {
   const engine = useGame();
   const manual = Boolean(options.manual);
@@ -217,6 +257,156 @@ export function useBot(options = {}) {
     if (!card) return true;
     const uses = rate(card).uses;
     return !uses || uses.includes(context);
+  };
+  const houdiniOn = (bot) =>
+    game.players[bot]?.heroId === "harry-houdini" &&
+    weightsOf(bot).houdiniPlan !== false;
+  const HOUDINI_MOVE_BOOSTS = [
+    "set-the-stage",
+    "and-the-beautiful-bess",
+    "vanishing-act",
+    "all-part-of-the-show",
+    "flourish",
+  ];
+  const houdiniBehind = (bot) =>
+    handOf(bot).length < (game.players[other(bot)]?.hand?.length || 0);
+  const houdiniMoveBoost = (bot, ids) => {
+    const cards = ids.map(getCard).filter(Boolean);
+    const hurt =
+      (game.players[bot].maxHp ?? 99) - (game.players[bot].hp ?? 0) >= 2;
+    const rank = (card) => {
+      const at = HOUDINI_MOVE_BOOSTS.indexOf(card.key);
+      if (at < 0) return 99;
+      if (
+        card.key === "set-the-stage" &&
+        !game.players[other(bot)]?.hand?.length
+      ) {
+        return 3.5;
+      }
+      if (card.key === "all-part-of-the-show" && hurt) return 1.5;
+      return at;
+    };
+    return (
+      cards
+        .filter((card) => rank(card) < 99)
+        .sort((x, y) => rank(x) - rank(y))[0] || null
+    );
+  };
+  const houdiniFix = (prompt, reply, bot) => {
+    if (!houdiniOn(bot) || weightsOf(bot).houdini3 === false) return reply;
+    const title = prompt.title;
+    const options = prompt.options || [];
+    if (
+      prompt.boostOptions?.length &&
+      game.turn === bot &&
+      /^promptMove(With|Space|Sidekick)$|^promptManeuverDone$/.test(title)
+    ) {
+      const prep = houdiniPrep(bot, prompt.boostOptions);
+      if (prep) return { boost: prep.id };
+      if (reply?.boost) {
+        const pick = houdiniMoveBoost(bot, prompt.boostOptions);
+        if (pick) return { boost: pick.id };
+        return answer({ ...prompt, boostOptions: [] }, bot);
+      }
+      return reply;
+    }
+    if (title === "promptAttackCard" && Array.isArray(reply) && reply.length) {
+      const chosen = getCard(reply[0]);
+      const pool = options.map(getCard).filter(Boolean);
+      const find = (key) => pool.find((card) => card.key === key);
+      const foeHand = game.players[other(bot)]?.hand?.length || 0;
+      if (
+        chosen?.key === "the-big-reveal" &&
+        foeHand &&
+        find("for-my-next-trick")
+      ) {
+        return [find("for-my-next-trick").id];
+      }
+      if (chosen?.key === "flourish" && foeHand && find("sleight-of-hand")) {
+        return [find("sleight-of-hand").id];
+      }
+      const bess = pool.filter((card) => card.key === "and-the-beautiful-bess");
+      if (chosen?.key === "flourish" && bess.length >= 2) return [bess[0].id];
+    }
+    return reply;
+  };
+  const revealGuard = (bot) => {
+    const combat = game.combat;
+    const seat = other(bot);
+    if (!combat?.cardIds?.[seat]) return 0;
+    const card = foeCombatCard(bot);
+    if (!card) return foeAverageAttack(seat);
+    const live = engine.liveValue?.(seat, card.id);
+    return live ?? (card.value ?? 0) + (combat.boostTotal?.[seat] ?? 0);
+  };
+  const revealBoost = (options, bot) => {
+    const combat = game.combat;
+    const used = combat.boostLists?.[bot] || [];
+    const pool = options.filter(
+      (card) => card.key !== "set-the-stage" && (card.boost ?? 0) > 0,
+    );
+    if (!pool.length) return null;
+    const byBoost = [...pool].sort((x, y) => (y.boost ?? 0) - (x.boost ?? 0));
+    const trick = pool.find((card) => card.key === "misdirection");
+    const open = !combat.cardIds?.[other(bot)];
+    if (open) return byBoost[0];
+    const value =
+      engine.liveValue?.(bot, combat.cardIds[bot]) ??
+      2 + (combat.boostTotal?.[bot] ?? 0);
+    const guard = revealGuard(bot);
+    if (!used.length) {
+      const top = (byBoost[0]?.boost ?? 0) + (byBoost[1]?.boost ?? 0);
+      if (value + top <= guard) return trick || null;
+      if (trick) {
+        const rest = byBoost.find((card) => card !== trick);
+        if (value + (trick.boost ?? 0) + (rest?.boost ?? 0) > guard)
+          return trick;
+      }
+      return byBoost[0];
+    }
+    const trickOnly =
+      used.length === 1 &&
+      getCard(used[0])?.key === "misdirection" &&
+      value + (byBoost[0]?.boost ?? 0) <= guard;
+    if (trickOnly) return null;
+    return byBoost[0];
+  };
+  const sleightChoice = (bot) => {
+    const combat = game.combat;
+    if (!combat || combat.attacker !== bot) return null;
+    const hand = handOf(bot).filter(fitAttack);
+    if (!hand.length) return null;
+    const boosts = handOf(bot)
+      .filter((card) => card.key !== "set-the-stage")
+      .map((card) => card.boost ?? 0)
+      .sort((x, y) => y - x);
+    const reach = (card) =>
+      (card.value ?? 0) +
+      (card.key === "the-big-reveal"
+        ? (boosts[0] ?? 0) + (boosts[1] ?? 0)
+        : ["flourish", "an-illusion-of-my-own-design", "grand-escape"].includes(
+              card.key,
+            )
+          ? (boosts[0] ?? 0)
+          : 0);
+    const guard = revealGuard(bot);
+    const best = bestBy(
+      hand,
+      (card) => reach(card) + (card.key === "the-big-reveal" ? 0.5 : 0),
+    );
+    const now = getCard(combat.cardIds?.[bot])?.value ?? 1;
+    if (reach(best) > guard && reach(best) > now) return best;
+    return hand.find((card) => card.key === "for-my-next-trick") || null;
+  };
+  const houdiniPrep = (bot, ids) => {
+    const cards = ids.map(getCard).filter(Boolean);
+    const byKey = (key) => cards.find((card) => card.key === key);
+    const foeHand = game.players[other(bot)]?.hand?.length || 0;
+    return (
+      (foeHand > 0 && byKey("set-the-stage")) ||
+      byKey("and-the-beautiful-bess") ||
+      null
+    );
   };
   const fitAttack = (card) => isAttackCard(card) && usesAllowed(card, "attack");
   const fitDefense = (card) =>
@@ -296,11 +486,26 @@ export function useBot(options = {}) {
 
   const fatigueEdge = (bot) => reserve(bot) - reserve(other(bot));
 
-  const weightsOf = (seat) => ({
-    ...DEFAULT_WEIGHTS,
-    ...(LEVEL_WEIGHTS[game.botLevel] || {}),
-    ...(game.weights?.[seat] || game.weights?.all || {}),
-  });
+  const weightCache = new Map();
+  const fresh =
+    (run) =>
+    (...input) => {
+      weightCache.clear();
+      return run(...input);
+    };
+  const weightsOf = (seat) => {
+    const hit = weightCache.get(seat);
+    if (hit) return hit;
+    const raw = toRaw(game);
+    const own = toRaw(raw.weights)?.[seat] || toRaw(raw.weights)?.all || {};
+    const value = {
+      ...DEFAULT_WEIGHTS,
+      ...(LEVEL_WEIGHTS[raw.botLevel] || {}),
+      ...own,
+    };
+    weightCache.set(seat, value);
+    return value;
+  };
   const honest = (bot) => weightsOf(bot).honest === true;
   const archetype = (bot) => {
     const use = weightsOf(bot).archetypes;
@@ -387,7 +592,18 @@ export function useBot(options = {}) {
     const state = toRaw(game).players[other(bot)];
     if (!state) return peek(bot);
     const size = (state.hand || []).length;
-    const ids = [...(state.hand || []), ...(state.deck || [])];
+    const combat = toRaw(game).combat;
+    const down = combat?.cardIds?.[other(bot)];
+    const covered =
+      down &&
+      !combat.shown?.[other(bot)] &&
+      !combat.revealed?.[other(bot)] &&
+      game.players[bot].heroId !== "spider-man";
+    const ids = [
+      ...(state.hand || []),
+      ...(state.deck || []),
+      ...(covered ? [down] : []),
+    ];
     const key = `${size}|${ids.slice().sort().join(",")}`;
     if (beliefCache.has(key)) return beliefCache.get(key);
     const pool = ids.map(getCard).filter(Boolean);
@@ -421,6 +637,7 @@ export function useBot(options = {}) {
   let boostedAt = -1;
   let passedAt = -1;
   let turnManeuvers = 0;
+  let sleightPick = null;
   let turnStart = { turn: null, space: null };
   let chain = { turn: null, attacks: 0 };
   const jeetsOf = (bot) =>
@@ -544,7 +761,8 @@ export function useBot(options = {}) {
       const id = queue.shift();
       if (seen.get(id) >= steps) continue;
       const node = spaceOf(id);
-      for (const next of [...(node?.moves || []), ...(node?.secret || [])]) {
+      const passages = large ? [] : node?.secret || [];
+      for (const next of [...(node?.moves || []), ...passages]) {
         if (
           large &&
           seen.get(id) + 1 >= steps &&
@@ -657,15 +875,14 @@ export function useBot(options = {}) {
     }
     for (const kid of state.sidekicks || []) {
       if (!kid.down && kid.space) {
+        const info = kidInfo(state.heroId, store);
         list.push({
           id: kid.id,
           seat,
           isHero: false,
-          core:
-            KID_HEROES.includes(state.heroId) ||
-            kidInfo(state.heroId, store).importance >= 8,
-          importance: kidInfo(state.heroId, store).importance,
-          block: kidInfo(state.heroId, store).block,
+          core: KID_HEROES.includes(state.heroId) || info.importance >= 8,
+          importance: info.importance,
+          block: info.block,
           space: kid.space,
           hp: kid.hp,
           max: kid.maxHp || kid.hp,
@@ -700,8 +917,39 @@ export function useBot(options = {}) {
       ? sharesZone(from, targetSpace)
       : linked(from, targetSpace));
 
-  const handOf = (seat) => (toRaw(game).players[seat]?.hand || []).map(getCard);
-  const deckOf = (seat) => (toRaw(game).players[seat]?.deck || []).map(getCard);
+  let simRoot = null;
+  let mask = null;
+  const masked = (seat) => {
+    if (!inSim || !simRoot || seat !== simRoot) return null;
+    const raw = toRaw(game);
+    if (raw.bot === simRoot) return null;
+    if (weightsOf(simRoot).foeBlind === false) return null;
+    const state = raw.players[seat];
+    if (!state) return null;
+    const hand = state.hand || [];
+    const deck = state.deck || [];
+    const key = `${hand.length}|${deck.length}|${hand.join()}`;
+    if (mask?.key !== key) {
+      const pool = [...hand, ...deck].sort();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      mask = {
+        key,
+        hand: pool.slice(0, hand.length),
+        deck: pool.slice(hand.length),
+      };
+    }
+    return mask;
+  };
+  const handOf = (seat) =>
+    (masked(seat)?.hand || toRaw(game).players[seat]?.hand || []).map(getCard);
+  const deckOf = (seat) =>
+    (masked(seat)?.deck || toRaw(game).players[seat]?.deck || []).map(getCard);
+
+  const unseenOf = (bot) =>
+    [...handOf(other(bot)), ...deckOf(other(bot))].filter(Boolean);
 
   const digFor = (bot) => {
     const foeHero = fightersOf(other(bot)).find((item) => item.isHero);
@@ -890,6 +1138,23 @@ export function useBot(options = {}) {
     basePosition(fighter, space, bot, turtle) +
     runnerScore(fighter, space, bot);
 
+  const centreLoss = (fighter, space) => {
+    const centre = centreOf(byId(), mapIdNow(), fighter.attack === "range");
+    return (
+      (centre.need.get(space) ?? centre.moves + 4) -
+      centre.moves +
+      0.25 * Math.min(centre.away.get(space) ?? 8, 8)
+    );
+  };
+
+  const centreWeight = (fighter, bot) => {
+    if (!fighter.isHero) return 0;
+    const knobs = weightsOf(bot);
+    return fighter.attack === "range"
+      ? (knobs.centreRange ?? 0.3)
+      : (knobs.centreMelee ?? 0.1);
+  };
+
   const basePosition = (fighter, space, bot, turtle = false) => {
     const foes = fightersOf(other(bot));
     if (!foes.length) return 0;
@@ -952,10 +1217,15 @@ export function useBot(options = {}) {
     }
     const dist = nearestFoe(space, bot);
     const lead = foes.find((foe) => foe.isHero);
+    const centreStep = centreWeight(fighter, bot);
     if (!turtle && game.turnNo === 1 && fighter.isHero && lead) {
       const shy = styleOf() === BOT_STYLES.PASS || profile.approach < 0;
       const pull = shy ? 0.01 : (weightsOf(bot).openPull ?? 0.4);
-      return 4 * coverage(fighter, space, lead) - pull * dist;
+      return (
+        4 * coverage(fighter, space, lead) -
+        pull * dist -
+        (centreStep ? centreStep * centreLoss(fighter, space) : 0)
+      );
     }
     if (turtle)
       return -fear(fighter, true) * exposure + 0.2 * Math.min(dist, 8);
@@ -1033,7 +1303,10 @@ export function useBot(options = {}) {
     return (
       escort +
       approach -
-      crowd * dist +
+      crowd * dist -
+      (centreStep && !careful
+        ? centreStep * (strike ? 0.3 : 1) * centreLoss(fighter, space)
+        : 0) +
       (hugging ? -1.5 : 0) +
       (blocked * (fighter.block || 0) * 1.5 * (1 + slow)) / 10 +
       (rush && lead ? rush * trapScore(fighter, space, lead, bot) : 0) +
@@ -1140,8 +1413,8 @@ export function useBot(options = {}) {
     if (!honest(bot)) return getCard(combat.cardIds?.[seat]);
     const seen = combat.shown?.[seat] || combat.revealed?.[seat];
     if (seen) return getCard(seen);
-    if (combat.announcedValue != null && combat.attacker === seat) {
-      return { value: combat.announcedValue };
+    if (combat.attacker === seat && game.players[bot].heroId === "spider-man") {
+      return { value: getCard(combat.cardIds?.[seat])?.value ?? 0 };
     }
     return null;
   };
@@ -1412,17 +1685,48 @@ export function useBot(options = {}) {
     );
   };
 
-  const chooseMulligan = (bot) => {
+  const mulliganPlan = (bot) => {
     const hand = handOf(bot);
-    if (hand.some((card) => (profile.keepInHand || []).includes(card.key))) {
-      return engine.chooseMulligan(false, bot);
-    }
+    const kept = hand.find((card) =>
+      (profile.keepInHand || []).includes(card.key),
+    );
+    if (kept) return { redraw: false, reason: "keepCard", card: kept.id };
     const good = hand.filter(fitAttack).length;
     const power = hand.reduce((sum, card) => sum + cardPower(card), 0);
-    engine.chooseMulligan(
-      good < 2 || power / Math.max(hand.length, 1) < 2.2,
-      bot,
-    );
+    const average = power / Math.max(hand.length, 1);
+    if (good < 2) return { redraw: true, reason: "fewAttacks", good };
+    if (average < 2.2) return { redraw: true, reason: "weakHand" };
+    return { redraw: false, reason: "fineHand", good };
+  };
+
+  const chooseMulligan = (bot) => {
+    const plan = mulliganPlan(bot);
+    const key = `mulligan:${bot}:${game.players[bot].hand.join(",")}`;
+    if (botCoach.on && !dry && !inSim) {
+      if (botCoach.reply?.key === key) {
+        const { value } = botCoach.reply;
+        botCoach.reply = null;
+        return engine.chooseMulligan(Boolean(value), bot);
+      }
+      if (botCoach.ask) return;
+      botCoach.ask = {
+        key,
+        kind: "mulligan",
+        title: "promptMulligan",
+        options: [false, true],
+        labels: {},
+        bot: plan.redraw,
+        reason: plan.reason,
+        reasonCard: plan.card || null,
+        seat: bot,
+        hand: [...game.players[bot].hand],
+        turn: 0,
+        actions: 0,
+        snapshot: engine.stateView?.() || null,
+      };
+      return;
+    }
+    engine.chooseMulligan(plan.redraw, bot);
   };
 
   const startScore = (id, bot) => {
@@ -1551,7 +1855,8 @@ export function useBot(options = {}) {
 
   const threatAt = (me, spot, bot) => {
     const taken = occupiedBut(me, bot);
-    return fightersOf(other(bot)).filter((foe) =>
+    const foes = fightersOf(other(bot));
+    const count = foes.filter((foe) =>
       [...reachSet(foe.space, foe.move)].some(
         (from) =>
           from !== spot &&
@@ -1559,6 +1864,14 @@ export function useBot(options = {}) {
           canHit(foe, from, spot),
       ),
     ).length;
+    const still =
+      weightsOf(bot).batFear !== false &&
+      game.players[other(bot)]?.heroId === "golden-bat" &&
+      foes.some(
+        (foe) =>
+          foe.isHero && foe.space !== spot && canHit(foe, foe.space, spot),
+      );
+    return count + (still ? 1 : 0);
   };
 
   const underFire = (bot) =>
@@ -1722,6 +2035,14 @@ export function useBot(options = {}) {
           (prompt.burn[id] || 0) * 100 +
           positionScore(stand, id, bot, state.turtle),
       );
+    }
+    if (
+      title === "promptEscapeArtist" &&
+      houdiniOn(bot) &&
+      weightsOf(bot).houdiniRetreat !== false &&
+      houdiniBehind(bot)
+    ) {
+      return bestBy(options, (id) => nearestFoe(id, bot));
     }
     if (title === "promptEscapeArtist" && weightsOf(bot).fly !== false) {
       const me = fightersOf(bot).find((item) => item.id === prompt.fighter);
@@ -1948,6 +2269,15 @@ export function useBot(options = {}) {
     }
     if (
       prompt.boostOptions?.length &&
+      houdiniOn(bot) &&
+      game.turn === bot &&
+      /^promptMove(With|Space|Sidekick)$|^promptManeuverDone$/.test(title)
+    ) {
+      const prep = houdiniPrep(bot, prompt.boostOptions);
+      if (prep) return { boost: prep.id };
+    }
+    if (
+      prompt.boostOptions?.length &&
       /^promptMove(With|Space|Sidekick)$/.test(title)
     ) {
       const boost = boostToReach(prompt, bot);
@@ -2059,9 +2389,17 @@ export function useBot(options = {}) {
         ? (profile.safeMove ?? weightsOf(bot).safeMove ?? 0.3) *
           (1 + 6 / Math.max(me.hp, 1))
         : 0;
-      const spotScore = (spot) =>
-        positionScore(me, spot, bot, state.turtle) -
-        (safeWeight ? safeWeight * danger(spot) : 0);
+      const scored = new Map();
+      const spotScore = (spot) => {
+        if (!scored.has(spot)) {
+          scored.set(
+            spot,
+            positionScore(me, spot, bot, state.turtle) -
+              (safeWeight ? safeWeight * danger(spot) : 0),
+          );
+        }
+        return scored.get(spot);
+      };
       const ahead = (id) => {
         let best = spotScore(id);
         for (const spot of reachSet(id, Math.max(left - 1, 1))) {
@@ -2332,6 +2670,43 @@ export function useBot(options = {}) {
   const answerCards = (prompt, bot) => {
     let options = prompt.options.map(getCard).filter(Boolean);
     const title = prompt.title;
+    if (sleightPick && title === "promptAttackCard") {
+      const pick = options.find((card) => card.id === sleightPick);
+      sleightPick = null;
+      if (pick) return [pick.id];
+    }
+    if (houdiniOn(bot) && options.length) {
+      const combat = game.combat;
+      const played = combat?.cardIds?.[bot] && getCard(combat.cardIds[bot]);
+      if (
+        title === "promptBoost" &&
+        combat?.attacker === bot &&
+        played?.key === "the-big-reveal"
+      ) {
+        const pick = revealBoost(options, bot);
+        return pick ? [pick.id] : [];
+      }
+      if (
+        title === "promptBoost" &&
+        combat?.attacker === bot &&
+        played &&
+        weightsOf(bot).houdiniBoost !== false
+      ) {
+        const strong = options
+          .filter(
+            (card) =>
+              (card.boost ?? 0) >= 3 && usesAllowed(card, "boostAttack"),
+          )
+          .sort((x, y) => (y.boost ?? 0) - (x.boost ?? 0))[0];
+        if (strong) return [strong.id];
+      }
+      if (title === "promptReturnBoosted") {
+        const back =
+          options.find((card) => card.key === "misdirection") ||
+          options.sort((x, y) => (y.boost ?? 0) - (x.boost ?? 0))[0];
+        return [back.id];
+      }
+    }
     const context = promptContext(prompt, bot);
     if (context) {
       const allowed = options.filter((card) => usesAllowed(card, context));
@@ -2793,9 +3168,9 @@ export function useBot(options = {}) {
         .map((card) => card.id);
     }
     if (title === "promptHolyMackerel") {
-      const held = handOf(other(bot)).map((card) => card.key);
-      const hit = options.find((card) => held.includes(card.key));
-      return [(hit || options[0]).id];
+      const hidden = unseenOf(bot).map((card) => card.key);
+      const odds = (card) => hidden.filter((key) => key === card.key).length;
+      return [[...options].sort((a, b) => odds(b) - odds(a))[0].id];
     }
     if (title === "promptDirectorScheme") {
       return options.slice(0, 1).map((card) => card.id);
@@ -2868,8 +3243,14 @@ export function useBot(options = {}) {
         .map((card) => card.id);
     }
     if (title === "promptSindri") {
+      const cost = penaltyCost(bot, 3);
+      if (cost.damage <= 0) return [];
       const weak = options.filter((card) => cardPower(card) <= 3);
-      return weak.length ? [weak[0].id] : [];
+      if (weak.length) return [weak[0].id];
+      if (!cost.lethal) return [];
+      return [
+        options.reduce((a, b) => (cardPower(b) < cardPower(a) ? b : a)).id,
+      ];
     }
     if (title === "promptLookingTrouble" || title === "promptLokiPileTop") {
       return [
@@ -2917,6 +3298,35 @@ export function useBot(options = {}) {
   const myHp = (bot) => game.players[bot].hp;
   const foeLead = (bot) =>
     fightersOf(other(bot)).find((fighter) => fighter.isHero);
+
+  const penaltyCost = (bot, penalty) => {
+    const combat = game.combat;
+    const seat = other(bot);
+    const mineId = combat?.cardIds?.[bot];
+    const theirId = combat?.cardIds?.[seat];
+    if (!mineId || !theirId) return { damage: 1, lethal: false };
+    const valueOf = (who, id) =>
+      engine.liveValue?.(who, id) ??
+      (getCard(id)?.value ?? 0) + (combat.boostTotal?.[who] ?? 0);
+    const mine = valueOf(bot, mineId);
+    const theirs = valueOf(seat, theirId);
+    const boost = combat.boostTotal?.[bot] ?? 0;
+    const lowered = Math.max(0, mine - boost - penalty) + boost;
+    const attacking = combat.attacker === bot;
+    const result = (value) =>
+      attacking ? Math.max(0, value - theirs) : Math.max(0, theirs - value);
+    const damage = attacking
+      ? result(mine) - result(lowered)
+      : result(lowered) - result(mine);
+    const target = attacking
+      ? combatFoe(bot)
+      : fightersOf(bot).find((item) => item.id === combat.fighters?.[bot]);
+    const hp = target?.hp ?? (attacking ? 99 : myHp(bot));
+    const lethal = attacking
+      ? result(mine) >= hp && result(lowered) < hp
+      : result(lowered) >= hp && result(mine) < hp;
+    return { damage, lethal };
+  };
 
   const defenseBoostPointless = (bot) => {
     const combat = game.combat;
@@ -3021,9 +3431,24 @@ export function useBot(options = {}) {
       case "promptHunger":
         return hand < 6 && (game.players[bot].deck || []).length > 1;
       case "promptSwap":
-      case "promptSmokeSwap":
-      case "promptSleightReturn":
-        return false;
+      case "promptSmokeSwap": {
+        const combat = game.combat;
+        if (!combat || combat.attacker === bot) return false;
+        if (combat.fighters?.[bot] !== "hero") return false;
+        const value = (seat) => {
+          const id = combat.cardIds?.[seat];
+          return id
+            ? (engine.liveValue(seat, id) ?? getCard(id)?.value ?? 0)
+            : 0;
+        };
+        return value(other(bot)) - value(bot) > 0;
+      }
+      case "promptSleightReturn": {
+        if (!houdiniOn(bot)) return false;
+        const pick = sleightChoice(bot);
+        sleightPick = pick?.id ?? null;
+        return Boolean(pick);
+      }
       case "promptScareTactics":
         return myHp(bot) > 5 && handOf(other(bot)).length > 0;
       case "promptSavage":
@@ -3291,14 +3716,11 @@ export function useBot(options = {}) {
       case "promptNinjutsuDeck":
         return has(other(bot)) ? other(bot) : values[0];
       case "promptPerfectShot": {
-        const shown = (game.players[other(bot)]?.hand || [])
-          .map(getCard)
-          .filter(
-            (card) => card && card.type !== "scheme" && card.type !== "attack",
-          )
-          .map((card) => card.value);
-        const guess = shown.includes(3) ? "3" : shown.includes(4) ? "4" : "2";
-        return has(guess) ? guess : values[0];
+        const guards = unseenOf(bot)
+          .filter((card) => card.type !== "scheme" && card.type !== "attack")
+          .map((card) => String(card.value));
+        const odds = (value) => guards.filter((item) => item === value).length;
+        return [...values].sort((a, b) => odds(b) - odds(a))[0];
       }
       case "promptBrokenGlass": {
         const cards = game.combat?.cardIds || {};
@@ -3999,7 +4421,8 @@ export function useBot(options = {}) {
 
   const act = (bot) => {
     if (!inSim) planned = null;
-    const available = { ...engine.availableActions(true) };
+    const base = engine.availableActions(true);
+    const available = { ...base };
     heroGate(bot, available);
     lastGuard(bot, available);
     if (
@@ -4034,16 +4457,6 @@ export function useBot(options = {}) {
     }
     if (
       !inSim &&
-      weightsOf(bot).hydeRule !== false &&
-      game.players[bot].heroId === "jekyll-hyde" &&
-      game.players[bot].lead === "Mr. Hyde" &&
-      available.maneuver &&
-      (available.attack || available.scheme)
-    ) {
-      available.maneuver = false;
-    }
-    if (
-      !inSim &&
       weightsOf(bot).pizzaRule !== false &&
       game.players[bot].heroId === "michelangelo" &&
       handOf(bot).length >= (weightsOf(bot).pizzaHand ?? 2) &&
@@ -4070,6 +4483,49 @@ export function useBot(options = {}) {
     }
     const hand = handOf(bot);
     if (!hand.some(fitAttack)) available.attack = false;
+    if (
+      !inSim &&
+      weightsOf(bot).hydeRule !== false &&
+      game.players[bot].heroId === "jekyll-hyde" &&
+      game.players[bot].lead === "Mr. Hyde" &&
+      available.maneuver &&
+      (available.attack ||
+        (available.scheme &&
+          hand.some((card) => card.type === "scheme" && schemeOk(card, bot))))
+    ) {
+      available.maneuver = false;
+    }
+    if (houdiniOn(bot) && !inSim) {
+      const strikers = hand.filter(fitAttack);
+      const prep = houdiniPrep(
+        bot,
+        hand.map((card) => card.id),
+      );
+      if (
+        game.actions >= 2 &&
+        available.maneuver &&
+        prep &&
+        strikers.some((card) => card.id !== prep.id)
+      ) {
+        available.attack = false;
+        available.scheme = false;
+      } else if (
+        available.attack &&
+        turnManeuvers > 0 &&
+        !(weightsOf(bot).houdiniRetreat !== false && houdiniBehind(bot))
+      ) {
+        available.maneuver = false;
+      }
+    }
+    if (
+      !available.attack &&
+      !available.scheme &&
+      !available.maneuver &&
+      base.maneuver &&
+      (tries.count?.maneuver || 0) < 2
+    ) {
+      available.maneuver = true;
+    }
     const committed = available.attack && (approached(bot) || engaged(bot));
     if (committed) available.maneuver = false;
     const me = heroOf(bot);
@@ -4139,7 +4595,9 @@ export function useBot(options = {}) {
       !committed &&
       !desperate &&
       !firstHero &&
-      weightsOf(bot).guardReserve !== false
+      weightsOf(bot).guardReserve !== false &&
+      (!houdiniOn(bot) ||
+        (weightsOf(bot).houdiniRetreat !== false && houdiniBehind(bot)))
     ) {
       const attackers = hand.filter(fitAttack);
       const spare = attackers.some((card) => !fitDefense(card));
@@ -4341,6 +4799,8 @@ export function useBot(options = {}) {
       const gain = bestMoveGain(bot) * (available.attack ? 0.4 : 1);
       options.push(["maneuver", draw + styleDraw + need + repeat + gain]);
     }
+    if (!options.length && base.maneuver) options.push(["maneuver", 0]);
+    if (!options.length && scheme?.card) options.push(["scheme", 0]);
     if (!options.length) {
       if (!inSim && !dry) engine.forceEndTurn();
       return;
@@ -4382,6 +4842,7 @@ export function useBot(options = {}) {
       const key = `${game.turnNo}:${game.actions}`;
       const reuse = pending && pending.key === key && pending.seat === bot;
       if (!reuse && !dry && !manual && !instant && !botCoach.on) {
+        if (offload(bot, available, prior, key)) return;
         const job = search.begin(bot, available, prior);
         if (job) {
           muse(job, { seat: bot, key, prior });
@@ -4468,7 +4929,11 @@ export function useBot(options = {}) {
         act(seat);
       }),
     startSim: (action) => {
-      if (!inSim) saveSim = { turnManeuvers, lastTarget };
+      if (!inSim) {
+        saveSim = { turnManeuvers, lastTarget };
+        simRoot = toRaw(game).bot;
+      }
+      mask = null;
       turnManeuvers = saveSim.turnManeuvers;
       inSim = true;
       simTurn = game.turnNo;
@@ -4516,6 +4981,83 @@ export function useBot(options = {}) {
     run();
   };
 
+  const offload = (bot, available, prior, key) => {
+    const worker = remoteBrain();
+    if (!worker) return false;
+    const saved = engine.snapshot();
+    if (!saved) return false;
+    const id = ++brain.asked;
+    drop();
+    const finish = (found) => {
+      if (thinking?.id !== id) return;
+      if (found === undefined) {
+        brain.broken = true;
+        drop();
+        step();
+        return;
+      }
+      const resume = () => {
+        if (thinking?.id !== id) return;
+        if (botPace.hold || botPace.die) {
+          thinking.timer = setTimeout(resume, REST * 5);
+          return;
+        }
+        drop();
+        if (game.bot !== bot || engine.snapshot() !== saved) return step();
+        pending = {
+          seat: bot,
+          key,
+          prior,
+          found: found && {
+            ...found,
+            overrides: new Map(found.overrides || []),
+          },
+        };
+        step();
+      };
+      resume();
+    };
+    thinking = {
+      id,
+      timer: setTimeout(() => finish(undefined), 20000),
+    };
+    brain.waiting.set(id, finish);
+    worker.postMessage({
+      id,
+      snapshot: saved,
+      seat: bot,
+      available: { ...available },
+      prior: { ...prior },
+      weights: plain(toRaw(game.weights)),
+      noSearch: plain(toRaw(game.noSearch)),
+      botLevel: game.botLevel,
+      keep: plain({ turnManeuvers, lastTarget, chain, turnStart }),
+      storage: {
+        "unmatched-bot-data": storedCopy("unmatched-bot-data"),
+        botTrainer_v1: storedCopy("botTrainer_v1"),
+      },
+    });
+    return true;
+  };
+
+  const think = ({ seat, available, prior, keep }) => {
+    turnManeuvers = keep?.turnManeuvers ?? 0;
+    lastTarget = keep?.lastTarget ?? null;
+    if (keep?.chain) chain = keep.chain;
+    if (keep?.turnStart) turnStart = keep.turnStart;
+    weightCache.clear();
+    store = loadBotData({ taught: weightsOf(seat).taught !== false });
+    currentStore = store;
+    profile = profileOf(seat);
+    const found = search.choose(seat, available, prior);
+    if (!found) return null;
+    return {
+      action: found.action,
+      overrides: [...(found.overrides || [])],
+      scores: found.scores,
+    };
+  };
+
   const stepNow = () => {
     drop();
     instant = true;
@@ -4529,6 +5071,7 @@ export function useBot(options = {}) {
   const step = () => {
     if (thinking) return;
     graphNow = null;
+    weightCache.clear();
     const bot = game.bot;
     if (!bot) return;
     store = loadBotData({ taught: weightsOf(bot).taught !== false });
@@ -4652,6 +5195,7 @@ export function useBot(options = {}) {
             ? forced.value
             : answer(prompt, bot);
       }
+      if (repeats < 2) reply = houdiniFix(prompt, reply, bot);
       if (coaching && COACH_KEEP.includes(prompt.title)) {
         const empty =
           reply === null ||
@@ -4972,12 +5516,14 @@ export function useBot(options = {}) {
   return {
     step,
     stepNow,
-    propose,
-    choose,
-    preview,
+    propose: fresh(propose),
+    think,
+    redeal: fresh((seat) => search.redeal(seat)),
+    choose: fresh(choose),
+    preview: fresh(preview),
     forget,
-    unstick,
-    features,
-    evaluate,
+    unstick: fresh(unstick),
+    features: fresh(features),
+    evaluate: fresh(evaluate),
   };
 }

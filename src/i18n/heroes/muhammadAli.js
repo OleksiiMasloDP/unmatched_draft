@@ -19,7 +19,7 @@ export const muhammadAliText = {
     logStanceFloat: "{player} змінює стійку: Літай як метелик",
     logStanceSting: "{player} змінює стійку: Жаль як бджола",
     promptClinchPlace: "Поставте свого бійця поруч із бійцем суперника",
-    promptAliShuffle: "Оберіть не-схему, щоб замішати її в колоду",
+    promptAliShuffle: "Оберіть не-виверт, щоб замішати його в колоду",
     promptStrongerShuffle:
       "Оберіть карту з руки суперника, щоб замішати її в його колоду",
   },

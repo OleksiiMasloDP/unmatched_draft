@@ -32,7 +32,7 @@ export const donatelloText = {
     gameInventions: "Винаходи",
     gameInventionAttack: "+1 до ваших атак",
     gameInventionDefense: "+1 до ваших захистів",
-    gameInventionScheme: "+1 дія за схему",
+    gameInventionScheme: "+1 дія за виверт",
     logInvention: "{player}: {card} підкладено під картку, бонус винаходу діє",
     logRemoveGame: "{player} прибирає з гри {n} карт",
     logToDeckBottom: "{player} кладе карту під низ колоди",
@@ -45,14 +45,14 @@ export const donatelloText = {
       "Приберіть до 4 карт атаки чи універсальних: +1 за кожну",
     promptGridRemove:
       "Приберіть до 4 карт захисту чи універсальних: +1 здоров'я за кожну",
-    promptSmokeRemove: "Приберіть до 4 схем: +1 дія за кожну",
+    promptSmokeRemove: "Приберіть до 4 вивертів: +1 дія за кожну",
     promptShiftFocus:
       "Оберіть іншого бійця у вашій зоні, щоб перемістити на до 3",
     promptMachinesReturn:
       "Можете повернути в руку карту атаки, універсальну чи захисту",
     promptNinjutsuDeck: "Чию колоду переглянути?",
     gameNinjutsuMine: "Мою колоду",
-    gameNinjutsuFoe: "Колоду супротивника",
+    gameNinjutsuFoe: "Колоду суперника",
     promptNinjutsuBottom:
       "Виберіть карту, щоб покласти її під низ, або залиште зверху",
     gameNinjutsuKeep: "Залишити зверху",

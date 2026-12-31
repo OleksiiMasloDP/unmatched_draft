@@ -61,7 +61,7 @@ const TACTICS = [
     ua: "Перший хід, ворог далеко. Найкращий старт?",
     options: [
       opt("close", "Close in fast", "Швидко зближуюсь", "hot"),
-      opt("scheme", "Useful scheme first", "Спершу корисна схема", "mid"),
+      opt("scheme", "Useful scheme first", "Спершу корисний виверт", "mid"),
       opt(
         "draw",
         "Two maneuvers, collect cards",
@@ -106,7 +106,7 @@ const TACTICS = [
         "Атакую, щоб витратити карти",
         "hot",
       ),
-      opt("scheme", "Play a scheme", "Граю схему", "mid"),
+      opt("scheme", "Play a scheme", "Граю виверт", "mid"),
       opt(
         "move",
         "Maneuver anyway and discard",
@@ -130,7 +130,7 @@ const TACTICS = [
       opt(
         "wait",
         "Wait for a boost or a bigger card",
-        "Чекаю на буст чи сильнішу карту",
+        "Чекаю на поліпшення чи сильнішу карту",
         "cold",
       ),
     ],
@@ -153,7 +153,7 @@ const TACTICS = [
   {
     id: "boostUse",
     en: "When do you boost an attack?",
-    ua: "Коли ви бустите атаку?",
+    ua: "Коли ви поліпшуєте атаку?",
     options: [
       opt("often", "Whenever I can", "Щоразу, коли можу", "hot"),
       opt(
@@ -242,7 +242,7 @@ const CARD_QUESTIONS = [
         "Берегти",
         "hot",
         "Never a boost or a throwaway attack, play it when it matters",
-        "Не скидати в буст і не віддавати в атаку навмання, грати у вирішальний момент",
+        "Не скидати в поліпшення і не віддавати в атаку навмання, грати у вирішальний момент",
       ),
       opt(
         5,
@@ -258,7 +258,7 @@ const CARD_QUESTIONS = [
         "Не шкода",
         "cold",
         "First to go as a boost, a discard or a throwaway attack",
-        "Першою йде в буст, у скид чи в атаку навмання",
+        "Першою йде в поліпшення, у скид чи в атаку навмання",
       ),
     ],
   },
@@ -267,7 +267,7 @@ const CARD_QUESTIONS = [
     field: "boostWill",
     when: (card) => (card.boost ?? 0) > 0,
     en: "Discard this card as a boost?",
-    ua: "Скидати цю карту як буст?",
+    ua: "Скидати цю карту як поліпшення?",
     options: [
       opt(
         9,
@@ -275,7 +275,7 @@ const CARD_QUESTIONS = [
         "Охоче",
         "hot",
         "A good boost, the bot discards it first",
-        "Добрий буст, бот скидатиме її першою",
+        "Добре поліпшення, бот скидатиме її першою",
       ),
       opt(
         5,
@@ -283,7 +283,7 @@ const CARD_QUESTIONS = [
         "Якщо треба",
         "mid",
         "Only when the boost decides the combat",
-        "Лише коли буст вирішує бій",
+        "Лише коли поліпшення вирішує бій",
       ),
       opt(
         1,
@@ -291,7 +291,7 @@ const CARD_QUESTIONS = [
         "Ніколи",
         "cold",
         "The bot never spends it as a boost",
-        "Бот ніколи не витрачатиме її на буст",
+        "Бот ніколи не витрачатиме її на поліпшення",
       ),
     ],
   },
@@ -333,7 +333,7 @@ const CARD_QUESTIONS = [
     field: "timing",
     when: (card) => card.type === "scheme",
     en: "When to play this scheme?",
-    ua: "Коли грати цю схему?",
+    ua: "Коли грати цей виверт?",
     options: [
       opt(
         8,
@@ -988,7 +988,7 @@ export const exportTrainer = () => ({
 const ACTION_TONE = { attack: "hot", scheme: "mid", maneuver: "cold" };
 const ACTION_TEXT = {
   attack: ["Attack", "Атака"],
-  scheme: ["Scheme", "Схема"],
+  scheme: ["Scheme", "Виверт"],
   maneuver: ["Maneuver", "Маневр"],
 };
 
@@ -1016,7 +1016,7 @@ export function positionQuestions(positions = []) {
           ? "The schemes in hand can't be played right now: they belong to another fighter (another form, or a defeated sidekick)."
           : "",
         noteUa: blocked
-          ? "Схеми в руці зараз не можна зіграти: їх грає інший боєць (інша форма героя або помічник, що вибув)."
+          ? "Виверти в руці зараз не можна зіграти: їх грає інший боєць (інша форма героя або помічник, що вибув)."
           : "",
         kind: "position",
         heroes: pos.heroes,
@@ -1077,7 +1077,7 @@ export function positionQuestions(positions = []) {
         pos,
         bot: pos.botScheme,
         en: `${hero?.name} plays a scheme. Which one?`,
-        ua: `${hero?.name} грає схему. Яку?`,
+        ua: `${hero?.name} грає виверт. Яку?`,
         options: schemes.map((card) =>
           opt(card.key, card.name, card.name, "mid"),
         ),

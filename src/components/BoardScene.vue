@@ -15,6 +15,9 @@ import { loadFonts } from "../scenes/comic.js";
 import { TOKENS } from "../gameTokens";
 import { sceneOf } from "../scenes/index.js";
 import { sceneWords } from "../i18n/scenes.js";
+import { textsFor } from "../cardsUa/texts.js";
+import { uaCardSrc } from "../cardsUa/browser.js";
+import { cardLang } from "../cardsUa/cardLang.js";
 
 const props = defineProps({
   map: { type: Object, required: true },
@@ -23,7 +26,7 @@ const props = defineProps({
   speed: { type: Number, default: 1 },
 });
 
-const { t } = useDraftState();
+const { t, lang } = useDraftState();
 const canvas = ref(null);
 const images = new Map();
 let frame = 0;
@@ -173,12 +176,44 @@ const build = (event) => {
     mode: event.mode,
     count: event.count,
     to: event.to ? spot(event.to) : null,
+    from: event.from ? spot(event.from) : null,
     target: hurt[0] || heroes.find((unit) => unit.owner === foe) || null,
     hurt,
     heroes,
     fighters,
     route: event.token === "map-token" ? routeOf(event.space) : null,
     zone: zoneOf(event.zone),
+    phrase: (event.phrase || [])
+      .map(({ id, n }) => {
+        const card = getCard(id);
+        if (!card) return null;
+        const ua =
+          (cardLang.value === "auto" ? lang.value : cardLang.value) === "ua";
+        const title = ua ? textsFor(card).texts.title : card.name;
+        return {
+          text: String(title || "").replace(/\s*\|\s*/g, " "),
+          n,
+          get image() {
+            return load(uaCardSrc(card, lang.value));
+          },
+        };
+      })
+      .filter(Boolean),
+    spell: event.spell,
+    title: event.spell ? t(`fxSpell_${event.spell}`) : "",
+    ingredients: (event.needs || []).map((key) => ({
+      key,
+      image: load(`images/tokens/ingredient_${key}.webp`),
+    })),
+    kinds: event.spell
+      ? ["snake", "bat", "claw"].map((key) => ({
+          key,
+          image: load(`images/tokens/ingredient_${key}.webp`),
+        }))
+      : [],
+    cauldron: event.cauldron || [],
+    book: event.spell ? load("images/tokens/spellbook.webp") : null,
+    effect: event.spell ? t(`gameSpell_${event.spell}`) : "",
     words: Object.fromEntries(
       sceneWords.map((key) => [
         key,
@@ -243,6 +278,12 @@ const start = async (event) => {
     return;
   const mine = build(event);
   if (!mine) return;
+  (mine.phrase || []).forEach((part) => part.image);
+  if (event.phrase || event.spell)
+    await Promise.race([
+      loadFonts(),
+      new Promise((done) => setTimeout(done, PREP_MS)),
+    ]);
   scene = mine;
   last = performance.now();
   const used = Object.values(mine.arts);

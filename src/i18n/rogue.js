@@ -433,7 +433,7 @@ export const rogueText = {
     rogueRestText: "Зігрійтеся й оберіть одне.",
     rogueRestUpgrade: "Покращити карту",
     rogueRestPickUpgrade:
-      "Оберіть карту для покращення (+1 до значення, +1 до бусту)",
+      "Оберіть карту для покращення (+1 до значення, +1 до поліпшення)",
     rogueDeckTooSmall: "Колода вже мінімального розміру",
     rogueShopTitle: "Магазин",
     rogueShopBuy: "Купити",

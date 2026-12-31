@@ -567,7 +567,10 @@ export class Lobby {
       let banned = null;
       let trusted = !checking(this.env);
       const token = text(data.token, 4096);
-      if (!token && this.env.STRICT_AUTH !== "1") trusted = true;
+      if (!token) {
+        trusted = this.env.STRICT_AUTH !== "1" || !id.startsWith("u-");
+        if (this.env.STRICT_AUTH === "1") account = false;
+      }
       if (checking(this.env) && token) {
         const who = await whoIs(this.env, token);
         if (who && who.uid) {

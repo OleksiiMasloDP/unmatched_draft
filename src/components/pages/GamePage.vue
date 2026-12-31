@@ -1051,7 +1051,7 @@
               <img
                 v-for="id in lokiTricks(player)"
                 :key="id"
-                :src="getCard(id)?.image"
+                :src="uaCardSrc(getCard(id), lang)"
                 :alt="getCard(id)?.name"
                 :title="getCard(id)?.name"
                 class="line-mini"
@@ -1117,7 +1117,7 @@
             </span>
             <img
               v-if="game.players[player].glamour"
-              :src="getCard(game.players[player].glamour)?.image"
+              :src="uaCardSrc(getCard(game.players[player].glamour), lang)"
               :alt="getCard(game.players[player].glamour)?.name"
               class="glamour-face"
               @click="
@@ -1142,7 +1142,7 @@
               <img
                 v-for="id in game.players[player].line"
                 :key="id"
-                :src="getCard(id)?.image"
+                :src="uaCardSrc(getCard(id), lang)"
                 :alt="getCard(id)?.name"
                 :title="getCard(id)?.name"
                 class="line-mini"
@@ -1782,6 +1782,8 @@
         :right="versus.right"
         :left-hero="versus.leftHero"
         :right-hero="versus.rightHero"
+        :left-id="versus.leftId"
+        :right-id="versus.rightId"
         :match="versus.match"
         :skip="profileL.skip"
         @close="versus = null"
@@ -2337,7 +2339,7 @@
               <img
                 v-if="item.card?.image"
                 class="vs-step-thumb"
-                :src="item.card.image"
+                :src="uaCardSrc(item.card, lang)"
                 :alt="item.card.name"
                 @click="logCardView = item.card"
               />
@@ -2352,7 +2354,7 @@
                   <img
                     v-if="line.card?.image"
                     class="vs-line-thumb"
-                    :src="line.card.image"
+                    :src="uaCardSrc(line.card, lang)"
                     :alt="line.card.name"
                     @click="logCardView = line.card"
                   />
@@ -2369,7 +2371,10 @@
                   :class="'is-' + item.player"
                   @click="logCardView = item.card"
                 >
-                  <img :src="item.card.image" :alt="item.card.name" />
+                  <img
+                    :src="uaCardSrc(item.card, lang)"
+                    :alt="item.card.name"
+                  />
                   <span>{{ item.text }}</span>
                 </div>
               </div>
@@ -2411,7 +2416,7 @@
                   <img
                     v-if="item.card?.image"
                     class="vs-step-thumb"
-                    :src="item.card.image"
+                    :src="uaCardSrc(item.card, lang)"
                     :alt="item.card.name"
                     @click="logCardView = item.card"
                   />
@@ -2426,7 +2431,7 @@
                       <img
                         v-if="line.card?.image"
                         class="vs-line-thumb"
-                        :src="line.card.image"
+                        :src="uaCardSrc(line.card, lang)"
                         :alt="line.card.name"
                         @click="logCardView = line.card"
                       />
@@ -2445,7 +2450,10 @@
                     :class="'is-' + item.player"
                     @click="logCardView = item.card"
                   >
-                    <img :src="item.card.image" :alt="item.card.name" />
+                    <img
+                      :src="uaCardSrc(item.card, lang)"
+                      :alt="item.card.name"
+                    />
                     <span>{{ item.text }}</span>
                   </div>
                 </div>
@@ -2502,7 +2510,7 @@
                 <img
                   v-for="card in glamourInfo.deck"
                   :key="card.id"
-                  :src="card.image"
+                  :src="uaCardSrc(card, lang)"
                   :alt="card.name"
                   :title="card.name"
                   class="glamour-view-thumb"
@@ -2522,7 +2530,7 @@
                 <img
                   v-for="card in glamourInfo.discard"
                   :key="card.id"
-                  :src="card.image"
+                  :src="uaCardSrc(card, lang)"
                   :alt="card.name"
                   :title="card.name"
                   class="glamour-view-thumb is-discarded"
@@ -3063,6 +3071,9 @@
             </div>
           </template>
 
+          <template v-else-if="coach && botCoach.ask?.kind === 'mulligan'">
+            <CoachPanel />
+          </template>
           <template v-else-if="mulliganTurn">
             <h3 class="game-modal-title">
               {{ t("mulliganTitle") }} · {{ playerTag(mulliganTurn) }}
@@ -3303,7 +3314,10 @@
               class="cauldron-card"
               @click="logCardView = getCard(id)"
             >
-              <img :src="getCard(id)?.image" :alt="getCard(id)?.name" />
+              <img
+                :src="uaCardSrc(getCard(id), lang)"
+                :alt="getCard(id)?.name"
+              />
               <img
                 v-if="ingredientOfCard(id)"
                 class="cauldron-card-ing"
@@ -3327,7 +3341,10 @@
                 class="cauldron-card"
                 @click="logCardView = getCard(id)"
               >
-                <img :src="getCard(id)?.image" :alt="getCard(id)?.name" />
+                <img
+                  :src="uaCardSrc(getCard(id), lang)"
+                  :alt="getCard(id)?.name"
+                />
               </button>
             </div>
           </template>
@@ -3456,6 +3473,7 @@
 
 <script setup>
 import AppIcon from "../AppIcon.vue";
+import { uaCardSrc } from "../../cardsUa/browser.js";
 import {
   computed,
   nextTick,
@@ -3511,6 +3529,7 @@ import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
 import { lastRated, matchStats, recordMatch } from "../../profile/matchStats";
+import { reportBpMatch, setMatchScope } from "../../battlepass/cosmetics.js";
 import { DAILY_PAIR_LIMIT, rankedTodayWith } from "../../profile/rating";
 import VersusIntro from "../VersusIntro.vue";
 import RankedDraft from "../RankedDraft.vue";
@@ -3713,6 +3732,12 @@ async function openSeat(seat) {
   seatModal.value = await seatCard(seat);
 }
 
+function seatUid(seat) {
+  if (!solo.value) return "";
+  if (seat === meSeat.value) return user.value?.id || "";
+  return online.value && netState.foe ? netState.foe.id : "";
+}
+
 async function showVersus() {
   const [left, right] = await Promise.all([seatCard("p1"), seatCard("p2")]);
   versus.value = {
@@ -3720,6 +3745,8 @@ async function showVersus() {
     right,
     leftHero: heroOf("p1").name,
     rightHero: heroOf("p2").name,
+    leftId: seatUid("p1"),
+    rightId: seatUid("p2"),
     match: versusMatch(),
   };
 }
@@ -5114,7 +5141,9 @@ watch(
   },
 );
 const coachInModal = computed(() => coachOpen.value && hubShown.value);
-const coachDocked = computed(() => coachOpen.value && !hubShown.value);
+const coachDocked = computed(
+  () => coachOpen.value && !hubShown.value && game.phase !== "mulligan",
+);
 function hideModal() {
   if (coachOpen.value) coachHidden.value = true;
   if (hubShown.value) hubHidden.value = true;
@@ -6146,6 +6175,50 @@ function onNewGame() {
 const resultOpen = ref(false);
 let resultTimer = null;
 
+const scopeKey = computed(() => {
+  if (!solo.value || !game.players?.p1 || !game.players?.p2) return "";
+  const me = game.players[meSeat.value];
+  return [
+    meSeat.value,
+    game.players.p1.heroId,
+    game.players.p2.heroId,
+    online.value && netState.foe ? netState.foe.id : "",
+    game.match?.id || "",
+  ].join("|");
+});
+
+let myCards = new Set();
+const collectMine = () => {
+  const me = game.players?.[meSeat.value];
+  if (!me) return;
+  for (const id of [...me.deck, ...me.hand, ...me.discard])
+    if (id !== "?") myCards.add(id);
+};
+
+watch(
+  scopeKey,
+  (key) => {
+    if (!key) {
+      setMatchScope(null);
+      return;
+    }
+    myCards = new Set();
+    collectMine();
+    setMatchScope({
+      mine: myCards,
+      foeId: online.value && netState.foe ? netState.foe.id : "",
+    });
+  },
+  { immediate: true },
+);
+
+watch(() => {
+  const me = game.players?.[meSeat.value];
+  return me ? [...me.hand, ...me.discard].join(",") : "";
+}, collectMine);
+
+onBeforeUnmount(() => setMatchScope(null));
+
 function logMatch() {
   if (!solo.value || !game.winner) return;
   const me = meSeat.value;
@@ -6153,6 +6226,16 @@ function logMatch() {
   const mine = game.players[me];
   const theirs = game.players[foe];
   if (!mine || !theirs) return;
+  if (online.value && netState.foe?.id && game.match?.id)
+    reportBpMatch({
+      matchId: game.match.id,
+      foeId: netState.foe.id,
+      hero: mine.heroId,
+      foeHero: theirs.heroId,
+      map: game.mapId,
+      win: game.winner === me,
+      turns: game.turnNo || 0,
+    });
   recordMatch({
     mode: online.value
       ? "online"

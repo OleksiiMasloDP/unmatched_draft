@@ -46,6 +46,7 @@ export const botProfiles = {
       "sleight-of-hand",
     ],
     boostHand: 3,
+    keepInHand: ["set-the-stage", "and-the-beautiful-bess", "the-big-reveal"],
   },
   raptors: { style: BOT_STYLES.PRESSURE },
   "invisible-man": {

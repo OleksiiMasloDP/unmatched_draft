@@ -5356,7 +5356,7 @@ export const cardEffects = {
   "trick-freyja-s-rescue": {
     *during(c) {
       if (c.g.trickForeign(c.me, c.card.id)) return;
-      c.combat.freyja = true;
+      c.combat.freyja = c.me;
     },
     *after(c) {
       if (!c.g.trickForeign(c.me, c.card.id)) return;
@@ -8484,11 +8484,12 @@ export const cardEffects = {
       if (c.g.fighterDefeated(c.me, mine) || c.g.fighterDefeated(c.foe, target))
         return;
       if (c.g.standsIn(c.g.linksOf(c.me, mine), c.foe, target)) {
-        c.combat.dampen = { ...(c.combat.dampen || {}), [c.me]: true };
+        c.combat.shrink = {
+          ...(c.combat.shrink || {}),
+          [c.foe]: (c.combat.shrink?.[c.foe] || 0) + 3,
+        };
       }
     },
-    foeValue: (c, card, value) =>
-      c.combat.dampen?.[c.me] ? Math.max(0, value - 3) : value,
   },
 
   "concussion-device": {

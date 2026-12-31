@@ -189,7 +189,6 @@ const stakeOf = (item) =>
   stakeFor(matchStats.rating, item.hostR ?? 1000, item.hostCal ?? 10);
 
 const openCreate = () => {
-  if (needAccount()) return;
   form.name = `${playerName.value} · ${L.value.defaultName}`;
   form.password = "";
   error.value = "";
@@ -211,7 +210,7 @@ const enter = async (item, password) => {
 };
 
 const tryJoin = async (item) => {
-  if (needAccount()) return;
+  if (item.ranked && needAccount()) return;
   error.value = "";
   target.value = item;
   form.password = "";

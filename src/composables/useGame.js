@@ -163,6 +163,7 @@ const game = reactive({
   lobby: { p1: null, p2: null },
   prompt: null,
   log: [],
+  skips: { p1: null, p2: null },
   fx: [],
   notice: null,
   fxSeq: 0,
@@ -978,6 +979,12 @@ function* checkLine(player, combat) {
   if (total < 10) return;
   if (total === 10 && game.phase === "play") {
     log("logLineDone", { player, card: last.name, cardId: last.id });
+    fx("scene", player, {
+      scene: "shakespeare/line",
+      fighter: "hero",
+      space: fighterSpace(player, "hero"),
+      phrase: state.line.map((id) => ({ id, n: syllablesOf(id) })),
+    });
     yield* runEffect(player, last, "complete", combat);
   } else if (total > 10) {
     log("logLineOver", { player, n: total });
@@ -1029,6 +1036,19 @@ function* wukongStart(me) {
 
 const glamourOn = (player, key) => pl(player)?.glamour === `glamour-${key}`;
 
+function glamourFx(player, key, fighter, extra = {}) {
+  const who =
+    fighter ||
+    (fightersOf(player).includes("hero") ? "hero" : fightersOf(player)[0]);
+  if (!who) return;
+  fx("scene", player, {
+    scene: `titania/glamour-${key}`,
+    fighter: who,
+    space: fighterSpace(player, who),
+    ...extra,
+  });
+}
+
 function flipGlamour(player) {
   const state = pl(player);
   if (!state.glamours || state.glamour || !state.glamours.length) return;
@@ -1065,7 +1085,12 @@ function* glamourLove(me) {
   const who = foes.find((fighter) => fighterSpace(foe, fighter) === picked);
   if (!who) return;
   activeCard = getCard(pl(me).glamour).name;
+  const start = fighterSpace(foe, who);
   yield* walk(me, foe, 1, "promptMoveFoe", { fighter: who });
+  glamourFx(me, "love", null, {
+    from: start,
+    targets: [{ owner: foe, fighter: who, space: fighterSpace(foe, who) }],
+  });
   activeCard = null;
   cur[foe] = "hero";
 }
@@ -1081,6 +1106,12 @@ function* glamourJealousy(foe, theirs) {
   cur[foe] = partner;
   if (game.combat) game.combat.fighters[foe] = partner;
   log("logGlamourJealousy", { player: foe });
+  glamourFx(foe, "jealousy", partner, {
+    from: spaceA,
+    targets: [
+      { owner: foe, fighter: theirs, space: fighterSpace(foe, theirs) },
+    ],
+  });
   return partner;
 }
 
@@ -1100,6 +1131,20 @@ const spellsReady = (player) => {
     .filter((spell) => spell.needs.every((item) => have.has(item)))
     .map((spell) => spell.key);
 };
+
+function spellFx(me, spell, owner, fighter, space, from) {
+  if (!space) return;
+  const caster = fightersOf(me)[0] || "hero";
+  const mine = owner === me;
+  fx("scene", me, {
+    scene: "wayward-sisters/effect",
+    fighter: mine ? fighter : caster,
+    space: mine ? space : fighterSpace(me, caster),
+    spell,
+    from,
+    targets: [{ owner, fighter, space }],
+  });
+}
 
 function* castSpell(me, key) {
   const foe = other(me);
@@ -1122,6 +1167,7 @@ function* castSpell(me, key) {
           mine.find((fighter) => fighterSpace(me, fighter) === picked) || who;
       }
       heal(me, 1, who);
+      spellFx(me, key, me, who, fighterSpace(me, who));
     }
   } else if (key === "stir") {
     const all = [];
@@ -1145,6 +1191,14 @@ function* castSpell(me, key) {
         3,
         target[0] === me ? "promptMoveSpace" : "promptMoveFoe",
         { fighter: target[1] },
+      );
+      spellFx(
+        me,
+        key,
+        target[0],
+        target[1],
+        fighterSpace(target[0], target[1]),
+        target[2],
       );
       cur[target[0]] = "hero";
     }
@@ -1170,11 +1224,14 @@ function* castSpell(me, key) {
       prompt.undo = false;
       const picked = yield prompt;
       const target = targets.find((item) => item[2] === picked) || targets[0];
+      spellFx(me, key, target[0], target[1], target[2]);
       damage(target[0], 1, target[1]);
       if (game.shield?.length) yield* resolveShield();
     }
   } else if (key === "haste") {
     gainAction(1);
+    const caster = fightersOf(me)[0] || "hero";
+    spellFx(me, key, me, caster, fighterSpace(me, caster));
   }
   activeCard = null;
 }
@@ -1193,6 +1250,15 @@ function* offerSpell(me) {
     { value: "skip", label: "gameSpellSkip" },
   ]);
   if (!ready.includes(pick)) return;
+  const caster = fightersOf(me)[0] || "hero";
+  fx("scene", me, {
+    scene: "wayward-sisters/spell",
+    fighter: caster,
+    space: fighterSpace(me, caster),
+    spell: pick,
+    needs: waywardSpells.find((spell) => spell.key === pick).needs,
+    cauldron: (pl(me).discard || []).map(ingredientOf).filter(Boolean),
+  });
   yield* castSpell(me, pick);
   const state = pl(me);
   const n = state.discard.length;
@@ -1475,6 +1541,7 @@ function damage(player, amount, fighter = cur[player]) {
   if (fighter === "hero" && !combatHit && isKhonshu(player)) return;
   if (!combatHit && glamourOn(player, "sleep")) {
     log("logGlamourSleep", { player });
+    glamourFx(player, "sleep", fighter);
     return;
   }
   if (!combatHit && turnFlags.reckless?.[player]) return;
@@ -3616,6 +3683,7 @@ function* offerBoost(player, combat) {
   });
   if (!ids.length) return;
   const boostCard = spendBoostCard(player, ids[0]);
+  if (!boostCard) return;
   combat.boosts[player] += yield* boostValue(player, boostCard);
   combat.boostCardIds[player] = boostCard.id;
   combat.boostLists[player].push(boostCard.id);
@@ -5688,6 +5756,7 @@ function* endTurn() {
   ) {
     activeCard = getCard(pl(me).glamour).name;
     draw(me, 1);
+    glamourFx(me, "greed");
     activeCard = null;
   }
   if (pactActive("pact-of-peace") && game.phase === "play") {
@@ -5946,6 +6015,10 @@ function* maneuverMoves(me, resume = null) {
   };
   const applyBoost = function* (cardId) {
     const boostCard = spendBoostCard(me, cardId);
+    if (!boostCard) {
+      boosted = true;
+      return;
+    }
     boostSteps += yield* boostValue(me, boostCard);
     afterBoost(me);
     boosted = true;
@@ -6430,7 +6503,7 @@ function* scheme(me) {
     spendAction();
     pl(me).schemedTurn = game.turnNo;
     yield* useSchemeToken(me, fighter);
-    pizzaParty(me);
+    yield* afterScheme(me, fighter === "hero", null);
     return true;
   }
   const ids = yield askCards(me, "promptSchemeCard", options, {
@@ -6455,10 +6528,15 @@ function* scheme(me) {
   schemeDeck = false;
   yield* runEffect(me, card, "scheme", null);
   settleScheme(me, card);
+  yield* afterScheme(me, allowedFor(card, "hero", me), card);
+  return true;
+}
+
+function* afterScheme(me, byHero, card) {
   if (
     game.phase === "play" &&
     inventionOf(me, "smoke-bomb") &&
-    card.key !== "smoke-bomb"
+    card?.key !== "smoke-bomb"
   ) {
     activeCard = getCard(inventionOf(me, "smoke-bomb")).name;
     gainAction(1);
@@ -6466,19 +6544,19 @@ function* scheme(me) {
   }
   if (
     game.phase === "play" &&
+    byHero &&
     leadIs(me, "Triss") &&
-    fightersOf(me).includes("hero") &&
-    allowedFor(card, "hero", me)
+    fightersOf(me).includes("hero")
   ) {
     yield* trissBlast(me);
   }
   if (game.phase === "play" && glamourOn(me, "rhyme")) {
     activeCard = getCard(pl(me).glamour).name;
     gainAction(1);
+    glamourFx(me, "rhyme");
     activeCard = null;
   }
   pizzaParty(me);
-  return true;
 }
 
 function* trissBlast(me) {
@@ -6820,6 +6898,12 @@ function* attack(me, forced = null) {
     defensePrompt.hint = { key: "promptSpideySense", n: attackCard.value };
   }
   const defenseIds = yield defensePrompt;
+  if (game.skips) {
+    game.skips[foe] =
+      defenseOptions.length && !defenseIds.length
+        ? { hand: pl(foe).hand.length, deck: pl(foe).deck.length }
+        : null;
+  }
   if (defenseIds.length) {
     defenseCard = getCard(defenseIds[0]);
     pl(foe).hand.splice(pl(foe).hand.indexOf(defenseCard.id), 1);
@@ -6986,6 +7070,7 @@ function* attack(me, forced = null) {
           break;
         }
         const boostCard = spendBoostCard(player, ids[0]);
+        if (!boostCard) break;
         boosts[player] += yield* boostValue(player, boostCard);
         game.combat.boostTotal[player] = boosts[player];
         boostCardIds[player] = boostCard.id;
@@ -7149,6 +7234,47 @@ function* attack(me, forced = null) {
   for (const player of players) {
     if (combat.cards[player] && wished(player)) locked[player] = true;
   }
+  const slotOrder = [combat.defender, other(combat.defender)];
+  const swapSlot =
+    combat.freyja && combat.cards[me] && combat.cards[foe]
+      ? slotOrder.indexOf(combat.freyja)
+      : -1;
+  const swapStart = {};
+  if (swapSlot >= 0) {
+    const before = {};
+    for (const player of players) {
+      const card = combat.cards[player];
+      const effect = cardEffects[card.key];
+      const otherCard = combat.cards[other(player)];
+      const otherEffect = cardEffects[otherCard.key];
+      let value = card.value;
+      if (otherEffect?.foeBase && !combat.canceled[other(player)]) {
+        const base = otherEffect.foeBase(
+          context(other(player), otherCard, combat),
+          card,
+        );
+        if (base !== null && base !== undefined) value = base;
+      }
+      if (combat.shrink?.[player]) {
+        value = Math.max(0, value - combat.shrink[player]);
+      }
+      for (const slot of slotOrder.slice(0, swapSlot + 1)) {
+        if (slot === player) {
+          if (effect?.value && !combat.canceled[player]) {
+            value = effect.value(context(player, card, combat), value);
+          }
+        } else if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
+          value = otherEffect.foeValue(
+            context(other(player), otherCard, combat),
+            card,
+            value,
+          );
+        }
+      }
+      before[player] = value;
+    }
+    for (const player of players) swapStart[player] = before[other(player)];
+  }
   for (const player of players) {
     const card = combat.cards[player];
     if (!card) continue;
@@ -7180,8 +7306,12 @@ function* attack(me, forced = null) {
         Math.max(0, value - combat.shrink[player]),
       );
     }
-    const applyFoeValue = () => {
-      if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
+    const applySlot = (slot) => {
+      if (slot === player) {
+        if (effect?.value && !combat.canceled[player]) {
+          step(card, effect.value(context(player, card, combat), value));
+        }
+      } else if (otherEffect?.foeValue && !combat.canceled[other(player)]) {
         step(
           otherCard,
           otherEffect.foeValue(
@@ -7192,12 +7322,17 @@ function* attack(me, forced = null) {
         );
       }
     };
-    const foeFirst = other(player) === combat.defender;
-    if (foeFirst) applyFoeValue();
-    if (effect?.value && !combat.canceled[player]) {
-      step(card, effect.value(context(player, card, combat), value));
+    if (swapSlot >= 0) {
+      slotOrder.slice(0, swapSlot + 1).forEach(applySlot);
+      const swapped = swapStart[player];
+      if (swapped !== value) {
+        steps.push({ key: "gameFreyjaSwap", n: swapped - value });
+      }
+      value = swapped;
+      slotOrder.slice(swapSlot + 1).forEach(applySlot);
+    } else {
+      slotOrder.forEach(applySlot);
     }
-    if (!foeFirst) applyFoeValue();
     if (locked[player]) value = lockedTo(player, card);
     if (ignored[player]) value = 0;
     baseValues[player] = value;
@@ -7280,14 +7415,6 @@ function* attack(me, forced = null) {
       }
     }
     combat.values[player] = total;
-  }
-  if (combat.freyja && combat.cards[me] && combat.cards[foe]) {
-    const mineBase = baseValues[me] ?? 0;
-    const foeBase = baseValues[foe] ?? 0;
-    combat.values[me] += foeBase - mineBase;
-    combat.values[foe] += mineBase - foeBase;
-    extras[me].push({ key: "gameFreyjaSwap", n: foeBase - mineBase });
-    extras[foe].push({ key: "gameFreyjaSwap", n: mineBase - foeBase });
   }
   const terrain = terrainBonus(
     me,
@@ -8149,6 +8276,7 @@ function startGame(deckA, deckB, first = "p1", chooser = "p2") {
   game.tally = freshTally();
   game.overActive = false;
   game.log = [];
+  game.skips = { p1: null, p2: null };
   game.toss = null;
   log("logFirstPlayer", { player: first });
   game.combat = null;
@@ -8512,6 +8640,7 @@ function resetGame(clearNotice = true) {
   game.winner = null;
   game.overActive = false;
   game.log = [];
+  game.skips = { p1: null, p2: null };
   game.combat = null;
   game.announce = null;
   game.announces = [];
@@ -8748,7 +8877,7 @@ function surrender(player) {
 }
 
 // Скасування дії: лише поки гравець ще не обрав нічого незворотного
-// (наприклад, натиснув "Маневр", але ще не обрав клітинку і не робив буст).
+// (наприклад, натиснув "Маневр", але ще не обрав клітинку і не поліпшував).
 let undoPoint = null;
 let maneuverBase = null;
 let maneuverState = null;
@@ -8758,6 +8887,7 @@ function takeSnapshot() {
 }
 
 function snapshotString() {
+  if (simulating) return "{}";
   return JSON.stringify({
     players: game.players,
     actions: game.actions,
@@ -9054,6 +9184,8 @@ function simulate(fn) {
   const keep = game.announce;
   const note = currentNote;
   const rolled = [...dieBoosts];
+  const base = maneuverBase;
+  const point = undoPoint;
   simulating = true;
   try {
     return fn();
@@ -9061,6 +9193,8 @@ function simulate(fn) {
     simulating = before;
     dieBoosts.clear();
     for (const [id, n] of rolled) dieBoosts.set(id, n);
+    maneuverBase = base;
+    undoPoint = point;
     game.announce = keep;
     currentNote = note;
   }
@@ -9069,7 +9203,7 @@ function simulate(fn) {
 function shuffleDecks() {
   for (const player of ["p1", "p2"]) {
     if (pl(player))
-      pl(player).deck = shuffle([...pl(player).deck], Math.random);
+      pl(player).deck = shuffle([...pl(player).deck].sort(), Math.random);
   }
 }
 
@@ -9556,6 +9690,7 @@ export function useGame() {
     exportBattle,
     forceEndTurn,
     importBattle,
+    isSimulating: () => simulating,
     previewValue,
     liveValue,
     handBonus,

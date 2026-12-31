@@ -105,7 +105,7 @@ export const she_hulkEvents = [
           out(
             2,
             "The other side's lawyer takes your testimony apart with a smile.",
-            "Адвокат супротивника з усмішкою розбирає твої свідчення.",
+            "Адвокат суперника з усмішкою розбирає твої свідчення.",
             { gold: -20 },
           ),
         ],

@@ -170,4 +170,28 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
+  worker: {
+    format: "es",
+    plugins: () => [
+      {
+        name: "plain-vue-in-worker",
+        enforce: "pre",
+        resolveId(id) {
+          if (/(^|\/)router\.js$/.test(id)) return "\0worker-router";
+          if (/\.css$/.test(id)) return "\0worker-css";
+          if (id === "vue") {
+            return fileURLToPath(
+              new URL("./scripts/plainVue.mjs", import.meta.url),
+            );
+          }
+        },
+        load(id) {
+          if (id === "\0worker-css") return "export default \"\";";
+          if (id === "\0worker-router") {
+            return "export default { replace() {}, push() {} };";
+          }
+        },
+      },
+    ],
+  },
 });

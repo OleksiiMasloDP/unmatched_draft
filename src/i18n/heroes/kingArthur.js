@@ -15,10 +15,11 @@ export const kingArthurText = {
   },
   ua: {
     promptArthurBoost:
-      "Меч королів: зробити БУСТ цієї атаки? Карта грається сорочкою догори",
-    promptArthurFaceDown: "Атакуючий зіграв карту БУСТУ сорочкою догори",
-    logArthurBoostDown: "{player} кладе карту БУСТУ сорочкою догори",
-    logArthurBoostLost: "{player}: БУСТ сорочкою догори скинуто без ефекту",
+      "Меч королів: ПОЛІПШИТИ цю атаку? Карта грається сорочкою догори",
+    promptArthurFaceDown: "Атакуючий зіграв карту ПОЛІПШЕННЯ сорочкою догори",
+    logArthurBoostDown: "{player} кладе карту ПОЛІПШЕННЯ сорочкою догори",
+    logArthurBoostLost:
+      "{player}: ПОЛІПШЕННЯ сорочкою догори скинуто без ефекту",
     promptBewilderment: "Поставити Merlin на будь-яку клітинку?",
     promptProphecyTake: "Пророцтво: оберіть 2 карти, щоб додати до руки",
     promptProphecyOrder:

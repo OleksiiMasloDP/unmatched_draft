@@ -1,6 +1,6 @@
 import base from "./botData.json";
 import trained from "./botTrained.json";
-import { trainerData } from "./botTrainer.js";
+import { trainer, trainerData } from "./botTrainer.js";
 
 export const BOT_DATA_KEY = "unmatched-bot-data";
 
@@ -105,7 +105,26 @@ export function readStored() {
   }
 }
 
+const loaded = new Map();
+
+const storedKey = () => {
+  try {
+    return localStorage.getItem(BOT_DATA_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+
 export function loadBotData({ taught = true } = {}) {
+  const key = `${storedKey()}|${JSON.stringify([trainer.sent, trainer.answers])}`;
+  const hit = loaded.get(taught);
+  if (hit?.key === key) return hit.data;
+  const data = buildBotData(taught);
+  loaded.set(taught, { key, data });
+  return data;
+}
+
+function buildBotData(taught) {
   const start = merge(empty(), base);
   const learned = taught
     ? merge(start, trainerData(trained.answers || {}))

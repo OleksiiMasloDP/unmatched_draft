@@ -103,7 +103,7 @@ export const packDraftHeroes = [
       name: "Stretchy",
       text: {
         en: "At the start of your turn, you may move Ms. Marvel 1 space. She can also attack from up to 2 spaces away, ignoring zones.",
-        ua: "На початку вашого ходу ви можете перемістити Ms. Marvel на 1 клітинку. Вона також може атакувати з відстані до 2 клітинок, ігноруючи зони.",
+        ua: "На початку вашого ходу ви можете перемістити Ms. Marvel на 1 комірку. Вона також може атакувати з відстані до 2 комірок, ігноруючи зони.",
       },
     },
     sidekick: null,
@@ -218,7 +218,7 @@ export const packDraftHeroes = [
       name: "Vibranium Suit",
       text: {
         en: "Whenever you BOOST, draw 1 card. Cards stored in your Vibranium Suit can only be used to BOOST.",
-        ua: "Щоразу, коли ви робите БУСТ, беріть 1 карту. Карти, що лежать у вашому Віброніумному костюмі, можна використовувати лише для БУСТУ.",
+        ua: "Щоразу, коли ви ПОЛІПШУЄТЕ, беріть 1 карту. Карти, що лежать у вашому Віброніумному костюмі, можна використовувати лише для ПОЛІПШЕННЯ.",
       },
     },
     sidekick: {
@@ -240,7 +240,7 @@ export const packDraftHeroes = [
       name: "Gadgetology",
       text: {
         en: "At the start of your turn, activate one of your gadgets. Whenever Jill Trent attacks, resolve the active gadget's effect. Hypnoray Blaster: during combat, if your card's printed value is lower than your opponent's, reveal the top card of your opponent's deck and increase the value of your attack by its BOOST value. Ultrabiotic Tonic: after combat, if your card's printed value is higher than your opponent's, Jill Trent recovers 1 health.",
-        ua: "На початку вашого ходу активуйте один зі своїх гаджетів. Щоразу, коли Jill Trent атакує, застосуйте ефект активного гаджета. Hypnoray Blaster: під час бою, якщо надруковане значення вашої карти менше, ніж у супротивника, розкрийте верхню карту його колоди й збільште значення атаки на її значення БУСТУ. Ultrabiotic Tonic: після бою, якщо надруковане значення вашої карти більше, ніж у супротивника, Jill Trent відновлює 1 здоров'я.",
+        ua: "На початку вашого ходу активуйте один зі своїх гаджетів. Щоразу, коли Jill Trent атакує, застосуйте ефект активного гаджета. Hypnoray Blaster: під час бою, якщо надруковане значення вашої карти менше, ніж у суперника, розкрийте верхню карту його колоди й збільште значення атаки на її значення ПОЛІПШЕННЯ. Ultrabiotic Tonic: після бою, якщо надруковане значення вашої карти більше, ніж у суперника, Jill Trent відновлює 1 здоров'я.",
       },
     },
     sidekick: {
@@ -262,7 +262,7 @@ export const packDraftHeroes = [
       name: "Special Ability",
       text: {
         en: "After you attack, you may move your attacking fighter up to 2 spaces.",
-        ua: "Після вашої атаки ви можете перемістити бійця, що атакував, до 2 клітинок.",
+        ua: "Після вашої атаки ви можете перемістити бійця, що атакував, до 2 комірок.",
       },
     },
     sidekick: {
@@ -285,7 +285,7 @@ export const packDraftHeroes = [
       name: "Showdown",
       text: {
         en: "After you attack and win combat, choose one effect. You cannot choose the same effect twice in a turn. Draw 1 card. Gain 1 free action to attack. Move your fighter up to 1 space.",
-        ua: "Після того як ви атакували й виграли бій, оберіть один ефект. Не можна обирати той самий ефект двічі за хід. Візьміть 1 карту. Отримайте 1 вільну дію атаки. Перемістіть вашого бійця до 1 клітинки.",
+        ua: "Після того як ви атакували й перемогли в бою, оберіть один ефект. Не можна обирати той самий ефект двічі за хід. Візьміть 1 карту. Отримайте 1 вільну дію атаки. Перемістіть вашого бійця до 1 комірки.",
       },
     },
     sidekick: {
@@ -332,7 +332,7 @@ export const packDraftHeroes = [
       name: "Fog",
       text: {
         en: "At the start of the game, after you place Invisible Man, place 3 fog tokens in separate spaces in his zone. When Invisible Man is on a space with a fog token, add 1 to the value of his defense cards. Invisible Man may move between two spaces with fog tokens as if they were adjacent.",
-        ua: "На початку гри, після того як ви поставили Invisible Man, розмістіть 3 жетони туману на різних клітинках його зони. Коли Invisible Man стоїть на клітинці з жетоном туману, додайте 1 до значення його карт захисту. Invisible Man може переміщуватися між двома клітинками з жетонами туману так, ніби вони сусідні.",
+        ua: "На початку гри, після того як ви поставили Invisible Man, розмістіть 3 жетони туману на різних комірках його зони. Коли Invisible Man стоїть на комірці з жетоном туману, додайте 1 до значення його карт захисту. Invisible Man може переміщуватися між двома комірками з жетонами туману так, ніби вони сусідні.",
       },
     },
     sidekick: null,
@@ -463,7 +463,7 @@ export const packDraftHeroes = [
       name: "Just Throw Something",
       text: {
         en: "At the start of your turn, you may discard a card to deal damage equal to its BOOST value to a fighter in your zone.",
-        ua: "На початку вашого ходу ви можете скинути карту, щоб завдати шкоди, що дорівнює її значенню БУСТУ, бійцю у вашій зоні.",
+        ua: "На початку вашого ходу ви можете скинути карту, щоб завдати шкоди, що дорівнює її значенню ПОЛІПШЕННЯ, бійцю у вашій зоні.",
       },
     },
     sidekick: null,
@@ -503,7 +503,7 @@ export const packDraftHeroes = [
       name: "Sword of Kings",
       text: {
         en: "When King Arthur attacks, you may BOOST that attack. Play the BOOST card face down along with your attack card. If your opponent cancels the effects on your attack card, the BOOST is discarded without effect.",
-        ua: "Коли King Arthur атакує, ви можете зробити БУСТ цієї атаки. Зіграйте карту БУСТУ сорочкою догори разом із картою атаки. Якщо суперник скасовує ефекти вашої карти атаки, БУСТ скидається без ефекту.",
+        ua: "Коли King Arthur атакує, ви можете ПОЛІПШИТИ цю атаку. Зіграйте карту ПОЛІПШЕННЯ сорочкою догори разом із картою атаки. Якщо суперник скасовує ефекти вашої карти атаки, ПОЛІПШЕННЯ скидається без ефекту.",
       },
     },
     sidekick: {
@@ -549,7 +549,7 @@ export const packDraftHeroes = [
       name: "Seasoned Voyager",
       text: {
         en: "When you maneuver, you may move fighters +1 space for each VOYAGE card in your discard pile.",
-        ua: "Коли ви робите маневр, ви можете перемістити бійців на +1 клітинку за кожну карту VOYAGE у вашому скиді.",
+        ua: "Коли ви робите маневр, ви можете перемістити бійців на +1 комірку за кожну карту VOYAGE у вашому скиді.",
       },
     },
     sidekick: {
@@ -595,7 +595,7 @@ export const packDraftHeroes = [
       name: "Pizza Party",
       text: {
         en: "After you attack or scheme, draw 1 card. Your starting and maximum hand size is 3.",
-        ua: "Після вашої атаки або схеми візьміть 1 карту. Ваш початковий і максимальний розмір руки — 3.",
+        ua: "Після вашої атаки або виверту візьміть 1 карту. Ваш початковий і максимальний розмір руки — 3.",
       },
     },
     sidekick: {
@@ -618,7 +618,7 @@ export const packDraftHeroes = [
       name: "Three Identities",
       text: {
         en: "Moon Knight: at the start of your turn, move up to 2 spaces. Khonshu: adds +2 to the value of his attack cards; he does not take damage from effects other than combat damage. Mr. Knight: adds +1 to all his defense values. At the end of your turn, change to your next identity (Moon Knight, Khonshu, Mr. Knight, repeating).",
-        ua: "Moon Knight: на початку вашого ходу перемістіться на до 2 клітинок. Khonshu: додає +2 до значення його карт атаки; він не отримує шкоди від ефектів, окрім шкоди від бою. Mr. Knight: додає +1 до всіх його значень захисту. Наприкінці вашого ходу змініть особистість на наступну (Moon Knight, Khonshu, Mr. Knight по колу).",
+        ua: "Moon Knight: на початку вашого ходу перемістіться максимум на 2 комірки. Khonshu: додає +2 до значення його карт атаки; він не отримує шкоди від ефектів, окрім шкоди від бою. Mr. Knight: додає +1 до всіх його значень захисту. Наприкінці вашого ходу змініть особистість на наступну (Moon Knight, Khonshu, Mr. Knight по колу).",
       },
     },
     cards: moonKnightCards,
@@ -634,7 +634,7 @@ export const packDraftHeroes = [
       name: "Escape Artist",
       text: {
         en: "When you take the maneuver action and BOOST, you may place Houdini in any space instead of moving. (Bess moves as normal.)",
-        ua: "Коли ви виконуєте дію маневру та робите БУСТ, ви можете поставити Houdini на будь-яку клітинку замість руху. (Bess рухається як зазвичай.)",
+        ua: "Коли ви виконуєте дію маневру та ПОЛІПШУЄТЕ, ви можете поставити Houdini на будь-яку комірку замість руху. (Bess рухається як зазвичай.)",
       },
     },
     sidekick: {
@@ -673,7 +673,7 @@ export const packDraftHeroes = [
       name: "Team Tactics",
       text: {
         en: "At the start of your turn, move any fighter up to 1 space.",
-        ua: "На початку вашого ходу перемістіть будь-якого бійця на до 1 клітинки.",
+        ua: "На початку вашого ходу перемістіть будь-якого бійця на до 1 комірки.",
       },
     },
     sidekick: {
@@ -713,7 +713,7 @@ export const packDraftHeroes = [
       name: "Electrical Overflow",
       text: {
         en: "Start the game with 1 coil charged. At the end of your turn, charge 1 coil. At the start of your turn, if both coils are charged, deal 1 damage to each opposing fighter adjacent to Tesla and move them up to 1 space.",
-        ua: "Почніть гру з 1 зарядженою котушкою. Наприкінці вашого ходу зарядіть 1 котушку. На початку вашого ходу, якщо обидві котушки заряджені, завдайте 1 шкоди кожному ворожому бійцю поруч із Tesla та перемістіть їх на до 1 клітинки.",
+        ua: "Почніть гру з 1 зарядженою котушкою. Наприкінці вашого ходу зарядіть 1 котушку. На початку вашого ходу, якщо обидві котушки заряджені, завдайте 1 шкоди кожному ворожому бійцю поруч із Tesla та перемістіть їх на до 1 комірки.",
       },
     },
     sidekick: null,
@@ -733,7 +733,7 @@ export const packDraftHeroes = [
       name: "Umbra & Refraction",
       text: {
         en: "Umbra: after you attack, if Cloak dealt at least 2 combat damage, your opponent discards 1 card. Refraction: after you attack, if Dagger dealt at least 2 combat damage, gain 1 action. You lose only when both are defeated.",
-        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, ваш супротивник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
+        ua: "Umbra: після вашої атаки, якщо Cloak завдав щонайменше 2 бойової шкоди, суперник скидає 1 карту. Refraction: після вашої атаки, якщо Dagger завдала щонайменше 2 бойової шкоди, отримайте 1 дію. Ви програєте лише тоді, коли переможено обох.",
       },
     },
     sidekick: {
@@ -757,7 +757,7 @@ export const packDraftHeroes = [
       name: "Traps",
       text: {
         en: "Muldoon starts with 8 traps. At the start of your turn, you may place a trap in an empty space in Muldoon's zone. When an opposing fighter enters a space with a trap, they stop moving and take 1 damage, and the trap is returned to the box. Whenever one of your traps is returned to the box, draw a card.",
-        ua: "Muldoon починає з 8 пастками. На початку вашого ходу ви можете поставити пастку на порожню клітинку в зоні Muldoon. Коли ворожий боєць заходить на клітинку з пасткою, він зупиняється й отримує 1 шкоди, а пастка повертається в коробку. Щоразу, коли одна з ваших пасток повертається в коробку, візьміть карту.",
+        ua: "Muldoon починає з 8 пастками. На початку вашого ходу ви можете поставити пастку на порожню комірку в зоні Muldoon. Коли ворожий боєць заходить на комірку з пасткою, він зупиняється й отримує 1 шкоди, а пастка повертається в коробку. Щоразу, коли одна з ваших пасток повертається в коробку, візьміть карту.",
       },
     },
     sidekick: {
@@ -825,7 +825,7 @@ export const packDraftHeroes = [
       name: "Perfect Aim",
       text: {
         en: "Bullseye can attack from up to 5 spaces away (ignoring zones).",
-        ua: "Bullseye може атакувати з відстані до 5 клітинок (ігноруючи зони).",
+        ua: "Bullseye може атакувати з відстані до 5 комірок (ігноруючи зони).",
       },
     },
     sidekick: null,
@@ -911,7 +911,7 @@ export const packDraftHeroes = [
       name: "Mind Palace",
       text: {
         en: "Effects on HOLMES and DR. WATSON cards cannot be canceled by an opponent. Effects on ANY cards can be canceled.",
-        ua: "Ефекти на картах HOLMES і DR. WATSON супротивник не може скасувати. Ефекти на картах ANY можна скасувати.",
+        ua: "Ефекти на картах HOLMES і DR. WATSON суперник не може скасувати. Ефекти на картах ANY можна скасувати.",
       },
     },
     sidekick: {
@@ -934,7 +934,7 @@ export const packDraftHeroes = [
       name: "Flow",
       text: {
         en: "At the end of your turn, you may move Bruce Lee 1 space.",
-        ua: "Наприкінці вашого ходу ви можете перемістити Bruce Lee на 1 клітинку.",
+        ua: "Наприкінці вашого ходу ви можете перемістити Bruce Lee на 1 комірку.",
       },
     },
     sidekick: null,
@@ -988,7 +988,7 @@ export const packDraftHeroes = [
       name: "Shadows",
       text: {
         en: "At the start of your turn, you may place a Shadow token in any space adjacent to Spike or Drusilla.",
-        ua: "На початку вашого ходу ви можете покласти жетон тіні на будь-яку клітинку поруч зі Spike або Drusilla.",
+        ua: "На початку вашого ходу ви можете покласти жетон тіні на будь-яку комірку поруч зі Spike або Drusilla.",
       },
     },
     sidekick: {
@@ -1057,7 +1057,7 @@ export const packDraftHeroes = [
       name: "Slayer",
       text: {
         en: "Buffy may move through spaces containing opposing fighters (including when she is moved by effects). At the start of the game, choose Giles or Xander as your sidekick; the other one's cards are removed from your deck.",
-        ua: "Buffy може проходити крізь клітинки з ворожими бійцями (зокрема, коли її переміщують ефекти). На початку гри оберіть помічника: Giles або Xander; карти іншого прибираються з колоди.",
+        ua: "Buffy може проходити крізь комірки з ворожими бійцями (зокрема, коли її переміщують ефекти). На початку гри оберіть помічника: Giles або Xander; карти іншого прибираються з колоди.",
       },
     },
     sidekick: {
@@ -1084,7 +1084,7 @@ export const packDraftHeroes = [
       name: "Wrath of Achilles",
       text: {
         en: "When Patroclus is defeated, discard 2 random cards. While Patroclus is defeated: add +2 to the value of all Achilles' attacks; if Achilles wins combat, draw 1 card.",
-        ua: "Коли Patroclus переможений, скиньте 2 випадкові карти. Поки Patroclus переможений: додавайте +2 до значення всіх атак Achilles; якщо Achilles виграє бій, візьміть 1 карту.",
+        ua: "Коли Patroclus переможений, скиньте 2 випадкові карти. Поки Patroclus переможений: додавайте +2 до значення всіх атак Achilles; якщо Achilles переможе в бою, візьміть 1 карту.",
       },
     },
     sidekick: {
@@ -1200,7 +1200,7 @@ export const packDraftHeroes = [
       name: "Espionage",
       text: {
         en: "You start with 4 ruse tokens. When you attack, you may use a ruse token, placing it next to the card. Before your opponent chooses whether or not to defend, they may discard 1 random card to remove the ruse token. Ruse effects work only while the token stays.",
-        ua: "Ви починаєте з 4 жетонами хитрощів. Атакуючи, можете використати жетон, поклавши його біля карти. Перш ніж вирішити, чи захищатися, супротивник може скинути 1 випадкову карту, щоб прибрати жетон. Ефекти «Хитрість» діють, лише поки жетон лежить.",
+        ua: "Ви починаєте з 4 жетонами хитрощів. Атакуючи, можете використати жетон, поклавши його біля карти. Перш ніж вирішити, чи захищатися, суперник може скинути 1 випадкову карту, щоб прибрати жетон. Ефекти «Хитрість» діють, лише поки жетон лежить.",
       },
     },
     sidekick: {
@@ -1252,7 +1252,7 @@ export const packDraftHeroes = [
       name: "Wildfire",
       text: {
         en: "Whenever you discard a burning card from your hand or deck, put it into your hand. At the start of your turn, discard the bottom card of your deck. If it's a burning card, deal 1 damage to another fighter in Liz's zone. Otherwise, move Liz up to 2 spaces.",
-        ua: "Щоразу, коли ви скидаєте палаючу карту з руки чи колоди, покладіть її в руку. На початку ходу скиньте нижню карту колоди. Якщо вона палаюча, завдайте 1 шкоди іншому бійцеві в зоні Liz. Інакше перемістіть Liz на до 2 клітинок.",
+        ua: "Щоразу, коли ви скидаєте палаючу карту з руки чи колоди, покладіть її в руку. На початку ходу скиньте нижню карту колоди. Якщо вона палаюча, завдайте 1 шкоди іншому бійцеві в зоні Liz. Інакше перемістіть Liz на до 2 комірок.",
       },
     },
     cards: lizShermanCards,
@@ -1269,7 +1269,7 @@ export const packDraftHeroes = [
       name: "Steel-Driving Man",
       text: {
         en: "You have 10 track tokens. At the start of your turn, summon a track token in a space in John Henry's zone. When you move John Henry, do not count spaces with track tokens.",
-        ua: "У вас 10 жетонів колії. На початку ходу призвіть жетон колії на клітинку в зоні John Henry. Коли ви переміщуєте John Henry, не враховуйте клітинки з жетонами колії.",
+        ua: "У вас 10 жетонів колії. На початку ходу призвіть жетон колії на комірку в зоні John Henry. Коли ви переміщуєте John Henry, не враховуйте комірки з жетонами колії.",
       },
     },
     cards: johnHenryCards,
@@ -1286,7 +1286,7 @@ export const packDraftHeroes = [
       name: "Float Like a Butterfly, Sting Like a Bee",
       text: {
         en: "Begin the game with your stance on Float Like a Butterfly. After you attack, if you won the combat, change stances. Float Like a Butterfly: you can attack from 2 spaces away. Sting Like a Bee: add +2 to your attacks.",
-        ua: "Почніть гру в стійці «Літай як метелик». Після вашої атаки, якщо ви перемогли в бою, змініть стійку. Літай як метелик: ви можете атакувати з відстані 2 клітинок. Жаль як бджола: +2 до ваших атак.",
+        ua: "Почніть гру в стійці «Літай як метелик». Після вашої атаки, якщо ви перемогли в бою, змініть стійку. Літай як метелик: ви можете атакувати з відстані 2 комірок. Жаль як бджола: +2 до ваших атак.",
       },
     },
     cards: muhammadAliCards,
@@ -1400,7 +1400,7 @@ export const packDraftHeroes = [
       name: "Ahh Crap!",
       text: {
         en: "Occult Detective: at the start of your turn, if Hellboy is in an opponent's starting space, you may draw 2 cards. With 6 or more destiny cards in your discard pile, switch to Anung Un Rama. Anung Un Rama: at the start of your turn, discard 1 card and move Hellboy up to its BOOST value. Add +2 to Hellboy's attacks. With 5 or fewer destiny cards in your discard pile, switch back to Occult Detective.",
-        ua: "Окультний детектив: на початку вашого ходу, якщо Hellboy на стартовій клітинці суперника, можете взяти 2 карти. Якщо у скиді 6 або більше карт долі, перейдіть до Anung Un Rama. Anung Un Rama: на початку вашого ходу скиньте 1 карту й перемістіть Hellboy на кількість клітинок до її БУСТУ. +2 до атак Hellboy. Якщо у скиді 5 або менше карт долі, поверніться до Окультного детектива.",
+        ua: "Окультний детектив: на початку вашого ходу, якщо Hellboy на стартовій комірці суперника, можете взяти 2 карти. Якщо у скиді 6 або більше карт долі, перейдіть до Anung Un Rama. Anung Un Rama: на початку вашого ходу скиньте 1 карту й перемістіть Hellboy на кількість комірок до її ПОЛІПШЕННЯ. +2 до атак Hellboy. Якщо у скиді 5 або менше карт долі, поверніться до Окультного детектива.",
       },
     },
     cards: hellboyCards,
@@ -1423,7 +1423,7 @@ export const packDraftHeroes = [
       name: "Master of the Clan",
       text: {
         en: "At the start of your turn, deploy a Foot soldier to a path adjacent to a friendly fighter. You may attack opposing fighters adjacent to Foot soldiers. If an opponent boosts their maneuver, they may remove any Foot soldier their hero moves through.",
-        ua: "На початку вашого ходу виставте Foot soldier на шлях поруч із дружнім бійцем. Ви можете атакувати ворожих бійців, що стоять поруч із Foot soldiers. Якщо супротивник бустить свій маневр, він може прибрати будь-якого Foot soldier, через якого проходить його герой.",
+        ua: "На початку вашого ходу виставте Foot soldier на шлях поруч із дружнім бійцем. Ви можете атакувати ворожих бійців, що стоять поруч із Foot soldiers. Якщо суперник поліпшує свій маневр, він може прибрати будь-якого Foot soldier, через якого проходить його герой.",
       },
     },
     cards: shredderCards,
@@ -1529,7 +1529,7 @@ export const packDraftHeroes = [
       name: "Sorceress of Vengerberg / Merigold the Fearless",
       text: {
         en: "At the beginning of the game, choose Yennefer or Triss to be your hero. Yennefer: IMMEDIATELY: if Yennefer is attacking, you may BOOST her attack (cannot be canceled). Triss: after Triss plays a scheme, deal 2 damage to a fighter adjacent to Triss.",
-        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: якщо Yennefer атакує, можете зробити БУСТ її атаки (не скасовується). Triss: після того як Triss зіграє схему, завдайте 2 шкоди бійцю поруч із Triss.",
+        ua: "На початку гри оберіть героєм Yennefer або Triss. Yennefer: НЕГАЙНО: Якщо Yennefer атакує, можете ПОЛІПШИТИ її атаку (не скасовується). Triss: після того як Triss зіграє виверт, завдайте 2 шкоди бійцю поруч із Triss.",
       },
     },
     cards: yenneferTrissCards,
@@ -1546,7 +1546,7 @@ export const packDraftHeroes = [
       name: "Radar Sense",
       text: {
         en: "During combat: if you have 2 or fewer cards in your hand, you may BLIND BOOST your attack or defense.",
-        ua: "Під час бою: якщо у вас у руці 2 або менше карт, можете зробити СЛІПИЙ БУСТ своєї атаки чи захисту.",
+        ua: "Під час бою: Якщо у вас у руці 2 або менше карт, можете зробити СЛІПЕ ПОЛІПШЕННЯ своєї атаки чи захисту.",
       },
     },
     cards: daredevilCards,
@@ -1695,7 +1695,7 @@ export const packDraftHeroes = [
       name: "Clones",
       text: {
         en: "Do not start with any Clones on the board. At the start of your turn, you may take 1 damage to summon a Clone in an empty space adjacent to Sun Wukong. If all your Clones are on the board, move one of them there instead.",
-        ua: "Почніть гру без Клонів на полі. На початку свого ходу можете отримати 1 шкоди, щоб призвати Клона на порожню клітинку поруч із Sun Wukong. Якщо всі Клони вже на полі, перемістіть туди одного з них.",
+        ua: "Почніть гру без Клонів на полі. На початку свого ходу можете отримати 1 шкоди, щоб призвати Клона на порожню комірку поруч із Sun Wukong. Якщо всі Клони вже на полі, перемістіть туди одного з них.",
       },
     },
     cards: sunWukongCards,
@@ -1736,7 +1736,7 @@ export const packDraftHeroes = [
       name: "Large Fighter",
       text: {
         en: "T. Rex is a large fighter: she occupies up to two spaces, head and tail. She is in the zones of both spaces and adjacent to everything next to either of them. She can attack up to 2 spaces away from either space, even over other fighters. She may start moving from either end; her tail follows into the space her head left. Paths with a footprint mark are too long for her to stand on: she can cross one, but cannot stop there. She ignores one-way arrows and cannot use secret passages. At the end of your turn, draw a card.",
-        ua: "T. Rex - великий боєць: вона займає до двох клітинок, головою та хвостом. Вона перебуває в зонах обох клітинок і сусідить з усім, що поруч із будь-якою з них. Вона може атакувати на відстань до 2 клітинок від будь-якої зі своїх, навіть через інших бійців. Рух можна почати з будь-якого кінця; хвіст стає на клітинку, яку залишила голова. Шляхи з позначкою сліду задовгі, щоб на них стояти: пройти таким шляхом можна, а зупинитися на ньому - ні. Вона ігнорує стрілки одностороннього руху й не може користуватися таємними ходами. Наприкінці свого ходу візьміть карту.",
+        ua: "T. Rex - великий боєць: вона займає до двох комірок, головою та хвостом. Вона перебуває в зонах обох комірок і сусідить з усім, що поруч із будь-якою з них. Вона може атакувати на відстань до 2 комірок від будь-якої зі своїх, навіть через інших бійців. Рух можна почати з будь-якого кінця; хвіст стає на комірку, яку залишила голова. Шляхи з позначкою сліду задовгі, щоб на них стояти: пройти таким шляхом можна, а зупинитися на ньому - ні. Вона ігнорує стрілки одностороннього руху й не може користуватися таємними ходами. Наприкінці свого ходу візьміть карту.",
       },
     },
     cards: tRexCards,
@@ -1758,7 +1758,7 @@ export const packDraftHeroes = [
       name: "Insight",
       text: {
         en: "You have 5 insight tokens. After Dr. Sattler or Dr. Malcolm move to a new space (for any reason), place an insight token in their new space. Tokens can stack and share spaces with fighters and other tokens. Being placed is not moving. If you have no tokens left in your supply, nothing happens.",
-        ua: "У вас 5 жетонів здогадки. Після того як Dr. Sattler чи Dr. Malcolm переміщується на нову клітинку (з будь-якої причини), покладіть на неї жетон здогадки. Жетони можна класти стосом і разом із бійцями та іншими жетонами. Якщо бійця ставлять, а не переміщують, жетон не кладеться. Якщо жетонів у запасі немає, нічого не відбувається.",
+        ua: "У вас 5 жетонів здогадки. Після того як Dr. Sattler чи Dr. Malcolm переміщується на нову комірку (з будь-якої причини), покладіть на неї жетон здогадки. Жетони можна класти стосом і разом із бійцями та іншими жетонами. Якщо бійця ставлять, а не переміщують, жетон не кладеться. Якщо жетонів у запасі немає, нічого не відбувається.",
       },
     },
     cards: drSattlerCards,
@@ -1774,7 +1774,7 @@ export const packDraftHeroes = [
       name: "Mischief-monger",
       text: {
         en: "After you play a TRICK, put that card into your opponent's hand instead of your discard pile. If an opponent discards a TRICK from their hand, return that card to your hand or the top of your deck. Add +1 to your move value for each TRICK in your opponent's hand. TRICKs have no BOOST value and cannot be used to boost.",
-        ua: "Після того як ви зіграли TRICK, покладіть цю карту в руку суперника замість свого скиду. Якщо суперник скидає TRICK з руки, поверніть цю карту собі в руку або на верх колоди. +1 до вашого руху за кожну TRICK у руці суперника. TRICK не мають значення БУСТУ й не можуть бути бустом.",
+        ua: "Після того як ви зіграли TRICK, покладіть цю карту в руку суперника замість свого скиду. Якщо суперник скидає TRICK з руки, поверніть цю карту собі в руку або на верх колоди. +1 до вашого руху за кожну TRICK у руці суперника. TRICK не мають значення ПОЛІПШЕННЯ й не можуть бути поліпшенням.",
       },
     },
     cards: lokiCards,
@@ -1826,7 +1826,7 @@ export const packDraftHeroes = [
       name: "Go Nuts!",
       text: {
         en: "At the start of your turn, summon a squirrel in a space adjacent to Squirrel Girl. Squirrels are small fighters: up to 4 can share a space, also with a regular fighter. Fighters move through them and they move through fighters. They are adjacent to fighters in their own space. Damage to one squirrel is dealt to every squirrel in that space. Do not start with any squirrels on the board.",
-        ua: "На початку свого ходу призвіть білку на клітинку поруч зі Squirrel Girl. Білки — малі бійці: до 4 можуть ділити клітинку, також зі звичайним бійцем. Бійці рухаються крізь них, а вони крізь бійців. Вони поруч із бійцями на своїй клітинці. Шкода одній білці завдається кожній білці на цій клітинці. Почніть гру без білок на полі.",
+        ua: "На початку свого ходу призвіть білку на комірку поруч зі Squirrel Girl. Білки — малі бійці: до 4 можуть ділити комірку, також зі звичайним бійцем. Бійці рухаються крізь них, а вони крізь бійців. Вони поруч із бійцями на своїй комірці. Шкода одній білці завдається кожній білці на цій комірці. Почніть гру без білок на полі.",
       },
     },
     cards: squirrelGirlCards,
@@ -3394,7 +3394,7 @@ export const virtualCards = [
     virtual: true,
     text: {
       en: "If your opponent played a card against Bloody Requiem, this attack's value is that card's printed value.",
-      ua: "Якщо супротивник зіграв карту проти Bloody Requiem, значення цієї атаки дорівнює надрукованому значенню тієї карти.",
+      ua: "Якщо суперник зіграв карту проти Bloody Requiem, значення цієї атаки дорівнює надрукованому значенню тієї карти.",
     },
     image: encodeURI("images/cards/BloodyMary/bloody_requiem.webp"),
   },
@@ -3447,3 +3447,11 @@ export const everyHero = [...packDraftHeroes, ...customHeroes];
 export function buildCustomCards() {
   return customHeroes.flatMap(expandDeck);
 }
+
+export const cardImageSets = () =>
+  Object.entries(CARD_IMAGES).map(([id, entry]) => ({
+    id,
+    name: everyHero.find((hero) => hero.id === id)?.name || entry.dir,
+    dir: entry.dir,
+    files: Object.keys(entry.files),
+  }));

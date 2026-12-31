@@ -8,6 +8,6 @@ export const robinHoodText = {
   ua: {
     promptReviveKid:
       "Поверніть переможеного Outlaw на клітинку в зоні Robin Hood",
-    promptStealDiscard: "Скинути 1 карту? Якщо ні, супротивник бере ще 1 карту",
+    promptStealDiscard: "Скинути 1 карту? Якщо ні, суперник бере ще 1 карту",
   },
 };

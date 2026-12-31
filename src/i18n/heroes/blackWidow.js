@@ -22,7 +22,7 @@ export const blackWidowText = {
     promptDecoyPlace: "Поставте помічника поруч зі своїм героєм",
     promptDoubleIdentity:
       "Поміняти бійців місцями? Захисником стане інший боєць",
-    promptDirectorScheme: "Оберіть схему, щоб замішати її в колоду",
+    promptDirectorScheme: "Оберіть виверт, щоб замішати його в колоду",
     logReturnKid: "{who} повертається з {n} здоров'я",
   },
 };

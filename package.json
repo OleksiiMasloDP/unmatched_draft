@@ -23,6 +23,7 @@
   "homepage": "https://github.com/OleksiiMasloDP/unmatched_draft#readme",
   "description": "",
   "dependencies": {
+    "@iconify-json/game-icons": "^1.2.4",
     "@supabase/supabase-js": "^2.45.0",
     "delaunator": "^5.1.0",
     "gsap": "3.12.5",

@@ -1,3 +1,4 @@
+import { achIconOf } from "./achIcons.js";
 const R = { c: "common", r: "rare", e: "epic", l: "legendary" };
 
 export const rarityXp = { common: 25, rare: 75, epic: 200, legendary: 500 };
@@ -1056,7 +1057,7 @@ const rows = {
       "Schemer",
       "Інтриган",
       "Play {n} scheme cards",
-      "Зіграй {n} карт схем",
+      "Зіграй {n} карт вивертів",
     ],
     [
       "schemes500",
@@ -1066,7 +1067,7 @@ const rows = {
       "Mastermind",
       "Геній інтриг",
       "Play {n} scheme cards",
-      "Зіграй {n} карт схем",
+      "Зіграй {n} карт вивертів",
     ],
     [
       "boosts100",
@@ -1116,7 +1117,7 @@ const rows = {
       "Purist",
       "Пурист",
       "Win without playing a single scheme",
-      "Виграй, не зігравши жодної схеми",
+      "Виграй, не зігравши жодного виверту",
     ],
     [
       "noBoost",
@@ -2290,7 +2291,7 @@ export const achievementPool = Object.entries(rows).flatMap(([cat, list]) =>
       id,
       cat,
       rarity,
-      icon,
+      icon: achIconOf[id] || icon,
       goal,
       xp: rarityXp[rarity],
       pvp: pvp.has(cat),

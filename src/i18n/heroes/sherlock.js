@@ -19,6 +19,6 @@ export const sherlockText = {
     logNameValue: "{player} називає значення {n}",
     promptSuspicionDiscard: "Скиньте карту з названим значенням",
     logRevealHandAll: "{player} не має такої карти й показує руку",
-    promptDeduce: "Змінити значення карти супротивника на її БУСТ?",
+    promptDeduce: "Змінити значення карти суперника на її ПОЛІПШЕННЯ?",
   },
 };

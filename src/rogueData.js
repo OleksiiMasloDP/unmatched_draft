@@ -76,7 +76,7 @@ export const themes = [
     test: (card) => (card.boost ?? 0) >= 3,
     icon: "boltSpellCast",
     colors: ["#f7971e", "#ffd200"],
-    name: { en: "Boosts", ua: "Бусти" },
+    name: { en: "Boosts", ua: "Поліпшення" },
   },
   {
     id: "tempo",
@@ -113,7 +113,7 @@ export const themes = [
     test: (card) => card.type === "scheme",
     icon: "scrollUnfurled",
     colors: ["#8e2de2", "#4a00e0"],
-    name: { en: "Schemes", ua: "Схеми" },
+    name: { en: "Schemes", ua: "Виверти" },
   },
   {
     id: "attackers",

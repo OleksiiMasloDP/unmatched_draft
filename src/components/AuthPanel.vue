@@ -58,6 +58,7 @@ const dict = {
         "Драфти, формати й колоди на будь-якому пристрої",
       ],
       ["pentacle", "Профіль гравця", "Аватар, банер, титули й рамки карток"],
+      ["trophy", "Рейтингові ігри", "Рейтинг Ело, сезони й таблиці лідерів"],
       ["padlock", "Приватно", "Ваші дані бачите лише ви"],
     ],
     quote:
@@ -70,6 +71,7 @@ const dict = {
     rows: [
       ["lockedChest", "Cloud sync", "Drafts, formats and decks on any device"],
       ["pentacle", "Player profile", "Avatar, banner, titles and card frames"],
+      ["trophy", "Ranked games", "Elo rating, seasons and leaderboards"],
       ["padlock", "Private", "Only you can see your data"],
     ],
     quote:

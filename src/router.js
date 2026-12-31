@@ -13,6 +13,7 @@ const GamePage = () => import("./components/pages/GamePage.vue");
 const RoguePage = () => import("./components/pages/RoguePage.vue");
 const PlayPage = () => import("./components/pages/PlayPage.vue");
 const MapEditor = () => import("./components/pages/MapEditor.vue");
+const CardsUaEditor = () => import("./components/pages/CardsUaEditor.vue");
 const HomePage = () => import("./components/pages/HomePage.vue");
 const BotTrainPage = () => import("./components/pages/BotTrainPage.vue");
 const SeoEntityPage = () => import("./components/pages/SeoEntityPage.vue");
@@ -22,9 +23,43 @@ const ProfilePage = () => import("./components/pages/ProfilePage.vue");
 const RatePage = () => import("./components/pages/RatePage.vue");
 const MapRatePage = () => import("./components/pages/MapRatePage.vue");
 const StatsAdminPage = () => import("./components/pages/StatsAdminPage.vue");
+const BattlePassPage = () => import("./components/pages/BattlePassPage.vue");
+const AchIconsPage = () => import("./components/pages/AchIconsPage.vue");
+const ScenesPage = () => import("./components/pages/ScenesPage.vue");
+const BpPickPage = () => import("./components/pages/BpPickPage.vue");
 const ModerationPage = () => import("./components/pages/ModerationPage.vue");
 
-export const routes = [
+export const FRESH_KEY = "fresh-reload";
+
+async function unknownPage(to) {
+  try {
+    if (sessionStorage.getItem(FRESH_KEY) === to.path) {
+      sessionStorage.removeItem(FRESH_KEY);
+      return { name: "home" };
+    }
+    const current = [...document.scripts]
+      .map((script) => script.src)
+      .find((src) => /\/assets\/index-[^/]+\.js$/.test(src));
+    const response = await fetch(
+      `${import.meta.env.BASE_URL}index.html?v=${Date.now()}`,
+      { cache: "no-store" },
+    );
+    const html = response.ok ? await response.text() : "";
+    const latest = html.match(/assets\/index-[^"']+\.js/)?.[0];
+    if (current && latest && !current.endsWith(latest)) {
+      sessionStorage.setItem(FRESH_KEY, to.path);
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", String(Date.now()));
+      window.location.replace(url.toString());
+      return false;
+    }
+  } catch {
+    return { name: "home" };
+  }
+  return { name: "home" };
+}
+
+const routes = [
   { path: "/", name: "home", component: HomePage },
   { path: "/profile", name: "profile", component: ProfilePage },
   { path: "/player/:id", name: "player", component: PlayerPage },
@@ -36,6 +71,10 @@ export const routes = [
   { path: "/map-rate-vwwa", name: "map-rate", component: MapRatePage },
   { path: "/insights-7q4m", name: "stats", component: StatsAdminPage },
   { path: "/moderation-r8k3", name: "moderation", component: ModerationPage },
+  { path: "/battlepass-k3m9", name: "battlepass", component: BattlePassPage },
+  { path: "/ach-icons-p5d2", name: "ach-icons", component: AchIconsPage },
+  { path: "/scenes-f6n1", name: "scenes", component: ScenesPage },
+  { path: "/bp-pick-r7t2", name: "bp-pick", component: BpPickPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
   { path: "/formats/new", name: "format-new", component: FormatEditor },
@@ -86,8 +125,9 @@ export const routes = [
   },
   { path: "/login", name: "auth", component: AuthPage },
   { path: "/map-editor-gw0g", name: "map-editor", component: MapEditor },
+  { path: "/cards-ua-x7k2", name: "cards-ua", component: CardsUaEditor },
   { path: "/bot-train-sxe2", name: "bot-train", component: BotTrainPage },
-  { path: "/:pathMatch(.*)*", redirect: { name: "home" } },
+  { path: "/:pathMatch(.*)*", beforeEnter: unknownPage, component: {} },
 ];
 
 const LOCALIZED = new Set([
@@ -117,13 +157,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 });
 
-const MEMBER_ROUTES = new Set([
-  "play",
-  "game",
-  "pack-draft",
-  "rogue",
-  "bot-coach",
-]);
+const MEMBER_ROUTES = new Set(["bot-coach"]);
 
 const whenAuthReady = () =>
   authReady.value

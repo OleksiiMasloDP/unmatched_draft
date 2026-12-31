@@ -20,7 +20,7 @@ export const lizShermanText = {
     promptWildfireTarget:
       "Пожежа: оберіть іншого бійця в зоні Liz, щоб завдати 1 шкоди",
     promptWildfireMove: "Пожежа: перемістіть Liz на до 2 клітинок",
-    promptSearingClarity: "Оберіть не-схему, щоб замішати її в колоду",
+    promptSearingClarity: "Оберіть не-виверт, щоб замішати його в колоду",
     promptRekindle: "Замішайте в колоду до 3 карт зі скиду",
     promptPyrotechnics: "Покладіть до 2 карт під низ колоди в порядку вибору",
     promptIncinerate: "Скинути 2 карти, щоб ігнорувати значення Incinerate?",
