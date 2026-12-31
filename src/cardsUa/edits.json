@@ -209,7 +209,7 @@
   },
   "images/cards/Harry Houdini/flourish.webp": {
     "tune": {
-      "titleSize": 1.08,
+      "titleSize": 1.02,
       "labelDy": 3.5,
       "bodyDy": 0,
       "labelSize": 1.08
@@ -239,7 +239,7 @@
   },
   "images/cards/Harry Houdini/for_my_next_trick.webp": {
     "tune": {
-      "titleSize": 1.08,
+      "titleSize": 0.98,
       "labelDy": 4.5,
       "bodyDy": 0,
       "labelSize": 1.08
@@ -264,7 +264,7 @@
         ]
       }
     ],
-    "title": "Для мого наступного|трюку",
+    "title": "Для мого наступного трюку",
     "body": "Після бою: Можете перемістити одного зі своїх бійців на 1 комірку. Візьміть 1 карту. Здобудьте 1 дію."
   },
   "images/cards/Harry Houdini/and_the_beautiful_bess.webp": {
@@ -6149,7 +6149,8 @@
   "images/cards/Harry Houdini/a_magician_never_reveals_his_secrets.webp": {
     "tune": {
       "titleSize": 1.08,
-      "labelSize": 1.08
+      "labelSize": 1.08,
+      "titleLine": 1.1
     },
     "patches": [
       {
@@ -6210,7 +6211,7 @@
     "tune": {
       "titleSize": 1.08,
       "labelSize": 1.08,
-      "bodyDy": -16.5
+      "bodyDy": 0
     },
     "patches": [
       {
@@ -6307,7 +6308,7 @@
     "tune": {
       "titleSize": 1.08,
       "labelSize": 1.08,
-      "titleDx": -13
+      "titleDx": 0
     },
     "patches": [
       {
@@ -14707,7 +14708,7 @@
     "body": "Локі: Під час бою: Ваша карта й карта суперника міняються значеннями. Не Локі: Після бою: Локі відновлює 3 одиниці здоров'я."
   },
   "images/cards/Loki/ragnarok.webp": {
-    "body": "Ефекти цієї карти не можна скасувати. Під час бою: Додайте 3 до значення цієї карти за кожну курту ОБМАНУ на руці суперника.",
+    "body": "Ефекти цієї карти не можна скасувати. Під час бою: Додайте 3 до значення цієї карти за кожну карту ОБМАНУ на руці суперника.",
     "tune": {
       "titleSize": 1.1
     }
