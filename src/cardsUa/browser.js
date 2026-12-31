@@ -134,7 +134,10 @@ function manualReady(card) {
   return Array.isArray(edit.patches) && edit.patches.length > 0;
 }
 
+export const UA_OFF = ["deadpool"];
+
 export function hasUaCard(card) {
+  if (UA_OFF.includes(card?.heroId)) return false;
   return Boolean(card?.image && layoutFor(card.image));
 }
 

@@ -295,7 +295,7 @@
         </div>
         <p class="cue-small">{{ L.bodyHint }}</p>
 
-        <div class="cue-subtabs">
+        <div v-if="UA_OFF.length === 0" class="cue-subtabs">
           <button
             type="button"
             :class="{ on: subTab === 'tune' }"
@@ -475,6 +475,7 @@ import committed from "../../cardsUa/edits.json";
 import {
   uaCardSrc,
   hasUaCard,
+  UA_OFF,
   renderUaCanvas,
   readLocalEdits,
   writeLocalEdits,
@@ -790,8 +791,9 @@ for (const card of all) {
   seen.add(card.image);
   unique.push(card);
 }
-const heroes = everyHero.filter((hero) =>
-  unique.some((card) => card.heroId === hero.id),
+const heroes = everyHero.filter(
+  (hero) =>
+    !UA_OFF.includes(hero.id) && unique.some((card) => card.heroId === hero.id),
 );
 const cardsOf = (id) => unique.filter((card) => card.heroId === id);
 
