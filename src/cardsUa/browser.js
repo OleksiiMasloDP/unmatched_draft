@@ -394,22 +394,69 @@ async function produce(card, alt) {
   }
 }
 
-let chain = Promise.resolve();
+const BLANK = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="398" height="556"><rect width="398" height="556" rx="24" fill="#131a2a"/></svg>')}`;
+
+const urgent = new Map();
+const later = new Map();
+let working = false;
+
+const keyOf = (card, alt) => cardKey(card.image) + (alt ? "#alt" : "");
+
+async function work() {
+  if (working) return;
+  working = true;
+  while (urgent.size || later.size) {
+    const queue = urgent.size ? urgent : later;
+    const [key, job] = queue.entries().next().value;
+    queue.delete(key);
+    pending.set(key, true);
+    await produce(job.card, job.alt);
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+  working = false;
+}
+
+function enqueue(card, alt, now) {
+  const key = keyOf(card, alt);
+  if (cache[key] !== undefined || pending.has(key) || urgent.has(key)) return;
+  if (now) {
+    later.delete(key);
+    urgent.set(key, { card, alt });
+  } else later.set(key, { card, alt });
+  queueMicrotask(work);
+}
+
+const wantsUa = (card, uiLang, force) =>
+  (force || cardLang.value === "auto" ? uiLang : cardLang.value) === "ua" &&
+  hasUaCard(card) &&
+  manualReady(card);
+
+function placeholder(card, alt) {
+  if (
+    alt ||
+    textsFor(card, readLocalEdits(), countOf(card.image)).patches?.length
+  )
+    return BLANK;
+  return `${base()}${encodeURI(uaBackground(card.image))}`;
+}
 
 export function uaCardSrc(card, uiLang, force = false) {
   if (!card?.image) return card?.image;
-  const lang = force || cardLang.value === "auto" ? uiLang : cardLang.value;
-  if (lang !== "ua" || !hasUaCard(card) || !manualReady(card))
+  if (!wantsUa(card, uiLang, force))
     return hasAltArt(card) ? altSrc(card.image) : card.image;
   const alt = hasAltArt(card);
-  const key = cardKey(card.image) + (alt ? "#alt" : "");
+  const key = keyOf(card, alt);
   const ready = cache[key];
   if (ready) return ready;
-  if (ready === undefined && !pending.has(key)) {
-    pending.set(key, true);
-    chain = chain.then(() => produce(card, alt));
-  }
-  return card.image;
+  if (ready === "") return card.image;
+  enqueue(card, alt, true);
+  return placeholder(card, alt);
+}
+
+export function warmUaCards(heroIds, uiLang) {
+  for (const card of buildAllCards())
+    if (heroIds.includes(card.heroId) && wantsUa(card, uiLang))
+      enqueue(card, hasAltArt(card), false);
 }
 
 export function refreshUaCard(card) {
@@ -417,6 +464,8 @@ export function refreshUaCard(card) {
   for (const k of [key, `${key}#alt`]) {
     delete cache[k];
     pending.delete(k);
+    urgent.delete(k);
+    later.delete(k);
   }
   localEdits = null;
 }
