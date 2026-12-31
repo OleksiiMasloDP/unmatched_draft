@@ -2,7 +2,7 @@ import { reactive, ref, watch } from "vue";
 import { cloudEnabled, getClient } from "../cloud/client.js";
 import { user } from "../cloud/useAuth.js";
 
-export const bpServer = cloudEnabled;
+export const bpServer = false;
 export const bp = reactive({ state: null, loading: false, error: "" });
 export const myLook = ref({ cards: {} });
 export const looks = reactive({});
