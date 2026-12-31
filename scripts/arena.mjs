@@ -423,6 +423,8 @@ quiet(
     rateA: Number(rate.toFixed(3)),
     se: Number(se.toFixed(3)),
     seconds: Math.round((Date.now() - started) / 1000),
+    ms: Date.now() - started,
+    playouts: (await import(`${root}src/composables/botSearch.js`)).playouts.count,
     ...(args.coach ? { coached } : {}),
   }),
 );
