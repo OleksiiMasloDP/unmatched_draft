@@ -1084,6 +1084,29 @@
             />
           </div>
           <div
+            v-else-if="heroOf(player).id === 'sinbad'"
+            class="game-rage"
+            :title="heroOf(player).passive?.text?.[lang] || ''"
+          >
+            <span class="game-rage-label">{{
+              t("gameVoyages", { n: voyages(player).length })
+            }}</span>
+            <span class="game-rage-sub">{{
+              t("gameVoyagesMove", { n: voyages(player).length })
+            }}</span>
+            <span v-if="voyages(player).length" class="pandora-panel-row">
+              <img
+                v-for="id in voyages(player)"
+                :key="id"
+                :src="uaCardSrc(getCard(id), lang)"
+                :alt="getCard(id)?.name"
+                :title="getCard(id)?.name"
+                class="line-mini"
+                @click="logCardView = getCard(id)"
+              />
+            </span>
+          </div>
+          <div
             v-else-if="heroOf(player).id === 'dr-sattler'"
             class="game-rage"
             :title="heroOf(player).passive?.text?.[lang] || ''"
@@ -1301,10 +1324,6 @@
               }}</span>
               <span class="game-sidekick-hp">{{ destinyCount(player) }}</span>
             </div>
-          </div>
-          <div v-else-if="heroOf(player).id === 'sinbad'" class="game-sidekick">
-            <span class="game-sidekick-name">{{ t("gameVoyageCount") }}</span>
-            <span class="game-sidekick-hp">{{ voyageCount(player) }}</span>
           </div>
           <div v-else-if="heroOf(player).id === 'krang'" class="game-machines">
             <span class="game-upgrades-head">
@@ -1750,7 +1769,7 @@
             @select="onHandSelect"
           >
             <template v-if="handBonus(viewer, card.id) !== null" #overlay>
-              <span class="card-bonus">+{{ handBonus(viewer, card.id) }}</span>
+              <span class="card-bonus">{{ handBonus(viewer, card.id) }}</span>
             </template>
           </PackCard>
         </div>
@@ -1956,7 +1975,7 @@
                     #overlay
                   >
                     <span class="card-bonus">
-                      +{{ handBonus(handPrompt.player, item.card.id) }}
+                      {{ handBonus(handPrompt.player, item.card.id) }}
                     </span>
                   </template>
                 </PackCard>
@@ -2969,6 +2988,26 @@
       >
         <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
+      <button
+        v-if="pendingScheme && !effectVisible"
+        type="button"
+        class="scheme-live"
+        @click="logCardView = pendingScheme.card"
+      >
+        <img
+          :src="uaCardSrc(pendingScheme.card, lang)"
+          :alt="pendingScheme.card.name"
+          class="scheme-live-card"
+        />
+        <span class="scheme-live-text">
+          <span>{{
+            t("gameSchemeLive", {
+              player: playerLabel(pendingScheme.player),
+            })
+          }}</span>
+          <b>{{ pendingScheme.card.name }}</b>
+        </span>
+      </button>
       <EffectDialog
         v-if="effectVisible && !hubOpen"
         :entry="effectEntry"
@@ -3664,6 +3703,10 @@ const lokiTricks = (player) =>
     const card = getCard(id);
     return card?.key?.startsWith("trick-") && /^trick:/i.test(card.name || "");
   });
+const voyages = (player) =>
+  (game.players[player]?.discard || []).filter((id) =>
+    getCard(id)?.key?.startsWith("voyage"),
+  );
 const moveBonus = (player) =>
   (game.players[player].machines || 0) +
   (enraged(player) ? 1 : 0) +
@@ -5173,6 +5216,16 @@ const effectEntry = computed(
   () => game.announces.find((item) => item.id === effectShown.value) || null,
 );
 
+const pendingScheme = computed(() => {
+  if (game.phase !== "play" || !game.prompt || needsPass.value) return null;
+  const note = game.announces.findLast(
+    (item) => item.kind === "scheme" && item.open,
+  );
+  if (!note || note.player === viewer.value) return null;
+  const card = getCard(note.cardId);
+  return card ? { player: note.player, card } : null;
+});
+
 const effectPromptRaw = computed(() => {
   const note = game.announce;
   if (!note || !note.open || !game.prompt) return null;
@@ -6023,10 +6076,6 @@ const HELLBOY_FORMS = {
 };
 const hellboyForm = (player) =>
   destinyCount(player) >= 6 ? "anung" : "detective";
-const voyageCount = (player) =>
-  (game.players[player]?.discard || []).filter((id) =>
-    getCard(id)?.key?.startsWith("voyage"),
-  ).length;
 const hammerCount = (player) =>
   (game.players[player]?.discard || []).filter((id) =>
     getCard(id)?.key?.endsWith("pound-hammer"),
@@ -9923,6 +9972,35 @@ function onResultAction() {
 .hub-hand-card {
   flex: none;
   width: 120px;
+}
+
+.scheme-live {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 12px 8px 8px;
+  border: 2px solid #7c3aed;
+  border-radius: 12px;
+  background: #1f1633;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.scheme-live-card {
+  width: 56px;
+  border-radius: 6px;
+}
+
+.scheme-live-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
 }
 
 .card-bonus {

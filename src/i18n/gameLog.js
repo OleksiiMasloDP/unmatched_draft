@@ -121,6 +121,11 @@ export const gameLogText = {
     logMistsBottom: "{card} goes to the bottom of {player}'s deck",
     logShuffleDeck: "{player} shuffles the deck",
     logShuffleHand: "{player} shuffles {n} cards from hand into the deck",
+    logDeductionTop:
+      "{player} puts {card} on top of the opposing deck (position {n})",
+    logDeductionBottom:
+      "{player} puts {card} on the bottom of the opposing deck",
+    gameSchemeLive: "{player} is playing a scheme",
     logRevealTop: "{player} reveals {card} from the top of the opposing deck",
     logAction: "Gain {n} action",
     logCancel: "Effects on {card} are canceled",
@@ -340,6 +345,10 @@ export const gameLogText = {
     logMistsBottom: "{card} йде на низ колоди {player}",
     logShuffleDeck: "{player} тасує колоду",
     logShuffleHand: "{player} тасує руку в колоду: {n}",
+    logDeductionTop:
+      "{player} кладе {card} на верх колоди суперника (позиція {n})",
+    logDeductionBottom: "{player} кладе {card} на низ колоди суперника",
+    gameSchemeLive: "{player} розігрує виверт",
     logRevealTop: "{player} розкриває {card} з верху колоди суперника",
     logAction: "Додаткових дій: {n}",
     logCancel: "Ефекти на {card} скасовано",

@@ -1,11 +1,13 @@
 export const sinbadText = {
   en: {
-    gameVoyageCount: "Voyages played",
+    gameVoyages: "Voyages in discard: {n}",
+    gameVoyagesMove: "Manoeuvre +{n} movement",
     promptLookHand: "The opponent's hand",
     gameLookDone: "Done",
   },
   ua: {
-    gameVoyageCount: "Зіграно подорожей",
+    gameVoyages: "Подорожі у скиді: {n}",
+    gameVoyagesMove: "Маневр: +{n} до руху",
     promptLookHand: "Рука суперника",
     gameLookDone: "Готово",
   },

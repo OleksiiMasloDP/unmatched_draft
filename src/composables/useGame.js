@@ -4212,6 +4212,26 @@ const api = {
     deck.unshift(...order);
     if (bottomId) deck.push(bottomId);
   },
+  logDeckArranged: (player, card, top, bottom) => {
+    if (simulating) return;
+    endAnnounce();
+    beginAnnounce(player, card, "after");
+    top.forEach((id, i) =>
+      log("logDeductionTop", {
+        player,
+        card: getCard(id).name,
+        cardId: id,
+        n: i + 1,
+      }),
+    );
+    if (bottom) {
+      log("logDeductionBottom", {
+        player,
+        card: getCard(bottom).name,
+        cardId: bottom,
+      });
+    }
+  },
   discardOf: (player) => [...pl(player).discard],
   noteDiscard: (player, id) => noteReveal(player, id, "discard"),
   logRevealHand: (player, id) => {
@@ -4441,6 +4461,7 @@ const api = {
   gainRage,
   spendRage,
   rageOf: (player) => pl(player).rage || 0,
+  rageMax: RAGE_MAX,
   offerTrap,
   transformTo,
   formOf: (player) => pl(player).lead || null,
@@ -5297,11 +5318,16 @@ function previewValue(player, cardId, expected = false) {
 
 function handBonus(player, cardId) {
   const card = getCard(cardId);
-  if (game.phase !== "play" || !cardEffects[card?.key]?.countsPlayed) {
-    return null;
-  }
+  const counts = cardEffects[card?.key]?.counts;
+  if (game.phase !== "play" || !counts) return null;
+  if (!pl(player)?.hand.includes(cardId)) return null;
   if (game.combat?.cardIds?.[player] === cardId) return null;
-  return turnFlags.played[player];
+  const n =
+    typeof counts === "function"
+      ? counts(context(player, card))
+      : previewValue(player, cardId) - (card.value ?? 0);
+  if (!Number.isFinite(n)) return null;
+  return n < 0 ? `−${-n}` : `+${n}`;
 }
 
 function* runEffect(player, card, phase, combat) {
@@ -5319,6 +5345,7 @@ function* runEffect(player, card, phase, combat) {
   const handler = effect[phase];
   if (!handler) return;
   beginAnnounce(player, card, phase);
+  const note = simulating ? null : currentNote;
   activeCard = card.name;
   const ownerBefore = effectOwner;
   effectOwner = player;
@@ -5329,6 +5356,7 @@ function* runEffect(player, card, phase, combat) {
   if (ctx.saved) cur[player] = ctx.saved;
   activeCard = null;
   endAnnounce();
+  if (note) note.open = false;
   if (game.lokiPending?.length) yield* resolveLokiPending();
 }
 

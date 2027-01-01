@@ -1085,6 +1085,7 @@ export const cardEffects = {
   },
 
   fangirl: {
+    counts: (c) => c.g.handSize(c.me) - 1,
     value: (c) => c.g.handSize(c.me),
   },
 
@@ -1690,7 +1691,7 @@ export const cardEffects = {
   },
 
   cowabunga: {
-    countsPlayed: true,
+    counts: true,
     value: (c, value) => value + Math.max(0, c.g.cardsPlayed(c.me) - 1),
   },
 
@@ -2029,6 +2030,7 @@ export const cardEffects = {
   },
 
   "control-the-demon": {
+    counts: true,
     value: (c, value) => value + c.g.hellfireOf(c.me),
   },
 
@@ -3053,6 +3055,7 @@ export const cardEffects = {
   },
 
   "epic-poem": {
+    counts: (c) => Math.min(c.g.rageMax, c.g.rageOf(c.me) + 1),
     *immediate(c) {
       c.g.gainRage(c.me, 1);
     },
@@ -4491,6 +4494,7 @@ export const cardEffects = {
   },
 
   "hera-s-curiosity": {
+    counts: true,
     value: (c, value) => value + c.g.revealedMiseries(c.me),
     *after(c) {
       const hand = c.g.handOf(c.foe);
@@ -4510,6 +4514,7 @@ export const cardEffects = {
   },
 
   horror: {
+    counts: true,
     value: (c, value) =>
       value +
       c.g.lineOf(c.me).filter((id) => c.g.cardKey(id) === "horror").length,
@@ -4888,6 +4893,7 @@ export const cardEffects = {
   },
 
   "queen-of-the-fairies": {
+    counts: true,
     value: (c, value) => value + c.g.glamourDiscardOf(c.me).length,
   },
 
@@ -5150,6 +5156,7 @@ export const cardEffects = {
   },
 
   "i-think-we-re-back-in-business": {
+    counts: (c) => c.g.handSize(c.me) - 1,
     value: (c) => c.g.handOf(c.me).length,
   },
 
@@ -5259,6 +5266,7 @@ export const cardEffects = {
   },
 
   "you-never-had-control-that-s-the-illusion": {
+    counts: (c) => c.g.insightSpaces(c.me).length,
     *during(c) {
       c.combat.illusion = {
         ...(c.combat.illusion || {}),
@@ -5396,6 +5404,7 @@ export const cardEffects = {
   },
 
   ragnarok: {
+    counts: true,
     uncancelable: true,
     value: (c, value) => value + 3 * c.g.tricksIn(c.foe),
   },
@@ -5498,10 +5507,12 @@ export const cardEffects = {
   },
 
   "toil-and-trouble": {
+    counts: true,
     value: (c, value) => value + c.g.ingredientCount(c.me),
   },
 
   "double-double": {
+    counts: true,
     value: (c, value) => value + c.g.ingredientCount(c.me),
   },
 
@@ -6262,6 +6273,7 @@ export const cardEffects = {
   },
 
   "full-metal": {
+    counts: true,
     value: (c, value) => value + c.g.upgradeCount(c.me),
   },
 
@@ -6383,6 +6395,7 @@ export const cardEffects = {
   },
 
   "on-earth-as-it-is-in-hell": {
+    counts: true,
     destiny: true,
     value: (c) => c.g.destinyCount(c.me),
     *after(c) {
@@ -7373,6 +7386,7 @@ export const cardEffects = {
   },
 
   "bring-down-the-mountain": {
+    counts: true,
     value: (c, value) =>
       value +
       c.g.discardOf(c.me).filter((id) => /hammer/i.test(c.g.cardName(id)))
@@ -9152,6 +9166,7 @@ export const cardEffects = {
   },
 
   "voyage-to-the-cannibals-with-the-root-of-madness": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       yield* sinbadMove(c, 2);
@@ -9159,6 +9174,7 @@ export const cardEffects = {
   },
 
   "voyage-to-the-creature-with-eyes-like-coals-of-fire": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       c.g.discardRandom(c.foe, 1);
@@ -9166,6 +9182,7 @@ export const cardEffects = {
   },
 
   "voyage-to-the-city-of-the-king-of-serendib": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       c.g.draw(c.me, 1);
@@ -9173,6 +9190,7 @@ export const cardEffects = {
   },
 
   "voyage-to-the-valley-of-the-giant-snakes": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       if (!c.g.handSize(c.foe)) return;
@@ -9186,6 +9204,7 @@ export const cardEffects = {
   },
 
   "voyage-home": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       for (const id of c.g.discardOf(c.me)) {
@@ -9195,6 +9214,7 @@ export const cardEffects = {
   },
 
   "voyage-to-the-city-of-the-man-eating-apes": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       c.g.damage(c.foe, 2, c.combat.fighters[c.foe]);
@@ -9202,6 +9222,7 @@ export const cardEffects = {
   },
 
   "voyage-to-the-island-that-was-a-whale": {
+    counts: true,
     value: voyageValue,
     *after(c) {
       const who = yield* c.g.actor(c);
@@ -10015,6 +10036,7 @@ export const cardEffects = {
       const rest = top.filter((id) => id !== bottom);
       const order = yield* arrangeCards(c, rest, "top");
       c.g.reorderTop(c.foe, top.length, bottom, order);
+      c.g.logDeckArranged(c.me, c.card, order, bottom);
     },
   },
 
@@ -10347,6 +10369,7 @@ export const cardEffects = {
   },
 
   "maddening-insight": {
+    counts: (c) => c.g.handSize(c.me) - 1,
     value: (c) => c.g.handSize(c.me),
     *after(c) {
       if (!c.combat.won[c.me] || !c.g.handSize(c.foe)) return;
@@ -11206,6 +11229,7 @@ export const cardEffects = {
   },
 
   "jettison-fuel": {
+    counts: true,
     value: (c, value) => value + c.g.heatOf(c.me),
     *after(c) {
       const who = yield* c.g.actor(c);
@@ -11249,6 +11273,7 @@ export const cardEffects = {
   },
 
   "the-most-painful-death-yet": {
+    counts: true,
     value: (c, value) => value - c.g.heatOf(c.me),
     *after(c) {
       const who = yield* c.g.actor(c);
