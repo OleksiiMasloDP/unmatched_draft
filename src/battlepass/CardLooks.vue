@@ -6,21 +6,11 @@
         {{ L.bp }} · {{ L.level }} {{ level }} →
       </router-link>
     </div>
-    <p v-if="bp.error" class="cl-error">{{ L.error }}</p>
+    <p v-if="bp.error" class="cl-error">{{ L.error }} ({{ bp.error }})</p>
 
     <div class="cl-bar">
-      <div class="cl-tabs">
-        <button
-          v-for="item in KINDS"
-          :key="item"
-          type="button"
-          class="cl-tab"
-          :class="{ on: kind === item }"
-          @click="kind = item"
-        >
-          {{ L.tabs[item] }}
-        </button>
-      </div>
+      <span class="cl-count">{{ L.on }}: {{ enabledCount }}</span>
+      <span class="cl-saved" role="status">{{ saved ? L.saved : "" }}</span>
       <input
         v-model.trim="query"
         type="search"
@@ -30,63 +20,120 @@
       />
     </div>
 
-    <h3 class="cl-title">{{ L.rewards }}</h3>
-    <p v-if="!rewards.length" class="cl-note">{{ L.nothing }}</p>
-    <div class="cl-grid">
-      <div v-for="item in rewards" :key="item.key" class="cl-item">
-        <button type="button" class="cl-art" @click="open(item.key, kind)">
-          <FoilCard
-            v-if="kind === 'holo'"
-            :image="src(item.key, isOn(item.key, 'alt'))"
-            foil="foil-holo"
-            :size="170"
-          />
-          <img
-            v-else
-            :src="src(item.key, true)"
-            :alt="item.name"
-            loading="lazy"
-          />
-        </button>
-        <span class="cl-name">{{ item.name }}</span>
-        <span class="cl-hero">{{ heroName(item.key) }}</span>
-        <button
-          type="button"
-          class="cl-variant"
-          :class="{ on: isOn(item.key, kind) }"
-          :disabled="isBlocked(item.key, kind)"
-          @click="toggle(item.key, kind)"
+    <p v-if="!rows.length" class="cl-note">{{ L.nothing }}</p>
+    <table v-else class="cl-table">
+      <thead>
+        <tr>
+          <th>{{ L.card }}</th>
+          <th>{{ L.alt }}</th>
+          <th>{{ L.holo }}</th>
+          <th>{{ L.preview }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="row in rows"
+          :key="row.key"
+          :class="{ active: isOn(row.key, 'alt') || isOn(row.key, 'holo') }"
         >
-          {{ actionText(item.key, kind) }}
-        </button>
-      </div>
-    </div>
+          <td>
+            <div class="cl-card">
+              <span class="cl-thumb" :class="{ holo: isOn(row.key, 'holo') }">
+                <img
+                  :src="src(row.key, isOn(row.key, 'alt'))"
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
+              <span>
+                <b>{{ nameOf(row.key) }}</b>
+                <small>{{ heroName(row.key) }}</small>
+              </span>
+            </div>
+          </td>
+          <td v-for="look in LOOKS" :key="look" :data-label="L[look]">
+            <span
+              v-if="look === 'alt' && !rewardOf(row.key, 'alt')"
+              class="cl-none"
+              >—</span
+            >
+            <button
+              v-else
+              type="button"
+              role="switch"
+              class="cl-switch"
+              :class="{ on: isOn(row.key, look) }"
+              :aria-checked="isOn(row.key, look)"
+              :aria-label="`${L[look]}: ${nameOf(row.key)}`"
+              :disabled="isBlocked(row.key, look)"
+              @click="toggle(row.key, look)"
+            >
+              <span class="cl-knob"></span>
+              <span class="cl-state">{{ stateText(row.key, look) }}</span>
+            </button>
+          </td>
+          <td>
+            <button type="button" class="cl-eye" @click="open(row.key)">
+              {{ L.preview }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-    <template v-if="kind === 'holo'">
-      <h3 class="cl-title">{{ L.allTitle }}</h3>
-      <p class="cl-note">
-        {{ L.allNote }}
-        <template v-if="choice">
-          {{ L.chosen }}: {{ heroName(choice) }}, {{ title(choice) }}.
-        </template>
-      </p>
-      <select v-model="heroId" class="cl-select">
+    <button
+      type="button"
+      class="cl-more"
+      :aria-expanded="showAll"
+      @click="showAll = !showAll"
+    >
+      {{ showAll ? "▾" : "▸" }} {{ L.allTitle }}
+    </button>
+    <template v-if="showAll">
+      <p class="cl-note">{{ L.allNote }}</p>
+      <select v-model="heroId" class="cl-select" :aria-label="L.search">
         <option v-for="hero in foundHeroes" :key="hero.id" :value="hero.id">
           {{ heroLabel(hero) }}
         </option>
       </select>
-      <div class="cl-pick">
-        <button
-          v-for="key in heroCards"
-          :key="key"
-          type="button"
-          class="cl-pick-card"
-          :class="{ on: key === choice }"
-          @click="open(key, 'holo')"
-        >
-          <img :src="src(key)" :alt="title(key)" loading="lazy" />
-        </button>
-      </div>
+      <table class="cl-table">
+        <tbody>
+          <tr
+            v-for="key in heroCards"
+            :key="key"
+            :class="{ active: isOn(key, 'holo') }"
+          >
+            <td>
+              <div class="cl-card">
+                <span class="cl-thumb" :class="{ holo: isOn(key, 'holo') }">
+                  <img :src="src(key)" alt="" loading="lazy" />
+                </span>
+                <b>{{ nameOf(key) }}</b>
+              </div>
+            </td>
+            <td :data-label="L.holo">
+              <button
+                type="button"
+                role="switch"
+                class="cl-switch"
+                :class="{ on: isOn(key, 'holo') }"
+                :aria-checked="isOn(key, 'holo')"
+                :aria-label="`${L.holo}: ${nameOf(key)}`"
+                :disabled="isBlocked(key, 'holo')"
+                @click="toggle(key, 'holo')"
+              >
+                <span class="cl-knob"></span>
+                <span class="cl-state">{{ stateText(key, "holo") }}</span>
+              </button>
+            </td>
+            <td>
+              <button type="button" class="cl-eye" @click="open(key)">
+                {{ L.preview }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </template>
 
     <Teleport to="body">
@@ -100,60 +147,35 @@
           >
             ✕
           </button>
-          <FoilCard
-            v-if="viewing.holo"
-            :image="src(viewing.key, viewing.alt)"
-            foil="foil-holo"
-            :size="300"
-          />
-          <img
-            v-else
-            :src="src(viewing.key, viewing.alt)"
-            :alt="title(viewing.key)"
-            class="cl-big"
-          />
-          <span class="cl-name">{{ nameOf(viewing.key) }}</span>
-          <span class="cl-hero">{{ heroName(viewing.key) }}</span>
-          <div class="cl-tabs">
-            <template v-if="rewardOf(viewing.key, 'alt')">
-              <button
-                type="button"
-                class="cl-tab"
-                :class="{ on: !viewing.alt }"
-                @click="viewing.alt = false"
-              >
-                {{ L.standard }}
-              </button>
-              <button
-                type="button"
-                class="cl-tab"
-                :class="{ on: viewing.alt }"
-                @click="viewing.alt = true"
-              >
-                {{ L.alt }}
-              </button>
-            </template>
-            <button
-              type="button"
-              class="cl-tab"
-              :class="{ on: viewing.holo }"
-              :aria-pressed="viewing.holo"
-              @click="viewing.holo = !viewing.holo"
-            >
-              ✦ {{ L.holo }}
-            </button>
+          <b>{{ nameOf(viewing.key) }} · {{ heroName(viewing.key) }}</b>
+          <div class="cl-compare">
+            <figure>
+              <img :src="src(viewing.key)" :alt="L.before" />
+              <figcaption>{{ L.before }}</figcaption>
+            </figure>
+            <span class="cl-arrow">→</span>
+            <figure>
+              <FoilCard
+                v-if="viewing.holo"
+                :image="src(viewing.key, viewing.alt)"
+                foil="foil-holo"
+                :size="260"
+              />
+              <img v-else :src="src(viewing.key, viewing.alt)" :alt="L.after" />
+              <figcaption>{{ L.after }}</figcaption>
+            </figure>
           </div>
-          <button
-            v-for="look in actionsOf(viewing)"
-            :key="look"
-            type="button"
-            class="cl-variant"
-            :class="{ on: isOn(viewing.key, look) }"
-            :disabled="isBlocked(viewing.key, look)"
-            @click="toggle(viewing.key, look)"
-          >
-            {{ L[look] }}: {{ actionText(viewing.key, look) }}
-          </button>
+          <div class="cl-checks">
+            <label v-if="rewardOf(viewing.key, 'alt')">
+              <input v-model="viewing.alt" type="checkbox" />
+              {{ L.alt }}
+            </label>
+            <label>
+              <input v-model="viewing.holo" type="checkbox" />
+              {{ L.holo }}
+            </label>
+          </div>
+          <p class="cl-note">{{ L.previewNote }}</p>
         </div>
       </div>
     </Teleport>
@@ -168,26 +190,29 @@ import { CARD_REWARDS, CHOICE_TIER } from "./cardRewards.js";
 import { bp, claimTier, equipTier, loadBp } from "./cosmetics.js";
 import { useDraftState } from "../composables/useDraftState";
 
-const KINDS = ["alt", "holo"];
+const LOOKS = ["alt", "holo"];
 
 const TEXT = {
   en: {
     note: "Pick how your cards look in your matches. Opponents see it too.",
     bp: "Battle Pass",
     level: "level",
-    tabs: { alt: "Alt art", holo: "Holo" },
-    standard: "Standard",
+    card: "Card",
     alt: "Alt art",
     holo: "Holo",
+    preview: "Preview",
     search: "Search a hero",
-    rewards: "Battle Pass cards",
     nothing: "No Battle Pass cards for this hero.",
-    enable: "Turn on",
-    enabled: "On · turn off",
-    locked: "From level",
-    allTitle: "Any card in holo",
-    allNote: "Preview any card. From level 29 one of them can be yours.",
-    chosen: "Your pick",
+    on: "Turned on",
+    saved: "Saved ✓",
+    yes: "On",
+    no: "Off",
+    locked: "level",
+    allTitle: "Holo card of your choice (level 29)",
+    allNote: "Any card of any hero. Only one can be holo this way.",
+    before: "Standard",
+    after: "With the changes",
+    previewNote: "Preview only. Turn it on with the switches in the table.",
     close: "Close",
     error: "Battle Pass is not available right now.",
   },
@@ -195,20 +220,22 @@ const TEXT = {
     note: "Оберіть, як виглядають ваші карти в матчах. Суперники бачать це теж.",
     bp: "Батлпас",
     level: "рівень",
-    tabs: { alt: "Альт арти", holo: "Голо" },
-    standard: "Звичайна",
+    card: "Карта",
     alt: "Альт арт",
     holo: "Голо",
+    preview: "Превʼю",
     search: "Пошук за героєм",
-    rewards: "Карти батлпаса",
     nothing: "У цього героя немає карт у батлпасі.",
-    enable: "Увімкнути",
-    enabled: "Увімкнено · вимкнути",
-    locked: "З рівня",
-    allTitle: "Будь-яка карта в голо",
-    allNote:
-      "Подивіться будь-яку карту. З 29 рівня одна з них може стати вашою.",
-    chosen: "Ваш вибір",
+    on: "Увімкнено",
+    saved: "Збережено ✓",
+    yes: "Увімк.",
+    no: "Вимк.",
+    locked: "рівень",
+    allTitle: "Голо-карта на вибір (29 рівень)",
+    allNote: "Будь-яка карта будь-якого героя. Так голо може бути лише одна.",
+    before: "Звичайна",
+    after: "Зі змінами",
+    previewNote: "Це лише перегляд. Вмикається перемикачами в таблиці.",
     close: "Закрити",
     error: "Батлпас зараз недоступний.",
   },
@@ -218,6 +245,7 @@ const { lang } = useDraftState();
 const L = computed(() => TEXT[lang.value === "ua" ? "ua" : "en"]);
 
 const busy = ref(false);
+const saved = ref(false);
 const level = computed(() =>
   Math.min(
     30,
@@ -243,20 +271,15 @@ const entryOf = (key, look) => {
   const legacy = plain?.tier === CHOICE_TIER || plain?.tier === own?.tier;
   return plain && legacy ? plain : null;
 };
-const choice = computed(() =>
-  (
-    Object.keys(equipped.value).find(
-      (slot) => equipped.value[slot]?.tier === CHOICE_TIER,
-    ) || ""
-  ).replace(/^holo:/, ""),
-);
-
 const use = async (tier, key) => {
   if (busy.value) return;
   busy.value = true;
+  saved.value = false;
+  bp.error = "";
   try {
     if (!(bp.state?.claimed || []).includes(tier)) await claimTier(tier);
     await equipTier(tier, tier === CHOICE_TIER ? key : "");
+    saved.value = true;
   } catch (error) {
     bp.error = String(error?.message || error);
   } finally {
@@ -264,7 +287,7 @@ const use = async (tier, key) => {
   }
 };
 const heroes = ref([]);
-const kind = ref("alt");
+const showAll = ref(false);
 const query = ref("");
 const heroId = ref("");
 const viewing = ref(null);
@@ -282,12 +305,13 @@ const matches = (text) =>
 const heroMatches = (hero) =>
   [hero.name, hero.dir, UA_HEROES[hero.id]?.name || ""].some(matches);
 
-const rewards = computed(() =>
-  CARD_REWARDS.filter((reward) => {
-    if (reward.kind !== kind.value) return false;
-    const hero = heroOfKey(reward.key);
-    return hero ? heroMatches(hero) : matches(reward.key);
-  }),
+const rows = computed(() =>
+  [...new Set(CARD_REWARDS.map((reward) => reward.key))]
+    .filter((key) => {
+      const hero = heroOfKey(key);
+      return hero ? heroMatches(hero) : matches(key);
+    })
+    .map((key) => ({ key })),
 );
 const foundHeroes = computed(() => heroes.value.filter(heroMatches));
 watch(foundHeroes, (found) => {
@@ -311,22 +335,26 @@ const tierOf = (key, look) => rewardOf(key, look)?.tier || CHOICE_TIER;
 const isOn = (key, look) => Boolean(entryOf(key, look));
 const isBlocked = (key, look) =>
   busy.value || (!isOn(key, look) && tierOf(key, look) > level.value);
-const actionText = (key, look) => {
-  if (isOn(key, look)) return L.value.enabled;
+const stateText = (key, look) => {
+  if (isOn(key, look)) return L.value.yes;
   const tier = tierOf(key, look);
-  return tier > level.value ? `${L.value.locked} ${tier}` : L.value.enable;
+  return tier > level.value ? `🔒 ${L.value.locked} ${tier}` : L.value.no;
 };
+const enabledCount = computed(
+  () =>
+    Object.values(equipped.value).filter(
+      (entry) =>
+        entry.tier === CHOICE_TIER ||
+        CARD_REWARDS.some((reward) => reward.tier === entry.tier),
+    ).length,
+);
 const toggle = (key, look) =>
   use(entryOf(key, look)?.tier || tierOf(key, look), key);
-const actionsOf = (view) => [
-  ...(view.alt ? ["alt"] : []),
-  ...(view.holo ? ["holo"] : []),
-];
-const open = (key, look) => {
+const open = (key) => {
   viewing.value = {
     key,
-    alt: look === "alt" || isOn(key, "alt"),
-    holo: look === "holo" || isOn(key, "holo"),
+    alt: Boolean(rewardOf(key, "alt")),
+    holo: !rewardOf(key, "alt") || isOn(key, "holo"),
   };
 };
 
@@ -344,13 +372,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <style scoped>
-.cl-head {
+.cl-head,
+.cl-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .cl-note {
   margin: 0;
@@ -368,74 +397,130 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   font-weight: 800;
   text-decoration: none;
 }
-.cl-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
-}
-.cl-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
-}
-.cl-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-}
-.cl-tabs {
-  display: flex;
-  gap: 4px;
-}
-.cl-tab {
-  padding: 8px 18px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
+.cl-count {
   font-weight: 800;
-  cursor: pointer;
 }
-.cl-tab.on {
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.18);
+.cl-saved {
+  flex: 1;
+  color: #22c55e;
+  font-weight: 800;
 }
-.cl-search {
-  flex: 0 1 260px;
+.cl-search,
+.cl-select {
   padding: 8px 12px;
   border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 10px;
   background: #0f172a;
   color: #fff;
 }
-.cl-title {
-  margin: 20px 0 10px;
-  font-size: 16px;
+.cl-select {
+  margin: 10px 0;
 }
-.cl-art {
+.cl-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cl-table th {
+  padding: 8px;
+  color: var(--mut);
+  font-size: 12px;
+  text-align: left;
+}
+.cl-table td {
+  padding: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  vertical-align: middle;
+}
+.cl-table tr.active td {
+  background: rgba(34, 197, 94, 0.1);
+}
+.cl-table tr.active td:first-child {
+  box-shadow: inset 3px 0 0 #22c55e;
+}
+.cl-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cl-card b,
+.cl-card small {
+  display: block;
+}
+.cl-card small {
+  color: var(--mut);
+}
+.cl-thumb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 44px;
+}
+.cl-thumb img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+.cl-thumb.holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 0, 128, 0.35),
+    rgba(0, 255, 255, 0.35),
+    rgba(255, 255, 0, 0.35)
+  );
+  mix-blend-mode: screen;
+}
+.cl-none {
+  color: var(--mut);
+}
+.cl-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: none;
-  cursor: zoom-in;
-}
-.cl-art img {
-  display: block;
-  width: 170px;
-  border-radius: 10px;
-}
-.cl-name {
-  font-weight: 800;
-}
-.cl-hero {
-  color: var(--mut);
+  color: inherit;
   font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.cl-variant {
-  padding: 6px 10px;
+.cl-switch:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.cl-knob {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: #475569;
+  transition: background 0.15s;
+}
+.cl-knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.cl-switch.on .cl-knob {
+  background: #22c55e;
+}
+.cl-switch.on .cl-knob::after {
+  transform: translateX(16px);
+}
+.cl-eye,
+.cl-more {
+  padding: 6px 12px;
   border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 8px;
   background: transparent;
@@ -444,41 +529,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   font-weight: 800;
   cursor: pointer;
 }
-.cl-variant:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-.cl-variant.on {
-  border-color: #22c55e;
-  background: rgba(34, 197, 94, 0.18);
-  opacity: 1;
-}
-.cl-select {
-  display: block;
-  margin: 10px 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: #0f172a;
-  color: #fff;
-}
-.cl-pick {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
-}
-.cl-pick-card {
-  padding: 2px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  cursor: pointer;
-}
-.cl-pick-card.on {
-  border-color: #a855f7;
-}
-.cl-pick-card img {
-  width: 100%;
-  border-radius: 8px;
+.cl-more {
+  margin-top: 18px;
+  margin-bottom: 8px;
+  font-size: 14px;
 }
 .cl-modal {
   position: fixed;
@@ -494,7 +548,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin: auto;
   padding: 24px;
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -502,10 +556,36 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   background: #121828;
   color: #fff;
 }
-.cl-big {
-  width: 300px;
+.cl-compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.cl-compare figure {
+  margin: 0;
+  text-align: center;
+}
+.cl-compare img {
+  width: 260px;
   max-width: 100%;
-  border-radius: 14px;
+  border-radius: 12px;
+}
+.cl-compare figcaption {
+  margin-top: 8px;
+  font-weight: 800;
+}
+.cl-arrow {
+  font-size: 28px;
+}
+.cl-checks {
+  display: flex;
+  gap: 20px;
+  font-weight: 800;
+}
+.cl-checks input {
+  margin-right: 6px;
 }
 .cl-close {
   position: absolute;
@@ -516,5 +596,30 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   color: #fff;
   font-size: 18px;
   cursor: pointer;
+}
+@media (max-width: 600px) {
+  .cl-table thead {
+    display: none;
+  }
+  .cl-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .cl-table td {
+    border: 0;
+  }
+  .cl-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .cl-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--mut);
+    font-size: 11px;
+  }
+  .cl-compare img {
+    width: 200px;
+  }
 }
 </style>
