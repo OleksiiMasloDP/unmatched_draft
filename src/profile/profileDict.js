@@ -320,6 +320,7 @@ export const profileDict = {
       stats: "Statistics",
       achievements: "Achievements",
       customize: "Style",
+      cards: "Card art",
     },
     modes: {
       roguelike: "Roguelike",
@@ -687,6 +688,7 @@ export const profileDict = {
       stats: "Статистика",
       achievements: "Досягнення",
       customize: "Стиль",
+      cards: "Арти карт",
     },
     modes: {
       roguelike: "Роуглайк",

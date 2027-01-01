@@ -322,6 +322,11 @@
             </div>
           </section>
 
+          <section v-else-if="tab === 'cards'" class="pf-card">
+            <h2 class="pf-h">{{ L.tabs.cards }}</h2>
+            <CardLooks />
+          </section>
+
           <section v-else class="pf-grid pf-compact">
             <div class="pf-card pf-wide">
               <h2 class="pf-h">{{ L.mini }}</h2>
@@ -596,7 +601,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import RatingPanel from "../RatingPanel.vue";
 import RogueIcon from "../RogueIcon.vue";
 import RogueRuns from "../RogueRuns.vue";
@@ -604,6 +609,8 @@ import ProfileCard from "../ProfileCard.vue";
 import BattleRow from "../BattleRow.vue";
 import StylePicker from "../StylePicker.vue";
 import StatsPanel from "../StatsPanel.vue";
+import CardLooks from "../../battlepass/CardLooks.vue";
+import { bpServer } from "../../battlepass/cosmetics.js";
 import { useDraftState } from "../../composables/useDraftState";
 import { openAuth, signOut, user } from "../../cloud/useAuth";
 import {
@@ -638,6 +645,7 @@ import { banOf, checkImage } from "../../cloud/moderation.js";
 
 const { lang } = useDraftState();
 const router = useRouter();
+const route = useRoute();
 const L = computed(() => profileDict[lang.value === "ua" ? "ua" : "en"]);
 
 const doSignOut = async () => {
@@ -645,14 +653,21 @@ const doSignOut = async () => {
   router.push({ name: "home" });
 };
 
-const tabs = ["overview", "stats", "achievements", "customize"];
+const tabs = [
+  "overview",
+  "stats",
+  "achievements",
+  "customize",
+  ...(bpServer ? ["cards"] : []),
+];
 const tabIcons = {
   overview: "castle",
   stats: "scales",
   achievements: "trophy",
   customize: "pentacle",
+  cards: "laurels",
 };
-const tab = ref("overview");
+const tab = ref(tabs.includes(route.query.tab) ? route.query.tab : "overview");
 const tlInput = ref("");
 const tlBusy = ref(false);
 const tlError = ref("");

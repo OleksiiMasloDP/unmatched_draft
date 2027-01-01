@@ -321,13 +321,13 @@ begin
   else
     slot := r.key;
   end if;
-  if r.key = '*' then
-    s.equipped := (select coalesce(jsonb_object_agg(key, value), '{}'::jsonb)
-      from jsonb_each(s.equipped) where (value ->> 'tier')::integer <> p_tier);
-  end if;
   if (s.equipped -> slot ->> 'tier')::integer = p_tier then
     s.equipped := s.equipped - slot;
   else
+    if r.key = '*' then
+      s.equipped := (select coalesce(jsonb_object_agg(key, value), '{}'::jsonb)
+        from jsonb_each(s.equipped) where (value ->> 'tier')::integer <> p_tier);
+    end if;
     s.equipped := s.equipped || jsonb_build_object(slot, jsonb_build_object('tier', p_tier));
     if r.kind = 'bundle' then
       s.equipped := s.equipped || jsonb_build_object('title', jsonb_build_object('tier', p_tier));
