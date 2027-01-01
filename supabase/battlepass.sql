@@ -245,6 +245,8 @@ declare
   slot text;
   tier_n integer;
   r public.bp_rewards;
+  card text;
+  had text;
 begin
   select * into s from public.bp_state where user_id = uid;
   for slot, tier_n in select key, (value ->> 'tier')::integer from jsonb_each(s.equipped) loop
@@ -257,7 +259,10 @@ begin
     elsif slot = 'title' then
       look := look || jsonb_build_object('title', case when r.kind = 'bundle' then r.extra else r.key end);
     elsif r.kind in ('alt', 'holo') then
-      look := jsonb_set(look, array['cards', slot], to_jsonb(r.kind));
+      card := regexp_replace(slot, '^holo:', '');
+      had := look -> 'cards' ->> card;
+      look := jsonb_set(look, array['cards', card],
+        to_jsonb(case when had is null or had = r.kind then r.kind else 'alt+holo' end));
     end if;
   end loop;
   insert into public.bp_look (user_id, look, updated_at) values (uid, look, now())
@@ -317,7 +322,9 @@ begin
     if pick !~ '^[A-Za-z0-9 ._''-]{1,40}/[a-z0-9_]{1,80}$' then
       return public.bp_view(s);
     end if;
-    slot := pick;
+    slot := 'holo:' || pick;
+  elsif r.kind = 'holo' then
+    slot := 'holo:' || r.key;
   else
     slot := r.key;
   end if;
@@ -453,3 +460,14 @@ grant execute on function public.bp_me() to authenticated;
 grant execute on function public.bp_claim(integer) to authenticated;
 grant execute on function public.bp_equip(integer, text) to authenticated;
 grant execute on function public.bp_report(text, uuid, jsonb) to authenticated;
+
+update public.bp_state s set equipped = (
+  select coalesce(jsonb_object_agg(
+    case when e.key not like 'holo:%' and exists (
+      select 1 from public.bp_rewards r
+      where r.season = public.bp_reward_season(s.season)
+        and r.tier = (e.value ->> 'tier')::integer and r.kind = 'holo'
+    ) then 'holo:' || e.key else e.key end, e.value), '{}'::jsonb)
+  from jsonb_each(s.equipped) e
+);
+select public.bp_relook(user_id) from public.bp_state;

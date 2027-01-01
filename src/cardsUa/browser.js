@@ -23,8 +23,8 @@ const cosmeticKey = (image) =>
     .replace(/\.webp$/, "");
 export const hasAltArt = (card) =>
   Boolean(card?.image && ALT_ART.has(cosmeticKey(card.image))) &&
-  cardLook(card) === "alt";
-export const isHoloCard = (card) => cardLook(card) === "holo";
+  cardLook(card).includes("alt");
+export const isHoloCard = (card) => cardLook(card).includes("holo");
 const altSrc = (image) => String(image).replace(/\.webp(\?.*)?$/, "_alt.webp");
 
 const cache = reactive({});

@@ -37,7 +37,7 @@
         <button type="button" class="cl-art" @click="open(item.key, kind)">
           <FoilCard
             v-if="kind === 'holo'"
-            :image="src(item.key)"
+            :image="src(item.key, isOn(item.key, 'alt'))"
             foil="foil-holo"
             :size="170"
           />
@@ -54,7 +54,7 @@
           type="button"
           class="cl-variant"
           :class="{ on: isOn(item.key, kind) }"
-          :disabled="busy || item.tier > level"
+          :disabled="isBlocked(item.key, kind)"
           @click="toggle(item.key, kind)"
         >
           {{ actionText(item.key, kind) }}
@@ -101,40 +101,58 @@
             ✕
           </button>
           <FoilCard
-            v-if="viewing.look === 'holo'"
-            :image="src(viewing.key)"
+            v-if="viewing.holo"
+            :image="src(viewing.key, viewing.alt)"
             foil="foil-holo"
             :size="300"
           />
           <img
             v-else
-            :src="src(viewing.key, viewing.look === 'alt')"
+            :src="src(viewing.key, viewing.alt)"
             :alt="title(viewing.key)"
             class="cl-big"
           />
           <span class="cl-name">{{ nameOf(viewing.key) }}</span>
           <span class="cl-hero">{{ heroName(viewing.key) }}</span>
           <div class="cl-tabs">
+            <template v-if="rewardOf(viewing.key, 'alt')">
+              <button
+                type="button"
+                class="cl-tab"
+                :class="{ on: !viewing.alt }"
+                @click="viewing.alt = false"
+              >
+                {{ L.standard }}
+              </button>
+              <button
+                type="button"
+                class="cl-tab"
+                :class="{ on: viewing.alt }"
+                @click="viewing.alt = true"
+              >
+                {{ L.alt }}
+              </button>
+            </template>
             <button
-              v-for="look in looksOf(viewing.key)"
-              :key="look"
               type="button"
               class="cl-tab"
-              :class="{ on: viewing.look === look }"
-              @click="viewing.look = look"
+              :class="{ on: viewing.holo }"
+              :aria-pressed="viewing.holo"
+              @click="viewing.holo = !viewing.holo"
             >
-              {{ L[look] }}
+              ✦ {{ L.holo }}
             </button>
           </div>
           <button
-            v-if="viewing.look !== 'standard'"
+            v-for="look in actionsOf(viewing)"
+            :key="look"
             type="button"
             class="cl-variant"
-            :class="{ on: isOn(viewing.key, viewing.look) }"
-            :disabled="busy || tierOf(viewing.key, viewing.look) > level"
-            @click="toggle(viewing.key, viewing.look)"
+            :class="{ on: isOn(viewing.key, look) }"
+            :disabled="isBlocked(viewing.key, look)"
+            @click="toggle(viewing.key, look)"
           >
-            {{ actionText(viewing.key, viewing.look) }}
+            {{ L[look] }}: {{ actionText(viewing.key, look) }}
           </button>
         </div>
       </div>
@@ -217,11 +235,20 @@ const src = (key, alt = false) =>
     `${import.meta.env.BASE_URL}images/cards/${key}${alt ? "_alt" : ""}.webp`,
   );
 
-const choice = computed(
-  () =>
+const entryOf = (key, look) => {
+  const plain = equipped.value[key];
+  const own = rewardOf(key, look);
+  if (look === "alt") return own && plain?.tier === own.tier ? plain : null;
+  if (equipped.value[`holo:${key}`]) return equipped.value[`holo:${key}`];
+  const legacy = plain?.tier === CHOICE_TIER || plain?.tier === own?.tier;
+  return plain && legacy ? plain : null;
+};
+const choice = computed(() =>
+  (
     Object.keys(equipped.value).find(
       (slot) => equipped.value[slot]?.tier === CHOICE_TIER,
-    ) || "",
+    ) || ""
+  ).replace(/^holo:/, ""),
 );
 
 const use = async (tier, key) => {
@@ -280,21 +307,27 @@ const rewardOf = (key, look) =>
   CARD_REWARDS.find((reward) => reward.key === key && reward.kind === look);
 const nameOf = (key) =>
   CARD_REWARDS.find((reward) => reward.key === key)?.name || title(key);
-const looksOf = (key) => [
-  "standard",
-  ...(rewardOf(key, "alt") ? ["alt"] : []),
-  "holo",
-];
 const tierOf = (key, look) => rewardOf(key, look)?.tier || CHOICE_TIER;
-const isOn = (key, look) => equipped.value[key]?.tier === tierOf(key, look);
+const isOn = (key, look) => Boolean(entryOf(key, look));
+const isBlocked = (key, look) =>
+  busy.value || (!isOn(key, look) && tierOf(key, look) > level.value);
 const actionText = (key, look) => {
+  if (isOn(key, look)) return L.value.enabled;
   const tier = tierOf(key, look);
-  if (tier > level.value) return `${L.value.locked} ${tier}`;
-  return isOn(key, look) ? L.value.enabled : L.value.enable;
+  return tier > level.value ? `${L.value.locked} ${tier}` : L.value.enable;
 };
-const toggle = (key, look) => use(tierOf(key, look), key);
+const toggle = (key, look) =>
+  use(entryOf(key, look)?.tier || tierOf(key, look), key);
+const actionsOf = (view) => [
+  ...(view.alt ? ["alt"] : []),
+  ...(view.holo ? ["holo"] : []),
+];
 const open = (key, look) => {
-  viewing.value = { key, look };
+  viewing.value = {
+    key,
+    alt: look === "alt" || isOn(key, "alt"),
+    holo: look === "holo" || isOn(key, "holo"),
+  };
 };
 
 const onKey = (event) => {

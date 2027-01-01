@@ -550,12 +550,13 @@ const keyOfPath = (path) =>
   String(path || "")
     .replace(/^.*images\/cards\//, "")
     .replace(/\.webp$/, "");
-const equippedPick = computed(
+const pickSlot = computed(
   () =>
     Object.entries(equippedMap.value).find(
       ([slot, value]) => value?.tier === 29 && slot !== "frame",
     )?.[0] || "",
 );
+const equippedPick = computed(() => pickSlot.value.replace(/^holo:/, ""));
 const localPick = ref("");
 const holoPick = computed(() =>
   localPick.value
@@ -677,9 +678,13 @@ const slotOf = (item) =>
       ? item.kind
       : item.slot;
 const slotKey = (item) => {
-  if (item.choose) return equippedPick.value;
+  if (item.choose) return pickSlot.value;
   const slot = slotOf(item);
-  return slot === "frame" || slot === "title" ? slot : keyOfPath(slot);
+  if (slot === "frame" || slot === "title") return slot;
+  const key = keyOfPath(slot);
+  return item.kind === "promo" && equippedMap.value[`holo:${key}`]
+    ? `holo:${key}`
+    : key;
 };
 const isEquipped = (item) =>
   Boolean(slotKey(item)) && equippedMap.value[slotKey(item)]?.tier === item.n;
