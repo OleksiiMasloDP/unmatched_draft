@@ -2988,26 +2988,6 @@
       >
         <AppIcon name="eyeball" /> {{ t("gameShowPopup") }}
       </button>
-      <button
-        v-if="pendingScheme && !effectVisible"
-        type="button"
-        class="scheme-live"
-        @click="logCardView = pendingScheme.card"
-      >
-        <img
-          :src="uaCardSrc(pendingScheme.card, lang)"
-          :alt="pendingScheme.card.name"
-          class="scheme-live-card"
-        />
-        <span class="scheme-live-text">
-          <span>{{
-            t("gameSchemeLive", {
-              player: playerLabel(pendingScheme.player),
-            })
-          }}</span>
-          <b>{{ pendingScheme.card.name }}</b>
-        </span>
-      </button>
       <EffectDialog
         v-if="effectVisible && !hubOpen"
         :entry="effectEntry"
@@ -5208,6 +5188,8 @@ let effectSeen = game.announces.reduce(
 );
 let effectShownAt = 0;
 let effectPinned = false;
+let effectDismissed = null;
+let schemePinned = false;
 let effectPump = null;
 let effectHide = null;
 const paced = computed(() => Boolean(game.bot) && !online.value);
@@ -5215,16 +5197,6 @@ const paced = computed(() => Boolean(game.bot) && !online.value);
 const effectEntry = computed(
   () => game.announces.find((item) => item.id === effectShown.value) || null,
 );
-
-const pendingScheme = computed(() => {
-  if (game.phase !== "play" || !game.prompt || needsPass.value) return null;
-  const note = game.announces.findLast(
-    (item) => item.kind === "scheme" && item.open,
-  );
-  if (!note || note.player === viewer.value) return null;
-  const card = getCard(note.cardId);
-  return card ? { player: note.player, card } : null;
-});
 
 const effectPromptRaw = computed(() => {
   const note = game.announce;
@@ -5310,9 +5282,21 @@ const botNote = (id) =>
   game.announces.find((item) => item.id === id)?.player === game.bot;
 const noteMs = (id) => (botNote(id) ? EFFECT_BOT_MS : EFFECT_MIN_MS);
 
+const holdsScheme = (note) =>
+  Boolean(
+    note &&
+    note.open &&
+    note.kind === "scheme" &&
+    note.player !== viewer.value &&
+    note.id !== effectDismissed &&
+    game.prompt,
+  );
+
 function pumpPaced() {
   const note = game.announce;
-  const pinNow = Boolean(note && note.open && effectPromptRaw.value);
+  const pinNow = Boolean(
+    (note && note.open && effectPromptRaw.value) || holdsScheme(note),
+  );
   const wait = effectShown.value
     ? effectShownAt + noteMs(effectShown.value) - Date.now()
     : 0;
@@ -5350,7 +5334,15 @@ function pumpEffects() {
   if (paced.value) return pumpPaced();
   setHold(false);
   const note = game.announce;
-  if (note && note.open && effectPrompt.value) {
+  if (schemePinned && !holdsScheme(note)) {
+    schemePinned = false;
+    if (effectShown.value) {
+      clearTimeout(effectHide);
+      effectHide = setTimeout(() => (effectShown.value = null), EFFECT_HIDE_MS);
+    }
+  }
+  if ((note && note.open && effectPrompt.value) || holdsScheme(note)) {
+    schemePinned = holdsScheme(note);
     effectQueue = effectQueue.filter((id) => id > note.id);
     showEffect(note.id, true);
     return;
@@ -5401,6 +5393,7 @@ watch(
 function onEffectClose() {
   if (effectBlocking.value) effectHidden.value = true;
   else {
+    effectDismissed = effectShown.value;
     effectShown.value = null;
     pumpEffects();
   }
@@ -9972,35 +9965,6 @@ function onResultAction() {
 .hub-hand-card {
   flex: none;
   width: 120px;
-}
-
-.scheme-live {
-  position: fixed;
-  left: 12px;
-  bottom: 12px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(320px, calc(100vw - 24px));
-  padding: 8px 12px 8px 8px;
-  border: 2px solid #7c3aed;
-  border-radius: 12px;
-  background: #1f1633;
-  color: #fff;
-  text-align: left;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.scheme-live-card {
-  width: 56px;
-  border-radius: 6px;
-}
-
-.scheme-live-text {
-  display: flex;
-  flex-direction: column;
-  font-size: 0.9rem;
 }
 
 .card-bonus {
