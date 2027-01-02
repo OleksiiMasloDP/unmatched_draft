@@ -96,6 +96,15 @@
       {{ rankedL.foeLeft.replace("{s}", leaveLeft) }}
     </div>
 
+    <div v-if="bpResult && game.phase !== 'play'" class="game-leave-note">
+      {{ bpL[bpResult] }}
+      <button
+        type="button"
+        class="btn-close btn-close-white"
+        @click="bpResult = ''"
+      />
+    </div>
+
     <OnlinePanel
       v-if="
         !draftShown &&
@@ -124,6 +133,12 @@
               ? t("onlineWaitFoe")
               : t("onlineReconnecting")
           }}
+        </p>
+        <p v-if="bpLeft !== null" class="game-reconnect-bp">
+          {{ bpL.waiting.replace("{s}", bpLeft) }}
+        </p>
+        <p v-else-if="bpResult" class="game-reconnect-bp">
+          {{ bpL[bpResult] }}
         </p>
         <span class="game-setup-room">{{ netState.code }}</span>
         <button
@@ -4791,6 +4806,25 @@ function startLeaveCount(seconds) {
 
 let bpMatch = null;
 let bpLeaveTimer = null;
+const bpLeft = ref(null);
+const bpResult = ref("");
+const bpText = {
+  en: {
+    waiting:
+      "Your opponent disconnected. If they are not back in {s} s, you get the win for Battle Pass quests",
+    left: "Opponent left: the win counts for your Battle Pass quests",
+    limit:
+      "Opponent left: not counted, the limit is 3 matches a day with one player",
+  },
+  ua: {
+    waiting:
+      "Суперник відключився. Якщо не повернеться за {s} с, перемогу буде зараховано в завдання батлпасу",
+    left: "Суперник вийшов: перемогу зараховано в завдання батлпасу",
+    limit:
+      "Суперник вийшов: не зараховано, ліміт 3 матчі на день з одним гравцем",
+  },
+};
+const bpL = computed(() => bpText[lang.value === "ua" ? "ua" : "en"]);
 
 watch(
   () =>
@@ -4815,30 +4849,54 @@ watch(
   { immediate: true },
 );
 
-function reportBpLeft() {
-  if (!bpMatch || bpMatch.matchId !== game.match?.id || game.phase !== "play")
-    return;
-  reportBpMatch({
+const bpCanLeave = () =>
+  Boolean(bpMatch) &&
+  bpMatch.matchId === game.match?.id &&
+  game.phase === "play" &&
+  (game.turnNo || 0) >= 3;
+
+async function reportBpLeft() {
+  if (!bpCanLeave()) return;
+  const status = await reportBpMatch({
     ...bpMatch,
     win: true,
-    turns: game.turnNo || 0,
+    turns: game.turnNo,
     left: true,
   });
+  if (status === "left" || status === "limit") bpResult.value = status;
 }
 
 function stopBpLeave() {
-  clearTimeout(bpLeaveTimer);
+  clearInterval(bpLeaveTimer);
   bpLeaveTimer = null;
+  bpLeft.value = null;
+}
+
+function startBpLeave() {
+  stopBpLeave();
+  if (!bpCanLeave()) return;
+  bpLeft.value = LEAVE_SECONDS;
+  bpLeaveTimer = setInterval(() => {
+    bpLeft.value -= 1;
+    if (bpLeft.value > 0) return;
+    reportBpLeft();
+    stopBpLeave();
+  }, 1000);
 }
 
 watch(
   () => netState.status,
   (status, before) => {
     if (status === "connected") stopBpLeave();
-    else if (before === "connected" && netState.role && !rankedLive_()) {
-      stopBpLeave();
-      bpLeaveTimer = setTimeout(reportBpLeft, LEAVE_SECONDS * 1000);
-    }
+    else if (before === "connected" && netState.role && !rankedLive_())
+      startBpLeave();
+  },
+);
+watch(
+  () => game.match?.id,
+  () => {
+    stopBpLeave();
+    bpResult.value = "";
   },
 );
 onBeforeUnmount(stopBpLeave);
@@ -6747,6 +6805,11 @@ function onResultAction() {
   border-color: #ef4444;
   background: rgba(60, 10, 10, 0.95);
   color: #fecaca;
+}
+
+.game-reconnect-bp {
+  color: #fde68a;
+  font-weight: 700;
 }
 
 .game-leave-note {

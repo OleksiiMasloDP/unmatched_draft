@@ -732,8 +732,8 @@ const questText = (quest) => {
       ? `Зіграйте онлайн різними героями: ${n}`
       : `Play online with ${n} different heroes`;
   return ua
-    ? `Виграйте онлайн на мапі ${mapName(quest.map)}`
-    : `Win an online game on ${mapName(quest.map)}`;
+    ? `Виграйте онлайн на мапі ${mapName(quest.map)}, разів: ${n}`
+    : `Win ${n} online games on ${mapName(quest.map)}`;
 };
 const quests = computed(() => {
   const list = bp.state?.quests || [];

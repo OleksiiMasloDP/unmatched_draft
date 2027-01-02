@@ -162,15 +162,15 @@ declare
   seed integer := abs(hashtext(p_week));
   maps text[] := array['hells-kitchen', 'sherwood-forest', 'soho', 'baskerville-manor', 'marmoreal',
     'sarpedon', 'yukon', 'sanctum-sanctorum', 'king-solomons-mine', 'globe-theatre', 'venice', 'point-pleasant'];
-  games integer := 4 + seed % 3;
-  wins integer := 2 + (seed / 3) % 2;
-  heroes integer := 3 + (seed / 7) % 2;
+  games integer := 10 + seed % 3;
+  wins integer := 5 + (seed / 3) % 2;
+  heroes integer := 6 + (seed / 7) % 2;
 begin
   return jsonb_build_array(
     jsonb_build_object('id', 'games', 'goal', games, 'xp', 2500),
     jsonb_build_object('id', 'wins', 'goal', wins, 'xp', 2500),
     jsonb_build_object('id', 'heroes', 'goal', heroes, 'xp', 2000),
-    jsonb_build_object('id', 'map', 'goal', 1, 'xp', 1750, 'map', maps[1 + (seed / 11) % array_length(maps, 1)])
+    jsonb_build_object('id', 'map', 'goal', 2, 'xp', 1750, 'map', maps[1 + (seed / 11) % array_length(maps, 1)])
   );
 end;
 $$;
@@ -400,7 +400,7 @@ begin
   for q in select * from jsonb_array_elements(public.bp_quests(s.week)) loop
     if q ->> 'id' = 'map' then
       if p_win and p_map = q ->> 'map' then
-        p := p || jsonb_build_object('map', 1);
+        p := p || jsonb_build_object('map', coalesce((p ->> 'map')::integer, 0) + 1);
       end if;
     end if;
     value := coalesce((p ->> (q ->> 'id'))::integer, 0);
