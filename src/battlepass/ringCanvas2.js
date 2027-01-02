@@ -6,6 +6,7 @@ import {
   forceLink,
   forceManyBody,
   forceRadial,
+  forceCollide,
 } from "d3-force";
 import { interpolate } from "flubber";
 import { Bezier } from "bezier-js";
@@ -549,4 +550,499 @@ const vine = (ctx, t, dark) => {
   ringLine(ctx, 732, 14, dark ? "#7a1022" : "#d8aa48");
 };
 
-export const canvasDesigns2 = { orrery, beads, mosaic, morph, web, vine };
+const maskPath = (happy) => {
+  const mouth = happy
+    ? [
+        { move: { x: -34, y: 30, z: 8 } },
+        {
+          bezier: [
+            { x: -18, y: 66, z: 8 },
+            { x: 18, y: 66, z: 8 },
+            { x: 34, y: 30, z: 8 },
+          ],
+        },
+      ]
+    : [
+        { move: { x: -34, y: 58, z: 8 } },
+        {
+          bezier: [
+            { x: -18, y: 24, z: 8 },
+            { x: 18, y: 24, z: 8 },
+            { x: 34, y: 58, z: 8 },
+          ],
+        },
+      ];
+  const face = [
+    { x: -70, y: -70 },
+    {
+      bezier: [
+        { x: -30, y: -96 },
+        { x: 30, y: -96 },
+        { x: 70, y: -70 },
+      ],
+    },
+    {
+      bezier: [
+        { x: 82, y: 20 },
+        { x: 44, y: 92 },
+        { x: 0, y: 96 },
+      ],
+    },
+    {
+      bezier: [
+        { x: -44, y: 92 },
+        { x: -82, y: 20 },
+        { x: -70, y: -70 },
+      ],
+    },
+  ];
+  return { face, mouth };
+};
+
+const masksState = perState((dark) => {
+  const root = new Zdog.Anchor();
+  const count = 6;
+  const masks = Array.from({ length: count }, (_, i) => {
+    const happy = i % 2 === 0;
+    const a = (i * TAU) / count;
+    const [x, y] = polar(a, 838);
+    const group = new Zdog.Anchor({ addTo: root, translate: { x, y } });
+    const skin = dark
+      ? happy
+        ? "#9a0f22"
+        : "#1c1218"
+      : happy
+        ? "#fff6e6"
+        : "#e8b84a";
+    const line = dark ? "#ff4a3a" : happy ? "#a8761c" : "#5a3a08";
+    const { face, mouth } = maskPath(happy);
+    new Zdog.Shape({
+      addTo: group,
+      path: face,
+      stroke: 22,
+      fill: true,
+      color: skin,
+    });
+    for (const side of [-1, 1]) {
+      new Zdog.Shape({
+        addTo: group,
+        path: [
+          { x: side * 14, y: happy === dark ? -8 : -24, z: 8 },
+          { x: side * 50, y: happy === dark ? -30 : -12, z: 8 },
+        ],
+        stroke: 20,
+        color: line,
+      });
+      if (dark) {
+        new Zdog.Shape({
+          addTo: group,
+          path: [
+            { x: side * 52, y: -76 },
+            {
+              arc: [
+                { x: side * 96, y: -96 },
+                { x: side * 74, y: -146 },
+              ],
+            },
+          ],
+          closed: false,
+          stroke: 22,
+          color: "#d8c8b0",
+        });
+      }
+    }
+    new Zdog.Shape({
+      addTo: group,
+      path: mouth,
+      closed: false,
+      stroke: 16,
+      color: line,
+    });
+    return group;
+  });
+  return { root, masks };
+});
+
+const masks = (ctx, t, dark) => {
+  const state = masksState(ctx, dark);
+  ringLine(ctx, 760, 40, dark ? "#3a0812" : "#a8761c");
+  ringLine(ctx, 760, 10, dark ? "#ff2a3a" : "#ffe6a0");
+  ctx.setLineDash(dark ? [40, 30] : []);
+  ringLine(ctx, 850, 22, dark ? "#6a0a1c" : "#c01830");
+  ctx.setLineDash([]);
+  state.masks.forEach((mask, i) => {
+    const speed = dark ? 2.6 : 1.1;
+    mask.rotate.y = Math.sin(t * speed + i * 1.4) * (dark ? 0.9 : 0.6);
+    mask.rotate.z = Math.sin(t * speed * 0.7 + i) * 0.18;
+    const s = 1.5 + Math.sin(t * speed + i * 2) * 0.08;
+    mask.scale = { x: s, y: s, z: s };
+  });
+  state.root.updateGraph();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  state.root.renderGraphCanvas(ctx);
+};
+
+const feathersState = perState((dark) => {
+  const engine = Engine.create();
+  engine.gravity.y = 0;
+  const angles = dark
+    ? [-1.35, -0.8, -0.28, 0.28, 0.8, 1.35, Math.PI]
+    : [-1.2, -0.6, 0, 0.6, 1.2, Math.PI - 0.5, Math.PI + 0.5];
+  const quills = angles.map((offset, i) => {
+    const a = i === angles.length - 1 && dark ? Math.PI : offset;
+    const [ax, ay] = polar(a, 748);
+    const [hx, hy] = polar(a, 858);
+    const body = Bodies.circle(hx, hy, 20, {
+      frictionAir: 0.08,
+      collisionFilter: { group: -1 },
+    });
+    Composite.add(engine.world, [
+      body,
+      Constraint.create({
+        pointA: { x: ax, y: ay },
+        bodyB: body,
+        length: 110,
+        stiffness: 0.5,
+        damping: 0.05,
+      }),
+    ]);
+    return { body, anchor: [ax, ay], home: [hx, hy], phase: i * 1.9 };
+  });
+  return { engine, quills };
+});
+
+const plume = (ctx, length, width, colors) => {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(length * 0.2, -width, length * 0.75, -width, length, 0);
+  ctx.bezierCurveTo(length * 0.75, width * 0.8, length * 0.2, width, 0, 0);
+  const g = ctx.createLinearGradient(0, -width, length, width);
+  g.addColorStop(0, colors[0]);
+  g.addColorStop(0.55, colors[1]);
+  g.addColorStop(1, colors[2]);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.beginPath();
+  for (let u = 0.15; u < 0.9; u += 0.09) {
+    for (const side of [-1, 1]) {
+      ctx.moveTo(length * u, 0);
+      ctx.lineTo(length * (u + 0.12), side * width * 0.62);
+    }
+  }
+  ctx.moveTo(0, 0);
+  ctx.lineTo(length * 0.93, 0);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = colors[3];
+  ctx.stroke();
+};
+
+const feathers = (ctx, t, dark) => {
+  const { engine, quills } = feathersState(ctx, dark);
+  for (const { body, home, phase } of quills) {
+    const len = Math.hypot(...home);
+    const [tx, ty] = [-home[1] / len, home[0] / len];
+    const gust = Math.sin(t * (dark ? 2.8 : 1.3) + phase) * (dark ? 2 : 1);
+    Body.applyForce(body, body.position, {
+      x:
+        (tx * gust * 0.0009 + (home[0] - body.position.x) * 0.000006) *
+        body.mass,
+      y:
+        (ty * gust * 0.0009 + (home[1] - body.position.y) * 0.000006) *
+        body.mass,
+    });
+  }
+  Engine.update(engine, 16);
+  const colors = dark
+    ? ["#3a2a44", "#0c0810", "#7a0a1e", "#b8506a"]
+    : ["#ffffff", "#f4ecd8", "#e8b84a", "#c09a50"];
+  ringLine(ctx, 755, 34, dark ? "#1c0c14" : "#b88a30");
+  ringLine(ctx, 755, 10, dark ? "#c1122f" : "#fff0c0");
+  for (const { body, anchor } of quills) {
+    const angle = Math.atan2(
+      body.position.y - anchor[1],
+      body.position.x - anchor[0],
+    );
+    for (const [spread, length] of [
+      [-0.62, 205],
+      [0.62, 205],
+      [0, 250],
+    ]) {
+      ctx.save();
+      ctx.translate(...anchor);
+      ctx.rotate(angle + spread);
+      plume(ctx, length, spread ? 66 : 88, colors);
+      ctx.restore();
+    }
+    pearl(
+      ctx,
+      ...anchor,
+      34,
+      dark
+        ? ["#ffb0b0", "#c1122f", "#2a0008"]
+        : ["#ffffff", "#4ab8e8", "#0a4a7a"],
+    );
+  }
+};
+
+const gemSeeds = (() => {
+  const rand = seeded(2468);
+  return Array.from({ length: 62 }, (_, i) => {
+    const inner = i < 30;
+    const a = inner ? (i / 30) * TAU : ((i - 30) / 32) * TAU + 0.1;
+    return polar(
+      a + rand() * 0.06,
+      inner ? 795 + rand() * 25 : 915 + rand() * 25,
+    );
+  });
+})();
+
+const gemCells = (() => {
+  const voronoi = Delaunay.from(gemSeeds).voronoi([-1000, -1000, 1000, 1000]);
+  return gemSeeds.map((seed, i) => {
+    const corners = voronoi
+      .cellPolygon(i)
+      .slice(0, -1)
+      .map(([x, y]) => {
+        const r = Math.hypot(x, y);
+        const k = Math.max(738, Math.min(985, r)) / r;
+        return [x * k, y * k];
+      });
+    const cx = corners.reduce((sum, p) => sum + p[0], 0) / corners.length;
+    const cy = corners.reduce((sum, p) => sum + p[1], 0) / corners.length;
+    const shrink = (k) =>
+      corners.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
+    return {
+      outer: shrink(0.9),
+      table: shrink(0.46),
+      center: [cx, cy],
+      tone: ((i * 37) % 100) / 100,
+      a: Math.atan2(cx, -cy),
+    };
+  });
+})();
+
+const poly = (ctx, points, fill) => {
+  ctx.beginPath();
+  points.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+};
+
+const gems = (ctx, t, dark) => {
+  ringLine(ctx, 862, 250, dark ? "#14060a" : "#7a5a1c");
+  const lightAngle = t * (dark ? 1.4 : 0.7);
+  gemCells.forEach((cell, i) => {
+    const hue = dark
+      ? [350, 355, 280][i % 3] + cell.tone * 12
+      : [350, 210, 140, 42, 285][i % 5];
+    const sat = dark ? 70 : 78;
+    const flash = Math.max(0, Math.cos(cell.a - lightAngle)) ** 16;
+    const base = (dark ? 14 : 48) + cell.tone * 8 + flash * 24;
+    const { outer, table } = cell;
+    outer.forEach((p, k) => {
+      const q = outer[(k + 1) % outer.length];
+      const u = table[k];
+      const v = table[(k + 1) % table.length];
+      const mx = (p[0] + q[0]) / 2 - cell.center[0];
+      const my = (p[1] + q[1]) / 2 - cell.center[1];
+      const facing = Math.cos(Math.atan2(mx, -my) - lightAngle);
+      poly(
+        ctx,
+        [p, q, v, u],
+        `hsl(${hue} ${sat}% ${Math.max(4, base + facing * 20)}%)`,
+      );
+    });
+    poly(ctx, table, `hsl(${hue} ${sat}% ${Math.min(92, base + 10)}%)`);
+  });
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 6; i++) {
+    const cell = gemCells[(i * 11 + Math.floor(t * 0.8)) % gemCells.length];
+    const size = Math.sin(((t * 0.8) % 1) * Math.PI) * 75;
+    ctx.save();
+    ctx.translate(...cell.center);
+    ctx.fillStyle = dark ? "#ff8a8a" : "#ffffff";
+    ctx.fillRect(-size, -4, size * 2, 8);
+    ctx.fillRect(-4, -size, 8, size * 2);
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation = "source-over";
+  ringLine(ctx, 732, 16, dark ? "#c1122f" : "#ffe29a");
+};
+
+const heartPath =
+  "M0,80 C-30,55 -95,15 -95,-35 C-95,-70 -68,-90 -45,-90 C-22,-90 -6,-72 0,-55 C6,-72 22,-90 45,-90 C68,-90 95,-70 95,-35 C95,15 30,55 0,80 Z";
+const dropPath =
+  "M0,95 C-40,95 -68,68 -68,30 C-68,-12 -24,-52 0,-100 C24,-52 68,-12 68,30 C68,68 40,95 0,95 Z";
+const skullPath =
+  "M-38,92 L-40,52 C-78,42 -96,8 -96,-24 C-96,-72 -55,-100 0,-100 C55,-100 96,-72 96,-24 C96,8 78,42 40,52 L38,92 L22,92 L18,66 L6,92 L-6,92 L-18,66 L-22,92 Z";
+
+const toSkull = interpolate(heartPath, skullPath, { maxSegmentLength: 8 });
+const toDrop = interpolate(heartPath, dropPath, { maxSegmentLength: 8 });
+
+const hearts = (ctx, t, dark) => {
+  ringLine(
+    ctx,
+    850,
+    230,
+    dark ? "rgba(26,4,10,0.9)" : "rgba(255,238,240,0.92)",
+  );
+  ringLine(ctx, 965, 16, dark ? "#6a0a1c" : "#e0607a");
+  ringLine(ctx, 736, 20, dark ? "#ff2a3a" : "#e0607a");
+  const count = 10;
+  for (let i = 0; i < count; i++) {
+    const wave = 0.5 + 0.5 * Math.sin(t * (dark ? 1.8 : 1) - i * 0.63);
+    const morphing = Math.min(1, Math.max(0, wave * 1.8 - 0.4));
+    const path = new Path2D((dark ? toSkull : toDrop)(morphing));
+    const beat =
+      1 + Math.max(0, Math.sin(t * (dark ? 9 : 4) - i * 0.6)) ** 8 * 0.16;
+    ctx.save();
+    ctx.rotate((i * TAU) / count + t * (dark ? -0.1 : 0.06));
+    ctx.translate(0, -852);
+    ctx.scale(beat * 1.15, beat * 1.15);
+    ctx.fillStyle = dark
+      ? `hsl(${350 + morphing * 40} ${90 - morphing * 75}% ${34 + morphing * 48}%)`
+      : `hsl(${345 - morphing * 150} 85% ${62 + morphing * 4}%)`;
+    ctx.fill(path);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = dark ? "#ff3a4a" : "#a82a48";
+    ctx.stroke(path);
+    if (dark && morphing > 0.75) {
+      ctx.globalAlpha = (morphing - 0.75) * 4;
+      for (const side of [-36, 36]) circle(ctx, side, -20, 24, "#1a0408");
+      ctx.globalAlpha = 1;
+    } else if (!dark) {
+      circle(ctx, -38, -38, 16, "rgba(255,255,255,0.75)");
+    }
+    ctx.restore();
+  }
+};
+
+const bubblesState = perState((dark) => {
+  const rand = seeded(dark ? 808 : 303);
+  const nodes = Array.from({ length: 70 }, (_, i) => {
+    const [x, y] = polar((i / 70) * TAU, 770 + rand() * 190);
+    return {
+      x,
+      y,
+      size: 24 + rand() ** 2 * 48,
+      home: 780 + rand() * 170,
+      phase: rand() * TAU,
+    };
+  });
+  const simulation = forceSimulation(nodes)
+    .force("collide", forceCollide((d) => d.size * 0.92).strength(0.5))
+    .force("radial", forceRadial((d) => d.home).strength(0.08))
+    .velocityDecay(0.25)
+    .alphaDecay(0)
+    .alpha(0.4)
+    .stop();
+  return { nodes, simulation };
+});
+
+const bubbles = (ctx, t, dark) => {
+  const { nodes, simulation } = bubblesState(ctx, dark);
+  for (const node of nodes) {
+    const r = Math.hypot(node.x, node.y) || 1;
+    const push = dark ? 2.4 : 0.9;
+    node.vx +=
+      (-node.y / r) * push * 0.35 + Math.sin(t * 2 + node.phase) * push;
+    node.vy +=
+      (node.x / r) * push * 0.35 + Math.cos(t * 1.7 + node.phase) * push;
+  }
+  simulation.tick();
+  ringLine(ctx, 740, 22, dark ? "#5a0612" : "#7ac8f0");
+  for (const node of nodes) {
+    const r = Math.hypot(node.x, node.y) || 1;
+    const k = Math.max(760, Math.min(995 - node.size, r)) / r;
+    node.x *= k;
+    node.y *= k;
+    const { x, y, size } = node;
+    const g = ctx.createRadialGradient(x, y, size * 0.1, x, y, size);
+    if (dark) {
+      g.addColorStop(0, "#3a0008");
+      g.addColorStop(0.55, "#a00a1c");
+      g.addColorStop(0.85, "#ff3a3a");
+      g.addColorStop(1, "#6a0010");
+    } else {
+      g.addColorStop(0, "rgba(255,255,255,0.06)");
+      g.addColorStop(0.65, "rgba(140,210,255,0.22)");
+      g.addColorStop(
+        0.9,
+        `hsla(${(node.phase * 57 + t * 30) % 360},90%,75%,0.85)`,
+      );
+      g.addColorStop(1, "rgba(255,255,255,0.95)");
+    }
+    circle(ctx, x, y, size, g);
+    ctx.beginPath();
+    ctx.arc(x, y, size * 0.68, Math.PI * 1.05, Math.PI * 1.45);
+    ctx.lineWidth = size * 0.14;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = dark ? "rgba(255,170,170,0.7)" : "rgba(255,255,255,0.95)";
+    ctx.stroke();
+  }
+};
+
+const tentacles = (ctx, t, dark) => {
+  const count = 8;
+  const speed = dark ? 1.9 : 0.8;
+  const fill = dark ? ["#2a0a34", "#6a1a6a"] : ["#0a6a7a", "#3ad0c0"];
+  ringLine(ctx, 765, 56, dark ? "#1c0624" : "#0a5a6a");
+  for (let i = 0; i < count * 2; i++) {
+    const dir = i < count ? 1 : -1;
+    const a = ((i % count) * TAU) / count + (dir < 0 ? 0.28 : 0);
+    const wave = Math.sin(t * speed + i * 1.7);
+    const at = (angle, r) => {
+      const [x, y] = polar(angle, r);
+      return { x, y };
+    };
+    const curve = new Bezier(
+      at(a, 760),
+      at(a + dir * 0.28, 890 + wave * 40),
+      at(a + dir * 0.55, 990 + wave * 10),
+      at(a + dir * (0.5 + wave * 0.12), 850 + wave * 55),
+    );
+    const thick = dir > 0 ? 62 : 38;
+    const left = [];
+    const right = [];
+    const suckers = [];
+    for (let k = 0; k <= 24; k++) {
+      const u = k / 24;
+      const p = curve.get(u);
+      const n = curve.normal(u);
+      const w = thick * (1 - u) ** 0.8 + 4;
+      left.push([p.x + n.x * w, p.y + n.y * w]);
+      right.push([p.x - n.x * w, p.y - n.y * w]);
+      if (k % 3 === 1 && k < 20)
+        suckers.push([p.x - n.x * w * 0.4 * dir, p.y - n.y * w * 0.4 * dir, w]);
+    }
+    const g = ctx.createRadialGradient(0, 0, 740, 0, 0, 980);
+    g.addColorStop(0, fill[0]);
+    g.addColorStop(1, fill[1]);
+    poly(ctx, [...left, ...right.reverse()], g);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = dark ? "#ff2a5a" : "#c8fff4";
+    ctx.stroke();
+    for (const [x, y, w] of suckers) {
+      circle(ctx, x, y, w * 0.26, dark ? "#ff5a6a" : "#ffffff");
+      circle(ctx, x, y, w * 0.11, dark ? "#3a0010" : "#5ab8c8");
+    }
+  }
+  ringLine(ctx, 736, 18, dark ? "#c1122f" : "#e8c25a");
+};
+
+export const canvasDesigns2 = {
+  orrery,
+  beads,
+  mosaic,
+  morph,
+  web,
+  vine,
+  masks,
+  feathers,
+  gems,
+  hearts,
+  bubbles,
+  tentacles,
+};

@@ -43,6 +43,54 @@ const art = (id, ua, en, rarity, noteUa, noteEn) => ({
 
 export const rings2 = [
   art(
+    "masks",
+    "Театральні маски",
+    "Theatre masks",
+    "legendary",
+    "усміхнені білі й золоті → рогаті маски",
+    "smiling masks → horned masks",
+  ),
+  art(
+    "feathers",
+    "Пір’я",
+    "Feathers",
+    "rare",
+    "білі пір’їни → воронячі",
+    "white feathers → raven feathers",
+  ),
+  art(
+    "gems",
+    "Самоцвіти",
+    "Gems",
+    "epic",
+    "різнокольорове каміння → криваві камені",
+    "colourful jewels → blood stones",
+  ),
+  art(
+    "hearts",
+    "Серця",
+    "Hearts",
+    "legendary",
+    "серця стають краплями → серця стають черепами",
+    "hearts into drops → hearts into skulls",
+  ),
+  art(
+    "bubbles",
+    "Бульбашки",
+    "Bubbles",
+    "rare",
+    "мильні бульбашки → кров’яні тільця",
+    "soap bubbles → blood cells",
+  ),
+  art(
+    "tentacles",
+    "Щупальця",
+    "Tentacles",
+    "epic",
+    "морські завитки → темні щупальця",
+    "sea curls → dark tentacles",
+  ),
+  art(
     "orrery",
     "Армілярна сфера",
     "Orrery",
@@ -304,6 +352,12 @@ for (const side of rings2.find((ring) => ring.id === "s2-seraph").sides) {
 }
 
 const libs = {
+  masks: ["Zdog", true],
+  feathers: ["Matter.js", true],
+  gems: ["d3-delaunay", true],
+  hearts: ["flubber", true],
+  bubbles: ["d3-force", true],
+  tentacles: ["bezier-js", true],
   orrery: ["Zdog", true],
   beads: ["Matter.js", true],
   mosaic: ["d3-delaunay", true],
