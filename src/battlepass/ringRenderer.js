@@ -4,6 +4,7 @@ import { COMMON, VERTEX, shaders } from "./ringShaders.js";
 import { shaders2 } from "./ringShaders2.js";
 import { builders } from "./ring3d.js";
 import { ornateShaders } from "./ringOrnate.js";
+import { canvasDesigns } from "./ringCanvas.js";
 
 const MAX = 512;
 let renderer = null;
@@ -90,8 +91,25 @@ const modelFor = (def) => {
   return models.get(def.id);
 };
 
+const paint = ({ canvas, ctx, def, offset }, time) => {
+  const half = canvas.width / 2;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(half / 1000, 0, 0, half / 1000, half, half);
+  canvasDesigns[def.name](ctx, time + offset, Boolean(def.dark));
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(0, 0, 716, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+};
+
 const draw = (target, time) => {
   const { canvas, kind, def } = target;
+  if (kind === "canvas") {
+    paint(target, time);
+    return;
+  }
   const size = Math.min(MAX, canvas.width);
   renderer.setViewport(0, 0, size, size);
   renderer.setScissor(0, 0, size, size);

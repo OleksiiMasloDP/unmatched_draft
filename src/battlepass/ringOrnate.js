@@ -152,13 +152,14 @@ void main() {
     al = mix(al, 1.0, s.c);
   }
   float limit = 1.0 - smoothstep(0.985, 1.0, max(abs(p.x), abs(p.y)));
-  float hole = smoothstep(0.69, 0.7, length(p));
+  float hole = smoothstep(HOLE - 0.01, HOLE, length(p));
   gl_FragColor = vec4(col * limit * hole, clamp(al, 0.0, 1.0) * limit * hole);
 }
 `;
 
-const ornate = (design, effect) =>
+const ornate = (design, effect, hole = 0.7) =>
   `${LIB}
+const float HOLE = ${hole.toFixed(3)};
 S design(vec2 p) {
   S s = S(0.0, 0.0, 0.0);
 ${design}
@@ -174,68 +175,97 @@ ${MAIN}`;
 export const ornateShaders = {
   seraph: ornate(
     `
-  vec2 q = vec2(abs(p.x), p.y);
-  float flap = sin(uTime * (1.6 + uDark)) * 0.025;
+  p /= 0.8;
+  rails(s, p, 0.0);
+  beads(s, p, 36.0, 0.725, 0.014, 1.0);
+  put(s, abs(length(p) - 0.775) - 0.012, 0.012, 0.004, 0.0);
   if (uDark < 0.5) {
-    for (int k = 6; k >= 0; k--) {
-      float f = float(k) / 6.0;
-      vec2 root = vec2(0.66, -0.24 + f * 0.5);
-      vec2 tip = vec2(0.99 - (1.0 - f) * 0.07, -0.44 + f * 1.06 + flap * f * 2.0);
-      float d = sdLeaf(q, root, tip, 0.072);
-      put(s, d, 0.035, 0.008 + f * 0.02, 0.0);
-      cut(s, max(d, sdS(q, root, tip, 0.004, 0.001)), 0.012);
-    }
-    for (int k = 4; k >= 0; k--) {
-      float f = float(k) / 4.0;
-      vec2 root = vec2(0.6, -0.18 + f * 0.4);
-      vec2 tip = vec2(0.87, -0.3 + f * 0.7 + flap);
-      put(s, sdLeaf(q, root, tip, 0.05), 0.025, 0.05 + f * 0.01, 1.0);
-    }
+    put(s, sdR(vec2(p.x, (p.y - 0.9) * 2.6), vec2(0.0), 0.24, 0.06) / 1.8, 0.024, 0.06, 1.0);
   } else {
-    vec2 sh = vec2(0.6, 0.2);
-    vec2 wr = vec2(0.8, 0.56 + flap);
-    vec2 t1 = vec2(0.99, 0.8 + flap * 2.0);
-    vec2 t2 = vec2(0.995, 0.26 + flap);
-    vec2 t3 = vec2(0.97, -0.16);
-    vec2 t4 = vec2(0.85, -0.52 - flap);
-    vec2 lo = vec2(0.6, -0.34);
+    vec2 q = vec2(abs(p.x), p.y);
+    put(s, sdS(q, vec2(0.17, 0.74), vec2(0.34, 0.95), 0.07, 0.04), 0.05, 0.03, 0.0);
+    put(s, sdS(q, vec2(0.34, 0.95), vec2(0.6, 1.08), 0.04, 0.003), 0.03, 0.04, 0.0);
+  }
+  vec2 g = vec2(p.x, p.y + 0.76);
+  put(s, sdC(g, vec2(0.0), 0.1), 0.03, 0.05, 0.0);
+  put(s, sdC(g, vec2(0.0), 0.064), 0.064, 0.08, 2.0);
+`,
+    `
+  float v = sparks(p, 10.0, 0.12, 0.6, 0.85, 0.01);
+  vec3 tint = uDark < 0.5 ? vec3(1.0, 0.92, 0.65) : vec3(1.0, 0.4, 0.2);
+  return vec4(tint * v, clamp(v, 0.0, 1.0));`,
+    0.56,
+  ),
+  seraphBack: ornate(
+    `
+  vec2 q = vec2(abs(p.x), p.y);
+  float flap = sin(uTime * (1.6 + uDark)) * 0.5 + 0.5;
+  vec2 sh = vec2(0.3, -0.06);
+  float turn = (flap - 0.5) * 0.09;
+  vec2 d0 = q - sh;
+  q = sh + mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * d0;
+  if (uDark < 0.5) {
+    vec2 wr = vec2(0.66, 0.58);
+    for (int k = 0; k < 11; k++) {
+      float f = float(k) / 10.0;
+      float ang = mix(1.2, -1.25, f);
+      vec2 root = mix(wr, vec2(0.46, -0.02), f * f);
+      vec2 tip = root + vec2(cos(ang), sin(ang)) * mix(0.38, 0.52, sin(f * PI));
+      tip = min(tip, vec2(0.985, 0.975));
+      float d = sdLeaf(q, root, tip, 0.092);
+      put(s, d, 0.035, 0.004 + f * 0.012, 0.0);
+      cut(s, max(d, sdS(q, root, tip, 0.005, 0.001)), 0.012);
+    }
+    for (int k = 0; k < 9; k++) {
+      float f = float(k) / 8.0;
+      vec2 root = mix(wr, vec2(0.32, 0.04), f);
+      float ang = mix(0.5, -1.3, f);
+      vec2 tip = root + vec2(cos(ang), sin(ang)) * 0.3;
+      float d = sdLeaf(q, root, tip, 0.07);
+      put(s, d, 0.03, 0.04 + f * 0.008, mod(float(k), 2.0));
+      cut(s, max(d, sdS(q, root, tip, 0.004, 0.001)), 0.01);
+    }
+    for (int k = 0; k < 8; k++) {
+      float f = float(k) / 7.0;
+      vec2 root = mix(sh, wr, f);
+      vec2 tip = root + vec2(0.16, 0.03 - f * 0.02);
+      put(s, sdLeaf(q, root + vec2(-0.02, 0.03), tip, 0.056), 0.03, 0.065 + f * 0.006, 0.0);
+    }
+    put(s, sdLeaf(q, wr, vec2(0.86, 0.94), 0.06), 0.03, 0.07, 0.0);
+  } else {
+    vec2 wr = vec2(0.68, 0.64);
+    vec2 t1 = vec2(0.965, 0.94);
+    vec2 t2 = vec2(0.975, 0.28);
+    vec2 t3 = vec2(0.9, -0.3);
+    vec2 t4 = vec2(0.62, -0.74);
+    vec2 lo = vec2(0.24, -0.4);
     float web = min(sdTri(q, wr, t1, t2), sdTri(q, wr, t2, t3));
     web = min(web, min(sdTri(q, wr, t3, t4), sdTri(q, wr, t4, lo)));
     web = min(web, sdTri(q, wr, lo, sh));
-    web = max(web, -sdC(q, vec2(1.09, 0.54), 0.2));
-    web = max(web, -sdC(q, vec2(1.11, 0.05), 0.17));
-    web = max(web, -sdC(q, vec2(1.04, -0.38), 0.18));
-    web = max(web, -sdC(q, vec2(0.72, -0.56), 0.14));
-    put(s, web, 0.045, 0.0, 3.0);
-    put(s, sdS(q, sh, wr, 0.045, 0.032), 0.035, 0.035, 0.0);
-    put(s, sdS(q, wr, t1, 0.028, 0.004), 0.022, 0.03, 0.0);
-    put(s, sdS(q, wr, t2, 0.026, 0.004), 0.02, 0.028, 0.0);
-    put(s, sdS(q, wr, t3, 0.024, 0.004), 0.02, 0.028, 0.0);
-    put(s, sdS(q, wr, t4, 0.022, 0.003), 0.018, 0.028, 0.0);
-    put(s, sdS(q, wr, vec2(0.76, 0.76 + flap), 0.022, 0.002), 0.018, 0.05, 1.0);
-    put(s, sdC(q, wr, 0.036), 0.036, 0.055, 2.0);
-    put(s, sdS(q, vec2(0.16, 0.73), vec2(0.28, 0.9), 0.05, 0.028), 0.04, 0.03, 0.0);
-    put(s, sdS(q, vec2(0.28, 0.9), vec2(0.46, 0.985), 0.028, 0.003), 0.022, 0.04, 0.0);
+    web = max(web, -sdC(q, vec2(1.09, 0.64), 0.22));
+    web = max(web, -sdC(q, vec2(1.1, -0.03), 0.21));
+    web = max(web, -sdC(q, vec2(0.94, -0.62), 0.24));
+    web = max(web, -sdC(q, vec2(0.38, -0.74), 0.2));
+    put(s, web, 0.05, 0.0, 3.0);
+    put(s, sdS(q, sh, wr, 0.07, 0.045), 0.05, 0.035, 0.0);
+    put(s, sdS(q, wr, t1, 0.036, 0.004), 0.028, 0.03, 0.0);
+    put(s, sdS(q, wr, t2, 0.034, 0.004), 0.026, 0.028, 0.0);
+    put(s, sdS(q, wr, t3, 0.032, 0.004), 0.026, 0.028, 0.0);
+    put(s, sdS(q, wr, t4, 0.03, 0.003), 0.024, 0.028, 0.0);
+    put(s, sdS(q, wr, vec2(0.64, 0.9), 0.03, 0.002), 0.024, 0.05, 1.0);
+    put(s, sdC(q, wr, 0.05), 0.05, 0.055, 2.0);
   }
-  rails(s, p, 0.0);
-  beads(s, p, 36.0, 0.725, 0.014, 1.0);
-  if (uDark < 0.5) {
-    put(s, sdR(vec2(p.x, (p.y - 0.855) * 2.6), vec2(0.0), 0.2, 0.05) / 1.8, 0.02, 0.05, 1.0);
-  }
-  vec2 g = vec2(p.x, p.y + 0.76);
-  put(s, sdC(g, vec2(0.0), 0.085), 0.03, 0.05, 0.0);
-  put(s, sdC(g, vec2(0.0), 0.055), 0.055, 0.08, 2.0);
 `,
     `
-  float v = sparks(p, 16.0, 0.12, 0.76, 0.99, 0.014);
-  float rays = pow(abs(sin(a * 14.0 + uTime * 0.4)), 8.0) * smoothstep(1.0, 0.75, r) * step(0.72, r);
   if (uDark < 0.5) {
-    vec3 c = uC3 * rays * 0.35 + vec3(1.0, 0.92, 0.65) * v;
-    return vec4(c, clamp(rays * 0.3 + v, 0.0, 1.0));
+    float glow = exp(-pow((r - 0.68) * 5.0, 2.0)) * (0.2 + 0.2 * pow(abs(sin(a * 12.0 + uTime * 0.3)), 6.0));
+    float v = sparks(p, 16.0, 0.1, 0.65, 0.98, 0.012);
+    return vec4(vec3(1.0, 0.93, 0.7) * (glow + v), clamp(glow + v, 0.0, 1.0));
   }
-  float f = flame(p, 0.14, 2.0);
-  vec3 c = uC3 * f * 0.9 + vec3(1.0, 0.4, 0.2) * v;
-  return vec4(c, clamp(f * 0.75 + v, 0.0, 1.0));`,
+  float f = flame(p, 0.16, 2.0);
+  float v = sparks(p, 18.0, 0.16, 0.65, 0.98, 0.012);
+  return vec4(uC3 * f * 0.8 + vec3(1.0, 0.45, 0.2) * v, clamp(f * 0.6 + v, 0.0, 1.0));`,
+    0.0,
   ),
   baroque: ornate(
     `

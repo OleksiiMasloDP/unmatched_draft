@@ -25,9 +25,12 @@
   "dependencies": {
     "@iconify-json/game-icons": "^1.2.4",
     "@supabase/supabase-js": "^2.45.0",
+    "d3-shape": "^3.2.1",
     "delaunator": "^5.1.0",
     "gsap": "3.12.5",
+    "perfect-freehand": "^1.2.3",
     "roughjs": "^4.6.6",
+    "simplex-noise": "^4.0.3",
     "three": "0.170.0",
     "vue": "^3.5.38",
     "vue-router": "^4.6.4"

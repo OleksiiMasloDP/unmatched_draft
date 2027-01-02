@@ -26,7 +26,70 @@ const relic = (id, ua, en, rarity, noteUa, noteEn, light, dark) => ({
   })),
 });
 
+const art = (id, ua, en, rarity, noteUa, noteEn) => ({
+  id: `s2-${id}`,
+  name: id,
+  label: { ua, en },
+  note: { ua: noteUa, en: noteEn },
+  rarity,
+  sides: [false, true].map((dark) => ({
+    id: dark ? `s2-${id}-dark` : `s2-${id}`,
+    kind: "canvas",
+    name: id,
+    dark,
+    avatar: 0.72,
+  })),
+});
+
 export const rings2 = [
+  art(
+    "ink",
+    "Чорнило долі",
+    "Ink of fate",
+    "epic",
+    "золота каліграфія з іскрами → чорнильно-криваві мазки",
+    "golden calligraphy with sparks → black and blood strokes",
+  ),
+  art(
+    "aurora",
+    "Аура",
+    "Aura",
+    "legendary",
+    "м’яке північне сяйво → рваний багряний дим",
+    "soft northern lights → ragged crimson smoke",
+  ),
+  art(
+    "crystal",
+    "Кристал",
+    "Crystal",
+    "epic",
+    "крижані грані → обсидіан із лавою",
+    "icy facets → obsidian with lava",
+  ),
+  art(
+    "grimoire",
+    "Гримуар",
+    "Grimoire",
+    "rare",
+    "золоте коло з рунами → червона печатка",
+    "golden rune circle → red seal",
+  ),
+  art(
+    "silk",
+    "Шовк",
+    "Silk",
+    "rare",
+    "білі й золоті стрічки → чорні й червоні рвані",
+    "white and gold ribbons → torn black and red",
+  ),
+  art(
+    "pulse",
+    "Пульс",
+    "Pulse",
+    "legendary",
+    "спокійне серцебиття → аритмія",
+    "calm heartbeat → arrhythmia",
+  ),
   relic(
     "seraph",
     "Янгол і демон",
@@ -181,6 +244,16 @@ export const rings2 = [
     ["#ff0033", "#5a0066", "#2a2aff"],
   ),
 ];
+
+for (const side of rings2.find((ring) => ring.id === "s2-seraph").sides) {
+  side.avatar = 0.576;
+  side.back = {
+    ...side,
+    id: `${side.id}-back`,
+    name: "seraphBack",
+    back: undefined,
+  };
+}
 
 export const sideDefs = Object.fromEntries(
   rings2.flatMap((ring) => ring.sides.map((side) => [side.id, side])),
