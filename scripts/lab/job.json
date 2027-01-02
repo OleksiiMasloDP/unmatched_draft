@@ -1,14 +1,34 @@
 {
   "minutes": 300,
-  "seed": 605,
+  "seed": 606,
   "runs": [
     {
-      "tag": "deals96b1500",
+      "tag": "gap6",
       "args": [
         "--duplicate=1",
         "--games=5000",
         "--shared={\"budget\":1500,\"lethalBudget\":300}",
-        "--a={\"deals\":96}",
+        "--a={\"contestGap\":6}",
+        "--b={}"
+      ]
+    },
+    {
+      "tag": "gap8",
+      "args": [
+        "--duplicate=1",
+        "--games=5000",
+        "--shared={\"budget\":1500,\"lethalBudget\":300}",
+        "--a={\"contestGap\":8}",
+        "--b={}"
+      ]
+    },
+    {
+      "tag": "wide6",
+      "args": [
+        "--duplicate=1",
+        "--games=5000",
+        "--shared={\"budget\":1500,\"lethalBudget\":300}",
+        "--a={\"contestWide\":6}",
         "--b={}"
       ]
     }
