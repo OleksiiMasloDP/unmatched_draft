@@ -39,6 +39,9 @@
         <b>{{ tr(ring.label) }}</b>
         <small>{{ tr(ring.note) }}</small>
         <em>{{ L.rarity[ring.rarity] }}</em>
+        <span class="sp-lib" :class="{ fresh: ring.fresh }">
+          {{ ring.lib }} · {{ ring.fresh ? "нова" : "вже була" }}
+        </span>
         <button type="button" class="sp-zoom" @click.prevent="zoom = ring">
           {{ L.zoom }}
         </button>
@@ -49,6 +52,9 @@
       <RingFrame :ring="zoom.sides[0].id" :size="zoomSize" :image="avatar" />
       <RingFrame :ring="zoom.sides[1].id" :size="zoomSize" :image="avatar" />
       <b>{{ tr(zoom.label) }}</b>
+      <span class="sp-lib" :class="{ fresh: zoom.fresh }">
+        {{ zoom.lib }} · {{ zoom.fresh ? "нова" : "вже була" }}
+      </span>
     </div>
 
     <div v-if="tab === 'titles'" class="sp-grid is-titles">
@@ -500,5 +506,16 @@ const L = computed(() =>
 }
 .is-cards :deep(.fc) {
   touch-action: auto;
+}
+.sp-lib {
+  padding: 2px 8px;
+  border: 1px solid #4b5675;
+  border-radius: 999px;
+  color: #a9b4d0;
+  font-size: 0.72rem;
+}
+.sp-lib.fresh {
+  border-color: #3fbf8a;
+  color: #6fe6b2;
 }
 </style>

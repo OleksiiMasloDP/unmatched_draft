@@ -43,6 +43,54 @@ const art = (id, ua, en, rarity, noteUa, noteEn) => ({
 
 export const rings2 = [
   art(
+    "orrery",
+    "Армілярна сфера",
+    "Orrery",
+    "epic",
+    "золоті орбіти й сапфіри → криваві шипи й чорні камені",
+    "golden orbits and sapphires → blood spikes",
+  ),
+  art(
+    "beads",
+    "Намисто",
+    "Necklace",
+    "rare",
+    "перли гойдаються → чорні перли сіпаються",
+    "swinging pearls → twitching black pearls",
+  ),
+  art(
+    "mosaic",
+    "Мозаїка",
+    "Mosaic",
+    "epic",
+    "живий вітраж → тріщини з лавою",
+    "living stained glass → lava cracks",
+  ),
+  art(
+    "morph",
+    "Перевтілення",
+    "Transformation",
+    "legendary",
+    "лотос дихає → пелюстки стають шипами",
+    "breathing lotus → petals turn into thorns",
+  ),
+  art(
+    "web",
+    "Сузір’я",
+    "Constellation",
+    "rare",
+    "зоряна мережа → запалені нерви",
+    "star network → inflamed nerves",
+  ),
+  art(
+    "vine",
+    "Ліани",
+    "Vines",
+    "epic",
+    "квітуча лоза → чорна колюча",
+    "blooming vine → black thorny",
+  ),
+  art(
     "ink",
     "Чорнило долі",
     "Ink of fate",
@@ -253,6 +301,26 @@ for (const side of rings2.find((ring) => ring.id === "s2-seraph").sides) {
     name: "seraphBack",
     back: undefined,
   };
+}
+
+const libs = {
+  orrery: ["Zdog", true],
+  beads: ["Matter.js", true],
+  mosaic: ["d3-delaunay", true],
+  morph: ["flubber", true],
+  web: ["d3-force", true],
+  vine: ["bezier-js", true],
+  ink: ["perfect-freehand", true],
+  aurora: ["simplex-noise + d3-shape", true],
+  silk: ["d3-shape + simplex-noise", true],
+  pulse: ["d3-shape + simplex-noise", true],
+  crystal: ["delaunator", false],
+  grimoire: ["roughjs", false],
+};
+
+for (const ring of rings2) {
+  const [lib, fresh] = libs[ring.id.slice(3)] || ["three.js", false];
+  Object.assign(ring, { lib, fresh });
 }
 
 export const sideDefs = Object.fromEntries(

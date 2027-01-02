@@ -5,6 +5,7 @@ import { shaders2 } from "./ringShaders2.js";
 import { builders } from "./ring3d.js";
 import { ornateShaders } from "./ringOrnate.js";
 import { canvasDesigns } from "./ringCanvas.js";
+import { canvasDesigns2 } from "./ringCanvas2.js";
 
 const MAX = 512;
 let renderer = null;
@@ -96,7 +97,11 @@ const paint = ({ canvas, ctx, def, offset }, time) => {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(half / 1000, 0, 0, half / 1000, half, half);
-  canvasDesigns[def.name](ctx, time + offset, Boolean(def.dark));
+  (canvasDesigns[def.name] || canvasDesigns2[def.name])(
+    ctx,
+    time + offset,
+    Boolean(def.dark),
+  );
   ctx.globalCompositeOperation = "destination-out";
   ctx.beginPath();
   ctx.arc(0, 0, 716, 0, Math.PI * 2);
