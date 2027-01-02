@@ -50,7 +50,7 @@ while read -r name; do
   fi
 done < "${keep}/wanted"
 rm -rf "${keep}"
-for route in rate-kl40 map-rate-vwwa insights-7q4m moderation-r8k3 battlepass-k3m9 ach-icons-p5d2 scenes-f6n1 bp-pick-r7t2 leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g cards-ua-x7k2 game ranked play login pack-draft roguelike; do
+for route in rate-kl40 map-rate-vwwa insights-7q4m moderation-r8k3 battlepass-k3m9 battlepass ach-icons-p5d2 scenes-f6n1 bp-pick-r7t2 leaderboard profile bot-train-sxe2 bot-coach-1ac6 map-editor-gw0g cards-ua-x7k2 game ranked play login pack-draft roguelike; do
   mkdir -p "preview/${route}"
   cp preview/index.html "preview/${route}/index.html"
 done

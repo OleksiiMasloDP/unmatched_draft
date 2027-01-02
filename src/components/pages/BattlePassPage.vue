@@ -12,7 +12,6 @@
           <span class="bp-prize-tag">{{ L.finalPrize }}</span>
         </div>
         <div class="bp-hero-main">
-          <p class="bp-test">{{ L.test }}</p>
           <button
             v-if="!signedIn"
             type="button"
@@ -315,7 +314,7 @@ import BpBadge from "../../battlepass/BpBadge.vue";
 import { rings, ringDefs } from "../../battlepass/rings.js";
 import { bpIcons as icons } from "../../battlepass/bpIcons.js";
 import { appIcons } from "../../appIcons";
-import { user, authModal } from "../../cloud/useAuth.js";
+import { user, openAuth } from "../../cloud/useAuth.js";
 import {
   bp,
   loadBp,
@@ -344,10 +343,7 @@ const lockSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">$
 const lockMask = `url("data:image/svg+xml,${encodeURIComponent(lockSvg)}")`;
 
 const signedIn = computed(() => Boolean(user.value));
-const signIn = () => {
-  authModal.mode = "signin";
-  authModal.open = true;
-};
+const signIn = () => openAuth("signup");
 const XP_PER = computed(() => bp.state?.perLevel || 1000);
 const total = computed(() => bp.state?.xp || 0);
 const claimed = computed(() =>
@@ -384,6 +380,7 @@ const seasonLabel = computed(() => {
   const no = bp.state?.seasonNo;
   const week = bp.state?.weekNo || 0;
   const ua = lang.value === "ua";
+  if (!bp.state) return ua ? "Нагороди сезону" : "Season rewards";
   if (!no) return ua ? "Передсезон" : "Pre-season";
   return ua
     ? `Сезон ${no} · тиждень ${week} з 4`
@@ -763,12 +760,12 @@ const questsReset = computed(() => {
 const L = computed(() =>
   lang.value === "ua"
     ? {
-        test: "Тестова сторінка · досвід дають завдання тижня за онлайн-партії",
-        signIn: "Увійдіть, щоб отримувати нагороди",
+        signIn:
+          "Щоб отримувати нагороди, потрібна реєстрація · Зареєструватися",
 
         title: "Бойова перепустка",
         subtitle:
-          "30 рівнів нагород. Сезон триває 4 тижні: виконайте всі 16 завдань — отримаєте всі нагороди. Рівень перепустки не пов'язаний з рівнем акаунта.",
+          "30 рівнів нагород. Сезон триває 4 тижні: щоб отримати всі нагороди, можна пропустити не більше 2 завдань із 16. Рівень перепустки не пов'язаний з рівнем акаунта.",
         level: "рівень",
         levelWord: "Рівень",
         toNext: "До рівня",
@@ -802,12 +799,11 @@ const L = computed(() =>
         tabs: { frames: "Рамки", titles: "Титули", cards: "Карти" },
       }
     : {
-        test: "Test page · XP comes from weekly quests in online games",
-        signIn: "Sign in to earn rewards",
+        signIn: "Registration is needed to earn rewards · Sign up",
 
         title: "Battle Pass",
         subtitle:
-          "30 reward tiers. A season lasts 4 weeks: complete all 16 quests to get every reward. The pass level is separate from your account level.",
+          "30 reward tiers. A season lasts 4 weeks: you can miss up to 2 of the 16 quests and still get every reward. The pass level is separate from your account level.",
         level: "level",
         levelWord: "Level",
         toNext: "To level",
@@ -921,15 +917,6 @@ const L = computed(() =>
   min-height: calc(100vh - 64px);
   padding: 30px 0 40px;
   text-align: center;
-}
-.bp-test {
-  margin: 0 0 14px;
-  padding: 3px 10px;
-  font-size: 0.72rem;
-  color: #fde68a;
-  background: rgba(250, 204, 21, 0.1);
-  border: 1px solid rgba(250, 204, 21, 0.3);
-  border-radius: 99px;
 }
 .bp-signin {
   display: block;

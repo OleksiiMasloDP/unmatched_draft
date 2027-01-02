@@ -133,6 +133,15 @@ export async function equipTier(tier, card = "") {
   return bp.state;
 }
 
+export async function startBpMatch(matchId, foeId) {
+  if (!bpServer || !user.value || !matchId || !foeId) return;
+  try {
+    await call("bp_start", { p_match: matchId, p_foe: foeId });
+  } catch {
+    return;
+  }
+}
+
 export async function reportBpMatch({
   matchId,
   foeId,
@@ -141,15 +150,23 @@ export async function reportBpMatch({
   map,
   win,
   turns,
+  left = false,
 }) {
   if (!bpServer || !user.value || !matchId || !foeId) return null;
   try {
     const status = await call("bp_report", {
       p_match: matchId,
       p_foe: foeId,
-      p_info: { hero, foeHero, map, win: Boolean(win), turns: turns || 0 },
+      p_info: {
+        hero,
+        foeHero,
+        map,
+        win: Boolean(win),
+        turns: turns || 0,
+        left,
+      },
     });
-    if (status === "applied") loadBp();
+    if (status === "applied" || status === "left") loadBp();
     return status;
   } catch {
     return null;

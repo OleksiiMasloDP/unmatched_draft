@@ -3549,7 +3549,11 @@ import PackCard from "../PackCard.vue";
 import OnlinePanel from "../OnlinePanel.vue";
 import { useOnline } from "../../composables/useOnline";
 import { lastRated, matchStats, recordMatch } from "../../profile/matchStats";
-import { reportBpMatch, setMatchScope } from "../../battlepass/cosmetics.js";
+import {
+  reportBpMatch,
+  setMatchScope,
+  startBpMatch,
+} from "../../battlepass/cosmetics.js";
 import { DAILY_PAIR_LIMIT, rankedTodayWith } from "../../profile/rating";
 import VersusIntro from "../VersusIntro.vue";
 import RankedDraft from "../RankedDraft.vue";
@@ -4785,7 +4789,62 @@ function startLeaveCount(seconds) {
   }, 1000);
 }
 
+let bpMatch = null;
+let bpLeaveTimer = null;
+
+watch(
+  () =>
+    online.value && game.phase === "play" && netState.foe?.id
+      ? game.match?.id || ""
+      : "",
+  (matchId) => {
+    if (!matchId) return;
+    const me = meSeat.value;
+    const mine = game.players[me];
+    const theirs = game.players[me === "p1" ? "p2" : "p1"];
+    if (!mine || !theirs) return;
+    bpMatch = {
+      matchId,
+      foeId: netState.foe.id,
+      hero: mine.heroId,
+      foeHero: theirs.heroId,
+      map: game.mapId,
+    };
+    startBpMatch(matchId, bpMatch.foeId);
+  },
+  { immediate: true },
+);
+
+function reportBpLeft() {
+  if (!bpMatch || bpMatch.matchId !== game.match?.id || game.phase !== "play")
+    return;
+  reportBpMatch({
+    ...bpMatch,
+    win: true,
+    turns: game.turnNo || 0,
+    left: true,
+  });
+}
+
+function stopBpLeave() {
+  clearTimeout(bpLeaveTimer);
+  bpLeaveTimer = null;
+}
+
+watch(
+  () => netState.status,
+  (status, before) => {
+    if (status === "connected") stopBpLeave();
+    else if (before === "connected" && netState.role && !rankedLive_()) {
+      stopBpLeave();
+      bpLeaveTimer = setTimeout(reportBpLeft, LEAVE_SECONDS * 1000);
+    }
+  },
+);
+onBeforeUnmount(stopBpLeave);
+
 function claimForfeit() {
+  reportBpLeft();
   const me = meSeat.value;
   const foe = me === "p1" ? "p2" : "p1";
   if (game.phase !== "setup" && isHost.value) {

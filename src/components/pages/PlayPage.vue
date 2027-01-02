@@ -69,7 +69,7 @@
         </button>
       </div>
 
-      <PlayBanner v-if="user && bpServer" />
+      <PlayBanner v-if="bpServer" />
 
       <h2 class="page-section-title">{{ L.modes }}</h2>
       <div class="pl-modes">

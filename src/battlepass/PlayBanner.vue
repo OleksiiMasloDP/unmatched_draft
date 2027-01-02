@@ -8,7 +8,8 @@
         <span v-if="countdown" class="pb-left">{{ countdown }}</span>
       </p>
       <h2>{{ L.title }}</h2>
-      <div class="pb-progress">
+      <p v-if="!user" class="pb-guest">{{ L.guest }}</p>
+      <div v-else class="pb-progress">
         <span class="pb-level">
           <small>{{ L.level }}</small>
           <b>{{ level }}</b>
@@ -30,10 +31,19 @@
         {{ L.level.toLowerCase() }} {{ next.tier }}
       </p>
       <div class="pb-actions">
-        <router-link :to="{ name: 'battlepass' }" class="pb-open">
+        <template v-if="!user">
+          <button type="button" class="pb-open" @click="openAuth('signup')">
+            {{ L.signUp }} →
+          </button>
+          <router-link :to="{ name: 'battlepass' }" class="pb-looks">
+            {{ L.rewards }}
+          </router-link>
+        </template>
+        <router-link v-if="user" :to="{ name: 'battlepass' }" class="pb-open">
           {{ waiting ? L.claim : L.open }} →
         </router-link>
         <router-link
+          v-if="user"
           :to="{ name: 'profile', query: { tab: 'cards' } }"
           class="pb-looks"
         >
@@ -69,13 +79,16 @@ import RogueIcon from "../components/RogueIcon.vue";
 import FoilCard from "./FoilCard.vue";
 import { CARD_REWARDS } from "./cardRewards.js";
 import { bp, loadBp } from "./cosmetics.js";
-import { user } from "../cloud/useAuth.js";
+import { openAuth, user } from "../cloud/useAuth.js";
 import { useDraftState } from "../composables/useDraftState";
 
 const TEXT = {
   en: {
     title: "Battle Pass",
     level: "Level",
+    guest: "Registration is needed to earn season rewards.",
+    signUp: "Sign up",
+    rewards: "See rewards",
     next: "Next card:",
     waiting: "Rewards to claim",
     open: "Open Battle Pass",
@@ -86,6 +99,9 @@ const TEXT = {
   ua: {
     title: "Батлпас",
     level: "Рівень",
+    guest: "Щоб отримувати нагороди сезону, потрібна реєстрація.",
+    signUp: "Зареєструватися",
+    rewards: "Переглянути нагороди",
     next: "Наступна карта:",
     waiting: "Нагород чекає",
     open: "Відкрити батлпас",
@@ -135,6 +151,7 @@ const seasonLabel = computed(() => {
   const no = bp.state?.seasonNo;
   const week = bp.state?.weekNo || 0;
   const ua = lang.value === "ua";
+  if (!bp.state) return ua ? "Нагороди сезону" : "Season rewards";
   if (!no) return ua ? "Передсезон" : "Pre-season";
   return ua
     ? `Сезон ${no} · тиждень ${week} з 4`
@@ -316,7 +333,15 @@ const countdown = computed(() => {
   text-align: center;
   text-decoration: none;
 }
+.pb-guest {
+  margin: 0;
+  color: #fde68a;
+  font-weight: 700;
+}
 .pb-open {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   background: linear-gradient(135deg, #b45309, #f59e0b 50%, #fcd34d);
   box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
   color: #1c1003;
