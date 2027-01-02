@@ -1,3 +1,5 @@
+import { sideDefs } from "./rings2.js";
+
 const t = (ua, en) => ({ ua, en });
 
 const shader = (id, name, label, rarity, style, c) => ({
@@ -104,6 +106,7 @@ export const rings = [
   model("marble", "marble", t("Мармур", "Marble"), "rare", "stone"),
 ];
 
-export const ringDefs = Object.fromEntries(
-  rings.map((ring) => [ring.id, ring]),
-);
+export const ringDefs = {
+  ...Object.fromEntries(rings.map((ring) => [ring.id, ring])),
+  ...sideDefs,
+};

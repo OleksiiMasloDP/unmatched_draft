@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { COMMON, VERTEX, shaders } from "./ringShaders.js";
+import { shaders2 } from "./ringShaders2.js";
 import { builders } from "./ring3d.js";
 
 const MAX = 512;
@@ -55,9 +56,10 @@ const shaderFor = (def) => {
       def.id,
       new THREE.ShaderMaterial({
         vertexShader: VERTEX,
-        fragmentShader: COMMON + shaders[def.name],
+        fragmentShader: COMMON + (shaders[def.name] || shaders2[def.name]),
         uniforms: {
           uTime: { value: 0 },
+          uDark: { value: def.dark ? 1 : 0 },
           uC1: { value: vec(c1) },
           uC2: { value: vec(c2) },
           uC3: { value: vec(c3) },

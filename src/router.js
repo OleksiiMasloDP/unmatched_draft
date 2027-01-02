@@ -27,6 +27,7 @@ const BattlePassPage = () => import("./components/pages/BattlePassPage.vue");
 const AchIconsPage = () => import("./components/pages/AchIconsPage.vue");
 const ScenesPage = () => import("./components/pages/ScenesPage.vue");
 const BpPickPage = () => import("./components/pages/BpPickPage.vue");
+const BpSeasonPage = () => import("./components/pages/BpSeasonPage.vue");
 const ModerationPage = () => import("./components/pages/ModerationPage.vue");
 
 export const FRESH_KEY = "fresh-reload";
@@ -76,6 +77,7 @@ const routes = [
   { path: "/ach-icons-p5d2", name: "ach-icons", component: AchIconsPage },
   { path: "/scenes-f6n1", name: "scenes", component: ScenesPage },
   { path: "/bp-pick-r7t2", name: "bp-pick", component: BpPickPage },
+  { path: "/bp-s2-w4k8", name: "bp-season", component: BpSeasonPage },
   { path: "/guide", name: "guide", component: CharacterGuide },
   { path: "/formats", name: "formats", component: FormatsPage },
   { path: "/formats/new", name: "format-new", component: FormatEditor },
