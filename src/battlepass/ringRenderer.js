@@ -3,7 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { COMMON, VERTEX, shaders } from "./ringShaders.js";
 import { shaders2 } from "./ringShaders2.js";
 import { builders } from "./ring3d.js";
-import { builders2 } from "./ring3d2.js";
+import { ornateShaders } from "./ringOrnate.js";
 
 const MAX = 512;
 let renderer = null;
@@ -57,7 +57,9 @@ const shaderFor = (def) => {
       def.id,
       new THREE.ShaderMaterial({
         vertexShader: VERTEX,
-        fragmentShader: COMMON + (shaders[def.name] || shaders2[def.name]),
+        fragmentShader:
+          COMMON +
+          (shaders[def.name] || shaders2[def.name] || ornateShaders[def.name]),
         uniforms: {
           uTime: { value: 0 },
           uDark: { value: def.dark ? 1 : 0 },
@@ -82,8 +84,7 @@ const modelFor = (def) => {
     scene.add(key);
     const root = new THREE.Group();
     scene.add(root);
-    const build = builders[def.name] || builders2[def.name];
-    const update = build(root, def.params || {});
+    const update = builders[def.name](root, def.params || {});
     models.set(def.id, { scene, key, update });
   }
   return models.get(def.id);
