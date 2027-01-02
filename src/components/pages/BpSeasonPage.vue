@@ -32,17 +32,26 @@
       >
         <input v-model="picks.frames[ring.id]" type="checkbox" @change="save" />
         <span class="sp-sides">
-          <RingFrame :ring="ring.sides[0].id" :size="118" :image="avatar" />
+          <RingFrame :ring="ring.sides[0].id" :size="134" :image="avatar" />
           <i>→</i>
-          <RingFrame :ring="ring.sides[1].id" :size="118" :image="avatar" />
+          <RingFrame :ring="ring.sides[1].id" :size="134" :image="avatar" />
         </span>
         <b>{{ tr(ring.label) }}</b>
         <small>{{ tr(ring.note) }}</small>
         <em>{{ L.rarity[ring.rarity] }}</em>
+        <button type="button" class="sp-zoom" @click.prevent="zoom = ring">
+          {{ L.zoom }}
+        </button>
       </label>
     </div>
 
-    <div v-else-if="tab === 'titles'" class="sp-grid is-titles">
+    <div v-if="zoom" class="sp-modal" @click="zoom = null">
+      <RingFrame :ring="zoom.sides[0].id" :size="zoomSize" :image="avatar" />
+      <RingFrame :ring="zoom.sides[1].id" :size="zoomSize" :image="avatar" />
+      <b>{{ tr(zoom.label) }}</b>
+    </div>
+
+    <div v-if="tab === 'titles'" class="sp-grid is-titles">
       <label
         v-for="item in titleList"
         :key="item.key"
@@ -63,7 +72,7 @@
       </label>
     </div>
 
-    <div v-else class="sp-grid is-cards">
+    <div v-else-if="tab === 'holo'" class="sp-grid is-cards">
       <label
         v-for="item in cardList"
         :key="item.key"
@@ -250,8 +259,14 @@ const save = () => {
 const chosen = (group) => Object.keys(group).filter((key) => group[key]);
 
 const tab = ref("frames");
+const zoom = ref(null);
+const zoomSize = Math.min(300, Math.round(window.innerHeight * 0.4));
 const tabs = computed(() => [
-  { id: "frames", need: 12, count: chosen(picks.frames).length },
+  {
+    id: "frames",
+    need: 12,
+    count: rings2.filter((ring) => picks.frames[ring.id]).length,
+  },
   { id: "titles", need: 6, count: chosen(picks.titles).length },
   { id: "holo", need: 6, count: chosen(picks.holo).length },
 ]);
@@ -259,7 +274,9 @@ const json = computed(() =>
   JSON.stringify(
     {
       season: "S2",
-      frames: chosen(picks.frames),
+      frames: chosen(picks.frames).filter((id) =>
+        rings2.some((ring) => ring.id === id),
+      ),
       titles: chosen(picks.titles),
       holo: chosen(picks.holo),
     },
@@ -295,6 +312,7 @@ const L = computed(() =>
         holo: "Голо-карти",
         clear: "Очистити",
         copy: "Скопіювати JSON",
+        zoom: "Збільшити",
         copied: "Скопійовано ✓",
         fromCard: "з карти",
         rarity: {
@@ -313,6 +331,7 @@ const L = computed(() =>
         holo: "Holo cards",
         clear: "Clear",
         copy: "Copy JSON",
+        zoom: "Zoom",
         copied: "Copied ✓",
         fromCard: "from card",
         rarity: {
@@ -450,6 +469,34 @@ const L = computed(() =>
 .sp-sides i {
   color: #64748b;
   font-style: normal;
+}
+.sp-zoom {
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: none;
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  overflow: auto;
+  background: rgba(4, 6, 14, 0.94);
+}
+.sp-modal b {
+  width: 100%;
+  font-size: 1.4rem;
+  text-align: center;
 }
 .is-cards :deep(.fc) {
   touch-action: auto;

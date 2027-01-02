@@ -3,6 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { COMMON, VERTEX, shaders } from "./ringShaders.js";
 import { shaders2 } from "./ringShaders2.js";
 import { builders } from "./ring3d.js";
+import { builders2 } from "./ring3d2.js";
 
 const MAX = 512;
 let renderer = null;
@@ -81,7 +82,8 @@ const modelFor = (def) => {
     scene.add(key);
     const root = new THREE.Group();
     scene.add(root);
-    const update = builders[def.name](root, def.params || {});
+    const build = builders[def.name] || builders2[def.name];
+    const update = build(root, def.params || {});
     models.set(def.id, { scene, key, update });
   }
   return models.get(def.id);
