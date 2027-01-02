@@ -69,22 +69,7 @@
         </button>
       </div>
 
-      <div v-if="user && bpServer" class="pl-bp">
-        <router-link :to="{ name: 'battlepass' }" class="pl-bp-main">
-          <RogueIcon name="laurels" metal="gold" size="30px" />
-          <span class="pl-bp-text">
-            <b>{{ L.bpTitle }}</b>
-            <small>{{ L.bpText }}</small>
-          </span>
-          <span class="pl-btn is-gold">{{ L.bpOpen }} →</span>
-        </router-link>
-        <router-link
-          :to="{ name: 'profile', query: { tab: 'cards' } }"
-          class="pl-bp-cards"
-        >
-          {{ L.bpCards }} →
-        </router-link>
-      </div>
+      <PlayBanner v-if="user && bpServer" />
 
       <h2 class="page-section-title">{{ L.modes }}</h2>
       <div class="pl-modes">
@@ -151,6 +136,7 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import RogueIcon from "../RogueIcon.vue";
+import PlayBanner from "../../battlepass/PlayBanner.vue";
 import { bpServer } from "../../battlepass/cosmetics.js";
 import { useDraftState } from "../../composables/useDraftState";
 import { setRankedPref, useOnline } from "../../composables/useOnline";
@@ -179,10 +165,6 @@ const TEXT = {
     signupRanked: "Sign up to play",
     calibration: "Calibration",
     modes: "Modes",
-    bpTitle: "Battle Pass",
-    bpText: "Season rewards: frames, titles, alternative and holo cards",
-    bpOpen: "Open",
-    bpCards: "My card art",
     play: "Play",
     resume: "Continue",
     saved: "In progress",
@@ -214,10 +196,6 @@ const TEXT = {
     signupRanked: "Зареєструватися",
     calibration: "Калібрування",
     modes: "Режими",
-    bpTitle: "Батлпас",
-    bpText: "Нагороди сезону: рамки, титули, альтернативні та голо-карти",
-    bpOpen: "Відкрити",
-    bpCards: "Мої арти карт",
     play: "Грати",
     resume: "Продовжити",
     saved: "Є збереження",
@@ -337,41 +315,6 @@ const modes = computed(() => [
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-}
-
-.pl-bp {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.pl-bp-main,
-.pl-bp-cards {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  border: 1px solid rgba(245, 158, 11, 0.55);
-  border-radius: 16px;
-  background: linear-gradient(135deg, #2a1d0a, #121828 70%);
-  color: inherit;
-  text-decoration: none;
-}
-
-.pl-bp-main {
-  flex: 1 1 360px;
-}
-
-.pl-bp-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.pl-bp-cards {
-  justify-content: center;
-  font-weight: 800;
 }
 
 .pl-main {

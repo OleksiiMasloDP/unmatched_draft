@@ -97,19 +97,6 @@
           <div :style="{ width: `${(xp / XP_PER) * 100}%` }"></div>
         </div>
       </div>
-      <div class="bp-rarities">
-        <button
-          v-for="rarity in rarityOrder"
-          :key="rarity"
-          type="button"
-          class="bp-rar"
-          :class="[rarity, { on: filter === rarity }]"
-          @click="filter = filter === rarity ? '' : rarity"
-        >
-          <span class="bp-gem"></span>
-          {{ L.rarityMany[rarity] }} <b>{{ rarityCount[rarity] }}</b>
-        </button>
-      </div>
     </div>
 
     <section ref="roadEl" class="bp-road">
@@ -121,11 +108,7 @@
         :key="tier.n"
         :ref="(el) => (tierEls[tier.n] = el)"
         class="bp-step"
-        :class="[
-          i % 2 ? 'right' : 'left',
-          tier.rarity,
-          { faded: filter && filter !== tier.rarity },
-        ]"
+        :class="[i % 2 ? 'right' : 'left', tier.rarity]"
       >
         <span
           class="bp-node"
@@ -357,7 +340,6 @@ const toneOf = {
   epic: "#c084fc",
   legendary: "#fbbf24",
 };
-const rarityOrder = ["common", "rare", "epic", "legendary"];
 const lockSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${appIcons.padlock}</svg>`;
 const lockMask = `url("data:image/svg+xml,${encodeURIComponent(lockSvg)}")`;
 
@@ -481,8 +463,8 @@ const tiers = [
   frame(9, "goldchain"),
   promo(10, "Alice", "drink_me", "rare"),
   frame(11, "plasma"),
-  alt(12, "Ciri", "blink", "Blink"),
-  promo(13, "Ciri", "blink", "epic"),
+  promo(12, "Ciri", "blink", "epic"),
+  alt(13, "Ciri", "blink", "Blink"),
   frame(14, "frostrunes"),
   title(15, "littledragon", { ring: "marble" }),
   frame(16, "cursedfire"),
@@ -527,15 +509,6 @@ const titleTiers = tiers.filter(
 const cardTiers = tiers.filter(
   (item) => item.kind === "promo" || item.kind === "alt",
 );
-const rarityCount = computed(() =>
-  Object.fromEntries(
-    rarityOrder.map((r) => [
-      r,
-      tiers.filter((item) => item.rarity === r).length,
-    ]),
-  ),
-);
-const filter = ref("");
 const tabs = ["frames", "titles", "cards"];
 const tab = ref("frames");
 const claimable = computed(() =>
@@ -818,12 +791,6 @@ const L = computed(() =>
           epic: "Епічна",
           legendary: "Легендарна",
         },
-        rarityMany: {
-          common: "Звичайні",
-          rare: "Рідкісні",
-          epic: "Епічні",
-          legendary: "Легендарні",
-        },
         owned: "Ваша нагорода",
         readyText: "Рівень досягнуто — заберіть нагороду",
         unlockAt: "Відкривається на рівні",
@@ -858,12 +825,6 @@ const L = computed(() =>
           title: "Title",
         },
         rarity: {
-          common: "Common",
-          rare: "Rare",
-          epic: "Epic",
-          legendary: "Legendary",
-        },
-        rarityMany: {
           common: "Common",
           rare: "Rare",
           epic: "Epic",
@@ -1283,45 +1244,6 @@ const L = computed(() =>
   height: 100%;
   background: linear-gradient(90deg, #ea580c, #fde68a);
 }
-.bp-rarities {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.bp-rar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  font-size: 0.8rem;
-  color: #cbd5e1;
-  background: color-mix(in srgb, var(--tone) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
-  border-radius: 99px;
-  cursor: pointer;
-}
-.bp-rar b {
-  color: var(--tone);
-}
-.bp-rar.on {
-  color: #0b0e1a;
-  background: var(--tone);
-}
-.bp-rar.on b {
-  color: inherit;
-}
-.bp-gem {
-  width: 11px;
-  height: 11px;
-  background: linear-gradient(
-    135deg,
-    #fff,
-    var(--tone) 50%,
-    color-mix(in srgb, var(--tone) 50%, #000)
-  );
-  clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
-}
 .bp-claim-all {
   padding: 9px 16px;
   font-weight: 800;
@@ -1369,9 +1291,6 @@ const L = computed(() =>
 }
 .bp-step.right {
   justify-content: flex-end;
-}
-.bp-step.faded {
-  opacity: 0.18;
 }
 .bp-node {
   position: absolute;
@@ -1933,13 +1852,6 @@ const L = computed(() =>
   }
   .bp-bar-level {
     min-width: 0;
-  }
-  .bp-rarities {
-    justify-content: flex-start;
-  }
-  .bp-rar {
-    padding: 5px 10px;
-    font-size: 0.75rem;
   }
   .bp-rail {
     left: 18px;

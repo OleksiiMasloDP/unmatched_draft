@@ -26,8 +26,8 @@ export const CARD_REWARDS = [
     name: "A Hunter's Eye",
   },
   { tier: 10, kind: "holo", key: "Alice/drink_me", name: "Drink Me" },
-  { tier: 12, kind: "alt", key: "Ciri/blink", name: "Blink" },
-  { tier: 13, kind: "holo", key: "Ciri/blink", name: "Blink" },
+  { tier: 12, kind: "holo", key: "Ciri/blink", name: "Blink" },
+  { tier: 13, kind: "alt", key: "Ciri/blink", name: "Blink" },
   { tier: 17, kind: "alt", key: "Dracula/beastform", name: "Beastform" },
   {
     tier: 19,

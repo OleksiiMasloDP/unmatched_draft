@@ -115,8 +115,8 @@ insert into public.bp_rewards (season, tier, kind, key, extra) values
   ('S1', 9, 'frame', 'goldchain', ''),
   ('S1', 10, 'holo', 'Alice/drink_me', ''),
   ('S1', 11, 'frame', 'plasma', ''),
-  ('S1', 12, 'alt', 'Ciri/blink', ''),
-  ('S1', 13, 'holo', 'Ciri/blink', ''),
+  ('S1', 12, 'holo', 'Ciri/blink', ''),
+  ('S1', 13, 'alt', 'Ciri/blink', ''),
   ('S1', 14, 'frame', 'frostrunes', ''),
   ('S1', 15, 'title', 'littledragon', ''),
   ('S1', 16, 'frame', 'cursedfire', ''),
@@ -461,6 +461,15 @@ grant execute on function public.bp_claim(integer) to authenticated;
 grant execute on function public.bp_equip(integer, text) to authenticated;
 grant execute on function public.bp_report(text, uuid, jsonb) to authenticated;
 
+update public.bp_state s set equipped = (
+  select coalesce(jsonb_object_agg(e.key,
+    case
+      when e.key = 'Ciri/blink' and e.value ->> 'tier' = '12' then jsonb_build_object('tier', 13)
+      when e.key = 'holo:Ciri/blink' and e.value ->> 'tier' = '13' then jsonb_build_object('tier', 12)
+      else e.value
+    end), '{}'::jsonb)
+  from jsonb_each(s.equipped) e
+);
 update public.bp_state s set equipped = (
   select coalesce(jsonb_object_agg(
     case when e.key not like 'holo:%' and exists (
